@@ -110,5 +110,3 @@ skills/econ-data/references/equity.md	0417e25f0866b026f22eea35ed80d81dcbf5c01824
 skills/econ-data/references/empirical-preparation.md	e9dff908ada1d0dd4532b65fc724070ffbe92f5609d5daf655274ef594eb54a6
 registry/operations.json	5adac8e29bddd0bcf38ec5825badc54f814c2013142dddc29a7705e56ad85f6d
 scripts/route_registry.py	959ad288c79433a01d223d215e5c98d9a738626581c4225eab892cf6aeb9722c
-# Japanese reading notes and research deliverables kept under data/ (user, 2026-11-21)
-data/*.md

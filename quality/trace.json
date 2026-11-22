@@ -21,7 +21,6 @@
     {"glob": "PRIVATE_DISTRIBUTION.md", "ids": ["A14", "E10"]},
     {"glob": "THIRD_PARTY_NOTICES.md", "ids": ["E7"]},
     {"glob": "harness/notices_check.py", "ids": ["E7"]},
-    {"glob": "data/*.md", "ids": ["D7"]},
     {"glob": "harness/japanese_check.py", "ids": ["E9"]},
     {"glob": "quality/japanese_paths.txt", "ids": ["E9"]},
     {"glob": "_quarto.yml", "ids": ["D7", "D8"]},

@@ -1,0 +1,14 @@
+---
+title: 'Trial 01 — Employment before and after a wage increase'
+format:
+  html:
+    embed-resources: true
+---
+
+Four synthetic stores per state contribute a before and an after observation. Each store receives equal weight within its state.
+
+{{< include summary.md >}}
+
+![Mean full-time-equivalent employment per store in each state.](employment.svg)
+
+The state means and store counts supply the paired-store comparison in the adoption record.

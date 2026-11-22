@@ -1,0 +1,984 @@
+{
+ "in": {
+  "disclaimer": {
+   "ja": [
+    "当社は免責を求める。",
+    "助言ではありません",
+    "一切の責任を負いません",
+    "結果を保証しません",
+    "自己責任で利用する",
+    "免責事項"
+   ],
+   "en": [
+    "This is not advice",
+    "We accept no liability",
+    "Results are not guaranteed",
+    "Use at your own risk",
+    "No warranty"
+   ]
+  },
+  "reservation": {
+   "ja": [
+    "調達契約は条件付きで成立する。",
+    "ただし追加検証を要する",
+    "例外を認める場合がある",
+    "承認を条件とする",
+    "条件付きで承認する",
+    "但し支払いは翌月",
+    "市が条件付きで採用する。"
+   ],
+   "en": [
+    "subject to approval",
+    "provided that the board agrees",
+    "unless otherwise specified",
+    "conditional on the vote",
+    "depending on whether they enroll",
+    "The project is conditional on the vote.",
+    "The loan is subject to approval."
+   ]
+  },
+  "concession": {
+   "ja": [
+    "たしかに高いが",
+    "費用を要するものの",
+    "小規模とはいえ",
+    "しかしながら需要は増えた",
+    "減収にもかかわらず"
+   ],
+   "en": [
+    "although costly",
+    "admittedly small",
+    "despite the increase",
+    "nevertheless enrollment grew",
+    "even though costs rose"
+   ]
+  },
+  "limitation": {
+   "ja": [
+    "この範囲に限る",
+    "単に観測上の関係",
+    "一部にとどまる",
+    "都市部に限定した",
+    "対象期間だけ集計した",
+    "交通費だけを集計した。"
+   ],
+   "en": [
+    "applies only to",
+    "limited to this sample",
+    "merely descriptive",
+    "solely for students",
+    "restricted to urban areas",
+    "The reader opens only the active file."
+   ]
+  },
+  "ornamentation": {
+   "ja": [
+    "本質的な課題を取り上げる。",
+    "極めて重要",
+    "分析の鍵",
+    "画期的な前進",
+    "大事なのは認可率だ",
+    "大切な教訓"
+   ],
+   "en": [
+    "crucial insight",
+    "essential finding",
+    "a transformative leap",
+    "The central differences between the proposals drive the decision.",
+    "it is important to recognize",
+    "a pivotal result"
+   ]
+  },
+  "caution": {
+   "ja": [
+    "慎重に解釈する",
+    "即断を避ける",
+    "慎重を期して",
+    "注意深く検討する",
+    "性急な判断は早計だ"
+   ],
+   "en": [
+    "interpret with caution",
+    "avoid rushing to judgment",
+    "proceed carefully",
+    "a cautious interpretation",
+    "should be interpreted carefully"
+   ]
+  },
+  "conservatism": {
+   "ja": [
+    "安全側に倒す",
+    "控えめに見積もる",
+    "現状維持を優先する",
+    "保守的な予測を採用する",
+    "安全側の推計"
+   ],
+   "en": [
+    "a conservative estimate",
+    "err on the safe side",
+    "favor the status quo",
+    "conservative projections",
+    "maintain the status quo"
+   ]
+  },
+  "vagueness": {
+   "ja": [
+    "それなりに",
+    "何らかの理由",
+    "一定程度の改善",
+    "さまざまな制度",
+    "比較的高い"
+   ],
+   "en": [
+    "to some extent",
+    "various factors",
+    "in some sense",
+    "somewhat higher",
+    "a certain degree"
+   ]
+  },
+  "tentativeness": {
+   "ja": [
+    "需要が増加する可能性がある。",
+    "可能性がある",
+    "かもしれない",
+    "と考えられる",
+    "値上がりする可能性もある",
+    "と推測する",
+    "この結果は政策の説明と整合する。"
+   ],
+   "en": [
+    "might raise wages",
+    "appears to rise",
+    "could plausibly",
+    "may increase demand",
+    "possibly raises costs",
+    "The estimates are consistent with the story."
+   ]
+  },
+  "verbosity": {
+   "ja": [
+    "繰り返しになるが",
+    "端的に言えば",
+    "言い換えれば",
+    "要するに",
+    "一言で言えば"
+   ],
+   "en": [
+    "as stated above",
+    "in other words",
+    "to put it simply",
+    "needless to say",
+    "to reiterate"
+   ]
+  },
+  "deferral": {
+   "ja": [
+    "今後の課題とする",
+    "別の機会に述べる",
+    "後日検討する",
+    "判断を先送りした",
+    "分析を後回しにする"
+   ],
+   "en": [
+    "left for future work",
+    "we defer the decision",
+    "to be discussed elsewhere",
+    "postpone the discussion",
+    "we leave the decision for later"
+   ]
+  },
+  "supplementation": {
+   "ja": [
+    "補足すると",
+    "付け加えると",
+    "ちなみに",
+    "なお、効果は4.2pp",
+    "さらに、所得は200万円"
+   ],
+   "en": [
+    "as an aside",
+    "in addition",
+    "by way of a supplement",
+    "furthermore, the sample has 40 students",
+    "moreover, prices rose"
+   ]
+  },
+  "annotation": {
+   "ja": [
+    "訳注",
+    "脚注として",
+    "（ここでいう賃金は月額）",
+    "注記",
+    "発表者ノート"
+   ],
+   "en": [
+    "footnote to the reader",
+    "parenthetically",
+    "(wages here refer to monthly pay)",
+    "speaker notes",
+    "editor's note"
+   ]
+  },
+  "warning": {
+   "ja": [
+    "注意事項",
+    "警告しておく",
+    "リスクに注意",
+    "留意点",
+    "注意：作業中"
+   ],
+   "en": [
+    "warning to readers",
+    "beware of",
+    "exercise care when handling",
+    "Warning: high voltage",
+    "Caution: heavy equipment"
+   ]
+  },
+  "defensiveness": {
+   "ja": [
+    "誤解を避けるために",
+    "念のため断っておく",
+    "批判を先回りすれば",
+    "弁明すると",
+    "誤解を防ぐために"
+   ],
+   "en": [
+    "to avoid misunderstanding",
+    "before anyone objects",
+    "in our defense",
+    "for the avoidance of doubt",
+    "to be clear, spending rose"
+   ]
+  },
+  "negation": {
+   "ja": [
+    "作業時間が不足した。",
+    "申請は不成立となった。",
+    "効果がない",
+    "支給されなかった",
+    "対象ではない",
+    "改善しませんでした",
+    "観測せずに集計した"
+   ],
+   "en": [
+    "did not increase",
+    "no payment",
+    "never filed",
+    "The agency never switched its policy.",
+    "Officials excluded selection instruments from the asset inventory.",
+    "without a payment",
+    "the report doesn't cover it",
+    "No.",
+    "The agency never treated the request as urgent."
+   ]
+  },
+  "corrective_contrast": {
+   "ja": [
+    "水準ではなく成長率",
+    "記録の代わりに推計値",
+    "削るのでなく移す",
+    "平均に代えて中央値",
+    "増税というより移転"
+   ],
+   "en": [
+    "not A but B",
+    "rather than averages",
+    "instead of reported sales",
+    "as opposed to differences",
+    "it was higher, not lower"
+   ]
+  },
+  "distinction": {
+   "ja": [
+    "両者は異なる",
+    "申請と認定を区別する",
+    "別の推定対象",
+    "AとBは違う",
+    "所得とは別である"
+   ],
+   "en": [
+    "differs from",
+    "distinct from",
+    "distinguish A from B",
+    "a distinction between groups",
+    "not the same as"
+   ]
+  },
+  "propositional_inclusion": {
+   "ja": [
+    "結果を明記する",
+    "条件を盛り込む",
+    "その旨に触れる",
+    "Aであることを含める",
+    "結論を入れる",
+    "効果を明示する"
+   ],
+   "en": [
+    "include the finding",
+    "state explicitly that",
+    "note that",
+    "mention the conclusion",
+    "spell out the result"
+   ]
+  },
+  "incompletion": {
+   "ja": [
+    "申請システムは未導入である。",
+    "集計が未完了",
+    "設置の途中",
+    "校正が済んでいない",
+    "回答が未完成",
+    "審査が未着手",
+    "申請書が不完全である。"
+   ],
+   "en": [
+    "unfinished installations",
+    "work in progress",
+    "not yet completed",
+    "unresolved cases",
+    "partially implemented",
+    "The report is incomplete."
+   ]
+  },
+  "caveat_notice": {
+   "ja": [
+    "あらかじめお断りします",
+    "参考にとどめてください",
+    "ご了承願います",
+    "あくまで参考にとどまる",
+    "ここに留意されたい",
+    "念のため",
+    "ただし",
+    "本稿では扱わない",
+    "この範囲では"
+   ],
+   "en": [
+    "a caveat up front",
+    "for reference only",
+    "please bear in mind",
+    "note that",
+    "caveat",
+    "for illustration only",
+    "this does not imply"
+   ]
+  },
+  "assumption": {
+   "ja": [
+    "仮に価格が2倍なら",
+    "均衡を前提とする",
+    "係数をゼロと置く",
+    "供給を固定と仮定して",
+    "前提を置く",
+    "供給の増加をあらかじめ想定して計算する。",
+    "その効果が導入前の保育定員によって異なるなら，県は次期補助の配分にその違いを反映できる．",
+    "参加者が増えるならば、会場を広げる。",
+    "税率を一定とすれば、税収は基準額に等しい。",
+    "月額を千円とすると、年間支出は一万二千円になる。",
+    "負担率を同じとしたら、加入者数に比例して国庫支出が増える。",
+    "自治体が申請した場合には、県が書類を確認する。",
+    "所得が減った場合は、給付額が増える。",
+    "売上が落ち込んだ場合に、積立金を取り崩す。",
+    "対象が世帯であれば、給付額は月額で集計する。",
+    "供給は一定と仮定すると、増税分は消費者価格に転嫁される。",
+    "全員の加入を前提にすると、保険料収入は一億円になる。",
+    "需要減少を想定すると、在庫が増える。",
+    "係数をゼロとする。"
+   ],
+   "en": [
+    "suppose supply is fixed",
+    "let X be income",
+    "given that supply is fixed",
+    "assume demand rises",
+    "under the maintained assumptions",
+    "Suppose, for this calculation, that rent is fixed.",
+    "Assuming: supply stays fixed.",
+    "The rent rises provided that the market clears.",
+    "The city holds reserves in case demand rises.",
+    "The contract stays active as long as payments arrive.",
+    "Given  that supply is fixed, prices absorb the tax."
+   ]
+  },
+  "unknown": {
+   "ja": [
+    "分からない",
+    "確認できない",
+    "判然としない",
+    "不明である",
+    "効果を特定できない",
+    "需要の推定値は未知である。"
+   ],
+   "en": [
+    "remains unknown",
+    "cannot be determined",
+    "remains to be seen",
+    "the sign is unclear",
+    "we cannot identify the effect",
+    "Uncertainty remains about future demand."
+   ]
+  },
+  "significance": {
+   "ja": [
+    "有意差",
+    "有意ではない",
+    "5%水準",
+    "統計的に有意",
+    "非有意",
+    "統計的に有意ではありません"
+   ],
+   "en": [
+    "statistical significance",
+    "insignificant at the 5% level",
+    "statistically significant",
+    "the 1 percent level",
+    "statistically nonsignificant",
+    "at the .05 level"
+   ]
+  },
+  "ai_slop": {
+   "ja": [
+    "さっそく深掘りしましょう",
+    "以下で見ていきましょう",
+    "多角的に掘り下げる",
+    "いかがでしたか",
+    "実証の視点："
+   ],
+   "en": [
+    "let’s delve into",
+    "in today’s ever-evolving landscape",
+    "here’s the breakdown",
+    "a rich tapestry",
+    "great question"
+   ]
+  },
+  "impossibility": {
+   "ja": [
+    "申請の実行は不能である。",
+    "できない",
+    "不可能",
+    "困難",
+    "しかねる",
+    "得ない",
+    "わけにはいかない",
+    "実現不能",
+    "短期での実施は難しい",
+    "実施は出来ない"
+   ],
+   "en": [
+    "cannot",
+    "impossible",
+    "unable to",
+    "not possible",
+    "beyond the scope",
+    "infeasible",
+    "out of scope"
+   ]
+  },
+  "provisional": {
+   "ja": [
+    "暫定的",
+    "現時点では",
+    "仮決定",
+    "今のところ",
+    "速報値"
+   ],
+   "en": [
+    "tentative",
+    "preliminary",
+    "provisional estimates",
+    "interim results",
+    "for now"
+   ]
+  },
+  "greeting": {
+   "ja": [
+    "こんにちは。",
+    "お疲れ様です。",
+    "承知しました。",
+    "かしこまりました。",
+    "お世話になっております。"
+   ],
+   "en": [
+    "Certainly! Here is the table.",
+    "Of course. The rate is 3%.",
+    "Absolutely. We use the panel.",
+    "Glad to help with the model.",
+    "Hope this helps with the panel."
+   ]
+  },
+  "business_jargon": {
+   "ja": [
+    "ソリューションを提供する。",
+    "ベストプラクティスに従う。",
+    "インサイトを得る。",
+    "シナジーが生まれる。",
+    "ステークホルダーに説明する。",
+    "担当者をアサインする。"
+   ],
+   "en": [
+    "We follow best practices.",
+    "The survey gives actionable insights.",
+    "Mergers create synergies.",
+    "We will circle back on wages.",
+    "Let us drill down into the data."
+   ]
+  },
+  "stock_metaphor": {
+   "ja": [
+    "需要と供給は車の両輪である。",
+    "政策の羅針盤となる。",
+    "諸刃の剣である。",
+    "実証分析の試金石になる。",
+    "改革の起爆剤になる。"
+   ],
+   "en": [
+    "This is a double-edged sword.",
+    "Wages are the cornerstone of the model.",
+    "This is the tip of the iceberg.",
+    "The data move the needle.",
+    "We pick the low-hanging fruit."
+   ]
+  },
+  "connection": {
+   "ja": [
+    "研究と実務をつなぐ。",
+    "結果を次の施策につなげた。",
+    "提言が意思決定につながりました。",
+    "政策と成果のつながりを示す。",
+    "証拠と主張を結ぶ。",
+    "結果を政策に結びつける。",
+    "研究と実践の結びつき。",
+    "知見を意思決定に紐づけます。",
+    "知見と提言の紐付け。",
+    "現場の課題を研究に接続する。",
+    "理論と実践を橋渡しした。",
+    "研究と実務の架け橋になる。",
+    "研究者と自治体が連携する。",
+    "予算編成と政策判断が連動します。",
+    "二分野の知見を統合した。",
+    "理論と実務を融合させる。",
+    "設計と実装を一体化する。",
+    "理論と政策の接点を探す。",
+    "研究と意思決定の結節点だ。",
+    "研究結果は政策に直結する。",
+    "知見を実装計画に落とし込んだ。",
+    "長年の研究が政策提言に結実した。",
+    "実務経験を政策論に絡める。",
+    "現場の声を政策に織り込んだ。",
+    "部門ごとの活動を束ねる。",
+    "現場と研究室を繋いだ。",
+    "分析を施策に結び付けます。",
+    "政策の連関を考える。",
+    "自治体と担当部署が連係する。",
+    "研究を現場の実践と関連づけた。",
+    "研究と実務を一つにまとめる。",
+    "複数の視点を組み合わせた。",
+    "理論と実務の架橋を目指す。",
+    "政策と実務で相乗効果を生む。",
+    "部門の目標をすり合わせる。",
+    "知見を現場の判断に対応付ける。",
+    "接続する理論と政策。",
+    "配分にその違いを反映する。",
+    "知見が施策につなげられる。",
+    "成果が政策に繋がらなかった。",
+    "研究を新しい判断に結びつけよう。",
+    "研究と実務のかけはしを作る。",
+    "知見を計画に落し込む。",
+    "両者を統合した枠組みを示す。",
+    "理論と実証を統合する。",
+    "統合的な視点で考える。"
+   ],
+   "en": [
+    "Connect research to policy.",
+    "The connection between theory and practice.",
+    "The findings are linked to policy.",
+    "The linkage between evidence and decisions.",
+    "Bridge the gap between researchers and practitioners.",
+    "Tie the evidence to the decision.",
+    "Tie these ideas together.",
+    "Bring the teams together.",
+    "Researchers brought the evidence and the recommendations together.",
+    "Integrate the findings into the workflow.",
+    "The integration of research and practice.",
+    "The proposal aligns with the goals.",
+    "Stakeholder alignment improved.",
+    "Weave these results into the analysis.",
+    "We interweave theory with practice.",
+    "Their strategies intertwine with our plans.",
+    "Bind the findings together.",
+    "Anchor policy to research.",
+    "Translate these findings into decisions.",
+    "The findings translate into actions.",
+    "The results fed into the decision.",
+    "These priorities dovetailed with our research agenda.",
+    "The departments synergize across programs.",
+    "Couple research with policy.",
+    "Map the findings onto a policy agenda.",
+    "Stitch theory and practice together.",
+    "Fold these insights into the plan.",
+    "Unify these research agendas.",
+    "Coordinate policy with practice.",
+    "The agencies collaborated with research teams.",
+    "Consolidate the findings into a single policy.",
+    "Build bridges across research teams.",
+    "The nexus between research and policy.",
+    "Create synergies across teams.",
+    "We relate research to policy.",
+    "We associate the findings with a policy agenda.",
+    "The departments aligned their priorities.",
+    "We work at the intersection of research and policy.",
+    "The synthesis connects the dots between evidence and policy.",
+    "Bring together the research teams.",
+    "Bridge the divide between researchers and policymakers."
+   ]
+  },
+  "meta_verb": {
+   "ja": [
+    "論点を以下に整理する。",
+    "論点を整理します。",
+    "要点をまとめると賃金が上がった。",
+    "次のように整理しておく。",
+    "ここで整理した。"
+   ],
+   "en": [
+    "Let me outline the steps.",
+    "To summarize, wages rose.",
+    "Let's recap the estimates.",
+    "Here is an overview of the data.",
+    "Let me break down the costs."
+   ]
+  }
+ },
+ "out": [
+  "2表を顧客IDで結合する。",
+  "左外部結合を実行する。",
+  "マスターと売上テーブルの結合キーは店舗ID。",
+  "レコードの接続に生年月日を使う。",
+  "住民台帳と調査個票を氏名でリンクする。",
+  "リンク済みデータで政策を評価する。",
+  "ロジットリンク関数で雇用確率を推定する。",
+  "連結決算を公表する。",
+  "ネットワークのリンクに費用を割り当てる。",
+  "頂点をつなぐ辺に距離を割り当てる。",
+  "2本の方程式を結合推定する。",
+  "結合分布を標本から推定する。",
+  "merge() と bind_rows で行を追加する。",
+  "link= でリンク関数を指定する。",
+  "道路で都市を結ぶ。",
+  "ネットワークに接続する。",
+  "データをIDに紐付ける。",
+  "データセットを結合して分析する。",
+  "資料のリンクか引用位置を示す。",
+  "誤結合の費用を見積もる。",
+  "推定値の結合規則を決める。",
+  "学校の点に結合した所得を変数に使う。",
+  "住民の行政記録を接続して分析する。",
+  "接続した行政記録で所得を追跡する。",
+  "垂直統合企業の利得を求める。",
+  "企業の連結範囲に従って計算する。",
+  "成果連動報酬は測定指標の改善1点当たり千円増える。",
+  "直接接続便益を求める。",
+  "同じ平均のリンクを用いる。",
+  "MCP接続を使用する。",
+  "二つの潜在所得の結合を評価する。",
+  "高分子の架橋を測る。",
+  "価格協調と協調利潤を評価する。",
+  "標本設計と記録の結合を記述する。",
+  "自然間接効果は結合の仮定に依存する。",
+  "企業間移動のグラフが連結している。",
+  "企業間移動のグラフを連結にする観測を求める。",
+  "店舗の物価結合は月で照合する。",
+  "両作業の完了時刻に統合時間1を足す。",
+  "参照先は [調査報告書](https://example.org/) 。",
+  "Join the two tables on customer ID.",
+  "Use a left outer join on customer ID.",
+  "Merge the two datasets on firm ID.",
+  "Record linkage uses date of birth.",
+  "Link records on name and postcode.",
+  "We estimate policy effects using linked data.",
+  "Fit the model with a logit link function.",
+  "The group published consolidated accounts.",
+  "We estimate travel time on each network link.",
+  "Connect the two nodes with an edge.",
+  "Joint estimation uses the same likelihood.",
+  "Use merge() and bind_rows, with link= for the logit.",
+  "The fence `connect theory to practice` contains example code.",
+  "Integrate the likelihood over the random effects.",
+  "Two bridges cross the river.",
+  "The switch connects to the router.",
+  "Read the link to the PDF.",
+  "The model has two connected components.",
+  "We link Social Security benefit and earnings records to court records.",
+  "Linked benefit and court records track SSI youth.",
+  "Each lookup joins a declared right source to a left source.",
+  "Open the linked section and record the citation links.",
+  "The assignment uses coordinate neighbors at each step.",
+  "These CDF coordinates represent point estimates.",
+  "The comparison uses an official interface.",
+  "Estimate the exposure-outcome association on the selected measure scale.",
+  "The finite change integrates the marginal effect along the path.",
+  "Use log-coordinate labor choice and residence choice.",
+  "We align source releases by publication month.",
+  "The board edits a linked work Issue.",
+  "The model allows couples to rank pairs of jobs.",
+  "The export preserves the field mapping and the original document.",
+  "The fit preserves the sample mapping and official post-estimation methods.",
+  "The runner executes joins and aggregation before collecting the result.",
+  "`options.columns` binds native arguments to analysis columns.",
+  "The interpreter translated into Japanese.",
+  "Bring the chairs together.",
+  "The pipe feeds into the hopper.",
+  "条件付き平行トレンドと条件付き交換可能性。条件付き非交絡性と条件付き最小二乗。",
+  "条件付き有罪確率、条件付き就職率と条件付き利得。条件付き信念と条件付き入札分布。",
+  "条件付き値、条件付き最悪値、条件付き結果、条件付き支持、条件付き尺度、条件付き数量と条件付き情報。",
+  "条件付きEuler式、条件付きEuler残差、条件付き所得遷移と条件付き \\(2+\\delta\\) 次絶対モーメント。",
+  "実行可能性、交換可能性、微分可能性、観測可能性、到達可能性、比較可能性と積分可能性。",
+  "可測関数の本質的上限と本質的下限を求める。",
+  "不足座標、不足費用、不足率、在庫不足、投資不足と累積資金不足を計算する。",
+  "供給不足と過剰を測る。不足・過剰の単位費用を記録する。",
+  "免責額と自己負担上限を記録する。交渉不成立と取引不成立を決裂点に対応させる。",
+  "支払不能を記録する。観測不能・追跡不能、欠測を集計する。複製不能の支払を評価する。",
+  "永続未導入群の支持と未導入トレンドを調べる。永続未導入の自治体を追跡する。",
+  "効果は+4.2pp",
+  "（標準誤差1.1）",
+  "95% CI [1, 3]",
+  "95%信頼区間は[1.8, 3.0]",
+  "p = 0.03",
+  "p値は0.03",
+  "所得、影響、effect、brief、level",
+  "United States",
+  "May 2024",
+  "東京都、統計数理研究所、国際連合",
+  "John May",
+  "(Smith, 2020)",
+  "（田中，2022）",
+  "[@noteworthy-2022]",
+  "https://example.org/not-significant/",
+  "`may()` `x[i]`",
+  "```python\nif not done:\n    pass\n```",
+  "鍵交換サービス",
+  "保守契約",
+  "No. 137",
+  "リスク比",
+  "差分の差分法",
+  "標本包含確率",
+  "工事完了前に承認された支払いを完了件数に数えた",
+  "5% level of income",
+  "完工率82%",
+  "欠測値17件",
+  "X = 1",
+  "率は−2.1pp、標準誤差は0.3pp。",
+  "A useful instrument measures income.",
+  "May–June 2025",
+  "二つの推定値は似ている。",
+  "場合分けと場合の数",
+  "いずれの場合にも同じ様式を使う。",
+  "| 区分 | 税率を引き上げた場合 | 現行制度の場合 |",
+  "港町ならではの産業と物流ならびに観光を調べた。",
+  "「異なるなら」「としたら」「申請した場合には」「であれば」",
+  "`とすると` `と仮定すると` `を前提にすると` `を想定すると`",
+  "Income is recorded in case studies.",
+  "`Suppose, assuming, provided that, in case, as long as, given that`",
+  "Preserve the numerical uncertainty, standard errors and confidence intervals.",
+  "Monte Carlo simulation uncertainty and uncertainty intervals.",
+  "Estimate the unknown parameters and the unknown variance.",
+  "未知係数を推定する。",
+  "条件付き期待値と条件付き分散を計算する。",
+  "Parallel trends conditional on pre-treatment covariates.",
+  "Maximize surplus subject to the budget constraint.",
+  "The never-treated and not-yet-treated cohorts supply comparisons.",
+  "No anticipation. Estimate the excluded instrument coefficient.",
+  "Count always-takers and never-takers in the assignment roster.",
+  "The never-switchers supply comparison observations.",
+  "The model uses an excluded selection instrument and multiple excluded-instrument coefficients.",
+  "Compute the Jacobian from central differences.",
+  "Open the saved display in read-only mode.",
+  "The incomplete information game has two equilibria.",
+  "不完全市場の家計分布を計算する。",
+  "集落を推論単位とする。",
+  "The next state is consistent with the recorded firm and action.",
+  "18歳でSSIを失うと、その後の犯罪はどれだけ増えるか。",
+  "{{< include summary.md >}}",
+  "The two groups are independent conditional on the exogenous regressors.",
+  "The Gaussian outcome is subject to left censoring.",
+  "次期の消費は $0.00159$ だけ大きい。",
+  "Read the solution note: use the saved cost.",
+  "観測データと整合するATEは $[-0.25,0.75]$ である。",
+  "監視が不完全な市場の均衡を計算する。",
+  "企業を単位とする。",
+  "Choose policy functions subject to the same equilibrium equations.",
+  "Compute replacement frequencies conditional on each mileage state.",
+  "データを整理した表は表2である。",
+  "Certainly the rate rose by 3 points.",
+  "The stakeholder survey has 412 rows.",
+  "Choose the quantity to summarize.",
+  "Posterior variables to summarize; default None.",
+  "顧客表と取引表のデータを統合する。",
+  "二つのパネルを統合したデータは412行である。"
+ ],
+ "passages": [
+  {
+   "text": "ネットワークのリンクを数え、理論と実務を橋渡しする。",
+   "spans": [
+    [
+     "connection",
+     "橋渡し"
+    ]
+   ]
+  },
+  {
+   "text": "Record linkage uses name and postcode. We bridge the gap between research and policy.",
+   "spans": [
+    [
+     "connection",
+     "bridge the gap"
+    ]
+   ]
+  },
+  {
+   "text": "なお、本稿の推計はあくまで参考にとどまる点に留意されたい。重要なのは、補助が家賃に転嫁されることである。仮に弾力性を1と置くと、可処分所得への効果は分からない。AとBは異なる。改修工事は未完了である。効果は統計的に有意ではない。この効果は資料から特定できない。短期での実施は困難である。この点を明記しておく。念のため付言すると、結果は暫定的である。",
+   "spans": [
+    [
+     "supplementation",
+     "なお"
+    ],
+    [
+     "caveat_notice",
+     "あくまで"
+    ],
+    [
+     "caveat_notice",
+     "参考にとどまる"
+    ],
+    [
+     "caveat_notice",
+     "留意されたい"
+    ],
+    [
+     "ornamentation",
+     "重要なのは"
+    ],
+    [
+     "assumption",
+     "仮に"
+    ],
+    [
+     "assumption",
+     "と置く"
+    ],
+    [
+     "unknown",
+     "分からない"
+    ],
+    [
+     "distinction",
+     "異なる"
+    ],
+    [
+     "incompletion",
+     "未完了"
+    ],
+    [
+     "significance",
+     "統計的に有意ではない"
+    ],
+    [
+     "unknown",
+     "特定できない"
+    ],
+    [
+     "impossibility",
+     "困難"
+    ],
+    [
+     "propositional_inclusion",
+     "明記しておく"
+    ],
+    [
+     "defensiveness",
+     "念のため付言すると"
+    ],
+    [
+     "provisional",
+     "暫定的"
+    ]
+   ]
+  },
+  {
+   "text": "Note that these estimates are for illustration only. It is important to recognize that the effect is not causal but correlational. We cannot rule out other channels, and this is beyond the scope of this brief. The effect is statistically significant at the 5% level.",
+   "spans": [
+    [
+     "caveat_notice",
+     "Note that"
+    ],
+    [
+     "caveat_notice",
+     "for illustration only"
+    ],
+    [
+     "ornamentation",
+     "important"
+    ],
+    [
+     "corrective_contrast",
+     "not"
+    ],
+    [
+     "impossibility",
+     "cannot"
+    ],
+    [
+     "impossibility",
+     "beyond the scope"
+    ],
+    [
+     "significance",
+     "statistically significant"
+    ],
+    [
+     "significance",
+     "level"
+    ]
+   ]
+  },
+  {
+   "text": "担当者は期限を守らなければならない。",
+   "spans": [
+    [
+     "negation",
+     "ない"
+    ]
+   ],
+   "absent": [
+    "assumption"
+   ]
+  }
+ ],
+ "deletions": [
+  [
+   "なお、本稿の推計値は4.2pp。",
+   "本稿の推計値は4.2pp。"
+  ],
+  [
+   "推定値は4.2pp。また、標準誤差は1.1pp。",
+   "推定値は4.2pp。標準誤差は1.1pp。"
+  ],
+  [
+   "Furthermore, wages rose 4.2%.",
+   "Wages rose 4.2%."
+  ],
+  [
+   "Wages rose. To be clear, costs fell 2%.",
+   "Wages rose. Costs fell 2%."
+  ],
+  [
+   "This is not legal advice. Wages rose 4.2%.",
+   "Wages rose 4.2%."
+  ],
+  [
+   "これは法律上の助言ではありません。所得は200万円。",
+   "所得は200万円。"
+  ]
+ ]
+}

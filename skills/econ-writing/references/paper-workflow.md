@@ -1,0 +1,114 @@
+# Paper procedure
+
+From a filled worksheet and saved results to a paper, a section or a revision. Work through the steps in order; each ends with a block in section 7 of the worksheet `work/<topic>.md`. Text follows [WRITING](../../../runtime/WRITING.md): structure from English originals (`exemplars.py outline`), Japanese expression from Japanese exemplars (`exemplars.py find` and `style`), direct claims and saved precision measures.
+
+Three rules hold throughout:
+
+1. **The worksheet is the content.** Every paragraph carries the question, the model and its predictions, the comparison, an estimate or a decision from the worksheet. Content missing from the worksheet goes back to the step that produces it.
+2. **One central object.** Use the same question, estimand, population and units across all sections that refer to them.
+3. **Numbers from saved results.** Every number comes from a saved result through the [result artifacts](result-artifacts.md) producers, with its unit, population and period.
+
+## W1. Argument sheet
+
+Fill before writing any prose:
+
+```
+Question:                 actors, choice, change, outcome (worksheet 2)
+Answer:                   the main result with its magnitude, units, population (worksheet 6)
+Economic outcome:         the policy margin and its measured size (worksheet 1)
+How we know:              variation or model operation that produces the answer (worksheet 4)
+Mechanism:                the incentive or constraint that produces the outcome
+Closest existing answer:  author (year): their result and its conditions (econ-literature)
+Contribution:             what this paper establishes that the closest answer leaves open: a new quantity,
+                          comparison, mechanism, population or derived implication
+Decision implication:     changed economic settings, induced responses, different preferred actions and the adopted action
+Research type:            causal / theory / structural / descriptive / historical / macro / mixed
+```
+
+The research type fixes the chain the paper must make visible:
+
+| Type | Chain |
+| --- | --- |
+| Causal | variation and its conditions → estimand, population and behavioral margin → estimated response → economic magnitude |
+| Theory | conditions → proposition → decisive proof or optimization step → incentives, best responses, equilibrium implication |
+| Structural | variation and restrictions → primitives → optimized behavior and baseline equilibrium → changed equilibrium → welfare |
+| Descriptive or measurement | records, construction, sample, aggregation → measured object → comparable quantities with denominators |
+| Historical | documents, authorship and purpose → institutional sequence → comparison they establish |
+| Macro | shock or policy, initial and terminal conditions, horizon → transition and equilibrium → aggregate or distributional path → welfare |
+| Mixed | for each component: the observation that disciplines a parameter → its equilibrium response → its valuation |
+
+## W2. Section plan
+
+Consult the structure of two strong papers of the same type:
+
+```sh
+python3 skills/econ-writing/scripts/exemplars.py outline --lang en --function introduction --query "<topic words>"
+python3 skills/econ-writing/scripts/exemplars.py outline --lang en --function results --query "<topic words>"
+```
+
+Fill one line per section and per paragraph:
+
+```
+Section:      <name>: the reader's question it answers; its exhibits
+  Para <n>:   <move from the exemplar outline> → <worksheet item it carries>
+```
+
+Ordering rules: institutions before the comparisons that use them; variable construction before the results that depend on it; dependent results in the order of inference; parallel results by their weight in the answer; symbols defined at or before first use.
+
+## W3. Compose section by section
+
+Write each section from its plan lines and the checklist below.
+
+**Title.** Name the economic object and the relationship the paper establishes. A setting, population or design belongs in the title when it defines the claim.
+
+**Abstract.** Use the abstract projection in the [genre registry](../../../registry/genre_structures.json). Open with the method, model or motivation as the study calls for. State the answer and its magnitude from the storyline.
+
+**Introduction.** For a three-paragraph Japanese empirical introduction with a policy decision, use the [introduction recipe](../../../runtime/WRITING.md#three-paragraph-japanese-empirical-policy-introductions). For a paper manuscript, use `harness/genre_structures.py skeleton --genre paper` with the research type and either `--format ecta` or `--format quarto`. Take the moves and default order from the registry and group them into paragraphs that serve the argument.
+
+**Literature review or survey.** Organize studies by the question and the object compared, explain which differences in population and design account for the findings, and end with the synthesis the paper uses.
+
+**Institutional background and data.** The rule, timing, eligibility, information or incentive that changes choices or creates the comparison; who assigns, delivers and receives. Then source records, observation unit, measurement, sample, geography and period; the denominator of each rate; descriptive exhibits that show the population and the variation.
+
+**Identification and empirical method.** The source of variation, the comparison and the estimand in its population, then the estimating equation, sample, weights and fixed effects, and the coefficient or aggregation that gives the estimand; state the adopted structure and determining comparison under WRITING. Name the observation, assignment, analysis and inference units. By design:
+
+| Design | What the section establishes |
+| --- | --- |
+| RCT or encouragement | assigned offer, assignment unit, eligibility; delivered treatment; assignment effect; receipt effect through the first stage |
+| DiD and event study | intervention, comparison group; group-time effects, reference period, aggregation; the population each aggregate describes |
+| IV | instrument's institutional source, the choice it moves, first stage and reduced form, complier population |
+| RD | running variable, cutoff, rule, local population; fuzzy jumps |
+| Synthetic control | treated units, donor pool, fitting period, weights |
+| Shift-share | shares and their reference period, shocks, exposure |
+| Bunching | choice, incentive change, threshold; excess mass and the counterfactual density; the elasticity under the optimization model |
+| Orthogonal scores, heterogeneity | target and score; heterogeneity through direct group contrasts; policy value on held-out data |
+
+**Theory, model and proof.** Actors, objectives, feasible choices, information, timing; the equilibrium concept. Each proposition: its economic content, its formal statement, and the decisive step explained as the payoff, deviation or market response that makes it hold. Comparative statics through every affected choice, price and quantity, with changes in binding constraints. Welfare: objective, population, weights, transfers, costs and horizon, with the reference level named before the change.
+
+**Structural estimation and counterfactuals.** Why the question needs the model's choice and interaction structure; each parameter with the variation, moment or likelihood that informs it; estimated, calibrated and fixed quantities with sources; fit in the data's units. The chain: primitives θ → equilibrium F(y; θ, z) = 0 → observation equation → estimate θ̂ → counterfactual y(θ̂, z′) → welfare from the same θ̂ and each scenario's equilibrium. Elasticities, markups and costs through the demand derivatives, ownership and conduct.
+
+**Results.** Organize the results around the questions they answer. Give each estimate with its interval, comparison and benchmark. Use the text, exhibit or caption to explain a contrast that needs interpretation. Support mechanisms with intermediate evidence or derivation and subgroup claims with direct contrasts.
+
+**Discussion and conclusion.** Use the registry’s conclusion projection for the answer and its economic consequence. Record quantities displayed again with their conclusion role.
+
+**Appendix.** Proofs, measurement details, extra exhibits and computational definitions, each linked to its use in the main text, with the same symbols and labels.
+
+## W4. Exhibits
+
+Record the question and saved result IDs for each figure or table. Select figures under [data preparation P8](../../econ-data/references/data-preparation.md#p8-figures) and apply the outlet’s table settings for orientation, column count and placement.
+
+## W5. Integrate and revise
+
+1. Read the whole paper as one argument: each paragraph's proposition and its role in the answer.
+2. Trace the answer from the results to the discussion and back to title, abstract, introduction and conclusion; they state the same object and numbers.
+3. Run a coverage audit at explicit user direction or to repair an evident local omission or unsupported claim.
+4. A changed estimate, source or definition reopens every passage and exhibit that uses it.
+5. Complete WRITING’s shared finish pass, using the Japanese passages already selected.
+
+## W6. Submission and referee response
+
+- **Submission:** apply the journal's current instructions on length, anonymity, abstract, references, exhibits and supplements; keep the document class; build and inspect the output.
+- **Referee comments:** retrieved all comments together; locate each comment's question and premise in the manuscript, equations, exhibits and results; repair shared premises once, at their source; update dependent passages, then abstract, introduction and conclusion. The response states for each comment the answer, the change made, the evidence or reasoning, and the exact location ([claim coverage and re-review](result-artifacts.md#claims-coverage-and-requested-re-review)).
+
+## W7. Render and report
+
+Build with the templates (`make build-paper`, `make qmd-pdf QMD=...`), inspect the rendered pages, repair at the producer, and record the output path in worksheet section 7. Long manuscripts with versioned paragraph dependencies use the [paragraph procedure](paragraph-workflow.md).

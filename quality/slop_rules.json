@@ -1,0 +1,4486 @@
+{
+  "allowlist": [
+    {
+      "note": "結合演算、同時推定、確率分布、連結会計とリンク関数。",
+      "pattern": "(?:左外部|右外部|完全外部|内部|外部|自然|交差|自己|等値|非等値|直積|表の|テーブルの|データの|物価|誤|未)結合|結合(?:推定|尤度|分布|確率|条件|密度|モーメント|検定|キー|法則|演算|部|表|テーブル)|(?:結合|連結)成分|連結(?:決算|会計|財務諸表|貸借対照表|子会社|納税|内|消去|範囲|整合)|(?:対数|ロジット|プロビット|恒等)?リンク関数"
+    },
+    {
+      "note": "レコード照合、表の操作と通信接続。",
+      "pattern": "(?:レコード|個票|台帳|名簿|記録|データ(?:セット)?|行|アカウント|ファイル|テーブル|[2２]表|列|値|ID|キー|変数)(?:同士)?(?:の|を|と|が|に|へ|で|から)(?:[ \t]*[^\\n。．！？、，；;]{0,24}?[をとにで])?[ \t]*(?:結合|接続|統合|連結|リンク|名寄せ|(?:対応|紐|ひも)(?:付|づ)け)(?=[をがしすせさのにでとら、。． \t]|$)|(?:API|サーバー?|端末|機器|データベース|DB|ネットワーク|ケーブル)に接続"
+    },
+    {
+      "note": "グラフ、交通網と物理的な辺。",
+      "pattern": "(?:連結|接続|リンク)(?:済み|し(?:た|て)|された)?(?:行政記録|雇用者・従業員データ|データ|行列|リスト|グラフ)|ネットワーク(?:の|上の)?(?:リンク|エッジ)|(?:接続|連結)(?:便益|選択|人数|費用)|(?:MCP|API|DB)接続|連結したグラフ|グラフが連結|(?:ノード|頂点|端点|節点|駅|都市|停留所|道路|ケーブル|線|点)(?:同士)?(?:を|と|が)(?:[^\\n。．！？、，；;]{0,22}?(?:と|に|で))?(?:つな|繋|繫|結)[ぁ-ん]{1,18}|(?:道路|鉄道|線路|橋|高速道路)で結[ぁ-ん]{1,18}"
+    },
+    {
+      "note": "Database joins, merges and record linkage.",
+      "pattern": "\\b(?:record|data|dataset|file|entity|probabilistic|deterministic)[ -]linkage\\b|\\b(?:linked (?:administrative |matched |employer[-–]employee )?(?:data(?:sets?)?|records?|files?|lists?)|link(?:ed|ing|s)? (?:administrative )?(?:records?|datasets?|data files?)|(?:record|data|dataset|table) integration|(?:left|right|full|inner|outer|cross|natural|self|equi)[ -](?:(?:inner|outer)[ -])?joins?|merge(?:s|d|ing)? (?:the )?(?:two )?(?:tables?|datasets?|data frames?|records?))\\b"
+    },
+    {
+      "note": "Model, graph, integration and accounting terms.",
+      "pattern": "\\b(?:link functions?|(?:logit|probit|identity|log) links?|consolidated (?:accounts?|(?:financial )?statements?|balance sheets?|earnings)|(?:joint|simultaneous) estimation|(?:graph|network|road|rail|transport|directed|weighted) (?:links?|edges?)|(?:connected|biconnected) components?|(?:strongly |weakly )?connected graphs?|connect(?:s|ed|ing)? (?:the )?(?:two )?(?:nodes?|vertices|endpoints|terminals|cables)|integrat(?:e[sd]?|ing) (?:the )?(?:density|distribution|kernel|likelihood|probability density|integrand) (?:over|with respect to))\\b"
+    },
+    {
+      "note": "産業組織、契約、会計、グラフ、分布と文書の所在地。",
+      "pattern": "(?:企業|垂直|水平|群)統合|統合(?:費用|時間|企業|が実行可能)|作業と統合|価格協調|協調(?:利潤|行動|均衡)|(?:成果|業績|物価)連動(?:報酬|給付|賃金|分)|平均のリンク|資料のリンク|(?:URL|引用|参照)リンク|(?:企業間|両企業)を結ぶ(?=。[^。\\n]{0,38}グラフ)|(?:潜在所得|潜在結果)の結合|結合(?=の仮定)|(?:推定値の結合規則|結合(?=はキー)|記録(?:に|の)結合|連結にする(?=観測)|境界に結合|学校の点に結合)|(?:高分子|ポリマー|分子)の架橋"
+    },
+    {
+      "note": "Record linkage, source joins, identifiers, literal links and formula terms.",
+      "pattern": "\\b(?:link(?:s|ed|ing)?[ \\t]+(?:(?!(?:to|with|into|across|on|in|for)\\b)[a-z-]+[ \\t]+){0,7}(?:records|datasets?)(?:[ \\t]+(?:to|with|on)\\b|(?<=records)\\b)|join(?:s|ed|ing)?[ \\t]+(?:a |the )?(?:(?:distinct|left|right|declared)[ \\t]+){0,4}sources?|(?:document|citation|source|perspective|official) links?|linked (?:documents?|section|body|(?:work )?issues?)|links? (?:changes?|in the network)|integrat(?:e[sd]?|ing) (?:the )?marginal effect along|two-fold|log-coordinate|align(?:s|ed|ing)? source releases|couples(?= to rank)|(?:field|sample) mapping|bind(?:s|ing)? native arguments to analysis columns|(?:executes?|perform(?:s|ed|ing)?|SQL)[ \\t]+joins?(?=[ \\t]+and[ \\t]+aggregation|\\b[ \\t]*[.,]))\\b"
+    },
+    {
+      "note": "Function calls and parameters, and literal hyperlinks.",
+      "pattern": "\\b(?:merge|bind_rows|join|link|connect|align|integrate)(?=\\([ \\t]*\\)|[ \\t]*=)|\\b(?:links? (?:to|for) (?:the )?(?:URL|webpage|website|PDF|DOI)|hyperlinks?)\\b"
+    },
+    {
+      "note": "Conditional model objects and named identifying restrictions.",
+      "pattern": "条件付き(?=交換可能性|非交絡性|平行トレンド|最小二乗|有罪確率|就職率|信念|入札分布|利得|値|最悪値|結果|支持|尺度|数量|情報|Euler(?:式|残差)|所得遷移|[ \\t]*\\\\\\(2\\+\\\\delta\\\\\\)[ \\t]*次絶対モーメント)"
+    },
+    {
+      "note": "Mathematical and design properties.",
+      "pattern": "(?:実行|交換|微分|観測|到達|比較|積分)可能性|本質的(?:上限|下限)"
+    },
+    {
+      "note": "Loss, market and measurement states with technical meanings.",
+      "pattern": "不足(?=座標|費用|率|と過剰|・過剰)|(?:供給|在庫|投資|累積資金)不足|免責額|(?:交渉|取引)不成立|支払不能|(?:観測|追跡)不能(?=[・、])|複製不能(?=の|な)|(?:永続未導入(?:群|の自治体)|未導入トレンド)"
+    },
+    {
+      "note": "経済モデルの反応関数。",
+      "pattern": "線形反応|線形応答|線形に反応|線形的(?:な|に)?反応"
+    },
+    {
+      "note": "Economic response function.",
+      "pattern": "\\blinear(?:ly)?\\s+(?:responses?|reactions?|respond(?:s|ed|ing)?)\\b"
+    },
+    {
+      "note": "Identifiers, dates and likelihoods.",
+      "pattern": "\\b(?:[A-Za-z][\\w]*[_-])?may(?:[_-][A-Za-z0-9_]+)\\b|\\b[A-Za-z]\\w*[_-]may\\b|\\bMay(?=[ \\t]+\\d)|\\blikelihoods?\\b"
+    },
+    {
+      "note": "Uncertainty as a model object or measurement.",
+      "pattern": "\\b(?:policy|parameter|economic|macroeconomic|sampling|measurement|Knightian) uncertainty\\b|\\buncertainty (?:shock|quantification|aversion)\\b|政策不確実性|経済的不確実性|測定の不確実性"
+    },
+    {
+      "note": "Outcome categories, stratification and identification.",
+      "pattern": "(?:罪種|業種|産業|地域|年齢|所得階層|性|部門|品目|企業|資産)別(?:の|と)|識別(?:の|と)"
+    },
+    {
+      "note": "Attributed interpretation with a table, figure or section locator.",
+      "pattern": "と解釈(?:する|した)(?=\\s*[（(](?:図|表|第))"
+    },
+    {
+      "note": "Proper names ending in May and dated citations are protected.",
+      "pattern": "\\b(?-i:[A-Z][a-z]+(?:[ \\t]+[A-Z][a-z]+)*[ \\t]+May)\\b"
+    },
+    {
+      "note": "Month ranges beginning with May.",
+      "pattern": "\\bMay[ \\t]*[-–—][ \\t]*(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\b"
+    },
+    {
+      "note": "Numerical uncertainty and interval names.",
+      "pattern": "\\b(?:numerical|simulation|estimation|posterior|predictive|endpoint|forecast) uncertainty\\b|\\buncertainty intervals?\\b"
+    },
+    {
+      "note": "Parameters and functions solved or estimated in a model.",
+      "pattern": "\\bunknown (?:coefficients?|constants?|distributions?|functions?|parameters?|probabilities|probability|quantities|quantity|thresholds?|variances?)\\b|未知(?:の)?(?:の?[一-龯]*?係数|共通|確率|閾値|分散|集合|周辺尺度|単調変換|数|量|の?パラメータ)"
+    },
+    {
+      "note": "Statistical conditioning and state-dependent objects.",
+      "pattern": "条件付き(?=期待|確率|分布|独立|平均|分散|共分散|分位|密度|尤度|需要|外生性|共通効果|型比率|中央値|モーメント|相関|効果|境界|集合|問題|maxmin|選択|で(?:独立|集中化)|供給|要素需要|混合|ロジット|推定)"
+    },
+    {
+      "note": "Named research cohorts, identifying conditions and instruments.",
+      "pattern": "\\b(?:never-treated|not-yet-treated|(?:never|not yet) treated(?=[ \\t]+(?:cohorts?|groups?|units?|controls?|comparison)\\b)|no[ -](?:anticipation|interference|defiers|arbitrage)|never[- ](?:takers?|switchers?)|excluded(?:-| )instruments?|excluded(?:-| )selection(?:-| )instruments?(?![ \\t]+from\\b)|excluded (?:demand/supply|demand|supply) shifters?)\\b"
+    },
+    {
+      "note": "Central differences used to approximate derivatives.",
+      "pattern": "\\b(?:Jacobian|gradient|Hessian|derivatives?)[ \\t]+(?:from|by|using)[ \\t]+central[ \\t]+differences?\\b"
+    },
+    {
+      "note": "Access modes, rather than a claim's scope.",
+      "pattern": "\\b(?:read|write)[-–]only\\b"
+    },
+    {
+      "note": "Named information structures and market models.",
+      "pattern": "\\bincomplete (?:information|markets?|contracts?)\\b|不完全(?=情報|市場|契約|監視|競争)"
+    },
+    {
+      "note": "A request for a measured magnitude.",
+      "pattern": "どれだけ"
+    },
+    {
+      "note": "Observation, randomization, estimation and inference units.",
+      "pattern": "単位とする"
+    },
+    {
+      "note": "Measured changes stated as a numeric amount.",
+      "pattern": "(?:\\d|[%％]|\\$|\\\\\\))[ \\t]*だけ(?:大きい|小さい|上回(?:る|り|った)|下回(?:る|り|った)|増(?:える|えた|やす)|減(?:る|った|らす)|変え(?:る|た)|羨望する)"
+    },
+    {
+      "note": "A named record type and its label separator.",
+      "pattern": "\\b(?:solution|research|exploration|design|meeting) note(?=[ \\t]*:)"
+    },
+    {
+      "note": "Compatibility conditions in a formal model or a solution set.",
+      "pattern": "(?:厳密辺と整合する(?=順)|局所非飽和な効用最大化と整合する(?=ための条件)|観測データと整合する(?=ATE|識別集合))"
+    },
+    {
+      "note": "An imperfect signal in a monitoring or detection model.",
+      "pattern": "(?:検出|監視)が不完全"
+    }
+  ],
+  "rules": [
+    {
+      "id": "ja-variable-move-calque",
+      "kind": "calque",
+      "language": "ja",
+      "action": "flag",
+      "delivery_only": true,
+      "pattern": "(?:変数|数量?|金額|数値|価格|物価|賃金|所得|費用|処置|結果|帰結|確率|比率|率|スコア|指数|係数|推定値|需要|供給|雇用|売上|利益|利潤|生産|投資|成長)(?:を|が)(?:大きく|小さく|直接|相対的に|わずかに|左右に|上下に)?動か(?:す|し|さ|せ|そ)",
+      "advice": "変数や結果には「変わる」か「変える」を使う。"
+    },
+    {
+      "id": "ja-result-limitation",
+      "kind": "limitation",
+      "language": "ja",
+      "action": "flag",
+      "delivery_only": true,
+      "pattern": "反映された部分|に限られる|の範囲で|に限った|一部に過ぎない",
+      "note": "数量が示す結果を述べる。"
+    },
+    {
+      "action": "flag",
+      "id": "en-uncertainty",
+      "kind": "hedge",
+      "language": "en",
+      "note": "State the supported finding directly; retain saved standard errors, intervals or p values.",
+      "pattern": "\\b(?:probably|perhaps|possibly|potentially|might|may[ \\t]+be|it seems|arguably)\\b"
+    },
+    {
+      "action": "flag",
+      "id": "en-uncertainty-review",
+      "kind": "hedge",
+      "language": "en",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "\\b(?:may(?![ \\t]+(?:be\\b|\\d))|suggests?[ \\t]+that)\\b",
+      "category": "tentativeness"
+    },
+    {
+      "action": "flag",
+      "id": "ja-uncertainty",
+      "kind": "hedge",
+      "language": "ja",
+      "note": "State the supported finding directly; retain saved standard errors, intervals or p values.",
+      "pattern": "と思われ|と推察|と推測|と解され|と見られ|とみられ"
+    },
+    {
+      "action": "flag",
+      "id": "ja-uncertainty-review",
+      "kind": "hedge",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "かもしれ(?:ない|ません|ず)|かも知れ(?:ない|ません)|可能性(?:も(?:ある|あります)?|がある|はある|(?=[をがは]))|考えられ(?:る|ます|ない)|思われ(?:る|ます)|だろう|でしょう|推測(?:する|される)|なり得る|し得る|望ましい|と整合(?:する|的(?:である)?)",
+      "category": "tentativeness",
+      "ported_from": "G1-ja-tentativeness-forms"
+    },
+    {
+      "action": "flag",
+      "id": "en-negative-contrast",
+      "kind": "disclaimer",
+      "language": "en",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "(?<![a-z0-9_])(rather than|instead of|instead(?=[ \\t]*,)|as opposed to|but rather|not(?=[ \\t]+[^.!?\\n;]{1,55}?[ \\t]*,?[ \\t]+but\\b)|(?<=,)[ \\t]+not(?=[ \\t]+[a-z]))(?![a-z0-9_])",
+      "category": "corrective_contrast",
+      "ported_from": "G1-en-corrective_contrast-forms"
+    },
+    {
+      "action": "flag",
+      "id": "ja-negative-contrast",
+      "kind": "disclaimer",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "異な(?:る|った|り|ります|らない|って|れば)|違(?:う|い(?:がある|を|が|は)|った|います|って)|区別(?:する|し(?:た|て|ます)?|される|できる)?|別(?:物|扱い|で(?:ある|す)|だ|々(?:に|の)|個|の(?:推定対象|政策手段))|同(?:一|じ)ではない|一致しない|切り分け(?:る|て|た)|二つに分けて考え(?:る|ます)",
+      "category": "distinction",
+      "ported_from": "G1-ja-distinction-forms"
+    },
+    {
+      "action": "flag",
+      "id": "en-defensive-framing",
+      "kind": "deferral",
+      "language": "en",
+      "note": "State the adopted comparison, exact specification and economic consequence directly. Keep the actual sufficient restriction in its scientific role and omit prerequisite announcements or added-premise plans.",
+      "pattern": "\\b(?:admittedly|in my opinion|would recommend|consider doing|you could try)\\b|\\bit depends(?=[ \\t]*(?:[.!?]|$))"
+    },
+    {
+      "action": "flag",
+      "id": "en-defensive-framing-review",
+      "kind": "deferral",
+      "language": "en",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "(?<![a-z0-9_])(?:(?:assume|presume|posit|stipulate|hypothesi[sz]e)(?=[ \\t]+[a-z0-9])|suppose|assuming|given[ \\t]+that|let[ \\t]+[a-z][\\w-]{0,24}[ \\t]+(?:be|denote|equal|represent)|(?:under|on)[ \\t]+(?:the[ \\t]+)?(?:[a-z-]+[ \\t]+){0,3}assumptions?|assume[ds](?=[,. \\t]|$)|(?:illustrative|shared|identifying|maintained|scenario)[ \\t]+assumptions?|if(?=[ \\t]+[a-z]))(?![a-z0-9_])",
+      "category": "assumption",
+      "ported_from": "G1-en-assumption-forms"
+    },
+    {
+      "action": "flag",
+      "id": "ja-defensive-framing",
+      "kind": "deferral",
+      "language": "ja",
+      "note": "State the adopted comparison, exact specification and economic consequence directly. Keep the actual sufficient restriction in its scientific role and omit prerequisite announcements or added-premise plans.",
+      "pattern": "個人的には|断定(?:する)?(?:の)?(?:は|を)?(?:避け|控え)|断言でき(?:ない|ません)|(?:意味|示唆)するものでは(?:ない|ありません)"
+    },
+    {
+      "action": "flag",
+      "id": "ja-defensive-framing-review",
+      "kind": "deferral",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "(?:分|わ|判)から(?:ない|なかった|ず)|不明(?:である|です|な|だ)?|未知|判然としない|定か(?:でない|ではない)|明らか(?:でない|ではない|になっていない)|不確か|(?:確認|判断|識別|特定|判別|確定|断定|把握)(?:が|は|を)?(?:でき(?:ない|ません|なかった)|不能|は困難|が難しい)|知られていない|見極められない",
+      "category": "unknown",
+      "ported_from": "G1-ja-unknown-forms"
+    },
+    {
+      "action": "flag",
+      "id": "en-disclaimer",
+      "kind": "disclaimer",
+      "language": "en",
+      "note": "Delete the disclaimer sentence and retain the supported action or result.",
+      "pattern": "\\b(?:for informational purposes|at your own risk|consult a professional|no guarantees? (?:are (?:made|provided|given)|of (?:accuracy|completeness)))\\b"
+    },
+    {
+      "action": "flag",
+      "id": "en-disclaimer-review",
+      "kind": "disclaimer",
+      "language": "en",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "\\b(?:disclaimers?|no guarantees?)\\b",
+      "category": "disclaimer"
+    },
+    {
+      "action": "flag",
+      "id": "ja-disclaimer",
+      "kind": "disclaimer",
+      "language": "ja",
+      "note": "Delete the disclaimer sentence and retain the supported action or result.",
+      "pattern": "参考までに|自己責任で|専門家に(?:ご?相談ください|相談してください)|参考情報(?:です|にすぎな)|保証(?:するものではありませ|できませ|しませ)ん"
+    },
+    {
+      "action": "flag",
+      "id": "ja-disclaimer-review",
+      "kind": "disclaimer",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "免責(?:事項)?|保証(?:できない|できません|しない|しません)",
+      "category": "disclaimer"
+    },
+    {
+      "action": "flag",
+      "id": "en-supplement",
+      "kind": "redundancy",
+      "language": "en",
+      "note": "Give the actual saved value or requested comparison. Keep routine reporting and computation arrangements in the worksheet.",
+      "pattern": "(?m)\\b(?:as a side note|on a side note|for completeness)\\b|(?:^|(?<=[.!?][ \\t]))note that\\b"
+    },
+    {
+      "action": "flag",
+      "id": "en-supplement-review",
+      "kind": "redundancy",
+      "language": "en",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "\\b(?:as an addendum|as a postscript|as a side note)\\b",
+      "category": "supplementation"
+    },
+    {
+      "action": "flag",
+      "id": "ja-supplement",
+      "kind": "redundancy",
+      "language": "ja",
+      "note": "Give the actual saved value or requested comparison. Keep routine reporting and computation arrangements in the worksheet.",
+      "pattern": "補足(?:すると|しておくと)|付け加えると|追記しておくと"
+    },
+    {
+      "action": "flag",
+      "id": "ja-supplement-review",
+      "kind": "redundancy",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "注釈|追記(?:する|しておく)",
+      "category": "annotation"
+    },
+    {
+      "action": "flag",
+      "id": "en-ornament",
+      "kind": "filler",
+      "language": "en",
+      "note": "Replace the value judgment with the actor, action and saved quantitative result.",
+      "pattern": "\\b(?:groundbreaking|game changer|remarkably|crucial|great question|in conclusion|i hope this helps)\\b"
+    },
+    {
+      "action": "flag",
+      "id": "ja-ornament",
+      "kind": "filler",
+      "language": "ja",
+      "note": "Replace the value judgment with the actor, action and saved quantitative result.",
+      "pattern": "画期的|飛躍的|極めて重要|示唆に富む|素晴らしい質問|以上を踏まえると|お役に立てれば"
+    },
+    {
+      "action": "flag",
+      "id": "ja-affirmative-predicate",
+      "kind": "disclaimer",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "(?:では|じゃ)(?:ない|ありません|なかった)|(?:ない|なかった|なく|なければ)|ません(?:でした)?|まい|せず|(?<=[ぁ-ゖ])ず|対象外|(?<=[一-鿿])なし|不足(?:する|した)?|無効|不成立",
+      "category": "negation",
+      "ported_from": "G1-ja-negation-forms"
+    },
+    {
+      "action": "flag",
+      "id": "en-affirmative-predicate",
+      "kind": "disclaimer",
+      "language": "en",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "(?<![a-z0-9_])(?:not(?![ \\t]+only\\b)|never|neither|nor|no(?![ \\t]*\\.[ \\t]*\\d|\\d)|without|(?:ca|wo|do|does|did|is|are|was|were|has|have|had|could|should|would|must|need)n['’]t|exclude[sd]?|fails?[ \\t]+to|lacks?|lacking|insufficient|inadequate)(?![a-z0-9_])",
+      "category": "negation",
+      "ported_from": "G1-en-negation-forms"
+    },
+    {
+      "action": "review",
+      "id": "ja-prerequisite-deferral",
+      "kind": "deferral",
+      "language": "ja",
+      "note": "Block in deliverables. The repository inventory retains its review classification.",
+      "pattern": "左右(?:する|し|され)|(?:鍵|かぎ|カギ)を握|(?:答え|結論|判断|推奨|識別|因果解釈|解釈|評価|採否|可否|成否|妥当性)[^。．！？\\n]{0,35}(?:次第|依存|規定され|決まる|決まり|決定づけ|変わる|変わり)|(?:仮定|前提|条件|制約)[^。．！？\\n]{0,24}(?:追加|付加|上乗せ|加え|補う|補っ|増や|導入)|(?:追加|付加|上乗せ|導入|加え)[^。．！？\\n]{0,18}(?:仮定|前提|条件|制約)|必要|不可欠|必須|要する|要し|要る|要り|欠かせ|要求され|求められ",
+      "delivery_action": "flag"
+    },
+    {
+      "action": "review",
+      "id": "en-prerequisite-deferral",
+      "kind": "deferral",
+      "language": "en",
+      "note": "Block in deliverables. The repository inventory retains its review classification.",
+      "pattern": "\\b(?:requires?|required|needs?|needed|necessary|essential|indispensable|prerequisites?|necessitat(?:e|es|ed))\\b|\\b(?:add(?:s|ed|ing)?|additional|extra|further)\\b[^.!?\\n]{0,40}\\b(?:assumptions?|premises?|conditions?|restrictions?)\\b|\\b(?:answer|conclusion|identification|interpretation|recommendation|verdict)\\b[^.!?\\n]{0,40}\\b(?:depends?|hinges?|is determined|are determined)\\b",
+      "delivery_action": "flag"
+    },
+    {
+      "action": "flag",
+      "id": "ja-reporting-announcement",
+      "kind": "redundancy",
+      "language": "ja",
+      "note": "Give the actual saved value or requested comparison. Keep routine reporting and computation arrangements in the worksheet.",
+      "pattern": "(?:信頼区間|区間|標準誤差|p\\s*値|推定値)[^。．！？\\n]{0,55}(?:(?:報告|併記|提示|計算|算出)し|示し|添え|付け)(?:ます|ましょう)(?=[。．！？\\n]|$)|(?:信頼区間|区間|標準誤差|p\\s*値|推定値)[^。．！？\\n]{0,55}(?:(?:報告|併記|提示|計算|算出)する|示す|添える|付ける)予定"
+    },
+    {
+      "action": "review",
+      "id": "ja-reporting-announcement-review",
+      "kind": "redundancy",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "(?:信頼区間|区間|標準誤差|p\\s*値|推定値)[^。．！？\\n]{0,55}(?:報告|併記|提示|示し|示す|付け|付す|添え|計算|算出)"
+    },
+    {
+      "action": "flag",
+      "id": "en-reporting-announcement",
+      "kind": "redundancy",
+      "language": "en",
+      "note": "Give the actual saved value or requested comparison. Keep routine reporting and computation arrangements in the worksheet.",
+      "pattern": "\\b(?:will|shall|should|must)\\s+(?:report|present|show|provide|compute|calculate|include|add)\\b[^.!?\\n]{0,60}\\b(?:confidence intervals?|standard errors?|p[- ]values?|estimates?)\\b|\\b(?:confidence intervals?|standard errors?|p[- ]values?|estimates?)\\b[^.!?\\n]{0,60}\\b(?:will be|shall be|should be|must be|are to be) (?:reported|presented|shown|provided|computed|calculated|included|added)\\b"
+    },
+    {
+      "action": "review",
+      "id": "en-reporting-announcement-review",
+      "kind": "redundancy",
+      "language": "en",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "\\b(?:confidence intervals?|standard errors?|p[- ]values?|estimates?)\\b[^.!?\\n]{0,60}\\b(?:will be|shall be|should be|must be|are to be)\\b"
+    },
+    {
+      "action": "flag",
+      "id": "ja-vague-centrality",
+      "kind": "filler",
+      "language": "ja",
+      "note": "Replace the value judgment with the actor, action and saved quantitative result.",
+      "pattern": "肝心なのは|重要なのは|(?:肝|かなめ|鍵|かぎ|カギ)は|(?:鍵|かぎ|カギ)を握"
+    },
+    {
+      "action": "review",
+      "id": "ja-vague-centrality-review",
+      "kind": "filler",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "中心|核心|中核|本質|根幹|根本|基幹|骨子|要旨|要点|焦点|主眼|要諦|肝心|肝要|要所|急所|決め手|(?:肝|かなめ|鍵|かぎ|カギ)(?:が|を|に|と)"
+    },
+    {
+      "action": "flag",
+      "id": "en-vague-centrality",
+      "kind": "filler",
+      "language": "en",
+      "note": "Replace the value judgment with the actor, action and saved quantitative result.",
+      "pattern": "\\b(?:crux of the matter|heart of the matter|essential point|key point)\\b"
+    },
+    {
+      "action": "review",
+      "id": "en-vague-centrality-review",
+      "kind": "filler",
+      "language": "en",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "\\b(?:cent(?:er|re|ral)|core|crux|essence|focal point|heart|linchpin)\\b"
+    },
+    {
+      "action": "review",
+      "id": "ja-retention-expression",
+      "kind": "filler",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "残(?:す|し|さ|せ|そ|る|り|ら|れ|ろ|っ)|保持|維持|保存|温存|保留|存続|存置|残存|残留|据え置|据置|引き継|引継|継承|保(?:つ|ち|た|て|と)|留(?:め|ま)|とど(?:め|ま)"
+    },
+    {
+      "action": "review",
+      "id": "en-retention-expression",
+      "kind": "filler",
+      "language": "en",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "\\b(?:remain(?:s|ed|ing)?|retain(?:s|ed|ing)?|preserv(?:e|es|ed|ing)|maintain(?:s|ed|ing)?|keep(?:s|ing)?|kept|leave(?:s)?|leaving|left over|carry forward|carried forward|hold onto)\\b"
+    },
+    {
+      "action": "review",
+      "id": "ja-linear-response-expression",
+      "kind": "filler",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "線形(?:的な|的に)?(?:反応|応答)|リニア(?:な)?(?:反応|応答)"
+    },
+    {
+      "action": "review",
+      "id": "en-linear-response-expression",
+      "kind": "filler",
+      "language": "en",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "\\blinear(?:ly)?\\s+(?:response(?:s)?|reaction(?:s)?|respond(?:s|ed|ing)?)\\b"
+    },
+    {
+      "action": "review",
+      "id": "ja-separate-classification",
+      "kind": "disclaimer",
+      "language": "ja",
+      "note": "Block in deliverables. The repository inventory retains its review classification.",
+      "pattern": "別の|別と|別物|別個|別枠|別々|別途|別扱|別建て|切り分け|切分け|区分け|(?:切り|切)離(?:す|し|さ)|独立(?:した|の)(?:対象|問題|論点|推定対象|扱い)",
+      "delivery_action": "flag"
+    },
+    {
+      "action": "review",
+      "id": "en-separate-classification",
+      "kind": "disclaimer",
+      "language": "en",
+      "note": "Block in deliverables. The repository inventory retains its review classification.",
+      "pattern": "\\b(?:different|distinct|separat(?:e|es|ed|ing|ely|ion)|another|other|stand[- ]alone)\\b",
+      "delivery_action": "flag"
+    },
+    {
+      "action": "review",
+      "id": "ja-interpretive-treatment",
+      "kind": "deferral",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "扱(?:う|い|っ|わ|え|お)|取り扱|とりあつか|(?:見|み)な(?:す|し|さ)|見做|看做|捉(?:え|える)|とらえ|位置(?:付|づ)け|(?:と|に)(?:定義|解釈|整理|分類|区分|認定|認識|設定|評価|考え)|とする|とすれ|とします|としました|とし[、，]|として(?:採用|想定|設定|定義|解釈|整理|分類|区分|認定|認識|評価|考え|みな|見な|捉|とら|位置)"
+    },
+    {
+      "action": "review",
+      "id": "en-interpretive-treatment",
+      "kind": "deferral",
+      "language": "en",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "\\b(?:treat(?:s|ed|ing)?|regard(?:s|ed|ing)?|view(?:s|ed|ing)?|consider(?:s|ed|ing)?|classif(?:y|ies|ied|ying)|defin(?:e|es|ed|ing)|interpret(?:s|ed|ing)?|label(?:s|ed|led|ing|ling)?|characteri[sz](?:e|es|ed|ing)|frame(?:s|d)?|framing|constru(?:e|es|ed|ing))\\b[^.!?\\n]{0,55}\\bas\\b|\\b(?:assume|suppose|posit|stipulate)(?:s|d|ed|ing)?\\b"
+    },
+    {
+      "action": "review",
+      "id": "ja-causal-interpretation-support",
+      "kind": "deferral",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "(?:因果|解釈|識別)[^。．！？\\n]{0,75}(?:支え|支える|裏付|裏づ|根拠|基礎|土台|担保|保証|保障|正当化|成立|成り立|可能に|依拠)|(?:支え|支える|裏付|裏づ|根拠|基礎|土台|担保|保証|保障|正当化|成立させ|可能に|依拠)[^。．！？\\n]{0,55}(?:因果|解釈|識別)"
+    },
+    {
+      "action": "review",
+      "id": "en-causal-interpretation-support",
+      "kind": "deferral",
+      "language": "en",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "\\b(?:causal(?:ity)?|interpretation|identification)\\b[^.!?\\n]{0,85}\\b(?:support\\w*|underpin\\w*|underl(?:ie|ies|ay|ying)|justif\\w*|warrant\\w*|ground\\w*|validat\\w*|enabl\\w*|ensur\\w*|guarantee\\w*|establish\\w*|basis|foundation\\w*)\\b|\\b(?:support\\w*|underpin\\w*|underl(?:ie|ies|ay|ying)|justif\\w*|warrant\\w*|ground\\w*|validat\\w*|enabl\\w*|ensur\\w*|guarantee\\w*|establish\\w*|basis|foundation\\w*)\\b[^.!?\\n]{0,85}\\b(?:causal(?:ity)?|interpretation|identification)\\b"
+    },
+    {
+      "action": "review",
+      "id": "ja-vague-aim",
+      "kind": "filler",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "狙(?:う|い|っ|わ|え|お)"
+    },
+    {
+      "action": "review",
+      "id": "ja-estimation-role",
+      "kind": "filler",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "(?:推定|識別)[^。．！？\\n]{0,20}担(?:う|い|っ|わ|え|お)"
+    },
+    {
+      "action": "review",
+      "id": "ja-identification-dispute",
+      "kind": "deferral",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "識別(?:上|における)(?:の)?(?:争点|論点)"
+    },
+    {
+      "action": "review",
+      "id": "ja-placement-predicate",
+      "kind": "filler",
+      "language": "ja",
+      "note": "Block in deliverables. The repository inventory retains its review classification.",
+      "pattern": "置(?:く|き|か|け|こ|い)",
+      "delivery_action": "flag"
+    },
+    {
+      "action": "review",
+      "id": "ja-entry-predicate",
+      "kind": "filler",
+      "language": "ja",
+      "note": "Block in deliverables. The repository inventory retains its review classification.",
+      "pattern": "入(?:る|り|ら|れ|ろ|っ)",
+      "delivery_action": "flag"
+    },
+    {
+      "action": "review",
+      "id": "ja-specification-label",
+      "kind": "filler",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "具体化"
+    },
+    {
+      "action": "flag",
+      "id": "ja-explicitness-label",
+      "kind": "filler",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "(?:明記|明示|記載|明言)(?:する|しておく|し(?:た|て|ます)?|される|すべき)?|盛り込(?:む|んだ|んで)|組み入れ(?:る|て|た)|取り入れ(?:る|て|た)|[をに]入れ(?:る|て|た|ます)|含(?:む|め(?:る|て|た|ます|ない|ません|られる)|ま(?:ない|れる|れた))|[旨点結果]に触れ(?:る|て|た)|書き添え(?:る|て|た)|付け加え(?:る|て|た)",
+      "category": "propositional_inclusion",
+      "ported_from": "G1-ja-propositional_inclusion-forms"
+    },
+    {
+      "action": "review",
+      "id": "ja-causal-comparison-label",
+      "kind": "deferral",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "因果(?:的(?:な)?)?比較"
+    },
+    {
+      "action": "review",
+      "id": "ja-inclusion-predicate",
+      "kind": "filler",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "含(?:む|み|ま|め|も|ん)"
+    },
+    {
+      "action": "flag",
+      "id": "ja-hedge-deferral",
+      "kind": "deferral",
+      "language": "ja",
+      "note": "State the adopted comparison, exact specification and economic consequence directly. Keep the actual sufficient restriction in its scientific role and omit prerequisite announcements or added-premise plans.",
+      "pattern": "今後の(?:課題|検討|研究)|さらなる検討|別途検討|(?:次回|後日)[、，]?(?:改めて)?(?:検討|分析|推定|確認|計算|判断|回答)(?:する|します)|読者に(?:委ね|任せ)|断定(?:は)?でき(?:ない|ません)|とは限(?:らない|りません)|示唆にとどま"
+    },
+    {
+      "action": "flag",
+      "id": "ja-hedge-deferral-review",
+      "kind": "deferral",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "限定的|限界が(?:ある|あります)|適用範囲が限られ(?:る|た)",
+      "category": "limitation"
+    },
+    {
+      "action": "flag",
+      "id": "en-hedge-deferral",
+      "kind": "deferral",
+      "language": "en",
+      "note": "State the adopted comparison, exact specification and economic consequence directly. Keep the actual sufficient restriction in its scientific role and omit prerequisite announcements or added-premise plans.",
+      "pattern": "\\b(?:further research|future work|beyond the scope|should be noted|with caution|tentatively|to some extent|in some cases|more or less(?![ \\t]+than\\b)|seemingly|(?:it|this) appears? to|left to the reader|the reader can (?:check|verify) for themselves)\\b"
+    },
+    {
+      "action": "flag",
+      "id": "en-hedge-deferral-review",
+      "kind": "deferral",
+      "language": "en",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "(?<![a-z0-9_])(?:tentative(?:ly)?|preliminar(?:y|ily)|provisional(?:ly)?|interim[ \\t]+(?:results?|estimates?|conclusions?|findings?|figures?)|at[ \\t]+(?:this|the present)[ \\t]+(?:stage|point|time)|for[ \\t]+(?:the[ \\t]+time[ \\t]+being|now)|as[ \\t]+things[ \\t]+stand|subject[ \\t]+to[ \\t]+revision|pending[ \\t]+final[ \\t]+(?:review|approval|results?))(?![a-z0-9_])",
+      "category": "provisional",
+      "ported_from": "p4-en-provisional"
+    },
+    {
+      "action": "flag",
+      "id": "ja-disclaimer-block",
+      "kind": "disclaimer",
+      "language": "ja",
+      "note": "Delete the disclaimer sentence and retain the supported action or result.",
+      "pattern": "(?:^|(?<=[。．！？\\n]))[ \\t]*(?:免責事項(?=[：:\\s]|$)|(?:医学|法律|投資)(?:上|的)?の助言では(?:ない|ありません))"
+    },
+    {
+      "action": "flag",
+      "id": "en-disclaimer-block",
+      "kind": "disclaimer",
+      "language": "en",
+      "note": "Delete the disclaimer sentence and retain the supported action or result.",
+      "pattern": "\\b(?:not (?:financial|legal|medical|investment) advice|i am not (?:a|an) (?:doctor|lawyer|financial adviser|financial advisor))\\b"
+    },
+    {
+      "action": "flag",
+      "id": "unresolved-direction",
+      "kind": "deferral",
+      "language": "any",
+      "note": "Select the case the question names, compute the signed magnitude from a known parameter (cost share times the wage increase for price; an employment elasticity for jobs), and state it as one number or range with its sign.",
+      "pattern": "\\bcould go either way\\b|どちらが強いか(?:は)?(?:不明|分からな|わからな)"
+    },
+    {
+      "action": "review",
+      "id": "unresolved-direction-review",
+      "kind": "deferral",
+      "language": "any",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "分かれ(?:る|ます)|次第|方向に働|で決ま(?:る|ります)|どちらが強い|圧力がかか|方向に作用|上昇圧力|下押し圧力|\\b(?:depends on|ambiguous|trade-?off between)\\b"
+    },
+    {
+      "action": "flag",
+      "id": "en-delve",
+      "kind": "ai-vocabulary",
+      "language": "en",
+      "note": "State the underlying claim or action directly.",
+      "pattern": "\\bdelv(?:e|es|ed|ing)\\b"
+    },
+    {
+      "action": "flag",
+      "id": "en-tapestry",
+      "kind": "ai-vocabulary",
+      "language": "en",
+      "note": "State the underlying claim or action directly.",
+      "pattern": "\\btapestr(?:y|ies)\\b"
+    },
+    {
+      "action": "flag",
+      "id": "en-important-to-note",
+      "kind": "ai-vocabulary",
+      "language": "en",
+      "note": "State the underlying claim or action directly.",
+      "pattern": "\\bit is important to note\\b"
+    },
+    {
+      "action": "flag",
+      "id": "en-worth-noting",
+      "kind": "ai-vocabulary",
+      "language": "en",
+      "note": "State the underlying claim or action directly.",
+      "pattern": "\\bit is worth noting\\b"
+    },
+    {
+      "action": "flag",
+      "id": "en-in-conclusion",
+      "kind": "ai-vocabulary",
+      "language": "en",
+      "note": "State the underlying claim or action directly.",
+      "pattern": "\\bin conclusion\\b"
+    },
+    {
+      "action": "flag",
+      "id": "en-overall",
+      "kind": "ai-vocabulary",
+      "language": "en",
+      "note": "State the underlying claim or action directly.",
+      "pattern": "\\boverall[ \\t]*,"
+    },
+    {
+      "action": "flag",
+      "id": "en-notably",
+      "kind": "ai-vocabulary",
+      "language": "en",
+      "note": "State the underlying claim or action directly.",
+      "pattern": "\\bnotably\\b"
+    },
+    {
+      "action": "flag",
+      "id": "en-crucial",
+      "kind": "ai-vocabulary",
+      "language": "en",
+      "note": "State the underlying claim or action directly.",
+      "pattern": "\\bcrucial(?:ly)?\\b"
+    },
+    {
+      "action": "flag",
+      "id": "en-seamless",
+      "kind": "ai-vocabulary",
+      "language": "en",
+      "note": "State the underlying claim or action directly.",
+      "pattern": "\\bseamless(?:ly)?\\b"
+    },
+    {
+      "action": "flag",
+      "id": "en-navigate-complexities",
+      "kind": "ai-vocabulary",
+      "language": "en",
+      "note": "State the underlying claim or action directly.",
+      "pattern": "\\bnavigat(?:e|es|ed|ing) the complexities\\b"
+    },
+    {
+      "action": "flag",
+      "id": "en-pivotal-role",
+      "kind": "ai-vocabulary",
+      "language": "en",
+      "note": "State the underlying claim or action directly.",
+      "pattern": "\\bplay(?:s|ed|ing)? a pivotal role\\b"
+    },
+    {
+      "action": "flag",
+      "id": "en-testament",
+      "kind": "ai-vocabulary",
+      "language": "en",
+      "note": "State the underlying claim or action directly.",
+      "pattern": "\\ba testament to\\b"
+    },
+    {
+      "action": "flag",
+      "id": "en-in-summary",
+      "kind": "ai-vocabulary",
+      "language": "en",
+      "note": "State the underlying claim or action directly.",
+      "pattern": "\\bin summary\\b"
+    },
+    {
+      "action": "flag",
+      "id": "ja-r3-hedges",
+      "kind": "hedge",
+      "language": "ja",
+      "note": "主張とその対象を具体的に述べる。",
+      "pattern": "可能性があ|と考えられ|かもしれな|おそらく|一般に|必ずしも|あくまで|一概に|場合によ|ケースによ"
+    },
+    {
+      "action": "flag",
+      "id": "ja-r3-disclaimers",
+      "kind": "disclaimer",
+      "language": "ja",
+      "note": "主張とその対象を具体的に述べる。",
+      "pattern": "念のため|注意が必要|留意"
+    },
+    {
+      "action": "flag",
+      "id": "ja-tentative-conclusion",
+      "kind": "hedge",
+      "language": "ja",
+      "note": "主張とその対象を具体的に述べる。",
+      "pattern": "と言えるでしょう"
+    },
+    {
+      "action": "flag",
+      "id": "ja-importance-claim",
+      "kind": "ai-vocabulary",
+      "language": "ja",
+      "note": "主張とその対象を具体的に述べる。",
+      "pattern": "することが重要です|非常に重要"
+    },
+    {
+      "action": "flag",
+      "id": "ja-general-transition",
+      "kind": "filler",
+      "language": "ja",
+      "note": "主張とその対象を具体的に述べる。",
+      "pattern": "総じて|いずれにせよ"
+    },
+    {
+      "action": "review",
+      "id": "ja-general-transition-review",
+      "kind": "filler",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "(?:^|(?<=[。．！？]))その(?:うえ|上)で(?=[、，])"
+    },
+    {
+      "action": "flag",
+      "id": "ja-hedged-change",
+      "kind": "hedge",
+      "language": "ja",
+      "note": "理論が予測する符号とその機序を述べる。",
+      "pattern": "(?:増え|減り|上がり|下がり|高まり|低下し|生じ|変わり|起こり|起き)(?:うる|得る)(?=[。．、，！？）)\\s]|$)"
+    },
+    {
+      "action": "flag",
+      "id": "ja-vague-mechanism-frame",
+      "kind": "filler",
+      "language": "ja",
+      "note": "比較する選択肢と，結果を生む機序を述べる。",
+      "pattern": "(?:という)?共通の枠組みで説明できる"
+    },
+    {
+      "action": "review",
+      "id": "ja-vague-mechanism-frame-review",
+      "kind": "filler",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "この組み合わせによって(?=[、，])|との組み合わせから導(?:く|いた|いている)"
+    },
+    {
+      "action": "review",
+      "id": "ja-vague-evaluation-stake",
+      "kind": "filler",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "(?:厚生評価|政策評価|費用便益分析)に関わる(?=[。．！？]|$)"
+    },
+    {
+      "action": "flag",
+      "id": "ja-unspecified-extrapolation",
+      "kind": "deferral",
+      "language": "ja",
+      "note": "推定対象の集団を述べ，集団間の差は推定値で示す。",
+      "pattern": "(?:他の|異なる)[^。．！？\\n]{0,45}(?:集団|地域|制度|時期)では(?:反応|効果|結果)も変わる(?=[。．！？]|$)"
+    },
+    {
+      "action": "flag",
+      "id": "ja-preview",
+      "kind": "filler",
+      "language": "ja",
+      "note": "主張とその対象を具体的に述べる。",
+      "pattern": "について見ていきましょう"
+    },
+    {
+      "action": "review",
+      "id": "ja-preview-review",
+      "kind": "filler",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "以下に示す"
+    },
+    {
+      "action": "flag",
+      "id": "ja-conclusion-marker",
+      "kind": "filler",
+      "language": "ja",
+      "note": "主張とその対象を具体的に述べる。",
+      "pattern": "結論から言うと"
+    },
+    {
+      "action": "flag",
+      "id": "ja-vague-variety",
+      "kind": "ai-vocabulary",
+      "language": "ja",
+      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "pattern": "さまざまな|様々な",
+      "category": "vagueness"
+    },
+    {
+      "action": "delete",
+      "id": "en-summary-opener",
+      "kind": "filler",
+      "language": "en",
+      "note": "Drop the opening transition before a complete clause.",
+      "pattern": "(?m)(?:(?<=^)|(?<=[.!?] ))(?:in conclusion|in summary|notably)[ \\t]*,[ \\t]*(?=(?-i:[A-Z])|(?:a|an|the|this|that|these|those|we|you|it|they|he|she|there)\\b)"
+    },
+    {
+      "action": "delete",
+      "id": "ja-conclusion-opener",
+      "kind": "filler",
+      "language": "ja",
+      "note": "文頭の結論予告を削る。",
+      "pattern": "(?m)(?:(?<=^)|(?<=[。．！？]))結論から言うと(?:[、，][ \\t]*)+(?=[^\\s、，。．！？はがをにへとでのもやか])"
+    },
+    {
+      "action": "replace",
+      "id": "en-repeated-article",
+      "kind": "typical-mistake",
+      "language": "en",
+      "note": "Keep one definite article.",
+      "pattern": "\\b(the)(?:[ \\t]+the\\b)+",
+      "replacement": "\\1"
+    },
+    {
+      "action": "flag",
+      "id": "py-syntax",
+      "kind": "typical-mistake",
+      "language": "code-py",
+      "note": "Repair the parser error at the reported line.",
+      "pattern": ".+"
+    },
+    {
+      "action": "flag",
+      "id": "r-syntax",
+      "kind": "typical-mistake",
+      "language": "code-r",
+      "note": "Repair the parser error at the reported line.",
+      "pattern": ".+"
+    },
+    {
+      "action": "flag",
+      "id": "sql-syntax",
+      "kind": "typical-mistake",
+      "language": "code-sql",
+      "note": "Repair the parser error at the reported line.",
+      "pattern": ".+"
+    },
+    {
+      "action": "flag",
+      "id": "py-undefined-name",
+      "kind": "typical-mistake",
+      "language": "code-py",
+      "note": "Define or import the referenced name.",
+      "pattern": ".+"
+    },
+    {
+      "action": "delete",
+      "id": "py-unreachable-pass",
+      "kind": "junk-code",
+      "language": "code-py",
+      "note": "Delete a standalone pass after a return in the same suite.",
+      "pattern": "^[ \\t]*pass[ \\t]*(?:\\r?\\n|$)"
+    },
+    {
+      "action": "delete",
+      "id": "py-todo-placeholder",
+      "kind": "junk-code",
+      "language": "code-py",
+      "note": "Delete an empty TODO comment.",
+      "pattern": "^[ \\t]*#[ \\t]*TODO[ \\t]*:?[ \\t]*(?:\\r?\\n|$)"
+    },
+    {
+      "action": "delete",
+      "id": "r-todo-placeholder",
+      "kind": "junk-code",
+      "language": "code-r",
+      "note": "Delete an empty TODO comment.",
+      "pattern": "^[ \\t]*#[ \\t]*TODO[ \\t]*:?[ \\t]*(?:\\r?\\n|$)"
+    },
+    {
+      "action": "delete",
+      "id": "sql-todo-placeholder",
+      "kind": "junk-code",
+      "language": "code-sql",
+      "note": "Delete an empty TODO comment.",
+      "pattern": "^[ \\t]*--[ \\t]*TODO[ \\t]*:?[ \\t]*(?:\\r?\\n|$)"
+    },
+    {
+      "action": "flag",
+      "id": "ja-r3-softeners",
+      "kind": "hedge",
+      "language": "ja",
+      "note": "数値と結論をそのまま言い切る。",
+      "pattern": "が目安|目安とな|と見積もれ|と見込まれ|とは言え(?:る|ます)|ではないか|傾向が(?:ある|あります|見られ)"
+    },
+    {
+      "action": "replace",
+      "id": "ja-r3-meyasu",
+      "kind": "hedge",
+      "language": "ja",
+      "note": "「が目安です」を言い切りにする。",
+      "pattern": "が目安です",
+      "replacement": "です"
+    },
+    {
+      "action": "flag",
+      "id": "ja-offer-more",
+      "kind": "ai-vocabulary",
+      "language": "ja",
+      "note": "追加作業の申し出を削り，成果物そのものを出す。",
+      "pattern": "ご希望(?:があれば|でしたら|に応じて)|必要であれば[^。\\n]{0,30}(?:でき|します|いたし)|もしよろしければ|お気軽に|お申し付け"
+    },
+    {
+      "action": "review",
+      "id": "ja-concession-review",
+      "kind": "concession",
+      "language": "ja",
+      "note": "Block in deliverables. The repository inventory retains its review classification.",
+      "pattern": "一方[、，,]|一方で",
+      "delivery_action": "flag"
+    },
+    {
+      "action": "flag",
+      "id": "en-offer-more",
+      "kind": "ai-vocabulary",
+      "language": "en",
+      "note": "Drop the offer; deliver the result.",
+      "pattern": "\\b(?:let me know|feel free|I hope this helps|happy to (?:help|provide|expand)|if you(?:'d| would) like)\\b"
+    },
+    {
+      "action": "flag",
+      "id": "en-chat-frame",
+      "kind": "ai-vocabulary",
+      "language": "en",
+      "note": "Start with the result itself.",
+      "pattern": "\\b(?:here(?: is|'s) (?:a|an|the|your) (?:quick )?(?:summary|breakdown|overview|rundown)|walk you through|to be clear|key takeaways?|dive (?:into|deeper)|let's (?:break|dive|unpack|explore))\\b"
+    },
+    {
+      "id": "gen-en-0417311d5e",
+      "language": "en",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "\\binterchangeable\\b",
+      "feature": [
+        "contiguous",
+        "interchangeable"
+      ],
+      "note": "7 AI sentences in 5/28 AI documents; 7 human sentences in 6/817 human documents; 5 AI topics; precision 0.979; slopmine",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-en-05b9ef2adf",
+      "language": "en",
+      "kind": "ai-sentence-unordered",
+      "action": "flag",
+      "pattern": "(?:\\bcannot\\b[^.!?。．！？]*?\\b(?:raises|raise)\\b|\\b(?:raises|raise)\\b[^.!?。．！？]*?\\bcannot\\b)",
+      "feature": [
+        "sentence-unordered",
+        "cannot",
+        "raise"
+      ],
+      "note": "3 AI sentences in 3/28 AI documents; 0 human sentences in 0/817 human documents; 3 AI topics; precision 1.000; slopmine; human pair placements 0/3.54 expected",
+      "category": "impossibility"
+    },
+    {
+      "id": "gen-en-07cd4748d0",
+      "language": "en",
+      "kind": "ai-sentence-unordered",
+      "action": "flag",
+      "pattern": "(?:\\badditional\\b[^.!?。．！？]*?\\b(?:valuables|valuable)\\b|\\b(?:valuables|valuable)\\b[^.!?。．！？]*?\\badditional\\b)",
+      "feature": [
+        "sentence-unordered",
+        "additional",
+        "valuable"
+      ],
+      "note": "3 AI sentences in 3/28 AI documents; 2 human sentences in 2/817 human documents; 3 AI topics; precision 0.986; slopmine; human pair placements 2/4.03 expected",
+      "category": "ornamentation"
+    },
+    {
+      "id": "gen-en-0e449d06b7",
+      "language": "en",
+      "kind": "ai-clause-opening",
+      "action": "flag",
+      "pattern": "\\bnot\\b\\s+\\ba\\b\\s+\\b[A-Za-z]+(?:['’-][A-Za-z]+)*\\b",
+      "feature": [
+        "clause-opening",
+        "not",
+        "a",
+        "@a"
+      ],
+      "note": "15 AI sentences in 10/28 AI documents; 19 human sentences in 13/817 human documents; 9 AI topics; precision 0.973; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-en-1b0a5139ed",
+      "language": "en",
+      "kind": "ai-sentence-ordered",
+      "action": "flag",
+      "pattern": "\\b(?:counts|count)\\b[^.!?。．！？]*?\\balone\\b",
+      "feature": [
+        "sentence-ordered",
+        "count",
+        "alone"
+      ],
+      "note": "6 AI sentences in 5/28 AI documents; 0 human sentences in 0/817 human documents; 5 AI topics; precision 1.000; slopmine; human pair placements 0/1.19 expected",
+      "category": "limitation"
+    },
+    {
+      "id": "gen-en-1b431e2e0d",
+      "language": "en",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "\\bbut\\b\\s+\\bthey\\b[^.!?。．！？]{1,80}?\\bnot\\b",
+      "feature": [
+        "frame",
+        [
+          "but",
+          "they"
+        ],
+        [
+          "not"
+        ]
+      ],
+      "note": "17 AI sentences in 6/28 AI documents; 30 human sentences in 27/817 human documents; 5 AI topics; precision 0.963; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-en-2096977e38",
+      "language": "en",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "\\bnor\\b\\s+\\bdoes\\b[^.!?。．！？]{1,80}?\\bor\\b",
+      "feature": [
+        "frame",
+        [
+          "nor",
+          "does"
+        ],
+        [
+          "or"
+        ]
+      ],
+      "note": "3 AI sentences in 3/28 AI documents; 2 human sentences in 2/817 human documents; 3 AI topics; precision 0.986; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-en-23b5a03991",
+      "language": "en",
+      "kind": "ai-clause-opening",
+      "action": "flag",
+      "pattern": "\\b[A-Za-z]+(?:['’-][A-Za-z]+)*\\b\\s+\\b(?:differs|differ)\\b\\s+\\bin\\b",
+      "feature": [
+        "clause-opening",
+        "@n",
+        "differ",
+        "in"
+      ],
+      "note": "5 AI sentences in 3/28 AI documents; 13 human sentences in 12/817 human documents; 3 AI topics; precision 0.947; slopmine",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-en-2601db38f3",
+      "language": "en",
+      "kind": "ai-sentence-ordered",
+      "action": "flag",
+      "pattern": "\\b(?:results|result)\\b[^.!?。．！？]*?\\b(?:distinguishes|distinguish)\\b",
+      "feature": [
+        "sentence-ordered",
+        "result",
+        "distinguish"
+      ],
+      "note": "11 AI sentences in 3/28 AI documents; 2 human sentences in 2/817 human documents; 3 AI topics; precision 0.996; slopmine; human pair placements 2/14.00 expected",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-en-29cad23770",
+      "language": "en",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "\\bstated\\b\\s+\\bassumptions\\b",
+      "feature": [
+        "contiguous",
+        "stated",
+        "assumptions"
+      ],
+      "note": "4 AI sentences in 3/28 AI documents; 0 human sentences in 0/817 human documents; 3 AI topics; precision 1.000; slopmine",
+      "category": "assumption"
+    },
+    {
+      "id": "gen-en-2b711260b6",
+      "language": "en",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "\\bshould\\b\\s+\\bnot\\b[^.!?。．！？]{1,80}?\\bor\\b",
+      "feature": [
+        "frame",
+        [
+          "should",
+          "not"
+        ],
+        [
+          "or"
+        ]
+      ],
+      "note": "7 AI sentences in 4/28 AI documents; 16 human sentences in 14/817 human documents; 4 AI topics; precision 0.953; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-en-33a9932306",
+      "language": "en",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "\\bit\\b[^.!?。．！？]{1,80}?\\bnot\\b\\s+\\bbe\\b",
+      "feature": [
+        "frame",
+        [
+          "it"
+        ],
+        [
+          "not",
+          "be"
+        ]
+      ],
+      "note": "5 AI sentences in 5/28 AI documents; 40 human sentences in 36/817 human documents; 5 AI topics; precision 0.852; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-en-3bb2178261",
+      "language": "en",
+      "kind": "ai-sentence-ordered",
+      "action": "flag",
+      "pattern": "\\b(?:jobs|job)\\b[^.!?。．！？]*?\\b(?:differs|differ)\\b",
+      "feature": [
+        "sentence-ordered",
+        "job",
+        "differ"
+      ],
+      "note": "3 AI sentences in 3/28 AI documents; 2 human sentences in 2/817 human documents; 3 AI topics; precision 0.986; slopmine; human pair placements 2/6.22 expected",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-en-3c591b5bd3",
+      "language": "en",
+      "kind": "ai-sentence-unordered",
+      "action": "flag",
+      "pattern": "(?:\\b(?:adjustments|adjustment)\\b[^.!?。．！？]*?\\balone\\b|\\balone\\b[^.!?。．！？]*?\\b(?:adjustments|adjustment)\\b)",
+      "feature": [
+        "sentence-unordered",
+        "adjustment",
+        "alone"
+      ],
+      "note": "4 AI sentences in 3/28 AI documents; 0 human sentences in 0/817 human documents; 3 AI topics; precision 1.000; slopmine; human pair placements 0/1.21 expected",
+      "category": "limitation"
+    },
+    {
+      "id": "gen-en-3c6b423d2d",
+      "language": "en",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "\\bit\\b[^.!?。．！？]{1,80}?\\brather\\b\\s+\\bthan\\b",
+      "feature": [
+        "frame",
+        [
+          "it"
+        ],
+        [
+          "rather",
+          "than"
+        ]
+      ],
+      "note": "9 AI sentences in 5/28 AI documents; 50 human sentences in 48/817 human documents; 4 AI topics; precision 0.892; slopmine",
+      "category": "corrective_contrast"
+    },
+    {
+      "id": "gen-en-4170454514",
+      "language": "en",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "\\bdiffer\\b\\s+\\bacross\\b",
+      "feature": [
+        "contiguous",
+        "differ",
+        "across"
+      ],
+      "note": "61 AI sentences in 3/28 AI documents; 64 human sentences in 48/817 human documents; 3 AI topics; precision 0.978; slopmine",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-en-4ad68d5b33",
+      "language": "en",
+      "kind": "ai-sentence-unordered",
+      "action": "flag",
+      "pattern": "(?:\\b(?:distinguishes|distinguish)\\b[^.!?。．！？]*?\\b(?:populations|population)\\b|\\b(?:populations|population)\\b[^.!?。．！？]*?\\b(?:distinguishes|distinguish)\\b)",
+      "feature": [
+        "sentence-unordered",
+        "distinguish",
+        "population"
+      ],
+      "note": "5 AI sentences in 3/28 AI documents; 1 human sentences in 1/817 human documents; 3 AI topics; precision 0.996; slopmine; human pair placements 1/9.89 expected",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-en-4c09883b22",
+      "language": "en",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "\\byet\\b[^.!?。．！？]{1,80}?\\bnot\\b",
+      "feature": [
+        "frame",
+        [
+          "yet"
+        ],
+        [
+          "not"
+        ]
+      ],
+      "note": "13 AI sentences in 9/28 AI documents; 52 human sentences in 42/817 human documents; 5 AI topics; precision 0.920; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-en-4db723cc5f",
+      "language": "en",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "\\bsuppose\\b\\s+\\ba\\b",
+      "feature": [
+        "contiguous",
+        "suppose",
+        "a"
+      ],
+      "note": "6 AI sentences in 4/28 AI documents; 12 human sentences in 12/817 human documents; 4 AI topics; precision 0.958; slopmine",
+      "category": "assumption"
+    },
+    {
+      "id": "gen-en-4df8c76e07",
+      "language": "en",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "\\bis\\b[^.!?。．！？]{1,80}?\\bmerely\\b",
+      "feature": [
+        "frame",
+        [
+          "is"
+        ],
+        [
+          "merely"
+        ]
+      ],
+      "note": "11 AI sentences in 8/28 AI documents; 40 human sentences in 35/817 human documents; 6 AI topics; precision 0.927; slopmine",
+      "category": "limitation"
+    },
+    {
+      "id": "gen-en-50e047e9c1",
+      "language": "en",
+      "kind": "ai-sentence-unordered",
+      "action": "flag",
+      "pattern": "(?:\\b(?:constraints|constraint)\\b[^.!?。．！？]*?\\b(?:majors|major)\\b|\\b(?:majors|major)\\b[^.!?。．！？]*?\\b(?:constraints|constraint)\\b)",
+      "feature": [
+        "sentence-unordered",
+        "constraint",
+        "major"
+      ],
+      "note": "3 AI sentences in 3/28 AI documents; 0 human sentences in 0/817 human documents; 3 AI topics; precision 1.000; slopmine; human pair placements 0/3.36 expected",
+      "category": "ornamentation"
+    },
+    {
+      "id": "gen-en-51d0737944",
+      "language": "en",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "\\brather\\b[^.!?。．！？]{1,80}?\\bmerely\\b",
+      "feature": [
+        "frame",
+        [
+          "rather"
+        ],
+        [
+          "merely"
+        ]
+      ],
+      "note": "8 AI sentences in 5/28 AI documents; 3 human sentences in 3/817 human documents; 4 AI topics; precision 0.992; slopmine",
+      "category": "limitation"
+    },
+    {
+      "id": "gen-en-5534b567f0",
+      "language": "en",
+      "kind": "ai-clause-opening",
+      "action": "flag",
+      "pattern": "\\bnot\\b\\s+\\ban\\b\\s+\\b[A-Za-z]+(?:['’-][A-Za-z]+)*\\b",
+      "feature": [
+        "clause-opening",
+        "not",
+        "an",
+        "@a"
+      ],
+      "note": "13 AI sentences in 8/28 AI documents; 1 human sentences in 1/817 human documents; 7 AI topics; precision 0.998; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-en-5681ccac42",
+      "language": "en",
+      "kind": "ai-sentence-unordered",
+      "action": "flag",
+      "pattern": "(?:\\b(?:capacities|capacity)\\b[^.!?。．！？]*?\\b(?:differs|differ)\\b|\\b(?:differs|differ)\\b[^.!?。．！？]*?\\b(?:capacities|capacity)\\b)",
+      "feature": [
+        "sentence-unordered",
+        "capacity",
+        "differ"
+      ],
+      "note": "6 AI sentences in 3/28 AI documents; 1 human sentences in 1/817 human documents; 3 AI topics; precision 0.996; slopmine; human pair placements 1/2.09 expected",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-en-5758de756a",
+      "language": "en",
+      "kind": "ai-sentence-opening",
+      "action": "flag",
+      "pattern": "\\bthey\\b\\s+\\bare\\b\\s+\\bnot\\b",
+      "feature": [
+        "sentence-opening",
+        "they",
+        "are",
+        "not"
+      ],
+      "note": "5 AI sentences in 4/28 AI documents; 7 human sentences in 7/817 human documents; 4 AI topics; precision 0.971; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-en-578a667127",
+      "language": "en",
+      "kind": "ai-sentence-ordered",
+      "action": "flag",
+      "pattern": "\\b(?:evidences|evidence)\\b[^.!?。．！？]*?\\b(?:distinguishes|distinguish)\\b",
+      "feature": [
+        "sentence-ordered",
+        "evidence",
+        "distinguish"
+      ],
+      "note": "9 AI sentences in 3/28 AI documents; 2 human sentences in 2/817 human documents; 3 AI topics; precision 0.995; slopmine; human pair placements 3/6.07 expected",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-en-62fb86b453",
+      "language": "en",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "\\bcannot\\b\\s+\\bcapture\\b",
+      "feature": [
+        "contiguous",
+        "cannot",
+        "capture"
+      ],
+      "note": "5 AI sentences in 3/28 AI documents; 1 human sentences in 1/817 human documents; 3 AI topics; precision 0.996; slopmine",
+      "category": "impossibility"
+    },
+    {
+      "id": "gen-en-6d96c1d78a",
+      "language": "en",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "\\bis\\b[^.!?。．！？]{1,80}?\\bnot\\b\\s+\\ba\\b",
+      "feature": [
+        "frame",
+        [
+          "is"
+        ],
+        [
+          "not",
+          "a"
+        ]
+      ],
+      "note": "27 AI sentences in 11/28 AI documents; 51 human sentences in 44/817 human documents; 10 AI topics; precision 0.961; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-en-6eb2f60892",
+      "language": "en",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "\\bdistinguish\\b\\s+\\bthe\\b",
+      "feature": [
+        "contiguous",
+        "distinguish",
+        "the"
+      ],
+      "note": "31 AI sentences in 5/28 AI documents; 28 human sentences in 24/817 human documents; 4 AI topics; precision 0.981; slopmine",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-en-718aaeff39",
+      "language": "en",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "\\bis\\b[^.!?。．！？]{1,80}?\\bnot\\b\\s+\\bbe\\b",
+      "feature": [
+        "frame",
+        [
+          "is"
+        ],
+        [
+          "not",
+          "be"
+        ]
+      ],
+      "note": "9 AI sentences in 6/28 AI documents; 70 human sentences in 64/817 human documents; 6 AI topics; precision 0.856; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-en-76583c708a",
+      "language": "en",
+      "kind": "ai-sentence-opening",
+      "action": "flag",
+      "pattern": "\\bif\\b\\s+\\b(?:locals|local)\\b\\s+\\b[A-Za-z]+(?:['’-][A-Za-z]+)*\\b",
+      "feature": [
+        "sentence-opening",
+        "if",
+        "local",
+        "@n"
+      ],
+      "note": "4 AI sentences in 4/28 AI documents; 2 human sentences in 2/817 human documents; 4 AI topics; precision 0.989; slopmine",
+      "category": "assumption"
+    },
+    {
+      "id": "gen-en-8204090977",
+      "language": "en",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "\\bis\\b[^.!?。．！？]{1,80}?\\brather\\b\\s+\\bthan\\b\\s+\\ba\\b",
+      "feature": [
+        "frame",
+        [
+          "is"
+        ],
+        [
+          "rather",
+          "than",
+          "a"
+        ]
+      ],
+      "note": "7 AI sentences in 5/28 AI documents; 27 human sentences in 25/817 human documents; 4 AI topics; precision 0.923; slopmine",
+      "category": "corrective_contrast"
+    },
+    {
+      "id": "gen-en-83fa99dadb",
+      "language": "en",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "\\bis\\b\\s+\\ba\\b[^.!?。．！？]{1,80}?\\bnot\\b\\s+\\ba\\b",
+      "feature": [
+        "frame",
+        [
+          "is",
+          "a"
+        ],
+        [
+          "not",
+          "a"
+        ]
+      ],
+      "note": "17 AI sentences in 8/28 AI documents; 8 human sentences in 8/817 human documents; 8 AI topics; precision 0.990; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-en-9610d50ee9",
+      "language": "en",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "\\bbut\\b\\s+\\bit\\b[^.!?。．！？]{1,80}?\\bnot\\b",
+      "feature": [
+        "frame",
+        [
+          "but",
+          "it"
+        ],
+        [
+          "not"
+        ]
+      ],
+      "note": "14 AI sentences in 6/28 AI documents; 41 human sentences in 36/817 human documents; 6 AI topics; precision 0.940; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-en-98758db9a3",
+      "language": "en",
+      "kind": "ai-sentence-opening",
+      "action": "flag",
+      "pattern": "\\b[A-Za-z]+(?:['’-][A-Za-z]+)*\\b\\s+\\bmay\\b\\s+\\b(?:responds|respond)\\b",
+      "feature": [
+        "sentence-opening",
+        "@n",
+        "may",
+        "respond"
+      ],
+      "note": "4 AI sentences in 3/28 AI documents; 2 human sentences in 2/817 human documents; 3 AI topics; precision 0.989; slopmine",
+      "category": "tentativeness"
+    },
+    {
+      "id": "gen-en-98b0080682",
+      "language": "en",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "\\bdistinguish\\b\\s+\\ba\\b",
+      "feature": [
+        "contiguous",
+        "distinguish",
+        "a"
+      ],
+      "note": "9 AI sentences in 4/28 AI documents; 0 human sentences in 0/817 human documents; 4 AI topics; precision 1.000; slopmine",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-en-9da4d7e84a",
+      "language": "en",
+      "kind": "ai-sentence-opening",
+      "action": "flag",
+      "pattern": "\\bit\\b\\s+\\bdoes\\b\\s+\\bnot\\b",
+      "feature": [
+        "sentence-opening",
+        "it",
+        "does",
+        "not"
+      ],
+      "note": "10 AI sentences in 5/28 AI documents; 15 human sentences in 15/817 human documents; 5 AI topics; precision 0.968; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-en-9fac8ad832",
+      "language": "en",
+      "kind": "ai-clause-opening",
+      "action": "flag",
+      "pattern": "\\bnot\\b\\s+\\bthe\\b\\s+\\b[A-Za-z]+(?:['’-][A-Za-z]+)*\\b",
+      "feature": [
+        "clause-opening",
+        "not",
+        "the",
+        "@a"
+      ],
+      "note": "5 AI sentences in 3/28 AI documents; 16 human sentences in 15/817 human documents; 3 AI topics; precision 0.935; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-en-a290e8be0d",
+      "language": "en",
+      "kind": "ai-clause-opening",
+      "action": "flag",
+      "pattern": "\\bbut\\b\\s+\\bthey\\b\\s+\\bcannot\\b",
+      "feature": [
+        "clause-opening",
+        "but",
+        "they",
+        "cannot"
+      ],
+      "note": "6 AI sentences in 3/28 AI documents; 7 human sentences in 7/817 human documents; 3 AI topics; precision 0.975; slopmine",
+      "category": "impossibility"
+    },
+    {
+      "id": "gen-en-a6243b52f9",
+      "language": "en",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "\\balone\\b\\s+\\bdoes\\b\\s+\\bnot\\b",
+      "feature": [
+        "contiguous",
+        "alone",
+        "does",
+        "not"
+      ],
+      "note": "11 AI sentences in 4/28 AI documents; 6 human sentences in 4/817 human documents; 3 AI topics; precision 0.988; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-en-ad4d4bfb41",
+      "language": "en",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "\\bhelp\\b\\s+\\bdistinguish\\b",
+      "feature": [
+        "contiguous",
+        "help",
+        "distinguish"
+      ],
+      "note": "20 AI sentences in 4/28 AI documents; 2 human sentences in 2/817 human documents; 4 AI topics; precision 0.998; slopmine",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-en-ae7dabac04",
+      "language": "en",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "\\bor\\b[^.!?。．！？]{1,80}?\\bmay\\b\\s+\\balso\\b",
+      "feature": [
+        "frame",
+        [
+          "or"
+        ],
+        [
+          "may",
+          "also"
+        ]
+      ],
+      "note": "5 AI sentences in 3/28 AI documents; 21 human sentences in 19/817 human documents; 3 AI topics; precision 0.916; slopmine",
+      "category": "tentativeness"
+    },
+    {
+      "id": "gen-en-b75726a3c0",
+      "language": "en",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "\\bmay\\b\\s+\\balso\\b[^.!?。．！？]{1,80}?\\bor\\b",
+      "feature": [
+        "frame",
+        [
+          "may",
+          "also"
+        ],
+        [
+          "or"
+        ]
+      ],
+      "note": "16 AI sentences in 4/28 AI documents; 36 human sentences in 30/817 human documents; 4 AI topics; precision 0.953; slopmine",
+      "category": "tentativeness"
+    },
+    {
+      "id": "gen-en-b8ebff8960",
+      "language": "en",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "\\bcannot\\b\\s+\\bsimply\\b",
+      "feature": [
+        "contiguous",
+        "cannot",
+        "simply"
+      ],
+      "note": "4 AI sentences in 4/28 AI documents; 9 human sentences in 7/817 human documents; 4 AI topics; precision 0.953; slopmine",
+      "category": "impossibility"
+    },
+    {
+      "id": "gen-en-cadc8cb7e3",
+      "language": "en",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "\\bmay\\b\\s+\\bnot\\b[^.!?。．！？]{1,80}?\\bor\\b",
+      "feature": [
+        "frame",
+        [
+          "may",
+          "not"
+        ],
+        [
+          "or"
+        ]
+      ],
+      "note": "10 AI sentences in 4/28 AI documents; 51 human sentences in 44/817 human documents; 4 AI topics; precision 0.900; slopmine",
+      "category": "tentativeness"
+    },
+    {
+      "id": "gen-en-cb21c0fe61",
+      "language": "en",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "\\blet\\b\\s+\\bdenote\\b",
+      "feature": [
+        "contiguous",
+        "let",
+        "denote"
+      ],
+      "note": "3 AI sentences in 3/28 AI documents; 0 human sentences in 0/817 human documents; 3 AI topics; precision 1.000; slopmine",
+      "category": "assumption"
+    },
+    {
+      "id": "gen-en-d3fd04a20c",
+      "language": "en",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "\\bessential\\b\\s+\\bfor\\b",
+      "feature": [
+        "contiguous",
+        "essential",
+        "for"
+      ],
+      "note": "8 AI sentences in 4/28 AI documents; 24 human sentences in 23/817 human documents; 4 AI topics; precision 0.939; slopmine",
+      "category": "ornamentation"
+    },
+    {
+      "id": "gen-en-d751a1f8a9",
+      "language": "en",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "\\bis\\b[^.!?。．！？]{1,80}?\\bnot\\b\\s+\\ban\\b",
+      "feature": [
+        "frame",
+        [
+          "is"
+        ],
+        [
+          "not",
+          "an"
+        ]
+      ],
+      "note": "15 AI sentences in 9/28 AI documents; 15 human sentences in 12/817 human documents; 8 AI topics; precision 0.979; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-en-e0006c4bef",
+      "language": "en",
+      "kind": "ai-sentence-unordered",
+      "action": "flag",
+      "pattern": "(?:\\bcannot\\b[^.!?。．！？]*?\\b(?:capacities|capacity)\\b|\\b(?:capacities|capacity)\\b[^.!?。．！？]*?\\bcannot\\b)",
+      "feature": [
+        "sentence-unordered",
+        "cannot",
+        "capacity"
+      ],
+      "note": "3 AI sentences in 3/28 AI documents; 1 human sentences in 1/817 human documents; 3 AI topics; precision 0.993; slopmine; human pair placements 1/3.02 expected",
+      "category": "impossibility"
+    },
+    {
+      "id": "gen-en-e1fc7cfcd1",
+      "language": "en",
+      "kind": "ai-sentence-ordered",
+      "action": "flag",
+      "pattern": "\\bspecified\\b[^.!?。．！？]*?\\b(?:assumptions|assumption)\\b",
+      "feature": [
+        "sentence-ordered",
+        "specified",
+        "assumption"
+      ],
+      "note": "3 AI sentences in 3/28 AI documents; 0 human sentences in 0/817 human documents; 3 AI topics; precision 1.000; slopmine; human pair placements 0/1.04 expected",
+      "category": "assumption"
+    },
+    {
+      "id": "gen-en-e8a8aed57e",
+      "language": "en",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "\\brespond\\b\\s+\\bdifferently\\b",
+      "feature": [
+        "contiguous",
+        "respond",
+        "differently"
+      ],
+      "note": "7 AI sentences in 3/28 AI documents; 30 human sentences in 24/817 human documents; 3 AI topics; precision 0.915; slopmine",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-en-eb9f06739f",
+      "language": "en",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "\\bbut\\b[^.!?。．！？]{1,80}?\\bmay\\b\\s+\\balso\\b",
+      "feature": [
+        "frame",
+        [
+          "but"
+        ],
+        [
+          "may",
+          "also"
+        ]
+      ],
+      "note": "12 AI sentences in 4/28 AI documents; 23 human sentences in 20/817 human documents; 4 AI topics; precision 0.960; slopmine",
+      "category": "tentativeness"
+    },
+    {
+      "id": "gen-en-f6087d9546",
+      "language": "en",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "\\bdepends\\b\\s+\\bon\\b\\s+\\bwhether\\b",
+      "feature": [
+        "contiguous",
+        "depends",
+        "on",
+        "whether"
+      ],
+      "note": "12 AI sentences in 3/28 AI documents; 18 human sentences in 17/817 human documents; 3 AI topics; precision 0.968; slopmine",
+      "category": "reservation"
+    },
+    {
+      "id": "gen-ja-002602af25",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "だけ\\s*で\\s*は[^。．！？.!?]{1,120}?られ\\s*(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "だけ",
+          "で",
+          "は"
+        ],
+        [
+          "られ",
+          "ない"
+        ]
+      ],
+      "note": "21 AI sentences in 5/21 AI documents; 1 human sentences in 1/151 human documents; 4 AI topics; precision 0.995; slopmine",
+      "category": "limitation"
+    },
+    {
+      "id": "gen-ja-03ac62ec14",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "だけ[^。．！？.!?]{1,120}?(?:しよう|する|すれ|せよ|さ|し|す|せ)\\s*こと\\s*は",
+      "feature": [
+        "frame",
+        [
+          "だけ"
+        ],
+        [
+          "する",
+          "こと",
+          "は"
+        ]
+      ],
+      "note": "34 AI sentences in 6/21 AI documents; 13 human sentences in 10/151 human documents; 5 AI topics; precision 0.959; slopmine",
+      "category": "limitation"
+    },
+    {
+      "id": "gen-ja-079e65a2dd",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "(?:しよう|する|すれ|せよ|さ|し|す|せ)\\s*際\\s*に[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "する",
+          "際",
+          "に"
+        ],
+        [
+          "ない"
+        ]
+      ],
+      "note": "25 AI sentences in 6/21 AI documents; 12 human sentences in 11/151 human documents; 5 AI topics; precision 0.949; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-0f05dbefee",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "も[^。．！？.!?]{1,120}?だけ\\s*で\\s*は",
+      "feature": [
+        "frame",
+        [
+          "も"
+        ],
+        [
+          "だけ",
+          "で",
+          "は"
+        ]
+      ],
+      "note": "10 AI sentences in 5/21 AI documents; 7 human sentences in 6/151 human documents; 5 AI topics; precision 0.927; slopmine",
+      "category": "limitation"
+    },
+    {
+      "id": "gen-ja-10c05f5eb2",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "の[^。．！？.!?]{1,120}?値\\s*だけ\\s*で",
+      "feature": [
+        "frame",
+        [
+          "の"
+        ],
+        [
+          "値",
+          "だけ",
+          "で"
+        ]
+      ],
+      "note": "8 AI sentences in 3/21 AI documents; 1 human sentences in 1/151 human documents; 3 AI topics; precision 0.986; slopmine",
+      "category": "limitation"
+    },
+    {
+      "id": "gen-ja-1388b1f1ff",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "うる\\s*が",
+      "feature": [
+        "contiguous",
+        "うる",
+        "が"
+      ],
+      "note": "12 AI sentences in 5/21 AI documents; 11 human sentences in 9/151 human documents; 5 AI topics; precision 0.907; slopmine",
+      "category": "tentativeness"
+    },
+    {
+      "id": "gen-ja-177476c623",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "だけ\\s*で[^。．！？.!?]{1,120}?は\\s*(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "だけ",
+          "で"
+        ],
+        [
+          "は",
+          "ない"
+        ]
+      ],
+      "note": "31 AI sentences in 10/21 AI documents; 12 human sentences in 10/151 human documents; 7 AI topics; precision 0.958; slopmine",
+      "category": "corrective_contrast"
+    },
+    {
+      "id": "gen-ja-1b5d9e7043",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "効果\\s*と\\s*みなす\\s*こと",
+      "feature": [
+        "contiguous",
+        "効果",
+        "と",
+        "みなす",
+        "こと"
+      ],
+      "note": "7 AI sentences in 3/21 AI documents; 0 human sentences in 0/151 human documents; 3 AI topics; precision 1.000; slopmine",
+      "category": "assumption"
+    },
+    {
+      "id": "gen-ja-1d91a05120",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "を\\s*完全\\s*に[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "を",
+          "完全",
+          "に"
+        ],
+        [
+          "ない"
+        ]
+      ],
+      "note": "15 AI sentences in 7/21 AI documents; 10 human sentences in 8/151 human documents; 7 AI topics; precision 0.931; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-1f6d058d37",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "変え\\s*ない",
+      "feature": [
+        "contiguous",
+        "変え",
+        "ない"
+      ],
+      "note": "6 AI sentences in 6/21 AI documents; 1 human sentences in 1/151 human documents; 5 AI topics; precision 0.982; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-20f28caec9",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "制度\\s*の[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "制度",
+          "の"
+        ],
+        [
+          "ない"
+        ]
+      ],
+      "note": "17 AI sentences in 8/21 AI documents; 21 human sentences in 10/151 human documents; 7 AI topics; precision 0.879; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-22e8e7f8c6",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "だけ\\s*で[^。．！？.!?]{1,120}?ず",
+      "feature": [
+        "frame",
+        [
+          "だけ",
+          "で"
+        ],
+        [
+          "ず"
+        ]
+      ],
+      "note": "9 AI sentences in 3/21 AI documents; 7 human sentences in 7/151 human documents; 3 AI topics; precision 0.920; slopmine",
+      "category": "corrective_contrast"
+    },
+    {
+      "id": "gen-ja-2357ab26ea",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "だけ[^。．！？.!?]{1,120}?は\\s*(?:できよう|できる|できれ|でき)\\s*(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "だけ"
+        ],
+        [
+          "は",
+          "できる",
+          "ない"
+        ]
+      ],
+      "note": "28 AI sentences in 4/21 AI documents; 6 human sentences in 5/151 human documents; 4 AI topics; precision 0.977; slopmine",
+      "category": "impossibility"
+    },
+    {
+      "id": "gen-ja-23775b95c2",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "こと\\s*も\\s*でき\\s*ない",
+      "feature": [
+        "contiguous",
+        "こと",
+        "も",
+        "でき",
+        "ない"
+      ],
+      "note": "6 AI sentences in 6/21 AI documents; 2 human sentences in 2/151 human documents; 6 AI topics; precision 0.964; slopmine",
+      "category": "impossibility"
+    },
+    {
+      "id": "gen-ja-2478cd84df",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "が[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)\\s*か\\s*を",
+      "feature": [
+        "frame",
+        [
+          "が"
+        ],
+        [
+          "ない",
+          "か",
+          "を"
+        ]
+      ],
+      "note": "11 AI sentences in 8/21 AI documents; 7 human sentences in 5/151 human documents; 7 AI topics; precision 0.934; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-251163d91e",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "これ\\s*ら\\s*は[^。．！？.!?]{1,120}?は\\s*(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "これ",
+          "ら",
+          "は"
+        ],
+        [
+          "は",
+          "ない"
+        ]
+      ],
+      "note": "9 AI sentences in 7/21 AI documents; 5 human sentences in 5/151 human documents; 6 AI topics; precision 0.941; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-26ba0243a4",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "だけ\\s*を[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "だけ",
+          "を"
+        ],
+        [
+          "ない"
+        ]
+      ],
+      "note": "26 AI sentences in 11/21 AI documents; 5 human sentences in 5/151 human documents; 9 AI topics; precision 0.979; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-281db7df03",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "異なれ",
+      "feature": [
+        "contiguous",
+        "異なれ"
+      ],
+      "note": "11 AI sentences in 4/21 AI documents; 4 human sentences in 3/151 human documents; 4 AI topics; precision 0.961; slopmine",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-ja-290d253ecd",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "だけ\\s*で[^。．！？.!?]{1,120}?(?:しよう|する|すれ|せよ|さ|し|す|せ)\\s*(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "だけ",
+          "で"
+        ],
+        [
+          "する",
+          "ない"
+        ]
+      ],
+      "note": "13 AI sentences in 8/21 AI documents; 5 human sentences in 5/151 human documents; 7 AI topics; precision 0.959; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-2999d0ee7f",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "時点\\s*の[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "時点",
+          "の"
+        ],
+        [
+          "ない"
+        ]
+      ],
+      "note": "14 AI sentences in 4/21 AI documents; 18 human sentences in 11/151 human documents; 4 AI topics; precision 0.874; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-2a6b5c8da5",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "同じ\\s*で\\s*は\\s*ない",
+      "feature": [
+        "contiguous",
+        "同じ",
+        "で",
+        "は",
+        "ない"
+      ],
+      "note": "11 AI sentences in 6/21 AI documents; 2 human sentences in 2/151 human documents; 5 AI topics; precision 0.980; slopmine",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-ja-2cf21f2fb6",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "把握\\s*でき\\s*ない",
+      "feature": [
+        "contiguous",
+        "把握",
+        "でき",
+        "ない"
+      ],
+      "note": "9 AI sentences in 3/21 AI documents; 14 human sentences in 8/151 human documents; 3 AI topics; precision 0.852; slopmine",
+      "category": "unknown"
+    },
+    {
+      "id": "gen-ja-2efaca3bc4",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "れる\\s*わけ\\s*で[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "れる",
+          "わけ",
+          "で"
+        ],
+        [
+          "ない"
+        ]
+      ],
+      "note": "13 AI sentences in 6/21 AI documents; 3 human sentences in 3/151 human documents; 6 AI topics; precision 0.975; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-3073bddc16",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "別々\\s*の",
+      "feature": [
+        "contiguous",
+        "別々",
+        "の"
+      ],
+      "note": "9 AI sentences in 6/21 AI documents; 0 human sentences in 0/151 human documents; 5 AI topics; precision 1.000; slopmine",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-ja-312ad3a204",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "で[^。．！？.!?]{1,120}?で\\s*も\\s*(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "で"
+        ],
+        [
+          "で",
+          "も",
+          "ない"
+        ]
+      ],
+      "note": "12 AI sentences in 6/21 AI documents; 14 human sentences in 9/151 human documents; 6 AI topics; precision 0.885; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-313f147988",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "十分\\s*に[^。．！？.!?]{1,120}?(?:しよう|する|すれ|せよ|さ|し|す|せ)\\s*(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "十分",
+          "に"
+        ],
+        [
+          "する",
+          "ない"
+        ]
+      ],
+      "note": "9 AI sentences in 4/21 AI documents; 4 human sentences in 4/151 human documents; 4 AI topics; precision 0.953; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-31616d796a",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "影響\\s*し\\s*うる",
+      "feature": [
+        "contiguous",
+        "影響",
+        "し",
+        "うる"
+      ],
+      "note": "21 AI sentences in 4/21 AI documents; 2 human sentences in 2/151 human documents; 4 AI topics; precision 0.989; slopmine",
+      "category": "tentativeness"
+    },
+    {
+      "id": "gen-ja-3217130443",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "上\\s*の[^。．！？.!?]{1,120}?で\\s*は\\s*(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "上",
+          "の"
+        ],
+        [
+          "で",
+          "は",
+          "ない"
+        ]
+      ],
+      "note": "19 AI sentences in 8/21 AI documents; 15 human sentences in 13/151 human documents; 7 AI topics; precision 0.919; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-3756166f4f",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "(?:いる|いれ|いん|い)\\s*て\\s*も[^。．！？.!?]{1,120}?が",
+      "feature": [
+        "frame",
+        [
+          "いる",
+          "て",
+          "も"
+        ],
+        [
+          "が"
+        ]
+      ],
+      "note": "11 AI sentences in 6/21 AI documents; 12 human sentences in 9/151 human documents; 6 AI topics; precision 0.891; slopmine",
+      "category": "concession"
+    },
+    {
+      "id": "gen-ja-3aef383801",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "前\\s*の[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "前",
+          "の"
+        ],
+        [
+          "ない"
+        ]
+      ],
+      "note": "15 AI sentences in 5/21 AI documents; 20 human sentences in 12/151 human documents; 5 AI topics; precision 0.870; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-3c67a79c01",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "効果\\s*だけ[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "効果",
+          "だけ"
+        ],
+        [
+          "ない"
+        ]
+      ],
+      "note": "10 AI sentences in 5/21 AI documents; 6 human sentences in 3/151 human documents; 5 AI topics; precision 0.937; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-3e1f5ed8cf",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "が[^。．！？.!?]{1,120}?なく\\s*て",
+      "feature": [
+        "frame",
+        [
+          "が"
+        ],
+        [
+          "なく",
+          "て"
+        ]
+      ],
+      "note": "14 AI sentences in 7/21 AI documents; 13 human sentences in 10/151 human documents; 7 AI topics; precision 0.906; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-491d4ef4f3",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "だけ\\s*で[^。．！？.!?]{1,120}?(?:できよう|できる|できれ|でき)\\s*(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "だけ",
+          "で"
+        ],
+        [
+          "できる",
+          "ない"
+        ]
+      ],
+      "note": "52 AI sentences in 12/21 AI documents; 20 human sentences in 13/151 human documents; 11 AI topics; precision 0.959; slopmine",
+      "category": "impossibility"
+    },
+    {
+      "id": "gen-ja-4a08ccbb50",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "別々\\s*に",
+      "feature": [
+        "contiguous",
+        "別々",
+        "に"
+      ],
+      "note": "9 AI sentences in 7/21 AI documents; 9 human sentences in 4/151 human documents; 7 AI topics; precision 0.899; slopmine",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-ja-4ee72dddb2",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "する\\s*可能性\\s*も",
+      "feature": [
+        "contiguous",
+        "する",
+        "可能性",
+        "も"
+      ],
+      "note": "10 AI sentences in 4/21 AI documents; 14 human sentences in 13/151 human documents; 3 AI topics; precision 0.865; slopmine",
+      "category": "tentativeness"
+    },
+    {
+      "id": "gen-ja-51ef489738",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "だけ\\s*を[^。．！？.!?]{1,120}?は",
+      "feature": [
+        "frame",
+        [
+          "だけ",
+          "を"
+        ],
+        [
+          "は"
+        ]
+      ],
+      "note": "23 AI sentences in 10/21 AI documents; 14 human sentences in 11/151 human documents; 9 AI topics; precision 0.936; slopmine",
+      "category": "limitation"
+    },
+    {
+      "id": "gen-ja-532606b436",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "重大\\s*な",
+      "feature": [
+        "contiguous",
+        "重大",
+        "な"
+      ],
+      "note": "9 AI sentences in 6/21 AI documents; 11 human sentences in 9/151 human documents; 6 AI topics; precision 0.880; slopmine",
+      "category": "ornamentation"
+    },
+    {
+      "id": "gen-ja-577bebd15c",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "し\\s*ない\\s*よう",
+      "feature": [
+        "contiguous",
+        "し",
+        "ない",
+        "よう"
+      ],
+      "note": "12 AI sentences in 7/21 AI documents; 8 human sentences in 7/151 human documents; 7 AI topics; precision 0.931; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-58e843e1e3",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "ごと\\s*に\\s*異なる",
+      "feature": [
+        "contiguous",
+        "ごと",
+        "に",
+        "異なる"
+      ],
+      "note": "12 AI sentences in 4/21 AI documents; 14 human sentences in 11/151 human documents; 4 AI topics; precision 0.885; slopmine",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-ja-5a4a4cb274",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "短期\\s*の[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "短期",
+          "の"
+        ],
+        [
+          "ない"
+        ]
+      ],
+      "note": "9 AI sentences in 6/21 AI documents; 1 human sentences in 1/151 human documents; 5 AI topics; precision 0.988; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-5f005f8422",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "明示\\s*する",
+      "feature": [
+        "contiguous",
+        "明示",
+        "する"
+      ],
+      "note": "78 AI sentences in 9/21 AI documents; 3 human sentences in 3/151 human documents; 9 AI topics; precision 0.996; slopmine",
+      "category": "propositional_inclusion"
+    },
+    {
+      "id": "gen-ja-625a01bad5",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "人\\s*の[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "人",
+          "の"
+        ],
+        [
+          "ない"
+        ]
+      ],
+      "note": "10 AI sentences in 5/21 AI documents; 8 human sentences in 6/151 human documents; 4 AI topics; precision 0.918; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-6690393e2f",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "ごと\\s*に[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "ごと",
+          "に"
+        ],
+        [
+          "ない"
+        ]
+      ],
+      "note": "16 AI sentences in 6/21 AI documents; 15 human sentences in 14/151 human documents; 6 AI topics; precision 0.905; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-687ad9031d",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "し\\s*て\\s*は\\s*いけ",
+      "feature": [
+        "contiguous",
+        "し",
+        "て",
+        "は",
+        "いけ"
+      ],
+      "note": "6 AI sentences in 5/21 AI documents; 0 human sentences in 0/151 human documents; 4 AI topics; precision 1.000; slopmine",
+      "category": "impossibility"
+    },
+    {
+      "id": "gen-ja-6984d60acf",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "する\\s*わけ\\s*で\\s*は\\s*ない",
+      "feature": [
+        "contiguous",
+        "する",
+        "わけ",
+        "で",
+        "は",
+        "ない"
+      ],
+      "note": "11 AI sentences in 7/21 AI documents; 15 human sentences in 13/151 human documents; 7 AI topics; precision 0.868; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-6c0ce0e546",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "つ\\s*の[^。．！？.!?]{1,120}?で\\s*は\\s*(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "つ",
+          "の"
+        ],
+        [
+          "で",
+          "は",
+          "ない"
+        ]
+      ],
+      "note": "12 AI sentences in 6/21 AI documents; 10 human sentences in 10/151 human documents; 5 AI topics; precision 0.915; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-6c7438482a",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "だけ[^。．！？.!?]{1,120}?(?:なろう|なっ|なら|なり|なる|なれ)\\s*(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "だけ"
+        ],
+        [
+          "なる",
+          "ない"
+        ]
+      ],
+      "note": "12 AI sentences in 7/21 AI documents; 6 human sentences in 5/151 human documents; 6 AI topics; precision 0.947; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-6d01aa9000",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "実際\\s*の[^。．！？.!?]{1,120}?で\\s*は\\s*(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "実際",
+          "の"
+        ],
+        [
+          "で",
+          "は",
+          "ない"
+        ]
+      ],
+      "note": "20 AI sentences in 9/21 AI documents; 8 human sentences in 5/151 human documents; 8 AI topics; precision 0.957; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-6d1da6bdbc",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "子ども\\s*の[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "子ども",
+          "の"
+        ],
+        [
+          "ない"
+        ]
+      ],
+      "note": "13 AI sentences in 4/21 AI documents; 26 human sentences in 8/151 human documents; 4 AI topics; precision 0.817; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-6ea965387f",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "でき\\s*なけれ\\s*ば",
+      "feature": [
+        "contiguous",
+        "でき",
+        "なけれ",
+        "ば"
+      ],
+      "note": "7 AI sentences in 5/21 AI documents; 3 human sentences in 3/151 human documents; 4 AI topics; precision 0.954; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-6eecc1c225",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "可能性\\s*を\\s*示す",
+      "feature": [
+        "contiguous",
+        "可能性",
+        "を",
+        "示す"
+      ],
+      "note": "9 AI sentences in 4/21 AI documents; 11 human sentences in 7/151 human documents; 4 AI topics; precision 0.880; slopmine",
+      "category": "tentativeness"
+    },
+    {
+      "id": "gen-ja-74ff0ef5d0",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "特定\\s*の[^。．！？.!?]{1,120}?で\\s*は\\s*(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "特定",
+          "の"
+        ],
+        [
+          "で",
+          "は",
+          "ない"
+        ]
+      ],
+      "note": "10 AI sentences in 7/21 AI documents; 11 human sentences in 6/151 human documents; 6 AI topics; precision 0.890; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-81e46e1a3b",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "条件\\s*の[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "条件",
+          "の"
+        ],
+        [
+          "ない"
+        ]
+      ],
+      "note": "9 AI sentences in 4/21 AI documents; 2 human sentences in 2/151 human documents; 4 AI topics; precision 0.976; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-8242ab3f1b",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "限ら\\s*れ\\s*た",
+      "feature": [
+        "contiguous",
+        "限ら",
+        "れ",
+        "た"
+      ],
+      "note": "10 AI sentences in 4/21 AI documents; 20 human sentences in 13/151 human documents; 4 AI topics; precision 0.817; slopmine",
+      "category": "limitation"
+    },
+    {
+      "id": "gen-ja-833e76eced",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "いけ\\s*ない",
+      "feature": [
+        "contiguous",
+        "いけ",
+        "ない"
+      ],
+      "note": "8 AI sentences in 4/21 AI documents; 11 human sentences in 8/151 human documents; 3 AI topics; precision 0.867; slopmine",
+      "category": "impossibility"
+    },
+    {
+      "id": "gen-ja-8994c365c8",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "重要\\s*に\\s*なる",
+      "feature": [
+        "contiguous",
+        "重要",
+        "に",
+        "なる"
+      ],
+      "note": "14 AI sentences in 7/21 AI documents; 19 human sentences in 12/151 human documents; 6 AI topics; precision 0.868; slopmine",
+      "category": "ornamentation"
+    },
+    {
+      "id": "gen-ja-8aec2d8f2f",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "方法\\s*が\\s*異なる",
+      "feature": [
+        "contiguous",
+        "方法",
+        "が",
+        "異なる"
+      ],
+      "note": "6 AI sentences in 3/21 AI documents; 1 human sentences in 1/151 human documents; 3 AI topics; precision 0.982; slopmine",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-ja-8c1064e6a1",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "明示\\s*し",
+      "feature": [
+        "contiguous",
+        "明示",
+        "し"
+      ],
+      "note": "47 AI sentences in 7/21 AI documents; 11 human sentences in 10/151 human documents; 7 AI topics; precision 0.974; slopmine",
+      "category": "propositional_inclusion"
+    },
+    {
+      "id": "gen-ja-8fa91d2f70",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "だけ[^。．！？.!?]{1,120}?十分\\s*に",
+      "feature": [
+        "frame",
+        [
+          "だけ"
+        ],
+        [
+          "十分",
+          "に"
+        ]
+      ],
+      "note": "30 AI sentences in 3/21 AI documents; 10 human sentences in 6/151 human documents; 3 AI topics; precision 0.964; slopmine",
+      "category": "limitation"
+    },
+    {
+      "id": "gen-ja-96855fff05",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "一致\\s*し\\s*ない",
+      "feature": [
+        "contiguous",
+        "一致",
+        "し",
+        "ない"
+      ],
+      "note": "26 AI sentences in 8/21 AI documents; 18 human sentences in 10/151 human documents; 8 AI topics; precision 0.928; slopmine",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-ja-986bf1b04c",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "は[^。．！？.!?]{1,120}?(?:捉えよう|捉える|捉えれ|捉え)\\s*られ\\s*(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "は"
+        ],
+        [
+          "捉える",
+          "られ",
+          "ない"
+        ]
+      ],
+      "note": "23 AI sentences in 4/21 AI documents; 4 human sentences in 3/151 human documents; 4 AI topics; precision 0.981; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-9ab4b5111c",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "だけ\\s*で\\s*(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)[^。．！？.!?]{1,120}?必要\\s*が",
+      "feature": [
+        "frame",
+        [
+          "だけ",
+          "で",
+          "ない"
+        ],
+        [
+          "必要",
+          "が"
+        ]
+      ],
+      "note": "49 AI sentences in 7/21 AI documents; 16 human sentences in 13/151 human documents; 5 AI topics; precision 0.965; slopmine",
+      "category": "corrective_contrast"
+    },
+    {
+      "id": "gen-ja-a37edaa962",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "だけ\\s*を[^。．！？.!?]{1,120}?が",
+      "feature": [
+        "frame",
+        [
+          "だけ",
+          "を"
+        ],
+        [
+          "が"
+        ]
+      ],
+      "note": "28 AI sentences in 10/21 AI documents; 7 human sentences in 7/151 human documents; 9 AI topics; precision 0.973; slopmine",
+      "category": "limitation"
+    },
+    {
+      "id": "gen-ja-a9f1569367",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "な\\s*の\\s*は[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "な",
+          "の",
+          "は"
+        ],
+        [
+          "ない"
+        ]
+      ],
+      "note": "23 AI sentences in 13/21 AI documents; 14 human sentences in 11/151 human documents; 7 AI topics; precision 0.936; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-aaaa42d8ed",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "全体\\s*の[^。．！？.!?]{1,120}?は\\s*(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "全体",
+          "の"
+        ],
+        [
+          "は",
+          "ない"
+        ]
+      ],
+      "note": "10 AI sentences in 6/21 AI documents; 7 human sentences in 7/151 human documents; 4 AI topics; precision 0.927; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-abd848fe9c",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "値\\s*は[^。．！？.!?]{1,120}?で\\s*は\\s*(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "値",
+          "は"
+        ],
+        [
+          "で",
+          "は",
+          "ない"
+        ]
+      ],
+      "note": "10 AI sentences in 6/21 AI documents; 0 human sentences in 0/151 human documents; 5 AI topics; precision 1.000; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-ac78a04f6f",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "改善\\s*し\\s*て\\s*も",
+      "feature": [
+        "contiguous",
+        "改善",
+        "し",
+        "て",
+        "も"
+      ],
+      "note": "7 AI sentences in 5/21 AI documents; 0 human sentences in 0/151 human documents; 4 AI topics; precision 1.000; slopmine",
+      "category": "concession"
+    },
+    {
+      "id": "gen-ja-b18b0d8650",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "可能\\s*な\\s*範囲\\s*で",
+      "feature": [
+        "contiguous",
+        "可能",
+        "な",
+        "範囲",
+        "で"
+      ],
+      "note": "10 AI sentences in 4/21 AI documents; 3 human sentences in 3/151 human documents; 4 AI topics; precision 0.968; slopmine",
+      "category": "limitation"
+    },
+    {
+      "id": "gen-ja-b1f70ed736",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "ごと\\s*の[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "ごと",
+          "の"
+        ],
+        [
+          "ない"
+        ]
+      ],
+      "note": "18 AI sentences in 7/21 AI documents; 10 human sentences in 9/151 human documents; 7 AI topics; precision 0.941; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-b2654e7bcd",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "だけ\\s*を[^。．！？.!?]{1,120}?に",
+      "feature": [
+        "frame",
+        [
+          "だけ",
+          "を"
+        ],
+        [
+          "に"
+        ]
+      ],
+      "note": "25 AI sentences in 11/21 AI documents; 17 human sentences in 13/151 human documents; 10 AI topics; precision 0.929; slopmine",
+      "category": "limitation"
+    },
+    {
+      "id": "gen-ja-b282158637",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "い\\s*ない\\s*か",
+      "feature": [
+        "contiguous",
+        "い",
+        "ない",
+        "か"
+      ],
+      "note": "10 AI sentences in 7/21 AI documents; 18 human sentences in 13/151 human documents; 5 AI topics; precision 0.832; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-b3c76ea7f7",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "注意\\s*を\\s*要する",
+      "feature": [
+        "contiguous",
+        "注意",
+        "を",
+        "要する"
+      ],
+      "note": "10 AI sentences in 4/21 AI documents; 3 human sentences in 2/151 human documents; 4 AI topics; precision 0.968; slopmine",
+      "category": "caution"
+    },
+    {
+      "id": "gen-ja-b3dd8d2672",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "うる\\s*こと\\s*を",
+      "feature": [
+        "contiguous",
+        "うる",
+        "こと",
+        "を"
+      ],
+      "note": "10 AI sentences in 3/21 AI documents; 17 human sentences in 14/151 human documents; 3 AI topics; precision 0.840; slopmine",
+      "category": "tentativeness"
+    },
+    {
+      "id": "gen-ja-b5b0d54f3a",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "する\\s*だけ\\s*で\\s*は",
+      "feature": [
+        "contiguous",
+        "する",
+        "だけ",
+        "で",
+        "は"
+      ],
+      "note": "10 AI sentences in 5/21 AI documents; 8 human sentences in 8/151 human documents; 5 AI topics; precision 0.918; slopmine",
+      "category": "limitation"
+    },
+    {
+      "id": "gen-ja-baca8478f8",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "価値\\s*が\\s*ある",
+      "feature": [
+        "contiguous",
+        "価値",
+        "が",
+        "ある"
+      ],
+      "note": "7 AI sentences in 6/21 AI documents; 5 human sentences in 4/151 human documents; 5 AI topics; precision 0.926; slopmine",
+      "category": "ornamentation"
+    },
+    {
+      "id": "gen-ja-bda4c2f031",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "し\\s*て\\s*は\\s*なら",
+      "feature": [
+        "contiguous",
+        "し",
+        "て",
+        "は",
+        "なら"
+      ],
+      "note": "11 AI sentences in 7/21 AI documents; 4 human sentences in 3/151 human documents; 7 AI topics; precision 0.961; slopmine",
+      "category": "impossibility"
+    },
+    {
+      "id": "gen-ja-c40d783f62",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "増え\\s*て\\s*も",
+      "feature": [
+        "contiguous",
+        "増え",
+        "て",
+        "も"
+      ],
+      "note": "8 AI sentences in 5/21 AI documents; 5 human sentences in 5/151 human documents; 5 AI topics; precision 0.935; slopmine",
+      "category": "concession"
+    },
+    {
+      "id": "gen-ja-ca0c89ef3b",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "に[^。．！？.!?]{1,120}?で\\s*も\\s*(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "に"
+        ],
+        [
+          "で",
+          "も",
+          "ない"
+        ]
+      ],
+      "note": "14 AI sentences in 8/21 AI documents; 8 human sentences in 6/151 human documents; 6 AI topics; precision 0.940; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-ca759773fa",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "の[^。．！？.!?]{1,120}?だけ\\s*に",
+      "feature": [
+        "frame",
+        [
+          "の"
+        ],
+        [
+          "だけ",
+          "に"
+        ]
+      ],
+      "note": "12 AI sentences in 6/21 AI documents; 17 human sentences in 13/151 human documents; 5 AI topics; precision 0.863; slopmine",
+      "category": "limitation"
+    },
+    {
+      "id": "gen-ja-cb0db014eb",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "だけ[^。．！？.!?]{1,120}?上\\s*の",
+      "feature": [
+        "frame",
+        [
+          "だけ"
+        ],
+        [
+          "上",
+          "の"
+        ]
+      ],
+      "note": "9 AI sentences in 3/21 AI documents; 5 human sentences in 4/151 human documents; 3 AI topics; precision 0.941; slopmine",
+      "category": "limitation"
+    },
+    {
+      "id": "gen-ja-cc01a0d5a6",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "見え\\s*ない",
+      "feature": [
+        "contiguous",
+        "見え",
+        "ない"
+      ],
+      "note": "8 AI sentences in 5/21 AI documents; 4 human sentences in 4/151 human documents; 5 AI topics; precision 0.947; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-d0f81439b1",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "だけ\\s*で[^。．！？.!?]{1,120}?と\\s*は",
+      "feature": [
+        "frame",
+        [
+          "だけ",
+          "で"
+        ],
+        [
+          "と",
+          "は"
+        ]
+      ],
+      "note": "17 AI sentences in 7/21 AI documents; 6 human sentences in 5/151 human documents; 6 AI topics; precision 0.962; slopmine",
+      "category": "limitation"
+    },
+    {
+      "id": "gen-ja-d39a282ab1",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "評価\\s*で[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "評価",
+          "で"
+        ],
+        [
+          "ない"
+        ]
+      ],
+      "note": "11 AI sentences in 7/21 AI documents; 1 human sentences in 1/151 human documents; 6 AI topics; precision 0.990; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-d41445a66a",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "し\\s*ない\\s*こと\\s*が",
+      "feature": [
+        "contiguous",
+        "し",
+        "ない",
+        "こと",
+        "が"
+      ],
+      "note": "8 AI sentences in 6/21 AI documents; 8 human sentences in 7/151 human documents; 5 AI topics; precision 0.899; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-dbdd040a55",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "する\\s*可能性\\s*も\\s*ある",
+      "feature": [
+        "contiguous",
+        "する",
+        "可能性",
+        "も",
+        "ある"
+      ],
+      "note": "7 AI sentences in 4/21 AI documents; 9 human sentences in 8/151 human documents; 3 AI topics; precision 0.874; slopmine",
+      "category": "tentativeness"
+    },
+    {
+      "id": "gen-ja-dce85f0ba2",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)[^。．！？.!?]{1,120}?が\\s*重要\\s*で",
+      "feature": [
+        "frame",
+        [
+          "ない"
+        ],
+        [
+          "が",
+          "重要",
+          "で"
+        ]
+      ],
+      "note": "15 AI sentences in 4/21 AI documents; 20 human sentences in 15/151 human documents; 4 AI topics; precision 0.870; slopmine",
+      "category": "ornamentation"
+    },
+    {
+      "id": "gen-ja-dd6116c337",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "意味\\s*で\\s*は\\s*ない",
+      "feature": [
+        "contiguous",
+        "意味",
+        "で",
+        "は",
+        "ない"
+      ],
+      "note": "12 AI sentences in 9/21 AI documents; 2 human sentences in 2/151 human documents; 7 AI topics; precision 0.982; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-dd91c48f4d",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "利用者\\s*の[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "利用者",
+          "の"
+        ],
+        [
+          "ない"
+        ]
+      ],
+      "note": "8 AI sentences in 5/21 AI documents; 1 human sentences in 1/151 human documents; 4 AI topics; precision 0.986; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-e4ce714164",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "の[^。．！？.!?]{1,120}?に\\s*違い\\s*が",
+      "feature": [
+        "frame",
+        [
+          "の"
+        ],
+        [
+          "に",
+          "違い",
+          "が"
+        ]
+      ],
+      "note": "12 AI sentences in 3/21 AI documents; 5 human sentences in 5/151 human documents; 3 AI topics; precision 0.955; slopmine",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-ja-e54315917e",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "異なる\\s*場合\\s*に",
+      "feature": [
+        "contiguous",
+        "異なる",
+        "場合",
+        "に"
+      ],
+      "note": "12 AI sentences in 3/21 AI documents; 2 human sentences in 2/151 human documents; 3 AI topics; precision 0.982; slopmine",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-ja-e656d001a2",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "は[^。．！？.!?]{1,120}?意味\\s*(?:しよう|する|すれ|せよ|さ|し|す|せ)\\s*(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "は"
+        ],
+        [
+          "意味",
+          "する",
+          "ない"
+        ]
+      ],
+      "note": "17 AI sentences in 7/21 AI documents; 12 human sentences in 8/151 human documents; 7 AI topics; precision 0.927; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-ed6a53bb90",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "(?:いい|いう|いえ|いっ|いわ)\\s*意味\\s*で[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "いう",
+          "意味",
+          "で"
+        ],
+        [
+          "ない"
+        ]
+      ],
+      "note": "14 AI sentences in 10/21 AI documents; 5 human sentences in 5/151 human documents; 8 AI topics; precision 0.962; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-f15859257b",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "さ\\s*れ\\s*うる",
+      "feature": [
+        "contiguous",
+        "さ",
+        "れ",
+        "うる"
+      ],
+      "note": "11 AI sentences in 4/21 AI documents; 13 human sentences in 12/151 human documents; 4 AI topics; precision 0.883; slopmine",
+      "category": "tentativeness"
+    },
+    {
+      "id": "gen-ja-f4b3de3c84",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "時間\\s*の[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "時間",
+          "の"
+        ],
+        [
+          "ない"
+        ]
+      ],
+      "note": "10 AI sentences in 5/21 AI documents; 8 human sentences in 8/151 human documents; 4 AI topics; precision 0.918; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-f720f4d10b",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "(?:いる|いれ|いん|い)\\s*て\\s*も[^。．！？.!?]{1,120}?の",
+      "feature": [
+        "frame",
+        [
+          "いる",
+          "て",
+          "も"
+        ],
+        [
+          "の"
+        ]
+      ],
+      "note": "11 AI sentences in 6/21 AI documents; 13 human sentences in 9/151 human documents; 6 AI topics; precision 0.883; slopmine",
+      "category": "concession"
+    },
+    {
+      "id": "gen-ja-f77b9daac3",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "効果\\s*で[^。．！？.!?]{1,120}?(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "効果",
+          "で"
+        ],
+        [
+          "ない"
+        ]
+      ],
+      "note": "10 AI sentences in 6/21 AI documents; 8 human sentences in 7/151 human documents; 5 AI topics; precision 0.918; slopmine",
+      "category": "negation"
+    },
+    {
+      "id": "gen-ja-f84ce73a36",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "明記\\s*する",
+      "feature": [
+        "contiguous",
+        "明記",
+        "する"
+      ],
+      "note": "7 AI sentences in 5/21 AI documents; 3 human sentences in 2/151 human documents; 5 AI topics; precision 0.954; slopmine",
+      "category": "propositional_inclusion"
+    },
+    {
+      "id": "gen-ja-fabbf66a6e",
+      "language": "ja",
+      "kind": "ai-frame",
+      "action": "flag",
+      "pattern": "へ\\s*の[^。．！？.!?]{1,120}?だけ\\s*で\\s*(?:なかろう|なかっ|なけれ|ない|なく|なさ|な)",
+      "feature": [
+        "frame",
+        [
+          "へ",
+          "の"
+        ],
+        [
+          "だけ",
+          "で",
+          "ない"
+        ]
+      ],
+      "note": "11 AI sentences in 4/21 AI documents; 14 human sentences in 11/151 human documents; 4 AI topics; precision 0.875; slopmine",
+      "category": "corrective_contrast"
+    },
+    {
+      "id": "gen-ja-fd0e337b5f",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "区別\\s*し\\s*て",
+      "feature": [
+        "contiguous",
+        "区別",
+        "し",
+        "て"
+      ],
+      "note": "35 AI sentences in 3/21 AI documents; 12 human sentences in 10/151 human documents; 3 AI topics; precision 0.963; slopmine",
+      "category": "distinction"
+    },
+    {
+      "id": "gen-ja-fdb5a93e23",
+      "language": "ja",
+      "kind": "ai-contiguous",
+      "action": "flag",
+      "pattern": "異なり\\s*うる",
+      "feature": [
+        "contiguous",
+        "異なり",
+        "うる"
+      ],
+      "note": "21 AI sentences in 3/21 AI documents; 9 human sentences in 7/151 human documents; 3 AI topics; precision 0.954; slopmine",
+      "category": "distinction"
+    },
+    {
+      "id": "G1-ja-assumption-forms",
+      "language": "ja",
+      "action": "flag",
+      "category": "assumption",
+      "pattern": "仮に|(?:仮定|想定|仮説|前提)(?:する|して|した|します|すれば|を(?:置く|おく|追加する|追加します)|にして|とする|とし|のもと|の下)|(?<=を)前提(?:に|として)|(?<=[^\\W_])と(?:置(?:く|き|いた)|お(?:く|き|いた)|みなす|見なす|仮定する|想定する|設定する|すれば|する(?=[。．、，\\n]|$)|した(?:場合|とき))|もし|ならば|を所与と(?:する|して)|(?:仮定|前提)を追加(?:する|し(?:ます|た))"
+    },
+    {
+      "id": "ASMP-JA-RX-presume",
+      "language": "ja",
+      "action": "flag",
+      "category": "assumption",
+      "pattern": "((?:と|ことを)(?:予め|あらかじめ)?(?:想定|仮定|見込)(?:んで|んだ|む|して|した|する))(?=[^。！？\\n]{0,48}[。！？\\n]|$)"
+    },
+    {
+      "id": "G1-en-incompletion-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "incompletion",
+      "pattern": "(?<![a-z0-9_])(?:unfinished|incomplete|uncompleted|unresolved|unimplemented|unaddressed|unfinali[sz]ed|pending completion|work in progress|partially (?:done|complete(?:d)?|implemented)|(?:not yet|still to be)(?:[ \\t]+[a-z-]+){0,3}|(?:not|never)[ \\t]+(?:fully[ \\t]+)?(?:finished|completed|done|finali[sz]ed|resolved|implemented|ready))(?![a-z0-9_])"
+    },
+    {
+      "id": "G1-ja-incompletion-forms",
+      "language": "ja",
+      "action": "flag",
+      "category": "incompletion",
+      "pattern": "未(?:完了|完成|完|了|済|処理|着手|実施|導入|解決|対応|実装|決定|提出|審査|推定|検証|確認|確定)|不完全(?!な(?:情報|監視|検出|競争|市場))|作りかけ|作業中|実施中|進行中|(?:の|する)途中|残作業|部分実装|校正が済んでいない|(?:まだ|未だ)[^。！？\\n、，]{0,32}(?:いない|いません|でない|済まない|なし|ない)"
+    },
+    {
+      "id": "G1-ja-corrective_contrast-forms",
+      "language": "ja",
+      "action": "flag",
+      "category": "corrective_contrast",
+      "pattern": "(?:で|の)はなく|のでなく|の代わりに|のかわりに|に代えて|ではなしに|というよりも?|だけでなく|のみならず"
+    },
+    {
+      "id": "G1-en-distinction-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "distinction",
+      "pattern": "(?<![a-z0-9_])(?:differ(?:s|ed|ing)?|different[ \\t]+from|distinct(?:ion)?[ \\t]+from|distinguish(?:es|ed|ing)?|separat(?:e|es|ed|ing)[ \\t]+(?:from|the)|not the same as|non[- ]identical|(?:a|the)[ \\t]+distinction[ \\t]+(?:between|from))(?![a-z0-9_])"
+    },
+    {
+      "id": "G1-en-propositional_inclusion-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "propositional_inclusion",
+      "pattern": "(?<![a-z0-9_])(?:includ(?:e[sd]?|ing)|incorporat(?:e[sd]?|ing)|insert(?:s|ed|ing)?|(?:state|say|specify)[ \\t]+(?:it[ \\t]+)?explicitly|make[ \\t]+(?:it[ \\t]+)?explicit|note[ \\t]+that|mention(?:s|ed|ing)?|spell[ \\t]+out|set[ \\t]+out[ \\t]+that)(?![a-z0-9_])"
+    },
+    {
+      "id": "G1-en-ornamentation-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "ornamentation",
+      "pattern": "(?<![a-z0-9_])(?:important(?:ly)?|crucial(?:ly)?|essential|meaningful|valuable|vital|pivotal|noteworthy|transformative|indispensable|groundbreaking|game[- ]changing|profound|remarkable|(?:key|core|central|critical)[ \\t]+(?:insight|assumptions?|factor|finding|point|lesson|feature|takeaway|result|driver|issue|role|question|challenge|step|differences?)|(?:the[ \\t]+)?heart[ \\t]+of)(?![a-z0-9_])"
+    },
+    {
+      "id": "G1-ja-ornamentation-forms",
+      "language": "ja",
+      "action": "flag",
+      "category": "ornamentation",
+      "pattern": "重要(?:なのは|な|です|である|性|視する)?|大事(?:なのは|な|です|である)?|大切(?:なのは|な|です|である)?|鍵(?:となる|を握る|である)|分析の鍵|不可欠|核心|本質的|意義深い|有意義|画期的|革新的|要(?:である|となる)|極めて|きわめて|中心課題|驚くべき|根幹|重大な|価値がある|肝心なのは"
+    },
+    {
+      "id": "G1-en-unknown-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "unknown",
+      "pattern": "(?<![a-z0-9_])(?:unknown|unclear|uncertain(?:ty)?|indeterminate|unconfirmed|undetermined|not[ \\t]+(?:yet[ \\t]+)?(?:known|clear|certain|established)|(?:cannot|can[ \\t]+not|could[ \\t]+not)[ \\t]+(?:formally[ \\t]+)?(?:be[ \\t]+)?(?:determin(?:e|ed)|confirm(?:ed)?|establish(?:ed)?|identif(?:y|ied)|verif(?:y|ied)|tell)|remains[ \\t]+to[ \\t]+be[ \\t]+seen|does[ \\t]+not[ \\t]+reveal)(?![a-z0-9_])"
+    },
+    {
+      "id": "G1-en-significance-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "significance",
+      "pattern": "(?<![a-z0-9_])(?:(?:statistic(?:al|ally)[ \\t]+)(?:non[- ]?|in)?significan(?:ce|tly|t)|(?<!welfare )(?<!economic )(?<!practical )(?<!clinical )(?:non[- ]?|in)?significan(?:ce|tly|t)|statistical[ \\t]+test[ \\t]+threshold|statistically[ \\t]+detectable|(?:passes?|passed|fails? to pass|meets?|met)[ \\t]+(?:the[ \\t]+)?significance[ \\t]+(?:test|threshold)|(?:statistical[ \\t]+)?rejection threshold)(?![a-z0-9_])"
+    },
+    {
+      "id": "G1-en-significance-test-level",
+      "language": "en",
+      "action": "flag",
+      "category": "significance",
+      "pattern": "(?<![a-z0-9_])(?:at[ \\t]+)?(?:the[ \\t]+)?(?:[0-9]+(?:\\.[0-9]+)?[ \\t]*(?:%|percent)|0?\\.[0-9]+)[ \\t]+(level)(?![ \\t]+of\\b)(?![a-z0-9_])",
+      "group": 1
+    },
+    {
+      "id": "G1-ja-significance-forms",
+      "language": "ja",
+      "action": "flag",
+      "category": "significance",
+      "pattern": "(?:統計的(?:に|な)[ \\t]*)?(?:非有意|有意(?:ではありません|ではなかった|でなかった|ではない|でない|だった|である|性|差|水準|に)?)(?!義)|統計的(?:な)?検定水準|棄却水準"
+    },
+    {
+      "id": "G1-ja-significance-test-level",
+      "language": "ja",
+      "action": "flag",
+      "category": "significance",
+      "pattern": "[0-9０-９]+(?:[.．][0-9０-９]+)?[ \\t]*[%％][ \\t]*(水準)",
+      "group": 1
+    },
+    {
+      "id": "G1-en-reservation-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "reservation",
+      "pattern": "(?<![a-z0-9_])(?:subject[ \\t]+to(?![ \\t]+(?:[`$]|(?:the[ \\t]+)?(?:returned[ \\t]+[\\x60$]|E_\\w+\\b|budget|left censoring|capacity|integer|(?:same[ \\t]+)?equilibrium|(?:(?:those|the)[ \\t]+)?same[ \\t]+best-response|best-response|linear|resource|feasibility|incentive|participation|balance|market-clearing)\\b))|provided that|unless(?: otherwise)?|with(?: the| one) caveat|conditional[ \\t]+on(?![ \\t]+(?:[`$]|(?-i:[A-Z][A-Z0-9_]*)\\b|(?:many[ \\t]+|pre-treatment[ \\t]+)?covariates\\b|controls\\b|training fit\\b|treatment status\\b|prices\\b|participation\\b|initial nonownership\\b|(?:the[ \\t]+)?(?:stated|supplied) technology path\\b|city residence\\b|exposure and control variables\\b|(?:the[ \\t]+)?(?:exogenous regressors|actor[’\\x27]?s?[ \\t]+information|action|observed initial state|(?:each[ \\t]+)?mileage state)\\b|cluster\\b|the[ \\t]+(?:full set of added controls|residuals|observed history)\\b))|depending on whether)(?![a-z0-9_])"
+    },
+    {
+      "id": "G1-ja-reservation-forms",
+      "language": "ja",
+      "action": "flag",
+      "category": "reservation",
+      "pattern": "ただし|但し|留保(?:する|がある)|条件付き|を条件と(?:する|し)|に限り|例外を認める場合がある"
+    },
+    {
+      "id": "G1-en-concession-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "concession",
+      "pattern": "(?<![a-z0-9_])(?:although|even though|admittedly|despite|nevertheless|nonetheless|however(?=[ \\t]*,)|on the other hand)(?![a-z0-9_])"
+    },
+    {
+      "id": "G1-ja-concession-forms",
+      "language": "ja",
+      "action": "flag",
+      "category": "concession",
+      "pattern": "しかし(?:ながら)?|だが|とはいえ|にもかかわらず|ものの|それでも|ながらも|たしかに|確かに"
+    },
+    {
+      "id": "G1-en-limitation-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "limitation",
+      "pattern": "(?<![a-z0-9_])(?:only|merely|solely|exclusively|limited[ \\t]+to|restricted[ \\t]+to|just[ \\t]+(?:one|the|[0-9]+)|by[ \\t]+itself|on[ \\t]+its[ \\t]+own)(?![a-z0-9_])|(?<!\\w)(?:(?:one|a|the)[ \\t]+limitation[ \\t]+is|limitations?[ \\t]+of[ \\t]+(?:this|the)[ \\t]+(?:study|analysis|data|design))(?!\\w)|(?m:^[ \\t]*(?:#{1,6}[ \\t]+)?limitations?[ \\t]*:?[ \\t]*$)"
+    },
+    {
+      "id": "G1-ja-limitation-forms",
+      "language": "ja",
+      "action": "flag",
+      "category": "limitation",
+      "pattern": "単に|に限(?:る|り|って|られる)|に限定(?:する|した|して|されて)|のみ|だけ(?!でなく)|に過ぎない|にすぎない|にとどま(?:る|り|った)|限定的|可能な範囲で|の範囲では"
+    },
+    {
+      "id": "G1-en-caution-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "caution",
+      "pattern": "(?<![a-z0-9_])(?:interpret(?:ed)?[ \\t]+with[ \\t]+caution|avoid[ \\t]+rushing[ \\t]+to[ \\t]+judg(?:e)?ment|proceed[ \\t]+carefully|(?:should|must)[ \\t]+be[ \\t]+interpreted[ \\t]+carefully|cautious[ \\t]+interpretation)(?![a-z0-9_])"
+    },
+    {
+      "id": "G1-ja-caution-forms",
+      "language": "ja",
+      "action": "flag",
+      "category": "caution",
+      "pattern": "慎重(?:に|な|を期して)|注意を要する|注意が必要|早計|即断を避け(?:る|て)|注意深く(?:検討|解釈)"
+    },
+    {
+      "id": "G1-en-conservatism-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "conservatism",
+      "pattern": "(?<![a-z0-9_])(?:conservative[ \\t]+(?:estimate|projection|approach)s?|err[ \\t]+on[ \\t]+the[ \\t]+(?:safe|side[ \\t]+of[ \\t]+caution)|(?:favor|maintain|preserve)[ \\t]+the[ \\t]+status[ \\t]+quo)(?![a-z0-9_])"
+    },
+    {
+      "id": "G1-ja-conservatism-forms",
+      "language": "ja",
+      "action": "flag",
+      "category": "conservatism",
+      "pattern": "現状維持|保守的(?:に|な)?|安全側(?:に|の)|控えめに見積も(?:る|った)"
+    },
+    {
+      "id": "G1-en-vagueness-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "vagueness",
+      "pattern": "(?<![a-z0-9_])(?:to[ \\t]+some[ \\t]+extent|in[ \\t]+some[ \\t]+sense|somewhat|relatively|various[ \\t]+(?:factors|aspects|ways|issues)|some[ \\t]+(?:sort|kind)[ \\t]+of|a[ \\t]+certain[ \\t]+degree)(?![a-z0-9_])"
+    },
+    {
+      "id": "G1-ja-vagueness-forms",
+      "language": "ja",
+      "action": "flag",
+      "category": "vagueness",
+      "pattern": "ある程度|何らか|なんらか|さまざま|様々|おおむね|概ね|一定程度|それなり|いくつかの|何となく|ある種の|比較的"
+    },
+    {
+      "id": "G1-en-tentativeness-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "tentativeness",
+      "pattern": "(?<![a-z0-9_])(?:may(?![ \\t]+[0-9])|might|possibly|plausibly|appear(?:s|ed)?[ \\t]+to|seem(?:s|ed)?[ \\t]+to|could[ \\t]+(?:be|have|plausibly|suggest|increase|reduce|reflect|point)|(?:suggests?|suggesting)[ \\t]+that|consistent[ \\t]+with(?![ \\t]+the[ \\t]+(?:declared common direction|recorded firm and action|specified medium and template requirements)\\b))(?![a-z0-9_])"
+    },
+    {
+      "id": "G1-en-verbosity-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "verbosity",
+      "pattern": "(?<![a-z0-9_])(?:in other words|to put it (?:simply|another way)|put differently|as (?:said|noted|stated) above|needless to say|in point of fact|to reiterate)(?![a-z0-9_])"
+    },
+    {
+      "id": "G1-ja-verbosity-forms",
+      "language": "ja",
+      "action": "flag",
+      "category": "verbosity",
+      "pattern": "言い換え(?:ると|れば)|要するに|端的に言えば|一言で言えば|繰り返しになるが|まとめると|結論から言うと"
+    },
+    {
+      "id": "G1-en-deferral-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "deferral",
+      "pattern": "(?<![a-z0-9_])(?:left[ \\t]+for[ \\t]+future[ \\t]+(?:work|research)|(?:leave|leaves|leaving)[ \\t]+[^.!?\\n]{1,45}[ \\t]+(?:for later|for future work)|(?:future|later)[ \\t]+(?:work|extension|discussion)|to be discussed elsewhere|further research|hold[ \\t]+off[ \\t]+on|(?:defer|postpone)[ \\t]+(?:the[ \\t]+)?(?:decision|discussion|analysis))(?![a-z0-9_])"
+    },
+    {
+      "id": "G1-ja-deferral-forms",
+      "language": "ja",
+      "action": "flag",
+      "category": "deferral",
+      "pattern": "今後の(?:課題|検討|研究)|別の(?:機会に|調査を要する)|後日(?:説明|判断|検討)|先送り|後回し"
+    },
+    {
+      "id": "G1-en-supplementation-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "supplementation",
+      "pattern": "(?<![a-z0-9_])(?:furthermore|moreover|in addition(?![ \\t]+to)|as a side note|as an aside|incidentally|by way of a supplement)(?![a-z0-9_])"
+    },
+    {
+      "id": "G1-ja-supplementation-forms",
+      "language": "ja",
+      "action": "flag",
+      "category": "supplementation",
+      "pattern": "補足すると|付け加えると|ちなみに|なお(?=[、，,])|さらに(?=[、，,])|また(?=[、，,])|加えて(?=[、，,])|念のため付言すると|付言すると|追記しておくと|余談(?:ながら|ですが)"
+    },
+    {
+      "id": "G1-en-annotation-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "annotation",
+      "pattern": "(?<![a-z0-9_])(?:speaker[ \\t]+notes|presenter[ \\t]+notes|footnotes?|parenthetically|(?:translator's|editor's)[ \\t]+note|note(?=[ \\t]*:))(?![a-z0-9_])|\\((?=[a-z]+[ \\t]+here[ \\t]+(?:refers?|refer)[ \\t]+to)[^().!?\\n]{1,60}\\)"
+    },
+    {
+      "id": "G1-ja-annotation-forms",
+      "language": "ja",
+      "action": "flag",
+      "category": "annotation",
+      "pattern": "脚注|訳注|注釈|注記|(?:発表|発表者)(?:ノート|メモ)|注(?=[：:）)])|[（(](?=ここでいう)[^。！？\\n）)]{1,60}[）)]"
+    },
+    {
+      "id": "G1-en-warning-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "warning",
+      "pattern": "(?<![a-z0-9_])(?:warning(?=[ \\t]*:|[ \\t]+to readers)|caution(?=[ \\t]*:)|beware[ \\t]+of|exercise[ \\t]+(?:care|caution)[ \\t]+when)(?![a-z0-9_])"
+    },
+    {
+      "id": "G1-ja-warning-forms",
+      "language": "ja",
+      "action": "flag",
+      "category": "warning",
+      "pattern": "注意事項|注意(?=[：:])|留意点|警告(?:する|しておく|[：:])|リスクに注意"
+    },
+    {
+      "id": "G1-en-defensiveness-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "defensiveness",
+      "pattern": "(?<![a-z0-9_])(?:to avoid misunderstanding|for the avoidance of doubt|to be clear|in our defense|before anyone objects|lest anyone think|just to be clear)(?![a-z0-9_])"
+    },
+    {
+      "id": "G1-ja-defensiveness-forms",
+      "language": "ja",
+      "action": "flag",
+      "category": "defensiveness",
+      "pattern": "誤解を(?:避ける|避け|防ぐ|招かない)|念のため|言い訳をすると|弁明(?:する|し)|批判を先回り|と誤解されないよう"
+    },
+    {
+      "id": "G1-en-caveat_notice-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "caveat_notice",
+      "pattern": "(?<![a-z0-9_])(?:a[ \\t]+caveat[ \\t]+up[ \\t]+front|caveats?|for[ \\t]+(?:reference|illustration|demonstration|illustrative purposes)[ \\t]+only|only[ \\t]+for[ \\t]+illustration|please[ \\t]+(?:bear[ \\t]+in[ \\t]+mind|note|keep in mind)|with[ \\t]+apologies|a[ \\t]+word[ \\t]+of[ \\t]+caution|note[ \\t]+that|should[ \\t]+be[ \\t]+noted|(?:this|that)[ \\t]+does[ \\t]+not[ \\t]+(?:imply|mean)|(?:this|we)[ \\t]+(?:paper[ \\t]+)?(?:does|do)[ \\t]+not[ \\t]+(?:cover|address))(?![a-z0-9_])"
+    },
+    {
+      "id": "G1-ja-caveat_notice-forms",
+      "language": "ja",
+      "action": "flag",
+      "category": "caveat_notice",
+      "pattern": "あらかじめ(?:お)?断り(?:します|しておく)|断り書き|お断り(?:します|いたします)|参考までに|参考にとど(?:め(?:て|る|た)|ま(?:る|り|った))|ご了承(?:願います|ください)?|あくまで(?:も)?|留意(?:されたい|してください|願います|が必要)?|念のため|なお(?=[、，,])|ただし|但し|(?:この|その|の)範囲では|本稿では扱(?:わない|いません)|参考情報(?:です|にすぎない)"
+    },
+    {
+      "id": "G1-en-disclaimer-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "disclaimer",
+      "pattern": "(?<![a-z0-9_])(?:this is not (?:legal |medical |financial |investment )?advice|for informational purposes only|we (?:accept|assume) no liability|results are not guaranteed|no warranty|use at your own risk)(?![a-z0-9_])"
+    },
+    {
+      "id": "G1-ja-disclaimer-forms",
+      "language": "ja",
+      "action": "flag",
+      "category": "disclaimer",
+      "pattern": "(?:法律|医療|投資)?(?:上の)?助言では(?:ありません|ない)|(?:一切の)?責任を負(?:いません|わない)|(?:結果|正確性|成果)を保証(?:しません|しない)|自己責任で"
+    },
+    {
+      "id": "G1-en-ai_slop-forms",
+      "language": "en",
+      "action": "flag",
+      "category": "ai_slop",
+      "pattern": "(?<![a-z0-9_])(?:let['’]s[ \\t]+(?:delve|dive)[ \\t]+into|in[ \\t]+today['’]s[ \\t]+ever[- ]evolving[ \\t]+landscape|here['’]s[ \\t]+the[ \\t]+breakdown|(?:ever[- ]evolving|rich)[ \\t]+tapestry|great question|takeaway(?=[ \\t]*:))(?![a-z0-9_])"
+    },
+    {
+      "id": "G1-ja-ai_slop-forms",
+      "language": "ja",
+      "action": "flag",
+      "category": "ai_slop",
+      "pattern": "さっそく深掘り|深掘りしていきましょう|見ていきましょう|掘り下げてみましょう|いかがでしたか|実証の視点(?=[：:])|多角的に掘り下げる|素晴らしい質問"
+    },
+    {
+      "id": "G1-en-supplementation-opener",
+      "language": "en",
+      "action": "delete",
+      "category": "supplementation",
+      "pattern": "(?:furthermore|moreover|in addition|incidentally|as an aside)[ \\t]*,[ \\t]+(?=[a-z])",
+      "sentence_start": true,
+      "capitalize": true
+    },
+    {
+      "id": "G1-en-defensiveness-opener",
+      "language": "en",
+      "action": "delete",
+      "category": "defensiveness",
+      "pattern": "(?:to be clear|for the avoidance of doubt)[ \\t]*,[ \\t]+(?=[a-z])",
+      "sentence_start": true,
+      "capitalize": true
+    },
+    {
+      "id": "G1-ja-supplementation-opener",
+      "language": "ja",
+      "action": "delete",
+      "category": "supplementation",
+      "pattern": "(?:なお|また|さらに|ちなみに|加えて|補足すると|付け加えると)[、，,][ \\t]*(?=[^\\s、，,。．！？])",
+      "sentence_start": true
+    },
+    {
+      "id": "G1-ja-defensiveness-opener",
+      "language": "ja",
+      "action": "delete",
+      "category": "defensiveness",
+      "pattern": "(?:念のため|念のため付言すると)[、，,][ \\t]*(?=[^\\s、，,。．！？])",
+      "sentence_start": true
+    },
+    {
+      "id": "G1-en-disclaimer-stock-sentence",
+      "language": "en",
+      "action": "delete",
+      "category": "disclaimer",
+      "pattern": "(?:this is not (?:legal |financial |medical |investment )?advice|for informational purposes only)[.!](?=[ \\t\\r\\n]|$)[ \\t]*",
+      "sentence_start": true
+    },
+    {
+      "id": "G1-ja-disclaimer-stock-sentence",
+      "language": "ja",
+      "action": "delete",
+      "category": "disclaimer",
+      "pattern": "(?:これは(?:法律|医療|投資)?(?:上の)?助言ではありません|一切の責任を負いません)[。．.][ \\t]*",
+      "sentence_start": true
+    },
+    {
+      "id": "p4-ja-impossibility",
+      "language": "ja",
+      "action": "flag",
+      "category": "impossibility",
+      "pattern": "(?:でき|出来)(?:ない|ません|なかった|ず)|できかね(?:る|ます)|不可能|実行不能|実現不能|不能|困難|難し(?:い|く|かった)|しかね(?:る|ます)|(?:し|なり)?得(?:ない|ません|なかった)|えない|わけには(?:い|行)か(?:ない|なかった|ず)|無理(?:である|だ|です)?|手立てがない|できる余地がない"
+    },
+    {
+      "id": "p4-en-impossibility",
+      "language": "en",
+      "action": "flag",
+      "category": "impossibility",
+      "pattern": "(?<![a-z0-9_])(?:cannot|can['’]t|can[ \\t]+not|couldn['’]t|could[ \\t]+not|impossib(?:le|ility)|infeasib(?:le|ility)|unfeasible|unattainable|unachievable|unable[ \\t]+to|not[ \\t]+(?:possible|feasible|achievable|doable)|(?:beyond|outside)[ \\t]+(?:the[ \\t]+)?scope|out[ \\t]+of[ \\t]+scope|there[ \\t]+is[ \\t]+no[ \\t]+way[ \\t]+to|too[ \\t]+difficult[ \\t]+to|(?:difficult|hard)[ \\t]+to|not[ \\t]+in[ \\t]+a[ \\t]+position[ \\t]+to)(?![a-z0-9_])"
+    },
+    {
+      "id": "p4-ja-provisional",
+      "language": "ja",
+      "action": "flag",
+      "category": "provisional",
+      "pattern": "暫定(?:的(?:に|な)?|案|値|版|措置)?|仮(?:決定|集計|結論|置き)|現時点では|今のところ|当面(?:の|は)|取り急ぎ|速報値|未確定(?:の|である)?"
+    },
+    {
+      "id": "p4-ja-assumption-review",
+      "language": "ja",
+      "action": "flag",
+      "category": "assumption",
+      "pattern": "仮に|もし|とすれば|とした場合|としたとき|仮定(?:する|して|した)|想定(?:する|して|した|の下)"
+    },
+    {
+      "id": "p4b-ja-conditional-assumption",
+      "language": "ja",
+      "action": "flag",
+      "category": "assumption",
+      "pattern": "なら(?!ば|[ \\t]*(?:な(?:い|く|か[っろ]|けれ|さ)|ず|ぬ|ん|では|びに))|と(?:すると|したら)|[ただ]場合(?:には?|は)|であれば|と(?:仮定|想定)すると|を(?:前提(?:に|と)|仮定|想定)すると"
+    },
+    {
+      "id": "p4b-en-conditional-assumption",
+      "language": "en",
+      "action": "flag",
+      "category": "assumption",
+      "pattern": "\\b(?:provided[ \\t]+that|in[ \\t]+case(?![ \\t]+(?:stud(?:y|ies)|[0-9]+)\\b)|as[ \\t]+long[ \\t]+as)\\b"
+    },
+    {
+      "id": "p4-ja-distinction-review",
+      "language": "ja",
+      "action": "flag",
+      "category": "distinction",
+      "pattern": "別々(?:に|の)|別扱い|別個|別枠|別建て|切り分け(?:る|た|て)?|区分け(?:する|して)|独立した(?:対象|問題|論点|推定対象|扱い)"
+    },
+    {
+      "id": "p4-en-distinction-review",
+      "language": "en",
+      "action": "flag",
+      "category": "distinction",
+      "pattern": "\\b(?:different[ \\t]+(?:from|in kind)|stand[- ]alone[ \\t]+(?:category|issue|case)|separate[ \\t]+(?:category|estimand|issue))\\b"
+    },
+    {
+      "id": "p4-en-tentativeness-review",
+      "language": "en",
+      "action": "flag",
+      "category": "tentativeness",
+      "pattern": "\\b(?:perhaps|probably|potentially|arguably|seemingly|it depends|could go either way|suggest(?:s|ing)? that)\\b"
+    },
+    {
+      "id": "g2-ja-greeting",
+      "language": "ja",
+      "action": "flag",
+      "category": "greeting",
+      "pattern": "こんにちは|こんばんは|お疲れ様(?:です|でした)|お世話になっております|承知(?:しました|いたしました)|かしこまりました|喜んで(?:お手伝い|対応)"
+    },
+    {
+      "id": "g2-en-greeting",
+      "language": "en",
+      "action": "flag",
+      "category": "greeting",
+      "pattern": "(?:^|(?<=[.!?]\\s))(?:Certainly|Of course|Absolutely|Sure|Great)[!.,]|\\b(?:glad|happy) to help\\b|\\bhope this helps\\b"
+    },
+    {
+      "id": "g2-ja-business-jargon",
+      "language": "ja",
+      "action": "flag",
+      "category": "business_jargon",
+      "pattern": "ソリューション|ベストプラクティス|インサイト|シナジー|ステークホルダー|ブラッシュアップ|キャッチアップ|アサイン|ナレッジ|ネクストアクション|アクションアイテム|フレームワーク化|ゲームチェンジャー|レバレッジを効か"
+    },
+    {
+      "id": "g2-en-business-jargon",
+      "language": "en",
+      "action": "flag",
+      "category": "business_jargon",
+      "pattern": "\\bbest[ \\t]+practices?\\b|\\bactionable[ \\t]+insights?\\b|\\bsynerg(?:y|ies|istic)\\b|\\bcircle[ \\t]+back\\b|\\btouch[ \\t]+base\\b|\\bvalue[- ]add(?:ed)?\\b|\\bleverag(?:e|es|ing)[ \\t]+(?:our|the|this|these|synergies)\\b|\\bdrill[ \\t]+down\\b"
+    },
+    {
+      "id": "g2-ja-stock-metaphor",
+      "language": "ja",
+      "action": "flag",
+      "category": "stock_metaphor",
+      "pattern": "車の両輪|思考のOS|羅針盤|諸刃の剣|両刃の剣|試金石|起爆剤|青写真|一石二鳥|パズルのピース|追い風|向かい風"
+    },
+    {
+      "id": "g2-en-stock-metaphor",
+      "language": "en",
+      "action": "flag",
+      "category": "stock_metaphor",
+      "pattern": "\\bdouble-edged[ \\t]+sword\\b|\\bcornerstone\\b|\\blinchpin\\b|\\bnorth[ \\t]+star\\b|\\btip[ \\t]+of[ \\t]+the[ \\t]+iceberg\\b|\\bmove[ \\t]+the[ \\t]+needle\\b|\\blow-hanging[ \\t]+fruit\\b|\\bholy[ \\t]+grail\\b|\\bperfect[ \\t]+storm\\b|\\bsilver[ \\t]+bullet\\b"
+    },
+    {
+      "id": "g2-ja-meta-verb",
+      "language": "ja",
+      "action": "flag",
+      "category": "meta_verb",
+      "pattern": "(?:以下に|次のように|ここで|改めて)整理(?:する|します|した|しておく|しました)|(?:論点|要点|内容|議論|状況)を(?:整理|まとめ)(?:る|ます|た|ると|ておく|する|します|した)"
+    },
+    {
+      "id": "g2-en-meta-verb",
+      "language": "en",
+      "action": "flag",
+      "category": "meta_verb",
+      "pattern": "\\blet[ \\t]+me[ \\t]+(?:outline|summarize|recap|break[ \\t]+down|lay[ \\t]+out)\\b|\\bto[ \\t]+(?:summarize|recap|sum[ \\t]+up),|\\blet's[ \\t]+(?:recap|summarize|break[ \\t]+down)\\b|\\bhere(?:'s|[ \\t]+is)[ \\t]+(?:an?[ \\t]+)?(?:overview|recap|rundown)\\b"
+    },
+    {
+      "id": "ja-connection-construction",
+      "language": "ja",
+      "action": "flag",
+      "category": "connection",
+      "pattern": "(?:(?:結果|成果|知見|示唆|洞察|エビデンス|根拠|証拠|推定(?:値|結果)?|推計(?:値|結果)?|分析|考察|調査|検証|議論|論点|仮説|理論|実践|実務|政策|施策|制度|提案|評価|判断|意思決定|決定|選択|実装|実行|運用|設計|方針|計画|戦略|目的|目標|手段|課題|業務|作業|工程|手順|段階|ステップ|フェーズ|プロセス|ワークフロー|フロー|ループ|活動|分野|概念|視点|観点|意味|解釈|問い|質問|回答|答え|結論|説明|記述|文章|文脈|論証|節|章|資料|原稿|報告(?:書)?|参照|出典|項目|要素|例(?:題)?|モデル|物語|話|研究(?:者|室)?|分配|収入還元|異質性|規模|チーム|担当(?:者|部署)?|部署|部門|自治体|行政|市町村|市民|住民|当事者|関係者|機関|組織|企業|人間|人物|人々|人材|コミュニティ|現場|サービス|事業|地域|市場|経済|価格|物価|賃金|成果低下|所得|雇用|就業|需要|供給|成長|生産性|効果|便益|費用|信頼|価値|経験|改善|悪化|理解|成功|問題|機会|状況|変化|解決|社会|行動|利用|投資|見落とし|再調整)(?:(?:を|が|と|に|へ|で|は|の|も|との|への|との間(?:で|の)?|に向けて|に基づ[きく]|から|まで))?(?:[ \\t]*|[ \\t]*(?:を|が|と|に|へ|で|は|の|も)[^\\n。．！？、，；;]{0,22}?[をがとにへではのも])[ \\t]*(?:直接|相互に|有機的に|一体的に|密接に|横断的に|一つに|ひとつに|ひとまとめに)?[ \\t]*|(?=(?:(?:つな|繋|繫)(?:が(?:ら|り|る|れ|ろ|っ)|[ぐぎがげい])|結び(?:[つ付][かきくけこい]|[合あ][わいうえおっ])|結[ばびぶべぼん]|(?:紐|ひも|ヒモ|関連|関係|対応|意味)(?:付け?|づけ?|ずけ?)|接続|接合|結合|連結|連関|リンク|連[携係動]|協[働調]|統合|融合|一体化|接点|結節点|直結|絡[まみむめもん]|束ね|組み合わ[さすせそ]|すり合わ[さすせそ])(?:られる|れる|える|よう|[るれろ])?(?:する|した|して|の)?[ \\t]*(?:結果|成果|知見|示唆|洞察|エビデンス|根拠|証拠|推定(?:値|結果)?|推計(?:値|結果)?|分析|考察|調査|検証|議論|論点|仮説|理論|実践|実務|政策|施策|制度|提案|評価|判断|意思決定|決定|選択|実装|実行|運用|設計|方針|計画|戦略|目的|目標|手段|課題|業務|作業|工程|手順|段階|ステップ|フェーズ|プロセス|ワークフロー|フロー|ループ|活動|分野|概念|視点|観点|意味|解釈|問い|質問|回答|答え|結論|説明|記述|文章|文脈|論証|節|章|資料|原稿|報告(?:書)?|参照|出典|項目|要素|例(?:題)?|モデル|物語|話|研究(?:者|室)?|分配|収入還元|異質性|規模|チーム|担当(?:者|部署)?|部署|部門|自治体|行政|市町村|市民|住民|当事者|関係者|機関|組織|企業|人間|人物|人々|人材|コミュニティ|現場|サービス|事業|地域|市場|経済|価格|物価|賃金|成果低下|所得|雇用|就業|需要|供給|成長|生産性|効果|便益|費用|信頼|価値|経験|改善|悪化|理解|成功|問題|機会|状況|変化|解決|社会|行動|利用|投資|見落とし|再調整)))((?:(?:つな|繋|繫)(?:が(?:ら|り|る|れ|ろ|っ)|[ぐぎがげい])|結び(?:[つ付][かきくけこい]|[合あ][わいうえおっ])|結[ばびぶべぼん]|(?:紐|ひも|ヒモ|関連|関係|対応|意味)(?:付け?|づけ?|ずけ?)|接続|接合|結合|連結|連関|リンク|連[携係動]|協[働調]|統合|融合|一体化|接点|結節点|直結|絡[まみむめもん]|束ね|組み合わ[さすせそ]|すり合わ[さすせそ])(?:られる|れる|える|よう|[るれろ])?)",
+      "note": "抽象名詞を伴う述語、連体修飾と複合語。操作、因果または分担を書く。",
+      "group": 1
+    },
+    {
+      "id": "ja-connection-idiom",
+      "language": "ja",
+      "action": "flag",
+      "category": "connection",
+      "pattern": "橋渡し|[架掛懸か]け橋|かけはし|架橋|(?:落と?し|おとし)[込こ][まみむめもん][ぁ-ん]{0,18}|結実|織り?[込こ][まみむめもん][ぁ-ん]{0,18}|(?:一つ|ひとつ|一体|ひとまとめ)に(?:まとめ|纏め)[ぁ-ん]{0,18}|(?:相乗効果を生[むみ]|シナジーを(?:生[むみ]|発揮))",
+      "note": "比喩が定着した成句。対象、処理または変化の向きを書く。"
+    },
+    {
+      "id": "en-connection-direct-object",
+      "language": "en",
+      "action": "flag",
+      "category": "connection",
+      "pattern": "\\b((?:connect(?:s|ed|ing)?|link(?:s|ed|ing)?|bridg(?:e[sd]?|ing)|integrat(?:e[sd]?|ing)|(?:inter)?weav(?:e[sd]?|ing)|(?:inter)?wov(?:e|en)|intertwin(?:e[sd]?|ing)|interlac(?:e[sd]?|ing)|align(?:s|ed|ing)?|unif(?:y|ies|ied|ying)|unit(?:e[sd]?|ing)|operationali[sz](?:e[sd]?|ing))\\b)(?=[ \t]+(?:(?:to|with|across|into|onto|between|around|under|through|against|back[ \\t]+to)[ \t]+)?(?:(?!(?:and|or|but|with|into|onto|between|with|to|from|by|is|are)\\b)[\\w-]+[ \t]+){0,4}(?:evidence|results?|findings?|outcomes?|estimates?|insights?|ideas?|reasoning|arguments?|claims?|research(?:ers?)?|polic(?:y|ies)|practice(?:s)?|theor(?:y|ies)|analysis|analyses|hypothese?s|recommendations?|decisions?|actions?|choices?|judg(?:e)?ments?|evaluation|implementation|designs?|priorities|objectives?|goals?|strateg(?:y|ies)|plans?|agendas?|frameworks?|models?|approach(?:es)?|methods?|workflows?|steps?|stages?|phases?|process(?:es)?|workstreams?|budgets?|guidelines?|procedures?|programs?|perspectives?|concepts?|questions?|answers?|conclusions?|themes?|narratives?|sentences?|sections?|chapters?|examples?|citations?|sources?|references?|reports?|documents?|drafts?|files?|artifacts?|outputs?|deliverables?|teams?|people|practitioners?|stakeholders?|departments?|organizations?|agencies|institutions?|communities|participants?|partners?|staff|governments?|officials?|workers?|firms?|experiences?|reforms?|program(?:me)?s?|services?|markets?|econom(?:y|ies)|wages?|prices?|rents?|inflation|costs?|benefits?|growth|incomes?|employment|demand|supply|effects?|impact|improvements?|changes?|opportunit(?:y|ies)|success|progress|trust|accountability|values?|work)\\b)",
+      "note": "Verb with an abstract object or destination."
+    },
+    {
+      "id": "en-connection-paired-objects",
+      "language": "en",
+      "action": "flag",
+      "category": "connection",
+      "pattern": "\\b(?!(?:connect(?:s|ed|ing)?|link(?:s|ed|ing)?|bridg(?:e[sd]?|ing)|integrat(?:e[sd]?|ing)|(?:inter)?weav(?:e[sd]?|ing)|(?:inter)?wov(?:e|en)|intertwin(?:e[sd]?|ing)|interlac(?:e[sd]?|ing)|align(?:s|ed|ing)?|unif(?:y|ies|ied|ying)|unit(?:e[sd]?|ing)|operationali[sz](?:e[sd]?|ing))\\b)((?:connect(?:s|ed|ing)?|link(?:s|ed|ing)?|bridg(?:e[sd]?|ing)|tie[sd]?|tying|join(?:s|ed|ing)?|merg(?:e[sd]?|ing)|integrat(?:e[sd]?|ing)|combin(?:e[sd]?|ing)|align(?:s|ed|ing)?|(?:inter)?weav(?:e[sd]?|ing)|(?:inter)?wov(?:e|en)|intertwin(?:e[sd]?|ing)|interlac(?:e[sd]?|ing)|thread(?:s|ed|ing)?|bind(?:s|ing)?|anchor(?:s|ed|ing)?|ground(?:s|ed|ing)?|coupl(?:e[sd]?|ing)|relat(?:e[sd]?|ing)|associat(?:e[sd]?|ing)|translat(?:e[sd]?|ing)|feeds?|fed|feeding|dovetail(?:s|ed|ing)?|map(?:s|ped|ping)?|fus(?:e[sd]?|ing)|unit(?:e[sd]?|ing)|bundl(?:e[sd]?|ing)|consolidat(?:e[sd]?|ing)|collaborat(?:e[sd]?|ing)|synchroni[sz](?:e[sd]?|ing)|operationali[sz](?:e[sd]?|ing))\\b)(?=[ \t]+(?:(?:(?!(?:and|or|but|with|into|onto|between|with|to|from|by|is|are)\\b)[\\w-]+[ \t]+){0,4}(?:evidence|results?|findings?|outcomes?|estimates?|insights?|ideas?|reasoning|arguments?|claims?|research(?:ers?)?|polic(?:y|ies)|practice(?:s)?|theor(?:y|ies)|analysis|analyses|hypothese?s|recommendations?|decisions?|actions?|choices?|judg(?:e)?ments?|evaluation|implementation|designs?|priorities|objectives?|goals?|strateg(?:y|ies)|plans?|agendas?|frameworks?|models?|approach(?:es)?|methods?|workflows?|steps?|stages?|phases?|process(?:es)?|workstreams?|budgets?|guidelines?|procedures?|programs?|perspectives?|concepts?|questions?|answers?|conclusions?|themes?|narratives?|sentences?|sections?|chapters?|examples?|citations?|sources?|references?|reports?|documents?|drafts?|files?|artifacts?|outputs?|deliverables?|teams?|people|practitioners?|stakeholders?|departments?|organizations?|agencies|institutions?|communities|participants?|partners?|staff|governments?|officials?|workers?|firms?|experiences?|reforms?|program(?:me)?s?|services?|markets?|econom(?:y|ies)|wages?|prices?|rents?|inflation|costs?|benefits?|growth|incomes?|employment|demand|supply|effects?|impact|improvements?|changes?|opportunit(?:y|ies)|success|progress|trust|accountability|values?|work)\\b[ \t]+)?(?:(?:to|with|across|into|onto|between|around|under|through|against|back[ \\t]+to)|and)[ \t]+(?:(?!(?:and|or|but|with|into|onto|between|with|to|from|by|is|are)\\b)[\\w-]+[ \t]+){0,4}(?:evidence|results?|findings?|outcomes?|estimates?|insights?|ideas?|reasoning|arguments?|claims?|research(?:ers?)?|polic(?:y|ies)|practice(?:s)?|theor(?:y|ies)|analysis|analyses|hypothese?s|recommendations?|decisions?|actions?|choices?|judg(?:e)?ments?|evaluation|implementation|designs?|priorities|objectives?|goals?|strateg(?:y|ies)|plans?|agendas?|frameworks?|models?|approach(?:es)?|methods?|workflows?|steps?|stages?|phases?|process(?:es)?|workstreams?|budgets?|guidelines?|procedures?|programs?|perspectives?|concepts?|questions?|answers?|conclusions?|themes?|narratives?|sentences?|sections?|chapters?|examples?|citations?|sources?|references?|reports?|documents?|drafts?|files?|artifacts?|outputs?|deliverables?|teams?|people|practitioners?|stakeholders?|departments?|organizations?|agencies|institutions?|communities|participants?|partners?|staff|governments?|officials?|workers?|firms?|experiences?|reforms?|program(?:me)?s?|services?|markets?|econom(?:y|ies)|wages?|prices?|rents?|inflation|costs?|benefits?|growth|incomes?|employment|demand|supply|effects?|impact|improvements?|changes?|opportunit(?:y|ies)|success|progress|trust|accountability|values?|work)\\b)",
+      "note": "Verb with abstract terms joined by a preposition or conjunction."
+    },
+    {
+      "id": "en-connection-relation-noun",
+      "language": "en",
+      "action": "flag",
+      "category": "connection",
+      "pattern": "\\b((?:connections?|links?|linkages?|bridges?|ties?|bonds?|couplings?|integration|alignment|coordination|collaboration|fusion|nexus|junctions?|consolidation|unification|crosswalks?)\\b)(?=[ \t]+(?:(?:to|with|across|into|onto|between|around|under|through|against|back[ \\t]+to)|of)[ \t]+(?:(?!(?:and|or|but|with|into|onto|between|with|to|from|by|is|are)\\b)[\\w-]+[ \t]+){0,4}(?:evidence|results?|findings?|outcomes?|estimates?|insights?|ideas?|reasoning|arguments?|claims?|research(?:ers?)?|polic(?:y|ies)|practice(?:s)?|theor(?:y|ies)|analysis|analyses|hypothese?s|recommendations?|decisions?|actions?|choices?|judg(?:e)?ments?|evaluation|implementation|designs?|priorities|objectives?|goals?|strateg(?:y|ies)|plans?|agendas?|frameworks?|models?|approach(?:es)?|methods?|workflows?|steps?|stages?|phases?|process(?:es)?|workstreams?|budgets?|guidelines?|procedures?|programs?|perspectives?|concepts?|questions?|answers?|conclusions?|themes?|narratives?|sentences?|sections?|chapters?|examples?|citations?|sources?|references?|reports?|documents?|drafts?|files?|artifacts?|outputs?|deliverables?|teams?|people|practitioners?|stakeholders?|departments?|organizations?|agencies|institutions?|communities|participants?|partners?|staff|governments?|officials?|workers?|firms?|experiences?|reforms?|program(?:me)?s?|services?|markets?|econom(?:y|ies)|wages?|prices?|rents?|inflation|costs?|benefits?|growth|incomes?|employment|demand|supply|effects?|impact|improvements?|changes?|opportunit(?:y|ies)|success|progress|trust|accountability|values?|work)\\b)",
+      "note": "Relational noun followed by its abstract referent."
+    },
+    {
+      "id": "en-connection-noun-modifier",
+      "language": "en",
+      "action": "flag",
+      "category": "connection",
+      "pattern": "\\b(?:evidence|results?|findings?|outcomes?|estimates?|insights?|ideas?|reasoning|arguments?|claims?|research(?:ers?)?|polic(?:y|ies)|practice(?:s)?|theor(?:y|ies)|analysis|analyses|hypothese?s|recommendations?|decisions?|actions?|choices?|judg(?:e)?ments?|evaluation|implementation|designs?|priorities|objectives?|goals?|strateg(?:y|ies)|plans?|agendas?|frameworks?|models?|approach(?:es)?|methods?|workflows?|steps?|stages?|phases?|process(?:es)?|workstreams?|budgets?|guidelines?|procedures?|programs?|perspectives?|concepts?|questions?|answers?|conclusions?|themes?|narratives?|sentences?|sections?|chapters?|examples?|citations?|sources?|references?|reports?|documents?|drafts?|files?|artifacts?|outputs?|deliverables?|teams?|people|practitioners?|stakeholders?|departments?|organizations?|agencies|institutions?|communities|participants?|partners?|staff|governments?|officials?|workers?|firms?|experiences?|reforms?|program(?:me)?s?|services?|markets?|econom(?:y|ies)|wages?|prices?|rents?|inflation|costs?|benefits?|growth|incomes?|employment|demand|supply|effects?|impact|improvements?|changes?|opportunit(?:y|ies)|success|progress|trust|accountability|values?|work)(?:[- ]to[- ](?:evidence|results?|findings?|outcomes?|estimates?|insights?|ideas?|reasoning|arguments?|claims?|research(?:ers?)?|polic(?:y|ies)|practice(?:s)?|theor(?:y|ies)|analysis|analyses|hypothese?s|recommendations?|decisions?|actions?|choices?|judg(?:e)?ments?|evaluation|implementation|designs?|priorities|objectives?|goals?|strateg(?:y|ies)|plans?|agendas?|frameworks?|models?|approach(?:es)?|methods?|workflows?|steps?|stages?|phases?|process(?:es)?|workstreams?|budgets?|guidelines?|procedures?|programs?|perspectives?|concepts?|questions?|answers?|conclusions?|themes?|narratives?|sentences?|sections?|chapters?|examples?|citations?|sources?|references?|reports?|documents?|drafts?|files?|artifacts?|outputs?|deliverables?|teams?|people|practitioners?|stakeholders?|departments?|organizations?|agencies|institutions?|communities|participants?|partners?|staff|governments?|officials?|workers?|firms?|experiences?|reforms?|program(?:me)?s?|services?|markets?|econom(?:y|ies)|wages?|prices?|rents?|inflation|costs?|benefits?|growth|incomes?|employment|demand|supply|effects?|impact|improvements?|changes?|opportunit(?:y|ies)|success|progress|trust|accountability|values?|work))?[ \t]+((?:connections?|links?|linkages?|bridges?|ties?|bonds?|couplings?|integration|alignment|coordination|collaboration|fusion|nexus|junctions?|consolidation|unification|crosswalks?)\\b)(?![ \t]+(?:(?:to|with|across|into|onto|between|around|under|through|against|back[ \\t]+to)|of)[ \t]+(?:(?!(?:and|or|but|with|into|onto|between|with|to|from|by|is|are)\\b)[\\w-]+[ \t]+){0,4}(?:evidence|results?|findings?|outcomes?|estimates?|insights?|ideas?|reasoning|arguments?|claims?|research(?:ers?)?|polic(?:y|ies)|practice(?:s)?|theor(?:y|ies)|analysis|analyses|hypothese?s|recommendations?|decisions?|actions?|choices?|judg(?:e)?ments?|evaluation|implementation|designs?|priorities|objectives?|goals?|strateg(?:y|ies)|plans?|agendas?|frameworks?|models?|approach(?:es)?|methods?|workflows?|steps?|stages?|phases?|process(?:es)?|workstreams?|budgets?|guidelines?|procedures?|programs?|perspectives?|concepts?|questions?|answers?|conclusions?|themes?|narratives?|sentences?|sections?|chapters?|examples?|citations?|sources?|references?|reports?|documents?|drafts?|files?|artifacts?|outputs?|deliverables?|teams?|people|practitioners?|stakeholders?|departments?|organizations?|agencies|institutions?|communities|participants?|partners?|staff|governments?|officials?|workers?|firms?|experiences?|reforms?|program(?:me)?s?|services?|markets?|econom(?:y|ies)|wages?|prices?|rents?|inflation|costs?|benefits?|growth|incomes?|employment|demand|supply|effects?|impact|improvements?|changes?|opportunit(?:y|ies)|success|progress|trust|accountability|values?|work)\\b)",
+      "note": "Abstract modifier before a relational noun.",
+      "group": 1
+    },
+    {
+      "id": "en-connection-together",
+      "language": "en",
+      "action": "flag",
+      "category": "connection",
+      "pattern": "\\b(?:bring(?:s|ing)?|brought|bind(?:s|ing)?|bound|tie[sd]?|tying|stitch(?:es|ed|ing)?|knit(?:s|ted|ting)?|pull(?:s|ed|ing)?|draw(?:s|ing|n)?|drew|piece[sd]?|piecing|put(?:s|ting)?|com(?:e[sd]?|ing)|came)[ \t]+(?:(?:(?!(?:and|or|but|with|into|onto|between|with|to|from|by|is|are)\\b)[\\w-]+[ \t]+){0,4}(?:evidence|results?|findings?|outcomes?|estimates?|insights?|ideas?|reasoning|arguments?|claims?|research(?:ers?)?|polic(?:y|ies)|practice(?:s)?|theor(?:y|ies)|analysis|analyses|hypothese?s|recommendations?|decisions?|actions?|choices?|judg(?:e)?ments?|evaluation|implementation|designs?|priorities|objectives?|goals?|strateg(?:y|ies)|plans?|agendas?|frameworks?|models?|approach(?:es)?|methods?|workflows?|steps?|stages?|phases?|process(?:es)?|workstreams?|budgets?|guidelines?|procedures?|programs?|perspectives?|concepts?|questions?|answers?|conclusions?|themes?|narratives?|sentences?|sections?|chapters?|examples?|citations?|sources?|references?|reports?|documents?|drafts?|files?|artifacts?|outputs?|deliverables?|teams?|people|practitioners?|stakeholders?|departments?|organizations?|agencies|institutions?|communities|participants?|partners?|staff|governments?|officials?|workers?|firms?|experiences?|reforms?|program(?:me)?s?|services?|markets?|econom(?:y|ies)|wages?|prices?|rents?|inflation|costs?|benefits?|growth|incomes?|employment|demand|supply|effects?|impact|improvements?|changes?|opportunit(?:y|ies)|success|progress|trust|accountability|values?|work)\\b(?:[ \t]+and[ \t]+(?:(?!(?:and|or|but|with|into|onto|between|with|to|from|by|is|are)\\b)[\\w-]+[ \t]+){0,4}(?:evidence|results?|findings?|outcomes?|estimates?|insights?|ideas?|reasoning|arguments?|claims?|research(?:ers?)?|polic(?:y|ies)|practice(?:s)?|theor(?:y|ies)|analysis|analyses|hypothese?s|recommendations?|decisions?|actions?|choices?|judg(?:e)?ments?|evaluation|implementation|designs?|priorities|objectives?|goals?|strateg(?:y|ies)|plans?|agendas?|frameworks?|models?|approach(?:es)?|methods?|workflows?|steps?|stages?|phases?|process(?:es)?|workstreams?|budgets?|guidelines?|procedures?|programs?|perspectives?|concepts?|questions?|answers?|conclusions?|themes?|narratives?|sentences?|sections?|chapters?|examples?|citations?|sources?|references?|reports?|documents?|drafts?|files?|artifacts?|outputs?|deliverables?|teams?|people|practitioners?|stakeholders?|departments?|organizations?|agencies|institutions?|communities|participants?|partners?|staff|governments?|officials?|workers?|firms?|experiences?|reforms?|program(?:me)?s?|services?|markets?|econom(?:y|ies)|wages?|prices?|rents?|inflation|costs?|benefits?|growth|incomes?|employment|demand|supply|effects?|impact|improvements?|changes?|opportunit(?:y|ies)|success|progress|trust|accountability|values?|work)\\b)?|them|it)[ \t]+together\\b",
+      "note": "Combination with the abstract object before together."
+    },
+    {
+      "id": "en-connection-together-first",
+      "language": "en",
+      "action": "flag",
+      "category": "connection",
+      "pattern": "\\b(?:bring(?:s|ing)?|brought|bind(?:s|ing)?|bound|tie[sd]?|tying|stitch(?:es|ed|ing)?|knit(?:s|ted|ting)?|pull(?:s|ed|ing)?|draw(?:s|ing|n)?|drew|piece[sd]?|piecing|put(?:s|ting)?|com(?:e[sd]?|ing)|came)[ \t]+together\\b(?=[ \t]+(?:(?!(?:and|or|but|with|into|onto|between|with|to|from|by|is|are)\\b)[\\w-]+[ \t]+){0,4}(?:evidence|results?|findings?|outcomes?|estimates?|insights?|ideas?|reasoning|arguments?|claims?|research(?:ers?)?|polic(?:y|ies)|practice(?:s)?|theor(?:y|ies)|analysis|analyses|hypothese?s|recommendations?|decisions?|actions?|choices?|judg(?:e)?ments?|evaluation|implementation|designs?|priorities|objectives?|goals?|strateg(?:y|ies)|plans?|agendas?|frameworks?|models?|approach(?:es)?|methods?|workflows?|steps?|stages?|phases?|process(?:es)?|workstreams?|budgets?|guidelines?|procedures?|programs?|perspectives?|concepts?|questions?|answers?|conclusions?|themes?|narratives?|sentences?|sections?|chapters?|examples?|citations?|sources?|references?|reports?|documents?|drafts?|files?|artifacts?|outputs?|deliverables?|teams?|people|practitioners?|stakeholders?|departments?|organizations?|agencies|institutions?|communities|participants?|partners?|staff|governments?|officials?|workers?|firms?|experiences?|reforms?|program(?:me)?s?|services?|markets?|econom(?:y|ies)|wages?|prices?|rents?|inflation|costs?|benefits?|growth|incomes?|employment|demand|supply|effects?|impact|improvements?|changes?|opportunit(?:y|ies)|success|progress|trust|accountability|values?|work)\\b)",
+      "note": "Combination with the abstract object after together."
+    },
+    {
+      "id": "en-connection-idiom",
+      "language": "en",
+      "action": "flag",
+      "category": "connection",
+      "pattern": "\\b(?:bridg(?:e[sd]?|ing)[ \t]+(?:the[ \t]+)?(?:gaps?|divides?|gulfs?)|connect(?:s|ed|ing)?[ \t]+the[ \t]+dots|at[ \t]+the[ \t]+intersection[ \t]+of(?=[ \t]+(?:(?!(?:and|or|but|with|into|onto|between|with|to|from|by|is|are)\\b)[\\w-]+[ \t]+){0,4}(?:evidence|results?|findings?|outcomes?|estimates?|insights?|ideas?|reasoning|arguments?|claims?|research(?:ers?)?|polic(?:y|ies)|practice(?:s)?|theor(?:y|ies)|analysis|analyses|hypothese?s|recommendations?|decisions?|actions?|choices?|judg(?:e)?ments?|evaluation|implementation|designs?|priorities|objectives?|goals?|strateg(?:y|ies)|plans?|agendas?|frameworks?|models?|approach(?:es)?|methods?|workflows?|steps?|stages?|phases?|process(?:es)?|workstreams?|budgets?|guidelines?|procedures?|programs?|perspectives?|concepts?|questions?|answers?|conclusions?|themes?|narratives?|sentences?|sections?|chapters?|examples?|citations?|sources?|references?|reports?|documents?|drafts?|files?|artifacts?|outputs?|deliverables?|teams?|people|practitioners?|stakeholders?|departments?|organizations?|agencies|institutions?|communities|participants?|partners?|staff|governments?|officials?|workers?|firms?|experiences?|reforms?|program(?:me)?s?|services?|markets?|econom(?:y|ies)|wages?|prices?|rents?|inflation|costs?|benefits?|growth|incomes?|employment|demand|supply|effects?|impact|improvements?|changes?|opportunit(?:y|ies)|success|progress|trust|accountability|values?|work)\\b)|synergi[sz](?:e[sd]?|ing)|(?:create[sd]?|creating|leverage[sd]?|leveraging)[ \t]+(?:our[ \t]+|the[ \t]+)?synerg(?:y|ies)|(?:create[sd]?|creating|build(?:s|ing)?|built|form(?:s|ed|ing)?)[ \t]+(?:a[ \t]+)?(?:bridges?|links?|connections?|ties?)[ \t]+(?:to|between|across|with)(?=[ \t]+(?:(?!(?:and|or|but|with|into|onto|between|with|to|from|by|is|are)\\b)[\\w-]+[ \t]+){0,4}(?:evidence|results?|findings?|outcomes?|estimates?|insights?|ideas?|reasoning|arguments?|claims?|research(?:ers?)?|polic(?:y|ies)|practice(?:s)?|theor(?:y|ies)|analysis|analyses|hypothese?s|recommendations?|decisions?|actions?|choices?|judg(?:e)?ments?|evaluation|implementation|designs?|priorities|objectives?|goals?|strateg(?:y|ies)|plans?|agendas?|frameworks?|models?|approach(?:es)?|methods?|workflows?|steps?|stages?|phases?|process(?:es)?|workstreams?|budgets?|guidelines?|procedures?|programs?|perspectives?|concepts?|questions?|answers?|conclusions?|themes?|narratives?|sentences?|sections?|chapters?|examples?|citations?|sources?|references?|reports?|documents?|drafts?|files?|artifacts?|outputs?|deliverables?|teams?|people|practitioners?|stakeholders?|departments?|organizations?|agencies|institutions?|communities|participants?|partners?|staff|governments?|officials?|workers?|firms?|experiences?|reforms?|program(?:me)?s?|services?|markets?|econom(?:y|ies)|wages?|prices?|rents?|inflation|costs?|benefits?|growth|incomes?|employment|demand|supply|effects?|impact|improvements?|changes?|opportunit(?:y|ies)|success|progress|trust|accountability|values?|work)\\b))\\b",
+      "note": "Fixed figures of speech for abstract combination and crossing."
+    },
+    {
+      "id": "en-connection-transfer",
+      "language": "en",
+      "action": "flag",
+      "category": "connection",
+      "pattern": "\\b((?:fold(?:s|ed|ing)?|channel(?:s|led|ed|ling|ing)?|roll(?:s|ed|ing)?|coordinat(?:e[sd]?|ing))\\b)(?=[ \t]+(?:(?!(?:and|or|but|with|into|onto|between|with|to|from|by|is|are)\\b)[\\w-]+[ \t]+){0,4}(?:evidence|results?|findings?|outcomes?|estimates?|insights?|ideas?|reasoning|arguments?|claims?|research(?:ers?)?|polic(?:y|ies)|practice(?:s)?|theor(?:y|ies)|analysis|analyses|hypothese?s|recommendations?|decisions?|actions?|choices?|judg(?:e)?ments?|evaluation|implementation|designs?|priorities|objectives?|goals?|strateg(?:y|ies)|plans?|agendas?|frameworks?|models?|approach(?:es)?|methods?|workflows?|steps?|stages?|phases?|process(?:es)?|workstreams?|budgets?|guidelines?|procedures?|programs?|perspectives?|concepts?|questions?|answers?|conclusions?|themes?|narratives?|sentences?|sections?|chapters?|examples?|citations?|sources?|references?|reports?|documents?|drafts?|files?|artifacts?|outputs?|deliverables?|teams?|people|practitioners?|stakeholders?|departments?|organizations?|agencies|institutions?|communities|participants?|partners?|staff|governments?|officials?|workers?|firms?|experiences?|reforms?|program(?:me)?s?|services?|markets?|econom(?:y|ies)|wages?|prices?|rents?|inflation|costs?|benefits?|growth|incomes?|employment|demand|supply|effects?|impact|improvements?|changes?|opportunit(?:y|ies)|success|progress|trust|accountability|values?|work)\\b[ \t]+(?:into|with)[ \t]+(?:(?!(?:and|or|but|with|into|onto|between|with|to|from|by|is|are)\\b)[\\w-]+[ \t]+){0,4}(?:evidence|results?|findings?|outcomes?|estimates?|insights?|ideas?|reasoning|arguments?|claims?|research(?:ers?)?|polic(?:y|ies)|practice(?:s)?|theor(?:y|ies)|analysis|analyses|hypothese?s|recommendations?|decisions?|actions?|choices?|judg(?:e)?ments?|evaluation|implementation|designs?|priorities|objectives?|goals?|strateg(?:y|ies)|plans?|agendas?|frameworks?|models?|approach(?:es)?|methods?|workflows?|steps?|stages?|phases?|process(?:es)?|workstreams?|budgets?|guidelines?|procedures?|programs?|perspectives?|concepts?|questions?|answers?|conclusions?|themes?|narratives?|sentences?|sections?|chapters?|examples?|citations?|sources?|references?|reports?|documents?|drafts?|files?|artifacts?|outputs?|deliverables?|teams?|people|practitioners?|stakeholders?|departments?|organizations?|agencies|institutions?|communities|participants?|partners?|staff|governments?|officials?|workers?|firms?|experiences?|reforms?|program(?:me)?s?|services?|markets?|econom(?:y|ies)|wages?|prices?|rents?|inflation|costs?|benefits?|growth|incomes?|employment|demand|supply|effects?|impact|improvements?|changes?|opportunit(?:y|ies)|success|progress|trust|accountability|values?|work)\\b)",
+      "note": "Transfer or coordination read with its two abstract objects."
+    },
+    {
+      "id": "ja-connection-incorporation",
+      "language": "ja",
+      "action": "flag",
+      "category": "connection",
+      "pattern": "(?:政策|施策|計画|意思決定|配分|方針)(?:に|へ)(?:(?:その|得た|得られた|研究の|調査の)?(?:違い|差|結果|知見|証拠|示唆|提言|意見)を)(反映)",
+      "note": "抽象的な適用先と材料を伴う反映。採用する条件や処理を書く。",
+      "group": 1
+    },
+    {
+      "id": "claude-ja-connection-integrate",
+      "language": "ja",
+      "action": "flag",
+      "category": "connection",
+      "pattern": "(?:両者|双方|二つの(?:視点|立場|議論|手法)|理論と実証|研究と(?:実務|政策)|視点|観点|知見|アプローチ|枠組み|考え方|議論|研究|分析|手法|発想)を統合(?:する|した|して|し|させ)|統合(?:的な|した)(?:枠組み|視点|アプローチ|理解|考え方|分析)"
+    },
+    {
+      "id": "ja-estimate-reservation",
+      "language": "ja",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "(?:ここで示した|上記の|この)差は[^。．！？\\n]{0,32}点推定値の差(?:である|です)|単なる点推定値",
+      "note": "State the estimated comparison."
+    },
+    {
+      "id": "en-estimate-reservation",
+      "language": "en",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "\\b(?:the|these|those) (?:differences?|gaps?) (?:shown here |above )?(?:is|are) (?:just |merely |simply )?(?:a )?differences? (?:in|between) (?:the )?point estimates?\\b",
+      "note": "State the estimated comparison."
+    },
+    {
+      "id": "ja-money-reservation",
+      "language": "ja",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "(?:費用便益の)?試算(?:に過ぎない|にすぎない|である|です)|(?:あくまで|単なる)試算",
+      "note": "State the calculation and its inputs."
+    },
+    {
+      "id": "en-money-reservation",
+      "language": "en",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "\\b(?:this|that|the) (?:amount|figure|dollar value|calculation) (?:is|was) (?:just |merely |simply )?(?:an?|only an?) (?:illustrative (?:estimate|calculation)|(?:back-of-the-envelope|hypothetical|stylized) (?:estimate|calculation)|(?:cost-benefit )?simulation)\\b",
+      "note": "State the calculation and its inputs."
+    },
+    {
+      "id": "ja-data-boundary-reservation",
+      "language": "ja",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "(?:データ|標本|資料|観測)の(?:対象|範囲)(?:の)?外(?:にある|である|です|に当たる)|(?:データ|観測)の範囲を超える",
+      "note": "Name the observed population."
+    },
+    {
+      "id": "en-data-boundary-reservation",
+      "language": "en",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "\\b(?:outside|beyond|out of) (?:the )?(?:scope|coverage|range|bounds) of (?:the |our |these )?(?:data|sample|records)\\b",
+      "note": "Name the observed population."
+    },
+    {
+      "id": "ja-distanced-argument",
+      "language": "ja",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "(?:著者|筆者)(?:ら)?[はが][^。．！？\\n]{0,130}?(?P<hit>と(?:論じ|主張し|述べ)(?:る|ている|た|ます))",
+      "note": "State the supported mechanism.",
+      "group": "hit",
+      "category": "deliverable"
+    },
+    {
+      "id": "en-distanced-argument",
+      "language": "en",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "\\b(?:the )?authors? (?:argues?|argued|contends?|contended|maintains?|maintained) that\\b",
+      "note": "State the supported mechanism."
+    },
+    {
+      "id": "ja-distanced-report",
+      "language": "ja",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "(?:著者|筆者)(?:ら)?[はが][^。．！？\\n]{0,130}?(?P<hit>(?:報告|報じ|指摘)(?:している|した|する|ている|る|します))",
+      "note": "State the result.",
+      "group": "hit",
+      "category": "deliverable"
+    },
+    {
+      "id": "en-distanced-report",
+      "language": "en",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "\\b(?:the )?authors? (?:reports?|reported|notes?|noted|finds?|found|states?|stated) that\\b",
+      "note": "State the result."
+    },
+    {
+      "id": "ja-conditional-choice",
+      "language": "ja",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "(?:どの|どちらの)[^。．！？\\n]{1,24}?(?:にするか|を(?:使う|採る|選ぶ)か)は[^。．！？\\n]{1,80}?(?P<hit>で変わ(?:る|ります)|次第(?:である|です)|に(?:依存する|よって決まる))",
+      "note": "State the selected action and decisive comparison.",
+      "group": "hit",
+      "category": "deliverable"
+    },
+    {
+      "id": "en-conditional-choice",
+      "language": "en",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "\\b(?:which|whether to use) [^.!?\\n]{1,70}?(?:depends? on|will vary with|is contingent on)\\b",
+      "note": "State the selected action and decisive comparison."
+    },
+    {
+      "id": "ja-preemptive-explanation",
+      "language": "ja",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "(?:が|は)(?P<hit>[^。．！？\\n]{0,20}?(?:二つ|両方|同じ|重複)[^。．！？\\n]{0,24}?(?:列|欄|行|表)[^。．！？\\n]{0,20}?(?:出る|載る|現れる|並ぶ|示される)のは)[^。．！？\\n]{1,110}?(?:から|ため)(?:である|です|だ)",
+      "note": "State the two quantities with their denominators.",
+      "group": "hit",
+      "category": "deliverable"
+    },
+    {
+      "id": "en-preemptive-explanation",
+      "language": "en",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "\\b(?:appears?|shows? up) in (?:both|two) (?:columns?|rows?) (?:is that|is because|because)\\b",
+      "note": "State the two quantities with their denominators."
+    },
+    {
+      "id": "ja-simultaneous-concession",
+      "language": "ja",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "同時に[、，,]",
+      "note": "State the consequence directly."
+    },
+    {
+      "id": "en-simultaneous-concession",
+      "language": "en",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "\\b(?:at the same time|simultaneously)[ \\t]*,",
+      "note": "State the consequence directly."
+    },
+    {
+      "id": "ja-reading-method-calque",
+      "language": "ja",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "読み方",
+      "note": "Name the result displayed in the table or figure."
+    },
+    {
+      "id": "en-reading-method-calque",
+      "language": "en",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "\\b(?:how to read|(?:a|the) reading of) (?:the )?(?:figures?|tables?|charts?|graphs?|results?)\\b",
+      "note": "Name the result displayed in the table or figure."
+    },
+    {
+      "id": "ja-vertical-reading-calque",
+      "language": "ja",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "縦(?:に|方向に)読(?:む|ん|み)",
+      "note": "State which quantities the rows compare."
+    },
+    {
+      "id": "en-vertical-reading-calque",
+      "language": "en",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "\\b(?:read(?:ing)?|look(?:ing)?) (?:down|vertically (?:across|along|through)) (?:the )?(?:rows?|table|column)\\b|\\bread(?:ing)? vertically\\b",
+      "note": "State which quantities the rows compare."
+    },
+    {
+      "id": "ja-infer-reading-calque",
+      "language": "ja",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "と読(?:める|めます|めた|み取れる)",
+      "note": "State the inference."
+    },
+    {
+      "id": "en-infer-reading-calque",
+      "language": "en",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "\\b(?:can|could|may) be read as\\b|\\bone can read (?:this|that) as\\b",
+      "note": "State the inference."
+    },
+    {
+      "id": "ja-takeaway-calque",
+      "language": "ja",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "持ち帰(?:る|り|った|って|れ)",
+      "note": "State the implication."
+    },
+    {
+      "id": "en-takeaway-calque",
+      "language": "en",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "\\b(?:takeaways?|(?:what|lessons?) to take away)\\b",
+      "note": "State the implication."
+    },
+    {
+      "id": "en-placement-predicate",
+      "language": "en",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "\\b(?:put(?:ting|s)?|plac(?:e[sd]?|ing)|set(?:s|ting)?) (?:an? |the )?(?:assumptions?|premises?)\\b",
+      "note": "State the economic mechanism directly."
+    },
+    {
+      "id": "en-entry-predicate",
+      "language": "en",
+      "kind": "deliverable",
+      "action": "review",
+      "delivery_action": "flag",
+      "delivery_only": true,
+      "pattern": "\\b(?:explicitly |specifically )?(?:includ(?:e[sd]?|ing)|add(?:s|ed|ing)?|put(?:s|ting)?|enter(?:s|ed|ing)?) (?:the (?:fact|point|statement) that|(?:a|an|the) (?:statement|annotation|note|clause) (?:in|into))\\b",
+      "note": "State the proposition itself."
+    }
+  ],
+  "version": "3.0",
+  "provenance": {
+    "guard_dictionary_sha256": "db3150e215279990a482307510d81d16f2d8a207d9560b1d5f96e4ce0a25cf94",
+    "guard_g1_overlay_sha256": "df71e74fe0a6e6cd5c1951bac7167ff919986842eda49d45f93c85ac37bd0141"
+  }
+}

@@ -1,0 +1,114 @@
+# Patterns match repository-relative paths.
+
+# Japanese prose rules and their guidance.
+quality/ai_parallel_corpus.jsonl
+quality/conduct_rules.json
+quality/slop_rules.json
+quality/slop_audit.md
+quality/prose_rules.md
+profiles/academic-ja/PROFILE.md
+runtime/WRITING.md
+harness/tests/regulated_probes.json
+
+# Japanese reading example and the associated claim-record fixtures.
+harness/tests/fixtures/p15-heller-old.md
+harness/tests/fixtures/p15-heller-record.json
+
+# Japanese templates, models and report formats.
+*-ja.*
+runtime/REPORT.md
+runtime/HANDOFF.md
+registry/genre_structures.json
+skills/econ-data/templates/dashboard/spec.json
+skills/econ-data/templates/empirical-study-findings.md
+skills/econ-data/templates/exploration-decisions.json
+skills/econ-writing/references/models/figure-tables/figure-table-display.json
+skills/econ-writing/references/models/figure-tables/figure-table-examples.md
+skills/econ-writing/references/models/quantities.json
+skills/econ-writing/references/models/slides-ja-qmd.qmd*
+skills/project-work/templates/exploration-record.md
+skills/project-work/templates/materials-index.md
+skills/project-work/templates/project-board.md
+tex/paper/pandoc_template.latex
+tex/slides/meeting_templates.json
+
+# ChatGPT web instructions.
+docs/chatgpt/*
+
+# Knowledge and formulation sources pending for stage 5.
+skills/econ-knowledge/references/catalog.json
+skills/econ-knowledge/references/chapters/*.md
+skills/econ-knowledge/references/domains.json
+skills/econ-knowledge/references/domains/*.json
+skills/econ-knowledge/references/lexicon.json
+skills/econ-knowledge/references/manifest.json
+skills/econ-knowledge/references/model-contracts.json
+skills/econ-knowledge/references/relations.json
+skills/econ-knowledge/references/units/*.md
+skills/econ-design/references/formulation-cases.md
+skills/econ-design/references/formulation-diagnostics.md
+skills/econ-design/references/formulation-sources.md
+
+# Model selection cues for requests written in Japanese.
+skills/econ-design/references/formulation-models.md
+
+# Exact values used by the private release check.
+private-config/public-release/private-values.txt
+
+# A tab separates a mixed file path from the SHA-256 of its reviewed Japanese
+# characters in literal order. New Japanese text needs a new review.
+
+# Reviewed literals for Japanese prose rules, routing and their fixtures.
+harness/argument.py	31dc415dceb2efb14a5232f77a1a4bc65240569f45534aa49ce53c7d0954c681
+harness/check_claim_record.py	547f8aaed2a4b5b95848e89e39233199bbf79b38764982c72414fed76bd986ae
+harness/check_dashboard.py	de8d4c42da8d2fd3a76dbf5f4199bd278776910d0fb6fa48c61d2c8457419b5f
+harness/check_data_intake.py	5e61a6605f064bd069f87a4f94fe4f261453b504a2e4ecdc70127efb70e99a16
+harness/check_empirical_analysis.py	3e816a56f4262bab5b851138b07188f6000ba7d7ac4fe0405ae1058c2803f4a1
+harness/check_empirical_study.py	1e62d1914f0441effed75f63e888aa820d141be23a32f4a8aa1341ea7032dbee
+harness/check_figures.py	55f8f1896c02ae3865fdf84c7a9d999c15a0d344cd0e9bebb03917f013b1e0b5
+harness/claim_record.py	a8c5366384608a0abfc8fc4da71ca2fa62923334cce26476e8c287846da2de5d
+harness/local_checks.py	1e1acf2ad9d955e41c3b62bc863c793bc86c8a00b21aa6cb5f2e4770caf0e07b
+harness/policy_assets.py	963196221086f5f952c697cb69a1f1cad63fe8796b3fc94e27191f4f453966bf
+harness/regulated_prose.py	864c4848afec72f6919f06b8a94d509086e3bd9d334c825a823e4832d29cdec9
+harness/research_evidence.py	7f74c344b80d25737abc27a58f61488181ed745c2973488594858d96fbfb28f4
+harness/slop.py	93cf91d07f0fde02610ef6f86d747f8927b3b10b6b7a527325ba642148acb400
+hooks/check.py	8b2278e1b8db6283f72dbb6c2e9dbdebe9cbf889b59ed137325ec2602fdef6eb
+hooks/conduct.py	e677f7fed4e3c24cdd7fd7dc7d010f985fdc7d45cfaed2242c9b61c1ef5aa369
+hooks/test_check.py	1684d2e90ee716ebc2a4ed3a6d8a9dd9142c715cc4ee896b674a5501cc3bfca9
+hooks/test_conduct.py	4e5b3ec3b2687bed1e87af2135672fcd05d25203c665e188d7290b33fff78a7c
+skills/econ-writing/references/explain.md	b164c4c0c2b073757c11998bcdfb24c89a9842801632b3ffb03035113b010799
+skills/econ-writing/scripts/exemplars.py	8cc3c86c915881b706b7db8fdaf6acb00fa4e1597bab85268667b8feaab404d2
+skills/econ-writing/scripts/test_exemplars.py	1149c3da4884cc675bb9fe09aa84d14a5f9ff82e840eb5f752a98024e0cd98e5
+
+# Reviewed literals for Japanese templates and the reports they produce.
+skills/project-work/SKILL.md	2736230021660f7a2847605c9d31b9d1bac534f94cf6e687a6604008d631aad2
+harness/research_curation.py	89066c8c09635b0a005582135593b3820a16450aa2f8f2e52d200b6e2fb43a08
+harness/check_research_publication.py	e636d57277f0f42046fb32420d554432c721b764ba67a3b9c869033fbf388711
+harness/genre_structures.py	70c2cdad37f5b1664a3f36a981a1ff151e1a5331a4bf367771196561fc3094af
+harness/project_board.py	7ef6a29308dc299bb5fd1d869739a87b8b2e3dd38522cae7377005a04767bf9c
+harness/research_artifacts.py	d9e747fb936485af58ba47b0ca39755e741fe77e4f16caadd0f31defad8671d2
+harness/research_dashboard.py	a43c1a60b17fdd4c2f6c05754ad0b13974fde08f84ae07f6644b90c6f1c21611
+harness/research_gallery.py	afbda11b31fe72e5c4c89365683cb2151fc4b9e5dc2fb22caa66259c48430f0b
+harness/research_meetings.py	b6d2a1c30951f1a8ee7179c7b294c947f261b832c03367a4429ec7a2f9ce1bb6
+harness/research_task.py	48a60e3326a52d0c77614a3bcb2b947f23cc1f826367a356ffa3c9dd1079ffcc
+skills/econ-data/scripts/research_data.py	3f074dfce93a08c1d5901205d858cf0d303b666128719516686dabe01232fe29
+skills/econ-data/templates/dashboard/store_dashboard.py	381bb078595389c19ff86f1ed2e27349f94eaf1c755c98a4ceff7f5fc3463b9f
+skills/econ-data/templates/empirical_analysis.py	188eb3522eee9b4bc5c35ec068f3c2c627c0053f1dc5c787e186dd9b96351ff2
+skills/econ-data/templates/empirical_study.py	7000042b527cddd2e703d41740adcdcd33173192a3f33b8e8c4814b9f1f3da16
+skills/econ-data/templates/intake/store_exploration.py	9907dac8be58372e2f07f5f73bb724039798d11aecf9f46735b35bcdbe12aa5f
+skills/econ-writing/references/models/figure-tables/figure-table-example.py	6917823749ae927b388e98ba3ef1e2267592b4c2099cf300bb16f48d6b2504a0
+skills/project-work/references/exploration.md	1b0ea5b6a030ea2116e7b991d415667b3919d2904fe86e5c0c5106cf351a6c0c
+
+# Reviewed source fields, search aliases and accepted legacy values.
+harness/state.py	a0b7e21916144b37b10abaaaa2a92103d986305805b7cbf3a497c90cd7103cbf
+services/equity-data/app/equity.ts	ae64630e00eb17f885526d1147289195ea49b554c0f4faa3d25eb417e1b09853
+skills/econ-data/scripts/equity_sources.py	065530138e2a3c12b25145448b3d473fce7738d31998788332dcf23fdb4464be
+skills/econ-knowledge/scripts/knowledge.py	b5d89a3c06350070c5f5f3078c63b3b85b2749cf7201ed716711d242d264b42d
+skills/econ-literature/references/journal-priority.json	94b93bdb811a8091f5f5496715d7ff49da8c4f982a084b9f3eefc2ab9915871f
+skills/econ-literature/scripts/literature_search.py	809022aea0634859ed36317db4f4af8a84fea2c432b007571639e02849600cd6
+skills/econ-data/references/equity.md	0417e25f0866b026f22eea35ed80d81dcbf5c01824031601bf4dd38335ce8774
+skills/econ-data/references/empirical-preparation.md	e9dff908ada1d0dd4532b65fc724070ffbe92f5609d5daf655274ef594eb54a6
+registry/operations.json	5adac8e29bddd0bcf38ec5825badc54f814c2013142dddc29a7705e56ad85f6d
+scripts/route_registry.py	959ad288c79433a01d223d215e5c98d9a738626581c4225eab892cf6aeb9722c
+# Japanese reading notes and research deliverables kept under data/ (user, 2026-11-21)
+data/*.md

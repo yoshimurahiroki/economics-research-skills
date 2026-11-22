@@ -1,0 +1,3194 @@
+{
+  "body_sha256": "480d7cec15b3ceb54dcb8c476098d4d80e37c3c6cbf66cd372e14af64651e68f",
+  "final_sha256": "8782731fa6c0edc3d42a19f7466a0d2a481926112421085e83faf8b68db54e64",
+  "occurrences": [
+    {
+      "alias": "prose-en_md_n1",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n1_constant"
+      },
+      "id": "prose-en_md_n1-1",
+      "outcome": "prose-en.md: # Does Welfare Prevent Crime? Youth Removed from SSI at Age 18",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n1_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 1"
+        }
+      ],
+      "target": {
+        "end": 62,
+        "quote": "18",
+        "start": 60
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 62,
+        "quote": "",
+        "start": 62
+      },
+      "value": "18"
+    },
+    {
+      "alias": "prose-en_md_n2",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n2_constant"
+      },
+      "id": "prose-en_md_n2-2",
+      "outcome": "prose-en.md: Model prose (English). Source: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics* 137(4), 2263–2307. Paragraphs and numbers match [prose-ja.md](prose-ja.md).",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n2_constant",
+      "rendered_unit": "",
+      "rendered_value": "2022",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 2"
+        }
+      ],
+      "target": {
+        "end": 128,
+        "quote": "2022",
+        "start": 124
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 128,
+        "quote": "",
+        "start": 128
+      },
+      "value": "2022"
+    },
+    {
+      "alias": "prose-en_md_n3",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n3_constant"
+      },
+      "id": "prose-en_md_n3-3",
+      "outcome": "prose-en.md: Model prose (English). Source: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics* 137(4), 2263–2307. Paragraphs and numbers match [prose-ja.md](prose-ja.md).",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n3_constant",
+      "rendered_unit": "",
+      "rendered_value": "137",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 3"
+        }
+      ],
+      "target": {
+        "end": 167,
+        "quote": "137",
+        "start": 164
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 167,
+        "quote": "",
+        "start": 167
+      },
+      "value": "137"
+    },
+    {
+      "alias": "prose-en_md_n4",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n4_constant"
+      },
+      "id": "prose-en_md_n4-4",
+      "outcome": "prose-en.md: Model prose (English). Source: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics* 137(4), 2263–2307. Paragraphs and numbers match [prose-ja.md](prose-ja.md).",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n4_constant",
+      "rendered_unit": "",
+      "rendered_value": "4",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 4"
+        }
+      ],
+      "target": {
+        "end": 169,
+        "quote": "4",
+        "start": 168
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 169,
+        "quote": "",
+        "start": 169
+      },
+      "value": "4"
+    },
+    {
+      "alias": "prose-en_md_n5",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n5_constant"
+      },
+      "id": "prose-en_md_n5-5",
+      "outcome": "prose-en.md: Model prose (English). Source: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics* 137(4), 2263–2307. Paragraphs and numbers match [prose-ja.md](prose-ja.md).",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n5_constant",
+      "rendered_unit": "",
+      "rendered_value": "2263",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 5"
+        }
+      ],
+      "target": {
+        "end": 176,
+        "quote": "2263",
+        "start": 172
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 176,
+        "quote": "",
+        "start": 176
+      },
+      "value": "2263"
+    },
+    {
+      "alias": "prose-en_md_n6",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n6_constant"
+      },
+      "id": "prose-en_md_n6-6",
+      "outcome": "prose-en.md: Model prose (English). Source: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics* 137(4), 2263–2307. Paragraphs and numbers match [prose-ja.md](prose-ja.md).",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n6_constant",
+      "rendered_unit": "",
+      "rendered_value": "2307",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 6"
+        }
+      ],
+      "target": {
+        "end": 181,
+        "quote": "2307",
+        "start": 177
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 181,
+        "quote": "",
+        "start": 181
+      },
+      "value": "2307"
+    },
+    {
+      "alias": "prose-en_md_n7",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n7_constant"
+      },
+      "id": "prose-en_md_n7-7",
+      "outcome": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n7_constant",
+      "rendered_unit": "",
+      "rendered_value": "1996",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 7"
+        }
+      ],
+      "target": {
+        "end": 549,
+        "quote": "1996",
+        "start": 545
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 549,
+        "quote": "",
+        "start": 549
+      },
+      "value": "1996"
+    },
+    {
+      "alias": "prose-en_md_n8",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n8_constant"
+      },
+      "id": "prose-en_md_n8-8",
+      "outcome": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n8_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 8"
+        }
+      ],
+      "target": {
+        "end": 645,
+        "quote": "18",
+        "start": 643
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 645,
+        "quote": "",
+        "start": 645
+      },
+      "value": "18"
+    },
+    {
+      "alias": "prose-en_md_n9",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n9_constant"
+      },
+      "id": "prose-en_md_n9-9",
+      "outcome": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n9_constant",
+      "rendered_unit": "",
+      "rendered_value": "22",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 9"
+        }
+      ],
+      "target": {
+        "end": 661,
+        "quote": "22",
+        "start": 659
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 661,
+        "quote": "",
+        "start": 661
+      },
+      "value": "22"
+    },
+    {
+      "alias": "prose-en_md_n10",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n10_constant"
+      },
+      "id": "prose-en_md_n10-10",
+      "outcome": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n10_constant",
+      "rendered_unit": "",
+      "rendered_value": "1996",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 10"
+        }
+      ],
+      "target": {
+        "end": 667,
+        "quote": "1996",
+        "start": 663
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 667,
+        "quote": "",
+        "start": 667
+      },
+      "value": "1996"
+    },
+    {
+      "alias": "prose-en_md_n11",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n11_constant"
+      },
+      "id": "prose-en_md_n11-11",
+      "outcome": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n11_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 11"
+        }
+      ],
+      "target": {
+        "end": 927,
+        "quote": "18",
+        "start": 925
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 927,
+        "quote": "",
+        "start": 927
+      },
+      "value": "18"
+    },
+    {
+      "alias": "prose-en_md_n12",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n12_constant",
+        "suffix": " percent"
+      },
+      "id": "prose-en_md_n12-12",
+      "outcome": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n12_constant",
+      "rendered_unit": " percent",
+      "rendered_value": "20",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 12"
+        }
+      ],
+      "target": {
+        "end": 965,
+        "quote": "20 percent",
+        "start": 955
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 965,
+        "quote": " percent",
+        "start": 957
+      },
+      "value": "20"
+    },
+    {
+      "alias": "prose-en_md_n13",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n13_constant",
+        "suffix": " percent"
+      },
+      "id": "prose-en_md_n13-13",
+      "outcome": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n13_constant",
+      "rendered_unit": " percent",
+      "rendered_value": "60",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 13"
+        }
+      ],
+      "target": {
+        "end": 1050,
+        "quote": "60 percent",
+        "start": 1040
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 1050,
+        "quote": " percent",
+        "start": 1042
+      },
+      "value": "60"
+    },
+    {
+      "alias": "prose-en_md_n14",
+      "display": {
+        "format": ".1f",
+        "quantity": "incarceration_kept",
+        "suffix": " percent"
+      },
+      "id": "prose-en_md_n14-14",
+      "outcome": "incarceration kept",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_kept",
+      "rendered_unit": " percent",
+      "rendered_value": "4.7",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: It raises crime. Over the next two decades, those removed were charged with 20 percent more crimes. Charges for crimes that bring in money, such as theft, burglary, fraud and prostitution, rose 60 percent. Their yearly chance of being in jail or prison rose from 4.7 percent to 7.6 percent. For young women, it more than tripled."
+        }
+      ],
+      "target": {
+        "end": 1117,
+        "quote": "4.7 percent",
+        "start": 1106
+      },
+      "unit": "percent per year",
+      "unit_target": {
+        "end": 1117,
+        "quote": " percent",
+        "start": 1109
+      },
+      "value": "4.7"
+    },
+    {
+      "alias": "prose-en_md_n15",
+      "display": {
+        "format": ".1f",
+        "quantity": "incarceration_removed",
+        "suffix": " percent"
+      },
+      "id": "prose-en_md_n15-15",
+      "outcome": "incarceration removed",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_removed",
+      "rendered_unit": " percent",
+      "rendered_value": "7.6",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: It raises crime. Over the next two decades, those removed were charged with 20 percent more crimes. Charges for crimes that bring in money, such as theft, burglary, fraud and prostitution, rose 60 percent. Their yearly chance of being in jail or prison rose from 4.7 percent to 7.6 percent. For young women, it more than tripled."
+        }
+      ],
+      "target": {
+        "end": 1132,
+        "quote": "7.6 percent",
+        "start": 1121
+      },
+      "unit": "percent per year",
+      "unit_target": {
+        "end": 1132,
+        "quote": " percent",
+        "start": 1124
+      },
+      "value": "7.6"
+    },
+    {
+      "alias": "prose-en_md_n16",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n16_constant",
+        "suffix": " percent"
+      },
+      "id": "prose-en_md_n16-16",
+      "outcome": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n16_constant",
+      "rendered_unit": " percent",
+      "rendered_value": "84",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 16"
+        }
+      ],
+      "target": {
+        "end": 1369,
+        "quote": "84 percent",
+        "start": 1359
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 1369,
+        "quote": " percent",
+        "start": 1361
+      },
+      "value": "84"
+    },
+    {
+      "alias": "prose-en_md_n17",
+      "display": {
+        "format": ".1f",
+        "quantity": "mvpf"
+      },
+      "id": "prose-en_md_n17-17",
+      "outcome": "mvpf",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "mvpf",
+      "rendered_unit": "",
+      "rendered_value": "5.6",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: The fix is simple. Stop removing teenagers at the age-18 review, and let benefits end the way they already do for adults: when earnings rise above the program's limit. Every dollar the government spends on these young people returns $5.60 in value to them, and far more once the victims who are spared are counted."
+        }
+      ],
+      "target": {
+        "end": 1464,
+        "quote": "5.6",
+        "start": 1461
+      },
+      "unit": "dollars per net public dollar",
+      "unit_target": {
+        "end": 1464,
+        "quote": "",
+        "start": 1464
+      },
+      "value": "5.60"
+    },
+    {
+      "alias": "prose-en_md_n18",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n18_constant"
+      },
+      "id": "prose-en_md_n18-18",
+      "outcome": "prose-en.md: ## 1. Introduction",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n18_constant",
+      "rendered_unit": "",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 18"
+        }
+      ],
+      "target": {
+        "end": 1471,
+        "quote": "1",
+        "start": 1470
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1471,
+        "quote": "",
+        "start": 1471
+      },
+      "value": "1"
+    },
+    {
+      "alias": "prose-en_md_n19",
+      "display": {
+        "format": ".1f",
+        "quantity": "prose-en_md_n19_constant"
+      },
+      "id": "prose-en_md_n19-19",
+      "outcome": "prose-en.md: Governments cut cash assistance to young adults on the premise that the savings exceed the cost of the behavior the cut induces. The premise fails when the lost income is replaced through crime: enforcement and incarceration return the savings to the public budget as expenditure, and victims bear the rest. The Supplemental Security Income (SSI) program puts this premise to a direct test. SSI supports the families of 1.2 million low-income children with disabilities. At 18, each recipient is reevaluated under adult medical criteria, and about 40 percent lose eligibility, forfeiting nearly $10,000 a year in benefits.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n19_constant",
+      "rendered_unit": "",
+      "rendered_value": "1.2",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 19"
+        }
+      ],
+      "target": {
+        "end": 2236,
+        "quote": "1.2",
+        "start": 2233
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2236,
+        "quote": "",
+        "start": 2236
+      },
+      "value": "1.2"
+    },
+    {
+      "alias": "prose-en_md_n20",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n20_constant"
+      },
+      "id": "prose-en_md_n20-20",
+      "outcome": "prose-en.md: Governments cut cash assistance to young adults on the premise that the savings exceed the cost of the behavior the cut induces. The premise fails when the lost income is replaced through crime: enforcement and incarceration return the savings to the public budget as expenditure, and victims bear the rest. The Supplemental Security Income (SSI) program puts this premise to a direct test. SSI supports the families of 1.2 million low-income children with disabilities. At 18, each recipient is reevaluated under adult medical criteria, and about 40 percent lose eligibility, forfeiting nearly $10,000 a year in benefits.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n20_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 20"
+        }
+      ],
+      "target": {
+        "end": 2289,
+        "quote": "18",
+        "start": 2287
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2289,
+        "quote": "",
+        "start": 2289
+      },
+      "value": "18"
+    },
+    {
+      "alias": "prose-en_md_n21",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n21_constant",
+        "suffix": " percent"
+      },
+      "id": "prose-en_md_n21-21",
+      "outcome": "prose-en.md: Governments cut cash assistance to young adults on the premise that the savings exceed the cost of the behavior the cut induces. The premise fails when the lost income is replaced through crime: enforcement and incarceration return the savings to the public budget as expenditure, and victims bear the rest. The Supplemental Security Income (SSI) program puts this premise to a direct test. SSI supports the families of 1.2 million low-income children with disabilities. At 18, each recipient is reevaluated under adult medical criteria, and about 40 percent lose eligibility, forfeiting nearly $10,000 a year in benefits.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n21_constant",
+      "rendered_unit": " percent",
+      "rendered_value": "40",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 21"
+        }
+      ],
+      "target": {
+        "end": 2371,
+        "quote": "40 percent",
+        "start": 2361
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 2371,
+        "quote": " percent",
+        "start": 2363
+      },
+      "value": "40"
+    },
+    {
+      "alias": "prose-en_md_n22",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "annual_benefit_loss"
+      },
+      "id": "prose-en_md_n22-22",
+      "outcome": "annual benefit loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "annual_benefit_loss",
+      "rendered_unit": "",
+      "rendered_value": "10,000",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less."
+        }
+      ],
+      "target": {
+        "end": 2415,
+        "quote": "$10,000",
+        "start": 2408
+      },
+      "unit": "dollars per year",
+      "unit_target": {
+        "end": 2415,
+        "quote": "",
+        "start": 2415
+      },
+      "value": "10000"
+    },
+    {
+      "alias": "prose-en_md_n33",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n33_constant"
+      },
+      "id": "prose-en_md_n33-23",
+      "outcome": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n33_constant",
+      "rendered_unit": "",
+      "rendered_value": "1996",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 33"
+        }
+      ],
+      "target": {
+        "end": 2622,
+        "quote": "1996",
+        "start": 2618
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2622,
+        "quote": "",
+        "start": 2622
+      },
+      "value": "1996"
+    },
+    {
+      "alias": "prose-en_md_n34",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n34_constant"
+      },
+      "id": "prose-en_md_n34-24",
+      "outcome": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n34_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 34"
+        }
+      ],
+      "target": {
+        "end": 2653,
+        "quote": "18",
+        "start": 2651
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 2653,
+        "quote": "",
+        "start": 2653
+      },
+      "value": "18"
+    },
+    {
+      "alias": "prose-en_md_n35",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n35_constant"
+      },
+      "id": "prose-en_md_n35-25",
+      "outcome": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n35_constant",
+      "rendered_unit": "",
+      "rendered_value": "22",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 35"
+        }
+      ],
+      "target": {
+        "end": 2685,
+        "quote": "22",
+        "start": 2683
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2685,
+        "quote": "",
+        "start": 2685
+      },
+      "value": "22"
+    },
+    {
+      "alias": "prose-en_md_n36",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n36_constant"
+      },
+      "id": "prose-en_md_n36-26",
+      "outcome": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n36_constant",
+      "rendered_unit": "",
+      "rendered_value": "1996",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 36"
+        }
+      ],
+      "target": {
+        "end": 2691,
+        "quote": "1996",
+        "start": 2687
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2691,
+        "quote": "",
+        "start": 2691
+      },
+      "value": "1996"
+    },
+    {
+      "alias": "prose-en_md_n37",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n37_constant"
+      },
+      "id": "prose-en_md_n37-27",
+      "outcome": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n37_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 37"
+        }
+      ],
+      "target": {
+        "end": 2986,
+        "quote": "18",
+        "start": 2984
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2986,
+        "quote": "",
+        "start": 2986
+      },
+      "value": "18"
+    },
+    {
+      "alias": "prose-en_md_n38",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n38_constant",
+        "suffix": " percent"
+      },
+      "id": "prose-en_md_n38-28",
+      "outcome": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n38_constant",
+      "rendered_unit": " percent",
+      "rendered_value": "90",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 38"
+        }
+      ],
+      "target": {
+        "end": 3039,
+        "quote": "90 percent",
+        "start": 3029
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 3039,
+        "quote": " percent",
+        "start": 3031
+      },
+      "value": "90"
+    },
+    {
+      "alias": "prose-en_md_n39",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n39_constant",
+        "suffix": " percentage points"
+      },
+      "id": "prose-en_md_n39-29",
+      "outcome": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n39_constant",
+      "rendered_unit": " percentage points",
+      "rendered_value": "36",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 39"
+        }
+      ],
+      "target": {
+        "end": 3093,
+        "quote": "36 percentage points",
+        "start": 3073
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 3093,
+        "quote": " percentage points",
+        "start": 3075
+      },
+      "value": "36"
+    },
+    {
+      "alias": "prose-en_md_n40",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n40_constant"
+      },
+      "id": "prose-en_md_n40-30",
+      "outcome": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n40_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 40"
+        }
+      ],
+      "target": {
+        "end": 3236,
+        "quote": "18",
+        "start": 3234
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 3236,
+        "quote": "",
+        "start": 3236
+      },
+      "value": "18"
+    },
+    {
+      "alias": "prose-en_md_n41",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n41_constant"
+      },
+      "id": "prose-en_md_n41-31",
+      "outcome": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n41_constant",
+      "rendered_unit": "",
+      "rendered_value": "38",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 41"
+        }
+      ],
+      "target": {
+        "end": 3242,
+        "quote": "38",
+        "start": 3240
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 3242,
+        "quote": "",
+        "start": 3242
+      },
+      "value": "38"
+    },
+    {
+      "alias": "prose-en_md_n23",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n23_constant"
+      },
+      "id": "prose-en_md_n23-32",
+      "outcome": "prose-en.md: We show that removal at 18 raises crime by enough to consume most of the savings. Removed youth face 20 percent more criminal charges over the following two decades, 2.50 per person compared with 2.04 for youth who kept SSI. The increase concentrates in offenses committed for income, such as theft, burglary, fraud, and prostitution, which rise by 60 percent; other charges rise by 10 percent. The annual likelihood of incarceration rises by 60 percent, from 4.7 percent to 7.6 percent, and by 220 percent for women.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n23_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 23"
+        }
+      ],
+      "target": {
+        "end": 3578,
+        "quote": "18",
+        "start": 3576
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 3578,
+        "quote": "",
+        "start": 3578
+      },
+      "value": "18"
+    },
+    {
+      "alias": "prose-en_md_n24",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n24_constant",
+        "suffix": " percent"
+      },
+      "id": "prose-en_md_n24-33",
+      "outcome": "prose-en.md: We show that removal at 18 raises crime by enough to consume most of the savings. Removed youth face 20 percent more criminal charges over the following two decades, 2.50 per person compared with 2.04 for youth who kept SSI. The increase concentrates in offenses committed for income, such as theft, burglary, fraud, and prostitution, which rise by 60 percent; other charges rise by 10 percent. The annual likelihood of incarceration rises by 60 percent, from 4.7 percent to 7.6 percent, and by 220 percent for women.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n24_constant",
+      "rendered_unit": " percent",
+      "rendered_value": "20",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 24"
+        }
+      ],
+      "target": {
+        "end": 3663,
+        "quote": "20 percent",
+        "start": 3653
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 3663,
+        "quote": " percent",
+        "start": 3655
+      },
+      "value": "20"
+    },
+    {
+      "alias": "prose-en_md_n25",
+      "display": {
+        "format": ".2f",
+        "quantity": "charges_removed"
+      },
+      "id": "prose-en_md_n25-34",
+      "outcome": "charges removed",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "charges_removed",
+      "rendered_unit": "",
+      "rendered_value": "2.50",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "memo-en.md: 1. **Removal raises crime.** Youth removed at 18 face 20 percent more criminal charges over the next two decades (2.04 to 2.50 per person) and a 60 percent higher annual likelihood of incarceration (4.7 to 7.6 percent)."
+        }
+      ],
+      "target": {
+        "end": 3722,
+        "quote": "2.50",
+        "start": 3718
+      },
+      "unit": "charges per person",
+      "unit_target": {
+        "end": 3722,
+        "quote": "",
+        "start": 3722
+      },
+      "value": "2.50"
+    },
+    {
+      "alias": "prose-en_md_n26",
+      "display": {
+        "format": ".2f",
+        "quantity": "charges_kept"
+      },
+      "id": "prose-en_md_n26-35",
+      "outcome": "charges kept",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "charges_kept",
+      "rendered_unit": "",
+      "rendered_value": "2.04",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "memo-en.md: 1. **Removal raises crime.** Youth removed at 18 face 20 percent more criminal charges over the next two decades (2.04 to 2.50 per person) and a 60 percent higher annual likelihood of incarceration (4.7 to 7.6 percent)."
+        }
+      ],
+      "target": {
+        "end": 3752,
+        "quote": "2.04",
+        "start": 3748
+      },
+      "unit": "charges per person",
+      "unit_target": {
+        "end": 3752,
+        "quote": "",
+        "start": 3752
+      },
+      "value": "2.04"
+    },
+    {
+      "alias": "prose-en_md_n27",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n27_constant",
+        "suffix": " percent"
+      },
+      "id": "prose-en_md_n27-36",
+      "outcome": "prose-en.md: We show that removal at 18 raises crime by enough to consume most of the savings. Removed youth face 20 percent more criminal charges over the following two decades, 2.50 per person compared with 2.04 for youth who kept SSI. The increase concentrates in offenses committed for income, such as theft, burglary, fraud, and prostitution, which rise by 60 percent; other charges rise by 10 percent. The annual likelihood of incarceration rises by 60 percent, from 4.7 percent to 7.6 percent, and by 220 percent for women.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n27_constant",
+      "rendered_unit": " percent",
+      "rendered_value": "60",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 27"
+        }
+      ],
+      "target": {
+        "end": 3911,
+        "quote": "60 percent",
+        "start": 3901
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 3911,
+        "quote": " percent",
+        "start": 3903
+      },
+      "value": "60"
+    },
+    {
+      "alias": "prose-en_md_n28",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n28_constant",
+        "suffix": " percent"
+      },
+      "id": "prose-en_md_n28-37",
+      "outcome": "prose-en.md: We show that removal at 18 raises crime by enough to consume most of the savings. Removed youth face 20 percent more criminal charges over the following two decades, 2.50 per person compared with 2.04 for youth who kept SSI. The increase concentrates in offenses committed for income, such as theft, burglary, fraud, and prostitution, which rise by 60 percent; other charges rise by 10 percent. The annual likelihood of incarceration rises by 60 percent, from 4.7 percent to 7.6 percent, and by 220 percent for women.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n28_constant",
+      "rendered_unit": " percent",
+      "rendered_value": "10",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 28"
+        }
+      ],
+      "target": {
+        "end": 3945,
+        "quote": "10 percent",
+        "start": 3935
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 3945,
+        "quote": " percent",
+        "start": 3937
+      },
+      "value": "10"
+    },
+    {
+      "alias": "prose-en_md_n29",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n29_constant",
+        "suffix": " percent"
+      },
+      "id": "prose-en_md_n29-38",
+      "outcome": "prose-en.md: We show that removal at 18 raises crime by enough to consume most of the savings. Removed youth face 20 percent more criminal charges over the following two decades, 2.50 per person compared with 2.04 for youth who kept SSI. The increase concentrates in offenses committed for income, such as theft, burglary, fraud, and prostitution, which rise by 60 percent; other charges rise by 10 percent. The annual likelihood of incarceration rises by 60 percent, from 4.7 percent to 7.6 percent, and by 220 percent for women.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n29_constant",
+      "rendered_unit": " percent",
+      "rendered_value": "60",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 29"
+        }
+      ],
+      "target": {
+        "end": 4005,
+        "quote": "60 percent",
+        "start": 3995
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 4005,
+        "quote": " percent",
+        "start": 3997
+      },
+      "value": "60"
+    },
+    {
+      "alias": "prose-en_md_n30",
+      "display": {
+        "format": ".1f",
+        "quantity": "incarceration_kept",
+        "suffix": " percent"
+      },
+      "id": "prose-en_md_n30-39",
+      "outcome": "incarceration kept",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_kept",
+      "rendered_unit": " percent",
+      "rendered_value": "4.7",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: It raises crime. Over the next two decades, those removed were charged with 20 percent more crimes. Charges for crimes that bring in money, such as theft, burglary, fraud and prostitution, rose 60 percent. Their yearly chance of being in jail or prison rose from 4.7 percent to 7.6 percent. For young women, it more than tripled."
+        }
+      ],
+      "target": {
+        "end": 4023,
+        "quote": "4.7 percent",
+        "start": 4012
+      },
+      "unit": "percent per year",
+      "unit_target": {
+        "end": 4023,
+        "quote": " percent",
+        "start": 4015
+      },
+      "value": "4.7"
+    },
+    {
+      "alias": "prose-en_md_n31",
+      "display": {
+        "format": ".1f",
+        "quantity": "incarceration_removed",
+        "suffix": " percent"
+      },
+      "id": "prose-en_md_n31-40",
+      "outcome": "incarceration removed",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_removed",
+      "rendered_unit": " percent",
+      "rendered_value": "7.6",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: It raises crime. Over the next two decades, those removed were charged with 20 percent more crimes. Charges for crimes that bring in money, such as theft, burglary, fraud and prostitution, rose 60 percent. Their yearly chance of being in jail or prison rose from 4.7 percent to 7.6 percent. For young women, it more than tripled."
+        }
+      ],
+      "target": {
+        "end": 4038,
+        "quote": "7.6 percent",
+        "start": 4027
+      },
+      "unit": "percent per year",
+      "unit_target": {
+        "end": 4038,
+        "quote": " percent",
+        "start": 4030
+      },
+      "value": "7.6"
+    },
+    {
+      "alias": "prose-en_md_n32",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n32_constant",
+        "suffix": " percent"
+      },
+      "id": "prose-en_md_n32-41",
+      "outcome": "prose-en.md: We show that removal at 18 raises crime by enough to consume most of the savings. Removed youth face 20 percent more criminal charges over the following two decades, 2.50 per person compared with 2.04 for youth who kept SSI. The increase concentrates in offenses committed for income, such as theft, burglary, fraud, and prostitution, which rise by 60 percent; other charges rise by 10 percent. The annual likelihood of incarceration rises by 60 percent, from 4.7 percent to 7.6 percent, and by 220 percent for women.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n32_constant",
+      "rendered_unit": " percent",
+      "rendered_value": "220",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 32"
+        }
+      ],
+      "target": {
+        "end": 4058,
+        "quote": "220 percent",
+        "start": 4047
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 4058,
+        "quote": " percent",
+        "start": 4050
+      },
+      "value": "220"
+    },
+    {
+      "alias": "prose-en_md_n42",
+      "display": {
+        "format": ".1f",
+        "quantity": "illicit_income_charge_change",
+        "suffix": " percentage points"
+      },
+      "id": "prose-en_md_n42-42",
+      "outcome": "illicit income charge change",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "illicit_income_charge_change",
+      "rendered_unit": " percentage points",
+      "rendered_value": "9.3",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "memo-en.md: 2. **Crime replaces lost income more often than work.** Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and of steady work at minimum-wage earnings by 4.4 points."
+        }
+      ],
+      "target": {
+        "end": 4987,
+        "quote": "9.3 percentage points",
+        "start": 4966
+      },
+      "unit": "percentage points",
+      "unit_target": {
+        "end": 4987,
+        "quote": " percentage points",
+        "start": 4969
+      },
+      "value": "9.3"
+    },
+    {
+      "alias": "prose-en_md_n43",
+      "display": {
+        "format": ".1f",
+        "quantity": "steady_employment_change",
+        "suffix": " points"
+      },
+      "id": "prose-en_md_n43-43",
+      "outcome": "steady employment change",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "steady_employment_change",
+      "rendered_unit": " points",
+      "rendered_value": "4.4",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "memo-en.md: 2. **Crime replaces lost income more often than work.** Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and of steady work at minimum-wage earnings by 4.4 points."
+        }
+      ],
+      "target": {
+        "end": 5067,
+        "quote": "4.4 points",
+        "start": 5057
+      },
+      "unit": "percentage points",
+      "unit_target": {
+        "end": 5067,
+        "quote": " points",
+        "start": 5060
+      },
+      "value": "4.4"
+    },
+    {
+      "alias": "prose-en_md_n44",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n44_constant"
+      },
+      "id": "prose-en_md_n44-44",
+      "outcome": "prose-en.md: The crime response exceeds the employment response as youth replace lost income. Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and the probability of steady employment at minimum-wage earnings by 4.4 points. The crime response also outlasts the income loss: by 2007–2012 the gap in SSI receipt shrinks to 14 percentage points, while the gap in income-generating charges widens from 3.6 to 5.7 points. The loss of income in early adulthood sets the path of adult crime. The fiscal ledger follows from these responses. Each removal saves $37,700 in SSI, $8,400 in Medicaid, and $3,000 in added taxes, a total of $49,100; it adds $10,800 in police and court costs and $30,200 in incarceration costs. The government keeps $8,100. Counting $85,600 in victim costs, society loses $77,500 per removal. The marginal value of public funds of youth SSI is 5.6, and 16.1 with victim costs.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n44_constant",
+      "rendered_unit": "",
+      "rendered_value": "2007",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 44"
+        }
+      ],
+      "target": {
+        "end": 5126,
+        "quote": "2007",
+        "start": 5122
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 5126,
+        "quote": "",
+        "start": 5126
+      },
+      "value": "2007"
+    },
+    {
+      "alias": "prose-en_md_n45",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n45_constant"
+      },
+      "id": "prose-en_md_n45-45",
+      "outcome": "prose-en.md: The crime response exceeds the employment response as youth replace lost income. Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and the probability of steady employment at minimum-wage earnings by 4.4 points. The crime response also outlasts the income loss: by 2007–2012 the gap in SSI receipt shrinks to 14 percentage points, while the gap in income-generating charges widens from 3.6 to 5.7 points. The loss of income in early adulthood sets the path of adult crime. The fiscal ledger follows from these responses. Each removal saves $37,700 in SSI, $8,400 in Medicaid, and $3,000 in added taxes, a total of $49,100; it adds $10,800 in police and court costs and $30,200 in incarceration costs. The government keeps $8,100. Counting $85,600 in victim costs, society loses $77,500 per removal. The marginal value of public funds of youth SSI is 5.6, and 16.1 with victim costs.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n45_constant",
+      "rendered_unit": "",
+      "rendered_value": "2012",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 45"
+        }
+      ],
+      "target": {
+        "end": 5131,
+        "quote": "2012",
+        "start": 5127
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 5131,
+        "quote": "",
+        "start": 5131
+      },
+      "value": "2012"
+    },
+    {
+      "alias": "prose-en_md_n46",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n46_constant",
+        "suffix": " percentage points"
+      },
+      "id": "prose-en_md_n46-46",
+      "outcome": "prose-en.md: The crime response exceeds the employment response as youth replace lost income. Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and the probability of steady employment at minimum-wage earnings by 4.4 points. The crime response also outlasts the income loss: by 2007–2012 the gap in SSI receipt shrinks to 14 percentage points, while the gap in income-generating charges widens from 3.6 to 5.7 points. The loss of income in early adulthood sets the path of adult crime. The fiscal ledger follows from these responses. Each removal saves $37,700 in SSI, $8,400 in Medicaid, and $3,000 in added taxes, a total of $49,100; it adds $10,800 in police and court costs and $30,200 in incarceration costs. The government keeps $8,100. Counting $85,600 in victim costs, society loses $77,500 per removal. The marginal value of public funds of youth SSI is 5.6, and 16.1 with victim costs.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n46_constant",
+      "rendered_unit": " percentage points",
+      "rendered_value": "14",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 46"
+        }
+      ],
+      "target": {
+        "end": 5186,
+        "quote": "14 percentage points",
+        "start": 5166
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 5186,
+        "quote": " percentage points",
+        "start": 5168
+      },
+      "value": "14"
+    },
+    {
+      "alias": "prose-en_md_n47",
+      "display": {
+        "format": ".1f",
+        "quantity": "early_income_crime_gap"
+      },
+      "id": "prose-en_md_n47-47",
+      "outcome": "early income crime gap",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "early_income_crime_gap",
+      "rendered_unit": "",
+      "rendered_value": "3.6",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: | 1997–2001 | 45 points | 3.6 points |"
+        }
+      ],
+      "target": {
+        "end": 5246,
+        "quote": "3.6",
+        "start": 5243
+      },
+      "unit": "percentage points",
+      "unit_target": {
+        "end": 5246,
+        "quote": "",
+        "start": 5246
+      },
+      "value": "3.6"
+    },
+    {
+      "alias": "prose-en_md_n48",
+      "display": {
+        "format": ".1f",
+        "quantity": "late_income_crime_gap",
+        "suffix": " points"
+      },
+      "id": "prose-en_md_n48-48",
+      "outcome": "late income crime gap",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "late_income_crime_gap",
+      "rendered_unit": " points",
+      "rendered_value": "5.7",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: | 2007–2012 | 14 points | 5.7 points |"
+        }
+      ],
+      "target": {
+        "end": 5260,
+        "quote": "5.7 points",
+        "start": 5250
+      },
+      "unit": "percentage points",
+      "unit_target": {
+        "end": 5260,
+        "quote": " points",
+        "start": 5253
+      },
+      "value": "5.7"
+    },
+    {
+      "alias": "prose-en_md_n49",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "ssi_saving"
+      },
+      "id": "prose-en_md_n49-49",
+      "outcome": "ssi saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "ssi_saving",
+      "rendered_unit": "",
+      "rendered_value": "37,700",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 5405,
+        "quote": "$37,700",
+        "start": 5398
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 5405,
+        "quote": "",
+        "start": 5405
+      },
+      "value": "37700"
+    },
+    {
+      "alias": "prose-en_md_n50",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "medicaid_saving"
+      },
+      "id": "prose-en_md_n50-50",
+      "outcome": "medicaid saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "medicaid_saving",
+      "rendered_unit": "",
+      "rendered_value": "8,400",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 5420,
+        "quote": "$8,400",
+        "start": 5414
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 5420,
+        "quote": "",
+        "start": 5420
+      },
+      "value": "8400"
+    },
+    {
+      "alias": "prose-en_md_n51",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "tax_gain"
+      },
+      "id": "prose-en_md_n51-51",
+      "outcome": "tax gain",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "tax_gain",
+      "rendered_unit": "",
+      "rendered_value": "3,000",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 5444,
+        "quote": "$3,000",
+        "start": 5438
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 5444,
+        "quote": "",
+        "start": 5444
+      },
+      "value": "3000"
+    },
+    {
+      "alias": "prose-en_md_n52",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "gross_saving"
+      },
+      "id": "prose-en_md_n52-52",
+      "outcome": "gross_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "gross_saving",
+      "rendered_unit": "",
+      "rendered_value": "49,100",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 5479,
+        "quote": "$49,100",
+        "start": 5472
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 5479,
+        "quote": "",
+        "start": 5479
+      },
+      "value": "49100"
+    },
+    {
+      "alias": "prose-en_md_n53",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "police_court_cost"
+      },
+      "id": "prose-en_md_n53-53",
+      "outcome": "police court cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "police_court_cost",
+      "rendered_unit": "",
+      "rendered_value": "10,800",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 5496,
+        "quote": "$10,800",
+        "start": 5489
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 5496,
+        "quote": "",
+        "start": 5496
+      },
+      "value": "10800"
+    },
+    {
+      "alias": "prose-en_md_n54",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "incarceration_cost"
+      },
+      "id": "prose-en_md_n54-54",
+      "outcome": "incarceration cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_cost",
+      "rendered_unit": "",
+      "rendered_value": "30,200",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 5534,
+        "quote": "$30,200",
+        "start": 5527
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 5534,
+        "quote": "",
+        "start": 5534
+      },
+      "value": "30200"
+    },
+    {
+      "alias": "prose-en_md_n55",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "net_government_saving"
+      },
+      "id": "prose-en_md_n55-55",
+      "outcome": "net_government_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "net_government_saving",
+      "rendered_unit": "",
+      "rendered_value": "8,100",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 5586,
+        "quote": "$8,100",
+        "start": 5580
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 5586,
+        "quote": "",
+        "start": 5586
+      },
+      "value": "8100"
+    },
+    {
+      "alias": "prose-en_md_n56",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "victim_cost"
+      },
+      "id": "prose-en_md_n56-56",
+      "outcome": "victim cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "victim_cost",
+      "rendered_unit": "",
+      "rendered_value": "85,600",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 5604,
+        "quote": "$85,600",
+        "start": 5597
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 5604,
+        "quote": "",
+        "start": 5604
+      },
+      "value": "85600"
+    },
+    {
+      "alias": "prose-en_md_n57",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "social_loss"
+      },
+      "id": "prose-en_md_n57-57",
+      "outcome": "social_loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "social_loss",
+      "rendered_unit": "",
+      "rendered_value": "77,500",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 5643,
+        "quote": "$77,500",
+        "start": 5636
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 5643,
+        "quote": "",
+        "start": 5643
+      },
+      "value": "77500"
+    },
+    {
+      "alias": "prose-en_md_n58",
+      "display": {
+        "format": ".1f",
+        "quantity": "mvpf"
+      },
+      "id": "prose-en_md_n58-58",
+      "outcome": "mvpf",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "mvpf",
+      "rendered_unit": "",
+      "rendered_value": "5.6",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: The fix is simple. Stop removing teenagers at the age-18 review, and let benefits end the way they already do for adults: when earnings rise above the program's limit. Every dollar the government spends on these young people returns $5.60 in value to them, and far more once the victims who are spared are counted."
+        }
+      ],
+      "target": {
+        "end": 5711,
+        "quote": "5.6",
+        "start": 5708
+      },
+      "unit": "dollars per net public dollar",
+      "unit_target": {
+        "end": 5711,
+        "quote": "",
+        "start": 5711
+      },
+      "value": "5.60"
+    },
+    {
+      "alias": "prose-en_md_n59",
+      "display": {
+        "format": ".1f",
+        "quantity": "mvpf_with_victims"
+      },
+      "id": "prose-en_md_n59-59",
+      "outcome": "mvpf with victims",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "mvpf_with_victims",
+      "rendered_unit": "",
+      "rendered_value": "16.1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "memo-en.md: The marginal value of public funds of youth SSI is 5.6: each dollar of net government cost delivers $5.60 to recipients. Counting victim costs, the value is 16.1."
+        }
+      ],
+      "target": {
+        "end": 5721,
+        "quote": "16.1",
+        "start": 5717
+      },
+      "unit": "dollars per net public dollar",
+      "unit_target": {
+        "end": 5721,
+        "quote": "",
+        "start": 5721
+      },
+      "value": "16.1"
+    },
+    {
+      "alias": "prose-en_md_n60",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n60_constant"
+      },
+      "id": "prose-en_md_n60-60",
+      "outcome": "prose-en.md: These results reverse the fiscal case for age-18 removals. Prior work shows that public assistance eligibility reduces recidivism among ex-offenders (Yang 2017) and that one-time cash assistance reduces violent crime (Palmer, Phillips, and Sullivan 2019). We add two findings. The criminal response to losing welfare persists for two decades, and it exceeds the labor supply response that motivates removal (Deshpande 2016). Removing income from disadvantaged youth at the transition to adulthood buys a small budget saving with a large and lasting rise in crime; ending age-18 removals delivers $5.60 to recipients for every dollar of net public cost.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n60_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 60"
+        }
+      ],
+      "target": {
+        "end": 5962,
+        "quote": "18",
+        "start": 5960
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 5962,
+        "quote": "",
+        "start": 5962
+      },
+      "value": "18"
+    },
+    {
+      "alias": "prose-en_md_n61",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n61_constant"
+      },
+      "id": "prose-en_md_n61-61",
+      "outcome": "prose-en.md: These results reverse the fiscal case for age-18 removals. Prior work shows that public assistance eligibility reduces recidivism among ex-offenders (Yang 2017) and that one-time cash assistance reduces violent crime (Palmer, Phillips, and Sullivan 2019). We add two findings. The criminal response to losing welfare persists for two decades, and it exceeds the labor supply response that motivates removal (Deshpande 2016). Removing income from disadvantaged youth at the transition to adulthood buys a small budget saving with a large and lasting rise in crime; ending age-18 removals delivers $5.60 to recipients for every dollar of net public cost.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n61_constant",
+      "rendered_unit": "",
+      "rendered_value": "2017",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 61"
+        }
+      ],
+      "target": {
+        "end": 6073,
+        "quote": "2017",
+        "start": 6069
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 6073,
+        "quote": "",
+        "start": 6073
+      },
+      "value": "2017"
+    },
+    {
+      "alias": "prose-en_md_n62",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n62_constant"
+      },
+      "id": "prose-en_md_n62-62",
+      "outcome": "prose-en.md: These results reverse the fiscal case for age-18 removals. Prior work shows that public assistance eligibility reduces recidivism among ex-offenders (Yang 2017) and that one-time cash assistance reduces violent crime (Palmer, Phillips, and Sullivan 2019). We add two findings. The criminal response to losing welfare persists for two decades, and it exceeds the labor supply response that motivates removal (Deshpande 2016). Removing income from disadvantaged youth at the transition to adulthood buys a small budget saving with a large and lasting rise in crime; ending age-18 removals delivers $5.60 to recipients for every dollar of net public cost.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n62_constant",
+      "rendered_unit": "",
+      "rendered_value": "2019",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 62"
+        }
+      ],
+      "target": {
+        "end": 6167,
+        "quote": "2019",
+        "start": 6163
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 6167,
+        "quote": "",
+        "start": 6167
+      },
+      "value": "2019"
+    },
+    {
+      "alias": "prose-en_md_n63",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n63_constant"
+      },
+      "id": "prose-en_md_n63-63",
+      "outcome": "prose-en.md: These results reverse the fiscal case for age-18 removals. Prior work shows that public assistance eligibility reduces recidivism among ex-offenders (Yang 2017) and that one-time cash assistance reduces violent crime (Palmer, Phillips, and Sullivan 2019). We add two findings. The criminal response to losing welfare persists for two decades, and it exceeds the labor supply response that motivates removal (Deshpande 2016). Removing income from disadvantaged youth at the transition to adulthood buys a small budget saving with a large and lasting rise in crime; ending age-18 removals delivers $5.60 to recipients for every dollar of net public cost.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n63_constant",
+      "rendered_unit": "",
+      "rendered_value": "2016",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 63"
+        }
+      ],
+      "target": {
+        "end": 6336,
+        "quote": "2016",
+        "start": 6332
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 6336,
+        "quote": "",
+        "start": 6336
+      },
+      "value": "2016"
+    },
+    {
+      "alias": "prose-en_md_n64",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-en_md_n64_constant"
+      },
+      "id": "prose-en_md_n64-64",
+      "outcome": "prose-en.md: These results reverse the fiscal case for age-18 removals. Prior work shows that public assistance eligibility reduces recidivism among ex-offenders (Yang 2017) and that one-time cash assistance reduces violent crime (Palmer, Phillips, and Sullivan 2019). We add two findings. The criminal response to losing welfare persists for two decades, and it exceeds the labor supply response that motivates removal (Deshpande 2016). Removing income from disadvantaged youth at the transition to adulthood buys a small budget saving with a large and lasting rise in crime; ending age-18 removals delivers $5.60 to recipients for every dollar of net public cost.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n64_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 64"
+        }
+      ],
+      "target": {
+        "end": 6491,
+        "quote": "18",
+        "start": 6489
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 6491,
+        "quote": "",
+        "start": 6491
+      },
+      "value": "18"
+    },
+    {
+      "alias": "prose-en_md_n65",
+      "display": {
+        "format": ".2f",
+        "prefix": "$",
+        "quantity": "mvpf"
+      },
+      "id": "prose-en_md_n65-65",
+      "outcome": "mvpf",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "mvpf",
+      "rendered_unit": "",
+      "rendered_value": "5.60",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: The fix is simple. Stop removing teenagers at the age-18 review, and let benefits end the way they already do for adults: when earnings rise above the program's limit. Every dollar the government spends on these young people returns $5.60 in value to them, and far more once the victims who are spared are counted."
+        }
+      ],
+      "target": {
+        "end": 6515,
+        "quote": "$5.60",
+        "start": 6510
+      },
+      "unit": "dollars per net public dollar",
+      "unit_target": {
+        "end": 6515,
+        "quote": "",
+        "start": 6515
+      },
+      "value": "5.60"
+    }
+  ],
+  "output": "skills/econ-writing/references/models/prose-en.md",
+  "quantities": {
+    "annual_benefit_loss": {
+      "formula": null,
+      "input_ids": [],
+      "label": "annual benefit loss",
+      "outcome": "annual benefit loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "annual_benefit_loss",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less."
+        }
+      ],
+      "unit": "dollars per year",
+      "value": "10000"
+    },
+    "charges_kept": {
+      "formula": null,
+      "input_ids": [],
+      "label": "charges kept",
+      "outcome": "charges kept",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "charges_kept",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "memo-en.md: 1. **Removal raises crime.** Youth removed at 18 face 20 percent more criminal charges over the next two decades (2.04 to 2.50 per person) and a 60 percent higher annual likelihood of incarceration (4.7 to 7.6 percent)."
+        }
+      ],
+      "unit": "charges per person",
+      "value": "2.04"
+    },
+    "charges_removed": {
+      "formula": null,
+      "input_ids": [],
+      "label": "charges removed",
+      "outcome": "charges removed",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "charges_removed",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "memo-en.md: 1. **Removal raises crime.** Youth removed at 18 face 20 percent more criminal charges over the next two decades (2.04 to 2.50 per person) and a 60 percent higher annual likelihood of incarceration (4.7 to 7.6 percent)."
+        }
+      ],
+      "unit": "charges per person",
+      "value": "2.50"
+    },
+    "early_income_crime_gap": {
+      "formula": null,
+      "input_ids": [],
+      "label": "early income crime gap",
+      "outcome": "early income crime gap",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "early_income_crime_gap",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: | 1997–2001 | 45 points | 3.6 points |"
+        }
+      ],
+      "unit": "percentage points",
+      "value": "3.6"
+    },
+    "enforcement_cost": {
+      "formula": "police_court_cost + incarceration_cost",
+      "input_ids": [
+        "police_court_cost",
+        "incarceration_cost"
+      ],
+      "label": "enforcement cost",
+      "outcome": "enforcement_cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "enforcement_cost",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "41000"
+    },
+    "gross_saving": {
+      "formula": "ssi_saving + medicaid_saving + tax_gain",
+      "input_ids": [
+        "ssi_saving",
+        "medicaid_saving",
+        "tax_gain"
+      ],
+      "label": "gross saving",
+      "outcome": "gross_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "gross_saving",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "49100"
+    },
+    "illicit_income_charge_change": {
+      "formula": null,
+      "input_ids": [],
+      "label": "illicit income charge change",
+      "outcome": "illicit income charge change",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "illicit_income_charge_change",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "memo-en.md: 2. **Crime replaces lost income more often than work.** Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and of steady work at minimum-wage earnings by 4.4 points."
+        }
+      ],
+      "unit": "percentage points",
+      "value": "9.3"
+    },
+    "incarceration_cost": {
+      "formula": null,
+      "input_ids": [],
+      "label": "incarceration cost",
+      "outcome": "incarceration cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_cost",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "30200"
+    },
+    "incarceration_kept": {
+      "formula": null,
+      "input_ids": [],
+      "label": "incarceration kept",
+      "outcome": "incarceration kept",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_kept",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: It raises crime. Over the next two decades, those removed were charged with 20 percent more crimes. Charges for crimes that bring in money, such as theft, burglary, fraud and prostitution, rose 60 percent. Their yearly chance of being in jail or prison rose from 4.7 percent to 7.6 percent. For young women, it more than tripled."
+        }
+      ],
+      "unit": "percent per year",
+      "value": "4.7"
+    },
+    "incarceration_removed": {
+      "formula": null,
+      "input_ids": [],
+      "label": "incarceration removed",
+      "outcome": "incarceration removed",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_removed",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: It raises crime. Over the next two decades, those removed were charged with 20 percent more crimes. Charges for crimes that bring in money, such as theft, burglary, fraud and prostitution, rose 60 percent. Their yearly chance of being in jail or prison rose from 4.7 percent to 7.6 percent. For young women, it more than tripled."
+        }
+      ],
+      "unit": "percent per year",
+      "value": "7.6"
+    },
+    "late_income_crime_gap": {
+      "formula": null,
+      "input_ids": [],
+      "label": "late income crime gap",
+      "outcome": "late income crime gap",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "late_income_crime_gap",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: | 2007–2012 | 14 points | 5.7 points |"
+        }
+      ],
+      "unit": "percentage points",
+      "value": "5.7"
+    },
+    "medicaid_saving": {
+      "formula": null,
+      "input_ids": [],
+      "label": "medicaid saving",
+      "outcome": "medicaid saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "medicaid_saving",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "8400"
+    },
+    "mvpf": {
+      "formula": null,
+      "input_ids": [],
+      "label": "mvpf",
+      "outcome": "mvpf",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "mvpf",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: The fix is simple. Stop removing teenagers at the age-18 review, and let benefits end the way they already do for adults: when earnings rise above the program's limit. Every dollar the government spends on these young people returns $5.60 in value to them, and far more once the victims who are spared are counted."
+        }
+      ],
+      "unit": "dollars per net public dollar",
+      "value": "5.60"
+    },
+    "mvpf_with_victims": {
+      "formula": null,
+      "input_ids": [],
+      "label": "mvpf with victims",
+      "outcome": "mvpf with victims",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "mvpf_with_victims",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "memo-en.md: The marginal value of public funds of youth SSI is 5.6: each dollar of net government cost delivers $5.60 to recipients. Counting victim costs, the value is 16.1."
+        }
+      ],
+      "unit": "dollars per net public dollar",
+      "value": "16.1"
+    },
+    "net_government_saving": {
+      "formula": "gross_saving - enforcement_cost",
+      "input_ids": [
+        "gross_saving",
+        "enforcement_cost"
+      ],
+      "label": "net government saving",
+      "outcome": "net_government_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "net_government_saving",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "8100"
+    },
+    "police_court_cost": {
+      "formula": null,
+      "input_ids": [],
+      "label": "police court cost",
+      "outcome": "police court cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "police_court_cost",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "10800"
+    },
+    "prose-en_md_n10_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "outcome": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n10_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 10"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1996"
+    },
+    "prose-en_md_n11_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "outcome": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n11_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 11"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "prose-en_md_n12_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "outcome": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n12_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 12"
+        }
+      ],
+      "unit": "percent",
+      "value": "20"
+    },
+    "prose-en_md_n13_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "outcome": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n13_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 13"
+        }
+      ],
+      "unit": "percent",
+      "value": "60"
+    },
+    "prose-en_md_n16_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "outcome": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n16_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 16"
+        }
+      ],
+      "unit": "percent",
+      "value": "84"
+    },
+    "prose-en_md_n18_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: ## 1. Introduction",
+      "outcome": "prose-en.md: ## 1. Introduction",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n18_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 18"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1"
+    },
+    "prose-en_md_n19_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: Governments cut cash assistance to young adults on the premise that the savings exceed the cost of the behavior the cut induces. The premise fails when the lost income is replaced through crime: enforcement and incarceration return the savings to the public budget as expenditure, and victims bear the rest. The Supplemental Security Income (SSI) program puts this premise to a direct test. SSI supports the families of 1.2 million low-income children with disabilities. At 18, each recipient is reevaluated under adult medical criteria, and about 40 percent lose eligibility, forfeiting nearly $10,000 a year in benefits.",
+      "outcome": "prose-en.md: Governments cut cash assistance to young adults on the premise that the savings exceed the cost of the behavior the cut induces. The premise fails when the lost income is replaced through crime: enforcement and incarceration return the savings to the public budget as expenditure, and victims bear the rest. The Supplemental Security Income (SSI) program puts this premise to a direct test. SSI supports the families of 1.2 million low-income children with disabilities. At 18, each recipient is reevaluated under adult medical criteria, and about 40 percent lose eligibility, forfeiting nearly $10,000 a year in benefits.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n19_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 19"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1.2"
+    },
+    "prose-en_md_n1_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: # Does Welfare Prevent Crime? Youth Removed from SSI at Age 18",
+      "outcome": "prose-en.md: # Does Welfare Prevent Crime? Youth Removed from SSI at Age 18",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n1_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 1"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "prose-en_md_n20_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: Governments cut cash assistance to young adults on the premise that the savings exceed the cost of the behavior the cut induces. The premise fails when the lost income is replaced through crime: enforcement and incarceration return the savings to the public budget as expenditure, and victims bear the rest. The Supplemental Security Income (SSI) program puts this premise to a direct test. SSI supports the families of 1.2 million low-income children with disabilities. At 18, each recipient is reevaluated under adult medical criteria, and about 40 percent lose eligibility, forfeiting nearly $10,000 a year in benefits.",
+      "outcome": "prose-en.md: Governments cut cash assistance to young adults on the premise that the savings exceed the cost of the behavior the cut induces. The premise fails when the lost income is replaced through crime: enforcement and incarceration return the savings to the public budget as expenditure, and victims bear the rest. The Supplemental Security Income (SSI) program puts this premise to a direct test. SSI supports the families of 1.2 million low-income children with disabilities. At 18, each recipient is reevaluated under adult medical criteria, and about 40 percent lose eligibility, forfeiting nearly $10,000 a year in benefits.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n20_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 20"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "prose-en_md_n21_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: Governments cut cash assistance to young adults on the premise that the savings exceed the cost of the behavior the cut induces. The premise fails when the lost income is replaced through crime: enforcement and incarceration return the savings to the public budget as expenditure, and victims bear the rest. The Supplemental Security Income (SSI) program puts this premise to a direct test. SSI supports the families of 1.2 million low-income children with disabilities. At 18, each recipient is reevaluated under adult medical criteria, and about 40 percent lose eligibility, forfeiting nearly $10,000 a year in benefits.",
+      "outcome": "prose-en.md: Governments cut cash assistance to young adults on the premise that the savings exceed the cost of the behavior the cut induces. The premise fails when the lost income is replaced through crime: enforcement and incarceration return the savings to the public budget as expenditure, and victims bear the rest. The Supplemental Security Income (SSI) program puts this premise to a direct test. SSI supports the families of 1.2 million low-income children with disabilities. At 18, each recipient is reevaluated under adult medical criteria, and about 40 percent lose eligibility, forfeiting nearly $10,000 a year in benefits.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n21_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 21"
+        }
+      ],
+      "unit": "percent",
+      "value": "40"
+    },
+    "prose-en_md_n23_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: We show that removal at 18 raises crime by enough to consume most of the savings. Removed youth face 20 percent more criminal charges over the following two decades, 2.50 per person compared with 2.04 for youth who kept SSI. The increase concentrates in offenses committed for income, such as theft, burglary, fraud, and prostitution, which rise by 60 percent; other charges rise by 10 percent. The annual likelihood of incarceration rises by 60 percent, from 4.7 percent to 7.6 percent, and by 220 percent for women.",
+      "outcome": "prose-en.md: We show that removal at 18 raises crime by enough to consume most of the savings. Removed youth face 20 percent more criminal charges over the following two decades, 2.50 per person compared with 2.04 for youth who kept SSI. The increase concentrates in offenses committed for income, such as theft, burglary, fraud, and prostitution, which rise by 60 percent; other charges rise by 10 percent. The annual likelihood of incarceration rises by 60 percent, from 4.7 percent to 7.6 percent, and by 220 percent for women.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n23_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 23"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "prose-en_md_n24_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: We show that removal at 18 raises crime by enough to consume most of the savings. Removed youth face 20 percent more criminal charges over the following two decades, 2.50 per person compared with 2.04 for youth who kept SSI. The increase concentrates in offenses committed for income, such as theft, burglary, fraud, and prostitution, which rise by 60 percent; other charges rise by 10 percent. The annual likelihood of incarceration rises by 60 percent, from 4.7 percent to 7.6 percent, and by 220 percent for women.",
+      "outcome": "prose-en.md: We show that removal at 18 raises crime by enough to consume most of the savings. Removed youth face 20 percent more criminal charges over the following two decades, 2.50 per person compared with 2.04 for youth who kept SSI. The increase concentrates in offenses committed for income, such as theft, burglary, fraud, and prostitution, which rise by 60 percent; other charges rise by 10 percent. The annual likelihood of incarceration rises by 60 percent, from 4.7 percent to 7.6 percent, and by 220 percent for women.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n24_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 24"
+        }
+      ],
+      "unit": "percent",
+      "value": "20"
+    },
+    "prose-en_md_n27_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: We show that removal at 18 raises crime by enough to consume most of the savings. Removed youth face 20 percent more criminal charges over the following two decades, 2.50 per person compared with 2.04 for youth who kept SSI. The increase concentrates in offenses committed for income, such as theft, burglary, fraud, and prostitution, which rise by 60 percent; other charges rise by 10 percent. The annual likelihood of incarceration rises by 60 percent, from 4.7 percent to 7.6 percent, and by 220 percent for women.",
+      "outcome": "prose-en.md: We show that removal at 18 raises crime by enough to consume most of the savings. Removed youth face 20 percent more criminal charges over the following two decades, 2.50 per person compared with 2.04 for youth who kept SSI. The increase concentrates in offenses committed for income, such as theft, burglary, fraud, and prostitution, which rise by 60 percent; other charges rise by 10 percent. The annual likelihood of incarceration rises by 60 percent, from 4.7 percent to 7.6 percent, and by 220 percent for women.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n27_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 27"
+        }
+      ],
+      "unit": "percent",
+      "value": "60"
+    },
+    "prose-en_md_n28_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: We show that removal at 18 raises crime by enough to consume most of the savings. Removed youth face 20 percent more criminal charges over the following two decades, 2.50 per person compared with 2.04 for youth who kept SSI. The increase concentrates in offenses committed for income, such as theft, burglary, fraud, and prostitution, which rise by 60 percent; other charges rise by 10 percent. The annual likelihood of incarceration rises by 60 percent, from 4.7 percent to 7.6 percent, and by 220 percent for women.",
+      "outcome": "prose-en.md: We show that removal at 18 raises crime by enough to consume most of the savings. Removed youth face 20 percent more criminal charges over the following two decades, 2.50 per person compared with 2.04 for youth who kept SSI. The increase concentrates in offenses committed for income, such as theft, burglary, fraud, and prostitution, which rise by 60 percent; other charges rise by 10 percent. The annual likelihood of incarceration rises by 60 percent, from 4.7 percent to 7.6 percent, and by 220 percent for women.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n28_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 28"
+        }
+      ],
+      "unit": "percent",
+      "value": "10"
+    },
+    "prose-en_md_n29_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: We show that removal at 18 raises crime by enough to consume most of the savings. Removed youth face 20 percent more criminal charges over the following two decades, 2.50 per person compared with 2.04 for youth who kept SSI. The increase concentrates in offenses committed for income, such as theft, burglary, fraud, and prostitution, which rise by 60 percent; other charges rise by 10 percent. The annual likelihood of incarceration rises by 60 percent, from 4.7 percent to 7.6 percent, and by 220 percent for women.",
+      "outcome": "prose-en.md: We show that removal at 18 raises crime by enough to consume most of the savings. Removed youth face 20 percent more criminal charges over the following two decades, 2.50 per person compared with 2.04 for youth who kept SSI. The increase concentrates in offenses committed for income, such as theft, burglary, fraud, and prostitution, which rise by 60 percent; other charges rise by 10 percent. The annual likelihood of incarceration rises by 60 percent, from 4.7 percent to 7.6 percent, and by 220 percent for women.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n29_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 29"
+        }
+      ],
+      "unit": "percent",
+      "value": "60"
+    },
+    "prose-en_md_n2_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: Model prose (English). Source: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics* 137(4), 2263–2307. Paragraphs and numbers match [prose-ja.md](prose-ja.md).",
+      "outcome": "prose-en.md: Model prose (English). Source: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics* 137(4), 2263–2307. Paragraphs and numbers match [prose-ja.md](prose-ja.md).",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n2_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 2"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2022"
+    },
+    "prose-en_md_n32_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: We show that removal at 18 raises crime by enough to consume most of the savings. Removed youth face 20 percent more criminal charges over the following two decades, 2.50 per person compared with 2.04 for youth who kept SSI. The increase concentrates in offenses committed for income, such as theft, burglary, fraud, and prostitution, which rise by 60 percent; other charges rise by 10 percent. The annual likelihood of incarceration rises by 60 percent, from 4.7 percent to 7.6 percent, and by 220 percent for women.",
+      "outcome": "prose-en.md: We show that removal at 18 raises crime by enough to consume most of the savings. Removed youth face 20 percent more criminal charges over the following two decades, 2.50 per person compared with 2.04 for youth who kept SSI. The increase concentrates in offenses committed for income, such as theft, burglary, fraud, and prostitution, which rise by 60 percent; other charges rise by 10 percent. The annual likelihood of incarceration rises by 60 percent, from 4.7 percent to 7.6 percent, and by 220 percent for women.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n32_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 32"
+        }
+      ],
+      "unit": "percent",
+      "value": "220"
+    },
+    "prose-en_md_n33_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "outcome": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n33_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 33"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1996"
+    },
+    "prose-en_md_n34_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "outcome": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n34_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 34"
+        }
+      ],
+      "unit": "years",
+      "value": "18"
+    },
+    "prose-en_md_n35_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "outcome": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n35_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 35"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "22"
+    },
+    "prose-en_md_n36_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "outcome": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n36_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 36"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1996"
+    },
+    "prose-en_md_n37_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "outcome": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n37_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 37"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "prose-en_md_n38_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "outcome": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n38_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 38"
+        }
+      ],
+      "unit": "percent",
+      "value": "90"
+    },
+    "prose-en_md_n39_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "outcome": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n39_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 39"
+        }
+      ],
+      "unit": "percent",
+      "value": "36"
+    },
+    "prose-en_md_n3_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: Model prose (English). Source: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics* 137(4), 2263–2307. Paragraphs and numbers match [prose-ja.md](prose-ja.md).",
+      "outcome": "prose-en.md: Model prose (English). Source: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics* 137(4), 2263–2307. Paragraphs and numbers match [prose-ja.md](prose-ja.md).",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n3_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 3"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "137"
+    },
+    "prose-en_md_n40_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "outcome": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n40_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 40"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "prose-en_md_n41_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "outcome": "prose-en.md: The identifying variation comes from the 1996 welfare reform. Youth whose 18th birthday fell after August 22, 1996 had their eligibility reviewed under adult criteria; youth with earlier birthdays moved onto adult SSI with review rates near zero. Birth dates were fixed eighteen years before the law, so the birth calendar fixed each family’s assignment. Crossing the cutoff raises the likelihood of an age-18 medical review from almost zero to nearly 90 percent and the likelihood of removal by 36 percentage points. We link Social Security benefit and earnings records to the Criminal Justice Administrative Records System and follow each cohort from age 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n41_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 41"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "38"
+    },
+    "prose-en_md_n44_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: The crime response exceeds the employment response as youth replace lost income. Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and the probability of steady employment at minimum-wage earnings by 4.4 points. The crime response also outlasts the income loss: by 2007–2012 the gap in SSI receipt shrinks to 14 percentage points, while the gap in income-generating charges widens from 3.6 to 5.7 points. The loss of income in early adulthood sets the path of adult crime. The fiscal ledger follows from these responses. Each removal saves $37,700 in SSI, $8,400 in Medicaid, and $3,000 in added taxes, a total of $49,100; it adds $10,800 in police and court costs and $30,200 in incarceration costs. The government keeps $8,100. Counting $85,600 in victim costs, society loses $77,500 per removal. The marginal value of public funds of youth SSI is 5.6, and 16.1 with victim costs.",
+      "outcome": "prose-en.md: The crime response exceeds the employment response as youth replace lost income. Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and the probability of steady employment at minimum-wage earnings by 4.4 points. The crime response also outlasts the income loss: by 2007–2012 the gap in SSI receipt shrinks to 14 percentage points, while the gap in income-generating charges widens from 3.6 to 5.7 points. The loss of income in early adulthood sets the path of adult crime. The fiscal ledger follows from these responses. Each removal saves $37,700 in SSI, $8,400 in Medicaid, and $3,000 in added taxes, a total of $49,100; it adds $10,800 in police and court costs and $30,200 in incarceration costs. The government keeps $8,100. Counting $85,600 in victim costs, society loses $77,500 per removal. The marginal value of public funds of youth SSI is 5.6, and 16.1 with victim costs.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n44_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 44"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2007"
+    },
+    "prose-en_md_n45_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: The crime response exceeds the employment response as youth replace lost income. Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and the probability of steady employment at minimum-wage earnings by 4.4 points. The crime response also outlasts the income loss: by 2007–2012 the gap in SSI receipt shrinks to 14 percentage points, while the gap in income-generating charges widens from 3.6 to 5.7 points. The loss of income in early adulthood sets the path of adult crime. The fiscal ledger follows from these responses. Each removal saves $37,700 in SSI, $8,400 in Medicaid, and $3,000 in added taxes, a total of $49,100; it adds $10,800 in police and court costs and $30,200 in incarceration costs. The government keeps $8,100. Counting $85,600 in victim costs, society loses $77,500 per removal. The marginal value of public funds of youth SSI is 5.6, and 16.1 with victim costs.",
+      "outcome": "prose-en.md: The crime response exceeds the employment response as youth replace lost income. Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and the probability of steady employment at minimum-wage earnings by 4.4 points. The crime response also outlasts the income loss: by 2007–2012 the gap in SSI receipt shrinks to 14 percentage points, while the gap in income-generating charges widens from 3.6 to 5.7 points. The loss of income in early adulthood sets the path of adult crime. The fiscal ledger follows from these responses. Each removal saves $37,700 in SSI, $8,400 in Medicaid, and $3,000 in added taxes, a total of $49,100; it adds $10,800 in police and court costs and $30,200 in incarceration costs. The government keeps $8,100. Counting $85,600 in victim costs, society loses $77,500 per removal. The marginal value of public funds of youth SSI is 5.6, and 16.1 with victim costs.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n45_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 45"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2012"
+    },
+    "prose-en_md_n46_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: The crime response exceeds the employment response as youth replace lost income. Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and the probability of steady employment at minimum-wage earnings by 4.4 points. The crime response also outlasts the income loss: by 2007–2012 the gap in SSI receipt shrinks to 14 percentage points, while the gap in income-generating charges widens from 3.6 to 5.7 points. The loss of income in early adulthood sets the path of adult crime. The fiscal ledger follows from these responses. Each removal saves $37,700 in SSI, $8,400 in Medicaid, and $3,000 in added taxes, a total of $49,100; it adds $10,800 in police and court costs and $30,200 in incarceration costs. The government keeps $8,100. Counting $85,600 in victim costs, society loses $77,500 per removal. The marginal value of public funds of youth SSI is 5.6, and 16.1 with victim costs.",
+      "outcome": "prose-en.md: The crime response exceeds the employment response as youth replace lost income. Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and the probability of steady employment at minimum-wage earnings by 4.4 points. The crime response also outlasts the income loss: by 2007–2012 the gap in SSI receipt shrinks to 14 percentage points, while the gap in income-generating charges widens from 3.6 to 5.7 points. The loss of income in early adulthood sets the path of adult crime. The fiscal ledger follows from these responses. Each removal saves $37,700 in SSI, $8,400 in Medicaid, and $3,000 in added taxes, a total of $49,100; it adds $10,800 in police and court costs and $30,200 in incarceration costs. The government keeps $8,100. Counting $85,600 in victim costs, society loses $77,500 per removal. The marginal value of public funds of youth SSI is 5.6, and 16.1 with victim costs.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n46_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 46"
+        }
+      ],
+      "unit": "percent",
+      "value": "14"
+    },
+    "prose-en_md_n4_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: Model prose (English). Source: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics* 137(4), 2263–2307. Paragraphs and numbers match [prose-ja.md](prose-ja.md).",
+      "outcome": "prose-en.md: Model prose (English). Source: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics* 137(4), 2263–2307. Paragraphs and numbers match [prose-ja.md](prose-ja.md).",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n4_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 4"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "4"
+    },
+    "prose-en_md_n5_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: Model prose (English). Source: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics* 137(4), 2263–2307. Paragraphs and numbers match [prose-ja.md](prose-ja.md).",
+      "outcome": "prose-en.md: Model prose (English). Source: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics* 137(4), 2263–2307. Paragraphs and numbers match [prose-ja.md](prose-ja.md).",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n5_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 5"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2263"
+    },
+    "prose-en_md_n60_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: These results reverse the fiscal case for age-18 removals. Prior work shows that public assistance eligibility reduces recidivism among ex-offenders (Yang 2017) and that one-time cash assistance reduces violent crime (Palmer, Phillips, and Sullivan 2019). We add two findings. The criminal response to losing welfare persists for two decades, and it exceeds the labor supply response that motivates removal (Deshpande 2016). Removing income from disadvantaged youth at the transition to adulthood buys a small budget saving with a large and lasting rise in crime; ending age-18 removals delivers $5.60 to recipients for every dollar of net public cost.",
+      "outcome": "prose-en.md: These results reverse the fiscal case for age-18 removals. Prior work shows that public assistance eligibility reduces recidivism among ex-offenders (Yang 2017) and that one-time cash assistance reduces violent crime (Palmer, Phillips, and Sullivan 2019). We add two findings. The criminal response to losing welfare persists for two decades, and it exceeds the labor supply response that motivates removal (Deshpande 2016). Removing income from disadvantaged youth at the transition to adulthood buys a small budget saving with a large and lasting rise in crime; ending age-18 removals delivers $5.60 to recipients for every dollar of net public cost.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n60_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 60"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "prose-en_md_n61_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: These results reverse the fiscal case for age-18 removals. Prior work shows that public assistance eligibility reduces recidivism among ex-offenders (Yang 2017) and that one-time cash assistance reduces violent crime (Palmer, Phillips, and Sullivan 2019). We add two findings. The criminal response to losing welfare persists for two decades, and it exceeds the labor supply response that motivates removal (Deshpande 2016). Removing income from disadvantaged youth at the transition to adulthood buys a small budget saving with a large and lasting rise in crime; ending age-18 removals delivers $5.60 to recipients for every dollar of net public cost.",
+      "outcome": "prose-en.md: These results reverse the fiscal case for age-18 removals. Prior work shows that public assistance eligibility reduces recidivism among ex-offenders (Yang 2017) and that one-time cash assistance reduces violent crime (Palmer, Phillips, and Sullivan 2019). We add two findings. The criminal response to losing welfare persists for two decades, and it exceeds the labor supply response that motivates removal (Deshpande 2016). Removing income from disadvantaged youth at the transition to adulthood buys a small budget saving with a large and lasting rise in crime; ending age-18 removals delivers $5.60 to recipients for every dollar of net public cost.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n61_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 61"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2017"
+    },
+    "prose-en_md_n62_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: These results reverse the fiscal case for age-18 removals. Prior work shows that public assistance eligibility reduces recidivism among ex-offenders (Yang 2017) and that one-time cash assistance reduces violent crime (Palmer, Phillips, and Sullivan 2019). We add two findings. The criminal response to losing welfare persists for two decades, and it exceeds the labor supply response that motivates removal (Deshpande 2016). Removing income from disadvantaged youth at the transition to adulthood buys a small budget saving with a large and lasting rise in crime; ending age-18 removals delivers $5.60 to recipients for every dollar of net public cost.",
+      "outcome": "prose-en.md: These results reverse the fiscal case for age-18 removals. Prior work shows that public assistance eligibility reduces recidivism among ex-offenders (Yang 2017) and that one-time cash assistance reduces violent crime (Palmer, Phillips, and Sullivan 2019). We add two findings. The criminal response to losing welfare persists for two decades, and it exceeds the labor supply response that motivates removal (Deshpande 2016). Removing income from disadvantaged youth at the transition to adulthood buys a small budget saving with a large and lasting rise in crime; ending age-18 removals delivers $5.60 to recipients for every dollar of net public cost.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n62_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 62"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2019"
+    },
+    "prose-en_md_n63_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: These results reverse the fiscal case for age-18 removals. Prior work shows that public assistance eligibility reduces recidivism among ex-offenders (Yang 2017) and that one-time cash assistance reduces violent crime (Palmer, Phillips, and Sullivan 2019). We add two findings. The criminal response to losing welfare persists for two decades, and it exceeds the labor supply response that motivates removal (Deshpande 2016). Removing income from disadvantaged youth at the transition to adulthood buys a small budget saving with a large and lasting rise in crime; ending age-18 removals delivers $5.60 to recipients for every dollar of net public cost.",
+      "outcome": "prose-en.md: These results reverse the fiscal case for age-18 removals. Prior work shows that public assistance eligibility reduces recidivism among ex-offenders (Yang 2017) and that one-time cash assistance reduces violent crime (Palmer, Phillips, and Sullivan 2019). We add two findings. The criminal response to losing welfare persists for two decades, and it exceeds the labor supply response that motivates removal (Deshpande 2016). Removing income from disadvantaged youth at the transition to adulthood buys a small budget saving with a large and lasting rise in crime; ending age-18 removals delivers $5.60 to recipients for every dollar of net public cost.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n63_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 63"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2016"
+    },
+    "prose-en_md_n64_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: These results reverse the fiscal case for age-18 removals. Prior work shows that public assistance eligibility reduces recidivism among ex-offenders (Yang 2017) and that one-time cash assistance reduces violent crime (Palmer, Phillips, and Sullivan 2019). We add two findings. The criminal response to losing welfare persists for two decades, and it exceeds the labor supply response that motivates removal (Deshpande 2016). Removing income from disadvantaged youth at the transition to adulthood buys a small budget saving with a large and lasting rise in crime; ending age-18 removals delivers $5.60 to recipients for every dollar of net public cost.",
+      "outcome": "prose-en.md: These results reverse the fiscal case for age-18 removals. Prior work shows that public assistance eligibility reduces recidivism among ex-offenders (Yang 2017) and that one-time cash assistance reduces violent crime (Palmer, Phillips, and Sullivan 2019). We add two findings. The criminal response to losing welfare persists for two decades, and it exceeds the labor supply response that motivates removal (Deshpande 2016). Removing income from disadvantaged youth at the transition to adulthood buys a small budget saving with a large and lasting rise in crime; ending age-18 removals delivers $5.60 to recipients for every dollar of net public cost.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n64_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 64"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "prose-en_md_n6_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: Model prose (English). Source: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics* 137(4), 2263–2307. Paragraphs and numbers match [prose-ja.md](prose-ja.md).",
+      "outcome": "prose-en.md: Model prose (English). Source: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics* 137(4), 2263–2307. Paragraphs and numbers match [prose-ja.md](prose-ja.md).",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n6_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 6"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2307"
+    },
+    "prose-en_md_n7_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "outcome": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n7_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 7"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1996"
+    },
+    "prose-en_md_n8_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "outcome": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n8_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 8"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "prose-en_md_n9_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "outcome": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n9_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 9"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "22"
+    },
+    "social_loss": {
+      "formula": "victim_cost - net_government_saving",
+      "input_ids": [
+        "victim_cost",
+        "net_government_saving"
+      ],
+      "label": "social loss",
+      "outcome": "social_loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "social_loss",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "77500"
+    },
+    "ssi_saving": {
+      "formula": null,
+      "input_ids": [],
+      "label": "ssi saving",
+      "outcome": "ssi saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "ssi_saving",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "37700"
+    },
+    "steady_employment_change": {
+      "formula": null,
+      "input_ids": [],
+      "label": "steady employment change",
+      "outcome": "steady employment change",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "steady_employment_change",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "memo-en.md: 2. **Crime replaces lost income more often than work.** Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and of steady work at minimum-wage earnings by 4.4 points."
+        }
+      ],
+      "unit": "percentage points",
+      "value": "4.4"
+    },
+    "tax_gain": {
+      "formula": null,
+      "input_ids": [],
+      "label": "tax gain",
+      "outcome": "tax gain",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "tax_gain",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "3000"
+    },
+    "victim_cost": {
+      "formula": null,
+      "input_ids": [],
+      "label": "victim cost",
+      "outcome": "victim cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "victim_cost",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "85600"
+    }
+  },
+  "schema": "ers-scalar-trace-v1",
+  "specification": {
+    "path": "skills/econ-writing/references/models/quantities.json",
+    "sha256": "6ce949f5abd1cc1dd16adbf5c2f83f4b7c96647e793da71de625205c60324b32"
+  },
+  "template": {
+    "sha256": "499fcba71d52fc3f72064c1e8f5f43fdce2eac1ed19251312b231cbdc20f7742"
+  }
+}

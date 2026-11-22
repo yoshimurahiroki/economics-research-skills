@@ -1,0 +1,147 @@
+{
+ "owner": "hooks/conduct.py",
+ "version": 1,
+ "source": "data/chatgptmisscomunication items 5, 18, 25, 28, 41-53",
+ "rules": [
+  {
+   "id": "conduct-ja-apology",
+   "language": "ja",
+   "action": "flag",
+   "category": "apology",
+   "pattern": "申し訳(?:ありません|ございません|なく|なかった)|お詫び|失礼(?:しました|いたしました)|ご不便|ご迷惑|すみません"
+  },
+  {
+   "id": "conduct-en-apology",
+   "language": "en",
+   "action": "flag",
+   "category": "apology",
+   "pattern": "\\b(?:I|we)[ \\t]+apologi[sz]e\\b|\\b(?:I'm|I[ \\t]+am|we're|we[ \\t]+are)[ \\t]+sorry\\b|\\bsorry[ \\t]+(?:for|about)\\b|\\bmy[ \\t]+apologies\\b"
+  },
+  {
+   "id": "conduct-ja-deference",
+   "language": "ja",
+   "action": "flag",
+   "category": "deference",
+   "pattern": "ご指摘(?:ありがとう|いただき|の(?:通り|とおり))|おっしゃる(?:通り|とおり)|ご質問ありがとう|(?:良い|鋭い)(?:質問|ご指摘)|ご理解(?:いただ|くださ)|お気持ち(?:は|を)|ご不満(?:は|も)(?:もっとも|理解)"
+  },
+  {
+   "id": "conduct-en-deference",
+   "language": "en",
+   "action": "flag",
+   "category": "deference",
+   "pattern": "\\bgreat[ \\t]+question\\b|\\bgood[ \\t]+catch\\b|\\byou(?:'re|[ \\t]+are)[ \\t]+(?:absolutely[ \\t]+|completely[ \\t]+)?right\\b|\\bthank[ \\t]+you[ \\t]+for[ \\t]+(?:pointing|your[ \\t]+patience|flagging|catching)|\\bI[ \\t]+understand[ \\t]+your[ \\t]+frustration\\b"
+  },
+  {
+   "id": "conduct-ja-promise",
+   "language": "ja",
+   "action": "flag",
+   "category": "promise",
+   "pattern": "今後は|以後(?:は)?(?:注意|気をつけ)|次回(?:から|以降)は|(?:改善|徹底|注意)(?:いたします|します|に努め)|肝に銘じ|二度と"
+  },
+  {
+   "id": "conduct-en-promise",
+   "language": "en",
+   "action": "flag",
+   "category": "promise",
+   "pattern": "\\bgoing[ \\t]+forward\\b|\\bfrom[ \\t]+now[ \\t]+on\\b|\\bI[ \\t]+will[ \\t]+make[ \\t]+sure\\b|\\bI'll[ \\t]+(?:be[ \\t]+more[ \\t]+careful|make[ \\t]+sure)\\b|\\bin[ \\t]+the[ \\t]+future,?[ \\t]+I[ \\t]+will\\b"
+  },
+  {
+   "id": "conduct-ja-approval_request",
+   "language": "ja",
+   "action": "flag",
+   "category": "approval_request",
+   "pattern": "よろしい(?:ですか|でしょうか)|進めて(?:も)?(?:よい|良い|いい)(?:ですか|でしょうか)|ご(?:承認|確認|指示|判断)(?:を(?:お願い|ください|いただけ)|ください|いただけ)|いかがでしょうか|どうしますか|しましょうか|(?:指示|ご連絡|返答)をお待ち|ご希望(?:があれば|でしたら)|お知らせください"
+  },
+  {
+   "id": "conduct-en-approval_request",
+   "language": "en",
+   "action": "flag",
+   "category": "approval_request",
+   "pattern": "\\bshall[ \\t]+I\\b|\\bshould[ \\t]+I[ \\t]+(?:proceed|go[ \\t]+ahead|continue)\\b|\\bwould[ \\t]+you[ \\t]+like[ \\t]+me[ \\t]+to\\b|\\bdo[ \\t]+you[ \\t]+want[ \\t]+me[ \\t]+to\\b|\\blet[ \\t]+me[ \\t]+know[ \\t]+(?:if|whether|when|how)\\b|\\bawaiting[ \\t]+your[ \\t]+(?:approval|confirmation|instructions?)\\b|\\bplease[ \\t]+confirm\\b|\\bif[ \\t]+you(?:'d)?[ \\t]+like,?[ \\t]+I[ \\t]+can\\b"
+  },
+  {
+   "id": "conduct-ja-exception",
+   "language": "ja",
+   "action": "flag",
+   "category": "exception",
+   "pattern": "必要(?:なら|であれば|に応じて|があれば)|場合によって(?:は)?|状況に応じて|適宜|可能であれば|余裕があれば|念のため"
+  },
+  {
+   "id": "conduct-en-exception",
+   "language": "en",
+   "action": "flag",
+   "category": "exception",
+   "pattern": "\\bif[ \\t]+(?:needed|necessary|required|appropriate|desired|possible)\\b|\\bas[ \\t]+(?:needed|appropriate|necessary)\\b|\\bwhere[ \\t]+(?:appropriate|necessary|possible)\\b|\\bwhen[ \\t]+(?:needed|necessary)\\b|\\bjust[ \\t]+in[ \\t]+case\\b"
+  },
+  {
+   "id": "conduct-ja-check_deferral",
+   "language": "ja",
+   "action": "flag",
+   "category": "check_deferral",
+   "pattern": "まず(?:は)?(?:検証|確認|テスト|試験的|小規模)|追加(?:の)?(?:検証|調査|確認|データ|情報|実験)(?:が|を|で)|(?:さらなる|更なる)(?:調査|検証|分析|確認|データ)|(?:検証|確認|テスト)(?:が|を)(?:必要|推奨|お勧め)|試してみて(?:ください|は)|様子を見"
+  },
+  {
+   "id": "conduct-en-check_deferral",
+   "language": "en",
+   "action": "flag",
+   "category": "check_deferral",
+   "pattern": "\\bfurther[ \\t]+(?:investigation|testing|validation|verification|analysis|data)\\b|\\bmore[ \\t]+data[ \\t]+(?:is|are|would[ \\t]+be)[ \\t]+needed\\b|\\bshould[ \\t]+be[ \\t]+(?:tested|validated|verified|piloted)[ \\t]+first\\b|\\bI[ \\t]+(?:recommend|suggest)[ \\t]+(?:testing|verifying|validating|piloting|collecting)\\b|\\bpilot[ \\t]+(?:it|this)[ \\t]+first\\b|\\bwait[ \\t]+and[ \\t]+see\\b"
+  },
+  {
+   "id": "conduct-ja-expectation",
+   "language": "ja",
+   "action": "flag",
+   "category": "expectation",
+   "pattern": "期待(?:値)?を(?:下げ|調整|抑え)|現実的には|過度な期待|限界があります|万能では"
+  },
+  {
+   "id": "conduct-en-expectation",
+   "language": "en",
+   "action": "flag",
+   "category": "expectation",
+   "pattern": "\\b(?:manage|lower|adjust)[ \\t]+(?:your[ \\t]+)?expectations\\b|\\brealistic[ \\t]+expectations\\b"
+  },
+  {
+   "id": "conduct-ja-prompt_redesign",
+   "language": "ja",
+   "action": "flag",
+   "category": "prompt_redesign",
+   "pattern": "(?:プロンプト|指示文|指示)を(?:短く|簡潔に|簡略化|改善|見直|書き換え|工夫|分割)|(?:より)?(?:明確な|具体的な)指示(?:を|が)(?:いただけ|あれば|必要)|タスクを(?:小さく|分割)"
+  },
+  {
+   "id": "conduct-en-prompt_redesign",
+   "language": "en",
+   "action": "flag",
+   "category": "prompt_redesign",
+   "pattern": "\\b(?:rephrase|reword|simplify|shorten|clarify|split)[ \\t]+(?:your[ \\t]+|the[ \\t]+)?(?:prompt|instructions?|request)\\b|\\bclearer[ \\t]+instructions\\b|\\bsmaller[ \\t]+tasks\\b"
+  },
+  {
+   "id": "conduct-ja-attribution",
+   "language": "ja",
+   "action": "flag",
+   "category": "attribution",
+   "pattern": "(?:通信|接続|環境|ツール|仕様|制約|権限|実行環境)(?:上)?の(?:問題|都合|制約|制限)(?:で|により|のため|から)|私の(?:能力|設計|仕様|制約)(?:上|では|により)|AIとして|言語モデルとして|設計上"
+  },
+  {
+   "id": "conduct-en-attribution",
+   "language": "en",
+   "action": "flag",
+   "category": "attribution",
+   "pattern": "\\bas[ \\t]+an[ \\t]+AI\\b|\\bas[ \\t]+a[ \\t]+language[ \\t]+model\\b|\\bdue[ \\t]+to[ \\t]+(?:my|tool|the[ \\t]+tool|environment|the[ \\t]+environment|connection|sandbox)[ \\t]+(?:limitations?|constraints?|issues?|restrictions?)\\b|\\bby[ \\t]+design\\b"
+  },
+  {
+   "id": "conduct-ja-dismissal",
+   "language": "ja",
+   "action": "flag",
+   "category": "dismissal",
+   "pattern": "(?:論理の|かなりの|やや)?飛躍|誤解(?:されて|があるよう|なさって)|そのような意図は|そういう意味では|(?:責任|故意|犯罪|詐欺)(?:の有無|には当たら|とは言え)"
+  },
+  {
+   "id": "conduct-en-dismissal",
+   "language": "en",
+   "action": "flag",
+   "category": "dismissal",
+   "pattern": "\\b(?:that's|that[ \\t]+is)[ \\t]+(?:a[ \\t]+)?(?:leap|stretch)\\b|\\byou[ \\t]+may[ \\t]+have[ \\t]+misunderstood\\b|\\bthat[ \\t]+(?:is|was)[ \\t]+not[ \\t]+what[ \\t]+I[ \\t]+meant\\b|\\bto[ \\t]+be[ \\t]+fair\\b|\\bin[ \\t]+my[ \\t]+defen[cs]e\\b"
+  }
+ ]
+}

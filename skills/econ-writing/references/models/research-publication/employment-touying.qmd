@@ -1,0 +1,27 @@
+---
+title: Employment before and after a wage increase
+format: touying-typst
+theme: metropolis
+aspect-ratio: '16-9'
+fontsize: 28pt
+---
+
+# Results
+
+## Employment grew faster in New Jersey
+
+![State means of full-time-equivalent employment before and after the increase.](employment.svg){width=66%}
+
+```{=typst}
+#text(size: 28pt)[Synthetic stores observed before and after the increase.]
+```
+
+{{< appendix >}}
+
+# Appendix
+
+## Store weights
+
+```{=typst}
+#text(size: 28pt)[Each state mean gives equal weight to stores observed in both periods. The contrast subtracts Pennsylvania's mean change from New Jersey's.]
+```

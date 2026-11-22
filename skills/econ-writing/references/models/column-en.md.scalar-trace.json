@@ -1,0 +1,1107 @@
+{
+  "body_sha256": "613a9241c79a4b218901ff25afe4be962148da9d8fda16653f7f3561c232a0cf",
+  "final_sha256": "c4787ffc6de022c98501cf2b34958719b4bf64d7407adad7d055f62266b3a171",
+  "occurrences": [
+    {
+      "alias": "column-en_md_n1",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-en_md_n1_constant"
+      },
+      "id": "column-en_md_n1-1",
+      "outcome": "column-en.md: Model column for a general audience (English, about 600 words). Evidence: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics*. Same content as [column-ja.md](column-ja.md).",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n1_constant",
+      "rendered_unit": "",
+      "rendered_value": "600",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 1"
+        }
+      ],
+      "target": {
+        "end": 123,
+        "quote": "600",
+        "start": 120
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 123,
+        "quote": "",
+        "start": 123
+      },
+      "value": "600"
+    },
+    {
+      "alias": "column-en_md_n2",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-en_md_n2_constant"
+      },
+      "id": "column-en_md_n2-2",
+      "outcome": "column-en.md: Model column for a general audience (English, about 600 words). Evidence: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics*. Same content as [column-ja.md](column-ja.md).",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n2_constant",
+      "rendered_unit": "",
+      "rendered_value": "2022",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 2"
+        }
+      ],
+      "target": {
+        "end": 175,
+        "quote": "2022",
+        "start": 171
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 175,
+        "quote": "",
+        "start": 175
+      },
+      "value": "2022"
+    },
+    {
+      "alias": "column-en_md_n3",
+      "display": {
+        "format": ".1f",
+        "quantity": "column-en_md_n3_constant"
+      },
+      "id": "column-en_md_n3-3",
+      "outcome": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n3_constant",
+      "rendered_unit": "",
+      "rendered_value": "1.2",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 3"
+        }
+      ],
+      "target": {
+        "end": 695,
+        "quote": "1.2",
+        "start": 692
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 695,
+        "quote": "",
+        "start": 695
+      },
+      "value": "1.2"
+    },
+    {
+      "alias": "column-en_md_n4",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-en_md_n4_constant"
+      },
+      "id": "column-en_md_n4-4",
+      "outcome": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n4_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 4"
+        }
+      ],
+      "target": {
+        "end": 748,
+        "quote": "18",
+        "start": 746
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 748,
+        "quote": "",
+        "start": 748
+      },
+      "value": "18"
+    },
+    {
+      "alias": "column-en_md_n5",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-en_md_n5_constant",
+        "suffix": " percent"
+      },
+      "id": "column-en_md_n5-5",
+      "outcome": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n5_constant",
+      "rendered_unit": " percent",
+      "rendered_value": "40",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 5"
+        }
+      ],
+      "target": {
+        "end": 823,
+        "quote": "40 percent",
+        "start": 813
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 823,
+        "quote": " percent",
+        "start": 815
+      },
+      "value": "40"
+    },
+    {
+      "alias": "column-en_md_n6",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "annual_benefit_loss"
+      },
+      "id": "column-en_md_n6-6",
+      "outcome": "annual benefit loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "annual_benefit_loss",
+      "rendered_unit": "",
+      "rendered_value": "10,000",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less."
+        }
+      ],
+      "target": {
+        "end": 861,
+        "quote": "$10,000",
+        "start": 854
+      },
+      "unit": "dollars per year",
+      "unit_target": {
+        "end": 861,
+        "quote": "",
+        "start": 861
+      },
+      "value": "10000"
+    },
+    {
+      "alias": "column-en_md_n7",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-en_md_n7_constant"
+      },
+      "id": "column-en_md_n7-7",
+      "outcome": "column-en.md: The economists Manasi Deshpande and Michael Mueller-Smith tested that case. A 1996 law required adult review for teenagers who turned 18 after August 22 of that year and continued benefits under the existing rules for the earlier birthdays. For teenagers born a few days apart, the calendar determined eligibility for review and health and family circumstances were comparable. Comparing them reveals what losing SSI does.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n7_constant",
+      "rendered_unit": "",
+      "rendered_value": "1996",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 7"
+        }
+      ],
+      "target": {
+        "end": 1478,
+        "quote": "1996",
+        "start": 1474
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1478,
+        "quote": "",
+        "start": 1478
+      },
+      "value": "1996"
+    },
+    {
+      "alias": "column-en_md_n8",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-en_md_n8_constant"
+      },
+      "id": "column-en_md_n8-8",
+      "outcome": "column-en.md: The economists Manasi Deshpande and Michael Mueller-Smith tested that case. A 1996 law required adult review for teenagers who turned 18 after August 22 of that year and continued benefits under the existing rules for the earlier birthdays. For teenagers born a few days apart, the calendar determined eligibility for review and health and family circumstances were comparable. Comparing them reveals what losing SSI does.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n8_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 8"
+        }
+      ],
+      "target": {
+        "end": 1532,
+        "quote": "18",
+        "start": 1530
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1532,
+        "quote": "",
+        "start": 1532
+      },
+      "value": "18"
+    },
+    {
+      "alias": "column-en_md_n9",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-en_md_n9_constant"
+      },
+      "id": "column-en_md_n9-9",
+      "outcome": "column-en.md: The economists Manasi Deshpande and Michael Mueller-Smith tested that case. A 1996 law required adult review for teenagers who turned 18 after August 22 of that year and continued benefits under the existing rules for the earlier birthdays. For teenagers born a few days apart, the calendar determined eligibility for review and health and family circumstances were comparable. Comparing them reveals what losing SSI does.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n9_constant",
+      "rendered_unit": "",
+      "rendered_value": "22",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 9"
+        }
+      ],
+      "target": {
+        "end": 1548,
+        "quote": "22",
+        "start": 1546
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1548,
+        "quote": "",
+        "start": 1548
+      },
+      "value": "22"
+    },
+    {
+      "alias": "column-en_md_n10",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-en_md_n10_constant",
+        "suffix": " percent"
+      },
+      "id": "column-en_md_n10-10",
+      "outcome": "column-en.md: It raises crime. Over the next two decades, those removed were charged with 20 percent more crimes. Charges for crimes that bring in money, such as theft, burglary, fraud and prostitution, rose 60 percent. Their yearly chance of being in jail or prison rose from 4.7 percent to 7.6 percent. For young women, it more than tripled.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n10_constant",
+      "rendered_unit": " percent",
+      "rendered_value": "20",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 10"
+        }
+      ],
+      "target": {
+        "end": 2144,
+        "quote": "20 percent",
+        "start": 2134
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 2144,
+        "quote": " percent",
+        "start": 2136
+      },
+      "value": "20"
+    },
+    {
+      "alias": "column-en_md_n11",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-en_md_n11_constant",
+        "suffix": " percent"
+      },
+      "id": "column-en_md_n11-11",
+      "outcome": "column-en.md: It raises crime. Over the next two decades, those removed were charged with 20 percent more crimes. Charges for crimes that bring in money, such as theft, burglary, fraud and prostitution, rose 60 percent. Their yearly chance of being in jail or prison rose from 4.7 percent to 7.6 percent. For young women, it more than tripled.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n11_constant",
+      "rendered_unit": " percent",
+      "rendered_value": "60",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 11"
+        }
+      ],
+      "target": {
+        "end": 2262,
+        "quote": "60 percent",
+        "start": 2252
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 2262,
+        "quote": " percent",
+        "start": 2254
+      },
+      "value": "60"
+    },
+    {
+      "alias": "column-en_md_n12",
+      "display": {
+        "format": ".1f",
+        "quantity": "incarceration_kept",
+        "suffix": " percent"
+      },
+      "id": "column-en_md_n12-12",
+      "outcome": "incarceration kept",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_kept",
+      "rendered_unit": " percent",
+      "rendered_value": "4.7",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: It raises crime. Over the next two decades, those removed were charged with 20 percent more crimes. Charges for crimes that bring in money, such as theft, burglary, fraud and prostitution, rose 60 percent. Their yearly chance of being in jail or prison rose from 4.7 percent to 7.6 percent. For young women, it more than tripled."
+        }
+      ],
+      "target": {
+        "end": 2332,
+        "quote": "4.7 percent",
+        "start": 2321
+      },
+      "unit": "percent per year",
+      "unit_target": {
+        "end": 2332,
+        "quote": " percent",
+        "start": 2324
+      },
+      "value": "4.7"
+    },
+    {
+      "alias": "column-en_md_n13",
+      "display": {
+        "format": ".1f",
+        "quantity": "incarceration_removed",
+        "suffix": " percent"
+      },
+      "id": "column-en_md_n13-13",
+      "outcome": "incarceration removed",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_removed",
+      "rendered_unit": " percent",
+      "rendered_value": "7.6",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: It raises crime. Over the next two decades, those removed were charged with 20 percent more crimes. Charges for crimes that bring in money, such as theft, burglary, fraud and prostitution, rose 60 percent. Their yearly chance of being in jail or prison rose from 4.7 percent to 7.6 percent. For young women, it more than tripled."
+        }
+      ],
+      "target": {
+        "end": 2347,
+        "quote": "7.6 percent",
+        "start": 2336
+      },
+      "unit": "percent per year",
+      "unit_target": {
+        "end": 2347,
+        "quote": " percent",
+        "start": 2339
+      },
+      "value": "7.6"
+    },
+    {
+      "alias": "column-en_md_n14",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "gross_saving"
+      },
+      "id": "column-en_md_n14-14",
+      "outcome": "gross_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "gross_saving",
+      "rendered_unit": "",
+      "rendered_value": "49,100",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3389,
+        "quote": "$49,100",
+        "start": 3382
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3389,
+        "quote": "",
+        "start": 3389
+      },
+      "value": "49100"
+    },
+    {
+      "alias": "column-en_md_n15",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "enforcement_cost"
+      },
+      "id": "column-en_md_n15-15",
+      "outcome": "enforcement_cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "enforcement_cost",
+      "rendered_unit": "",
+      "rendered_value": "41,000",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3534,
+        "quote": "$41,000",
+        "start": 3527
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3534,
+        "quote": "",
+        "start": 3534
+      },
+      "value": "41000"
+    },
+    {
+      "alias": "column-en_md_n16",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "net_government_saving"
+      },
+      "id": "column-en_md_n16-16",
+      "outcome": "net_government_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "net_government_saving",
+      "rendered_unit": "",
+      "rendered_value": "8,100",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3587,
+        "quote": "$8,100",
+        "start": 3581
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3587,
+        "quote": "",
+        "start": 3587
+      },
+      "value": "8100"
+    },
+    {
+      "alias": "column-en_md_n17",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "victim_cost"
+      },
+      "id": "column-en_md_n17-17",
+      "outcome": "victim cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "victim_cost",
+      "rendered_unit": "",
+      "rendered_value": "85,600",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3629,
+        "quote": "$85,600",
+        "start": 3622
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3629,
+        "quote": "",
+        "start": 3629
+      },
+      "value": "85600"
+    },
+    {
+      "alias": "column-en_md_n18",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "social_loss"
+      },
+      "id": "column-en_md_n18-18",
+      "outcome": "social_loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "social_loss",
+      "rendered_unit": "",
+      "rendered_value": "77,500",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3671,
+        "quote": "$77,500",
+        "start": 3664
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3671,
+        "quote": "",
+        "start": 3671
+      },
+      "value": "77500"
+    },
+    {
+      "alias": "column-en_md_n19",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-en_md_n19_constant"
+      },
+      "id": "column-en_md_n19-19",
+      "outcome": "column-en.md: The fix is simple. Stop removing teenagers at the age-18 review, and let benefits end the way they already do for adults: when earnings rise above the program's limit. Every dollar the government spends on these young people yields $5.60 in benefits to them, and far more once the victims who are spared are counted.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n19_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 19"
+        }
+      ],
+      "target": {
+        "end": 4210,
+        "quote": "18",
+        "start": 4208
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 4210,
+        "quote": "",
+        "start": 4210
+      },
+      "value": "18"
+    },
+    {
+      "alias": "column-en_md_n20",
+      "display": {
+        "format": ".2f",
+        "prefix": "$",
+        "quantity": "mvpf"
+      },
+      "id": "column-en_md_n20-20",
+      "outcome": "mvpf",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "mvpf",
+      "rendered_unit": "",
+      "rendered_value": "5.60",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: The fix is simple. Stop removing teenagers at the age-18 review, and let benefits end the way they already do for adults: when earnings rise above the program's limit. Every dollar the government spends on these young people returns $5.60 in value to them, and far more once the victims who are spared are counted."
+        }
+      ],
+      "target": {
+        "end": 4391,
+        "quote": "$5.60",
+        "start": 4386
+      },
+      "unit": "dollars per net public dollar",
+      "unit_target": {
+        "end": 4391,
+        "quote": "",
+        "start": 4391
+      },
+      "value": "5.60"
+    }
+  ],
+  "output": "skills/econ-writing/references/models/column-en.md",
+  "quantities": {
+    "annual_benefit_loss": {
+      "formula": null,
+      "input_ids": [],
+      "label": "annual benefit loss",
+      "outcome": "annual benefit loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "annual_benefit_loss",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less."
+        }
+      ],
+      "unit": "dollars per year",
+      "value": "10000"
+    },
+    "column-en_md_n10_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-en.md: It raises crime. Over the next two decades, those removed were charged with 20 percent more crimes. Charges for crimes that bring in money, such as theft, burglary, fraud and prostitution, rose 60 percent. Their yearly chance of being in jail or prison rose from 4.7 percent to 7.6 percent. For young women, it more than tripled.",
+      "outcome": "column-en.md: It raises crime. Over the next two decades, those removed were charged with 20 percent more crimes. Charges for crimes that bring in money, such as theft, burglary, fraud and prostitution, rose 60 percent. Their yearly chance of being in jail or prison rose from 4.7 percent to 7.6 percent. For young women, it more than tripled.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n10_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 10"
+        }
+      ],
+      "unit": "percent",
+      "value": "20"
+    },
+    "column-en_md_n11_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-en.md: It raises crime. Over the next two decades, those removed were charged with 20 percent more crimes. Charges for crimes that bring in money, such as theft, burglary, fraud and prostitution, rose 60 percent. Their yearly chance of being in jail or prison rose from 4.7 percent to 7.6 percent. For young women, it more than tripled.",
+      "outcome": "column-en.md: It raises crime. Over the next two decades, those removed were charged with 20 percent more crimes. Charges for crimes that bring in money, such as theft, burglary, fraud and prostitution, rose 60 percent. Their yearly chance of being in jail or prison rose from 4.7 percent to 7.6 percent. For young women, it more than tripled.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n11_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 11"
+        }
+      ],
+      "unit": "percent",
+      "value": "60"
+    },
+    "column-en_md_n19_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-en.md: The fix is simple. Stop removing teenagers at the age-18 review, and let benefits end the way they already do for adults: when earnings rise above the program's limit. Every dollar the government spends on these young people yields $5.60 in benefits to them, and far more once the victims who are spared are counted.",
+      "outcome": "column-en.md: The fix is simple. Stop removing teenagers at the age-18 review, and let benefits end the way they already do for adults: when earnings rise above the program's limit. Every dollar the government spends on these young people yields $5.60 in benefits to them, and far more once the victims who are spared are counted.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n19_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 19"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "column-en_md_n1_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-en.md: Model column for a general audience (English, about 600 words). Evidence: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics*. Same content as [column-ja.md](column-ja.md).",
+      "outcome": "column-en.md: Model column for a general audience (English, about 600 words). Evidence: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics*. Same content as [column-ja.md](column-ja.md).",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n1_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 1"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "600"
+    },
+    "column-en_md_n2_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-en.md: Model column for a general audience (English, about 600 words). Evidence: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics*. Same content as [column-ja.md](column-ja.md).",
+      "outcome": "column-en.md: Model column for a general audience (English, about 600 words). Evidence: Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics*. Same content as [column-ja.md](column-ja.md).",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n2_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 2"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2022"
+    },
+    "column-en_md_n3_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less.",
+      "outcome": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n3_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 3"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1.2"
+    },
+    "column-en_md_n4_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less.",
+      "outcome": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n4_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 4"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "column-en_md_n5_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less.",
+      "outcome": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n5_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 5"
+        }
+      ],
+      "unit": "percent",
+      "value": "40"
+    },
+    "column-en_md_n7_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-en.md: The economists Manasi Deshpande and Michael Mueller-Smith tested that case. A 1996 law required adult review for teenagers who turned 18 after August 22 of that year and continued benefits under the existing rules for the earlier birthdays. For teenagers born a few days apart, the calendar determined eligibility for review and health and family circumstances were comparable. Comparing them reveals what losing SSI does.",
+      "outcome": "column-en.md: The economists Manasi Deshpande and Michael Mueller-Smith tested that case. A 1996 law required adult review for teenagers who turned 18 after August 22 of that year and continued benefits under the existing rules for the earlier birthdays. For teenagers born a few days apart, the calendar determined eligibility for review and health and family circumstances were comparable. Comparing them reveals what losing SSI does.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n7_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 7"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1996"
+    },
+    "column-en_md_n8_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-en.md: The economists Manasi Deshpande and Michael Mueller-Smith tested that case. A 1996 law required adult review for teenagers who turned 18 after August 22 of that year and continued benefits under the existing rules for the earlier birthdays. For teenagers born a few days apart, the calendar determined eligibility for review and health and family circumstances were comparable. Comparing them reveals what losing SSI does.",
+      "outcome": "column-en.md: The economists Manasi Deshpande and Michael Mueller-Smith tested that case. A 1996 law required adult review for teenagers who turned 18 after August 22 of that year and continued benefits under the existing rules for the earlier birthdays. For teenagers born a few days apart, the calendar determined eligibility for review and health and family circumstances were comparable. Comparing them reveals what losing SSI does.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n8_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 8"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "column-en_md_n9_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-en.md: The economists Manasi Deshpande and Michael Mueller-Smith tested that case. A 1996 law required adult review for teenagers who turned 18 after August 22 of that year and continued benefits under the existing rules for the earlier birthdays. For teenagers born a few days apart, the calendar determined eligibility for review and health and family circumstances were comparable. Comparing them reveals what losing SSI does.",
+      "outcome": "column-en.md: The economists Manasi Deshpande and Michael Mueller-Smith tested that case. A 1996 law required adult review for teenagers who turned 18 after August 22 of that year and continued benefits under the existing rules for the earlier birthdays. For teenagers born a few days apart, the calendar determined eligibility for review and health and family circumstances were comparable. Comparing them reveals what losing SSI does.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n9_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 9"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "22"
+    },
+    "enforcement_cost": {
+      "formula": "police_court_cost + incarceration_cost",
+      "input_ids": [
+        "police_court_cost",
+        "incarceration_cost"
+      ],
+      "label": "enforcement cost",
+      "outcome": "enforcement_cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "enforcement_cost",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "41000"
+    },
+    "gross_saving": {
+      "formula": "ssi_saving + medicaid_saving + tax_gain",
+      "input_ids": [
+        "ssi_saving",
+        "medicaid_saving",
+        "tax_gain"
+      ],
+      "label": "gross saving",
+      "outcome": "gross_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "gross_saving",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "49100"
+    },
+    "incarceration_cost": {
+      "formula": null,
+      "input_ids": [],
+      "label": "incarceration cost",
+      "outcome": "incarceration cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_cost",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "30200"
+    },
+    "incarceration_kept": {
+      "formula": null,
+      "input_ids": [],
+      "label": "incarceration kept",
+      "outcome": "incarceration kept",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_kept",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: It raises crime. Over the next two decades, those removed were charged with 20 percent more crimes. Charges for crimes that bring in money, such as theft, burglary, fraud and prostitution, rose 60 percent. Their yearly chance of being in jail or prison rose from 4.7 percent to 7.6 percent. For young women, it more than tripled."
+        }
+      ],
+      "unit": "percent per year",
+      "value": "4.7"
+    },
+    "incarceration_removed": {
+      "formula": null,
+      "input_ids": [],
+      "label": "incarceration removed",
+      "outcome": "incarceration removed",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_removed",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: It raises crime. Over the next two decades, those removed were charged with 20 percent more crimes. Charges for crimes that bring in money, such as theft, burglary, fraud and prostitution, rose 60 percent. Their yearly chance of being in jail or prison rose from 4.7 percent to 7.6 percent. For young women, it more than tripled."
+        }
+      ],
+      "unit": "percent per year",
+      "value": "7.6"
+    },
+    "medicaid_saving": {
+      "formula": null,
+      "input_ids": [],
+      "label": "medicaid saving",
+      "outcome": "medicaid saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "medicaid_saving",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "8400"
+    },
+    "mvpf": {
+      "formula": null,
+      "input_ids": [],
+      "label": "mvpf",
+      "outcome": "mvpf",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "mvpf",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: The fix is simple. Stop removing teenagers at the age-18 review, and let benefits end the way they already do for adults: when earnings rise above the program's limit. Every dollar the government spends on these young people returns $5.60 in value to them, and far more once the victims who are spared are counted."
+        }
+      ],
+      "unit": "dollars per net public dollar",
+      "value": "5.60"
+    },
+    "net_government_saving": {
+      "formula": "gross_saving - enforcement_cost",
+      "input_ids": [
+        "gross_saving",
+        "enforcement_cost"
+      ],
+      "label": "net government saving",
+      "outcome": "net_government_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "net_government_saving",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "8100"
+    },
+    "police_court_cost": {
+      "formula": null,
+      "input_ids": [],
+      "label": "police court cost",
+      "outcome": "police court cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "police_court_cost",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "10800"
+    },
+    "social_loss": {
+      "formula": "victim_cost - net_government_saving",
+      "input_ids": [
+        "victim_cost",
+        "net_government_saving"
+      ],
+      "label": "social loss",
+      "outcome": "social_loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "social_loss",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "77500"
+    },
+    "ssi_saving": {
+      "formula": null,
+      "input_ids": [],
+      "label": "ssi saving",
+      "outcome": "ssi saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "ssi_saving",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "37700"
+    },
+    "tax_gain": {
+      "formula": null,
+      "input_ids": [],
+      "label": "tax gain",
+      "outcome": "tax gain",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "tax_gain",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "3000"
+    },
+    "victim_cost": {
+      "formula": null,
+      "input_ids": [],
+      "label": "victim cost",
+      "outcome": "victim cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "victim_cost",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "85600"
+    }
+  },
+  "schema": "ers-scalar-trace-v1",
+  "specification": {
+    "path": "skills/econ-writing/references/models/quantities.json",
+    "sha256": "6ce949f5abd1cc1dd16adbf5c2f83f4b7c96647e793da71de625205c60324b32"
+  },
+  "template": {
+    "sha256": "c28ca585c0064c6b891f4b26b416c2f18ea499bbcd29221a5c7314a6fa7c33cd"
+  }
+}

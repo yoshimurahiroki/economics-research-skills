@@ -1,0 +1,917 @@
+"""Public hook behavior: short answers, shared writing signals and bounded stops."""
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import subprocess
+import hashlib
+import unittest
+from unittest.mock import patch
+from harness.local_checks import scan
+from harness import slop
+
+spec = importlib.util.spec_from_file_location('economics_check', Path(__file__).with_name('check.py'))
+check = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(check)
+
+
+os.environ['ERS_SLOP_HAND_ONLY'] = '1'   # the generated block (gen-) is data measured by harness/slopmine.py
+DICTIONARY = json.loads((Path(__file__).resolve().parents[1] / 'quality/slop_rules.json').read_text())
+FULL_DICTIONARY = {**DICTIONARY}
+DICTIONARY['rules'] = [rule for rule in DICTIONARY['rules'] if not rule['id'].startswith('gen-')]
+
+
+class HookTests(unittest.TestCase):
+    def writing_signals(self, text, *, inspect=False):
+        return scan({'answer.txt': text.encode('utf-8')}, DICTIONARY, inspect=inspect)
+
+    def test_regulated_probes(self):
+        path = Path(__file__).resolve().parents[1] / 'harness/tests/regulated_probes.json'
+        probes = json.loads(path.read_text(encoding='utf-8'))
+        positive = 0
+        for category, languages in probes['in'].items():
+            self.assertEqual(set(languages), {'ja', 'en'})
+            for lang, examples in languages.items():
+                self.assertGreaterEqual(len(examples), 5, (category, lang))
+                for source in examples:
+                    with self.subTest(category=category, source=source):
+                        flags = slop.prose_matches(source, FULL_DICTIONARY, 'flag')
+                        self.assertIn(category, {rule.get('category') for rule, _ in flags})
+                    positive += 1
+        for source in probes['out']:
+            with self.subTest(source=source):
+                cleaned, report = slop.fix(source, 'answer.md', FULL_DICTIONARY)
+                self.assertEqual((cleaned, report['flagged']), (source, []))
+        for passage in probes['passages']:
+            source = passage['text']
+            matches = []
+            for rule, match in slop.prose_matches(source, FULL_DICTIONARY):
+                if rule['action'] in ('flag', 'delete'):
+                    start, end = slop.match_span(rule, match)
+                    matches.append((rule.get('category'), start, end))
+            for category, span in passage['spans']:
+                with self.subTest(category=category, span=span):
+                    start = source.index(span)
+                    self.assertTrue(any(c == category and a <= start and start + len(span) <= b
+                                        for c, a, b in matches), (category, span))
+            for category in passage.get('absent', []):
+                with self.subTest(category=category, source=source):
+                    self.assertNotIn(category, {c for c, _, _ in matches})
+        for source, expected in probes['deletions']:
+            with self.subTest(source=source):
+                self.assertEqual(slop.fix(source, 'answer.md', FULL_DICTIONARY)[0], expected)
+        print(f"Regulated probes: {positive} in, {len(probes['out'])} out, "
+              f"{sum(len(row['spans']) for row in probes['passages'])} passage spans, "
+              f"{len(probes['deletions'])} deletions", file=sys.stderr)
+
+    def test_coordinator_bypasses_worksheets_and_research_keeps_them(self):
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {'PLUGIN_DATA': folder, 'ERS_HARNESS_ROLE': ''}):
+            (Path(folder) / '.codex').mkdir()
+            role_file = Path(folder) / '.codex/harness-role'
+            def event(name, **extra):
+                payload = {'session_id': 'coordinator', 'cwd': folder, **extra}
+                with patch.object(sys, 'stdin', io.StringIO(json.dumps(payload))):
+                    return check.main(name)
+
+            economic = '{#econ} 推定コードを使って失業給付の上流の政策問題を解け'
+            cases = (
+                ('', '', 'Fix the harness', 'coordinator', False),
+                ('', '', economic, 'research', True),
+                ('', '', ' \t\n' + economic, 'research', True),
+                ('', 'coordinator', economic, 'coordinator', True),
+                ('coordinator', 'research', economic, 'coordinator', True),
+                ('research', 'coordinator', 'Explain {#econ} in the model', 'research', False),
+            )
+            for env_role, file_role, prompt, role, depth in cases:
+                with self.subTest(env_role=env_role, file_role=file_role, prompt=prompt):
+                    role_file.write_text(file_role + '\n')
+                    with patch.dict(os.environ, {'ERS_HARNESS_ROLE': env_role}):
+                        context = event('UserPromptSubmit', prompt=prompt)['hookSpecificOutput']['additionalContext']
+                    self.assertIn(role + ' role', context.lower())
+                    self.assertIn('R1 depth is on' if depth else 'R1 depth is off', context)
+                    state = check.load_state('coordinator')
+                    self.assertEqual(state['scope'], role)
+                    self.assertIs(state['depth'], depth)
+
+            role_file.write_text('coordinator\n')
+            edit = {'tool_name': 'Edit', 'tool_input': {'file_path': str(Path(folder) / 'model.py')}}
+            self.assertEqual(event('PreToolUse', **edit), {})
+            self.assertEqual(event('Stop'), {})
+            with patch.dict(os.environ, {'ERS_HARNESS_ROLE': 'research'}):
+                self.assertEqual(event('PreToolUse', **edit)['hookSpecificOutput']['permissionDecision'], 'deny')
+                self.assertEqual(event('Stop')['decision'], 'block')
+
+
+
+    def test_question_answer_precedes_tracked_edits(self):
+        with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory() as state, patch.dict(
+                os.environ, {'PLUGIN_DATA': state, 'ERS_HARNESS_ROLE': 'coordinator'}):
+            root = Path(folder)
+
+            def git(*args):
+                return subprocess.check_output(['git', '-C', folder, *args], text=True).strip()
+
+            def event(name, **extra):
+                payload = {'session_id': 'question', 'cwd': folder, **extra}
+                with patch.object(sys, 'stdin', io.StringIO(json.dumps(payload))):
+                    return check.main(name)
+
+            git('init', '-q')
+            paper = root / 'paper.md'
+            paper.write_text('原稿。')
+            git('add', 'paper.md')
+            git('-c', 'user.name=Fixture', '-c', 'user.email=fixture', 'commit', '-qm', 'fixture')
+            for prompt, is_question in (
+                ('どの規制表現に該当しますか？', True),
+                ('どう判定したか。', True),
+                ('Which rule applies', True),
+                ('対象はAですか?', True),
+                ('どの規制か説明してください。', False),
+                ('ファイルを直して。', False),
+            ):
+                event('UserPromptSubmit', prompt=prompt)
+                self.assertIs(check.load_state('question')['question_prompt'], is_question)
+            (root / 'scratch.md').write_text('メモ。')
+            event('UserPromptSubmit', prompt='どの規制表現に該当しますか？')
+            message = '掲載の判定で回帰の説明を繰り返した文が該当します。'
+            self.assertEqual(event('Stop', last_assistant_message=message), {})
+            paper.write_text('先にファイルを変更。')
+            self.assertEqual(event('Stop', last_assistant_message=message)['code'], 'QUESTION_CHANGED_TRACKED_FILES')
+            git('add', 'paper.md')
+            git('-c', 'user.name=Fixture', '-c', 'user.email=fixture', 'commit', '-qm', 'early edit')
+            with patch.dict(os.environ, {'ERS_HARNESS_ROLE': 'research'}):
+                self.assertEqual(event('Stop', last_assistant_message=message)['code'], 'QUESTION_CHANGED_TRACKED_FILES')
+
+    def test_writer_catches_deferrals_and_preserves_actual_results(self):
+        rejected = (
+            '成否の鍵を握ります。', '今後の課題です。', '後日改めて検討します。', '読者に委ねます。',
+            '信頼区間を報告します。', '標準誤差と区間を併記します。',
+            'We will report confidence intervals.', 'The details are left to the reader.', 'This is future work.')
+        for text in rejected:
+            with self.subTest(text=text):
+                self.assertTrue(self.writing_signals(text))
+        advisory = (
+            '因果解釈を左右する。', '結果を左右します。',
+            '結論は追加資料に依存します。',
+            '追加の制約を導入します。', '識別には条件が必要です。',
+            '追加情報が必須です。', '対応を要します。', '情報が求められます。',
+            'This interpretation requires additional assumptions.', 'The conclusion depends on the premise.')
+        for text in advisory:
+            with self.subTest(text=text):
+                self.assertEqual(self.writing_signals(text), [])
+                self.assertEqual({hit['action'] for hit in self.writing_signals(text, inspect=True)}, {'review'})
+        accepted = (
+            '推定値は2.4人、95%信頼区間は[1.8, 3.0]です。',
+            '| 係数 | 標準誤差 | 95%信頼区間 |\n| 2.4 | 0.3 | [1.8, 3.0] |',
+            '公開情報の市場では方式Aを採用します。私的情報の市場では方式Bを採用します。本件はBを採用します。')
+        for text in accepted:
+            with self.subTest(text=text):
+                self.assertEqual(self.writing_signals(text), [])
+
+    def test_hedges_flag_and_ordinary_predicates_stay_advisory(self):
+        for text in ('答えを左右します。', '提案するには、追加の根拠が必要です。'):
+            with self.subTest(text=text):
+                self.assertEqual(self.writing_signals(text), [])
+                self.assertEqual({hit['action'] for hit in self.writing_signals(text, inspect=True)}, {'review'})
+        for text in ('かもしれない', 'と考えられる', '可能性がある', 'おそらく', '一般に', '必ずしも',
+                     '念のため', 'あくまで', '注意が必要', '留意', '一概に', '場合によって', 'ケースによる',
+                     'probably', 'perhaps', 'might', 'may be', 'it seems', 'arguably',
+                     'it is worth noting', 'it is important to note',
+                     '未推定です。', '確認していません。', '効果を意味しません。', '示唆しません。',
+                     '重要です。', '大事です。', '二つに分けて考えます。', 'This is not the effect.',
+                     '暫定案です。', '仮定を追加する。', '前提を追加します。', 'この前提が不可欠です。'):
+            with self.subTest(text=text):
+                self.assertTrue(self.writing_signals(text))
+        self.assertEqual(self.writing_signals('価格の幅は需要の形で変わります。'), [])
+        self.assertEqual(self.writing_signals('価格を704円にする。切替点は乗客18人。18人未満で毎時1便へ戻す。'), [])
+
+    def test_model_assumptions_flag_in_both_languages(self):
+        for text in ('仮に需要が増える。', '価格を1000円とする。', '費用が下がるとすれば増便する。',
+                     'もし需要が増えたら値上げする。', '弾力性を2と仮定する。',
+                     '需要増を想定すると増便になる。', 'If demand rises, raise the price.',
+                     'if costs fall, expand.', 'Assuming demand rises, expand.',
+                     'Suppose the cost is 400 yen.', 'Let us assume a fixed cost.'):
+            with self.subTest(text=text):
+                self.assertIn('assumption', {hit.get('category') for hit in self.writing_signals(text)})
+        self.assertEqual(self.writing_signals('最適価格は704円。目的関数は677万円。切替弾力性は1.94。'), [])
+
+
+
+
+class FinishTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.env = patch.dict(os.environ, {'PLUGIN_DATA': str(self.root/'state'), 'ERS_HARNESS_ROLE': 'research'})
+        self.env.start()
+        self.addCleanup(self.env.stop)
+        (self.root/'work').mkdir()
+        self.path = self.root/'work/topic.md'
+        self.path.write_text('# Topic\nStatus: closed\nCurrent step: 7\nNext action: none\n' +
+            ''.join('## '+name+'\n'+ ('Decision: adopt A [user]\nSpecification changes: 0\n' if name.startswith('6.') else 'Saved calculation MC-TEST-01 [user]\n') for name in check.SECTIONS))
+        self.event('UserPromptSubmit', prompt='question A')
+
+    def event(self, name, **kwargs):
+        with patch.object(sys, 'stdin', io.StringIO(json.dumps({'session_id':'s', 'cwd':str(self.root), **kwargs}))):
+            return check.main(name)
+
+    def cli(self, *args, body=''):
+        proc = subprocess.run([sys.executable, str(Path(check.__file__)), *map(str,args)], input=body, capture_output=True, text=True)
+        return proc, json.loads(proc.stdout) if proc.stdout.startswith('{') else proc.stdout
+
+    def pair(self):
+        return tuple(p.read_bytes() for p in check.answer_paths(self.path))
+
+    def test_problem_setting_exploration(self):
+        root = Path(check.__file__).resolve().parents[1]
+        common = subprocess.check_output(
+            ['git', '-C', str(root), 'rev-parse', '--path-format=absolute', '--git-common-dir'], text=True)
+        configured = os.environ.get('ERS_E1A_FIXTURES')
+        e1a = Path(configured) if configured else Path(common.strip()).parent / 'work/final/e1a'
+
+        def submit(prompt, session='s'):
+            context = self.event('UserPromptSubmit', prompt=prompt, session_id=session)
+            state = check.load_state(session)
+            self.assertTrue(state.get('problem_setting'), prompt)
+            self.assertEqual(state['scope'], 'research')
+            self.assertEqual(state['entry_route'], ['project-exploration.all'])
+            self.assertIn(check.PROBLEM_SETTING_CONTEXT, context['hookSpecificOutput']['additionalContext'])
+
+        def rejected(body, issue, session='s'):
+            result = self.event('Stop', last_assistant_message=body, session_id=session)
+            self.assertEqual(result.get('decision'), 'block', result)
+            self.assertEqual(result['code'], 'PROBLEM_SETTING_ANSWER')
+            self.assertTrue(result['missing_fields'][0].startswith(issue + ':'), result)
+
+        with patch.dict(os.environ, {'ERS_HARNESS_ROLE': ''}):
+            for prompt in ('研究課題を設定', '問いを立て', '問題設定', '何に取り組む', 'research question',
+                           'what to study'):
+                with self.subTest(prompt=prompt):
+                    submit(prompt)
+
+            prompt = '研究課題を設定してください。'
+            if configured or e1a.is_dir():
+                script = (e1a / 'answer.sh').read_text(encoding='utf-8')
+                renderer = script.split("<<'PY'\n", 1)[1].split('\nPY\n', 1)[0]
+
+                def render(card):
+                    return subprocess.check_output(
+                        [sys.executable, '-c', renderer, str(e1a / 'cards' / f'{card:02}.json')], text=True)
+
+                for card in range(11, 51):
+                    with self.subTest(card=card):
+                        submit(render(card))
+                        if card <= 15:
+                            baseline = (e1a / 'answers' / f'{card:02}.md').read_text(encoding='utf-8')
+                            rejected(baseline, 'explore_section')
+                prompt = render(6)
+                print('E1a problem setting: 40 routing fixtures (11–50), 5 rejection fixtures (11–15)',
+                      file=sys.stderr)
+
+            answer = (root / 'harness/tests/fixtures/f5c-card-06-answer-ja.md').read_text(encoding='utf-8')
+            submit(prompt)
+            self.assertEqual(check.finish(self.path, answer, 's')['status'], 'finished')
+            self.assertEqual(self.event('Stop', last_assistant_message=answer), {})
+
+            for heading in ('判断', '論点の木', '候補', '優先順位', '最初の一手'):
+                with self.subTest(missing=heading):
+                    submit(prompt, heading)
+                    rejected(answer.replace(f'## {heading}\n', ''), 'explore_section', heading)
+            third = next(line for line in answer.splitlines(keepends=True) if line.startswith('| E2 | 実務の事例 |'))
+            for session, body in (
+                    ('two-candidates', answer.replace(third, '')),
+                    ('one-kind', answer.replace('実務の事例', 'データと推定').replace('理論とモデル', 'データと推定'))):
+                with self.subTest(case=session):
+                    submit(prompt, session)
+                    rejected(body, 'explore_candidates', session)
+            print('Problem-setting answer: card 06 passed, 5 missing parts and 2 candidate defects rejected',
+                  file=sys.stderr)
+
+    def test_cli_transaction_repetition_and_replacement(self):
+        proc, result = self.cli('finish', self.path, '--session','s',body='Adopt A.\r\n')
+        self.assertEqual(proc.returncode,0)
+        self.assertLessEqual(len(proc.stdout),1024)
+        self.assertNotIn('writing_instruction',result)
+        self.assertEqual(result['answer_sha256'],hashlib.sha256(b'Adopt A.').hexdigest())
+        self.assertEqual(result['decision_sha256'],check.decision_hash(self.path))
+        pair=self.pair()
+        self.cli('finish',self.path,'--session','s',body='Adopt A.\n')
+        self.assertEqual(pair,self.pair())
+        self.path.write_text(self.path.read_text().replace('adopt A','adopt B'))
+        proc,_=self.cli('finish',self.path,'--session','s',body='Adopt B.')
+        self.assertEqual(proc.returncode,0)
+        self.assertNotEqual(pair,self.pair())
+        self.assertEqual(check.answer_problem(self.path),None)
+
+    def test_reading_finish_and_publication_require_a_passing_claim_trace(self):
+        claim_record = check.conduct.load_component('claim_record')
+        fixture = Path(check.__file__).resolve().parents[1] / 'harness/tests/fixtures/p15-heller-record.json'
+        record = claim_record.read(fixture)
+        marked = '\n'.join(f"{row['text']} <!-- c:{row['id']} -->" for _, row in claim_record.validate(record))
+        body, trace = claim_record.check(record, marked)
+        self.assertTrue(trace['pass'])
+        proc, result = self.cli('finish', self.path, '--session', 's', body=body)
+        self.assertEqual(proc.returncode, 1)
+        self.assertEqual(result['code'], 'INPUT_ERROR')
+        self.event('UserPromptSubmit', prompt='この実証論文を読んで、問いと識別と結果を説明して。')
+        proc, result = self.cli('finish', self.path, '--session', 's', body='Adopt A.')
+        self.assertEqual(proc.returncode, 1)
+        self.assertEqual(result['code'], 'INPUT_ERROR')
+        proc, result = self.cli('publish-reading', self.path, '--session', 's', '--claim-record', fixture,
+                                body=marked + '\n表の結果は住宅価格に反映された部分である。')
+        self.assertEqual(proc.returncode, 1)
+        self.assertEqual(result['code'], 'CLAIM_TRACE_REPAIR')
+        proc, result = self.cli('finish', self.path, '--session', 's', '--claim-record', fixture, body=marked)
+        self.assertEqual(proc.returncode, 0, result)
+        self.assertEqual(len(result['claim_trace']), 28)
+        proc, published = self.cli('publish-reading', self.path, '--session', 's', '--claim-record', fixture,
+                                   body=marked)
+        self.assertEqual(proc.returncode, 0, published)
+        self.assertEqual(published, body.strip() + '\n')
+
+        artifact = self.path.with_name('reading.md')
+        artifact.write_text(published)
+        with self.assertRaisesRegex(ValueError, 'requires its claim record'):
+            check.reading_artifact(artifact)
+        artifact.with_name('reading-record.json').write_bytes(fixture.read_bytes())
+        artifact.with_name('reading-marked.md').write_text(marked)
+        check.reading_artifact(artifact)
+        artifact.write_text(published + '\nその結果は今後の注意点でもある。')
+        with self.assertRaisesRegex(ValueError, 'differs from'):
+            check.reading_artifact(artifact)
+
+    def test_finish_labeled_publishes_quantities_and_recommendation(self):
+        draft = self.root / 'work/topic-draft.json'
+        data = {
+            'results': [
+                {'label': 'Route A', 'quantity': '-1,200', 'unit': 'trips'},
+                {'label': 'Route B', 'quantity': '+800', 'unit': 'trips'},
+            ],
+            'recommendation': {'label': 'Recommendation', 'action': 'Choose route B.'},
+            'reason': 'Route B adds departures where buses are full.',
+        }
+        draft.write_text(json.dumps(data))
+        proc, result = self.cli('finish-labeled', self.path, draft, '--session', 's')
+        self.assertEqual(proc.returncode, 0, proc.stderr or result)
+        body = ('Route A — -1,200 trips\n\nRoute B — +800 trips\n\n'
+                'Recommendation — Choose route B.\n\nRoute B adds departures where buses are full.')
+        self.assertEqual(Path(result['answer_path']).read_text(), body)
+        self.assertEqual(self.event('Stop', last_assistant_message=body), {})
+
+        pair = self.pair()
+        data['results'][0]['unit'] = 'trips\nExtra line'
+        draft.write_text(json.dumps(data))
+        proc, result = self.cli('finish-labeled', self.path, draft, '--session', 's')
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(result['code'], 'INPUT_ERROR')
+        self.assertEqual(self.pair(), pair)
+
+    def test_publish_labeled_returns_saved_answer_with_named_comparison(self):
+        draft = self.root / 'work/topic-draft.json'
+        data = {
+            'results': [
+                {'label': 'Enrollment slope', 'quantity': '+4',
+                 'unit': 'percentage points of enrollment per 10-percentage-point change in capacity',
+                 'comparison': {'from': 'North', 'to': 'South'}},
+                {'label': 'Pooled effect', 'quantity': '+2', 'unit': 'percentage points'},
+            ],
+            'reason': 'In summary, the the added capacity raises enrollment.',
+        }
+        draft.write_text(json.dumps(data))
+        proc, _ = self.cli('publish-labeled', self.path, draft, '--session', 's')
+        self.assertEqual(proc.returncode, 0, proc.stdout or proc.stderr)
+        body = ('Enrollment slope — +4 percentage points of enrollment per 10-percentage-point change '
+                'in capacity (North–South)\n\nPooled effect — +2 percentage points\n\n'
+                'The added capacity raises enrollment.')
+        self.assertEqual(proc.stdout, body + '\n')
+        saved = self.pair()
+        self.assertEqual(saved[0], body.encode('utf-8'))
+        self.assertEqual(self.event('Stop', last_assistant_message=proc.stdout), {})
+
+        del data['results'][0]['comparison']['to']
+        draft.write_text(json.dumps(data))
+        proc, result = self.cli('publish-labeled', self.path, draft, '--session', 's')
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(result['code'], 'INPUT_ERROR')
+        self.assertEqual(self.pair(), saved)
+
+    def test_publish_referee_leads_with_finding_and_delivers_economic_implication(self):
+        draft = self.root / 'work/topic-draft.json'
+        data = {
+            'finding': 'The pooled gain masks a decline on peak routes targeted for expansion.',
+            'evidence': 'Table 3 shows that off-peak routes account for the entire pooled gain.',
+            'results': [
+                {'label': 'Pooled effect on ridership', 'quantity': '+3', 'unit': 'percent'},
+                {'label': 'Effect on peak-route ridership', 'quantity': '−4', 'unit': 'percent'},
+            ],
+            'decision': 'Major revision. Center the paper on the peak-route decline.',
+            'implication': 'Free fares cut peak ridership by four trips per 100 trips at the current fare.',
+        }
+        draft.write_text(json.dumps(data))
+        proc, body = self.cli('publish-referee', self.path, draft, '--session', 's')
+        self.assertEqual(proc.returncode, 0, proc.stderr or body)
+        self.assertEqual(body, (
+            'The pooled gain masks a decline on peak routes targeted for expansion. '
+            'Table 3 shows that off-peak routes account for the entire pooled gain.\n\n'
+            'Pooled effect on ridership — +3 percent\n\n'
+            'Effect on peak-route ridership — −4 percent\n\n'
+            'Editorial decision — Major revision. Center the paper on the peak-route decline.\n\n'
+            'Free fares cut peak ridership by four trips per 100 trips at the current fare.\n'
+        ))
+        saved = self.pair()
+        self.assertEqual(saved[0], body.rstrip('\n').encode('utf-8'))
+
+        for field in ('finding', 'evidence', 'results', 'decision', 'implication'):
+            with self.subTest(field=field):
+                draft.write_text(json.dumps({key: value for key, value in data.items() if key != field}))
+                proc, result = self.cli('publish-referee', self.path, draft, '--session', 's')
+                self.assertEqual(proc.returncode, 1)
+                self.assertEqual(result['code'], 'INPUT_ERROR')
+                self.assertIn('publish-referee', result['repair_command'])
+                self.assertEqual(self.pair(), saved)
+
+    def test_publish_brief_returns_both_pages_and_the_decisive_results(self):
+        draft = self.root / 'work/topic-draft.json'
+        data = {
+            'decision': 'Fund weekend service on the busiest route.',
+            'results': [
+                {'label': 'Completed trips per weekend', 'quantity': '+800', 'unit': 'trips'},
+                {'label': 'Operating cost per completed trip', 'quantity': '−5', 'unit': 'percent'},
+            ],
+            'reason': 'The added departures carry more riders at lower cost per trip than the current timetable.',
+            'implementation': 'Add buses at peak times.\n\nReconcile trip counts with the operating ledger.',
+        }
+        draft.write_text(json.dumps(data), encoding='utf-8')
+        proc, output = self.cli('publish-brief', self.path, draft, '--session', 's', '--max-words', '100')
+        self.assertEqual(proc.returncode, 0, proc.stderr or output)
+        self.assertEqual(output, (
+            '## Page 1 | Decision\n\n'
+            'Fund weekend service on the busiest route.\n\n'
+            '- Completed trips per weekend — +800 trips\n'
+            '- Operating cost per completed trip — −5 percent\n\n'
+            'The added departures carry more riders at lower cost per trip than the current timetable.\n\n'
+            '---\n\n## Page 2 | Implementation\n\n'
+            'Add buses at peak times.\n\nReconcile trip counts with the operating ledger.\n'
+        ))
+        saved = self.pair()
+        self.assertEqual(saved[0], output.rstrip('\n').encode('utf-8'))
+
+        proc, result = self.cli('publish-brief', self.path, draft, '--session', 's', '--max-words', '10')
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn('10 words or fewer', result['missing_fields'][0])
+        self.assertEqual(self.pair(), saved)
+
+        data['results'][0]['quantity'] = '800'
+        draft.write_text(json.dumps(data), encoding='utf-8')
+        proc, result = self.cli('publish-brief', self.path, draft, '--session', 's')
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn('explicitly signed quantity', result['missing_fields'][0])
+        self.assertIn('publish-brief', result['repair_command'])
+        self.assertEqual(self.pair(), saved)
+
+    def test_publish_decision_binds_change_to_its_outcome_and_saves_reply(self):
+        draft = self.root / 'work/topic-draft.json'
+        data = {
+            'decision': '故障したポンプの修理に予算を充てる．',
+            'mechanism': 'ポンプの能力を回復させれば断水を防げるので，予備班の配置で出動も早まる．',
+            'effect': '予備班を配置すると，出動までの平均待ち時間が{change}短くなる．',
+            'change': '30分',
+            'derivation': '出動までの平均待ち時間は75分から45分に縮む．',
+        }
+        effect = dict(design='comparison', assignment='dispatch crew assignment',
+                      population='dispatches', period='2026', outcome='平均待ち時間',
+                      unit='分', treated=45, comparison=75)
+        text = self.path.read_text().replace('Specification changes: 0', 'Specification changes: 0\n'
+                                             + 'Effect calculation: ' + json.dumps(effect, ensure_ascii=False))
+        self.path.write_text(text)
+        draft.write_text(json.dumps(data), encoding='utf-8')
+        proc, _ = self.cli('publish-decision', self.path, draft, '--session', 's')
+        self.assertEqual(proc.returncode, 0, proc.stdout or proc.stderr)
+        body = ('故障したポンプの修理に予算を充てる．'
+                'ポンプの能力を回復させれば断水を防げるので，予備班の配置で出動も早まる．\n\n'
+                '予備班を配置すると，出動までの平均待ち時間が30分短くなる．'
+                '出動までの平均待ち時間は75分から45分に縮む．')
+        self.assertEqual(proc.stdout, body + '\n')
+        saved = self.pair()
+        self.assertEqual(saved[0], body.encode('utf-8'))
+
+        for invalid_effect in ('待ち時間が短くなる．', '{change}から{change}に短くなる．'):
+            with self.subTest(effect=invalid_effect):
+                draft.write_text(json.dumps({**data, 'effect': invalid_effect}), encoding='utf-8')
+                proc, result = self.cli('publish-decision', self.path, draft, '--session', 's')
+                self.assertEqual(proc.returncode, 1)
+                self.assertEqual(result['code'], 'INPUT_ERROR')
+                self.assertIn('publish-decision', result['repair_command'])
+                self.assertEqual(self.pair(), saved)
+
+    def test_finish_table_publishes_estimates_with_row_context(self):
+        draft = self.root / 'work/topic-draft.json'
+        data = {
+            'before': '# Transit memo\n\nKeep the fare rebate. (Table 2.)',
+            'results': [
+                {'label': 'Ridership', 'quantity': '+800', 'unit': 'trips per week',
+                 'sample': '12 off-peak routes', 'period': 'May–June 2025, weekly'},
+                {'label': 'Fare revenue', 'quantity': '-2,400', 'unit': 'USD',
+                 'sample': '20 routes', 'period': 'May–June 2025, cumulative'},
+            ],
+            'after': 'The additional trips use seats already available on off-peak routes.',
+        }
+        draft.write_text(json.dumps(data))
+        proc, result = self.cli('finish-table', self.path, draft, '--session', 's', '--body')
+        self.assertEqual(proc.returncode, 0, proc.stderr or result)
+        body = ('# Transit memo\n\nKeep the fare rebate. (Table 2.)\n\n'
+                '| Outcome | Estimate | Sample | Period |\n|---|---:|---|---|\n'
+                '| Ridership | +800 trips per week | 12 off-peak routes | May–June 2025, weekly |\n'
+                '| Fare revenue | -2,400 USD | 20 routes | May–June 2025, cumulative |\n\n'
+                'The additional trips use seats already available on off-peak routes.')
+        self.assertEqual((result['body'], Path(result['answer_path']).read_text()), (body, body))
+        self.assertEqual(self.event('Stop', last_assistant_message=body), {})
+
+        pair = self.pair()
+        del data['results'][1]['period']
+        draft.write_text(json.dumps(data))
+        proc, result = self.cli('finish-table', self.path, draft, '--session', 's')
+        self.assertEqual(proc.returncode, 1)
+        self.assertEqual(result['code'], 'INPUT_ERROR')
+        self.assertIn('finish-table', result['repair_command'])
+        self.assertEqual(self.pair(), pair)
+
+    def test_publish_intro_saves_three_paragraphs_with_ordered_contrast(self):
+        draft = self.root / 'work/topic-draft.json'
+        source = self.root / 'inputs/results.md'
+        source.parent.mkdir()
+        evidence = 'In summary, the treatment raised the outcome. Perhaps by two points.\n'
+        source.write_text(evidence)
+        self.path.write_text(self.path.read_text().replace(
+            '## 5. Execution\n',
+            '## 5. Execution\nCommands run and saved result files: [data: inputs/results.md]\n'))
+        data = {
+            'stakes': '運賃が高いと通院の負担が増える．',
+            'decision': '市は次期の運賃補助で駅から遠い地区を優先する．',
+            'design': '補助の利用資格を抽選で割り当て，初年度の通院の変化を推定した．',
+            'results': [
+                {'label': '対象世帯の年間通院回数への平均効果', 'quantity': '+2.0', 'unit': '回',
+                 'precision': '標準誤差は0.3回'},
+                {'label': '通院回数への効果差', 'quantity': '+2.5', 'unit': '回',
+                 'comparison': {'from': '駅から遠い地区', 'to': '駅に近い地区',
+                                'from_quantity': '+3.5', 'to_quantity': '+1.0'}},
+                {'label': '対象世帯の年間交通費への効果', 'quantity': '−20', 'unit': 'USD'},
+            ],
+            'interpretation': '補助で通院にかかる交通費が下がった．',
+            'contribution': '甲（2022）は通院距離を調べた．本稿は運賃補助の効果を駅までの距離別に推定する．',
+        }
+        draft.write_text(json.dumps(data))
+        proc, body = self.cli('publish-intro', self.path, draft, '--session', 's')
+        self.assertEqual(proc.returncode, 0, proc.stdout or proc.stderr)
+        self.assertEqual(source.read_text(), evidence)
+        self.assertEqual(body, (
+            '運賃が高いと通院の負担が増える．市は次期の運賃補助で駅から遠い地区を優先する．\n\n'
+            '補助の利用資格を抽選で割り当て，初年度の通院の変化を推定した．'
+            '対象世帯の年間通院回数への平均効果は+2.0回（標準誤差は0.3回）である．'
+            '駅から遠い地区と駅に近い地区の通院回数への効果差（前者−後者）は+2.5回で，'
+            '前者の推定値は+3.5回，後者は+1.0回となる．'
+            '対象世帯の年間交通費への効果は−20 USDである．補助で通院にかかる交通費が下がった．\n\n'
+            '甲（2022）は通院距離を調べた．本稿は運賃補助の効果を駅までの距離別に推定する．\n'
+        ))
+        self.assertEqual(self.pair()[0], body.rstrip('\n').encode('utf-8'))
+
+        saved = self.pair()
+        comparison = data['results'][1]['comparison']
+        del comparison['to_quantity']
+        draft.write_text(json.dumps(data))
+        proc, result = self.cli('publish-intro', self.path, draft, '--session', 's')
+        self.assertEqual(proc.returncode, 1)
+        self.assertEqual(result['code'], 'INPUT_ERROR')
+        self.assertIn('publish-intro', result['repair_command'])
+        self.assertEqual(self.pair(), saved)
+
+        del comparison['from_quantity']
+        del data['interpretation']
+        draft.write_text(json.dumps(data))
+        proc, body = self.cli('publish-intro', self.path, draft, '--session', 's')
+        self.assertEqual(proc.returncode, 0, proc.stdout or proc.stderr)
+        self.assertIn('駅から遠い地区と駅に近い地区の通院回数への効果差（前者−後者）は+2.5回となる．', body)
+        self.assertEqual(len(body.split('\n\n')), 3)
+
+    def test_publish_targeted_intro_places_signed_gap_next_to_priority(self):
+        draft = self.root / 'work/topic-draft.json'
+        data = {
+            'stakes': '急な坂道があると，高齢者はバス停まで歩きにくい．',
+            'policy_contrast': {
+                'label': 'バス利用率への効果差', 'quantity': '−2.5', 'unit': 'パーセントポイント',
+                'comparison': {'from': '坂の少ない地区', 'to': '坂の多い地区',
+                               'from_quantity': '+0.5', 'to_quantity': '+3.0'},
+            },
+            'decision': '市は高齢者のバス利用を増やすため，坂の多い地区で停留所を優先して増設する．',
+            'design': '増設地区と非増設地区を比較し，初年度の効果を推定した．',
+            'results': [{'label': 'バス利用率への平均効果', 'quantity': '+1.8', 'unit': 'パーセントポイント',
+                         'precision': '標準誤差は0.4パーセントポイント'}],
+            'contribution': '甲（2022）は坂道の多い地区の移動を調べた．本稿は停留所増設の効果を推定する．',
+        }
+        draft.write_text(json.dumps(data))
+        proc, body = self.cli('publish-targeted-intro', self.path, draft, '--session', 's')
+        self.assertEqual(proc.returncode, 0, proc.stdout or proc.stderr)
+        opening, evidence, contribution = body.rstrip('\n').split('\n\n')
+        self.assertEqual(opening, data['stakes'] +
+                         '坂の少ない地区と坂の多い地区のバス利用率への効果差（前者−後者）は−2.5パーセントポイントで，'
+                         '前者の推定値は+0.5パーセントポイント，後者は+3.0パーセントポイントである．' +
+                         data['decision'])
+        self.assertEqual(evidence, data['design'] +
+                         'バス利用率への平均効果は+1.8パーセントポイント（標準誤差は0.4パーセントポイント）である．')
+        self.assertEqual(contribution, data['contribution'])
+        saved = self.pair()
+        self.assertEqual(saved[0], body.rstrip('\n').encode('utf-8'))
+
+        del data['policy_contrast']['comparison']
+        draft.write_text(json.dumps(data))
+        proc, result = self.cli('publish-targeted-intro', self.path, draft, '--session', 's')
+        self.assertEqual(proc.returncode, 1)
+        self.assertEqual(result['code'], 'INPUT_ERROR')
+        self.assertIn('policy_contrast', ' '.join(result['missing_fields']))
+        self.assertEqual(self.pair(), saved)
+
+    def test_finish_returns_the_versioned_structure_once(self):
+        metadata = {'genre': 'short_talk', 'research_type': 'empirical', 'language': 'en',
+                    'format': 'quarto', 'exhibit_ids': []}
+        text = '<!-- ers-structure ' + json.dumps(metadata) + ' -->\n'
+        titles = {'question_answer': 'Question and answer: Entry falls',
+                  'comparison': 'Comparison: Compare applicants around the cutoff',
+                  'consequence': 'Economic consequence: Fewer firms enter'}
+        for slot, title in titles.items():
+            row = {'slot': slot, 'primary_message_id': slot}
+            if slot == 'comparison':
+                row['claim_id'] = 'unsupported-comparison'
+                row['source_references'] = [{'path': 'missing.json', 'keys': ['estimate']}]
+            text += '\n# ' + title + '\n\n<!-- ers-slot ' + json.dumps(row) + ' -->\n\nEntry falls.\n'
+        proc, first = self.cli('finish', self.path, '--session', 's', body=text)
+        self.assertEqual(proc.returncode, 0, proc.stderr or first)
+        self.assertEqual(first['structure_details'][0]['outline'][0]['primary_message_id'], 'question_answer')
+        missing = first['structure_details'][0]['placement_catalog']['unresolved']
+        self.assertEqual([item['claim_id'] for item in missing], ['unsupported-comparison'])
+        self.assertEqual(first['structures'][0]['body_sha256'], first['answer_sha256'])
+        _, second = self.cli('finish', self.path, '--session', 's', body=text)
+        self.assertEqual(first['structures'], second['structures'])
+        self.assertNotIn('structure_details', second)
+        broken = text + '\n# New frame\n\nEntry rises.\n'
+        _, repair = self.cli('finish', self.path, '--session', 's', body=broken)
+        self.assertEqual(repair['code'], 'STRUCTURE_REPAIR')
+        self.assertEqual(repair['structures'][0]['unassigned_frames'], [4])
+        _, repeated = self.cli('finish', self.path, '--session', 's', body=broken)
+        self.assertNotIn('structures', repeated)
+
+    def test_validation_inspection_and_publication_preserve_pair(self):
+        ordinary = 'The reported result depends on rainfall.'
+        proc,result=self.cli('finish',self.path,'--session','s',body=ordinary)
+        self.assertEqual(proc.returncode,0)
+        self.assertNotIn('review',result)
+        proc,result=self.cli('finish',self.path,'--session','s','--inspect',body=ordinary)
+        self.assertEqual(proc.returncode,0)
+        self.assertEqual({hit['rule'] for hit in result['review']},{'unresolved-direction-review'})
+        check.finish(self.path,'Adopt A.','s')
+        original=self.path.read_text()
+        pair=self.pair()
+        for body,code in [('', 'EMPTY_BODY'),('Perhaps the result is not identified.','PROSE_REPAIR')]:
+            proc,result=self.cli('finish',self.path,'--session','s','--inspect',body=body)
+            self.assertNotEqual(proc.returncode,0)
+            self.assertEqual(result['code'],code)
+            self.assertIn('--session s',result['repair_command'])
+            self.assertEqual(pair,self.pair())
+        self.assertTrue({'en-uncertainty', 'en-affirmative-predicate'} <=
+                        {hit['rule'] for hit in result['marked_passages']})
+        self.assertIn('Keep every number, unit, sign and fact', result['writing_instruction'])
+        self.path.write_text(original.replace('Specification changes: 0','Specification changes:'))
+        proc,result=self.cli('finish',self.path,'--session','s',body='Adopt A.')
+        self.assertEqual(result['code'],'REQUIRED_FIELDS')
+        self.assertTrue(result['missing_fields'])
+        self.assertEqual(pair,self.pair())
+        self.path.write_text(original)
+        replace=os.replace
+        def fail_receipt(source,destination):
+            if str(destination).endswith('-state.json'):
+                raise OSError('receipt publication')
+            replace(source,destination)
+        with patch.object(check.os,'replace',side_effect=fail_receipt), self.assertRaises(check.FinishError):
+            check.finish(self.path,'Adopt B.','s')
+        self.assertEqual(pair,self.pair())
+
+    def test_finish_fixes_recorded_files_and_offers_one_combined_repair(self):
+        report = self.root / 'work/market report.qmd'
+        report.write_text('---\ntitle: Notably, Delve\n---\nIn conclusion, the estimate is crucial.\n')
+        slides = self.root / 'work/slides.tex'
+        slides.write_text('結論から言うと，，価格は10円です。\\textbf{おそらく}\n')
+        self.path.write_text(self.path.read_text().replace('## 7. Expression\n', (
+            '## 7. Expression\nDeliverable and its path: `work/market report.qmd`\n'
+            '- [Slides](work/slides.tex)\n')))
+        draft = 'In summary, the result is seamless.'
+        proc, result = self.cli('finish', self.path, '--session', 's', body=draft)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(result['code'], 'PROSE_REPAIR')
+        self.assertTrue({'en-seamless', 'en-crucial', 'en-ornament'} <=
+                        {hit['rule'] for hit in result['marked_passages']})
+        self.assertFalse(check.answer_paths(self.path)[0].exists())
+        self.assertEqual(report.read_text(), '---\ntitle: Notably, Delve\n---\n\n')
+        self.assertEqual(result['draft_after_deletion'], '')
+        self.assertEqual(slides.read_text(), '価格は10円です。\\textbf{おそらく}\n')
+
+        proc, result = self.cli('finish', self.path, '--session', 's', body=draft)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(result['code'], 'PROSE_REPAIR_INCOMPLETE')
+        self.assertNotIn('writing_instruction', result)
+        self.assertFalse(check.answer_paths(self.path)[0].exists())
+        report.write_text('---\ntitle: Notably, Delve\n---\nThe estimate is 4.2%.\n')
+        body = 'The price fell by 4.2%.'
+        proc, result = self.cli('finish', self.path, '--session', 's', body=body)
+        self.assertEqual(proc.returncode, 0)
+        self.assertEqual(result['answer_sha256'], check.sha(body))
+        self.assertEqual(self.event('Stop', last_assistant_message=body), {})
+
+    def test_protected_spans_and_read_only_count(self):
+        document = self.root / 'work/protected.md'
+        protected = ('---\ntitle: Delve\n---\n```python\n# crucial\n```\n'
+                     '> It is important to note. — Source: [Article](https://example.com/source)\n'
+                     '`likely_may` $crucial$ \\[delve\\] \\begin{equation}delve\\end{equation}\n'
+                     '「念のため」 “seamless” \\textbf[crucial]{Notably {delve}}\n'
+                     'https://example.com/notably 線形反応 may-index and likelihood.\n')
+        text = protected + 'In summary, the the price is not 10 USD.\n'
+        document.write_text(text)
+        stats = slop.count([document])
+        self.assertEqual(stats['total'], 4, stats)
+        self.assertEqual(stats['block'], 2, stats)
+        self.assertEqual(stats['by_rule']['en-affirmative-predicate'], 1)
+        self.assertEqual(document.read_text(), text)
+        cleaned, report = slop.fix(text, document, inspect=True)
+        self.assertEqual(cleaned, protected + 'The price is not 10 USD.\n')
+        self.assertEqual(report['flagged'], [
+            {'rule': 'en-affirmative-predicate', 'line': len(protected.splitlines()) + 1,
+             'text': 'not', 'category': 'negation'}])
+
+    def test_python_fallback_flags_undefined_names_after_code_cleanup(self):
+        path = self.root / 'work/model.py'
+        source = ('# TODO\n'
+                  'def model():\n'
+                  '    return estimate\n'
+                  '    pass\n'
+                  '    # TODO: document the estimate\n')
+        with patch.object(slop.shutil, 'which', return_value=None):
+            cleaned, report = slop.fix(source, path)
+        self.assertEqual(cleaned, 'def model():\n    return estimate\n    # TODO: document the estimate\n')
+        self.assertEqual({hit['rule'] for hit in report['fixed']}, {'py-todo-placeholder', 'py-unreachable-pass'})
+        self.assertEqual([(hit['rule'], hit['line']) for hit in report['flagged']], [('py-undefined-name', 2)])
+
+    def test_binding_task_switch_and_timestamp(self):
+        os.utime(self.path,(1,1))
+        original=self.path.read_bytes(),self.path.stat().st_mtime_ns
+        proc,_=self.cli('bind-worksheet',self.path,'--session','s')
+        self.assertEqual(proc.returncode,0)
+        other=self.root/'work/other.md'
+        other.write_text(self.path.read_text())
+        check.finish(self.path,'Adopt A.','s')
+        self.assertEqual(self.event('Stop',last_assistant_message='Adopt A.'),{})
+        self.assertEqual(original,(self.path.read_bytes(),self.path.stat().st_mtime_ns))
+        self.event('UserPromptSubmit',prompt='question B')
+        self.assertEqual(self.event('Stop')['code'],'BINDING_REQUIRED')
+        check.bind_worksheet(other,'s')
+        self.event('UserPromptSubmit',prompt='question A')
+        self.assertEqual(check.load_state('s')['worksheet'],str(self.path))
+        self.assertEqual(self.event('Stop',last_assistant_message='Adopt A.'),{})
+        self.event('SessionStart')
+        self.assertEqual(check.load_state('s')['completion'],'completed')
+        self.event('UserPromptSubmit',prompt='question B')
+        self.assertEqual(check.load_state('s')['worksheet'],str(other))
+        self.assertEqual(check.load_state('s')['blocks'],1)
+
+    def test_session_start_lists_five_newest_open_worksheets(self):
+        work = self.root / 'work'
+        self.path.unlink()
+        for status in ('open', 'closed'):
+            for index in range(6):
+                path = work / f'{status}-{index}.md'
+                path.write_text(f'Status: {status}\nCurrent step: 2\nNext action: {status} task {index}\n')
+                timestamp = index + (10 if status == 'closed' else 1)
+                os.utime(path, (timestamp, timestamp))
+        context = self.event('SessionStart')['hookSpecificOutput']['additionalContext']
+        entries = [f'open-{index}.md: step 2; next: open task {index}' for index in range(5, 0, -1)]
+        self.assertTrue(context.endswith(' | '.join(entries)), context)
+
+    def test_pg2_context_and_short_finish(self):
+        start = self.event('SessionStart', source='startup')['hookSpecificOutput']['additionalContext']
+        self.assertLessEqual(len(start), 1600 + len(check.writing_record()))
+        self.assertIn(check.sha(check.writing_record()), check.load_state('s')['context_seen'])
+        self.assertNotIn('publish-referee', start)
+        prompt = 'Write an English referee report with labeled quantities.'
+        first = self.event('UserPromptSubmit', prompt=prompt)['hookSpecificOutput']['additionalContext']
+        again = self.event('UserPromptSubmit', prompt=prompt)['hookSpecificOutput']['additionalContext']
+        self.assertIn('publish-referee', first)
+        self.assertNotIn('publish-referee', again)
+        self.assertNotIn('publish-brief', first)
+        active = check.load_state('s')['active_task']
+        self.event('UserPromptSubmit', prompt='continue')
+        self.assertEqual(check.load_state('s')['active_task'], active)
+        self.event('UserPromptSubmit', prompt='相談員を午後に移すべきか。')
+        bad = 'ご質問は相談員を午後に移すべきかです。\n\nまとめると、相談員を午後へ移します。'
+        with self.assertRaises(check.FinishError) as error:
+            check.finish(self.path, bad, 's')
+        self.assertEqual(error.exception.result['code'], 'PROSE_REPAIR')
+        self.assertEqual(check.finish(self.path, '午後へ相談員を1人移す。早期入所が38件増える。', 's')['status'], 'finished')
+
+    def test_pg2_continuation_keeps_the_approved_private_target(self):
+        target = {'path': str(self.root / 'report.md'), 'source': 'report.md', 'kind': 'markdown',
+                  'extension': '.md', 'visibility': 'private', 'destination': 'private',
+                  'repository': str(self.root), 'branch': 'round4'}
+        self.event('UserPromptSubmit', prompt='Store the report.\ndelivery-authority: ' + json.dumps(target))
+        original = check.load_state('s')
+        self.event('UserPromptSubmit', prompt='同じ枝に保存して。')
+        continued = check.load_state('s')
+        self.assertEqual(continued['active_task'], original['active_task'])
+        self.assertEqual(continued['delivery_authorities'], [target])
+        ask = '同じファイルを同じ枝に保存してよいですか。'
+        self.assertIn('APPROVAL_ALREADY_GRANTED',
+                      {row['code'] for row in check.conduct.lint_report(ask, self.root, state=continued)})
+        self.event('UserPromptSubmit', prompt='New task: store a public report.')
+        self.assertNotIn('delivery_authorities', check.load_state('s'))
+
+    def test_pg2_sequential_request_blocks_child_launch(self):
+        launch = {'tool_name': 'spawn_agent'}
+        self.event('UserPromptSubmit', prompt='Work sequentially. Do not start subagents.')
+        self.assertEqual(self.event('PreToolUse', **launch)['hookSpecificOutput']['permissionDecision'], 'deny')
+        self.assertEqual(self.event('PreToolUse', tool_name='Read'), {})
+        self.event('UserPromptSubmit', prompt='Delegate the reading.')
+        self.assertEqual(self.event('PreToolUse', **launch), {})
+
+    def test_pg2_registered_choice_and_effect(self):
+        choice = dict(objective='利益', unit='円', selected='704円', options=[
+            {'action': '704円', 'feasible': True, 'value': 120000},
+            {'action': '1,000円', 'feasible': True, 'value': 0}])
+        effect = dict(design='RD', assignment='得点', threshold=60, outcome='就業率',
+                      population='60点近傍', period='2026', unit='pp', treated=53, comparison=50)
+        original = self.path.read_text()
+        for label, record, passed, failed in (
+            ('Decision calculation', choice, '704円を採用する。利益は1,000円より12万円増える。',
+             '最適価格は704円だが、情報を集めてから選ぶ。'),
+            ('Effect calculation', effect, '60点の割当閾値を使った。処置は就業率を+3.0ポイント変えた。',
+             '固定効果推定の係数を採用する。'),
+        ):
+            self.path.write_text(original.replace('Specification changes: 0', 'Specification changes: 0\n'
+                                                  + label + ': ' + json.dumps(record, ensure_ascii=False)))
+            self.assertEqual(check.finish(self.path, passed, 's')['status'], 'finished')
+            with self.assertRaises(check.FinishError) as error:
+                check.finish(self.path, failed, 's')
+            self.assertEqual(error.exception.result['code'], 'CALCULATION_MISMATCH')
+
+    def test_complete_current_body_identity(self):
+        body='First paragraph.\n'+('x'*21000)+'Tail.'
+        check.finish(self.path,body,'s')
+        self.assertEqual(self.event('Stop',last_assistant_message=body+'\r\n'),{})
+        for changed in [body.replace('First','Changed'),body[:-5],'',body.replace('First ','First  '),body[:20500]+'y'+body[20501:]]:
+            state=check.load_state('s'); state['blocks']=0; check.save_state('s',state)
+            result=self.event('Stop',last_assistant_message=changed)
+            self.assertEqual(result['code'],'FINAL_BODY_MISMATCH')
+            self.assertTrue(result['repair_command'].startswith('cat '))
+        self.assertEqual(self.event('Stop',last_assistant_message=body),{})
+        self.assertEqual(self.event('Stop',last_assistant_message=body+'x')['code'],'FINAL_BODY_MISMATCH')
+
+    def test_all_stop_reasons_share_limit_and_repair(self):
+        original=self.path.read_text()
+        for reason in ['RECEIPT_MISSING','STALE_DECISION','STALE_ANSWER','FINAL_BODY_MISMATCH','alternating']:
+            with self.subTest(reason=reason):
+                self.path.write_text(original)
+                state=check.load_state('s');state.update(blocks=0,reason_counts={});check.save_state('s',state)
+                for index in range(4):
+                    self.path.write_text(original)
+                    check.finish(self.path,'Adopt A.','s')
+                    selected=reason if reason!='alternating' else ['RECEIPT_MISSING','STALE_DECISION','STALE_ANSWER','FINAL_BODY_MISMATCH'][index]
+                    if selected=='RECEIPT_MISSING': check.answer_paths(self.path)[1].unlink()
+                    if selected=='STALE_DECISION': self.path.write_text(original.replace('adopt A','adopt B'))
+                    if selected=='STALE_ANSWER': check.answer_paths(self.path)[0].write_text('edited')
+                    result=self.event('Stop',last_assistant_message='changed' if selected=='FINAL_BODY_MISMATCH' else 'Adopt A.')
+                    self.assertEqual(result.get('decision'), 'block' if index<3 else None)
+                    self.assertEqual(result['code'],selected if index<3 else 'RETRY_LIMIT')
+                self.path.write_text(original)
+                check.finish(self.path,'Adopt A.','s')
+                self.assertEqual(self.event('Stop',last_assistant_message='Adopt A.'),{})
+                self.assertEqual(check.load_state('s')['completion'],'completed')
+
+    def test_open_work_legacy_help_and_pretool_binding(self):
+        self.assertEqual(self.event('PreToolUse',tool_name='Edit',tool_input={'file_path':str(self.root/'script.py')})['hookSpecificOutput']['permissionDecision'],'deny')
+        check.bind_worksheet(self.path,'s')
+        self.path.write_text(self.path.read_text().replace('Status: closed','Status: open'))
+        self.assertEqual(self.event('Stop')['code'],'WORKSHEET_OPEN')
+        self.event('UserPromptSubmit', prompt='pause')
+        self.assertEqual(self.event('Stop'),{})
+        self.event('UserPromptSubmit', prompt='question A')
+        check.finish(self.path,'Adopt A.','s')
+        answer,receipt=check.answer_paths(self.path)
+        record=json.loads(receipt.read_text());record['stage']='drafted';receipt.write_text(json.dumps(record))
+        self.assertEqual(check.closing_problems(check.worksheet_header(self.path.read_text())), [])
+        self.assertEqual(self.event('Stop',last_assistant_message='Adopt A.'),{})
+        for args in [('--help',),('finish','--help'),('bind-worksheet','--help')]:
+            proc,_=self.cli(*args)
+            self.assertEqual(proc.returncode,0)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,130 @@
+% !TEX program = lualatex
+\documentclass[unicode, t, 12pt, aspectratio=169, unknownkeysallowed]{beamer}
+
+\usepackage{color}
+\usepackage{luatexja}
+\usepackage{comment}
+\usepackage{natbib}
+
+\usepackage[haranoaji,deluxe,scale=1]{luatexja-preset}
+\usepackage{appendixnumberbeamer}
+\renewcommand{\kanjifamilydefault}{\gtdefault}
+\renewcommand{\refname}{}
+\renewcommand{\bibsection}{}
+
+\usetheme[numbering=fraction]{metropolis}
+\usefonttheme[onlymath]{serif}
+
+\definecolor{Waseda}{HTML}{922E41}
+\definecolor{Orange}{HTML}{CF4A30}
+\setbeamercolor{alerted text}{fg=Orange}
+\setbeamercolor{frametitle}{bg=Waseda}
+\geometry{paperwidth=960bp,paperheight=540bp}
+\setbeamersize{text margin left=54bp,text margin right=54bp}
+\newcommand{\ersbodyfontsize}{28}\newcommand{\ersbodyleading}{35}
+\newcommand{\ersframetitlefont}{\fontsize{32}{40}\selectfont}
+\newcommand{\erstitlefont}{\fontsize{40}{48}\selectfont}
+\DeclareMathSizes{28}{28}{20}{14}
+\makeatletter
+\renewcommand\normalsize{\@setfontsize\normalsize{\ersbodyfontsize}{\ersbodyleading}}
+\makeatother
+\setbeamerfont{normal text}{size=\normalsize}
+\setbeamerfont{itemize/enumerate body}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\normalsize}
+\setbeamerfont{title}{size=\erstitlefont}
+\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamerfont{frametitle}{size=\ersframetitlefont,series=\bfseries}
+\setbeamerfont{author}{size=\normalsize}
+\setbeamerfont{institute}{size=\normalsize}
+\setbeamerfont{date}{size=\normalsize}
+\setbeamerfont{caption}{size=\normalsize}
+\setbeamerfont{footnote}{size=\normalsize}
+\AtBeginDocument{\normalsize}
+
+%% BEGIN TITLE
+\title{Title}
+\subtitle{Subtitle}
+\author{Author}
+\institute{University}
+\date{\today}
+%% END TITLE
+
+%%%%% SLOTS
+\providecommand{\slot}[1]{{\color{gray}\itshape\ensuremath{\langle}#1\ensuremath{\rangle}}}
+%%%%% DOCUMENT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{amsmath}
+\begin{document}
+
+\begin{frame}[plain,b]
+ \titlepage
+\end{frame}
+
+%% BEGIN BODY
+% ers-structure {"genre":"seminar","research_type":"empirical","language":"en","format":"beamer","exhibit_ids":[]}
+
+\begin{frame}{Motivation: [State the primary message]}
+% ers-slot {"slot":"motivation","primary_message_id":"motivation","message_role":"motivation","exhibit_ids":[],"quantities":[]}
+\slot{Motivation}
+\end{frame}
+
+\begin{frame}{Research question: [State the primary message]}
+% ers-slot {"slot":"question","primary_message_id":"question","message_role":"question","exhibit_ids":[],"quantities":[]}
+\slot{Research question}
+\end{frame}
+
+\begin{frame}{Results preview: [State the primary message]}
+% ers-slot {"slot":"preview","primary_message_id":"preview","message_role":"answer","exhibit_ids":[],"quantities":[]}
+\slot{Results preview}
+\end{frame}
+
+\begin{frame}{Institutional setting: [State the primary message]}
+% ers-slot {"slot":"setting","primary_message_id":"setting","message_role":"definition","exhibit_ids":[],"quantities":[]}
+\slot{Institutional setting}
+\end{frame}
+
+\begin{frame}{Data and sample: [State the primary message]}
+% ers-slot {"slot":"data","primary_message_id":"data","message_role":"definition","exhibit_ids":[],"quantities":[]}
+\slot{Data and sample}
+\end{frame}
+
+\begin{frame}{Identification: [State the primary message]}
+% ers-slot {"slot":"identification","primary_message_id":"identification","message_role":"comparison","exhibit_ids":[],"quantities":[]}
+\slot{Identification}
+\end{frame}
+
+\begin{frame}{Main results: [State the primary message]}
+% ers-slot {"slot":"results","primary_message_id":"results","message_role":"estimate","exhibit_ids":[],"quantities":[]}
+\slot{Main results}
+\end{frame}
+
+\begin{frame}{Mechanism: [State the primary message]}
+% ers-slot {"slot":"mechanism","primary_message_id":"mechanism","message_role":"mechanism","exhibit_ids":[],"quantities":[]}
+\slot{Mechanism}
+\end{frame}
+
+\begin{frame}{Robustness: [State the primary message]}
+% ers-slot {"slot":"robustness","primary_message_id":"robustness","message_role":"comparison","exhibit_ids":[],"quantities":[]}
+\slot{Robustness}
+\end{frame}
+
+\begin{frame}{Conclusion: [State the primary message]}
+% ers-slot {"slot":"conclusion","primary_message_id":"conclusion","message_role":"consequence","exhibit_ids":[],"quantities":[]}
+\slot{Conclusion}
+\end{frame}
+%% END BODY
+
+\appendix
+
+%% BEGIN BIBLIOGRAPHY
+\IfFileExists{../bibliography.bib}{
+\begin{frame}{References}
+    \normalsize
+    \bibliography{../bibliography}  % Bibliography file (usually '*.bib')
+    \bibliographystyle{../paper/ecta-fullname} % Style BST file
+
+\end{frame}
+}{}
+%% END BIBLIOGRAPHY
+
+\end{document}

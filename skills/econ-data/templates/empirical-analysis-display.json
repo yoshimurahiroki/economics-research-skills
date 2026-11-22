@@ -1,0 +1,14 @@
+{
+  "workforce-bins": {},
+  "workforce-residual-bins": {},
+  "workforce-smooth": {},
+  "workforce-spline": {},
+  "workforce-ecdf": {"y_limits": [0, 1.02]},
+  "workforce-calibration": {"x_limits": [0, 1.02], "y_limits": [0, 1.02]},
+  "workforce-raw": {},
+  "workforce-within": {},
+  "workforce-residual": {},
+  "workforce-diagnostic": {},
+  "regional-calendar": {},
+  "regional-event-rate": {}
+}

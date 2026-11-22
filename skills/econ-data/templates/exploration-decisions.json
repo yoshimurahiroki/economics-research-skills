@@ -1,0 +1,202 @@
+{
+  "D01": {
+    "observation": "二群の平均差",
+    "operation": "群別N・中央値・分位点と共通軸の密度を並べる",
+    "comparison": "位置と尾部の寄与"
+  },
+  "D02": {
+    "observation": "平均差に比べ中央値差が小さい",
+    "operation": "上位分位点差と上位主体の総量寄与を求める",
+    "comparison": "上裾の寄与"
+  },
+  "D03": {
+    "observation": "二群の分布が交差",
+    "operation": "分位点ごとの群間差を描く",
+    "comparison": "順位が反転する分位"
+  },
+  "D04": {
+    "observation": "群間の標本規模差",
+    "operation": "人数と群内割合を並べる",
+    "comparison": "規模と行動割合"
+  },
+  "D05": {
+    "observation": "件数差に比べ率の差が小さい",
+    "operation": "曝露階級別の率を算出し共通構成で標準化する",
+    "comparison": "分母の寄与"
+  },
+  "D06": {
+    "observation": "セルの率が極端",
+    "operation": "分子・分母・セルNを表示する",
+    "comparison": "小分母と活動の集中"
+  },
+  "D07": {
+    "observation": "極端な高価格",
+    "operation": "同じ品質・立地・面積・時点で価格を比較する",
+    "comparison": "品質構成と価格設定"
+  },
+  "D08": {
+    "observation": "低価格の候補",
+    "operation": "同じ属性群における相対価格順位を計算する",
+    "comparison": "比較可能な財の価格差"
+  },
+  "D09": {
+    "observation": "厚い右裾",
+    "operation": "元尺度・対数軸・ECDF・上位シェアを比較する",
+    "comparison": "規模集中と尺度"
+  },
+  "D10": {
+    "observation": "複数の山",
+    "operation": "商品・市場・主体属性で層別して分布を描く",
+    "comparison": "各市場の混合"
+  },
+  "D11": {
+    "observation": "ゼロの集中",
+    "operation": "参加率と参加者の平均・分布を求める",
+    "comparison": "参加と利用強度"
+  },
+  "D12": {
+    "observation": "閾値付近の集中",
+    "operation": "閾値の両側に共通の細かなビンを当てる",
+    "comparison": "制度・料金・丸め"
+  },
+  "D13": {
+    "observation": "端点の集中",
+    "operation": "端点割合を計算し尺度と制度を照合する",
+    "comparison": "実態と打切り"
+  },
+  "D14": {
+    "observation": "群別の分散差",
+    "operation": "群別SD・IQR・分位点を並べる",
+    "comparison": "変動が集中する主体"
+  },
+  "D15": {
+    "observation": "非線形の散布",
+    "operation": "ビン別平均・局所平均と制度境界を描く",
+    "comparison": "単調性・曲率・閾値"
+  },
+  "D16": {
+    "observation": "全体で相関",
+    "operation": "理論上の共通要因で層別した散布図を描く",
+    "comparison": "属性内の関係"
+  },
+  "D17": {
+    "observation": "層別で符号反転",
+    "operation": "比較群ごとの層シェアを描く",
+    "comparison": "構成変化の寄与"
+  },
+  "D18": {
+    "observation": "特定群で強い関係",
+    "operation": "群別の条件付平均と分位点を求める",
+    "comparison": "制約と代替"
+  },
+  "D19": {
+    "observation": "算出式が関係を作る候補",
+    "operation": "分子・分母を展開し共通成分を照合する",
+    "comparison": "定義で生じる関係"
+  },
+  "D20": {
+    "observation": "同一概念の代理指標が乖離",
+    "operation": "指標対の散布と乖離の大きい群を出す",
+    "comparison": "測定対象の対応"
+  },
+  "D21": {
+    "observation": "全体と群内の推移が乖離",
+    "operation": "固定構成平均・群別平均・構成比を求める",
+    "comparison": "率と構成の寄与"
+  },
+  "D22": {
+    "observation": "総量と平均が逆方向",
+    "operation": "主体数と主体当たり量の積に分解する",
+    "comparison": "規模と強度の寄与"
+  },
+  "D23": {
+    "observation": "シェアと水準が逆方向",
+    "operation": "対象財・代替財・全体量を並べる",
+    "comparison": "自財と他財の動き"
+  },
+  "D24": {
+    "observation": "施行前に変化",
+    "operation": "周知日・施行日・同時期の制度・季節を並べる",
+    "comparison": "先行対応と同時変化"
+  },
+  "D25": {
+    "observation": "施行直後に集中",
+    "operation": "短い時間幅で対象財と関連財の推移を描く",
+    "comparison": "購入時点の移動と一時調整"
+  },
+  "D26": {
+    "observation": "緩やかな時間変化",
+    "operation": "イベント時間と曝露別の系列を描く",
+    "comparison": "学習・調整費用・普及"
+  },
+  "D27": {
+    "observation": "高年齢層で低水準",
+    "operation": "同じ出生コーホートの推移を描く",
+    "comparison": "年齢・コーホート・選択"
+  },
+  "D28": {
+    "observation": "時点間の対象数の変動",
+    "operation": "参入・継続・退出主体の件数と結果を求める",
+    "comparison": "主体内変化と標本入替"
+  },
+  "D29": {
+    "observation": "地域高値の偏り",
+    "operation": "人口・対象者・施設数当たりの率を描く",
+    "comparison": "地域規模の寄与"
+  },
+  "D30": {
+    "observation": "近隣で水準が近い",
+    "operation": "市場圏・距離帯・制度境界を重ねる",
+    "comparison": "取引圏と行政区分"
+  },
+  "D31": {
+    "observation": "一部の国が上位",
+    "operation": "項目別得点・分布・構成を比較する",
+    "comparison": "指標の成分寄与"
+  },
+  "D32": {
+    "observation": "所有形態に沿う品質差",
+    "operation": "企業規模×所有形態の条件付平均を求める",
+    "comparison": "所有と規模の組合せ"
+  },
+  "D33": {
+    "observation": "規模別に成果が変わる",
+    "operation": "企業規模ビンごとの平均と分布を描く",
+    "comparison": "曲率と大企業の寄与"
+  },
+  "D34": {
+    "observation": "同時分布が対角に集中",
+    "operation": "周辺度数による期待値と実績の差を描く",
+    "comparison": "組合せ固有の集中"
+  },
+  "D35": {
+    "observation": "図の仕様で結論が動く",
+    "operation": "分母・軸・尺度を共通にして再表示する",
+    "comparison": "結論を動かす設定"
+  },
+  "D36": {
+    "observation": "既存論文とパターンが乖離",
+    "operation": "対象・期間・測定・標本の対応を調べる",
+    "comparison": "調査環境と観察された現象"
+  },
+  "D37": {
+    "observation": "全体で予想した関係が薄い",
+    "operation": "理論に沿って閾値・異質性・代替指標を一件調べる",
+    "comparison": "全体平均で相殺される関係"
+  },
+  "D38": {
+    "observation": "極端値の由来を要確認",
+    "operation": "原票・辞書・類似主体の値を照合する",
+    "comparison": "記録仕様と対象の特性"
+  },
+  "D39": {
+    "observation": "分母の選択で順位が反転",
+    "operation": "総額・一人当たり・一件当たりを並べる",
+    "comparison": "各指標が測る経済概念"
+  },
+  "D40": {
+    "observation": "特定群に収録の空白",
+    "operation": "記録を生む行動と収録資格を調べる",
+    "comparison": "参加と観測選択"
+  }
+}

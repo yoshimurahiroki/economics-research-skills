@@ -1,0 +1,6 @@
+interface:
+  display_name: "Economics Writing"
+  short_description: "Find economics sources first; borrow and imitate prose and visuals"
+  default_prompt: "Select a $econ-writing operation (compose, revise, translate, convert, guidance, explain, profile) and follow its instructions in SKILL.md."
+policy:
+  allow_implicit_invocation: true

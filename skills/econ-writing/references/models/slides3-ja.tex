@@ -1,0 +1,130 @@
+% !TEX program = lualatex
+% Model three-slide deck (result, mechanism, consequence) (Japanese). Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.
+% Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 32pt, frame titles 36pt (template Japanese switch).
+\documentclass[unicode, t, 12pt, aspectratio=169, unknownkeysallowed]{beamer}
+%\includeonlyframes{current}
+
+\usepackage{color}
+\usepackage{luatexja}
+\usepackage{comment}
+\usepackage{natbib}
+
+\usepackage[haranoaji,deluxe,scale=1]{luatexja-preset}
+\usepackage{appendixnumberbeamer}
+\renewcommand{\kanjifamilydefault}{\gtdefault}
+\renewcommand{\refname}{}
+\renewcommand{\bibsection}{}
+
+\usetheme[numbering=fraction]{metropolis}
+\usefonttheme[onlymath]{serif}
+
+\definecolor{Waseda}{HTML}{922E41}
+\definecolor{Orange}{HTML}{CF4A30}
+\setbeamercolor{alerted text}{fg=Orange}
+\setbeamercolor{frametitle}{bg=Waseda}
+\geometry{paperwidth=960bp,paperheight=540bp}
+\setbeamersize{text margin left=54bp,text margin right=54bp}
+%% BEGIN LANGUAGE
+% Japanese decks set larger type: a Japanese character carries more content than a Latin one.
+\newif\ifersjapanese
+\ersjapanesetrue
+%% END LANGUAGE
+\ifersjapanese
+  \newcommand{\ersbodyfontsize}{32}\newcommand{\ersbodyleading}{40}
+  \newcommand{\ersframetitlefont}{\fontsize{36}{44}\selectfont}
+  \newcommand{\erstitlefont}{\fontsize{44}{54}\selectfont}
+  \DeclareMathSizes{32}{32}{22}{16}
+\else
+  \newcommand{\ersbodyfontsize}{28}\newcommand{\ersbodyleading}{35}
+  \newcommand{\ersframetitlefont}{\fontsize{32}{40}\selectfont}
+  \newcommand{\erstitlefont}{\fontsize{40}{48}\selectfont}
+  \DeclareMathSizes{28}{28}{20}{14}
+\fi
+\makeatletter
+\renewcommand\normalsize{\@setfontsize\normalsize{\ersbodyfontsize}{\ersbodyleading}}
+\makeatother
+\setbeamerfont{normal text}{size=\normalsize}
+\setbeamerfont{itemize/enumerate body}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\normalsize}
+\setbeamerfont{title}{size=\erstitlefont}
+\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamerfont{frametitle}{size=\ersframetitlefont,series=\bfseries}
+\setbeamerfont{author}{size=\normalsize}
+\setbeamerfont{institute}{size=\normalsize}
+\setbeamerfont{date}{size=\normalsize}
+\setbeamerfont{caption}{size=\normalsize}
+\setbeamerfont{footnote}{size=\normalsize}
+\AtBeginDocument{\normalsize}
+
+%% MODEL ADDITIONS (model content uses the template format above)
+\usepackage{tikz}
+\definecolor{Control}{HTML}{9A9A9A}
+\newcommand{\ersbig}{\fontsize{60}{66}\selectfont\bfseries}
+% Three headline numbers: \erstiles{n1}{label1}{n2}{label2}{n3}{label3}
+\newcommand{\erstile}[3]{%
+  \draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);
+  \node[Waseda] at (#1+134,170) {\ersbig #2};
+  \node[text width=236bp,align=center] at (#1+134,70) {#3};}
+\newcommand{\erstiles}[6]{%
+  \begin{tikzpicture}[x=1bp,y=1bp]
+    \erstile{0}{#1}{#2}\erstile{284}{#3}{#4}\erstile{568}{#5}{#6}
+  \end{tikzpicture}}
+
+\title{福祉は犯罪を防ぐか}
+\subtitle{18歳でSSIを打ち切られた若者}
+\author{Manasi Deshpande・Michael Mueller-Smith}
+\institute{\textit{Quarterly Journal of Economics} 137(4)、2022年}
+\date{}
+\usepackage{amsmath}
+\begin{document}
+
+\begin{frame}[plain,b]
+  \titlepage
+\end{frame}
+
+% ers-structure {"genre":"short_talk","research_type":"empirical","language":"ja","format":"beamer","exhibit_ids":["crime_outcomes","crime_and_work","fiscal_ledger"],"storyline_id":"ssi_removal"}
+
+\begin{frame}{問いと答え：SSI打ち切りで刑事訴追が20\%増える}
+% ers-slot {"slot":"question_answer","primary_message_id":"charges","message_role":"answer","exhibit_ids":["crime_outcomes"],"quantities":[{"id":"charges_increase","role":"main"}]}
+18歳でSSIを失うと、その後の犯罪はどれだけ増えるか。
+
+\vspace{20bp}
+  \erstiles{+20\%}{20年間の\\刑事訴追}{+60\%}{所得目的の\\訴追}{+60\%}{年間の\\収監確率}
+\end{frame}
+
+\begin{frame}{比較：所得目的の訴追は就労より大きく増える}
+% ers-slot {"slot":"comparison","primary_message_id":"income_replacement","message_role":"comparison","exhibit_ids":["crime_and_work"],"quantities":[{"id":"early_income_crime_gap","role":"main"},{"id":"late_income_crime_gap","role":"main"},{"id":"illicit_income_charge_change","role":"main"},{"id":"steady_employment_change","role":"main"}]}
+  \begin{itemize}
+    \item 所得目的の訴追確率の差は3.6から5.7\%ポイントへ広がる
+  \end{itemize}
+  \vspace{20bp}
+  \begin{tikzpicture}[x=1bp,y=1bp]
+    \node[right] at (0,200) {所得目的の違法行為での訴追};
+    \fill[Waseda] (0,120) rectangle ++({9.3*60},50); \node[right] at ({9.3*60+8},145) {\bfseries +9.3ポイント};
+    \node[right] at (0,80) {最低賃金水準の安定就労};
+    \fill[Control] (0,0) rectangle ++({4.4*60},50); \node[right] at ({4.4*60+8},25) {\bfseries +4.4ポイント};
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{経済的帰結：打ち切り1件で社会は77,500ドルを失う}
+% ers-slot {"slot":"consequence","primary_message_id":"fiscal_cost","message_role":"consequence","exhibit_ids":["fiscal_ledger"],"quantities":[{"id":"gross_saving","role":"main"},{"id":"enforcement_cost","role":"main"},{"id":"victim_cost","role":"main"},{"id":"enforcement_and_victims","role":"main"},{"id":"social_loss","role":"main"},{"id":"enforcement_offset","role":"main"}]}
+  \centering
+  \begin{tikzpicture}[x=1bp,y=1bp]
+    \def\s{3.0}
+    \node[left] at (0,230) {節約};
+    \fill[Control] (10,205) rectangle ++({49.1*\s},50); \node[right] at ({10+49.1*\s},230) {49,100ドル};
+    \node[left] at (0,140) {執行費用};
+    \fill[Waseda] (10,115) rectangle ++({41.0*\s},50); \node[right] at ({10+41.0*\s},140) {41,000ドル};
+    \node[left] at (0,50) {＋被害者費用};
+    \fill[Waseda] (10,25) rectangle ++({41.0*\s},50);
+    \fill[Orange] ({10+41.0*\s},25) rectangle ++({85.6*\s},50); \node[right] at ({10+126.6*\s},50) {126,600ドル};
+  \end{tikzpicture}
+
+  \raggedright
+  \alert{政策：18歳での打ち切りを止める}\\ 打ち切り1件で社会は77,500ドルを失う
+
+  執行費用は節約の84\%を相殺する。
+\end{frame}
+
+\end{document}

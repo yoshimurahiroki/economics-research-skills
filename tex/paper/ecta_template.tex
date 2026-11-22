@@ -1,0 +1,141 @@
+% !TEX program = lualatex
+% Econometrica manuscript on the Econometric Society class (econsocart.cls,
+% econsocart.cfg, ecta-fullname.bst). Option [draft] typesets the submission
+% version; [final] the prepublication version. Grey angle-bracket slots mark
+% the content each sentence carries.
+\documentclass[ecta,nameyear,draft]{econsocart}
+
+\RequirePackage[colorlinks,citecolor=blue,linkcolor=blue,urlcolor=blue,pagebackref]{hyperref}
+\usepackage{luatexja-fontspec}
+\usepackage{xcolor}
+\usepackage{amssymb}
+\usepackage{bm}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{threeparttable}
+\ifdefined\abovecaptionskip\else\newlength{\abovecaptionskip}\fi
+\usepackage{graphicx}
+\newcommand{\hiddenlabel}[1]{\refstepcounter{equation}\label{#1}}
+\newcommand{\hiddenfiglabel}[1]{\refstepcounter{figure}\label{#1}}
+\newcommand{\hiddentablabel}[1]{\refstepcounter{table}\label{#1}}
+
+\startlocaldefs
+\newcommand{\econtheorem}[3]{\ifcsname #1\endcsname\else\theoremstyle{#2}\newtheorem{#1}{#3}\fi}
+\econtheorem{assumption}{plain}{Assumption}
+\econtheorem{proposition}{plain}{Proposition}
+\econtheorem{lemma}{plain}{Lemma}
+\econtheorem{corollary}{plain}{Corollary}
+\econtheorem{definition}{remark}{Definition}
+\econtheorem{example}{remark}{Example}
+\ifdefined\slot\else\DeclareRobustCommand{\slot}[1]{{\color{gray}\itshape\ensuremath{\langle}#1\ensuremath{\rangle}}}\fi
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\endlocaldefs
+
+\begin{document}
+
+\begin{frontmatter}
+
+%% BEGIN TITLE
+\title{Title}
+\runtitle{\slot{Running title}}
+%% END TITLE
+
+\begin{aug}
+%% BEGIN AUTHORS
+\author[id=au1,addressref={add1}]{\fnms{First}~\snm{Author}\ead[label=e1]{author@university.edu}}
+\address[id=add1]{\orgdiv{Department of Economics}, \orgname{University}}
+%% END AUTHORS
+
+%% BEGIN SUPPORT
+\support{\slot{Acknowledgments and funding, as supplied by the authors.}}
+%% END SUPPORT
+
+%% BEGIN ABSTRACT
+\begin{abstract}
+% ers-slot {"slot":"abstract","primary_message_id":"abstract","message_role":"answer","exhibit_ids":[],"quantities":[]}
+\slot{Abstract}
+\end{abstract}
+%% END ABSTRACT
+
+%% BEGIN KEYWORDS
+\begin{keyword}
+\kwd{\slot{Keyword}}
+\end{keyword}
+%% END KEYWORDS
+
+\end{aug}
+
+\end{frontmatter}
+
+%% BEGIN BODY
+% ers-structure {"genre":"paper","research_type":"empirical","language":"en","format":"ecta","exhibit_ids":[]}
+
+\section{Introduction}
+% ers-slot {"slot":"introduction","primary_message_id":"introduction","message_role":"question","exhibit_ids":[],"quantities":[]}
+
+% ers-move {"slot":"intro_motivation","primary_message_id":"intro_motivation","message_role":"question","exhibit_ids":[],"quantities":[]}
+\slot{Motivation and question}
+
+% ers-move {"slot":"intro_method","primary_message_id":"intro_method","message_role":"comparison","exhibit_ids":[],"quantities":[]}
+\slot{Design and method}
+
+% ers-move {"slot":"intro_findings","primary_message_id":"intro_findings","message_role":"answer","exhibit_ids":[],"quantities":[]}
+\slot{Principal findings}
+
+% ers-move {"slot":"contribution","primary_message_id":"contribution","message_role":"contribution","exhibit_ids":[],"quantities":[]}
+\slot{Contribution}
+
+\section{Institutional setting}
+% ers-slot {"slot":"setting","primary_message_id":"setting","message_role":"definition","exhibit_ids":[],"quantities":[]}
+
+\slot{Institutional setting}
+
+\section{Data and sample}
+% ers-slot {"slot":"data","primary_message_id":"data","message_role":"definition","exhibit_ids":[],"quantities":[]}
+
+\slot{Data and sample}
+
+\section{Model}
+% ers-slot {"slot":"model","primary_message_id":"model","message_role":"assumption","exhibit_ids":[],"quantities":[]}
+
+\slot{Model}
+
+\section{Identification}
+% ers-slot {"slot":"identification","primary_message_id":"identification","message_role":"comparison","exhibit_ids":[],"quantities":[]}
+
+\slot{Identification}
+
+\section{Estimation and inference}
+% ers-slot {"slot":"estimation","primary_message_id":"estimation","message_role":"estimator","exhibit_ids":[],"quantities":[]}
+
+\slot{Estimation and inference}
+
+\section{Main results}
+% ers-slot {"slot":"results","primary_message_id":"results","message_role":"estimate","exhibit_ids":[],"quantities":[]}
+
+\slot{Main results}
+
+\section{Robustness}
+% ers-slot {"slot":"robustness","primary_message_id":"robustness","message_role":"comparison","exhibit_ids":[],"quantities":[]}
+
+\slot{Robustness}
+
+\section{Mechanism}
+% ers-slot {"slot":"mechanism","primary_message_id":"mechanism","message_role":"mechanism","exhibit_ids":[],"quantities":[]}
+
+\slot{Mechanism}
+
+\section{Conclusion}
+% ers-slot {"slot":"conclusion","primary_message_id":"conclusion","message_role":"consequence","exhibit_ids":[],"quantities":[]}
+
+\slot{Conclusion}
+%% END BODY
+
+%% BEGIN BIBLIOGRAPHY
+\bibliographystyle{ecta-fullname}
+\bibliography{../bibliography}
+%% END BIBLIOGRAPHY
+
+\end{document}

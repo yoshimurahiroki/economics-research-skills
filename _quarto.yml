@@ -1,0 +1,16 @@
+project:
+  type: default
+  render:
+    - "**/*.qmd"
+    - "!skills/econ-writing/references/models/research-publication/**"
+
+format:
+  pdf:
+    pdf-engine: lualatex
+    template: tex/paper/pandoc_template.latex
+    documentclass: econsocart
+    cite-method: natbib
+    biblio-style: ecta-fullname
+
+execute:
+  warning: true

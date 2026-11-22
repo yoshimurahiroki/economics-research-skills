@@ -1,0 +1,1337 @@
+#!/usr/bin/env python3
+"""Apply the economics task procedure and verify its completion."""
+import argparse
+import shlex
+import tempfile
+import hashlib
+import importlib.util
+import json
+import os
+import re
+import sys
+import time
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+_conduct_spec = importlib.util.spec_from_file_location('ers_conduct', Path(__file__).resolve().parent / 'conduct.py')
+conduct = importlib.util.module_from_spec(_conduct_spec)
+_conduct_spec.loader.exec_module(conduct)
+
+COORDINATOR = (
+    'Coordinator role. Follow AGENTS.md and runtime/REPORT.md. Run evaluations sequentially in separate directories. '
+    'Code, development and file operations skip the worksheet. Complete authorized steps, decide reversible choices, '
+    'and record decisions in the report. Ask about scope changes, documented external blockers, user choices '
+    'and irreversible actions. Use CONDUCT_RUN for cited runs. Commit finished changes. '
+    'Use runtime/HANDOFF.md for authorized handoffs.'
+)
+POINTER = (
+    'Research role. Use AGENTS.md, the stages in runtime/ECONOMIST.md and the task skill. '
+    'Reuse settled work and record sources and knowledge IDs in work/<topic>.md per runtime/WORKSHEET.md. '
+    'Apply runtime/WRITING.md section 3 from the first message, retrieve exemplars at stage 7 '
+    'and use section 5 to finish the selected genre. Complete the worksheet header and return the saved body. '
+    'Reuse delivered sections with the registry reader in the same session.'
+)
+
+
+def reading_requested(prompt):
+    return (not re.search(r'推定結果.*説明文を書', prompt)
+            and conduct.load_component('claim_record').READING_REQUEST.search(prompt))
+
+
+def route_registry():
+    root = Path(__file__).resolve().parent.parent
+    spec = importlib.util.spec_from_file_location('ers_route_registry', root / 'scripts/route_registry.py')
+    registry = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(registry)
+    return registry
+
+
+def entry_route(prompt, continued=()):
+    root = Path(__file__).resolve().parent.parent
+    route = route_registry().select_request_route(root, prompt, continued=continued)
+    if not route and reading_requested(prompt):
+        route = ['econ-writing:explain', 'paper_reading']
+        if re.search(r'実証|\bempirical\b', prompt, re.I):
+            route.append('paper_empirical')
+    return route
+
+
+def route_command(route, session, *, stage='entry', restore=False):
+    root = Path(__file__).resolve().parent.parent
+    layout = ['--layout', 'installed'] if root.name == '.agents' else []
+    selector, *options = route
+    argv = ['python3', str(root / 'scripts/route_registry.py'), *layout, 'read', selector, '--session', session]
+    if ':' in selector or '.' not in selector:
+        argv.extend(['--stage', stage])
+    argv.extend(arg for option in options if not option.startswith(('publish-', 'finish-'))
+                for arg in ('--condition', option))
+    cwd = root.parent if layout else root
+    return route_registry().command_in(cwd, argv + (['--restore'] if restore else []))
+
+
+def project_feedback_context(cwd):
+    location = Path(cwd).resolve()
+    for root in (location, *location.parents):
+        if (root / 'project-board.md').is_file():
+            here = Path(__file__).resolve().parent
+            module_dir = here.parent / 'harness'
+            tools = str(module_dir if (module_dir / 'project_board.py').is_file() else here)
+            sys.path.insert(0, tools)
+            try:
+                return conduct.load_component('project_board').feedback_context(root, location)
+            except (OSError, ValueError):
+                return 'Rerun feedback import | ' + os.path.relpath(root / 'board.md', location)
+            finally:
+                sys.path.remove(tools)
+        if (root / '.git').exists():
+            break
+    return ''
+
+
+def curation_hook(cwd, event):
+    module = conduct.load_component('research_curation')
+    root = module.project_root(cwd)
+    try:
+        if root:
+            if event == 'Stop':
+                problems = module.check(root, queue=True)
+                if problems:
+                    return {'decision': 'block', 'reason': json.dumps(problems, ensure_ascii=False)}
+            else:
+                return module.hook_context(root, event)
+        elif event == 'SessionStart':
+            return module.repository_maintenance(cwd)
+    except (OSError, ValueError, KeyError) as exc:
+        problem = f'Curation: {exc}'
+        return {'decision': 'block', 'reason': problem} if event == 'Stop' else problem
+    return ''
+
+
+def writing_record():
+    """WRITING.md's all-stage record: the direct-claim rules every research message follows (sent once per session)."""
+    directory = Path(__file__).resolve().parent
+    for path in (directory.parent / 'runtime/WRITING.md', directory / 'ECON_WRITING.md'):
+        if path.is_file():
+            record = re.search(r'^\*\*All-stage record\.\*\* (.+)$', path.read_text(encoding='utf-8'), re.M)
+            if record:
+                return record.group(1)
+    return ''
+
+
+EXPLORATION = 'Classify the task as 定型 or 探索 and run 探索 tasks through skills/project-work/references/exploration.md.'
+PROBLEM_SETTING_ROUTE = 'project-exploration.all'
+PROBLEM_SETTING_CONTEXT = (
+    'Problem setting is 探索. Follow skills/project-work/references/exploration.md and its Problem-setting answer form.'
+)
+PROBLEM_SETTING_REQUEST = re.compile(
+    r'研究(?:課題|テーマ|の問い)(?:を|の)?[ \t]*(?:(?:いくつか|一つ|ひとつ|[0-9]+つ)[ \t]*)?'
+    r'(?:設定|提案|考え|立て|選|決め|探|挙げ|絞)'
+    r'|研究(?:課題|テーマ|の問い)は[ \t]*(?:何|どれ|どの)'
+    r'|(?:研究の)?問いを[ \t]*(?:立て|設定|提案|考え|選|決め|絞)'
+    r'|問題設定(?:を)?[ \t]*(?:して|せよ|し直|行|考え|提案|お願いします)'
+    r'|何に取り組(?:む|めば)|何を(?:研究|調べ|検討)(?:すべき|するべき|すれば|るべき|れば|しましょう)'
+    r'|\bwhat (?:to (?:study|research|investigate|work on)|should (?:I|we) (?:study|research|investigate|work on))\b'
+    r'|\b(?:propose|suggest|formulate|define|develop|choose|pick|find|set|identify|give me|need|come up with)'
+    r'(?:[ \t]+[\w\'-]+){0,5}[ \t]+research (?:questions?|topics?)\b'
+    r'|\bwhat (?:is|would be) (?:a|one) (?:[\w-]+[ \t]+){0,3}research (?:question|topic)\b',
+    re.I,
+)
+
+
+def problem_setting_requested(prompt):
+    request = re.sub(r'^\s*\{#econ\}', '', prompt).strip()
+    if re.fullmatch(r'(?:問題設定|research questions?|research topics?)[。.!?！？]?', request, re.I):
+        return True
+    if not PROBLEM_SETTING_REQUEST.search(request):
+        return False
+    prose = conduct.load_component('slop').fenced_prose(request)
+    prose = re.sub(r'^\s*>[^\n]*|「[^」]+」|『[^』]+』|`[^`\n]+`|“[^”]+”|"[^"\n]+"', '', prose, flags=re.M)
+    prose = re.sub(r'(?:\bExamples?|例えば|例)\s*[:：][^\n]*', '', prose, flags=re.I)
+    return bool(PROBLEM_SETTING_REQUEST.search(prose))
+
+
+def context_fragments(role, cwd, session, state, event, source):
+    common = (COORDINATOR.replace('CONDUCT_RUN',
+              'python3 ' + shlex.quote(str(Path(__file__).resolve().parent / 'conduct.py')) + ' run -- CMD')
+              if role == 'coordinator' else POINTER + ' Use --session ' + shlex.quote(session) + '.')
+    seen = set(state.get('context_seen', ())) if source not in {'compact', 'clear', 'fork'} else set()
+    fragments = [common + '\n' + EXPLORATION]
+    if role == 'research':
+        fragments.append(writing_record())
+    if event == 'UserPromptSubmit' and (route := state.get('entry_route')):
+        fragments.append('Start with `' + route_command(route, session) + '`.')
+        if route[0] == 'econ-workflow':
+            fragments.append('担当する操作か、今回納める成果物を指定してください。')
+        if route[0] == 'team.resumption':
+            fragments.append('Use conduct:handoff-brief via runtime/HANDOFF.md.')
+        if route[-1].startswith(('publish-', 'finish-')):
+            fragments.append(f'Finish with `{route[-1]}`.')
+        elif route[0] == 'econ-writing:explain' and role == 'research':
+            fragments.append('Finish with `hooks/check.py finish --claim-record` and the marked writer draft.')
+    new = [part for part in fragments if sha(part) not in seen]
+    state['context_seen'] = sorted(seen | {sha(part) for part in fragments})
+    lines = new or [role.capitalize() + ' role.']
+    if event == 'UserPromptSubmit' and state.get('problem_setting'):
+        lines.append(PROBLEM_SETTING_CONTEXT)
+    lines.append(depth_instruction(state.get('depth', False)))
+    if feedback := project_feedback_context(cwd):
+        lines.append(feedback)
+    if materials := curation_hook(cwd, event):
+        lines.append(materials)
+    if role == 'research' and (event == 'SessionStart' or state.get('resuming')):
+        registered = Path(state['worksheet']) if state.get('worksheet') else None
+        if registered and registered.is_file():
+            header = worksheet_header(registered.read_text(encoding='utf-8'))
+            status = label_value(header, 'Status').lower()
+            lines.append(f'Registered worksheet: {registered} ({status}, step {label_value(header, "Current step")}).')
+            if status == 'closed' and not answer_problem(registered):
+                lines.append('Saved answer: ' + str(answer_paths(registered)[0]))
+            elif status == 'open':
+                lines.append('Next action: ' + label_value(header, 'Next action'))
+                if state.get('reader_restore'):
+                    lines.append('Restore with `' + state['reader_restore'] + '`.')
+        elif event == 'SessionStart':
+            pending = open_worksheets(cwd)
+            if pending:
+                lead = ' Open worksheets (resume from their next action): '
+                limit = max(0, 1600 - len('\n'.join(lines)) - 1)
+                lines.append((lead + ' | '.join(pending))[:limit])
+    return '\n'.join(lines)
+
+
+SECTIONS = ['1. Situation and stakes', '2. Question', '3. Model', '4. Estimand and identification',
+            '5. Execution', '6. Interpretation and decision', '7. Expression']
+EDIT_TOOLS = {'Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'apply_patch'}
+MAX_STOP_BLOCKS = 3
+CLOSED_WORKSHEET = {'Status': 'closed', 'Current step': '7', 'Next action': 'none'}
+
+
+def sequential_requested(prompt):
+    return bool(re.search(r'\b(?:no subagents|without subagents|no child agents|do not (?:start|spawn|use) '
+                          r'(?:any )?(?:subagents|child agents)|one agent|run sequentially)\b'
+                          r'|(?:子|サブ)[ -]?エージェント(?:の起動)?(?:は|を)?(?:起動)?(?:禁止|しない)'
+                          r'|逐次実行|同時実行数\s*1', prompt, re.I))
+
+
+def delegation_tool(name):
+    return str(name).rsplit('__', 1)[-1].split('.')[-1].lower() in {
+        'agent', 'task', 'spawn_agent', 'followup_task', 'start_agent'}
+
+
+
+def depth_requested(prompt):
+    return prompt.lstrip().startswith('{#econ}')
+
+
+def depth_instruction(depth):
+    if depth:
+        return 'R1 depth is on for this turn. Treat the leading {#econ} as a switch and reason from the request that follows it.'
+    return 'R1 depth is off for this turn.'
+
+
+def state_path(session):
+    base = Path(os.environ.get('PLUGIN_DATA') or os.environ.get('CLAUDE_PLUGIN_DATA')
+                or Path.home() / '.local' / 'state' / 'econ-harness')
+    return base / (hashlib.sha256(str(session).encode('utf-8')).hexdigest()[:32] + '.json')
+
+
+def load_state(session):
+    try:
+        return json.loads(state_path(session).read_text(encoding='utf-8'))
+    except Exception:
+        return {'start': 0.0, 'blocks': 0}
+
+
+def save_state(session, state):
+    try:
+        path = state_path(session)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(state), encoding='utf-8')
+    except Exception:
+        pass
+
+
+def sections(text):
+    found, current = {}, None
+    for line in text.splitlines():
+        match = re.match(r'^##\s+(\d)\.', line)
+        if match:
+            index = int(match.group(1)) - 1
+            current = SECTIONS[index] if 0 <= index < len(SECTIONS) else None
+            if current:
+                found[current] = []
+            continue
+        if line.startswith('#'):
+            current = None
+        elif current:
+            found[current].append(line)
+    return found
+
+
+def label_text(lines, label, template):
+    """Text written under a label: its own line (template guidance excluded) and the lines that follow it up
+    to the next label or heading."""
+    out, inside = [], False
+    for line in lines:
+        stripped = line.strip()
+        if re.match(r'^\s*' + re.escape(label) + r'\s*[:：]', line):
+            inside = True
+            if stripped not in template:
+                out.append(re.sub(r'^[^:：]*[:：]\s*', '', stripped))
+            continue
+        if inside:
+            if stripped.startswith('#') or re.match(r'^[A-Z][^:：]{1,60}[:：]', stripped):
+                break
+            out.append(stripped)
+    return ' '.join(s for s in out if s).strip()
+
+
+def label_value(lines, label):
+    for line in lines:
+        match = re.match(r'^\s*' + re.escape(label) + r'\s*[:：]\s*(.*)$', line)
+        if match:
+            return match.group(1).strip()
+    return ''
+
+
+def worksheet_header(text):
+    return re.split(r'^##\s+1\.', text, maxsplit=1, flags=re.M)[0].splitlines()
+
+
+def filled(lines, *labels):
+    return any(value and not re.fullmatch(r'\([^()]*\)', value)
+               for label in labels if (value := label_value(lines, label)))
+
+
+def section_content(lines):
+    return any(line.strip() and not re.fullmatch(r'[^:：]+[:：]\s*(?:\([^()]*\))?', line.strip())
+               for line in lines)
+
+
+EDIT_FIELDS = (
+    ('Facts and magnitudes', 'Context consulted', 'Decision maker', 'G0'),
+    ('Question', 'Change under study', 'G2'),
+    ('Candidate models and fit to the case', 'Key condition (first-order, incentive, equilibrium)',
+     'Prediction and competing prediction', 'Knowledge units', 'G7'),
+)
+
+
+def edit_worksheet_problems(found):
+    problems = []
+    for section, labels in zip(SECTIONS, EDIT_FIELDS):
+        lines = found.get(section, [])
+        uses_labels = any(re.match(r'^\s*' + re.escape(label) + r'\s*[:：]', line)
+                          for label in labels for line in lines)
+        if not (filled(lines, *labels) if uses_labels else section_content(lines)):
+            problems.append(f'{section}: fill {labels[0]}')
+    return problems
+
+
+def finish_evidence_problems(found, text):
+    notes = '\n'.join(line for section in SECTIONS[:6] for line in found.get(section, []))
+    sources = re.search(r'\[(?:user|(?:context|literature|data):\s*[^\]\s][^\]]*)\]', notes)
+    problems = []
+    if not (sources or filled(found.get(SECTIONS[0], []), 'Context consulted', 'G1')
+            or filled(found.get(SECTIONS[4], []), 'Commands run and saved result files')):
+        problems.append(f'{SECTIONS[0]}: cite the sources used')
+    model = found.get(SECTIONS[2], [])
+    knowledge = label_value(model, 'Knowledge units')
+    cited = set(re.findall(r'\[knowledge:\s*([^\]\s]+)\s*\]', text))
+    recorded = set(re.findall(r'[A-Za-z0-9][A-Za-z0-9_-]*', knowledge))
+    if missing := sorted(cited - recorded):
+        problems.append(f'{SECTIONS[2]}: record Knowledge units ' + ', '.join(missing))
+    if filled(model, 'Candidate models and fit to the case') and not (knowledge or filled(model, 'G7')):
+        problems.append(f'{SECTIONS[2]}: record Knowledge units for the adopted model')
+    expression = found.get(SECTIONS[6], [])
+    exemplar_label = 'Exemplars used (structure, Japanese expression)'
+    if any(line.strip().startswith(exemplar_label) for line in expression) and not filled(expression, exemplar_label):
+        problems.append(f'{SECTIONS[6]}: record the exemplar IDs and expressions used')
+    return problems
+
+
+def worksheet_problems(cwd, start, upto, selected=None):
+    path = Path(selected) if selected else None
+    if path is None:
+        return None, ['BINDING_REQUIRED']
+    if not path.is_file():
+        return path, ['WORKSHEET_MISSING']
+    text = path.read_text(encoding='utf-8', errors='replace')
+    found, problems = sections(text), []
+    if upto >= 3:
+        problems.extend(conduct.load_component('formulation').validate(text, upto=upto))
+        problems.extend(edit_worksheet_problems(found))
+    if upto >= 7:
+        problems.extend(f'{section}: complete this section'
+                        for section in SECTIONS[3:] if not section_content(found.get(section, [])))
+        problems.extend(finish_evidence_problems(found, text))
+    if upto >= 6 and '6. Interpretation and decision' in found:
+        for label in ('Decision', 'Specification changes'):
+            if not filled(found['6. Interpretation and decision'], label):
+                problems.append(f'section 6 has no "{label}:" entry')
+    if upto >= 7:
+        header = worksheet_header(text)
+        status = label_value(header, 'Status').lower()
+        if status not in ('open', 'closed'):
+            problems.append('the header has no "Status: open" or "Status: closed" line')
+        elif status == 'open' and not label_value(header, 'Next action'):
+            problems.append('the worksheet is open and its header has no "Next action:"')
+    return path, problems
+
+
+def open_worksheets(cwd):
+    """Open worksheets and their next actions, consulted at session start so work resumes where it stopped."""
+    work = Path(cwd) / 'work'
+    out = []
+    paths = (path for path in work.glob('*.md') if path.is_file())
+    for path in sorted(paths, key=lambda p: (-p.stat().st_mtime_ns, p.name)):
+        header = worksheet_header(path.read_text(encoding='utf-8', errors='replace'))
+        if label_value(header, 'Status').lower() == 'open':
+            out.append(f'{path.name}: step {label_value(header, "Current step") or "?"}; next: '
+                       f'{label_value(header, "Next action") or "(not set)"}')
+            if len(out) == 5:
+                break
+    return out
+
+
+def edit_targets(payload):
+    tool_input = payload.get('tool_input') or {}
+    paths = [tool_input.get(key) for key in ('file_path', 'path', 'notebook_path') if tool_input.get(key)]
+    patch = tool_input.get('patch') or tool_input.get('input') or tool_input.get('command') or ''
+    if isinstance(patch, str):
+        paths += [p.strip() for p in re.findall(r'^\*\*\* (?:Add|Update|Delete) File:\s*(.+)$', patch, re.M)]
+    return [p for p in paths if isinstance(p, str)]
+
+
+def gated(path, cwd):
+    """Edits inside the project and outside work/ are gated; scratch and temporary files are not."""
+    root = Path(cwd).resolve()
+    target = (Path(path) if Path(path).is_absolute() else root / path).resolve()
+    return root in target.parents and (root / 'work') not in target.parents
+
+
+ARTIFACT_PATH = re.compile(
+    r'(?:`(?P<code>[^`\n]+)`|<(?P<angle>[^>\n]+)>|"(?P<quoted>[^"\n]+)"|(?P<bare>[^\s`<>";,、，()\[\]]+))'
+)
+
+
+def reading_artifact(path):
+    claim_record = conduct.load_component('claim_record')
+    body = path.read_text(encoding='utf-8')
+    if not claim_record.READING_GENRE.search(body):
+        return
+    try:
+        record = claim_record.read(path.with_name(path.stem + '-record.json'))
+        draft = path.with_name(path.stem + '-marked.md').read_text(encoding='utf-8')
+        output_format = {'.md': 'markdown', '.tex': 'beamer', '.qmd': 'quarto'}[path.suffix.lower()]
+        checked, trace = claim_record.check(record, draft, output_format)
+        if trace['pass'] and checked.rstrip() == body.rstrip():
+            return
+    except (OSError, ValueError) as exc:
+        raise ValueError(f'{path}: reading publication requires its claim record and passing marked draft') from exc
+    raise ValueError(f'{path}: reading publication differs from its passing marked draft')
+
+
+def clean_deliverables(body, final, worksheet=None, *, cwd=None, inspect=False, previous=None, edit_target=None):
+    directory = Path(__file__).resolve().parent
+    source = next(path for path in (directory.parent / 'harness/slop.py', directory / 'slop.py')
+                  if path.is_file())
+    spec = importlib.util.spec_from_file_location('ers_answer_slop', source)
+    slop = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(slop)
+    artifacts = []
+    if worksheet:
+        worksheet = Path(worksheet).resolve()
+        cwd = Path(cwd or next((parent.parent for parent in worksheet.parents if parent.name == 'work'),
+                               worksheet.parent))
+        found = sections(worksheet.read_text(encoding='utf-8'))
+        entry = label_text(found.get(SECTIONS[6], []), 'Deliverable and its path', set())
+        excluded = {worksheet, answer_paths(worksheet)[0].resolve(), Path(final).resolve(), edit_target}
+        for match in ARTIFACT_PATH.finditer(entry):
+            value = match['bare'].rstrip('.,。:：') if match['bare'] else match.group(match.lastgroup)
+            path = Path(value)
+            if path.suffix.lower() not in slop.ARTIFACTS:
+                continue
+            for candidate in (cwd / path, worksheet.parent / path):
+                if candidate.is_file():
+                    target = candidate.resolve()
+                    if (target not in excluded and target not in artifacts
+                            and not target.is_relative_to(cwd / '.agents/research')):
+                        artifacts.append(target)
+                    break
+    for artifact in artifacts:
+        if artifact.suffix.lower() in {'.md', '.tex', '.qmd'}:
+            reading_artifact(artifact)
+    return slop.fix_deliverables(body, final, artifacts, inspect=inspect, previous=previous)
+
+
+def marked_passages(reports):
+    return [{'file': report['file'], **hit} for report in reports for hit in report['flagged']]
+
+
+PROSE_REPAIR_INSTRUCTION = (
+    'Use the draft with flagged sentences deleted. Keep those sentences and their paraphrases out of the repair. '
+    'Keep every number, unit, sign and fact, including the relationship each quantity measures. '
+    'Resolve the marked code findings in their source files. '
+    'For a ja-ending-run or ja-short-run passage, join the sentences by their logical relation with したがって, そのため, '
+    'その結果, すなわち or 次に, and vary the sentence-final forms. For a ja-noun-chain sentence, open the noun list into '
+    'clauses with a subject and a verb. '
+    'For example, rewrite the finding about unfinished installations as '
+    '「工事完了前に承認された支払いを完了件数に数えた」.'
+)
+
+
+def answer_paths(worksheet):
+    return (worksheet.with_name(worksheet.stem + '-answer.md'),
+            worksheet.with_name(worksheet.stem + '-answer-state.json'))
+
+
+def decision_body(worksheet):
+    found = sections(worksheet.read_text(encoding='utf-8'))
+    for label in ('Decision', 'Specification changes'):
+        value = label_value(found.get(SECTIONS[5], []), label)
+        if not value or value.startswith('('):
+            raise ValueError('Fill section 6 ' + label + ' before committing the decision.')
+    return '\n'.join(line for section in SECTIONS[:6] for line in found.get(section, []))
+
+
+def answer_state(path):
+    return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
+
+
+def body_text(body):
+    return body.rstrip('\r\n')
+
+
+def sha(body):
+    return hashlib.sha256(body.encode('utf-8')).hexdigest()
+
+
+def decision_hash(worksheet):
+    return sha(decision_body(worksheet))
+
+
+def registered_finish(worksheet, session):
+    registered = load_state(session).get('finish_input', {})
+    return registered if worksheet and registered.get('worksheet') == str(Path(worksheet).resolve()) else {}
+
+
+def register_finish(args, format_name=None):
+    worksheet = Path(args.worksheet).resolve()
+    argv = ['python3', str(Path(__file__).resolve()), args.command, str(worksheet), '--session', args.session]
+    stdin = ''
+    if format_name:
+        argv.insert(4, str(args.draft.resolve()))
+        if getattr(args, 'max_words', None) is not None:
+            argv.extend(['--max-words', str(args.max_words)])
+    else:
+        if args.claim_record is not None:
+            argv.extend(['--claim-record', str(args.claim_record.resolve())])
+        if args.format:
+            argv.extend(['--format', args.format])
+        stdin = Path(os.path.realpath('/proc/self/fd/0'))
+        if not stdin.is_file():
+            stdin = worksheet.with_name(worksheet.stem + '-draft.md')
+    if args.inspect:
+        argv.append('--inspect')
+    if args.body:
+        argv.append('--body')
+    state = load_state(args.session)
+    state['finish_input'] = {'worksheet': str(worksheet), 'command': shlex.join(argv)
+                             + (' < ' + shlex.quote(str(stdin)) if stdin else ''),
+                             'format': format_name}
+    save_state(args.session, state)
+
+
+def repair(code, worksheet=None, session='default', missing=None, passages=None, inspect=False):
+    selected = str(worksheet) if worksheet else 'work/TOPIC.md'
+    command = ('python3 hooks/check.py finish ' + shlex.quote(selected) + ' --session ' +
+               shlex.quote(session) + (' --inspect' if inspect else '') + ' < ' + shlex.quote(str(Path(selected).with_name(Path(selected).stem + '-draft.md'))))
+    registered = registered_finish(worksheet, session)
+    command = registered.get('command', command)
+    if code == 'BINDING_REQUIRED':
+        command = 'python3 hooks/check.py bind-worksheet ' + shlex.quote(selected) + ' --session ' + shlex.quote(session)
+    if code == 'FINAL_BODY_MISMATCH' and worksheet:
+        command = 'cat ' + shlex.quote(str(answer_paths(Path(worksheet))[0]))
+    return {'status': 'blocked', 'code': code, 'worksheet': str(worksheet) if worksheet else None,
+            'missing_fields': missing or [], 'marked_passages': passages or [],
+            'expected_inputs': ['worksheet', registered['format'] + ' JSON draft' if registered.get('format')
+                                else 'complete UTF-8 body', 'session'],
+            'transition': 'repair', 'repair_command': command,
+            **({'procedure': 'runtime/WRITING.md section 2',
+                'writing_instruction': PROSE_REPAIR_INSTRUCTION} if code == 'PROSE_REPAIR' else {})}
+
+
+class FinishError(ValueError):
+    def __init__(self, result):
+        self.result = result
+        super().__init__(result['code'])
+
+
+def finish_structures(body, answer, receipt, reports, worksheet, session, state):
+    sources = [(answer, body)]
+    sources.extend((Path(report['file']), Path(report['file']).read_bytes().decode('utf-8'))
+                   for report in reports[1:] if Path(report['file']).suffix.lower() in {'.md', '.tex', '.qmd'})
+    sources = [(source, text) for source, text in sources if 'ers-structure' in text or
+               source.with_name(source.name + '.scalar-trace.json').is_file() or
+               source.name == 'content.md' and source.with_name('meeting.json').is_file()]
+    if not sources:
+        return [], []
+    directory = Path(__file__).resolve().parent
+    path = next(candidate for candidate in (directory.parent / 'harness/genre_structures.py',
+                                            directory / 'genre_structures.py') if candidate.is_file())
+    spec = importlib.util.spec_from_file_location('ers_genre_structures', path)
+    engine = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(engine)
+    saved, returned, blocked = [], [], []
+    try:
+        prior = answer_state(receipt).get('structures', [])
+    except (OSError, ValueError):
+        prior = []
+    try:
+        for source, text in sources:
+            trace_path = source.with_name(source.name + '.scalar-trace.json')
+            bundle = source.parent if source.name == 'content.md' and source.with_name('meeting.json').is_file() else None
+            trace = json.loads(trace_path.read_text(encoding='utf-8')) if trace_path.is_file() else None
+            root = next((parent.parent for parent in worksheet.parents if parent.name == 'work'), worksheet.parent)
+            if bundle:
+                engine_path = str(path.parent)
+                if engine_path not in sys.path:
+                    sys.path.insert(0, engine_path)
+                from research_meetings import bundle_placements, load_meeting
+                meeting, bodies, revision = load_meeting(bundle)
+                result = {'body_sha256': sha(text), 'pass': True, 'source_revision': revision,
+                          'placement_catalog': bundle_placements(root, meeting, bodies, trace=trace, body=text)}
+            else:
+                result = engine.inspect_structure(text, trace=trace, root=root)
+            if result is None:
+                continue
+            record = {key: result[key] for key in ('body_sha256', 'outline_sha256') if key in result}
+            record['path'] = str(source)
+            catalog = result.get('placement_catalog')
+            if catalog:
+                record['placement_catalog'] = {key: value for key, value in catalog.items() if key != 'unresolved'}
+                record['placement_findings_sha256'] = sha(json.dumps(catalog['unresolved'], sort_keys=True))
+            if result['pass']:
+                saved.append(record)
+                if record not in prior:
+                    if catalog and any(row.get('path') == str(source) and row.get('placement_findings_sha256') ==
+                                       record['placement_findings_sha256'] for row in prior):
+                        result = {**result, 'placement_catalog': record['placement_catalog']}
+                    returned.append({**result, 'path': str(source)})
+            else:
+                blocked.append({**result, 'path': str(source)})
+    except (KeyError, TypeError, ValueError) as exc:
+        raise FinishError(repair('STRUCTURE_INPUT', worksheet, session, [str(exc)])) from exc
+    if blocked:
+        key = sha(str(worksheet) + '\0' + json.dumps(blocked, ensure_ascii=False, sort_keys=True))
+        failure = repair('STRUCTURE_REPAIR', worksheet, session)
+        if state.get('structure_repair_sha256') != key:
+            state['structure_repair_sha256'] = key
+            save_state(session, state)
+            failure['structures'] = blocked
+        raise FinishError(failure)
+    return saved, returned
+
+
+def transfer_generation(path, root, store, result_id):
+    ledger = conduct.load_component('state')
+    store = ledger.relative(root, store)
+    tasks = json.loads((root / store).read_text(encoding='utf-8'))['tasks']
+    task = tasks.get(result_id, {})
+    outputs = task.get('outputs', {})
+    execution = outputs.get('research:execution', {}).get('value', {})
+    results = outputs.get('research:outputs', {}).get('value', {})
+    if task.get('status') != 'completed' or execution.get('returncode') != 0 or not results:
+        raise ValueError('Select the task ID of a completed research generation with saved outputs.')
+    for result in results.values():
+        if not ledger.output_current(root, tasks, result_id, result):
+            raise ValueError('The saved generation output changed: ' + result)
+    command = shlex.join(execution.get('argv') or [])
+    revision = execution.get('producer', {}).get('commit') or outputs['research:execution']['version']
+    provenance = f'Generation {result_id} at {revision} ({store})'
+    references = ', '.join(f'{name} `{result}`' for name, result in results.items())
+    entries = ((SECTIONS[4], 'Commands run and saved result files',
+                f'{provenance}; {command or "runner operation"} in {execution["cwd"]}; {references}'),
+               (SECTIONS[6], 'Deliverable and its path', references))
+    before = path.read_bytes().decode('utf-8')
+    text = before
+    for heading, label, value in entries:
+        start = re.search(r'(?m)^## +' + re.escape(heading[:2]) + r'[^\n]*$', text)
+        if not start:
+            raise ValueError('Complete the heading ' + heading + ' before transferring the generation.')
+        end = re.search(r'(?m)^#{1,2} ', text[start.end() + 1:])
+        stop = len(text) if end is None else start.end() + 1 + end.start()
+        entry = f'{label}: {value}'
+        original = text[start.end():stop]
+        if entry not in original.splitlines():
+            label_line = re.compile(r'(?m)^' + re.escape(label) + r':[^\n]*$')
+            updated = label_line.sub(lambda _: entry, original, count=1) if not filled(original.splitlines(), label) else original
+            if updated == original:
+                updated = original.rstrip('\n') + '\n' + entry + '\n\n'
+            text = text[:start.end()] + updated + text[stop:]
+    conduct.load_component('slop').write_change(path, before, text)
+
+
+def bind_worksheet(worksheet, session, *, create=False, generation=None, store='.agents/state/team.json'):
+    state = load_state(session)
+    selected = worksheet or state.get('worksheet')
+    if not selected:
+        raise FinishError(repair('BINDING_REQUIRED', session=session))
+    path = Path(selected).resolve()
+    if create and not path.exists():
+        hook = Path(__file__).resolve().parent
+        template = next((candidate for candidate in (hook.parent / 'runtime/WORKSHEET.md',
+                                                       hook.parent / 'WORKSHEET.md', hook / 'WORKSHEET.md')
+                         if candidate.is_file()), None)
+        if template is None:
+            raise ValueError('Restore the registered worksheet template before creating a worksheet.')
+        text = template.read_text(encoding='utf-8')
+        title = path.stem.replace('-', ' ').replace('_', ' ')
+        text = text[text.index('# <topic>'):].replace('# <topic>', '# ' + title, 1)
+        text = text.replace('Current step:\nNext action:', 'Current step: 1\nNext action: Fill section 1.', 1)
+        metadata = []
+        if route := state.get('entry_route'):
+            metadata.append('Operation: ' + route[0])
+            if {'formulation_situation', 'phenomenon_to_design'}.intersection(route):
+                text = text.replace('Formulation:\n', 'Formulation: active\n', 1)
+        if prompt := state.get('original_prompt'):
+            metadata.append('Request: ' + ' '.join(prompt.split()))
+        if metadata:
+            text = text.replace('Status: open', '\n'.join([*metadata, 'Status: open']), 1)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with path.open('x', encoding='utf-8') as stream:
+                stream.write(text)
+        except FileExistsError:
+            pass
+    if not path.is_file():
+        raise FinishError(repair('WORKSHEET_MISSING', path, session))
+    if generation:
+        transfer_generation(path, Path(state.get('project', Path.cwd())), store, generation)
+    if state.get('worksheet') != str(path):
+        state['worksheet'] = str(path)
+        save_state(session, state)
+    return {'status': 'bound', 'worksheet': str(path)}
+
+
+def draft_results(draft):
+    if not isinstance(draft, dict) or not isinstance(draft.get('results'), list) or not draft['results']:
+        raise ValueError('Supply a draft with a nonempty results list.')
+    return draft['results']
+
+
+def draft_fields(row, *keys):
+    values = [row.get(key) for key in keys] if isinstance(row, dict) else []
+    if len(values) != len(keys) or any(not isinstance(value, str) or not value.strip()
+                                       or value.splitlines() != [value] for value in values):
+        raise ValueError('Supply nonempty single-line text for ' + ', '.join(keys) + '.')
+    return [value.strip() for value in values]
+
+
+DRAFT_NUMBER = r'[+−-]?\s*(?:(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?|\.[0-9]+)'
+DRAFT_QUANTITY = re.compile(rf'{DRAFT_NUMBER}(?:\s*(?:[–—~〜～-]|to)\s*{DRAFT_NUMBER})?')
+
+
+def draft_quantity(row, *, signed=False):
+    label, value, unit = draft_fields(row, 'label', 'quantity', 'unit')
+    if not DRAFT_QUANTITY.fullmatch(value):
+        raise ValueError(f'Give {label} a numeric quantity.')
+    if (signed or 'comparison' in row or row.get('kind') in ('difference', 'change', 'effect')) and value[0] not in '+−-':
+        raise ValueError(f'Give {label} an explicitly signed quantity.')
+    return label, value, unit
+
+
+def validate_adopted_results(worksheet, draft):
+    if not worksheet.is_file() or not isinstance(draft, dict):
+        return
+    adopted = {}
+    found = sections(worksheet.read_text(encoding='utf-8'))
+    for row in conduct.records('\n'.join(found.get(SECTIONS[5], [])), 'Adopted result'):
+        key = row.get('result_id') or row.get('label')
+        if not isinstance(key, str) or not key or key in adopted:
+            raise ValueError('Give each adopted result a unique result_id or label in section 6.')
+        adopted[key] = row
+    rows = draft.get('results', [])
+    if not isinstance(rows, list):
+        return
+    if isinstance(draft.get('policy_contrast'), dict):
+        rows = [draft['policy_contrast'], *rows]
+    for index, row in enumerate(rows, 1):
+        if not isinstance(row, dict):
+            continue
+        key = row.get('result_id') or row.get('label')
+        saved = adopted.get(key) if isinstance(key, str) else None
+        if saved is None:
+            if adopted or 'result_id' in row:
+                raise ValueError(f'Result row {index}: select a result recorded in section 6.')
+        elif missing := [key for key in ('quantity', 'unit', 'sample', 'period', 'precision', 'comparison')
+                         if key in saved and row.get(key) != saved[key]]:
+            raise ValueError(f'Result row {index} disagrees with section 6: ' + ', '.join(missing))
+
+
+def labeled_lines(draft, *, signed=False):
+    lines = []
+    for row in draft_results(draft):
+        label, quantity, unit = draft_quantity(row, signed=signed)
+        line = f'{label} — {quantity} {unit}'
+        if 'comparison' in row:
+            start, end = draft_fields(row['comparison'], 'from', 'to')
+            line += f' ({start}–{end})'
+        lines.append(line)
+    return lines
+
+
+def labeled_body(draft):
+    paragraphs = labeled_lines(draft)
+    if 'recommendation' in draft:
+        label, action = draft_fields(draft['recommendation'], 'label', 'action')
+        paragraphs.append(f'{label} — {action}')
+    reason = draft.get('reason', '')
+    if not isinstance(reason, str):
+        raise ValueError('Supply reason as text.')
+    if reason.strip():
+        paragraphs.append(reason.strip())
+    return '\n\n'.join(paragraphs)
+
+
+def referee_body(draft):
+    finding, evidence, decision, implication = draft_fields(draft, 'finding', 'evidence', 'decision', 'implication')
+    return '\n\n'.join((f'{finding} {evidence}', *labeled_lines(draft), f'Editorial decision — {decision}', implication))
+
+
+def brief_body(draft):
+    decision, reason = draft_fields(draft, 'decision', 'reason')
+    implementation = draft.get('implementation')
+    if not isinstance(implementation, str) or not implementation.strip():
+        raise ValueError('Supply implementation as nonempty Markdown text.')
+    results = '\n'.join(f'- {line}' for line in labeled_lines(draft, signed=True))
+    return '\n\n'.join(('## Page 1 | Decision', decision, results, reason, '---',
+                        '## Page 2 | Implementation', implementation.strip()))
+
+
+def decision_reply_body(draft):
+    decision, mechanism, effect, change, derivation = draft_fields(
+        draft, 'decision', 'mechanism', 'effect', 'change', 'derivation')
+    if not re.fullmatch(rf'{DRAFT_QUANTITY.pattern}\s*(?:[^\W\d_][^\d]*|[%‰])?', change):
+        raise ValueError('Give change as a numeric quantity with its unit.')
+    if effect.count('{change}') != 1:
+        raise ValueError('Place {change} once in the effect sentence.')
+    effect = effect.replace('{change}', change)
+    paragraphs = []
+    for claim, reason in ((decision, mechanism), (effect, derivation)):
+        separator = '' if claim.rstrip('*_').endswith(('。', '．', '！', '？')) else ' '
+        paragraphs.append(claim + separator + reason)
+    return '\n\n'.join(paragraphs)
+
+
+def table_body(draft):
+    results = draft_results(draft)
+    headings = draft.get('headings', {'label': 'Outcome', 'estimate': 'Estimate',
+                                      'sample': 'Sample', 'period': 'Period'})
+    before, after = draft.get('before', ''), draft.get('after', '')
+    if not isinstance(before, str) or not isinstance(after, str):
+        raise ValueError('Supply before and after as Markdown text.')
+
+    def table_row(*cells):
+        return '| ' + ' | '.join(cell.replace('|', r'\|') for cell in cells) + ' |'
+
+    lines = [table_row(*draft_fields(headings, 'label', 'estimate', 'sample', 'period')),
+             '|---|---:|---|---|']
+    for row in results:
+        label, quantity, unit = draft_quantity(row)
+        sample, period = draft_fields(row, 'sample', 'period')
+        lines.append(table_row(label, f'{quantity} {unit}', sample, period))
+    return '\n\n'.join(part for part in (before.strip(), '\n'.join(lines), after.strip()) if part)
+
+
+def introduction_result(row, index=0):
+    """Write one result sentence and alternate its final form (ja-ending-run)."""
+    label, quantity, unit = draft_quantity(row)
+    if re.match(r'[A-Za-z]', unit):
+        unit = ' ' + unit
+    finding = f'{label}は'
+    group_estimates = ''
+    if 'comparison' in row:
+        pair = row['comparison']
+        start, end = draft_fields(pair, 'from', 'to')
+        finding = f'{start}と{end}の{label}（前者−後者）は'
+        if 'from_quantity' in pair or 'to_quantity' in pair:
+            first, second = draft_fields(pair, 'from_quantity', 'to_quantity')
+            if not all(re.fullmatch(DRAFT_NUMBER, value) for value in (quantity, first, second)):
+                raise ValueError(f'Give {label} point estimates for the comparison and each group.')
+            gap, left, right = (Decimal(re.sub(r'[,\s]', '', value.replace('−', '-'))) for value in (quantity, first, second))
+            if (left - right).quantize(gap) != gap:
+                raise ValueError(f'Give {label} as the first estimate minus the second.')
+            group_estimates = f'前者の推定値は{first}{unit}，後者は{second}{unit}'
+    precision = f'（{draft_fields(row, "precision")[0]}）' if 'precision' in row else ''
+    ending = 'となる' if index % 2 else 'である'
+    if group_estimates:
+        return f'{finding}{quantity}{unit}{precision}で，{group_estimates}{ending}．'
+    return f'{finding}{quantity}{unit}{precision}{ending}．'
+
+
+def introduction_body(draft, *, policy_contrast=''):
+    stakes, decision, design, contribution = draft_fields(draft, 'stakes', 'decision', 'design', 'contribution')
+    evidence = [design, *(introduction_result(row, index) for index, row in enumerate(draft_results(draft)))]
+    if 'interpretation' in draft:
+        evidence.extend(draft_fields(draft, 'interpretation'))
+    return '\n\n'.join((stakes + policy_contrast + decision, ''.join(evidence), contribution))
+
+
+def targeted_introduction_body(draft):
+    contrast = draft.get('policy_contrast') if isinstance(draft, dict) else None
+    if not isinstance(contrast, dict) or 'comparison' not in contrast:
+        raise ValueError('Supply policy_contrast with the signed effect gap and its comparison groups.')
+    return introduction_body(draft, policy_contrast=introduction_result(contrast))
+
+
+def closing_problems(header):
+    return [key for key, value in CLOSED_WORKSHEET.items() if label_value(header, key) != value]
+
+
+def finish(worksheet, body, session, inspect=False, *, include_body=False, max_words=None, claim_path=None, claim_format=None):
+    if max_words is not None and max_words < 1:
+        raise ValueError('Give --max-words a positive limit.')
+    worksheet = Path(worksheet).resolve()
+    _, problems = worksheet_problems(worksheet.parent.parent, 0, 7, worksheet)
+    if problems:
+        raise FinishError(repair('WORKSHEET_MISSING' if not worksheet.is_file() else 'REQUIRED_FIELDS', worksheet, session, problems))
+    worksheet_text = worksheet.read_text(encoding='utf-8')
+    header = worksheet_header(worksheet_text)
+    if label_value(header, 'Status').lower() == 'closed' and (missing := closing_problems(header)):
+        raise FinishError(repair('REQUIRED_FIELDS', worksheet, session, missing))
+    try:
+        decision = decision_body(worksheet)
+    except ValueError as exc:
+        raise FinishError(repair('REQUIRED_FIELDS', worksheet, session, [str(exc)])) from exc
+    body = body_text(body)
+    if not body.strip():
+        raise FinishError(repair('EMPTY_BODY', worksheet, session))
+    answer, receipt = answer_paths(worksheet)
+    state = load_state(session)
+    edit_target = None
+    if target := label_value(header, 'Edit target'):
+        root = Path(state.get('project', worksheet.parent.parent))
+        edit_target = (root / target).resolve()
+        candidates = label_text(sections(worksheet_text).get(SECTIONS[6], []), 'Deliverable and its path', set())
+        declared = {(root / (match['bare'] or match.group(match.lastgroup))).resolve()
+                    for match in ARTIFACT_PATH.finditer(candidates)}
+        if (state.get('worksheet') != str(worksheet) or not gated(edit_target, root)
+                or not edit_target.is_file() or edit_target not in declared):
+            raise FinishError(repair('REQUIRED_FIELDS', worksheet, session, ['Edit target / Deliverable and its path']))
+    claim_record = conduct.load_component('claim_record')
+    reading = (claim_record.READING_GENRE.search(body) or
+               reading_requested(state.get('original_prompt', '')))
+    if reading and claim_path is None:
+        raise ValueError('Finish a paper reading with --claim-record and the marked writer draft')
+    if claim_path is not None:
+        body, trace = claim_record.check(claim_record.read(claim_path), body, claim_format)
+        if not trace['pass']:
+            raise FinishError({**repair('CLAIM_TRACE_REPAIR', worksheet, session), **trace})
+        body = body_text(body)
+    traced_body = body if claim_path is not None else None
+    body, reports = clean_deliverables(body, answer, worksheet, inspect=inspect,
+                                       previous=state.get('prose_deletions'), edit_target=edit_target)
+    if traced_body is not None and body != traced_body:
+        raise ValueError('Publish the passing reading body verbatim')
+    conduct.remember_prose_deletions(state, reports)
+    if any(report.get('deletion') for report in reports):
+        save_state(session, state)
+    for label, check in (('Decision calculation', 'decision_record'), ('Effect calculation', 'effect_record')):
+        for row in conduct.records(decision, label):
+            artifacts = conduct.load_component('research_artifacts')
+            calculation_body = body
+            if check == 'effect_record' and row.get('unit') in ('分', 'min', 'minute', 'minutes'):
+                # Mark minute quantities before the unitless comparison so bare numbers cannot match.
+                calculation_body = re.sub(rf'({DRAFT_NUMBER})[ \t]*(?:分|min(?:ute)?s?\b)(短くなる|長くなる)?',
+                                          lambda m: '〔分〕' + m[1] + {None: '', '短くなる': '減る', '長くなる': '増える'}[m[2]],
+                                          body, flags=re.I)
+                row = {**row, 'unit': 'unitless', 'outcome': f'(?:{row.get("outcome") or "(?!)"}).*?〔分〕'}
+            if not getattr(artifacts, check)(row, calculation_body):
+                raise FinishError(repair('CALCULATION_MISMATCH', worksheet, session, [label]))
+    if max_words is not None:
+        words = sum(any(char.isalnum() for char in token) for token in body.split())
+        if words > max_words:
+            raise ValueError(f'The brief has {words} words. Shorten it to {max_words} words or fewer.')
+    if claim_path is None and state.get('prompt') and len(body) <= 1200 and not re.search(r'^## Page [12] \|', body, re.M):
+        slop = conduct.load_component('slop')
+        reports[0]['flagged'].extend(slop.reply_structure(body, state['prompt']))
+    passages = marked_passages(reports)
+    inspection = {'review': [{'file': report['file'], **hit}
+                             for report in reports for hit in report['review']]} if inspect else {}
+    if passages:
+        repeated = state.get('slop_repair_worksheet') == str(worksheet)
+        state['slop_repair_worksheet'] = str(worksheet)
+        save_state(session, state)
+        if repeated:
+            raise FinishError({**repair('PROSE_REPAIR_INCOMPLETE', worksheet, session, passages=passages),
+                               'draft_after_deletion': body, **inspection})
+        raise FinishError({**repair('PROSE_REPAIR', worksheet, session, passages=passages, inspect=inspect),
+                           'draft_after_deletion': body, **inspection})
+    for row in conduct.records(worksheet.read_text(encoding='utf-8'), 'Revision evidence'):
+        root = worksheet.parent.parent
+        try:
+            for key in ('original', 'contract'):
+                if not (root / row[key]).resolve().is_relative_to(root):
+                    raise ValueError('Revision evidence belongs to the worksheet project.')
+            original = (root / row['original']).read_text(encoding='utf-8')
+            contract = json.loads((root / row['contract']).read_text(encoding='utf-8'))
+            artifacts = conduct.load_component('research_artifacts')
+            if not artifacts.revision_matches(original, body, contract):
+                raise ValueError('The revision changed a saved result, quotation or equation.')
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            raise FinishError(repair('REVISION_MISMATCH', worksheet, session, [str(exc)])) from exc
+    record = {'stage': 'finished', 'decision_sha256': sha(decision), 'answer_sha256': sha(body)}
+    if claim_path is not None:
+        record['claim_trace'] = trace['trace']
+    structures, structure_details = finish_structures(body, answer, receipt, reports, worksheet, session, state)
+    if structures:
+        record['structures'] = structures
+    if edit_target:
+        record.setdefault('structures', []).append({'path': str(edit_target), 'body_sha256': sha(body)})
+    closing = worksheet_text
+    if label_value(header, 'Status').lower() == 'open':
+        before = '\n'.join(header)
+        for key, value in CLOSED_WORKSHEET.items():
+            label = re.compile(r'^[ \t]*' + re.escape(key) + r'[ \t]*[:：][^\n]*$', re.M)
+            line = f'{key}: {value}'
+            before = label.sub(lambda _: line, before, count=1) if label.search(before) else before + '\n' + line
+        closing = before + '\n' + worksheet_text[len('\n'.join(header)) + 1:]
+    updates = {answer: body.encode(), receipt: (json.dumps(record) + '\n').encode(),
+               worksheet: closing.encode()}
+    if edit_target:
+        updates[edit_target] = body.encode()
+    previous = {path: path.read_bytes() if path.exists() else None for path in updates}
+    staged, written = {}, []
+    try:
+        if previous[worksheet] != worksheet_text.encode():
+            raise OSError('Worksheet changed during publication')
+        for path, data in updates.items():
+            if data == previous[path]:
+                continue
+            with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+                staged[path] = Path(stream.name)
+                if previous[path] is not None:
+                    os.fchmod(stream.fileno(), path.stat().st_mode & 0o777)
+                stream.write(data)
+        for path, source in staged.items():
+            os.replace(source, path)
+            written.append(path)
+    except OSError as exc:
+        for path in reversed(written):
+            data = previous[path]
+            if data is None:
+                path.unlink(missing_ok=True)
+            else:
+                path.write_bytes(data)
+        raise FinishError(repair('PUBLICATION_FAILED', worksheet, session)) from exc
+    finally:
+        for path in staged.values():
+            path.unlink(missing_ok=True)
+    bind_worksheet(worksheet, session)
+    return {'status': 'finished', 'worksheet': str(worksheet), 'answer_path': str(answer),
+            'receipt_path': str(receipt), **record, **inspection,
+            **({'body': body} if include_body else {}),
+            **({'structure_details': structure_details} if structure_details else {}),
+            'action': 'Return the complete saved body.'}
+
+
+def answer_problem(worksheet):
+    answer, receipt = answer_paths(worksheet)
+    try:
+        state = answer_state(receipt)
+        if state.get('stage') not in ('finished', 'drafted'):
+            return 'RECEIPT_MISSING'
+        if state.get('decision_sha256') != decision_hash(worksheet):
+            return 'STALE_DECISION'
+        if not answer.is_file() or state.get('answer_sha256') != sha(body_text(answer.read_bytes().decode('utf-8'))):
+            return 'STALE_ANSWER'
+        for structure in state.get('structures', []):
+            path = Path(structure['path'])
+            if not path.is_file() or structure['body_sha256'] != sha(body_text(path.read_bytes().decode('utf-8'))):
+                return 'STALE_ANSWER'
+    except (OSError, KeyError, ValueError, TypeError):
+        return 'RECEIPT_MISSING'
+    return None
+
+
+def stop_failure(state, session, result):
+    state['blocks'] = state.get('blocks', 0) + 1
+    counts = state.setdefault('reason_counts', {})
+    counts[result['code']] = counts.get(result['code'], 0) + 1
+    if state['blocks'] > MAX_STOP_BLOCKS:
+        result.update(status='incomplete', code='RETRY_LIMIT', transition='incomplete')
+        state['completion'] = 'incomplete'
+        save_state(session, state)
+        return {'systemMessage': json.dumps(result), **result}
+    save_state(session, state)
+    return {'decision': 'block', 'reason': json.dumps(result), **result}
+
+
+def promotion_stop(cwd, session, state, rejected=None):
+    module_dir = Path(__file__).resolve().parent.parent / 'harness'
+    if not (module_dir / 'promotion.py').is_file():
+        return
+    sys.path.insert(0, str(module_dir))
+    try:
+        conduct.load_component('promotion').stop(cwd, conduct, session, state.get('turn_start'), rejected or {})
+    except (OSError, ValueError) as error:
+        print(f'Promotion: {error}', file=sys.stderr)
+    finally:
+        sys.path.remove(str(module_dir))
+
+
+def main(event):
+    try:
+        payload = json.load(sys.stdin)
+    except Exception:
+        payload = {}
+    session = payload.get('session_id') or 'default'
+    cwd = payload.get('cwd') or os.getcwd()
+    state = load_state(session)
+    if event == 'SessionStart' and payload.get('source') in {'compact', 'clear', 'fork'}:
+        state.pop('reader_seen', None)
+        for task in (state, *state.get('tasks', {}).values()):
+            task.pop('reader_pages', None)
+    role = os.environ.get('ERS_HARNESS_ROLE')
+    if not role:
+        try:
+            role = (Path(cwd) / '.codex/harness-role').read_text(encoding='utf-8').strip()
+        except OSError:
+            pass
+    if event == 'UserPromptSubmit':
+        prompt = str(payload.get('prompt') or '')
+        depth = depth_requested(prompt)
+        if not role and depth:
+            role = 'research'
+        requested = payload.get('continues_task')
+        original = state.get('tasks', {}).get(requested, {}) if isinstance(requested, str) else {}
+        if requested == state.get('active_task') or re.match(
+                r'^\s*(?:(?:continue|resume)\b|続けて|続行|再開|引き続き)', prompt, re.I):
+            original = state
+        continued = original.get('entry_route', ()) if original.get('project') == str(Path(cwd).resolve()) else ()
+        problem_setting = problem_setting_requested(prompt) or bool(continued and original.get('problem_setting'))
+        route = [PROBLEM_SETTING_ROUTE] if problem_setting else entry_route(prompt, continued)
+        if not role:
+            coordinator_routes = {'project-work:skill', 'project-work:init', 'project-exploration.all',
+                                  'tool-export-project-py.all', 'team.resumption'}
+            editing = re.search(
+                r'実装|改修|リファクタ|コミット|ビルド|(?:コード|ファイル|スクリプト|設定|リポジトリ|フック)(?:を|の).*'
+                r'(?:編集|修正|直す|直し|変更|作成|削除|移動|更新|整え)'
+                r'|\b(?:commit|refactor|build)\b|\b(?:fix|edit|update|create|implement|move|delete|rename)\b'
+                r'.*\b(?:code|scripts?|files?|repository|hooks?|harness|plugins?|templates?|profile|manifest|registry)\b',
+                prompt, re.I)
+            if problem_setting:
+                role = 'research'
+            elif route and route[0] in coordinator_routes:
+                role = 'coordinator'
+            elif route and route[0] in {'econ-writing:profile', 'econ-review:code'}:
+                role = 'research'
+            elif editing:
+                role = 'coordinator'
+            else:
+                research = route or re.search(r'論文|推定|モデル|分析|経済|文献|スライド|識別|研究|最低賃金|雇用'
+                                              r'|\b(?:estimate|model|analysis|paper|literature)\b', prompt, re.I)
+                role = 'research' if research else state.get('scope', 'research')
+        key = hashlib.sha256((str(Path(cwd).resolve()) + '\0' + prompt).encode()).hexdigest()
+        tasks = state.get('tasks', {})
+        last = state.get('active_task')
+        requested = payload.get('continues_task')
+        continuation = bool(re.match(r'^(?:(?:continue|resume|pause|as agreed|same branch)\b|'
+                                     r'続けて|続行|再開|中断|ここで止めて|引き続き|同じ枝)', prompt.strip(), re.I))
+        if isinstance(requested, str) and (requested in tasks or requested == last):
+            key = requested
+        elif last and state.get('scope') == role and (continuation or
+                state.get('waiting_for_target') and state.get('project') == str(Path(cwd).resolve())):
+            key = last
+        seen = state.get('context_seen', [])
+        reader_seen = state.get('reader_seen', [])
+        if state.get('active_task'):
+            tasks[state['active_task']] = {k: v for k, v in state.items() if k not in ('tasks', 'active_task', 'context_seen', 'reader_seen')}
+        state = dict(tasks.get(key, {'start': time.time(), 'blocks': 0}))
+        state.pop('slop_repair_worksheet', None)
+        state.pop('waiting_for_target', None)
+        if key != last:
+            state.pop('prose_deletions', None)
+        if state.get('project') != str(Path(cwd).resolve()):
+            state = {'start': time.time(), 'blocks': 0}
+        state.setdefault('original_prompt', prompt)
+        state['project'] = str(Path(cwd).resolve())
+        state['resuming'] = prompt != state['original_prompt'] or bool(continuation and key == last)
+        if prompt != state['original_prompt']:
+            state.setdefault('amendments', []).append(prompt)
+            depth = depth_requested(state['original_prompt'])
+        state.update(tasks=tasks, active_task=key, scope=role, depth=depth, problem_setting=problem_setting,
+                     snapshot=conduct.snapshot(cwd),
+                     context_seen=seen, reader_seen=reader_seen)
+        for field, label in (('delivery_authorities', 'delivery-authority'),
+                             ('completion_conditions', 'completion-condition')):
+            bound = [row for row in conduct.records(prompt, label) if row]
+            if bound:
+                state[field] = bound
+        state['dependencies'] = [row['command'] for row in conduct.records(prompt, 'dependency')
+                                 if isinstance(row.get('command'), str)] or state.get('dependencies', [])
+        state['pause'] = bool(re.fullmatch(r'(?:stop(?: here)?|pause(?: here)?|中断(?:して)?|ここで止めて)[。.!！]?',
+                                          prompt.strip(), re.I))
+        if route:
+            state['entry_route'] = route
+        state['prompt'] = prompt
+        stripped = prompt.strip()
+        state['question_prompt'] = bool(
+            not re.search(r'して|ください|直して|書いて|作って', stripped)
+            and (stripped.endswith(('？', '?')) or
+                 re.match(r'なぜ|どれ|どの|何|どう|(?:why|which|what)\b', stripped, re.I)))
+        state['progress_files'] = conduct.progress_snapshot(prompt, cwd)
+        state['turn_start'] = time.time()
+        save_state(session, state)
+    role = role or state.get('scope', 'research')
+    if event in ('SessionStart', 'UserPromptSubmit'):
+        context = context_fragments(role, cwd, session, state, event, payload.get('source'))
+        save_state(session, state)
+        return {'hookSpecificOutput': {'hookEventName': event, 'additionalContext': context}}
+    if event == 'PreToolUse' and delegation_tool(payload.get('tool_name')) and sequential_requested(state.get('original_prompt', '')):
+        return {'hookSpecificOutput': {'hookEventName': event, 'permissionDecision': 'deny',
+                                      'permissionDecisionReason': 'The original request assigns this work to one agent.'}}
+    if event == 'Stop':
+        if problem := curation_hook(cwd, event):
+            return problem
+        if problem := conduct.turn_rule(cwd, state):
+            return {'decision': 'block', 'reason': json.dumps(problem, ensure_ascii=False), **problem}
+        if state.get('problem_setting') and not state.get('pause'):
+            try:
+                conduct.load_component('research_task').validate_problem_setting_answer(
+                    str(payload.get('last_assistant_message') or ''))
+            except ValueError as exc:
+                result = repair('PROBLEM_SETTING_ANSWER', Path(state['worksheet']) if state.get('worksheet') else None,
+                                session, [str(exc)])
+                result['procedure'] = PROBLEM_SETTING_CONTEXT
+                return stop_failure(state, session, result)
+    if role == 'coordinator':
+        if event != 'Stop':
+            return {}
+        state = load_state(session)
+        previous = dict(state.get('conduct', {}))
+        result = conduct.stop(str(payload.get('last_assistant_message') or ''), cwd, state)
+        save_state(session, state)
+        rejected = {key: count for key, count in state.get('conduct', {}).items() if count > previous.get(key, 0)}
+        promotion_stop(cwd, payload.get('session_id'), state, rejected)
+        return result
+    state = load_state(session)
+    if event == 'PreToolUse' and role == 'research':
+        if str(payload.get('tool_name', '')).rsplit('__', 1)[-1] not in EDIT_TOOLS:
+            return {}
+        targets = [p for p in edit_targets(payload) if gated(p, cwd)]
+        if not targets:
+            return {}
+        path, problems = worksheet_problems(cwd, state.get('start', 0.0), 3, state.get('worksheet'))
+        if not problems:
+            return {}
+        return {'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
+                                       'permissionDecisionReason': json.dumps(repair(
+                                           problems[0] if problems[0] in ('BINDING_REQUIRED', 'WORKSHEET_MISSING')
+                                           else 'REQUIRED_FIELDS', path, session, problems))}}
+    if event == 'Stop' and role == 'research':
+        message = body_text(str(payload.get('last_assistant_message') or ''))
+        path, problems = worksheet_problems(cwd, 0, 7, state.get('worksheet'))
+        if state.get('pause'):
+            return {}
+        if path and path.is_file():
+            header = worksheet_header(path.read_text(encoding='utf-8'))
+            if label_value(header, 'Status').lower() == 'open':
+                pending = label_value(header, 'Pending question')
+                count = label_value(header, 'Candidate count')
+                if (pending.endswith(('?', '？')) and message == pending
+                        and re.fullmatch(r'[1-7]', label_value(header, 'Current step'))
+                        and count.isascii() and count.isdecimal() and count.lstrip('0') != '1'):
+                    state['waiting_for_target'] = True
+                    save_state(session, state)
+                    return {}
+                runs = conduct.receipts(conduct.repo_root(cwd) or cwd)
+                if conduct.failed_dependency(state, runs):
+                    return {}
+                return stop_failure(state, session, repair('WORKSHEET_OPEN', path, session))
+            problems.extend(closing_problems(header))
+        if problems:
+            return stop_failure(state, session, repair(problems[0] if problems[0] in ('BINDING_REQUIRED', 'WORKSHEET_MISSING') else 'REQUIRED_FIELDS', path, session, problems))
+        code = answer_problem(path)
+        if code:
+            return stop_failure(state, session, repair(code, path, session))
+        if not message or sha(message) != answer_state(answer_paths(path)[1])['answer_sha256']:
+            return stop_failure(state, session, repair('FINAL_BODY_MISMATCH', path, session))
+        state['completion'] = 'completed'
+        save_state(session, state)
+        promotion_stop(cwd, payload.get('session_id'), state)
+        return {}
+    return {}
+
+
+if __name__ == '__main__':
+    class Parser(argparse.ArgumentParser):
+        def error(self, message):
+            print(json.dumps(repair('INPUT_ERROR', missing=[message])))
+            self.exit(2)
+    parser = Parser(description=__doc__)
+    sub = parser.add_subparsers(dest='command', required=True)
+    render_draft = {
+        'finish-labeled': (labeled_body, 'labeled'),
+        'publish-labeled': (labeled_body, 'labeled'),
+        'finish-table': (table_body, 'table'),
+        'publish-intro': (introduction_body, 'introduction'),
+        'publish-targeted-intro': (targeted_introduction_body, 'targeted introduction'),
+        'publish-referee': (referee_body, 'referee'),
+        'publish-brief': (brief_body, 'brief'),
+        'publish-decision': (decision_reply_body, 'decision'),
+    }
+    for name in ('finish', 'publish-reading', *render_draft, 'bind-worksheet'):
+        child = sub.add_parser(name)
+        if name == 'bind-worksheet':
+            child.add_argument('worksheet', nargs='?')
+            child.add_argument('--create', action='store_true')
+            child.add_argument('--generation', help='Transfer a completed research generation by task ID')
+            child.add_argument('--store', default='.agents/state/team.json')
+        else:
+            child.add_argument('worksheet')
+        if name in ('finish', 'publish-reading'):
+            child.add_argument('--claim-record', type=Path, required=name == 'publish-reading')
+            child.add_argument('--format', choices=('markdown', 'beamer', 'quarto'))
+        if name in render_draft:
+            child.add_argument('draft', type=Path)
+        if name == 'publish-brief':
+            child.add_argument('--max-words', type=int)
+        child.add_argument('--session', required=True)
+        if name != 'bind-worksheet':
+            child.add_argument('--inspect', action='store_true')
+            child.add_argument('--body', action='store_true', help='Include the saved body in the finish response')
+    for name in ('SessionStart', 'UserPromptSubmit', 'PreToolUse', 'SubagentStop', 'Stop'):
+        sub.add_parser(name)
+    args = parser.parse_args()
+    publish = args.command.startswith('publish-')
+    try:
+        if args.command in ('finish', 'publish-reading', *render_draft):
+            register_finish(args, render_draft[args.command][1] if args.command in render_draft else None)
+        if args.command in ('finish', 'publish-reading'):
+            result = finish(args.worksheet, sys.stdin.buffer.read().decode('utf-8'), args.session, args.inspect,
+                            include_body=publish or args.body, claim_path=args.claim_record, claim_format=args.format)
+        elif args.command in render_draft:
+            draft = json.loads(args.draft.read_text(encoding='utf-8'))
+            body = render_draft[args.command][0](draft)
+            validate_adopted_results(Path(args.worksheet), draft)
+            result = finish(args.worksheet, body, args.session, args.inspect,
+                            include_body=publish or args.body, max_words=getattr(args, 'max_words', None))
+        elif args.command == 'bind-worksheet':
+            result = bind_worksheet(args.worksheet, args.session, create=args.create,
+                                    generation=args.generation, store=args.store)
+        else:
+            result = main(args.command)
+        if publish:
+            sys.stdout.buffer.write(result.pop('body').encode('utf-8') + b'\n')
+            if args.inspect:
+                print(json.dumps(result, ensure_ascii=False), file=sys.stderr)
+        else:
+            print(json.dumps(result, ensure_ascii=False))
+    except (OSError, ValueError, TypeError, InvalidOperation) as exc:
+        result = exc.result if isinstance(exc, FinishError) else repair(
+            'INPUT_ERROR', getattr(args, 'worksheet', None), getattr(args, 'session', 'default'), [str(exc)])
+        print(json.dumps(result, ensure_ascii=False))
+        sys.exit(1)

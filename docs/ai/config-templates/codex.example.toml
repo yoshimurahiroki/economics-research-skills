@@ -1,0 +1,8 @@
+# Use the client model and effort. ERS_CODEX_TEAM_TEMPLATE selects a custom template for --openai-preset.
+model_provider = "openai"
+forced_login_method = "chatgpt"
+
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 1
+max_depth = 2

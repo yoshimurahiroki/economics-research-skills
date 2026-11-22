@@ -1,0 +1,301 @@
+{
+  "schema": "ers-claim-record-v1",
+  "genre": "reading_notes",
+  "research_type": "empirical",
+  "language": "ja",
+  "title": "シカゴの警察記録で銃撃被害を予測し、予防に役立てる",
+  "slots": {
+    "question": [
+      {
+        "id": "question",
+        "type": "question",
+        "text": "シカゴの警察記録から、今後18か月に銃撃で負傷または死亡するリスクが高い人を見つけられるか。",
+        "source": "§I・§III",
+        "numbers": [
+          "18"
+        ]
+      }
+    ],
+    "economic_importance": [
+      {
+        "id": "baseline-risk",
+        "type": "mechanism",
+        "text": "予測モデルは、現行の支援や収監が続くもとで、新たな支援を始める前の銃撃被害リスクを推定する。",
+        "source": "§I・§V",
+        "numbers": []
+      },
+      {
+        "id": "allocation-gain",
+        "type": "mechanism",
+        "text": "支援費が等しいときは、支援で減る被害の期待値が大きい人から枠を配分すると、同じ予算で防げる被害が最大になる。",
+        "source": "§I・§V",
+        "numbers": []
+      }
+    ],
+    "policy_importance": [
+      {
+        "id": "voluntary-service",
+        "type": "mechanism",
+        "text": "任意参加の予防支援で対象を誤って選んだときの主な費用は、その枠をほかの人の支援に使う機会を失うことである。",
+        "source": "§V",
+        "numbers": []
+      },
+      {
+        "id": "policing-cost",
+        "type": "mechanism",
+        "text": "被害リスクに基づく取締りは、将来の加害を抑える目的に被害の予測値を使うため、対象を誤ると本人や周囲の人の自由が損なわれる。",
+        "source": "§V",
+        "numbers": []
+      }
+    ],
+    "case_selection": [
+      {
+        "id": "medical-reporting",
+        "type": "data",
+        "text": "シカゴでは医療機関が銃創を警察に報告するため、銃撃で負傷して受診した人も警察の被害記録に残る。",
+        "source": "§III・付録A.1.3",
+        "numbers": []
+      }
+    ],
+    "model": [
+      {
+        "id": "gbm",
+        "type": "mechanism",
+        "text": "勾配ブースティングは、決定木を順に加えて予測誤差を縮め、個人が銃撃で負傷または死亡する確率を求める。",
+        "source": "§III",
+        "numbers": []
+      }
+    ],
+    "data_type": [
+      {
+        "id": "administrative-data",
+        "type": "data",
+        "text": "シカゴ警察は1999年1月から2019年10月までに、逮捕や通報された犯罪被害など約1,270万件の事案を記録した。",
+        "source": "§III・付録A.1",
+        "numbers": [
+          "1999",
+          "1",
+          "2019",
+          "10",
+          "1270"
+        ]
+      }
+    ],
+    "observation_unit": [
+      {
+        "id": "population",
+        "type": "data",
+        "text": "予測日の前50か月に逮捕が1件以上あるか、犯罪被害が2件以上報告された人を、各時点の予測対象とした。",
+        "source": "§III・付録図A1",
+        "numbers": [
+          "50",
+          "1",
+          "2"
+        ]
+      }
+    ],
+    "data_collection": [
+      {
+        "id": "record-linkage",
+        "type": "data",
+        "text": "研究では警察が同一人物に割り当てた記録に加え、確率的な照合によって同じ人の事案をまとめた。",
+        "source": "§III・付録A.2",
+        "numbers": []
+      }
+    ],
+    "estimation": [
+      {
+        "id": "gbm-equation",
+        "type": "equation",
+        "text": "$$\np_i=G\\left(a+\\sum_{m=1}^{M}\\nu h_m(X_i)\\right)\n$$",
+        "source": "§III",
+        "numbers": [
+          "1"
+        ]
+      },
+      {
+        "id": "gbm-notation",
+        "type": "definition",
+        "text": "ここで $p_i$ は予測日から18か月以内に銃撃被害が記録される確率、$i$ は予測対象者、$X_i$ は予測日までに得られた入力変数の組を表す。",
+        "source": "§III",
+        "numbers": [
+          "18"
+        ]
+      },
+      {
+        "id": "gbm-trees",
+        "type": "definition",
+        "text": "$a$ は初期スコア、$h_m$ は学習済みの決定木、$m$ は決定木の順番、$M$ は決定木の総数である。",
+        "source": "§III",
+        "numbers": []
+      },
+      {
+        "id": "gbm-scale",
+        "type": "definition",
+        "text": "$\\nu$ は各決定木の寄与に掛ける学習率、$G$ は合計スコアを確率に変換する関数を指す。",
+        "source": "§III",
+        "numbers": []
+      }
+    ],
+    "variables": [
+      {
+        "id": "predictors",
+        "type": "data",
+        "text": "モデルは予測日より前の記録から、本人の属性と逮捕歴や被害歴を取得し、過去の事件で関わった人の履歴と合わせて1,411項目を作る。",
+        "source": "§III・付録A.3",
+        "numbers": [
+          "1411"
+        ]
+      }
+    ],
+    "identification": [
+      {
+        "id": "time-split",
+        "type": "identification",
+        "text": "学習から外した2018年4月1日時点の327,181人を使い、予測順位を、その後18か月に警察が記録した銃撃被害と照合した。",
+        "source": "§III・付録図A1",
+        "numbers": [
+          "2018",
+          "4",
+          "1",
+          "327181",
+          "18"
+        ],
+        "design": {
+          "kind": "prediction",
+          "variation": "予測順位",
+          "holdout": "2018年4月1日時点の327,181人",
+          "outcome": "警察が記録した銃撃被害"
+        }
+      }
+    ],
+    "summary": [
+      {
+        "id": "top-risk",
+        "type": "estimate",
+        "text": "予測リスク上位500人では83人が銃撃被害に遭い、被害率は16.6%に達した。",
+        "source": "図2・表1・付録A.5.2",
+        "numbers": [
+          "500",
+          "83",
+          "16.6%"
+        ]
+      }
+    ],
+    "results": [
+      {
+        "id": "city-recall",
+        "type": "estimate",
+        "text": "市内で銃撃被害に遭った4,244人のうち、予測順位で選んだ上位500人に該当したのは2.0%である。",
+        "source": "図2・表1",
+        "numbers": [
+          "4244",
+          "500",
+          "2.0%"
+        ]
+      },
+      {
+        "id": "larger-program",
+        "type": "comparison",
+        "text": "支援候補を上位4,244人まで広げると捕捉する被害者は486人に増え、候補者の被害率は11.5%に下がった。",
+        "source": "§IV.A・図2・表1",
+        "numbers": [
+          "4244",
+          "486",
+          "11.5%"
+        ]
+      },
+      {
+        "id": "model-gain",
+        "type": "comparison",
+        "text": "上位4,244人で比べると、勾配ブースティングは同じ1,411項目を使う最小二乗法より43人多く被害者を捕捉した。",
+        "source": "§IV.C・表1",
+        "numbers": [
+          "4244",
+          "1411",
+          "43"
+        ]
+      },
+      {
+        "id": "coverage",
+        "type": "estimate",
+        "text": "市内で銃撃被害に遭った4,244人のうち、事前の警察記録が基準を満たして予測を得られたのは2,827人である。",
+        "source": "§IV.B・図2",
+        "numbers": [
+          "4244",
+          "2827"
+        ]
+      },
+      {
+        "id": "calibration",
+        "type": "estimate",
+        "text": "黒人の予測対象者をリスクの順位で分けると、各組の平均予測確率は実際の被害率に近い。",
+        "source": "§IV.B・図1",
+        "numbers": []
+      },
+      {
+        "id": "cost-benefit",
+        "type": "estimate",
+        "text": "予測上位500人の被害を50%減らす支援は、被害1件の社会的費用を2024年価格の約230万ドルで評価すると、参加者1人当たり約19.1万ドルの便益を生む。",
+        "source": "§V・注29",
+        "numbers": [
+          "500",
+          "50%",
+          "1",
+          "2024",
+          "230",
+          "1",
+          "19.1"
+        ]
+      },
+      {
+        "id": "power",
+        "type": "comparison",
+        "text": "被害が50%減る効果を検出力80%で測る実験の規模は、介入前の被害率が12.3%の集団で680人、7.9%の集団で1,092人となる。",
+        "source": "§V・注30",
+        "numbers": [
+          "50%",
+          "80%",
+          "12.3%",
+          "680",
+          "7.9%",
+          "1092"
+        ]
+      }
+    ],
+    "interpretation": [
+      {
+        "id": "readi",
+        "type": "data",
+        "text": "READI Chicagoの実験では、支援員が推薦した人のうちモデルでも高リスクと予測された人が、深刻な暴力の減少を主に担った。",
+        "source": "§V",
+        "numbers": []
+      }
+    ],
+    "policy_implication": [
+      {
+        "id": "outreach",
+        "type": "implication",
+        "text": "予測順位は、銃撃被害が集中する層に任意参加の予防支援を案内する際の候補選びに使える。",
+        "source": "§V・図2",
+        "numbers": []
+      },
+      {
+        "id": "trial-enrollment",
+        "type": "implication",
+        "text": "予測順位は、被害リスクの高い標本を集め、少ない人数で予防支援の効果を測る実験の設計に使える。",
+        "source": "§V・注30",
+        "numbers": []
+      }
+    ],
+    "publication_verdict": [
+      {
+        "id": "publish",
+        "type": "verdict",
+        "text": "まれな銃撃被害が少人数に集中する程度を将来の期間で数量化し、予防支援の枠を配分する根拠を示したため、掲載を支持する。",
+        "source": "§IV.A・§V・図2",
+        "numbers": []
+      }
+    ]
+  }
+}

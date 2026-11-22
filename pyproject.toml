@@ -1,0 +1,117 @@
+[project]
+name = "econ-project"
+version = "0.1.0"
+description = "Infrastructure stack for Python, R, TinyTeX, Quarto, Jupyter, and R package build support"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+slop = ["duckdb"]
+ai-lexicon = ["nltk==3.9.2", "SudachiPy==0.6.11", "SudachiDict-core==20260723"]
+
+# ── Pixi configuration ──────────────────────────────────────────
+# Core runtime versions match econ-project's active default pixi.lock environment.
+[tool.pixi.workspace]
+name = "econ-project"
+channels = ["https://prefix.dev/conda-forge"]
+platforms = ["linux-64"]
+
+[tool.pixi.dependencies]
+# Python runtime
+python = "==3.12.13"
+pip = "*"
+setuptools = "*"
+wheel = "*"
+ripgrep = "*"
+ruff = "*"
+numpy = "*"
+pandas = "*"
+scipy = "*"
+sympy = ">=1.14,<2"
+pyyaml = "*"
+statsmodels = "*"
+scikit-learn = "*"
+pyarrow = "*"
+shapely = "*"
+pyproj = "*"
+matplotlib = ">=3.10,<4"
+
+# Jupyter Notebook / JupyterLab infrastructure
+jupyterlab = "*"
+notebook = "*"
+jupyter_server = "*"
+ipykernel = "*"
+nbclient = "*"
+nbformat = "*"
+pyzmq = "*"
+
+# R runtime and Jupyter kernel infrastructure
+r-base = "==4.5.3"
+r-irkernel = "*"
+r-languageserver = "*"
+
+# R package build/link infrastructure for CRAN packages installed by rv
+# rv builds use the Pixi/conda-forge compilers, headers and libraries.
+compilers = "*"
+make = "*"
+pkg-config = "*"
+zlib = "*"
+libcurl = "*"
+openssl = "*"
+libxml2 = "*"
+libxml2-devel = "*"
+zeromq = "*"
+fontconfig = "*"
+
+# Prebuilt R infrastructure dependencies that repeatedly trigger source builds
+# from rv/CRAN.
+r-curl = "*"
+r-xml2 = "*"
+r-pbdzmq = "*"
+"r-data.table" = "*"
+# rv records lattice as a system package in the fixest dependency closure.
+r-lattice = "*"
+# rsvg-convert embeds SVG figures in Quarto and LaTeX PDFs (harness/research_meetings.py).
+librsvg = "*"
+
+# Quarto / R Markdown / TeX integration infrastructure
+quarto = "==1.9.38"
+pandoc = "==3.8.3"
+deno = "*"
+typst = "*"
+esbuild = "*"
+dart-sass = "*"
+poppler = "*"
+r-rmarkdown = "*"
+r-knitr = "*"
+r-tinytex = "*"
+r-yaml = "*"
+openpyxl = ">=3.1.5,<4"
+
+[tool.pixi.pypi-dependencies]
+# Saved-result viewing and figure editing.
+marimo = ">=0.23.4,<1"
+pysyncon = ">=1.5,<2"
+# Add project-specific PyPI dependencies for the adopted analysis.
+
+[tool.pixi.environments]
+default = ["ai-lexicon", "slop"]
+
+[tool.pixi.activation]
+scripts = ["scripts/activate-pixi.sh"]
+
+[tool.ruff]
+exclude = [
+    ".pixi",
+    ".resources",
+    "rv",
+    "scripts/temporary",
+]
+
+[tool.pixi.tasks]
+jupyter-lab = "jupyter lab --ip=0.0.0.0 --no-browser"
+jupyter-notebook = "jupyter notebook --ip=0.0.0.0 --no-browser"
+research-ui = "python -m marimo run harness/research_gallery.py"
+quarto-check = "quarto check --no-strict"
+check-pkg-config = "pkg-config --cflags --libs libxml-2.0"
+check-r-build-infra = "R -q -e 'library(curl); library(xml2); library(pbdZMQ); library(data.table); sessionInfo()'"

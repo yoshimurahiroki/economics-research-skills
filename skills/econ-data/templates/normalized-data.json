@@ -1,0 +1,552 @@
+{
+  "specification_id": "regional-sales-june-2024",
+  "layout": {"raw": "data/raw", "normalized": "data/intermediate", "analysis": "data/analysis", "result": "analysis", "figure": "outputs/figures", "document": "manuscript", "exploration": "notes", "frozen_slides": "slides"},
+  "adopted": {
+    "transactions": {
+      "population": "Settled June transactions with observed quantities in the synthetic register",
+      "period": "June 2024, calendar month",
+      "observation_unit": "transaction",
+      "key": [
+        "transaction_id"
+      ],
+      "outcome": "real_sales",
+      "unit": "JPY at 2020 prices",
+      "numerator": "Sum of real sales over retained transactions",
+      "denominator": "Retained transactions for the mean and units sold for the unit-value ratio",
+      "weights": {
+        "kind": "none"
+      },
+      "columns": [
+        "transaction_id",
+        "customer_id",
+        "region_id",
+        "product_id",
+        "product_class",
+        "unit_price",
+        "quantity",
+        "order_date",
+        "order_status",
+        "cpi"
+      ]
+    },
+    "panel": {
+      "population": "Four synthetic regions in the provider coverage frame",
+      "period": "2024-01 through 2024-05, calendar months",
+      "observation_unit": "region-month",
+      "key": [
+        "region_id",
+        "month"
+      ],
+      "outcome": "events",
+      "unit": "events",
+      "numerator": "Events summed on valid event/exposure pairs",
+      "denominator": "Exposure opportunities summed over the same pairs",
+      "weights": {"kind": "exposure", "column": "exposure"},
+      "columns": [
+        "region_id",
+        "events_*",
+        "exposure_*",
+        "stock_*"
+      ]
+    }
+  },
+  "municipal_sources": {
+    "workbook": {
+      "path": "skills/econ-data/templates/intake/municipal-sales.xlsx",
+      "version": "municipal-1",
+      "revision": 1,
+      "sha256": "a1c9dd7a5bf114cc909c9bbfdab2008b763f270b1ba6600d775d45dc6ae3d87f",
+      "reader": {
+        "sheet": "Municipal sales",
+        "bounds": "A3:D8",
+        "expected": [
+          "District",
+          "Date",
+          "Revenue (sen)",
+          "Count"
+        ],
+        "skip_rows": [
+          5,
+          7
+        ],
+        "formula": "cached"
+      },
+      "retrieved_at": "2026-11-20",
+      "time_coverage": "2024-04 through 2024-05",
+      "source": "ERS synthetic municipal register",
+      "license_or_access": "ERS example data"
+    },
+    "html": {
+      "path": "skills/econ-data/templates/intake/municipal-sales.html",
+      "version": "municipal-2",
+      "revision": 2,
+      "sha256": "0253471685a32266d84e414cb74d1d80b5a204bd45ed4c0ededc15df2f440e09",
+      "reader": {
+        "caption": "Municipal sales, release 2",
+        "header_rows": 2,
+        "expected_columns": [
+          "Region",
+          "Period",
+          "Sales / Revenue",
+          "Sales / Transactions"
+        ]
+      },
+      "retrieved_at": "2026-11-20",
+      "time_coverage": "2024-04 through 2024-05",
+      "source": "ERS synthetic municipal register",
+      "license_or_access": "ERS example data"
+    }
+  },
+  "preparation_seed": 41,
+  "raw": {
+    "transactions": {
+      "source": "ERS synthetic release",
+      "retrieved_at": "2026-11-20",
+      "license_or_access": "ERS example data",
+      "dictionary": "skills/econ-data/templates/normalized-data.json",
+      "version": "synthetic-intake-1",
+      "path": "skills/econ-data/templates/intake/transactions.csv",
+      "sha256": "1d1b9364b54df2b3df3c752c0037dce0ee94cb370a29aad91f64aa61564e7d3b",
+      "key": [
+        "transaction_id"
+      ],
+      "read": {
+        "encoding": "utf-8",
+        "sep": ",",
+        "header": 0,
+        "decimal": ".",
+        "dtype": "string",
+        "keep_default_na": false,
+        "na_values": []
+      }
+    },
+    "panel": {
+      "source": "ERS synthetic release",
+      "retrieved_at": "2026-11-20",
+      "license_or_access": "ERS example data",
+      "dictionary": "skills/econ-data/templates/normalized-data.json",
+      "version": "synthetic-intake-1",
+      "path": "skills/econ-data/templates/intake/regional-panel.csv",
+      "sha256": "21e7fbb1e417259c330fe588f4c1c837029480d25f1437a5c0fba5da64466f33",
+      "key": [
+        "region_id"
+      ],
+      "read": {
+        "encoding": "utf-8",
+        "sep": ",",
+        "header": 0,
+        "decimal": ".",
+        "dtype": "string",
+        "keep_default_na": false,
+        "na_values": []
+      }
+    }
+  },
+  "tables": {
+    "transactions": {
+      "grain": "transaction",
+      "primary_key": [
+        "transaction_id"
+      ],
+      "columns": [
+        "transaction_id",
+        "customer_id",
+        "product_id",
+        "quantity",
+        "order_date",
+        "order_status",
+        "cpi"
+      ],
+      "foreign_keys": [
+        {"column": "customer_id", "table": "customers", "key": "customer_id", "cardinality": "many_to_one"},
+        {"column": "product_id", "table": "products", "key": "product_id", "cardinality": "many_to_one"}
+      ]
+    },
+    "customers": {
+      "grain": "customer",
+      "primary_key": [
+        "customer_id"
+      ],
+      "columns": [
+        "customer_id",
+        "region_id"
+      ],
+      "foreign_keys": []
+    },
+    "products": {
+      "grain": "product",
+      "primary_key": [
+        "product_id"
+      ],
+      "columns": [
+        "product_id",
+        "product_class",
+        "unit_price"
+      ],
+      "foreign_keys": []
+    }
+  },
+  "transaction_analysis": {
+    "numeric": [
+      "unit_price",
+      "quantity",
+      "cpi"
+    ],
+    "transformations": [
+      {"op": "period", "input": "order_date", "output": "order_month", "frequency": "M"},
+      {
+        "op": "arithmetic",
+        "inputs": [
+          "unit_price",
+          "quantity"
+        ],
+        "function": "multiply",
+        "output": "nominal_sales"
+      },
+      {"op": "real", "input": "nominal_sales", "deflator": "cpi", "base": 100, "output": "real_sales"}
+    ],
+    "sample": {
+      "id": "june-settled-observed",
+      "row_id": "transaction_id",
+      "accounting": {"entity": "customer_id", "region": "region_id", "cluster": "region_id", "group": "order_status", "period": "order_month"},
+      "require_common": true,
+      "filters": [
+        {"column": "order_month", "op": "eq", "value": "2024-06", "reason": "calendar_month"},
+        {"column": "order_status", "op": "eq", "value": "settled", "reason": "settlement"}
+      ],
+      "complete_cases": [
+        "quantity"
+      ]
+    }
+  },
+  "panel": {
+    "frequency": "M",
+    "months": [
+      "2024-01",
+      "2024-02",
+      "2024-03",
+      "2024-04",
+      "2024-05"
+    ],
+    "status_codes": {
+      "0": "zero",
+      "N": "inapplicable",
+      "R": "refused",
+      "S": "suppressed",
+      "": "unreported",
+      "GAP": "absent_period"
+    },
+    "measures": {"events": "events", "status": "status", "source_token": "token", "exposure": "exposure", "stock": "stock"},
+    "stock_period": "2024-05",
+    "metrics": {
+      "n_cells": {
+        "stat": "rows"
+      },
+      "n_events": {"stat": "count", "input": "events"},
+      "events_total": {"stat": "sum", "input": "events", "missing": "complete"},
+      "event_rate": {"stat": "rate", "numerator": "events", "denominator": "exposure", "missing": "complete", "numerator_output": "rate_events", "denominator_output": "rate_exposure"},
+      "weighted_events": {"stat": "weighted_mean", "input": "events", "weight": "exposure", "missing": "complete", "numerator_output": "weighted_event_sum", "denominator_output": "weight_sum"}
+    }
+  },
+  "definitions": {
+    "transaction_id": {
+      "unit": "code",
+      "definition": "Stable transaction identifier",
+      "version": "synthetic-intake-1",
+      "dtype": "string",
+      "source_fields": []
+    },
+    "customer_id": {
+      "unit": "code",
+      "definition": "Stable customer identifier",
+      "version": "synthetic-intake-1",
+      "dtype": "string",
+      "source_fields": []
+    },
+    "product_id": {
+      "unit": "code",
+      "definition": "Stable product identifier",
+      "version": "synthetic-intake-1",
+      "dtype": "string",
+      "source_fields": []
+    },
+    "region_id": {
+      "unit": "code",
+      "definition": "Synthetic region identifier",
+      "version": "synthetic-intake-1",
+      "dtype": "string",
+      "source_fields": []
+    },
+    "product_class": {
+      "unit": "category",
+      "definition": "Product class in the register",
+      "version": "synthetic-intake-1",
+      "dtype": "string",
+      "source_fields": []
+    },
+    "unit_price": {
+      "unit": "JPY per item",
+      "definition": "Posted nominal price at sale",
+      "version": "synthetic-intake-1",
+      "dtype": "float64",
+      "source_fields": [],
+      "timing": "transaction date"
+    },
+    "quantity": {
+      "unit": "items",
+      "definition": "Quantity on the transaction record",
+      "version": "synthetic-intake-1",
+      "dtype": "float64",
+      "source_fields": [],
+      "timing": "transaction date"
+    },
+    "order_date": {
+      "unit": "calendar date",
+      "definition": "Gregorian transaction date in YYYY-MM-DD format",
+      "version": "synthetic-intake-1",
+      "dtype": "string",
+      "source_fields": []
+    },
+    "order_status": {
+      "unit": "category",
+      "definition": "Settlement status at intake",
+      "version": "synthetic-intake-1",
+      "dtype": "string",
+      "source_fields": []
+    },
+    "cpi": {
+      "unit": "2020 = 100",
+      "definition": "Synthetic price index assigned at the transaction date",
+      "version": "synthetic-intake-1",
+      "dtype": "float64",
+      "source_fields": [],
+      "timing": "transaction date",
+      "measurement": {"base_year": 2020, "series": "ERS synthetic CPI", "vintage": "synthetic-intake-1"}
+    },
+    "order_month": {
+      "unit": "calendar month",
+      "definition": "Calendar month containing the transaction date",
+      "version": "synthetic-intake-1",
+      "dtype": "string",
+      "source_fields": [
+        "order_date"
+      ],
+      "timing": "transaction date"
+    },
+    "nominal_sales": {
+      "unit": "JPY",
+      "definition": "Posted price multiplied by quantity",
+      "version": "synthetic-intake-1",
+      "dtype": "float64",
+      "source_fields": [
+        "unit_price",
+        "quantity"
+      ],
+      "timing": "transaction date",
+      "role": "outcome"
+    },
+    "real_sales": {
+      "unit": "JPY at 2020 prices",
+      "definition": "Nominal sales multiplied by 100 and divided by the transaction CPI",
+      "version": "synthetic-intake-1",
+      "dtype": "float64",
+      "source_fields": [
+        "nominal_sales",
+        "cpi"
+      ],
+      "timing": "transaction date",
+      "role": "outcome",
+      "measurement": {"formula": "nominal_sales * 100 / cpi", "frequency": "transaction", "vintage": "synthetic-intake-1", "missing_rule": "Empty quantity yields an empty amount"}
+    },
+    "month": {
+      "unit": "calendar month",
+      "definition": "Gregorian observation month in YYYY-MM format",
+      "version": "synthetic-intake-1",
+      "dtype": "string",
+      "source_fields": []
+    },
+    "cell_id": {
+      "unit": "code",
+      "definition": "Serialized region and calendar month key",
+      "version": "synthetic-intake-1",
+      "dtype": "string",
+      "source_fields": [
+        "region_id",
+        "month"
+      ]
+    },
+    "source_token": {
+      "unit": "code",
+      "definition": "Original event value or status marker",
+      "version": "synthetic-intake-1",
+      "dtype": "string",
+      "source_fields": []
+    },
+    "status": {
+      "unit": "category",
+      "definition": "Event observation state from the source marker",
+      "version": "synthetic-intake-1",
+      "dtype": "string",
+      "source_fields": [
+        "source_token"
+      ]
+    },
+    "events": {
+      "unit": "events",
+      "definition": "Reported event count in the calendar month",
+      "version": "synthetic-intake-1",
+      "dtype": "float64",
+      "source_fields": [
+        "source_token"
+      ],
+      "timing": "current calendar month",
+      "role": "outcome"
+    },
+    "exposure": {
+      "unit": "opportunities",
+      "definition": "Exposure opportunities in the calendar month",
+      "version": "synthetic-intake-1",
+      "dtype": "float64",
+      "source_fields": []
+    },
+    "stock": {
+      "unit": "items",
+      "definition": "Inventory on the final day of the calendar month",
+      "version": "synthetic-intake-1",
+      "dtype": "float64",
+      "source_fields": []
+    },
+    "events_lag": {
+      "unit": "events",
+      "definition": "Event count in the preceding calendar month",
+      "version": "synthetic-intake-1",
+      "dtype": "float64",
+      "source_fields": [
+        "events",
+        "month"
+      ],
+      "timing": "one calendar month before observation"
+    },
+    "events_change": {
+      "unit": "events",
+      "definition": "Current count minus count in the preceding calendar month",
+      "version": "synthetic-intake-1",
+      "dtype": "float64",
+      "source_fields": [
+        "events",
+        "month"
+      ],
+      "timing": "current and preceding calendar months"
+    },
+    "events_growth": {
+      "unit": "percent",
+      "definition": "100 times the proportional change from a positive preceding-month count",
+      "version": "synthetic-intake-1",
+      "dtype": "float64",
+      "source_fields": [
+        "events",
+        "month"
+      ],
+      "timing": "current and preceding calendar months"
+    },
+    "n_cells": {
+      "unit": "region-months",
+      "definition": "Calendar cells received in the regional panel",
+      "version": "synthetic-intake-1",
+      "dtype": "int64",
+      "source_fields": [
+        "region_id",
+        "month"
+      ]
+    },
+    "n_events": {
+      "unit": "region-months",
+      "definition": "Cells with a reported event count",
+      "version": "synthetic-intake-1",
+      "dtype": "int64",
+      "source_fields": [
+        "events"
+      ]
+    },
+    "events_total": {
+      "unit": "events",
+      "definition": "Sum of reported monthly flows",
+      "version": "synthetic-intake-1",
+      "dtype": "float64",
+      "source_fields": [
+        "events"
+      ]
+    },
+    "event_rate": {
+      "unit": "events per opportunity",
+      "definition": "Total events divided by total exposure on usable pairs",
+      "version": "synthetic-intake-1",
+      "dtype": "float64",
+      "source_fields": [
+        "events",
+        "exposure"
+      ]
+    },
+    "rate_events": {
+      "unit": "events",
+      "definition": "Sum of events on usable pairs",
+      "version": "synthetic-intake-1",
+      "dtype": "float64",
+      "source_fields": [
+        "events",
+        "exposure"
+      ]
+    },
+    "rate_exposure": {
+      "unit": "opportunities",
+      "definition": "Sum of exposure on usable pairs",
+      "version": "synthetic-intake-1",
+      "dtype": "float64",
+      "source_fields": [
+        "events",
+        "exposure"
+      ]
+    },
+    "weighted_events": {
+      "unit": "events",
+      "definition": "Mean monthly events weighted by exposure on usable pairs",
+      "version": "synthetic-intake-1",
+      "dtype": "float64",
+      "source_fields": [
+        "events",
+        "exposure"
+      ]
+    },
+    "weighted_event_sum": {
+      "unit": "events times opportunities",
+      "definition": "Sum of event counts multiplied by exposure on usable pairs",
+      "version": "synthetic-intake-1",
+      "dtype": "float64",
+      "source_fields": [
+        "events",
+        "exposure"
+      ]
+    },
+    "weight_sum": {
+      "unit": "opportunities",
+      "definition": "Total weight on usable pairs",
+      "version": "synthetic-intake-1",
+      "dtype": "float64",
+      "source_fields": [
+        "events",
+        "exposure"
+      ]
+    },
+    "stock_final": {
+      "unit": "items",
+      "definition": "Stock at month-end 2024-05-31",
+      "version": "synthetic-intake-1",
+      "dtype": "float64",
+      "source_fields": [
+        "stock",
+        "month"
+      ],
+      "timing": "2024-05-31"
+    }
+  }
+}

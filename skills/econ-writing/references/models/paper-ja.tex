@@ -1,0 +1,201 @@
+% !TEX program = lualatex
+% Econometrica manuscript on the Econometric Society class (econsocart.cls,
+% econsocart.cfg, ecta-fullname.bst). Option [draft] typesets the submission
+% version; [final] the prepublication version. Grey angle-bracket slots mark
+% the content each sentence carries.
+\documentclass[ecta,nameyear,draft]{econsocart}
+
+\RequirePackage[colorlinks,citecolor=blue,linkcolor=blue,urlcolor=blue,pagebackref]{hyperref}
+\usepackage{luatexja-fontspec}
+\usepackage{xcolor}
+\usepackage{amssymb}
+\usepackage{bm}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{threeparttable}
+\ifdefined\abovecaptionskip\else\newlength{\abovecaptionskip}\fi
+\usepackage{graphicx}
+\newcommand{\hiddenlabel}[1]{\refstepcounter{equation}\label{#1}}
+\newcommand{\hiddenfiglabel}[1]{\refstepcounter{figure}\label{#1}}
+\newcommand{\hiddentablabel}[1]{\refstepcounter{table}\label{#1}}
+
+\startlocaldefs
+\newcommand{\econtheorem}[3]{\ifcsname #1\endcsname\else\theoremstyle{#2}\newtheorem{#1}{#3}\fi}
+\econtheorem{assumption}{plain}{Assumption}
+\econtheorem{proposition}{plain}{Proposition}
+\econtheorem{lemma}{plain}{Lemma}
+\econtheorem{corollary}{plain}{Corollary}
+\econtheorem{definition}{remark}{Definition}
+\econtheorem{example}{remark}{Example}
+\ifdefined\slot\else\DeclareRobustCommand{\slot}[1]{{\color{gray}\itshape\ensuremath{\langle}#1\ensuremath{\rangle}}}\fi
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\endlocaldefs
+
+%% MODEL ADDITIONS (model content uses the template format above)
+\usepackage{tikz}
+\definecolor{Waseda}{HTML}{922E41}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{福祉は犯罪を防ぐか：18歳でSSIを打ち切られた若者}
+\runtitle{福祉は犯罪を防ぐか}
+
+\begin{aug}
+\author[id=au1,addressref={add1}]{\fnms{見本}~\snm{原稿}}
+\address[id=add1]{\orgdiv{ERS econ-writing models}}
+
+\support{本稿は，書式を示すために \citet{deshpande2022} の内容を再構成した見本原稿である．数値はすべて同論文による．}
+
+\begin{abstract}
+% ers-slot {"slot":"abstract","primary_message_id":"abstract","message_role":"answer","exhibit_ids":[],"quantities":[{"id":"incarceration_kept","role":"summary"},{"id":"incarceration_removed","role":"summary"},{"id":"mvpf","role":"summary"}]}
+本稿は，1996年の福祉改革を用いて受給打ち切りの効果を推定する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20\%増やす．所得目的の犯罪による訴追は60\%増え，年間の収監確率は4.7\%から7.6\%へ上昇する．この効果は受給率の差が縮んだ後も持続する．不利な立場の若者への福祉削減が財政の節約につながる条件は，失われた所得を合法的な手段で補うことである．警察・裁判・収監の費用は打ち切りによる財政上の節約の84\%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．
+\end{abstract}
+
+\begin{keyword}
+\kwd{福祉}
+\kwd{犯罪}
+\kwd{所得効果}
+\kwd{回帰不連続デザイン}
+\end{keyword}
+
+\end{aug}
+
+\end{frontmatter}
+
+% ers-structure {"genre":"paper","research_type":"empirical","language":"ja","format":"ecta","exhibit_ids":["crime_effects","fiscal_ledger"],"storyline_id":"ssi_removal"}
+
+\section{はじめに}\label{sec:introduction}
+% ers-slot {"slot":"introduction","primary_message_id":"introduction","message_role":"question","exhibit_ids":[],"quantities":[]}
+
+% ers-move {"slot":"intro_motivation","primary_message_id":"intro_motivation","message_role":"question","exhibit_ids":[],"quantities":[{"id":"annual_benefit_loss","role":"main"}]}
+
+政府は，若年成人への現金給付を削減すれば，削減が誘発する行動の費用を上回る財政上の節約が得られるという前提に立つ．犯罪による所得の補填は，その計算を覆す．節約は警察・裁判・収監の支出として公的予算に戻り，残りの損失は犯罪被害者が負担する．米国のSSIは，この前提を直接検証できる制度である．SSIは，障害のある低所得の児童120万人の家計を支えている．受給者は18歳で成人の医学的基準により再審査され，約40\%が受給資格を失い，年10,000ドル近い給付を失う．
+
+% ers-move {"slot":"intro_method","primary_message_id":"intro_method","message_role":"comparison","exhibit_ids":[],"quantities":[]}
+
+識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0\%から約90\%へ上がり，受給を打ち切られる確率は36\%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．
+
+% ers-move {"slot":"intro_findings","primary_message_id":"intro_findings","message_role":"answer","exhibit_ids":[],"quantities":[{"id":"charges_kept","role":"summary"},{"id":"charges_removed","role":"summary"},{"id":"incarceration_kept","role":"summary"},{"id":"incarceration_removed","role":"summary"}]}
+
+本稿は，18歳での受給打ち切りが，財政上の節約の大半を打ち消すほど犯罪を増やすことを示す．打ち切られた若者の刑事訴追は，以後20年間で20\%増え，1人あたり2.04件から2.50件となる．増加は窃盗，住居侵入，詐欺，売春など所得を目的とする犯罪に集中し，これらの訴追は60\%増える．それ以外の訴追の増加は10\%である．年間の収監確率は4.7\%から7.6\%へ60\%上昇し，女性では220\%上昇する．
+
+% ers-move {"slot":"intro_findings","primary_message_id":"intro_findings","message_role":"answer","exhibit_ids":[],"quantities":[{"id":"illicit_income_charge_change","role":"summary"},{"id":"steady_employment_change","role":"summary"},{"id":"early_income_crime_gap","role":"summary"},{"id":"late_income_crime_gap","role":"summary"},{"id":"ssi_saving","role":"summary"},{"id":"medicaid_saving","role":"summary"},{"id":"tax_gain","role":"summary"},{"id":"gross_saving","role":"summary"},{"id":"police_court_cost","role":"summary"},{"id":"incarceration_cost","role":"summary"},{"id":"net_government_saving","role":"summary"},{"id":"victim_cost","role":"summary"},{"id":"social_loss","role":"summary"},{"id":"mvpf","role":"summary"},{"id":"mvpf_with_victims","role":"summary"}]}
+
+打ち切り後に所得を補う手段では，犯罪が就労を上回る．打ち切りは，所得目的の違法行為で訴追される確率を9.3\%ポイント高める一方，最低賃金水準の安定就労に就く確率は4.4\%ポイント高める．犯罪の反応は所得の喪失よりも長く続く．2007–2012年にはSSI受給率の差は14\%ポイントまで縮むが，所得目的の訴追確率の差は3.6\%ポイントから5.7\%ポイントへ広がる．若年期の所得喪失が成人期の犯罪の経路を決める．
+
+財政収支はこれらの反応から定まる．打ち切り1件あたり，政府はSSIで37,700ドル，メディケイドで8,400ドルを節約し，税収は3,000ドル増え，節約は計49,100ドルとなる．一方で，警察・裁判の費用が10,800ドル，収監の費用が30,200ドル生じる．政府に残る節約は8,100ドルである．被害者費用85,600ドルを差し引くと，打ち切り1件で社会は77,500ドルを失う．若年SSIのMVPFは5.6，被害の回避額を加えると16.1である．
+
+% ers-move {"slot":"contribution","primary_message_id":"contribution","message_role":"contribution","exhibit_ids":[],"quantities":[{"id":"mvpf","role":"summary"}]}
+
+この結果は，18歳での受給打ち切りを支える財政上の根拠を覆す．先行研究は，公的扶助の受給資格が元受刑者の再犯を減らすこと\citep{yang2017}や，一時的な現金給付が暴力犯罪を減らすこと\citep{palmer2019}を示してきた．本稿はこれに二つの知見を加える．福祉の喪失に対する犯罪の反応は20年にわたり持続し，その大きさは打ち切りの根拠となる労働供給の反応\citep{deshpande2016}を上回る．成人への移行期に不利な立場の若者から所得を奪う政策は，わずかな財政上の節約と引き換えに，大きく持続的な犯罪の増加を招く．18歳での打ち切りを止めれば，純公的費用1ドルあたり5.6ドルの価値が受給者に届く．
+
+\section{制度}\label{sec:setting}
+% ers-slot {"slot":"setting","primary_message_id":"setting","message_role":"definition","exhibit_ids":[],"quantities":[{"id":"monthly_earnings_threshold","role":"main"}]}
+
+児童は，本人の障害と親の低い所得・資産によってSSIの受給資格を得る．月額給付の上限は2021年に794ドルである．18歳になると，受給者は就労能力の欠如という成人の基準で再審査される．1996年の個人責任・就労機会調停法は，同年8月22日の施行後に18歳となるすべての受給者にこの再審査を義務づけた．再審査は，精神・行動面の障害をもつ若者を不均衡に多く打ち切る．成人の給付は，所得が月1,310ドル（2021年）を超えるか，12か月を超えて収監されると終わる．
+
+\section{データ}\label{sec:data}
+% ers-slot {"slot":"data","primary_message_id":"data","message_role":"definition","exhibit_ids":[],"quantities":[]}
+
+社会保障局のSSI受給記録と所得記録を，刑事司法行政記録システム（CJARS）と氏名・生年月日・州の完全一致で接続する．CJARSは米国人口の約半分をカバーする地域の成人司法の訴追・収監記録を収録する．観察単位は元児童受給者であり，帰結は1997–2017年，18–38歳の年次で観察する．近年のSSIコホートの約40\%が成人後に刑事司法に関与するため，犯罪はこの集団で検出力の高い帰結である．
+
+\section{概念的枠組み}\label{sec:framework}
+% ers-slot {"slot":"model","primary_message_id":"model","message_role":"assumption","exhibit_ids":[],"quantities":[]}
+
+打ち切りは，符号の予測を伴う四つの経路で犯罪を動かす．間接的所得効果は就労を増やし，犯罪を減らす．直接的所得効果は所得を減らし，所得目的の犯罪を増やす \citep{becker1968}．誘因効果は，収監に伴う給付喪失の費用がゼロになるため犯罪を増やす．メディケイド効果は，医療保険の喪失を通じて犯罪を増やす．所得目的の訴追は直接的所得効果をほかの経路から分け，就労と犯罪の同時分布は直接的所得効果を間接的所得効果から分ける．
+
+\section{実証戦略}\label{sec:strategy}
+% ers-slot {"slot":"identification","primary_message_id":"identification","message_role":"comparison","exhibit_ids":[],"quantities":[]}
+
+生年月日 $\mathrm{DOB}_i$ をもつ個人 $i$ について，
+\begin{equation}\label{eq:rd}
+Y_i=\alpha+\beta\,\mathrm{AfterPRWORA}_i+f(\mathrm{DOB}_i)+X_i'\gamma+\varepsilon_i
+\end{equation}
+を推定する．$\mathrm{AfterPRWORA}_i$ は18歳の誕生日が1996年8月22日より後であることを示し，$f$ は割当変数の関数，$X_i$ は性別，初回受給年齢，障害の種類，家族構成，親の所得，州である．バンド幅は10か月である．打ち切りの効果は，$\beta$ を境界での打ち切り確率の上昇36\%ポイントで割った値である．推定値は，共変量調整前の推定，ノンパラメトリック推定，複数のバンド幅で一致する．
+
+\section{結果}\label{sec:results}
+% ers-slot {"slot":"results","primary_message_id":"results","message_role":"estimate","exhibit_ids":["crime_effects"],"quantities":[{"id":"charges_kept","role":"main"},{"id":"charges_removed","role":"main"},{"id":"incarceration_kept","role":"main"},{"id":"incarceration_removed","role":"main"},{"id":"men_incarceration_kept","role":"main"},{"id":"men_incarceration_removed","role":"main"},{"id":"women_incarceration_kept","role":"main"},{"id":"women_incarceration_removed","role":"main"}]}
+
+表~\ref{tab:main}は打ち切りの効果を示す．訴追は20\%増え，その増加は所得目的の訴追による．年間の収監確率は全体で60\%，女性では220\%上がる．図~\ref{fig:main}は男女別の収監への効果を示す．
+
+\begin{table}[t]
+\centering
+\caption{18歳でのSSI打ち切りの効果（1997–2017年）}\label{tab:main}
+\begin{threeparttable}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & 受給継続 & 打ち切り & 変化 \\
+ & (1) & (2) & (3) \\
+\midrule
+1人あたり刑事訴追件数 & 2.04 & 2.50 & +20\% \\
+所得目的の訴追 & & & +60\% \\
+それ以外の訴追 & & & +10\% \\
+年間の収監確率（\%） & 4.7 & 7.6 & +60\% \\
+\quad 男性 & 7.2 & 10.8 & +50\% \\
+\quad 女性 & 0.7 & 2.4 & +220\% \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item (1)列は受給継続時の平均，(2)列は打ち切りがある場合の平均．出典：\citet{deshpande2022}．
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt]
+  \foreach \g/\lab/\c/\t in {0/全体/4.7/7.6,110/男性/7.2/10.8,220/女性/0.7/2.4}{
+    \fill[gray!55] (\g,0) rectangle ++(36,{\c*9});
+    \fill[Waseda] (\g+40,0) rectangle ++(36,{\t*9});
+    \node[above,font=\footnotesize] at (\g+18,{\c*9}) {\c};
+    \node[above,font=\footnotesize] at (\g+58,{\t*9}) {\t};
+    \node[below,font=\small] at (\g+38,0) {\lab};
+  }
+  \draw (-8,0) -- (304,0);
+  \fill[gray!55] (0,118) rectangle ++(9,9); \node[right,font=\small] at (11,122.5) {受給継続};
+  \fill[Waseda] (90,118) rectangle ++(9,9); \node[right,font=\small] at (101,122.5) {18歳で打ち切り};
+\end{tikzpicture}
+\caption{年間の収監確率（\%，18–38歳）}\label{fig:main}
+\end{figure}
+
+\section{メカニズム}\label{sec:mechanisms}
+% ers-slot {"slot":"mechanism","primary_message_id":"mechanism","message_role":"mechanism","exhibit_ids":["fiscal_ledger"],"quantities":[{"id":"illicit_income_charge_change","role":"main"},{"id":"steady_employment_change","role":"main"},{"id":"early_income_crime_gap","role":"main"},{"id":"late_income_crime_gap","role":"main"},{"id":"ssi_saving","role":"main"},{"id":"medicaid_saving","role":"main"},{"id":"tax_gain","role":"main"},{"id":"gross_saving","role":"main"},{"id":"police_court_cost","role":"main"},{"id":"incarceration_cost","role":"main"},{"id":"net_government_saving","role":"main"},{"id":"victim_cost","role":"main"},{"id":"social_loss","role":"main"}]}
+
+打ち切りは，所得目的の違法行為で訴追される確率を9.3\%ポイント，最低賃金水準の安定就労に就く確率を4.4\%ポイント高める．若者は失った所得を，就労の2倍の頻度で犯罪によって補う．所得目的の訴追確率の差は1997–2001年の3.6\%ポイントから2007–2012年の5.7\%ポイントへ広がり，同じ期間にSSI受給率の差は45\%ポイントから14\%ポイントへ縮む．成人期の犯罪の経路は，打ち切り時の所得喪失によって決まる．後期の効果は3分の1ずつ，所得目的の犯罪の訴追歴がある者，それ以外の訴追歴がある者，訴追歴ゼロで就労していた者から生じる．
+
+\begin{table}[t]
+\centering
+\caption{打ち切り1件あたりの財政収支（1997–2017年，ドル）}\label{tab:ledger}
+\begin{threeparttable}
+\begin{tabular}{@{}lr@{}}
+\toprule
+SSIの節約 & 37,700 \\
+メディケイドの節約 & 8,400 \\
+税収の増加 & 3,000 \\
+\midrule
+節約の合計 & 49,100 \\
+警察・裁判の費用 & $-$10,800 \\
+収監の費用 & $-$30,200 \\
+\midrule
+政府の純節約 & 8,100 \\
+被害者の費用 & $-$85,600 \\
+\midrule
+社会全体の純損益 & $-$77,500 \\
+\bottomrule
+\end{tabular}
+\end{threeparttable}
+\end{table}
+
+\section{結論}\label{sec:conclusion}
+% ers-slot {"slot":"conclusion","primary_message_id":"conclusion","message_role":"consequence","exhibit_ids":[],"quantities":[{"id":"social_loss","role":"conclusion"},{"id":"mvpf","role":"main"},{"id":"mvpf_with_victims","role":"main"}]}
+
+表~\ref{tab:ledger}は推定値を財政上の結論に変える．執行費用は節約の84\%を吸収し，社会は打ち切り1件あたり77,500ドルを失う．若年SSIの公的資金の限界価値は5.6，被害の回避額を加えると16.1である \citep{hendren2020}．18歳の再審査による打ち切りをやめれば，純公的費用1ドルあたり5.6ドルの価値が受給者に届き，収監は黒人の若者と所得の低い家庭の若者で最も大きく減る．
+
+\bibliographystyle{ecta-fullname}
+\bibliography{models}
+
+\end{document}

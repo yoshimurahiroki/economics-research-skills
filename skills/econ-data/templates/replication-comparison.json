@@ -1,0 +1,14 @@
+{
+  "answer": "answer.csv",
+  "independent_result": "replication.csv",
+  "statistics": {
+    "employment_effect": {"kind": "float", "rtol": 1e-8, "atol": 1e-10},
+    "employment_se": {"kind": "float", "rtol": 1e-8, "atol": 1e-10},
+    "employment_ci_low": {"kind": "float", "rtol": 1e-8, "atol": 1e-10},
+    "employment_ci_high": {"kind": "float", "rtol": 1e-8, "atol": 1e-10},
+    "n_obs": {"kind": "integer"},
+    "n_clusters": {"kind": "integer"},
+    "event_time": {"kind": "integer"},
+    "reference_period": {"kind": "category"}
+  }
+}

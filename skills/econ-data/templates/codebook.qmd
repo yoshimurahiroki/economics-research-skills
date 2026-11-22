@@ -1,0 +1,9 @@
+---
+title: "Regional sales data codebook"
+format:
+  html:
+    embed-resources: true
+    toc: true
+---
+
+<!-- codebook-tables -->

@@ -1,0 +1,55 @@
+name: Research task
+description: Work associated with research plans, results, exhibits or meeting materials
+title: "[Research] "
+body:
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective
+      description: Purpose and deliverables required for completion
+    validations:
+      required: true
+  - type: dropdown
+    id: classification
+    attributes:
+      label: Classification
+      description: Classification
+      options:
+        - planning
+        - data
+        - descriptive
+        - analysis
+        - figure
+        - writing
+        - meeting
+        - infrastructure
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: Priority
+      options: [P0, P1, P2, P3]
+      default: 1
+  - type: dropdown
+    id: progress
+    attributes:
+      label: Progress
+      description: Record progress and close the issue when complete.
+      options: [Not started, In progress, Waiting]
+  - type: input
+    id: due
+    attributes:
+      label: Due date
+      description: Due date (YYYY-MM-DD)
+  - type: textarea
+    id: related
+    attributes:
+      label: Related research
+      description: Links to the research plan, specification, result IDs, exhibits, meeting materials and related issues
+  - type: textarea
+    id: decisions
+    attributes:
+      label: Decisions and next actions
+      description: Decisions, next steps and dependent issues

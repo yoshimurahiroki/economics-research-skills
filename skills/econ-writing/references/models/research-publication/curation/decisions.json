@@ -1,0 +1,25 @@
+{
+  "tasks": {
+    "employment": {
+      "task_context": {"adopted_decisions": [
+        {"decision_id": "D-002", "version": "v2", "choice": "Use the common sample", "supersedes": "D-001"}
+      ]},
+      "context_revisions": [
+        {
+          "at": "2026-11-19T01:00:00+00:00",
+          "source": {"path": "project-board.md"},
+          "context": {"adopted_decisions": [
+            {"decision_id": "D-001", "version": "v1", "choice": "Use all available observations"}
+          ]}
+        },
+        {
+          "at": "2026-11-20T01:00:00+00:00",
+          "source": {"path": "project-board.md"},
+          "context": {"adopted_decisions": [
+            {"decision_id": "D-002", "version": "v2", "choice": "Use the common sample", "supersedes": "D-001"}
+          ]}
+        }
+      ]
+    }
+  }
+}

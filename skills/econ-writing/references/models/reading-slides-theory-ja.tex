@@ -1,0 +1,164 @@
+% !TEX program = lualatex
+% Model reading deck (Japanese), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531.
+% ERS: econ-literature (saved passages) -> econ-writing reading deck, theory type -> harness/slop.py fix
+% Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 32pt, frame titles 36pt (template Japanese switch).
+\documentclass[unicode, t, 12pt, aspectratio=169, unknownkeysallowed]{beamer}
+%\includeonlyframes{current}
+
+\usepackage{color}
+\usepackage{luatexja}
+\usepackage{comment}
+\usepackage{natbib}
+
+\usepackage[haranoaji,deluxe,scale=1]{luatexja-preset}
+\usepackage{appendixnumberbeamer}
+\renewcommand{\kanjifamilydefault}{\gtdefault}
+\renewcommand{\refname}{}
+\renewcommand{\bibsection}{}
+
+\usetheme[numbering=fraction]{metropolis}
+\usefonttheme[onlymath]{serif}
+
+\definecolor{Waseda}{HTML}{922E41}
+\definecolor{Orange}{HTML}{CF4A30}
+\setbeamercolor{alerted text}{fg=Orange}
+\setbeamercolor{frametitle}{bg=Waseda}
+\geometry{paperwidth=960bp,paperheight=540bp}
+\setbeamersize{text margin left=54bp,text margin right=54bp}
+%% BEGIN LANGUAGE
+% Japanese decks set larger type: a Japanese character carries more content than a Latin one.
+\newif\ifersjapanese
+\ersjapanesetrue
+%% END LANGUAGE
+\ifersjapanese
+  \newcommand{\ersbodyfontsize}{32}\newcommand{\ersbodyleading}{40}
+  \newcommand{\ersframetitlefont}{\fontsize{36}{44}\selectfont}
+  \newcommand{\erstitlefont}{\fontsize{44}{54}\selectfont}
+  \DeclareMathSizes{32}{32}{22}{16}
+\else
+  \newcommand{\ersbodyfontsize}{28}\newcommand{\ersbodyleading}{35}
+  \newcommand{\ersframetitlefont}{\fontsize{32}{40}\selectfont}
+  \newcommand{\erstitlefont}{\fontsize{40}{48}\selectfont}
+  \DeclareMathSizes{28}{28}{20}{14}
+\fi
+\makeatletter
+\renewcommand\normalsize{\@setfontsize\normalsize{\ersbodyfontsize}{\ersbodyleading}}
+\makeatother
+\setbeamerfont{normal text}{size=\normalsize}
+\setbeamerfont{itemize/enumerate body}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\normalsize}
+\setbeamerfont{title}{size=\erstitlefont}
+\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamerfont{frametitle}{size=\ersframetitlefont,series=\bfseries}
+\setbeamerfont{author}{size=\normalsize}
+\setbeamerfont{institute}{size=\normalsize}
+\setbeamerfont{date}{size=\normalsize}
+\setbeamerfont{caption}{size=\normalsize}
+\setbeamerfont{footnote}{size=\normalsize}
+\AtBeginDocument{\normalsize}
+
+%% MODEL ADDITIONS (model content uses the template format above)
+\usepackage{tikz}
+\definecolor{Control}{HTML}{9A9A9A}
+\newcommand{\ersbig}{\fontsize{60}{66}\selectfont\bfseries}
+% Three headline numbers: \erstiles{n1}{label1}{n2}{label2}{n3}{label3}
+\newcommand{\erstile}[3]{%
+  \draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);
+  \node[Waseda] at (#1+134,170) {\ersbig #2};
+  \node[text width=236bp,align=center] at (#1+134,70) {#3};}
+\newcommand{\erstiles}[6]{%
+  \begin{tikzpicture}[x=1bp,y=1bp]
+    \erstile{0}{#1}{#2}\erstile{284}{#3}{#4}\erstile{568}{#5}{#6}
+  \end{tikzpicture}}
+\title{読解：取調べの設計}
+\subtitle{Ispano and Vida (2024)}
+\author{論文読解会}
+\institute{\textit{Review of Economic Studies} 91(6)、2024年}
+\date{}
+\usepackage{amsmath}
+\begin{document}
+
+\begin{frame}[plain,b]
+  \titlepage
+\end{frame}
+
+% ers-structure {"genre":"reading_deck","research_type":"theory","language":"ja","format":"beamer","exhibit_ids":["release_threshold","propositions"],"storyline_id":"interrogation"}
+
+\begin{frame}{研究課題：裁量を持つ執行者は真実を聞き出せるか}
+% ers-slot {"slot":"question","primary_message_id":"question","message_role":"question","exhibit_ids":[],"quantities":[]}
+裁量を持つ執行者は真実を引き出せるか
+\end{frame}
+
+\begin{frame}{経済機構：相手の型を知ると約束を破る誘因が生じる}
+% ers-slot {"slot":"economic_importance","primary_message_id":"economic_importance","message_role":"motivation","exhibit_ids":[],"quantities":[],"supporting_slots":["policy_importance","case_selection"]}
+  \begin{itemize}
+    \item 経済学：型を知った受け手は約束を破りたくなる
+    \item 政策：無実の者の起訴と有罪の者の釈放
+    \item 問い：証拠をいつ被疑者に示すべきか
+      \item 取調べは起訴と証拠開示より前に行われる
+    \item 被疑者は真実を知り，証拠について信念を持つ
+    \item 反証と有罪証明に使える上限で，ゲームが閉じた形で解ける
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{設定：被疑者は真相を知り執行者は証拠を見る}
+% ers-slot {"slot":"agents_information","primary_message_id":"agents_information","message_role":"definition","exhibit_ids":[],"quantities":[]}
+  \begin{itemize}
+    \item 合法性 $y$，証拠 $z>y$，有罪の条件は $y<t$
+    \item 主張 $m$ は $m\ge z$ で反証される
+    \item 釈放・起訴・費用つき起訴の利得は $1$，$0$，$-b$
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{条件：大きな嘘ほど危険で証拠の上限は証明できる}
+% ers-slot {"slot":"assumptions","primary_message_id":"assumptions","message_role":"assumption","exhibit_ids":[],"quantities":[]}
+  \begin{itemize}
+    \item 密度 $h(y)g(z)$：一括主張の事後確率は $z$ に対して一定
+    \item $b>0$：大きな嘘ほど危険
+    \item 執行者は任意の上限 $\zeta\ge z$ を証明できる
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{証明：被疑者の無差別条件が釈放の閾値を決める}
+% ers-slot {"slot":"proof","primary_message_id":"proof","message_role":"proof","exhibit_ids":["release_threshold"],"quantities":[]}
+  \vspace{6bp}
+  \[ g(z(m))\,z'(m)=-b\,g(m) \]
+  ここで $m$ は被疑者の申告、$z$ は証拠の値、$z(m)$ はその申告を受けて釈放を決める証拠の閾値、$z'(m)$ は申告が変わるときの閾値の変化率である。$g$ は証拠の密度を決める関数で、$b$ は虚偽が発覚した被疑者が被る罰の大きさを表す。
+\end{frame}
+
+\begin{frame}{命題：段階的な証拠開示が事前の約束と同じ利得を生む}
+% ers-slot {"slot":"theorem","primary_message_id":"theorem","message_role":"theorem","exhibit_ids":["propositions"],"quantities":[],"supporting_slots":["summary"]}
+  \vspace{10bp}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}ll@{}}
+    \hline
+    \textbf{結果} & \textbf{内容} \\
+    \hline
+    命題1 & 低い型の有罪者は自白，残りは一括 \\
+    命題2 & 約束下で第2種の誤りが減る \\
+    命題3 & 段階的な開示が約束の利得に届く \\
+    \hline
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{比較静学：証拠の閾値を設けると利得が上がる}
+% ers-slot {"slot":"comparative_statics","primary_message_id":"comparative_statics","message_role":"comparison","exhibit_ids":[],"quantities":[],"supporting_slots":["interpretation","policy_implication"]}
+  \begin{itemize}
+    \item 黙秘規則は，黙秘の費用が嘘の発覚の費用より低いとき有効
+    \item 取調べを許す証拠の閾値も利得を上げる
+    \item $b$ や $\alpha$ が高いほど自白が広がる
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{掲載の判定：一つの証拠構造から約束と同じ利得を導く}
+% ers-slot {"slot":"publication_verdict","primary_message_id":"publication_verdict","message_role":"judgment","exhibit_ids":[],"quantities":[],"supporting_slots":["design_evaluation"]}
+同じ情報構造から均衡、コミットメントの価値、段階的な開示の効果を導いた。
+
+  \begin{itemize}
+    \item 均衡，約束の欠如の損失，その解消が同じ仮定から出る
+    \item 閉じた形の閾値が政策規則まで導く
+  \end{itemize}
+\end{frame}
+
+\end{document}

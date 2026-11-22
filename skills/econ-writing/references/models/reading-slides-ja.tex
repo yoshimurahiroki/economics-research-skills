@@ -1,0 +1,177 @@
+% !TEX program = lualatex
+% Model reading deck (Japanese), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.
+% Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 32pt, frame titles 36pt (template Japanese switch).
+\documentclass[unicode, t, 12pt, aspectratio=169, unknownkeysallowed]{beamer}
+%\includeonlyframes{current}
+
+\usepackage{color}
+\usepackage{luatexja}
+\usepackage{comment}
+\usepackage{natbib}
+
+\usepackage[haranoaji,deluxe,scale=1]{luatexja-preset}
+\usepackage{appendixnumberbeamer}
+\renewcommand{\kanjifamilydefault}{\gtdefault}
+\renewcommand{\refname}{}
+\renewcommand{\bibsection}{}
+
+\usetheme[numbering=fraction]{metropolis}
+\usefonttheme[onlymath]{serif}
+
+\definecolor{Waseda}{HTML}{922E41}
+\definecolor{Orange}{HTML}{CF4A30}
+\setbeamercolor{alerted text}{fg=Orange}
+\setbeamercolor{frametitle}{bg=Waseda}
+\geometry{paperwidth=960bp,paperheight=540bp}
+\setbeamersize{text margin left=54bp,text margin right=54bp}
+%% BEGIN LANGUAGE
+% Japanese decks set larger type: a Japanese character carries more content than a Latin one.
+\newif\ifersjapanese
+\ersjapanesetrue
+%% END LANGUAGE
+\ifersjapanese
+  \newcommand{\ersbodyfontsize}{32}\newcommand{\ersbodyleading}{40}
+  \newcommand{\ersframetitlefont}{\fontsize{36}{44}\selectfont}
+  \newcommand{\erstitlefont}{\fontsize{44}{54}\selectfont}
+  \DeclareMathSizes{32}{32}{22}{16}
+\else
+  \newcommand{\ersbodyfontsize}{28}\newcommand{\ersbodyleading}{35}
+  \newcommand{\ersframetitlefont}{\fontsize{32}{40}\selectfont}
+  \newcommand{\erstitlefont}{\fontsize{40}{48}\selectfont}
+  \DeclareMathSizes{28}{28}{20}{14}
+\fi
+\makeatletter
+\renewcommand\normalsize{\@setfontsize\normalsize{\ersbodyfontsize}{\ersbodyleading}}
+\makeatother
+\setbeamerfont{normal text}{size=\normalsize}
+\setbeamerfont{itemize/enumerate body}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\normalsize}
+\setbeamerfont{title}{size=\erstitlefont}
+\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamerfont{frametitle}{size=\ersframetitlefont,series=\bfseries}
+\setbeamerfont{author}{size=\normalsize}
+\setbeamerfont{institute}{size=\normalsize}
+\setbeamerfont{date}{size=\normalsize}
+\setbeamerfont{caption}{size=\normalsize}
+\setbeamerfont{footnote}{size=\normalsize}
+\AtBeginDocument{\normalsize}
+
+%% MODEL ADDITIONS (model content uses the template format above)
+\usepackage{tikz}
+\definecolor{Control}{HTML}{9A9A9A}
+\newcommand{\ersbig}{\fontsize{60}{66}\selectfont\bfseries}
+% Three headline numbers: \erstiles{n1}{label1}{n2}{label2}{n3}{label3}
+\newcommand{\erstile}[3]{%
+  \draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);
+  \node[Waseda] at (#1+134,170) {\ersbig #2};
+  \node[text width=236bp,align=center] at (#1+134,70) {#3};}
+\newcommand{\erstiles}[6]{%
+  \begin{tikzpicture}[x=1bp,y=1bp]
+    \erstile{0}{#1}{#2}\erstile{284}{#3}{#4}\erstile{568}{#5}{#6}
+  \end{tikzpicture}}
+
+\title{読解：福祉は犯罪を防ぐか}
+\subtitle{Deshpande and Mueller-Smith (2022)}
+\author{論文読解会}
+\institute{\textit{Quarterly Journal of Economics} 137(4)、2022年}
+\date{}
+\usepackage{amsmath}
+\begin{document}
+
+\begin{frame}[plain,b]
+  \titlepage
+\end{frame}
+
+% ers-structure {"genre":"reading_deck","research_type":"empirical","language":"ja","format":"beamer","exhibit_ids":["channels","crime_outcomes"],"storyline_id":"ssi_removal"}
+
+\begin{frame}{問い：18歳でのSSI打ち切りは成人後の犯罪を増やすか}
+% ers-slot {"slot":"question","primary_message_id":"question","message_role":"question","exhibit_ids":[],"quantities":[]}
+18歳でのSSI喪失は成人後の犯罪を増やすか
+\end{frame}
+
+\begin{frame}{経済機構：現金給付は所得目的の犯罪を抑えうる}
+% ers-slot {"slot":"economic_importance","primary_message_id":"economic_importance","message_role":"motivation","exhibit_ids":[],"quantities":[{"id":"annual_benefit_loss","role":"main"}],"supporting_slots":["policy_importance","case_selection"]}
+  \begin{itemize}
+    \item 経済学：福祉の所得効果は\newline 就労と犯罪のどちらに強く出るか
+    \item 政策：18歳の再審査で40\%が受給を失い、\newline 年10,000ドルを失う
+    \item 対象：SSI受給児の40\%が成人後に刑事司法に関与し、\newline 誕生日で再審査の有無が決まる
+      \item 通説：福祉は就労意欲を下げる
+    \item 本論文：失った所得は所得目的の犯罪で補われる
+    \item この経路が若年成人へのあらゆる移転の価値を決める
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{モデル：現金給付の喪失は直接に犯罪を増やしうる}
+% ers-slot {"slot":"model","primary_message_id":"model","message_role":"assumption","exhibit_ids":["channels"],"quantities":[]}
+  \vspace{10bp}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}lcl@{}}
+    \hline
+    \textbf{経路} & \textbf{犯罪} & \textbf{検定} \\
+    \hline
+    間接的所得効果（就労） & $-$ & 就労者の犯罪 \\
+    直接的所得効果 & $+$ & 所得目的とそれ以外の訴追 \\
+    誘因効果（収監費用） & $+$ & 収監リスク別の訴追 \\
+    メディケイド喪失 & $+$ & 医療へのアクセス \\
+    \hline
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{データの種類：社会保障記録と長期の裁判記録を接続}
+% ers-slot {"slot":"data_type","primary_message_id":"data_type","message_role":"definition","exhibit_ids":[],"quantities":[],"supporting_slots":["observation_unit","data_collection"]}
+  \begin{itemize}
+    \item SSAの給付・所得記録をCJARSと\newline 氏名・生年月日・州で接続
+    \item CJARS：米国人口の半分の訴追・収監記録
+    \item 単位は個人、1997–2017年、18–38歳の年次帰結
+  \end{itemize}
+
+  観察期間は20年間。
+\end{frame}
+
+\begin{frame}{識別：誕生日の境界で再審査の対象が決まる}
+% ers-slot {"slot":"identification","primary_message_id":"identification","message_role":"comparison","exhibit_ids":[],"quantities":[],"supporting_slots":["estimation","variables"]}
+  \vspace{6bp}
+  \[ Y_i=\alpha+\beta D_i+f(B_i)+X_i{}^{\top}\gamma+\varepsilon_i \]
+  \begin{itemize}
+    \item $i$ は受給者、$Y_i$ は帰結、$D_i$ は再審査の割当て。
+    \item $B_i$ は生年月日、$f$ はその関数、$X_i$ は属性。
+    \item $\alpha$ は切片、$\beta$ は割当ての効果、$\gamma$ は属性の係数、$\varepsilon_i$ は誤差項。
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{主な結果：年間収監率が60\%上昇する}
+% ers-slot {"slot":"results","primary_message_id":"results","message_role":"estimate","exhibit_ids":["crime_outcomes"],"quantities":[{"id":"charges_increase","role":"main"},{"id":"incarceration_increase","role":"main"}],"supporting_slots":["summary"]}
+  \vspace{20bp}
+  \erstiles{+20\%}{刑事訴追\\1997–2017年}{+60\%}{所得目的の\\訴追}{+60\%}{年間の\\収監確率}
+\end{frame}
+
+\begin{frame}{著者の解釈：所得目的の訴追は安定就労以上に増える}
+% ers-slot {"slot":"interpretation","primary_message_id":"interpretation","message_role":"mechanism","exhibit_ids":[],"quantities":[{"id":"illicit_income_charge_change","role":"main"},{"id":"steady_employment_change","role":"main"}]}
+  \vspace{24bp}
+  所得目的の違法行為での訴追は+9.3\%ポイント\\ 安定就労は+4.4\%ポイント
+\end{frame}
+
+\begin{frame}{政策含意：打ち切り1件で社会は77,500ドルを失う}
+% ers-slot {"slot":"policy_implication","primary_message_id":"policy_implication","message_role":"consequence","exhibit_ids":[],"quantities":[{"id":"net_government_saving","role":"main"},{"id":"social_loss","role":"main"},{"id":"gross_saving","role":"main"},{"id":"enforcement_cost","role":"main"},{"id":"mvpf","role":"main"},{"id":"mvpf_with_victims","role":"main"}]}
+  純節約8,100ドル、社会は77,500ドルを失う。
+
+  \begin{itemize}
+    \item 節約49,100ドル、警察・裁判・収監41,000ドル
+    \item 若年SSIのMVPFは5.6、被害者費用込みで16.1
+    \item 収監の増加は黒人と低所得家庭の若者に集中する
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{掲載の判定：給付の犯罪抑制効果を示してQJE掲載}
+% ers-slot {"slot":"publication_verdict","primary_message_id":"publication_verdict","message_role":"judgment","exhibit_ids":[],"quantities":[],"supporting_slots":["design_evaluation"]}
+  通説を覆した結果を、規則に基づく比較で示した。
+
+  \begin{itemize}
+    \item 犯罪抑止の所得効果が就労抑制の効果を上回る
+    \item 規則に基づく鋭い境界と、初のSSA–CJARS接続で20年間を追跡
+    \item \alert{MVPFが推定値を財政学上の結論に変える}
+  \end{itemize}
+\end{frame}
+
+\end{document}

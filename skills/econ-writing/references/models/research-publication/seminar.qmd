@@ -1,0 +1,17 @@
+---
+title: Employment before and after a wage increase
+date: '2026-11-19'
+format:
+  revealjs:
+    theme: simple
+    embed-resources: true
+    width: 1280
+    height: 720
+    slide-number: true
+---
+
+## Employment rose by {{stat:contrast}} more per store in New Jersey
+
+![](employment.svg){width=85% fig-alt="State means of full-time-equivalent employment before and after the increase."}
+
+Synthetic panel of {{stat:stores}} stores. Mean within-store changes in full-time equivalents.

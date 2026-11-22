@@ -1,0 +1,1745 @@
+{
+  "body_sha256": "6cfa0c2de15d64cde7f2e04927aac1a7cbde77bdfcb842c80f74edbeda2eb6a5",
+  "final_sha256": "2f3be54751674bbaad7b97f9d061e7467d9f8f25bcbcff8acedd0f310b784925",
+  "occurrences": [
+    {
+      "alias": "column-ja_md_n1",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n1_constant"
+      },
+      "id": "column-ja_md_n1-1",
+      "outcome": "column-ja.md: # 障害のある10代への給付を打ち切ると，節約より大きな損失が生じる",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n1_constant",
+      "rendered_unit": "",
+      "rendered_value": "10",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 1"
+        }
+      ],
+      "target": {
+        "end": 9,
+        "quote": "10",
+        "start": 7
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 9,
+        "quote": "",
+        "start": 9
+      },
+      "value": "10"
+    },
+    {
+      "alias": "column-ja_md_n2",
+      "display": {
+        "format": ",.0f",
+        "quantity": "column-ja_md_n2_constant"
+      },
+      "id": "column-ja_md_n2-2",
+      "outcome": "column-ja.md: 一般向けコラムの見本（日本語，約1,500字，一般向けのため「、。」）．根拠：Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics*．[column-en.md](column-en.md) と同じ内容である．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n2_constant",
+      "rendered_unit": "",
+      "rendered_value": "1,500",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 2"
+        }
+      ],
+      "target": {
+        "end": 57,
+        "quote": "1,500",
+        "start": 52
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 57,
+        "quote": "",
+        "start": 57
+      },
+      "value": "1500"
+    },
+    {
+      "alias": "column-ja_md_n3",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n3_constant"
+      },
+      "id": "column-ja_md_n3-3",
+      "outcome": "column-ja.md: 一般向けコラムの見本（日本語，約1,500字，一般向けのため「、。」）．根拠：Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics*．[column-en.md](column-en.md) と同じ内容である．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n3_constant",
+      "rendered_unit": "",
+      "rendered_value": "2022",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 3"
+        }
+      ],
+      "target": {
+        "end": 108,
+        "quote": "2022",
+        "start": 104
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 108,
+        "quote": "",
+        "start": 108
+      },
+      "value": "2022"
+    },
+    {
+      "alias": "column-ja_md_n4",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n4_constant"
+      },
+      "id": "column-ja_md_n4-4",
+      "outcome": "column-ja.md: 米国の補足的保障所得（SSI）は、障害のある低所得の子ども120万人の家計に現金を給付している。18歳になると受給者は全員、成人の基準で審査し直され、約40%が受給資格を失う。失う額は年10,000ドル近い。打ち切りを支える論拠は財政であり、給付を失った若者はもっと働き、政府の支出は減る、というものだ。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n4_constant",
+      "rendered_unit": "",
+      "rendered_value": "120",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 4"
+        }
+      ],
+      "target": {
+        "end": 565,
+        "quote": "120",
+        "start": 562
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 565,
+        "quote": "",
+        "start": 565
+      },
+      "value": "120"
+    },
+    {
+      "alias": "column-ja_md_n5",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n5_constant"
+      },
+      "id": "column-ja_md_n5-5",
+      "outcome": "column-ja.md: 米国の補足的保障所得（SSI）は、障害のある低所得の子ども120万人の家計に現金を給付している。18歳になると受給者は全員、成人の基準で審査し直され、約40%が受給資格を失う。失う額は年10,000ドル近い。打ち切りを支える論拠は財政であり、給付を失った若者はもっと働き、政府の支出は減る、というものだ。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n5_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 5"
+        }
+      ],
+      "target": {
+        "end": 583,
+        "quote": "18",
+        "start": 581
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 583,
+        "quote": "",
+        "start": 583
+      },
+      "value": "18"
+    },
+    {
+      "alias": "column-ja_md_n6",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n6_constant",
+        "suffix": "%"
+      },
+      "id": "column-ja_md_n6-6",
+      "outcome": "column-ja.md: 米国の補足的保障所得（SSI）は、障害のある低所得の子ども120万人の家計に現金を給付している。18歳になると受給者は全員、成人の基準で審査し直され、約40%が受給資格を失う。失う額は年10,000ドル近い。打ち切りを支える論拠は財政であり、給付を失った若者はもっと働き、政府の支出は減る、というものだ。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n6_constant",
+      "rendered_unit": "%",
+      "rendered_value": "40",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 6"
+        }
+      ],
+      "target": {
+        "end": 612,
+        "quote": "40%",
+        "start": 609
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 612,
+        "quote": "%",
+        "start": 611
+      },
+      "value": "40"
+    },
+    {
+      "alias": "column-ja_md_n7",
+      "display": {
+        "format": ",.0f",
+        "quantity": "annual_benefit_loss",
+        "suffix": "ドル"
+      },
+      "id": "column-ja_md_n7-7",
+      "outcome": "annual benefit loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "annual_benefit_loss",
+      "rendered_unit": "ドル",
+      "rendered_value": "10,000",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less."
+        }
+      ],
+      "target": {
+        "end": 634,
+        "quote": "10,000ドル",
+        "start": 626
+      },
+      "unit": "dollars per year",
+      "unit_target": {
+        "end": 634,
+        "quote": "ドル",
+        "start": 632
+      },
+      "value": "10000"
+    },
+    {
+      "alias": "column-ja_md_n8",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n8_constant"
+      },
+      "id": "column-ja_md_n8-8",
+      "outcome": "column-ja.md: 経済学者のマナシ・デシュパンデとマイケル・ミューラー＝スミスは、この論拠を検証した。1996年の法律は、その年の8月22日以降に18歳になった若者に成人の基準での審査を課し、それ以前に該当した世代には従来の移行手続きを適用した。数日違いで生まれた若者が、誕生日を境に振り分けられ、健康状態や家庭環境は同程度だった。両者を比べれば、SSIを失うことの影響がわかる。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n8_constant",
+      "rendered_unit": "",
+      "rendered_value": "1996",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 8"
+        }
+      ],
+      "target": {
+        "end": 1018,
+        "quote": "1996",
+        "start": 1014
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1018,
+        "quote": "",
+        "start": 1018
+      },
+      "value": "1996"
+    },
+    {
+      "alias": "column-ja_md_n9",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n9_constant"
+      },
+      "id": "column-ja_md_n9-9",
+      "outcome": "column-ja.md: 経済学者のマナシ・デシュパンデとマイケル・ミューラー＝スミスは、この論拠を検証した。1996年の法律は、その年の8月22日以降に18歳になった若者に成人の基準での審査を課し、それ以前に該当した世代には従来の移行手続きを適用した。数日違いで生まれた若者が、誕生日を境に振り分けられ、健康状態や家庭環境は同程度だった。両者を比べれば、SSIを失うことの影響がわかる。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n9_constant",
+      "rendered_unit": "",
+      "rendered_value": "8",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 9"
+        }
+      ],
+      "target": {
+        "end": 1029,
+        "quote": "8",
+        "start": 1028
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1029,
+        "quote": "",
+        "start": 1029
+      },
+      "value": "8"
+    },
+    {
+      "alias": "column-ja_md_n10",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n10_constant"
+      },
+      "id": "column-ja_md_n10-10",
+      "outcome": "column-ja.md: 経済学者のマナシ・デシュパンデとマイケル・ミューラー＝スミスは、この論拠を検証した。1996年の法律は、その年の8月22日以降に18歳になった若者に成人の基準での審査を課し、それ以前に該当した世代には従来の移行手続きを適用した。数日違いで生まれた若者が、誕生日を境に振り分けられ、健康状態や家庭環境は同程度だった。両者を比べれば、SSIを失うことの影響がわかる。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n10_constant",
+      "rendered_unit": "",
+      "rendered_value": "22",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 10"
+        }
+      ],
+      "target": {
+        "end": 1032,
+        "quote": "22",
+        "start": 1030
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1032,
+        "quote": "",
+        "start": 1032
+      },
+      "value": "22"
+    },
+    {
+      "alias": "column-ja_md_n11",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n11_constant"
+      },
+      "id": "column-ja_md_n11-11",
+      "outcome": "column-ja.md: 経済学者のマナシ・デシュパンデとマイケル・ミューラー＝スミスは、この論拠を検証した。1996年の法律は、その年の8月22日以降に18歳になった若者に成人の基準での審査を課し、それ以前に該当した世代には従来の移行手続きを適用した。数日違いで生まれた若者が、誕生日を境に振り分けられ、健康状態や家庭環境は同程度だった。両者を比べれば、SSIを失うことの影響がわかる。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n11_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 11"
+        }
+      ],
+      "target": {
+        "end": 1038,
+        "quote": "18",
+        "start": 1036
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 1038,
+        "quote": "",
+        "start": 1038
+      },
+      "value": "18"
+    },
+    {
+      "alias": "column-ja_md_n12",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n12_constant"
+      },
+      "id": "column-ja_md_n12-12",
+      "outcome": "column-ja.md: 結果は、犯罪の増加だった。打ち切られた若者は、その後20年間で20%多く刑事訴追された。窃盗、住居侵入、詐欺、売春など、お金を得るための犯罪による訴追は60%増えた。1年のうちに刑務所や拘置所にいる確率は、全体で4.7%から7.6%へ上がり、若い女性では当初の3倍を超えた。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n12_constant",
+      "rendered_unit": "",
+      "rendered_value": "20",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 12"
+        }
+      ],
+      "target": {
+        "end": 1410,
+        "quote": "20",
+        "start": 1408
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 1410,
+        "quote": "",
+        "start": 1410
+      },
+      "value": "20"
+    },
+    {
+      "alias": "column-ja_md_n13",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n13_constant",
+        "suffix": "%"
+      },
+      "id": "column-ja_md_n13-13",
+      "outcome": "column-ja.md: 結果は、犯罪の増加だった。打ち切られた若者は、その後20年間で20%多く刑事訴追された。窃盗、住居侵入、詐欺、売春など、お金を得るための犯罪による訴追は60%増えた。1年のうちに刑務所や拘置所にいる確率は、全体で4.7%から7.6%へ上がり、若い女性では当初の3倍を超えた。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n13_constant",
+      "rendered_unit": "%",
+      "rendered_value": "20",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 13"
+        }
+      ],
+      "target": {
+        "end": 1416,
+        "quote": "20%",
+        "start": 1413
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 1416,
+        "quote": "%",
+        "start": 1415
+      },
+      "value": "20"
+    },
+    {
+      "alias": "column-ja_md_n14",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n14_constant",
+        "suffix": "%"
+      },
+      "id": "column-ja_md_n14-14",
+      "outcome": "column-ja.md: 結果は、犯罪の増加だった。打ち切られた若者は、その後20年間で20%多く刑事訴追された。窃盗、住居侵入、詐欺、売春など、お金を得るための犯罪による訴追は60%増えた。1年のうちに刑務所や拘置所にいる確率は、全体で4.7%から7.6%へ上がり、若い女性では当初の3倍を超えた。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n14_constant",
+      "rendered_unit": "%",
+      "rendered_value": "60",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 14"
+        }
+      ],
+      "target": {
+        "end": 1461,
+        "quote": "60%",
+        "start": 1458
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 1461,
+        "quote": "%",
+        "start": 1460
+      },
+      "value": "60"
+    },
+    {
+      "alias": "column-ja_md_n15",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n15_constant"
+      },
+      "id": "column-ja_md_n15-15",
+      "outcome": "column-ja.md: 結果は、犯罪の増加だった。打ち切られた若者は、その後20年間で20%多く刑事訴追された。窃盗、住居侵入、詐欺、売春など、お金を得るための犯罪による訴追は60%増えた。1年のうちに刑務所や拘置所にいる確率は、全体で4.7%から7.6%へ上がり、若い女性では当初の3倍を超えた。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n15_constant",
+      "rendered_unit": "",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 15"
+        }
+      ],
+      "target": {
+        "end": 1466,
+        "quote": "1",
+        "start": 1465
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1466,
+        "quote": "",
+        "start": 1466
+      },
+      "value": "1"
+    },
+    {
+      "alias": "column-ja_md_n16",
+      "display": {
+        "format": ".1f",
+        "quantity": "incarceration_kept",
+        "suffix": "%"
+      },
+      "id": "column-ja_md_n16-16",
+      "outcome": "incarceration kept",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_kept",
+      "rendered_unit": "%",
+      "rendered_value": "4.7",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: It raises crime. Over the next two decades, those removed were charged with 20 percent more crimes. Charges for crimes that bring in money, such as theft, burglary, fraud and prostitution, rose 60 percent. Their yearly chance of being in jail or prison rose from 4.7 percent to 7.6 percent. For young women, it more than tripled."
+        }
+      ],
+      "target": {
+        "end": 1492,
+        "quote": "4.7%",
+        "start": 1488
+      },
+      "unit": "percent per year",
+      "unit_target": {
+        "end": 1492,
+        "quote": "%",
+        "start": 1491
+      },
+      "value": "4.7"
+    },
+    {
+      "alias": "column-ja_md_n17",
+      "display": {
+        "format": ".1f",
+        "quantity": "incarceration_removed",
+        "suffix": "%"
+      },
+      "id": "column-ja_md_n17-17",
+      "outcome": "incarceration removed",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_removed",
+      "rendered_unit": "%",
+      "rendered_value": "7.6",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: It raises crime. Over the next two decades, those removed were charged with 20 percent more crimes. Charges for crimes that bring in money, such as theft, burglary, fraud and prostitution, rose 60 percent. Their yearly chance of being in jail or prison rose from 4.7 percent to 7.6 percent. For young women, it more than tripled."
+        }
+      ],
+      "target": {
+        "end": 1498,
+        "quote": "7.6%",
+        "start": 1494
+      },
+      "unit": "percent per year",
+      "unit_target": {
+        "end": 1498,
+        "quote": "%",
+        "start": 1497
+      },
+      "value": "7.6"
+    },
+    {
+      "alias": "column-ja_md_n18",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n18_constant"
+      },
+      "id": "column-ja_md_n18-18",
+      "outcome": "column-ja.md: 結果は、犯罪の増加だった。打ち切られた若者は、その後20年間で20%多く刑事訴追された。窃盗、住居侵入、詐欺、売春など、お金を得るための犯罪による訴追は60%増えた。1年のうちに刑務所や拘置所にいる確率は、全体で4.7%から7.6%へ上がり、若い女性では当初の3倍を超えた。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n18_constant",
+      "rendered_unit": "",
+      "rendered_value": "3",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 18"
+        }
+      ],
+      "target": {
+        "end": 1513,
+        "quote": "3",
+        "start": 1512
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1513,
+        "quote": "",
+        "start": 1513
+      },
+      "value": "3"
+    },
+    {
+      "alias": "column-ja_md_n19",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n19_constant"
+      },
+      "id": "column-ja_md_n19-19",
+      "outcome": "column-ja.md: 仕事を見つけた若者もいた。失った給付を最低賃金水準の安定した仕事で補った若者1人に対して、2人が収入を得るために犯罪に向かった。給付の差が縮まった後も、犯罪の差は残る。20年後には二つの集団の受給の差が大幅に縮まり、お金を得るための犯罪の差は最初の5年間を上回った。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n19_constant",
+      "rendered_unit": "",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 19"
+        }
+      ],
+      "target": {
+        "end": 1708,
+        "quote": "1",
+        "start": 1707
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1708,
+        "quote": "",
+        "start": 1708
+      },
+      "value": "1"
+    },
+    {
+      "alias": "column-ja_md_n20",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n20_constant"
+      },
+      "id": "column-ja_md_n20-20",
+      "outcome": "column-ja.md: 仕事を見つけた若者もいた。失った給付を最低賃金水準の安定した仕事で補った若者1人に対して、2人が収入を得るために犯罪に向かった。給付の差が縮まった後も、犯罪の差は残る。20年後には二つの集団の受給の差が大幅に縮まり、お金を得るための犯罪の差は最初の5年間を上回った。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n20_constant",
+      "rendered_unit": "",
+      "rendered_value": "2",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 20"
+        }
+      ],
+      "target": {
+        "end": 1715,
+        "quote": "2",
+        "start": 1714
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1715,
+        "quote": "",
+        "start": 1715
+      },
+      "value": "2"
+    },
+    {
+      "alias": "column-ja_md_n21",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n21_constant"
+      },
+      "id": "column-ja_md_n21-21",
+      "outcome": "column-ja.md: 仕事を見つけた若者もいた。失った給付を最低賃金水準の安定した仕事で補った若者1人に対して、2人が収入を得るために犯罪に向かった。給付の差が縮まった後も、犯罪の差は残る。20年後には二つの集団の受給の差が大幅に縮まり、お金を得るための犯罪の差は最初の5年間を上回った。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n21_constant",
+      "rendered_unit": "",
+      "rendered_value": "20",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 21"
+        }
+      ],
+      "target": {
+        "end": 1755,
+        "quote": "20",
+        "start": 1753
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1755,
+        "quote": "",
+        "start": 1755
+      },
+      "value": "20"
+    },
+    {
+      "alias": "column-ja_md_n22",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n22_constant"
+      },
+      "id": "column-ja_md_n22-22",
+      "outcome": "column-ja.md: 仕事を見つけた若者もいた。失った給付を最低賃金水準の安定した仕事で補った若者1人に対して、2人が収入を得るために犯罪に向かった。給付の差が縮まった後も、犯罪の差は残る。20年後には二つの集団の受給の差が大幅に縮まり、お金を得るための犯罪の差は最初の5年間を上回った。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n22_constant",
+      "rendered_unit": "",
+      "rendered_value": "5",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 22"
+        }
+      ],
+      "target": {
+        "end": 1794,
+        "quote": "5",
+        "start": 1793
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 1794,
+        "quote": "",
+        "start": 1794
+      },
+      "value": "5"
+    },
+    {
+      "alias": "column-ja_md_n23",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n23_constant"
+      },
+      "id": "column-ja_md_n23-23",
+      "outcome": "column-ja.md: 財政の計算はここから決まる。打ち切り1件あたり、政府は20年間で給付と医療保険の49,100ドルを節約し、働いた若者が納めた税もこの節約に寄与した。ところが、警察、裁判所、刑務所は、同じ若者たちに41,000ドルを費やした。政府に残ったのは8,100ドルである。犯罪被害者の損失として打ち切り1件あたり85,600ドルを加えると、社会全体では77,500ドルの損失になる。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n23_constant",
+      "rendered_unit": "",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 23"
+        }
+      ],
+      "target": {
+        "end": 2194,
+        "quote": "1",
+        "start": 2193
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2194,
+        "quote": "",
+        "start": 2194
+      },
+      "value": "1"
+    },
+    {
+      "alias": "column-ja_md_n24",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n24_constant"
+      },
+      "id": "column-ja_md_n24-24",
+      "outcome": "column-ja.md: 財政の計算はここから決まる。打ち切り1件あたり、政府は20年間で給付と医療保険の49,100ドルを節約し、働いた若者が納めた税もこの節約に寄与した。ところが、警察、裁判所、刑務所は、同じ若者たちに41,000ドルを費やした。政府に残ったのは8,100ドルである。犯罪被害者の損失として打ち切り1件あたり85,600ドルを加えると、社会全体では77,500ドルの損失になる。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n24_constant",
+      "rendered_unit": "",
+      "rendered_value": "20",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 24"
+        }
+      ],
+      "target": {
+        "end": 2204,
+        "quote": "20",
+        "start": 2202
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 2204,
+        "quote": "",
+        "start": 2204
+      },
+      "value": "20"
+    },
+    {
+      "alias": "column-ja_md_n25",
+      "display": {
+        "format": ",.0f",
+        "quantity": "gross_saving",
+        "suffix": "ドル"
+      },
+      "id": "column-ja_md_n25-25",
+      "outcome": "gross_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "gross_saving",
+      "rendered_unit": "ドル",
+      "rendered_value": "49,100",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 2223,
+        "quote": "49,100ドル",
+        "start": 2215
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 2223,
+        "quote": "ドル",
+        "start": 2221
+      },
+      "value": "49100"
+    },
+    {
+      "alias": "column-ja_md_n26",
+      "display": {
+        "format": ",.0f",
+        "quantity": "enforcement_cost",
+        "suffix": "ドル"
+      },
+      "id": "column-ja_md_n26-26",
+      "outcome": "enforcement_cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "enforcement_cost",
+      "rendered_unit": "ドル",
+      "rendered_value": "41,000",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 2281,
+        "quote": "41,000ドル",
+        "start": 2273
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 2281,
+        "quote": "ドル",
+        "start": 2279
+      },
+      "value": "41000"
+    },
+    {
+      "alias": "column-ja_md_n27",
+      "display": {
+        "format": ",.0f",
+        "quantity": "net_government_saving",
+        "suffix": "ドル"
+      },
+      "id": "column-ja_md_n27-27",
+      "outcome": "net_government_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "net_government_saving",
+      "rendered_unit": "ドル",
+      "rendered_value": "8,100",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 2302,
+        "quote": "8,100ドル",
+        "start": 2295
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 2302,
+        "quote": "ドル",
+        "start": 2300
+      },
+      "value": "8100"
+    },
+    {
+      "alias": "column-ja_md_n28",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n28_constant"
+      },
+      "id": "column-ja_md_n28-28",
+      "outcome": "column-ja.md: 財政の計算はここから決まる。打ち切り1件あたり、政府は20年間で給付と医療保険の49,100ドルを節約し、働いた若者が納めた税もこの節約に寄与した。ところが、警察、裁判所、刑務所は、同じ若者たちに41,000ドルを費やした。政府に残ったのは8,100ドルである。犯罪被害者の損失として打ち切り1件あたり85,600ドルを加えると、社会全体では77,500ドルの損失になる。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n28_constant",
+      "rendered_unit": "",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 28"
+        }
+      ],
+      "target": {
+        "end": 2322,
+        "quote": "1",
+        "start": 2321
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2322,
+        "quote": "",
+        "start": 2322
+      },
+      "value": "1"
+    },
+    {
+      "alias": "column-ja_md_n29",
+      "display": {
+        "format": ",.0f",
+        "quantity": "victim_cost",
+        "suffix": "ドル"
+      },
+      "id": "column-ja_md_n29-29",
+      "outcome": "victim cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "victim_cost",
+      "rendered_unit": "ドル",
+      "rendered_value": "85,600",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 2334,
+        "quote": "85,600ドル",
+        "start": 2326
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 2334,
+        "quote": "ドル",
+        "start": 2332
+      },
+      "value": "85600"
+    },
+    {
+      "alias": "column-ja_md_n30",
+      "display": {
+        "format": ",.0f",
+        "quantity": "social_loss",
+        "suffix": "ドル"
+      },
+      "id": "column-ja_md_n30-30",
+      "outcome": "social_loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "social_loss",
+      "rendered_unit": "ドル",
+      "rendered_value": "77,500",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 2354,
+        "quote": "77,500ドル",
+        "start": 2346
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 2354,
+        "quote": "ドル",
+        "start": 2352
+      },
+      "value": "77500"
+    },
+    {
+      "alias": "column-ja_md_n31",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n31_constant"
+      },
+      "id": "column-ja_md_n31-31",
+      "outcome": "column-ja.md: 解決策は単純である。18歳の審査で若者を打ち切るのをやめ、成人と同じく、収入が制度の上限を超えたときに給付を終えればよい。政府がこの若者たちに使う1ドルは、本人たちに5.6ドルの便益をもたらす。被害を免れる人々の分まで数えれば、その価値はさらに大きい。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n31_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 31"
+        }
+      ],
+      "target": {
+        "end": 2602,
+        "quote": "18",
+        "start": 2600
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 2602,
+        "quote": "",
+        "start": 2602
+      },
+      "value": "18"
+    },
+    {
+      "alias": "column-ja_md_n32",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n32_constant",
+        "suffix": "ドル"
+      },
+      "id": "column-ja_md_n32-32",
+      "outcome": "column-ja.md: 解決策は単純である。18歳の審査で若者を打ち切るのをやめ、成人と同じく、収入が制度の上限を超えたときに給付を終えればよい。政府がこの若者たちに使う1ドルは、本人たちに5.6ドルの便益をもたらす。被害を免れる人々の分まで数えれば、その価値はさらに大きい。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n32_constant",
+      "rendered_unit": "ドル",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 32"
+        }
+      ],
+      "target": {
+        "end": 2666,
+        "quote": "1ドル",
+        "start": 2663
+      },
+      "unit": "dollars",
+      "unit_target": {
+        "end": 2666,
+        "quote": "ドル",
+        "start": 2664
+      },
+      "value": "1"
+    },
+    {
+      "alias": "column-ja_md_n33",
+      "display": {
+        "format": ".1f",
+        "quantity": "mvpf",
+        "suffix": "ドル"
+      },
+      "id": "column-ja_md_n33-33",
+      "outcome": "mvpf",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "mvpf",
+      "rendered_unit": "ドル",
+      "rendered_value": "5.6",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: The fix is simple. Stop removing teenagers at the age-18 review, and let benefits end the way they already do for adults: when earnings rise above the program's limit. Every dollar the government spends on these young people returns $5.60 in value to them, and far more once the victims who are spared are counted."
+        }
+      ],
+      "target": {
+        "end": 2678,
+        "quote": "5.6ドル",
+        "start": 2673
+      },
+      "unit": "dollars per net public dollar",
+      "unit_target": {
+        "end": 2678,
+        "quote": "ドル",
+        "start": 2676
+      },
+      "value": "5.60"
+    }
+  ],
+  "output": "skills/econ-writing/references/models/column-ja.md",
+  "quantities": {
+    "annual_benefit_loss": {
+      "formula": null,
+      "input_ids": [],
+      "label": "annual benefit loss",
+      "outcome": "annual benefit loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "annual_benefit_loss",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less."
+        }
+      ],
+      "unit": "dollars per year",
+      "value": "10000"
+    },
+    "column-ja_md_n10_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 経済学者のマナシ・デシュパンデとマイケル・ミューラー＝スミスは、この論拠を検証した。1996年の法律は、その年の8月22日以降に18歳になった若者に成人の基準での審査を課し、それ以前に該当した世代には従来の移行手続きを適用した。数日違いで生まれた若者が、誕生日を境に振り分けられ、健康状態や家庭環境は同程度だった。両者を比べれば、SSIを失うことの影響がわかる。",
+      "outcome": "column-ja.md: 経済学者のマナシ・デシュパンデとマイケル・ミューラー＝スミスは、この論拠を検証した。1996年の法律は、その年の8月22日以降に18歳になった若者に成人の基準での審査を課し、それ以前に該当した世代には従来の移行手続きを適用した。数日違いで生まれた若者が、誕生日を境に振り分けられ、健康状態や家庭環境は同程度だった。両者を比べれば、SSIを失うことの影響がわかる。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n10_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 10"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "22"
+    },
+    "column-ja_md_n11_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 経済学者のマナシ・デシュパンデとマイケル・ミューラー＝スミスは、この論拠を検証した。1996年の法律は、その年の8月22日以降に18歳になった若者に成人の基準での審査を課し、それ以前に該当した世代には従来の移行手続きを適用した。数日違いで生まれた若者が、誕生日を境に振り分けられ、健康状態や家庭環境は同程度だった。両者を比べれば、SSIを失うことの影響がわかる。",
+      "outcome": "column-ja.md: 経済学者のマナシ・デシュパンデとマイケル・ミューラー＝スミスは、この論拠を検証した。1996年の法律は、その年の8月22日以降に18歳になった若者に成人の基準での審査を課し、それ以前に該当した世代には従来の移行手続きを適用した。数日違いで生まれた若者が、誕生日を境に振り分けられ、健康状態や家庭環境は同程度だった。両者を比べれば、SSIを失うことの影響がわかる。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n11_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 11"
+        }
+      ],
+      "unit": "years",
+      "value": "18"
+    },
+    "column-ja_md_n12_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 結果は、犯罪の増加だった。打ち切られた若者は、その後20年間で20%多く刑事訴追された。窃盗、住居侵入、詐欺、売春など、お金を得るための犯罪による訴追は60%増えた。1年のうちに刑務所や拘置所にいる確率は、全体で4.7%から7.6%へ上がり、若い女性では当初の3倍を超えた。",
+      "outcome": "column-ja.md: 結果は、犯罪の増加だった。打ち切られた若者は、その後20年間で20%多く刑事訴追された。窃盗、住居侵入、詐欺、売春など、お金を得るための犯罪による訴追は60%増えた。1年のうちに刑務所や拘置所にいる確率は、全体で4.7%から7.6%へ上がり、若い女性では当初の3倍を超えた。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n12_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 12"
+        }
+      ],
+      "unit": "years",
+      "value": "20"
+    },
+    "column-ja_md_n13_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 結果は、犯罪の増加だった。打ち切られた若者は、その後20年間で20%多く刑事訴追された。窃盗、住居侵入、詐欺、売春など、お金を得るための犯罪による訴追は60%増えた。1年のうちに刑務所や拘置所にいる確率は、全体で4.7%から7.6%へ上がり、若い女性では当初の3倍を超えた。",
+      "outcome": "column-ja.md: 結果は、犯罪の増加だった。打ち切られた若者は、その後20年間で20%多く刑事訴追された。窃盗、住居侵入、詐欺、売春など、お金を得るための犯罪による訴追は60%増えた。1年のうちに刑務所や拘置所にいる確率は、全体で4.7%から7.6%へ上がり、若い女性では当初の3倍を超えた。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n13_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 13"
+        }
+      ],
+      "unit": "percent",
+      "value": "20"
+    },
+    "column-ja_md_n14_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 結果は、犯罪の増加だった。打ち切られた若者は、その後20年間で20%多く刑事訴追された。窃盗、住居侵入、詐欺、売春など、お金を得るための犯罪による訴追は60%増えた。1年のうちに刑務所や拘置所にいる確率は、全体で4.7%から7.6%へ上がり、若い女性では当初の3倍を超えた。",
+      "outcome": "column-ja.md: 結果は、犯罪の増加だった。打ち切られた若者は、その後20年間で20%多く刑事訴追された。窃盗、住居侵入、詐欺、売春など、お金を得るための犯罪による訴追は60%増えた。1年のうちに刑務所や拘置所にいる確率は、全体で4.7%から7.6%へ上がり、若い女性では当初の3倍を超えた。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n14_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 14"
+        }
+      ],
+      "unit": "percent",
+      "value": "60"
+    },
+    "column-ja_md_n15_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 結果は、犯罪の増加だった。打ち切られた若者は、その後20年間で20%多く刑事訴追された。窃盗、住居侵入、詐欺、売春など、お金を得るための犯罪による訴追は60%増えた。1年のうちに刑務所や拘置所にいる確率は、全体で4.7%から7.6%へ上がり、若い女性では当初の3倍を超えた。",
+      "outcome": "column-ja.md: 結果は、犯罪の増加だった。打ち切られた若者は、その後20年間で20%多く刑事訴追された。窃盗、住居侵入、詐欺、売春など、お金を得るための犯罪による訴追は60%増えた。1年のうちに刑務所や拘置所にいる確率は、全体で4.7%から7.6%へ上がり、若い女性では当初の3倍を超えた。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n15_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 15"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1"
+    },
+    "column-ja_md_n18_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 結果は、犯罪の増加だった。打ち切られた若者は、その後20年間で20%多く刑事訴追された。窃盗、住居侵入、詐欺、売春など、お金を得るための犯罪による訴追は60%増えた。1年のうちに刑務所や拘置所にいる確率は、全体で4.7%から7.6%へ上がり、若い女性では当初の3倍を超えた。",
+      "outcome": "column-ja.md: 結果は、犯罪の増加だった。打ち切られた若者は、その後20年間で20%多く刑事訴追された。窃盗、住居侵入、詐欺、売春など、お金を得るための犯罪による訴追は60%増えた。1年のうちに刑務所や拘置所にいる確率は、全体で4.7%から7.6%へ上がり、若い女性では当初の3倍を超えた。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n18_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 18"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "3"
+    },
+    "column-ja_md_n19_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 仕事を見つけた若者もいた。失った給付を最低賃金水準の安定した仕事で補った若者1人に対して、2人が収入を得るために犯罪に向かった。給付の差が縮まった後も、犯罪の差は残る。20年後には二つの集団の受給の差が大幅に縮まり、お金を得るための犯罪の差は最初の5年間を上回った。",
+      "outcome": "column-ja.md: 仕事を見つけた若者もいた。失った給付を最低賃金水準の安定した仕事で補った若者1人に対して、2人が収入を得るために犯罪に向かった。給付の差が縮まった後も、犯罪の差は残る。20年後には二つの集団の受給の差が大幅に縮まり、お金を得るための犯罪の差は最初の5年間を上回った。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n19_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 19"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1"
+    },
+    "column-ja_md_n1_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: # 障害のある10代への給付を打ち切ると，節約より大きな損失が生じる",
+      "outcome": "column-ja.md: # 障害のある10代への給付を打ち切ると，節約より大きな損失が生じる",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n1_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 1"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "10"
+    },
+    "column-ja_md_n20_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 仕事を見つけた若者もいた。失った給付を最低賃金水準の安定した仕事で補った若者1人に対して、2人が収入を得るために犯罪に向かった。給付の差が縮まった後も、犯罪の差は残る。20年後には二つの集団の受給の差が大幅に縮まり、お金を得るための犯罪の差は最初の5年間を上回った。",
+      "outcome": "column-ja.md: 仕事を見つけた若者もいた。失った給付を最低賃金水準の安定した仕事で補った若者1人に対して、2人が収入を得るために犯罪に向かった。給付の差が縮まった後も、犯罪の差は残る。20年後には二つの集団の受給の差が大幅に縮まり、お金を得るための犯罪の差は最初の5年間を上回った。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n20_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 20"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2"
+    },
+    "column-ja_md_n21_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 仕事を見つけた若者もいた。失った給付を最低賃金水準の安定した仕事で補った若者1人に対して、2人が収入を得るために犯罪に向かった。給付の差が縮まった後も、犯罪の差は残る。20年後には二つの集団の受給の差が大幅に縮まり、お金を得るための犯罪の差は最初の5年間を上回った。",
+      "outcome": "column-ja.md: 仕事を見つけた若者もいた。失った給付を最低賃金水準の安定した仕事で補った若者1人に対して、2人が収入を得るために犯罪に向かった。給付の差が縮まった後も、犯罪の差は残る。20年後には二つの集団の受給の差が大幅に縮まり、お金を得るための犯罪の差は最初の5年間を上回った。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n21_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 21"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "20"
+    },
+    "column-ja_md_n22_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 仕事を見つけた若者もいた。失った給付を最低賃金水準の安定した仕事で補った若者1人に対して、2人が収入を得るために犯罪に向かった。給付の差が縮まった後も、犯罪の差は残る。20年後には二つの集団の受給の差が大幅に縮まり、お金を得るための犯罪の差は最初の5年間を上回った。",
+      "outcome": "column-ja.md: 仕事を見つけた若者もいた。失った給付を最低賃金水準の安定した仕事で補った若者1人に対して、2人が収入を得るために犯罪に向かった。給付の差が縮まった後も、犯罪の差は残る。20年後には二つの集団の受給の差が大幅に縮まり、お金を得るための犯罪の差は最初の5年間を上回った。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n22_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 22"
+        }
+      ],
+      "unit": "years",
+      "value": "5"
+    },
+    "column-ja_md_n23_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 財政の計算はここから決まる。打ち切り1件あたり、政府は20年間で給付と医療保険の49,100ドルを節約し、働いた若者が納めた税もこの節約に寄与した。ところが、警察、裁判所、刑務所は、同じ若者たちに41,000ドルを費やした。政府に残ったのは8,100ドルである。犯罪被害者の損失として打ち切り1件あたり85,600ドルを加えると、社会全体では77,500ドルの損失になる。",
+      "outcome": "column-ja.md: 財政の計算はここから決まる。打ち切り1件あたり、政府は20年間で給付と医療保険の49,100ドルを節約し、働いた若者が納めた税もこの節約に寄与した。ところが、警察、裁判所、刑務所は、同じ若者たちに41,000ドルを費やした。政府に残ったのは8,100ドルである。犯罪被害者の損失として打ち切り1件あたり85,600ドルを加えると、社会全体では77,500ドルの損失になる。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n23_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 23"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1"
+    },
+    "column-ja_md_n24_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 財政の計算はここから決まる。打ち切り1件あたり、政府は20年間で給付と医療保険の49,100ドルを節約し、働いた若者が納めた税もこの節約に寄与した。ところが、警察、裁判所、刑務所は、同じ若者たちに41,000ドルを費やした。政府に残ったのは8,100ドルである。犯罪被害者の損失として打ち切り1件あたり85,600ドルを加えると、社会全体では77,500ドルの損失になる。",
+      "outcome": "column-ja.md: 財政の計算はここから決まる。打ち切り1件あたり、政府は20年間で給付と医療保険の49,100ドルを節約し、働いた若者が納めた税もこの節約に寄与した。ところが、警察、裁判所、刑務所は、同じ若者たちに41,000ドルを費やした。政府に残ったのは8,100ドルである。犯罪被害者の損失として打ち切り1件あたり85,600ドルを加えると、社会全体では77,500ドルの損失になる。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n24_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 24"
+        }
+      ],
+      "unit": "years",
+      "value": "20"
+    },
+    "column-ja_md_n28_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 財政の計算はここから決まる。打ち切り1件あたり、政府は20年間で給付と医療保険の49,100ドルを節約し、働いた若者が納めた税もこの節約に寄与した。ところが、警察、裁判所、刑務所は、同じ若者たちに41,000ドルを費やした。政府に残ったのは8,100ドルである。犯罪被害者の損失として打ち切り1件あたり85,600ドルを加えると、社会全体では77,500ドルの損失になる。",
+      "outcome": "column-ja.md: 財政の計算はここから決まる。打ち切り1件あたり、政府は20年間で給付と医療保険の49,100ドルを節約し、働いた若者が納めた税もこの節約に寄与した。ところが、警察、裁判所、刑務所は、同じ若者たちに41,000ドルを費やした。政府に残ったのは8,100ドルである。犯罪被害者の損失として打ち切り1件あたり85,600ドルを加えると、社会全体では77,500ドルの損失になる。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n28_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 28"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1"
+    },
+    "column-ja_md_n2_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 一般向けコラムの見本（日本語，約1,500字，一般向けのため「、。」）．根拠：Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics*．[column-en.md](column-en.md) と同じ内容である．",
+      "outcome": "column-ja.md: 一般向けコラムの見本（日本語，約1,500字，一般向けのため「、。」）．根拠：Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics*．[column-en.md](column-en.md) と同じ内容である．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n2_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 2"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1500"
+    },
+    "column-ja_md_n31_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 解決策は単純である。18歳の審査で若者を打ち切るのをやめ、成人と同じく、収入が制度の上限を超えたときに給付を終えればよい。政府がこの若者たちに使う1ドルは、本人たちに5.6ドルの便益をもたらす。被害を免れる人々の分まで数えれば、その価値はさらに大きい。",
+      "outcome": "column-ja.md: 解決策は単純である。18歳の審査で若者を打ち切るのをやめ、成人と同じく、収入が制度の上限を超えたときに給付を終えればよい。政府がこの若者たちに使う1ドルは、本人たちに5.6ドルの便益をもたらす。被害を免れる人々の分まで数えれば、その価値はさらに大きい。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n31_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 31"
+        }
+      ],
+      "unit": "years",
+      "value": "18"
+    },
+    "column-ja_md_n32_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 解決策は単純である。18歳の審査で若者を打ち切るのをやめ、成人と同じく、収入が制度の上限を超えたときに給付を終えればよい。政府がこの若者たちに使う1ドルは、本人たちに5.6ドルの便益をもたらす。被害を免れる人々の分まで数えれば、その価値はさらに大きい。",
+      "outcome": "column-ja.md: 解決策は単純である。18歳の審査で若者を打ち切るのをやめ、成人と同じく、収入が制度の上限を超えたときに給付を終えればよい。政府がこの若者たちに使う1ドルは、本人たちに5.6ドルの便益をもたらす。被害を免れる人々の分まで数えれば、その価値はさらに大きい。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n32_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 32"
+        }
+      ],
+      "unit": "dollars",
+      "value": "1"
+    },
+    "column-ja_md_n3_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 一般向けコラムの見本（日本語，約1,500字，一般向けのため「、。」）．根拠：Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics*．[column-en.md](column-en.md) と同じ内容である．",
+      "outcome": "column-ja.md: 一般向けコラムの見本（日本語，約1,500字，一般向けのため「、。」）．根拠：Deshpande and Mueller-Smith (2022), *Quarterly Journal of Economics*．[column-en.md](column-en.md) と同じ内容である．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n3_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 3"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2022"
+    },
+    "column-ja_md_n4_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 米国の補足的保障所得（SSI）は、障害のある低所得の子ども120万人の家計に現金を給付している。18歳になると受給者は全員、成人の基準で審査し直され、約40%が受給資格を失う。失う額は年10,000ドル近い。打ち切りを支える論拠は財政であり、給付を失った若者はもっと働き、政府の支出は減る、というものだ。",
+      "outcome": "column-ja.md: 米国の補足的保障所得（SSI）は、障害のある低所得の子ども120万人の家計に現金を給付している。18歳になると受給者は全員、成人の基準で審査し直され、約40%が受給資格を失う。失う額は年10,000ドル近い。打ち切りを支える論拠は財政であり、給付を失った若者はもっと働き、政府の支出は減る、というものだ。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n4_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 4"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "120"
+    },
+    "column-ja_md_n5_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 米国の補足的保障所得（SSI）は、障害のある低所得の子ども120万人の家計に現金を給付している。18歳になると受給者は全員、成人の基準で審査し直され、約40%が受給資格を失う。失う額は年10,000ドル近い。打ち切りを支える論拠は財政であり、給付を失った若者はもっと働き、政府の支出は減る、というものだ。",
+      "outcome": "column-ja.md: 米国の補足的保障所得（SSI）は、障害のある低所得の子ども120万人の家計に現金を給付している。18歳になると受給者は全員、成人の基準で審査し直され、約40%が受給資格を失う。失う額は年10,000ドル近い。打ち切りを支える論拠は財政であり、給付を失った若者はもっと働き、政府の支出は減る、というものだ。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n5_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 5"
+        }
+      ],
+      "unit": "years",
+      "value": "18"
+    },
+    "column-ja_md_n6_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 米国の補足的保障所得（SSI）は、障害のある低所得の子ども120万人の家計に現金を給付している。18歳になると受給者は全員、成人の基準で審査し直され、約40%が受給資格を失う。失う額は年10,000ドル近い。打ち切りを支える論拠は財政であり、給付を失った若者はもっと働き、政府の支出は減る、というものだ。",
+      "outcome": "column-ja.md: 米国の補足的保障所得（SSI）は、障害のある低所得の子ども120万人の家計に現金を給付している。18歳になると受給者は全員、成人の基準で審査し直され、約40%が受給資格を失う。失う額は年10,000ドル近い。打ち切りを支える論拠は財政であり、給付を失った若者はもっと働き、政府の支出は減る、というものだ。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n6_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 6"
+        }
+      ],
+      "unit": "percent",
+      "value": "40"
+    },
+    "column-ja_md_n8_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 経済学者のマナシ・デシュパンデとマイケル・ミューラー＝スミスは、この論拠を検証した。1996年の法律は、その年の8月22日以降に18歳になった若者に成人の基準での審査を課し、それ以前に該当した世代には従来の移行手続きを適用した。数日違いで生まれた若者が、誕生日を境に振り分けられ、健康状態や家庭環境は同程度だった。両者を比べれば、SSIを失うことの影響がわかる。",
+      "outcome": "column-ja.md: 経済学者のマナシ・デシュパンデとマイケル・ミューラー＝スミスは、この論拠を検証した。1996年の法律は、その年の8月22日以降に18歳になった若者に成人の基準での審査を課し、それ以前に該当した世代には従来の移行手続きを適用した。数日違いで生まれた若者が、誕生日を境に振り分けられ、健康状態や家庭環境は同程度だった。両者を比べれば、SSIを失うことの影響がわかる。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n8_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 8"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1996"
+    },
+    "column-ja_md_n9_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-ja.md: 経済学者のマナシ・デシュパンデとマイケル・ミューラー＝スミスは、この論拠を検証した。1996年の法律は、その年の8月22日以降に18歳になった若者に成人の基準での審査を課し、それ以前に該当した世代には従来の移行手続きを適用した。数日違いで生まれた若者が、誕生日を境に振り分けられ、健康状態や家庭環境は同程度だった。両者を比べれば、SSIを失うことの影響がわかる。",
+      "outcome": "column-ja.md: 経済学者のマナシ・デシュパンデとマイケル・ミューラー＝スミスは、この論拠を検証した。1996年の法律は、その年の8月22日以降に18歳になった若者に成人の基準での審査を課し、それ以前に該当した世代には従来の移行手続きを適用した。数日違いで生まれた若者が、誕生日を境に振り分けられ、健康状態や家庭環境は同程度だった。両者を比べれば、SSIを失うことの影響がわかる。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n9_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 9"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "8"
+    },
+    "enforcement_cost": {
+      "formula": "police_court_cost + incarceration_cost",
+      "input_ids": [
+        "police_court_cost",
+        "incarceration_cost"
+      ],
+      "label": "enforcement cost",
+      "outcome": "enforcement_cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "enforcement_cost",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "41000"
+    },
+    "gross_saving": {
+      "formula": "ssi_saving + medicaid_saving + tax_gain",
+      "input_ids": [
+        "ssi_saving",
+        "medicaid_saving",
+        "tax_gain"
+      ],
+      "label": "gross saving",
+      "outcome": "gross_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "gross_saving",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "49100"
+    },
+    "incarceration_cost": {
+      "formula": null,
+      "input_ids": [],
+      "label": "incarceration cost",
+      "outcome": "incarceration cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_cost",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "30200"
+    },
+    "incarceration_kept": {
+      "formula": null,
+      "input_ids": [],
+      "label": "incarceration kept",
+      "outcome": "incarceration kept",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_kept",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: It raises crime. Over the next two decades, those removed were charged with 20 percent more crimes. Charges for crimes that bring in money, such as theft, burglary, fraud and prostitution, rose 60 percent. Their yearly chance of being in jail or prison rose from 4.7 percent to 7.6 percent. For young women, it more than tripled."
+        }
+      ],
+      "unit": "percent per year",
+      "value": "4.7"
+    },
+    "incarceration_removed": {
+      "formula": null,
+      "input_ids": [],
+      "label": "incarceration removed",
+      "outcome": "incarceration removed",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_removed",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: It raises crime. Over the next two decades, those removed were charged with 20 percent more crimes. Charges for crimes that bring in money, such as theft, burglary, fraud and prostitution, rose 60 percent. Their yearly chance of being in jail or prison rose from 4.7 percent to 7.6 percent. For young women, it more than tripled."
+        }
+      ],
+      "unit": "percent per year",
+      "value": "7.6"
+    },
+    "medicaid_saving": {
+      "formula": null,
+      "input_ids": [],
+      "label": "medicaid saving",
+      "outcome": "medicaid saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "medicaid_saving",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "8400"
+    },
+    "mvpf": {
+      "formula": null,
+      "input_ids": [],
+      "label": "mvpf",
+      "outcome": "mvpf",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "mvpf",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: The fix is simple. Stop removing teenagers at the age-18 review, and let benefits end the way they already do for adults: when earnings rise above the program's limit. Every dollar the government spends on these young people returns $5.60 in value to them, and far more once the victims who are spared are counted."
+        }
+      ],
+      "unit": "dollars per net public dollar",
+      "value": "5.60"
+    },
+    "net_government_saving": {
+      "formula": "gross_saving - enforcement_cost",
+      "input_ids": [
+        "gross_saving",
+        "enforcement_cost"
+      ],
+      "label": "net government saving",
+      "outcome": "net_government_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "net_government_saving",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "8100"
+    },
+    "police_court_cost": {
+      "formula": null,
+      "input_ids": [],
+      "label": "police court cost",
+      "outcome": "police court cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "police_court_cost",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "10800"
+    },
+    "social_loss": {
+      "formula": "victim_cost - net_government_saving",
+      "input_ids": [
+        "victim_cost",
+        "net_government_saving"
+      ],
+      "label": "social loss",
+      "outcome": "social_loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "social_loss",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "77500"
+    },
+    "ssi_saving": {
+      "formula": null,
+      "input_ids": [],
+      "label": "ssi saving",
+      "outcome": "ssi saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "ssi_saving",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "37700"
+    },
+    "tax_gain": {
+      "formula": null,
+      "input_ids": [],
+      "label": "tax gain",
+      "outcome": "tax gain",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "tax_gain",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "3000"
+    },
+    "victim_cost": {
+      "formula": null,
+      "input_ids": [],
+      "label": "victim cost",
+      "outcome": "victim cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "victim_cost",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "85600"
+    }
+  },
+  "schema": "ers-scalar-trace-v1",
+  "specification": {
+    "path": "skills/econ-writing/references/models/quantities.json",
+    "sha256": "6ce949f5abd1cc1dd16adbf5c2f83f4b7c96647e793da71de625205c60324b32"
+  },
+  "template": {
+    "sha256": "64fb9cb8cb9549776220d679587e9c114317a7de7181b0a90474e11cb2f9247f"
+  }
+}

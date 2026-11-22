@@ -1,0 +1,204 @@
+---
+# Model deck (English): same frames and quantities as slides-en.tex. Text in Markdown, figures in raw LaTeX.
+title: "Does Welfare Prevent Crime?"
+subtitle: "Youth removed from SSI at age 18"
+author: "Manasi Deshpande and Michael Mueller-Smith"
+institute: "*Quarterly Journal of Economics* 137(4), 2022"
+format:
+  beamer:
+    pdf-engine: lualatex
+    template: ../../../../tex/slides/pandoc_template.latex
+    slide-level: 1
+    keep-tex: false
+header-includes: |
+  \date{}
+  \usepackage{tikz}
+  \definecolor{Control}{HTML}{9A9A9A}
+  \newcommand{\ersbig}{\fontsize{60}{66}\selectfont\bfseries}
+  % Three headline numbers: \erstiles{n1}{label1}{n2}{label2}{n3}{label3}
+  \newcommand{\erstile}[3]{%
+    \draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);
+    \node[Waseda] at (#1+134,170) {\ersbig #2};
+    \node[text width=236bp,align=center] at (#1+134,70) {#3};}
+  \newcommand{\erstiles}[6]{%
+    \begin{tikzpicture}[x=1bp,y=1bp]
+      \erstile{0}{#1}{#2}\erstile{284}{#3}{#4}\erstile{568}{#5}{#6}
+    \end{tikzpicture}}
+---
+
+<!-- ers-structure {"genre":"seminar","research_type":"empirical","language":"en","format":"quarto","exhibit_ids":["birthday_rule","removal_first_stage","annual_incarceration","crime_and_work","benefit_and_crime_gaps","fiscal_ledger","value_of_ssi"],"storyline_id":"ssi_removal"} -->
+
+# Motivation: Adult review removes 40% of recipients
+
+<!-- ers-slot {"slot":"motivation","primary_message_id":"ssi_scale","message_role":"motivation","exhibit_ids":[],"quantities":[{"id":"annual_benefit_loss","role":"main"}]} -->
+
+```{=latex}
+SSI serves 1.2M children with disabilities. The age-18 review removes 40\% of recipients, who lose \$10,000 per year.
+```
+
+# Question: Does crime erase the savings from ending SSI?
+
+<!-- ers-slot {"slot":"question","primary_message_id":"question","message_role":"question","exhibit_ids":[],"quantities":[]} -->
+
+Does the increase in crime after youth lose SSI offset the government’s savings?
+
+# Institutional setting: A birthday cutoff decides who is reviewed
+
+<!-- ers-slot {"slot":"setting","primary_message_id":"adult_review","message_role":"definition","exhibit_ids":["birthday_rule"],"quantities":[]} -->
+
+```{=latex}
+\vspace{16bp}
+\centering
+\begin{tikzpicture}[x=1bp,y=1bp]
+  \fill[Control!25] (0,0) rectangle (420,170);
+  \fill[Waseda!15] (432,0) rectangle (852,170);
+  \draw[Waseda,line width=3bp] (426,-20) -- (426,190);
+  \node[Waseda,above] at (426,190) {\bfseries 18th birthday: August 22, 1996};
+  \node[text width=380bp,align=left] at (210,85) {Turned 18 before:\\ adult SSI, review rate near zero};
+  \node[text width=380bp,align=left] at (642,85) {Turned 18 after:\\ reviewed under adult rules};
+\end{tikzpicture}
+```
+
+# Data: Linked benefit and court records track SSI youth
+
+<!-- ers-slot {"slot":"data","primary_message_id":"data","message_role":"definition","exhibit_ids":[],"quantities":[]} -->
+
+SSA records linked to criminal records, ages 18 to 38. The sample follows former child Supplemental Security Income recipients into adulthood.
+
+# Identification: Compare youths who turn 18 around the cutoff
+
+<!-- ers-slot {"slot":"identification","primary_message_id":"cutoff","message_role":"comparison","exhibit_ids":["removal_first_stage"],"quantities":[]} -->
+
+- Compare youth turning 18 just before and just after the cutoff.
+- Birth dates fixed each family’s assignment 18 years before reform.
+
+```{=latex}
+\vspace{6bp}
+\centering
+\begin{tikzpicture}[x=1bp,y=1bp]
+  \draw[line width=1.5bp,->] (0,0) -- (620,0) node[right] {birth date};
+  \draw[line width=1.5bp,->] (0,0) -- (0,190);
+  \node[rotate=90] at (-24,95) {Removed at 18};
+  \draw[Control,line width=5bp] (10,20) -- (300,20);
+  \draw[Waseda,line width=5bp] (320,128) -- (610,128);
+  \draw[Waseda,dashed,line width=1.5bp] (310,0) -- (310,180);
+  \draw[Orange,line width=2.5bp,->] (330,30) -- (330,118);
+  \node[Orange,right] at (340,74) {\bfseries +36 points};
+\end{tikzpicture}
+```
+
+# Main results: Criminal charges rise 20%
+
+<!-- ers-slot {"slot":"results","primary_message_id":"charges","message_role":"estimate","exhibit_ids":[],"quantities":[{"id":"charges_increase","role":"main"},{"id":"charges_kept","role":"main"},{"id":"charges_removed","role":"main"}]} -->
+
+```{=latex}
+Criminal charges increased by 20\% over 20 years. Charges per person went from 2.04 to 2.50.
+```
+
+# Main results: Annual incarceration rises 60%
+
+<!-- ers-slot {"slot":"results","primary_message_id":"incarceration","message_role":"estimate","exhibit_ids":["annual_incarceration"],"quantities":[{"id":"incarceration_kept","role":"main"},{"id":"incarceration_removed","role":"main"},{"id":"men_incarceration_kept","role":"main"},{"id":"men_incarceration_removed","role":"main"},{"id":"women_incarceration_kept","role":"main"},{"id":"women_incarceration_removed","role":"main"},{"id":"incarceration_increase","role":"main"},{"id":"women_incarceration_increase","role":"main"}]} -->
+
+```{=latex}
+\centering
+\begin{tikzpicture}[x=1bp,y=1bp]
+  \foreach \g/\lab/\c/\t/\cl/\tl in {0/All/4.7/7.6/4.7\%/7.6\%,250/Men/7.2/10.8/7.2\%/10.8\%,500/Women/0.7/2.4/0.7\%/2.4\%}{
+    \fill[Control] (\g,0) rectangle ++(90,{\c*18});
+    \fill[Waseda] (\g+100,0) rectangle ++(90,{\t*18});
+    \node[above] at (\g+45,{\c*18}) {\cl};
+    \node[above] at (\g+145,{\t*18}) {\tl};
+    \node[below] at (\g+95,-4) {\lab};
+  }
+  \draw[line width=1.5bp] (-20,0) -- (710,0);
+  \fill[Control] (-20,250) rectangle ++(28,28); \node[right] at (14,264) {Kept SSI};
+  \fill[Waseda] (230,250) rectangle ++(28,28); \node[right] at (264,264) {Removed at 18};
+\end{tikzpicture}
+
+\raggedright
+Annual likelihood of incarceration, ages 18 to 38.
+Incarceration rises 60% overall and 220% for women.
+```
+
+# Mechanism: Income-related charges rise more than work
+
+<!-- ers-slot {"slot":"mechanism","primary_message_id":"income_replacement","message_role":"mechanism","exhibit_ids":["crime_and_work"],"quantities":[{"id":"illicit_income_charge_change","role":"main"},{"id":"steady_employment_change","role":"main"}]} -->
+
+- Income-generating charges rise 60%; other charges rise 10%.
+
+```{=latex}
+\vspace{20bp}
+\begin{tikzpicture}[x=1bp,y=1bp]
+  \node[right] at (0,200) {Illicit income-generating charge};
+  \fill[Waseda] (0,120) rectangle ++({9.3*60},50); \node[right] at ({9.3*60+8},145) {\bfseries +9.3 points};
+  \node[right] at (0,80) {Steady work at minimum-wage earnings};
+  \fill[Control] (0,0) rectangle ++({4.4*60},50); \node[right] at ({4.4*60+8},25) {\bfseries +4.4 points};
+\end{tikzpicture}
+```
+
+# Mechanism: The crime gap grows as the benefit gap closes
+
+<!-- ers-slot {"slot":"mechanism","primary_message_id":"persistence","message_role":"mechanism","exhibit_ids":["benefit_and_crime_gaps"],"quantities":[{"id":"early_income_crime_gap","role":"main"},{"id":"late_income_crime_gap","role":"main"}]} -->
+
+```{=latex}
+\centering
+\begin{tikzpicture}[x=1bp,y=1bp]
+  % left panel: SSI receipt gap, 4bp per point
+  \node at (170,250) {SSI receipt gap};
+  \fill[Control] (60,0) rectangle ++(90,{45*4}); \node[above] at (105,180) {45};
+  \fill[Control!60] (190,0) rectangle ++(90,{14*4}); \node[above] at (235,56) {14};
+  % right panel: income-crime gap, 34bp per point
+  \node at (600,250) {Income-crime gap};
+  \fill[Waseda!55] (490,0) rectangle ++(90,{3.6*34}); \node[above] at (535,122) {3.6};
+  \fill[Waseda] (620,0) rectangle ++(90,{5.7*34}); \node[above] at (665,194) {5.7};
+  \draw[line width=1.5bp] (30,0) -- (310,0) (460,0) -- (740,0);
+  \node[below] at (105,-4) {1997--01}; \node[below] at (235,-4) {2007--12};
+  \node[below] at (535,-4) {1997--01}; \node[below] at (665,-4) {2007--12};
+\end{tikzpicture}
+
+\vspace{8bp}
+\raggedright
+Percentage points. Early income loss drives the widening adult crime gap.
+```
+
+# Main results: Enforcement absorbs 84% of savings
+
+<!-- ers-slot {"slot":"results","primary_message_id":"fiscal_cost","message_role":"estimate","exhibit_ids":["fiscal_ledger"],"quantities":[{"id":"gross_saving","role":"main"},{"id":"enforcement_cost","role":"main"},{"id":"victim_cost","role":"main"},{"id":"enforcement_and_victims","role":"main"},{"id":"social_loss","role":"main"},{"id":"enforcement_offset","role":"main"}]} -->
+
+```{=latex}
+\centering
+\begin{tikzpicture}[x=1bp,y=1bp]
+  \def\s{3.3}
+  \node[left] at (0,230) {Savings};
+  \fill[Control] (10,205) rectangle ++({49.1*\s},50); \node[right] at ({10+49.1*\s},230) {\$49,100};
+  \node[left] at (0,140) {Enforcement};
+  \fill[Waseda] (10,115) rectangle ++({41.0*\s},50); \node[right] at ({10+41.0*\s},140) {\$41,000};
+  \node[left] at (0,50) {+ Victims};
+  \fill[Waseda] (10,25) rectangle ++({41.0*\s},50);
+  \fill[Orange] ({10+41.0*\s},25) rectangle ++({85.6*\s},50); \node[right] at ({10+126.6*\s},50) {\$126,600};
+\end{tikzpicture}
+
+\raggedright
+Per removal: society loses \$77,500 once victim costs count.
+Enforcement offsets 84% of fiscal savings.
+```
+
+# Main results: Youth SSI returns $5.6 per net public dollar
+
+<!-- ers-slot {"slot":"results","primary_message_id":"value_of_ssi","message_role":"estimate","exhibit_ids":["value_of_ssi"],"quantities":[{"id":"mvpf","role":"main"},{"id":"mvpf_with_victims","role":"main"},{"id":"net_government_saving","role":"main"}]} -->
+
+```{=latex}
+\vspace{20bp}
+\erstiles{5.6}{MVPF of youth SSI}{16.1}{MVPF with victim costs}{\$8,100}{net state saving per removal}
+
+\vspace{24bp}
+\alert{Policy: stop removing youth from SSI at the age-18 review.}
+```
+
+# Conclusion: Each SSI removal costs society $77,500
+
+<!-- ers-slot {"slot":"conclusion","primary_message_id":"conclusion","message_role":"consequence","exhibit_ids":[],"quantities":[{"id":"annual_benefit_loss","role":"conclusion"},{"id":"charges_increase","role":"conclusion"},{"id":"net_government_saving","role":"conclusion"},{"id":"gross_saving","role":"conclusion"},{"id":"social_loss","role":"conclusion"}]} -->
+
+- Losing \$10,000 a year at 18 raises charges 20% for two decades.
+- Crime replaces lost income and persists to age 38.
+- The state keeps \$8,100 of \$49,100; society loses \$77,500.
+

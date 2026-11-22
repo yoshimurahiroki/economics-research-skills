@@ -1,0 +1,77 @@
+---
+title: "Title"
+subtitle: "Subtitle"
+author: "Author"
+institute: "University"
+date: today
+format:
+  beamer:
+    pdf-engine: lualatex
+    template: pandoc_template.latex
+    cite-method: natbib
+    biblio-style: ecta-fullname
+    slide-level: 1
+lang: en
+---
+
+<!-- ers-structure {"genre":"seminar","research_type":"empirical","language":"en","format":"quarto","exhibit_ids":[]} -->
+
+# Motivation: [State the primary message]
+
+<!-- ers-slot {"slot":"motivation","primary_message_id":"motivation","message_role":"motivation","exhibit_ids":[],"quantities":[]} -->
+
+[Motivation]
+
+# Research question: [State the primary message]
+
+<!-- ers-slot {"slot":"question","primary_message_id":"question","message_role":"question","exhibit_ids":[],"quantities":[]} -->
+
+[Research question]
+
+# Results preview: [State the primary message]
+
+<!-- ers-slot {"slot":"preview","primary_message_id":"preview","message_role":"answer","exhibit_ids":[],"quantities":[]} -->
+
+[Results preview]
+
+# Institutional setting: [State the primary message]
+
+<!-- ers-slot {"slot":"setting","primary_message_id":"setting","message_role":"definition","exhibit_ids":[],"quantities":[]} -->
+
+[Institutional setting]
+
+# Data and sample: [State the primary message]
+
+<!-- ers-slot {"slot":"data","primary_message_id":"data","message_role":"definition","exhibit_ids":[],"quantities":[]} -->
+
+[Data and sample]
+
+# Identification: [State the primary message]
+
+<!-- ers-slot {"slot":"identification","primary_message_id":"identification","message_role":"comparison","exhibit_ids":[],"quantities":[]} -->
+
+[Identification]
+
+# Main results: [State the primary message]
+
+<!-- ers-slot {"slot":"results","primary_message_id":"results","message_role":"estimate","exhibit_ids":[],"quantities":[]} -->
+
+[Main results]
+
+# Mechanism: [State the primary message]
+
+<!-- ers-slot {"slot":"mechanism","primary_message_id":"mechanism","message_role":"mechanism","exhibit_ids":[],"quantities":[]} -->
+
+[Mechanism]
+
+# Robustness: [State the primary message]
+
+<!-- ers-slot {"slot":"robustness","primary_message_id":"robustness","message_role":"comparison","exhibit_ids":[],"quantities":[]} -->
+
+[Robustness]
+
+# Conclusion: [State the primary message]
+
+<!-- ers-slot {"slot":"conclusion","primary_message_id":"conclusion","message_role":"consequence","exhibit_ids":[],"quantities":[]} -->
+
+[Conclusion]

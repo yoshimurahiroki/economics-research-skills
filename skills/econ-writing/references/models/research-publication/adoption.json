@@ -1,0 +1,16 @@
+{
+  "decision": "adopted",
+  "gallery_registry": "analysis/employment/gallery.json",
+  "curation_results": {"R-001": "employment.contrast"},
+  "decision_owner": "ERS worked project",
+  "trial_note": "notes/01-employment/exploration.qmd",
+  "trial_result_id": "employment-change-v1",
+  "initial_input": "employment-v1.csv",
+  "sample": "Eight synthetic stores observed before and after the wage increase",
+  "observation_unit": "store",
+  "outcome_unit": "FTE employees per store",
+  "estimand": "Difference between New Jersey and Pennsylvania in the mean within-store change in full-time-equivalent employment",
+  "source_code": "publication.py",
+  "rebuild": "pixi run --locked python harness/research.py --profile publication skills/econ-data/templates/research-project.json",
+  "consumers": ["fig-employment", "tbl-employment", "manuscript/paper.qmd", "slides/2026-11-19/seminar.qmd"]
+}

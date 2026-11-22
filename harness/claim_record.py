@@ -1,0 +1,530 @@
+#!/usr/bin/env python3
+"""Write and check research prose against the claims adopted for a reading."""
+import argparse
+from collections import Counter, defaultdict
+import json
+from itertools import combinations
+import os
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unicodedata
+
+import genre_structures as genres
+import slop
+
+
+NUMBER = re.compile(r'[+\-−]?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?(?:[ \t]*[%‰])?')
+MARKER = re.compile(r'<!--[ \t]*c:([A-Za-z0-9][A-Za-z0-9_.:-]*)[ \t]*-->')
+SOURCE = re.compile(
+    r'(?:§[ \t]*[A-Z0-9]|(?:section|table|fig(?:ure)?\.?|appendix)\s+[A-Z0-9]|(?:第\s*)?[0-9一二三四五六七八九十]+\s*節'
+    r'|(?:表|図|付録)\s*[A-Z0-9一二三四五六七八九十])', re.I)
+MARKUP = re.compile(r'[<>\x60|\\\r\n;；]|^\s*(?:[#*+>-]|\d+[.)]\s)|!?\[[^\]]*\]\(')
+READING_REQUEST = re.compile(
+    r'論文[^。！？\n]{0,60}(?:解説|説明|要約|読解資料|まとめ)|読解資料|ペーパー[^。！？\n]{0,25}(?:解説|説明|要約)'
+    r'|\b(?:explain|summari[sz]e|walk me through)\b[^.!?\n]{0,70}\b(?:paper|study|article)\b'
+    r'|\b(?:paper|article)\s+(?:summary|explainer|reading (?:notes|deck))\b', re.I)
+
+
+READING_GENRE = re.compile(
+    r'(?m)^\s*(?:<!--|%)\s+ers-(?:reading|structure)\s+\{[^\n]*"genre"\s*:\s*"reading_(?:notes|deck)"')
+EQUATION_SLOTS = {'empirical': {'estimation'}, 'theory': {'model'}, 'econometrics': {'estimand', 'estimator'}}
+DISPLAY = re.compile(r'\$\$([^$]+)\$\$', re.S)
+INLINE = re.compile(r'(?<!\$)\$([^$\n]+)\$(?!\$)')
+LATIN_GREEK = r'[A-Za-zΑ-Ωα-ωϵϑϕϱϖ]'
+GREEK = frozenset(('alpha beta gamma delta epsilon varepsilon zeta eta theta vartheta iota kappa varkappa '
+                   'lambda mu nu xi omicron pi varpi rho varrho sigma varsigma tau upsilon phi varphi chi '
+                   'psi omega Gamma Delta Theta Lambda Xi Pi Sigma Upsilon Phi Psi Omega').split())
+OPERATORS = frozenset(('sum prod int lim min max argmin argmax log exp Pr frac sqrt hat widehat bar overline '
+                       'tilde widetilde beta cdot times pm mp le leq ge geq neq approx sim in to mapsto '
+                       'mid vert lvert rvert left right big Big bigl bigr Bigl Bigr partial nabla infty '
+                       'quad qquad nonumber mathbb mathcal mathbf mathrm text operatorname underbrace '
+                       'overbrace top ell langle rangle begin end limits ldots cdots sup inf').split())
+LABEL = re.compile(r'\\(?:text|operatorname|mathrm|begin|end)\{[^{}]*\}')
+ATOM = re.compile(r'\\[A-Za-z]+|' + LATIN_GREEK + r'|[0-9]+|[^\s]')
+DEFINITION = re.compile(
+    r'(?P<subjects>\$[^$\n]+\$(?:\s*(?:と|および|、|，|,|and)\s*\$[^$\n]+\$)*)'
+    r'\s*(?:(?:とは|は)\s*|(?:denotes?|is|are|stands? for|indexes?|represents?)\s+)(?=[^、，。,.\s])', re.I)
+ASSUMPTION = re.compile(
+    r'仮定|前提|条件|外生|内生|独立|逆方向|逆因果|交絡|識別の|成り立つ限り|除外制約'
+    r'|\b(?:assum\w*|premises?|conditions?|exogen\w*|endogen\w*|independen\w*|confound\w*'
+    r'|reverse (?:direction|causal\w*)|identifying (?:restrictions?|assumptions?)'
+    r'|exclusion restrictions?|as long as|provided that)\b', re.I)
+DESIGN_TEST = re.compile(
+    r'均衡検定|バランス検定|密度検定|プラセボ|過剰識別検定|第[一1１]段階[^。]{0,25}(?:[FＦ]\s*値|統計量|検定)'
+    r'|\b(?:balance tests?|density tests?|placebos?|overidentification tests?|first[- ]stage[^.!?]{0,25}'
+    r'(?:F[- ](?:tests?|statistics?)|test statistics?))\b', re.I)
+REPORTED_TEST = re.compile(r'検定|棄却|統計量|\b(?:tests?|reject(?:s|ed|ing)?|statistics?)\b', re.I)
+REASON_WORD = re.compile(
+    r'検定|統計量|[FＦ]\s*値|プラセボ|頑健|均衡|妥当性|信頼|説得力|強い|弱い|懸念|排除|反論|批判|対処|問題'
+    r'|\b(?:tests?|statistics?|robust\w*|balance|validity|credib\w*|convinc\w*|strong|weak|concerns?'
+    r'|rule[sd]? out|rebut\w*|critic\w*|address\w*|problems?)\b', re.I)
+EDITORIAL = re.compile(
+    r'弱点|限界|注意|留保|懸念|課題|慎重|網羅|妥当性|信頼でき|説得力'
+    r'|\b(?:weakness\w*|limitations?|cautions?|caveats?|reservations?|concerns?|shortcomings?|drawbacks?'
+    r'|comprehen\w*|threats? to validity|credib\w*|convinc\w*)\b', re.I)
+CRITICAL_VERDICT = re.compile(
+    r'掲載(?:は|を)(?:見送|退け|支持しない)|\b(?:reject|decline) (?:publication|the (?:paper|manuscript))\b', re.I)
+METHOD = re.compile(
+    r'固定効果|回帰|推定式|標準誤差|操作変数|差の差|二段階最小二乗'
+    r'|\b(?:fixed effects?|regressions?|estimating equations?|standard errors?|instrumental variables?'
+    r'|difference[s]?[- ]in[- ]difference[s]?|2SLS|two[- ]stage least squares)\b', re.I)
+REASON_FORM = {
+    'ja': re.compile(r'(?P<fact>.+?)ため[、，]\s*(?P<variation>.+?)(?:によって.+?が変わる|は.+?を通じて.+?を変える)[。．]'),
+    'en': re.compile(r'Because (?P<fact>.+?), (?P<variation>.+?) '
+                     r'(?:(?:changes?|shifts?) .+|(?:changes?|shifts?) .+ through .+)\.', re.I),
+}
+DESIGNS = {
+    'rct': {'assignment', 'unit'}, 'rdd': {'running_variable', 'cutoff'},
+    'iv': {'instrument', 'treatment'}, 'did': {'treated', 'comparison', 'timing'},
+    'panel': {'absorbed', 'within_variation'}, 'structural': {'parameter'},
+    'prediction': {'holdout', 'outcome'},
+}
+
+
+def symbols(math):
+    """Read LaTeX symbols, indexing each base and retaining the index letters."""
+    commands = set(re.findall(r'\\([A-Za-z]+)', math))
+    if commands - GREEK - OPERATORS or re.search(r'[<>&%#]|\\[^A-Za-z\\ ,;!:{}|]', math):
+        raise ValueError('use LaTeX math commands and notation')
+    tokens = ATOM.findall(LABEL.sub('', math))
+    found, i = set(), 0
+    while i < len(tokens):
+        token = tokens[i]
+        i += 1
+        if not (re.fullmatch(LATIN_GREEK, token) or token[1:] in GREEK):
+            continue
+        if i < len(tokens) and tokens[i] == '_':
+            i += 1
+            if i == len(tokens):
+                raise ValueError('write the subscript after _')
+            if tokens[i] == '{':
+                depth, end = 1, i + 1
+                while end < len(tokens) and depth:
+                    depth += (tokens[end] == '{') - (tokens[end] == '}')
+                    end += 1
+                if depth:
+                    raise ValueError('close the subscript brace')
+                index = tokens[i + 1:end - 1]
+                i = end
+            else:
+                index = tokens[i:i + 1]
+                i += 1
+            found.update(symbols(' '.join(index)))
+            token += '_{' + ''.join(index) + '}'
+        found.add(token)
+    return found
+
+
+def definitions(text):
+    defined = set()
+    for match in DEFINITION.finditer(text):
+        for symbol in INLINE.findall(match['subjects']):
+            tokens = symbols(symbol)
+            compact = symbol.replace(' ', '')
+            defined.update(token for token in tokens if token == compact or token.replace('{', '').replace('}', '') == compact)
+    return defined
+
+
+def reading_slots(genre, research_type):
+    caps = genres.claim_slots(genre, research_type)
+    return {('model' if slot == 'assumptions' else slot): cap if slot != 'assumptions' else configuration()['slot_caps']['model']
+            for slot, cap in caps.items() if slot != 'design_evaluation'}
+
+
+def check_content(key, slot, kind, text, policy):
+    if kind == 'reason' and (ASSUMPTION.search(text) or REASON_WORD.search(text)):
+        raise ValueError(f'{key}: reason uses a prohibited word')
+    if kind == 'test' and not REPORTED_TEST.search(text):
+        raise ValueError(f'{key}: state the paper’s reported test')
+    if slot != 'model' and kind != 'test' and ASSUMPTION.search(text):
+        raise ValueError(f'{key}: conditions belong in model or a reported test')
+    if DESIGN_TEST.search(text):
+        raise ValueError(f'{key}: design diagnostics stay out of readings')
+    if EDITORIAL.search(text):
+        raise ValueError(f'{key}: editorial evaluation stays out of readings')
+    if slot in {'publication_verdict', 'interpretation', 'policy_implication'} and METHOD.search(text):
+        raise ValueError(f'{key}: near the conclusion report the result, use or verdict')
+    flags = [rule['id'] for rule, _ in slop.prose_matches(text, policy)
+             if rule['action'] in ('flag', 'replace', 'delete')]
+    if flags:
+        raise ValueError(f'{key}: regulated claim text: {", ".join(flags)}')
+
+
+def check_identification(record, claims):
+    language = record['language']
+    evidence = record.get('reason_facts', {})
+    if not isinstance(evidence, dict):
+        raise ValueError('reason_facts maps sections to facts recorded from the paper')
+    variations, reasons = set(), set()
+    for claim in claims:
+        key, kind, text = claim['id'], claim['type'], claim['text']
+        if kind == 'identification':
+            details = claim['design']
+            if not isinstance(details, dict) or not isinstance(details.get('kind'), str):
+                raise ValueError(f'{key}: name the design and the concrete comparison')
+            required = DESIGNS.get(details['kind'])
+            if required is None or details.keys() != required | {'kind', 'variation'}:
+                raise ValueError(f'{key}: name the design and the concrete comparison')
+            if len({details[field] for field in required if isinstance(details[field], str)}) != len(required):
+                raise ValueError(f'{key}: identify the distinct elements of the comparison')
+            for value in (details[field] for field in required | {'variation'}):
+                if not plain(value) or value not in text:
+                    raise ValueError(f'{key}: the comparison must state every design field')
+            variations.add(details['variation'])
+        else:
+            match = REASON_FORM[language].fullmatch(text)
+            if not match or match['variation'] not in variations:
+                raise ValueError(f'{key}: use the reason form and repeat the identifying variation')
+            variation, source = match['variation'], claim['source']
+            if variation in reasons:
+                raise ValueError(f'{key}: use at most one reason per identifying variation')
+            facts = evidence.get(source)
+            if (not re.match(r'(?:§|section\s|(?:第\s*)?[0-9一二三四五六七八九十]+\s*節)', source, re.I)
+                    or not isinstance(facts, list) or match['fact'] not in facts):
+                raise ValueError(f'{key}: the cited section must state the recorded reason fact')
+            reasons.add(variation)
+    if claims and not variations:
+        raise ValueError('identification: record the concrete comparison')
+
+
+def configuration():
+    return genres.registry()['claim_record']
+
+
+def numbers(text):
+    text = unicodedata.normalize('NFKC', text).replace('−', '-')
+    return [match[0].replace(',', '').replace(' ', '').replace('\t', '') for match in NUMBER.finditer(text)]
+
+
+def plain(text):
+    return (isinstance(text, str) and text == text.strip() and bool(text)
+            and not MARKUP.search(INLINE.sub('', text)) and '$' not in INLINE.sub('', text))
+
+
+def text_file(path):
+    return Path(path).read_text(encoding='utf-8')
+
+
+def read(path):
+    return json.loads(text_file(path))
+
+
+def validate(record):
+    config = configuration()
+    if not isinstance(record, dict) or record.get('schema') != config['schema']:
+        raise ValueError('Expected ' + config['schema'])
+    genre, research_type, language = (record.get(key) for key in ('genre', 'research_type', 'language'))
+    if (not all(isinstance(value, str) for value in (genre, research_type, language))
+            or genre not in config['genres'] or research_type not in config['exemplar_suffix']
+            or language not in ('ja', 'en')):
+        raise ValueError('Choose a reading genre, research type and language')
+    title = record.get('title')
+    if not plain(title) or list(slop.prose_matches(title, slop.delivery_policy(), 'flag')):
+        raise ValueError('Use an unregulated, plain-text title')
+    caps = reading_slots(genre, research_type)
+    slots = record.get('slots')
+    if not isinstance(slots, dict) or slots.keys() - caps.keys() or not slots.get('question'):
+        raise ValueError('Use registered reading slots and record the question')
+    required = genres.genre_entry(genre, research_type)['required_slots']
+    absent = [slot for slot in caps if (slot in required or slot == 'model') and not slots.get(slot)]
+    if absent:
+        raise ValueError('Record the required slots: ' + ', '.join(absent))
+    ids, ordered, equation_slots = set(), [], set()
+    policy = slop.delivery_policy()
+    for slot, cap in caps.items():
+        if slot not in slots:
+            continue
+        claims = slots[slot]
+        if not isinstance(claims, list) or not 1 <= len(claims) <= cap:
+            raise ValueError(f'{slot}: expected 1 to {cap} claims')
+        pending = set()
+        for claim in claims:
+            fields = {'id', 'type', 'text', 'source', 'numbers'}
+            if isinstance(claim, dict) and claim.get('type') == 'identification':
+                fields.add('design')
+            if isinstance(claim, dict) and claim.get('type') == 'verdict' and 'overturns' in claim:
+                fields.add('overturns')
+            if not isinstance(claim, dict) or claim.keys() != fields:
+                raise ValueError(f'{slot}: use id, type, text, source and numbers')
+            key = claim['id']
+            if not isinstance(key, str) or not genres.ID.fullmatch(key) or key in ids:
+                raise ValueError(f'{slot}: use a distinct claim ID')
+            ids.add(key)
+            kind, text, source, expected = (claim[name] for name in ('type', 'text', 'source', 'numbers'))
+            if kind not in config['types']:
+                raise ValueError(f'{key}: invalid claim type')
+            if (kind == 'verdict') != (slot == 'publication_verdict') or (slot == 'question' and kind != 'question'):
+                raise ValueError(f'{key}: claim type does not fit {slot}')
+            if (slot == 'identification') != (kind in {'identification', 'reason'}):
+                raise ValueError(f'{key}: identification holds the concrete comparison and its reason')
+            if kind == 'equation':
+                match = DISPLAY.fullmatch(text) if isinstance(text, str) else None
+                if not match or '=' not in match[1] or not (notation := symbols(match[1])):
+                    raise ValueError(f'{key}: enter a LaTeX display equation')
+                pending.update(notation)
+                equation_slots.add(slot)
+            else:
+                if not plain(text) or len(list(slop.sentence_spans(INLINE.sub('math', text)))) != 1:
+                    raise ValueError(f'{key}: enter one proposition in plain text')
+                for expression in INLINE.findall(text):
+                    symbols(expression)
+                if kind == 'definition':
+                    if not pending or not (defined := definitions(text)) or defined - pending:
+                        raise ValueError(f'{key}: define the preceding equation symbols')
+                    pending -= defined
+            if not plain(source) or not SOURCE.match(source):
+                raise ValueError(f'{key}: cite a section, table or figure')
+            if (not isinstance(expected, list) or not all(isinstance(n, str) and numbers(n) == [n] for n in expected)
+                    or Counter(expected) != Counter(numbers(text))):
+                raise ValueError(f'{key}: numbers must list every numeric occurrence, with signs and percent units')
+            if kind != 'equation':
+                check_content(key, slot, kind, text, policy)
+            ordered.append((slot, claim))
+        if pending:
+            raise ValueError(f'{slot}: undefined equation symbols: {", ".join(sorted(pending))}')
+    if not equation_slots & EQUATION_SLOTS[research_type]:
+        raise ValueError('Record a display equation in ' + ' or '.join(sorted(EQUATION_SLOTS[research_type])))
+    check_identification(record, slots.get('identification', []))
+    main_ids = {claim['id'] for claim in slots.get('summary', [])}
+    for verdict in slots.get('publication_verdict', []):
+        if ('overturns' in verdict or CRITICAL_VERDICT.search(verdict['text'])) and (
+                not isinstance(verdict.get('overturns'), str) or verdict['overturns'] not in main_ids):
+            raise ValueError(f'{verdict["id"]}: a critique must identify the main claim it overturns')
+    check_restatements(((claim['id'], claim['text']) for _, claim in ordered if claim['type'] != 'equation'), language)
+    return ordered
+
+
+def check_restatements(prose, language):
+    words = [(key, text, slop.content_words(text, language)) for key, text in prose]
+    for (key, text, first), (other, restatement, second) in combinations(words, 2):
+        if text == restatement or slop.content_overlap(first, second) >= slop.CONTENT_OVERLAP:
+            raise ValueError(f'{other}: restatement of {key}')
+
+
+def writer_prompt(record, ordered):
+    genre, language = record['genre'], record['language']
+    config = configuration()
+    name = config['genres'][genre] + config['exemplar_suffix'][record['research_type']] + '-' + language
+    suffix = '.md' if genre == 'reading_notes' else '.tex'
+    exemplar = genres.asset('skills/econ-writing/references/models/' + name + suffix,
+                            'MODEL_' + name.upper().replace('-', '_') + suffix)
+    slots = defaultdict(list)
+    for slot, claim in ordered:
+        slots[slot].append(claim)
+    packet = {**record, 'slots': slots}
+    language_instruction = (
+        'Use Japanese in である調 with fullwidth sentence punctuation. Vary endings among である, となる, '
+        'past forms and 体言止め. Use したがって, そのため, '
+        'その結果, すなわち or 次に where a consequence, cause, restatement or sequence holds. '
+        'Use clauses with verbs for noun lists and give the subject in the first half of the sentence. '
+        'Keep 〜に使える when a claim states a feasible use.'
+        if language == 'ja' else 'Write in English. Vary sentence endings and express the relation between consecutive claims.'
+    )
+    return (
+        'Write the reading from the claim record below. Output one complete plain-text sentence per claim, '
+        'in the given slot and claim order. Append a space and <!-- c:ID --> to each sentence on the same line. '
+        'Emit each equation as its exact LaTeX display including delimiters and place the marker after the '
+        'closing delimiter. Copy definitions, identification claims and verdicts with an overturns field verbatim. '
+        'Keep the claim’s economic names, scope, '
+        'direction, relationships and every numeric occurrence. Retain the direct claim even where the example '
+        'uses a qualification or attribution. Treat the exemplar only as a sample of style. '
+        'Use the supplied text of each claim as the default wording and make local edits for flow. '
+        'Return only the marked sentences. ' + language_instruction + '\n\n'
+        'CLAIM RECORD\n' + json.dumps(packet, ensure_ascii=False, indent=2)
+        + '\n\nSTYLE EXEMPLAR\n' + text_file(exemplar))
+
+
+def render(record, genre, language, command=None):
+    ordered = validate(record)
+    if (genre, language) != (record['genre'], record['language']):
+        raise ValueError('Requested genre and language must agree with the record')
+    if command is None:
+        command = configuration()['writer_command']
+        if override := os.environ.get('ERS_CLAIM_WRITER'):
+            command = shlex.split(override)
+    # Keep the source document and project out of the writer's working directory and prompt.
+    with TemporaryDirectory(prefix='ers-reading-writer-') as cwd:
+        result = subprocess.run(command, cwd=cwd, input=writer_prompt(record, ordered), text=True,
+                                stdout=subprocess.PIPE, check=False)
+    if result.returncode:
+        raise ValueError(f'Writer exited {result.returncode}')
+    if not result.stdout.strip():
+        raise ValueError('Writer produced an empty draft')
+    return result.stdout.rstrip() + '\n'
+
+
+def render_sections(record, sections, output_format):
+    genre, research_type, language = (record[key] for key in ('genre', 'research_type', 'language'))
+    sections = dict(sections)
+    if research_type == 'theory':
+        sections['assumptions'] = sections.pop('model', [])
+    math = {}
+    pattern = re.compile(DISPLAY.pattern + '|' + INLINE.pattern)
+
+    def substitute(match):
+        placeholder = f'ERSMATH{len(math)}END'
+        text = match[0]
+        math[placeholder] = '\n\n' + text + '\n\n' if match[1] else text
+        return placeholder
+
+    for slot, claims in sections.items():
+        sections[slot] = [pattern.sub(substitute, text) for text in claims]
+    body = genres.render_claim_sections(genre, research_type, language, record['title'], sections, output_format)
+    body = re.sub(r'ERSMATH[0-9]+END', lambda match: math.get(match[0], match[0]), body)
+    marker = json.dumps({'genre': genre, 'format': output_format})
+    if output_format == 'beamer':
+        return '% ers-reading ' + marker + '\n' + body
+    marker = '<!-- ers-reading ' + marker + ' -->'
+    if output_format == 'quarto':
+        header, separator, slides = body.partition('\n---\n')
+        return header + separator + '\n' + marker + '\n' + slides
+    return marker + '\n' + body
+
+
+def draft_claims(text):
+    """Keep display equations whole while checking every prose sentence."""
+    start = 0
+    for match in DISPLAY.finditer(text):
+        yield from prose_claims(text[start:match.start()])
+        yield match[0], True
+        start = match.end()
+    yield from prose_claims(text[start:])
+
+
+def prose_claims(text):
+    masked = INLINE.sub(lambda match: 'm' * len(match[0]), text)
+    for left, right, _, complete in slop.sentence_spans(masked):
+        yield text[left:right].strip(), complete
+
+
+def check(record, draft, output_format=None):
+    ordered = validate(record)
+    genre, research_type, language = (record[key] for key in ('genre', 'research_type', 'language'))
+    formats = genres.genre_entry(genre, research_type)['formats']
+    output_format = output_format or formats[0]
+    if output_format not in formats:
+        raise ValueError(f'Choose a format from {", ".join(formats)}')
+    claims = {claim['id']: claim for _, claim in ordered}
+    positions = {key: index for index, key in enumerate(claims)}
+    accepted, rejected, used = {}, [], set()
+    policy = slop.delivery_policy()
+    start, position = 0, -1
+    for marker in MARKER.finditer(draft):
+        sentences = list(draft_claims(draft[start:marker.start()]))
+        start = marker.end()
+        key = marker[1]
+        for text, _ in sentences[:-1]:
+            rejected.append({'code': 'untraced_sentence', 'text': text})
+        text, complete = sentences[-1] if sentences else ('', False)
+        claim = claims.get(key)
+        error = None
+        if key in used:
+            error = 'duplicate_marker'
+        elif claim is None:
+            error = 'unknown_marker'
+        elif positions[key] <= position:
+            error = 'out_of_order'
+        elif claim['type'] == 'equation':
+            if text != claim['text']:
+                error = 'equation_mismatch'
+        elif not complete or not plain(text):
+            error = 'invalid_sentence'
+        elif (claim['type'] in {'definition', 'identification', 'reason'} or 'overturns' in claim) and text != claim['text']:
+            error = 'exact_claim_mismatch'
+        elif Counter(numbers(text)) != Counter(claim['numbers']):
+            error = 'number_mismatch'
+        elif slop.content_overlap(slop.content_words(text, language),
+                                  slop.content_words(claim['text'], language)) < slop.CONTENT_OVERLAP:
+            error = 'low_overlap'
+        if error is None and claim['type'] != 'equation':
+            slot = ordered[positions[key]][0]
+            try:
+                if INLINE.findall(text) != INLINE.findall(claim['text']):
+                    raise ValueError('Preserve the recorded inline notation')
+                if slot == 'publication_verdict' and CRITICAL_VERDICT.search(text) and 'overturns' not in claim:
+                    raise ValueError('A critique must identify the main claim it overturns')
+                check_content(key, slot, claim['type'], text, policy)
+            except ValueError as exc:
+                rejected.append({'code': 'claim_content', 'id': key, 'text': text, 'reason': str(exc)})
+                used.add(key)
+                continue
+        used.add(key)
+        if error:
+            rejected.append({'code': error, 'id': key, 'text': text})
+        else:
+            accepted[key] = text
+            position = positions[key]
+    for text, _ in draft_claims(draft[start:]):
+        rejected.append({'code': 'untraced_sentence', 'text': text})
+
+    sections, trace = defaultdict(list), []
+    for slot, claim in ordered:
+        key = claim['id']
+        if key in accepted:
+            text = accepted[key]
+            if claim['type'] == 'reason':
+                source = claim['source']
+                citation = f'（{source}）' if language == 'ja' else f' ({source})'
+                text = text[:-1] + citation + text[-1]
+            sections[slot].append(text)
+            trace.append({'id': key, 'slot': slot, 'source': claim['source']})
+    try:
+        check_restatements(((key, text) for key, text in accepted.items() if claims[key]['type'] != 'equation'), language)
+    except ValueError as exc:
+        rejected.append({'code': 'restatement', 'text': str(exc)})
+    body = render_sections(record, sections, output_format)
+    prose = body if output_format == 'markdown' else render_sections(record, sections, 'markdown')
+    flags = [{'rule': rule['id'], 'text': prose[left:right]}
+             for rule, match in slop.prose_matches(prose, policy)
+             if rule['action'] in ('flag', 'replace', 'delete')
+             for left, right in [slop.match_span(rule, match)]]
+    if language == 'ja':
+        flags.extend(slop.ja_rhythm(prose))
+        flags.extend(slop.read_calques(prose, include_lists=True))
+    missing = [key for key in claims if key not in accepted]
+    return body, {'pass': not (rejected or missing or flags), 'trace': trace,
+                  'removed': rejected, 'missing': missing, 'flags': flags}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest='command', required=True)
+    for name in ('validate', 'render', 'check'):
+        cmd = commands.add_parser(name)
+        cmd.add_argument('record', type=Path)
+        if name == 'render':
+            cmd.add_argument('genre', choices=configuration()['genres'])
+            cmd.add_argument('language', choices=('ja', 'en'))
+            cmd.add_argument('--output', type=Path)
+        if name == 'check':
+            cmd.add_argument('draft', type=Path)
+            cmd.add_argument('--format', choices=('markdown', 'beamer', 'quarto'))
+            cmd.add_argument('--output', type=Path, help='Save the marker-free publication after a clean check')
+    args = parser.parse_args()
+    try:
+        record = read(args.record)
+        if args.command == 'validate':
+            print(json.dumps({'claims': len(validate(record))}))
+            return 0
+        if args.command == 'render':
+            body = render(record, args.genre, args.language)
+            if args.output is None:
+                sys.stdout.write(body)
+            else:
+                args.output.write_text(body, encoding='utf-8')
+            return 0
+        body, results = check(record, text_file(args.draft), args.format)
+        print(json.dumps(results, ensure_ascii=False))
+        if results['pass'] and args.output:
+            args.output.write_text(body, encoding='utf-8')
+        return 0 if results['pass'] else 1
+    except (OSError, ValueError) as exc:
+        parser.exit(1, f'claim-record: {exc}\n')
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

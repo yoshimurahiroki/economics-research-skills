@@ -1,0 +1,9 @@
+transaction_id,customer_id,region_id,product_id,product_class,unit_price,quantity,order_date,order_status,cpi
+0001,001,01,010,staple,100,2,2024-06-01,settled,125
+0002,002,01,010,staple,100,3,2024-06-02,settled,100
+0003,003,02,020,durable,250,0,2024-06-03,settled,100
+0004,001,01,020,durable,250,1,2024-06-04,cancelled,100
+0005,004,03,010,staple,100,,2024-06-05,cancelled,100
+0006,004,03,020,durable,250,,2024-06-06,settled,125
+0007,003,02,020,durable,250,4,2024-06-07,settled,100
+0008,002,01,020,durable,250,2,2024-07-01,settled,100

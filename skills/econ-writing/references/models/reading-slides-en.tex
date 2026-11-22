@@ -1,0 +1,177 @@
+% !TEX program = lualatex
+% Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.
+% Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt.
+\documentclass[unicode, t, 12pt, aspectratio=169, unknownkeysallowed]{beamer}
+%\includeonlyframes{current}
+
+\usepackage{color}
+\usepackage{luatexja}
+\usepackage{comment}
+\usepackage{natbib}
+
+\usepackage[haranoaji,deluxe,scale=1]{luatexja-preset}
+\usepackage{appendixnumberbeamer}
+\renewcommand{\kanjifamilydefault}{\gtdefault}
+\renewcommand{\refname}{}
+\renewcommand{\bibsection}{}
+
+\usetheme[numbering=fraction]{metropolis}
+\usefonttheme[onlymath]{serif}
+
+\definecolor{Waseda}{HTML}{922E41}
+\definecolor{Orange}{HTML}{CF4A30}
+\setbeamercolor{alerted text}{fg=Orange}
+\setbeamercolor{frametitle}{bg=Waseda}
+\geometry{paperwidth=960bp,paperheight=540bp}
+\setbeamersize{text margin left=54bp,text margin right=54bp}
+%% BEGIN LANGUAGE
+% Japanese decks set larger type: a Japanese character carries more content than a Latin one.
+\newif\ifersjapanese
+%\ersjapanesetrue
+%% END LANGUAGE
+\ifersjapanese
+  \newcommand{\ersbodyfontsize}{32}\newcommand{\ersbodyleading}{40}
+  \newcommand{\ersframetitlefont}{\fontsize{36}{44}\selectfont}
+  \newcommand{\erstitlefont}{\fontsize{44}{54}\selectfont}
+  \DeclareMathSizes{32}{32}{22}{16}
+\else
+  \newcommand{\ersbodyfontsize}{28}\newcommand{\ersbodyleading}{35}
+  \newcommand{\ersframetitlefont}{\fontsize{32}{40}\selectfont}
+  \newcommand{\erstitlefont}{\fontsize{40}{48}\selectfont}
+  \DeclareMathSizes{28}{28}{20}{14}
+\fi
+\makeatletter
+\renewcommand\normalsize{\@setfontsize\normalsize{\ersbodyfontsize}{\ersbodyleading}}
+\makeatother
+\setbeamerfont{normal text}{size=\normalsize}
+\setbeamerfont{itemize/enumerate body}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\normalsize}
+\setbeamerfont{title}{size=\erstitlefont}
+\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamerfont{frametitle}{size=\ersframetitlefont,series=\bfseries}
+\setbeamerfont{author}{size=\normalsize}
+\setbeamerfont{institute}{size=\normalsize}
+\setbeamerfont{date}{size=\normalsize}
+\setbeamerfont{caption}{size=\normalsize}
+\setbeamerfont{footnote}{size=\normalsize}
+\AtBeginDocument{\normalsize}
+
+%% MODEL ADDITIONS (model content uses the template format above)
+\usepackage{tikz}
+\definecolor{Control}{HTML}{9A9A9A}
+\newcommand{\ersbig}{\fontsize{60}{66}\selectfont\bfseries}
+% Three headline numbers: \erstiles{n1}{label1}{n2}{label2}{n3}{label3}
+\newcommand{\erstile}[3]{%
+  \draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);
+  \node[Waseda] at (#1+134,170) {\ersbig #2};
+  \node[text width=236bp,align=center] at (#1+134,70) {#3};}
+\newcommand{\erstiles}[6]{%
+  \begin{tikzpicture}[x=1bp,y=1bp]
+    \erstile{0}{#1}{#2}\erstile{284}{#3}{#4}\erstile{568}{#5}{#6}
+  \end{tikzpicture}}
+
+\title{Reading: Does Welfare Prevent Crime?}
+\subtitle{Deshpande and Mueller-Smith (2022)}
+\author{Reading group}
+\institute{\textit{Quarterly Journal of Economics} 137(4), 2022}
+\date{}
+\usepackage{amsmath}
+\begin{document}
+
+\begin{frame}[plain,b]
+  \titlepage
+\end{frame}
+
+% ers-structure {"genre":"reading_deck","research_type":"empirical","language":"en","format":"beamer","exhibit_ids":["channels","crime_outcomes"],"storyline_id":"ssi_removal"}
+
+\begin{frame}{Research question: Does losing SSI at 18 raise adult crime?}
+% ers-slot {"slot":"question","primary_message_id":"question","message_role":"question","exhibit_ids":[],"quantities":[]}
+Does losing SSI at 18 raise adult crime?
+\end{frame}
+
+\begin{frame}{Economics: Cash benefits can curb income-related crime}
+% ers-slot {"slot":"economic_importance","primary_message_id":"economic_importance","message_role":"motivation","exhibit_ids":[],"quantities":[{"id":"annual_benefit_loss","role":"main"}],"supporting_slots":["policy_importance","case_selection"]}
+  \begin{itemize}
+    \item Economics: does welfare's income effect cut work or cut crime?
+    \item Policy: the age-18 review removes 40\% of recipients and \$10,000 a year.
+    \item Context: 40\% of SSI youth enter adult criminal justice;\newline a birthday rule assigns the review.
+      \item Standard view: welfare discourages work.
+    \item This paper: lost income returns as income-generating crime.
+    \item That margin sets the value of any transfer to young adults.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Model: Losing cash can increase crime directly}
+% ers-slot {"slot":"model","primary_message_id":"model","message_role":"assumption","exhibit_ids":["channels"],"quantities":[]}
+  \vspace{10bp}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}lcl@{}}
+    \hline
+    \textbf{Channel} & \textbf{Crime} & \textbf{Test} \\
+    \hline
+    Indirect income (work) & $-$ & crime among those who work \\
+    Direct income loss & $+$ & income vs.\ other charges \\
+    Incentive (prison cost) & $+$ & charges by prison risk \\
+    Medicaid loss & $+$ & Medicaid and clinic access \\
+    \hline
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Data type: SSA records linked to long-run court records}
+% ers-slot {"slot":"data_type","primary_message_id":"data_type","message_role":"definition","exhibit_ids":[],"quantities":[],"supporting_slots":["observation_unit","data_collection"]}
+  \begin{itemize}
+    \item SSA benefit and earnings records linked to CJARS\newline by name, birth date, and state.
+    \item CJARS: court charges and incarceration for half the US population.
+    \item Unit: individual; annual outcomes 1997--2017, ages 18 to 38.
+  \end{itemize}
+
+  The linked records cover 20 years.
+\end{frame}
+
+\begin{frame}{Identification: A birthday cutoff decides who is reviewed}
+% ers-slot {"slot":"identification","primary_message_id":"identification","message_role":"comparison","exhibit_ids":[],"quantities":[],"supporting_slots":["estimation","variables"]}
+  \vspace{6bp}
+  \[ Y_i=\alpha+\beta D_i+f(B_i)+X_i{}^{\top}\gamma+\varepsilon_i \]
+  \begin{itemize}
+    \item $i$ indexes recipients, $Y_i$ is the outcome, and $D_i$ indicates assignment to review.
+    \item $B_i$ is date of birth, $f$ its fitted function, and $X_i$ the covariates.
+    \item $\alpha$ is the intercept, $\beta$ the assignment effect, $\gamma$ the covariate coefficients, and $\varepsilon_i$ the error.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Main results: Annual incarceration rises 60\%}
+% ers-slot {"slot":"results","primary_message_id":"results","message_role":"estimate","exhibit_ids":["crime_outcomes"],"quantities":[{"id":"charges_increase","role":"main"},{"id":"incarceration_increase","role":"main"}],"supporting_slots":["summary"]}
+  \vspace{20bp}
+  \erstiles{+20\%}{criminal charges, 1997--2017}{+60\%}{income-generating\\charges}{+60\%}{annual incarceration}
+\end{frame}
+
+\begin{frame}{Interpretation: Income-related charges outpace steady work}
+% ers-slot {"slot":"interpretation","primary_message_id":"interpretation","message_role":"mechanism","exhibit_ids":[],"quantities":[{"id":"illicit_income_charge_change","role":"main"},{"id":"steady_employment_change","role":"main"}]}
+  \vspace{24bp}
+  Illicit income charges rise 9.3 points; steady work rises 4.4 points.
+\end{frame}
+
+\begin{frame}{Policy implication: Each SSI removal costs society \$77,500}
+% ers-slot {"slot":"policy_implication","primary_message_id":"policy_implication","message_role":"consequence","exhibit_ids":[],"quantities":[{"id":"net_government_saving","role":"main"},{"id":"social_loss","role":"main"},{"id":"gross_saving","role":"main"},{"id":"enforcement_cost","role":"main"},{"id":"mvpf","role":"main"},{"id":"mvpf_with_victims","role":"main"}]}
+  Removal saves \$8,100 net; society loses \$77,500.
+
+  \begin{itemize}
+    \item Savings \$49,100; police, courts, and prison \$41,000.
+    \item MVPF of youth SSI 5.6; with victim costs 16.1.
+    \item Black and low-income youth bear the incarceration increase.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Verdict: QJE published a credible welfare–crime design}
+% ers-slot {"slot":"publication_verdict","primary_message_id":"publication_verdict","message_role":"judgment","exhibit_ids":[],"quantities":[],"supporting_slots":["design_evaluation"]}
+  The paper reached QJE by reversing a standard view with a credible comparison.
+
+  \begin{itemize}
+    \item The anti-crime income effect exceeds the work effect.
+    \item Sharp rule-based cutoff; first SSA--CJARS linkage over 20 years.
+    \item \alert{MVPF turns the estimates into a public finance verdict.}
+  \end{itemize}
+\end{frame}
+
+\end{document}

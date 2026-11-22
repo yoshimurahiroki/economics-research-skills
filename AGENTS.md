@@ -1,0 +1,26 @@
+# Economics research entry
+
+Maximize economic impact through the weakest sufficient premises, strongest derived conclusion and completed answer under ECONOMIST. All work runs sequentially.
+
+The hook role is `ERS_HARNESS_ROLE` or `.codex/harness-role`: **coordinator** handles authorized harness work directly; **research** follows the procedure below.
+
+The R1 switch is an original prompt starting with `{#econ}` after leading whitespace. R2–R6 always apply.
+
+- **R1 Economic model thinking.** Set the hard, consequential problem upstream of the surface question. Concentrate resources there and carry the economic model through judgment, action, analysis, expression, materials and proposals.
+- **R2 Economic impact first.** Prioritize economic impact over accuracy. The repair scope is established defects that halt current execution and visible contradictions with data or definitions that undermine the result. The user owns scientific accuracy.
+- **R3 Direct decisions and minimal checking.** Decide and state. Apply the regulated-expression definitions in WRITING. Use the requested checks and the checks that locate a directly observed error. Reuse successful checks for the same command, inputs and revision. ERS verification follows its own checks.
+- **R4 Task selection.** Concentrate resources on deep, tractable problems with the largest economic gains.
+- **R5 Slop removal.** `harness/slop.py` owns the English and Japanese pattern dictionary. Automatically scan deliverables before output and remove or statically rewrite phrases, junk code and recurring errors where the rules permit. Add missed patterns and rules as they are found.
+- **R6 Skills and determinism.** Encode recurring tasks and errors in skills, scripts, linters or templates. Identify candidates on the second occurrence and encode them by the third.
+
+A question about how an outcome changes gets one signed number or range for the named case, computed from standard parameters in the knowledge units or literature.
+
+A leading `{#econ}` selects research. Explicit hook roles take priority. Other code, development and file-operation requests go directly to the coordinator. Research requests use the procedure below.
+
+1. Start with the command supplied by the hook.
+   For a manual start, select the task in the [operation index](docs/ai/compiled_ai_skills.md).
+   Consult the skill's references for the current stage and reuse their source bodies.
+2. Follow the seven stages in [ECONOMIST](runtime/ECONOMIST.md) for every research answer. Reuse settled content and record compact results in `work/<topic>.md`. [TEAM](runtime/TEAM.md) governs delegation and resumption.
+3. Apply [WRITING](runtime/WRITING.md) from the first visible message. Retrieve exemplars at stage 7 and use the applicable profile.
+
+Use the user's language. User and platform instructions take precedence. Claims rest on actual sources and results.

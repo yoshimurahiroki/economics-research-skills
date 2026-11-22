@@ -1,0 +1,6 @@
+{
+  "choice_sample": "all",
+  "wage_edges": [0, 5, 15, 30],
+  "confidence_level": 0.95,
+  "scatter_seed": 412
+}

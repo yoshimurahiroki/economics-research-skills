@@ -1,0 +1,164 @@
+% !TEX program = lualatex
+% Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531.
+% ERS: econ-literature (saved passages) -> econ-writing reading deck, theory type -> harness/slop.py fix
+% Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt.
+\documentclass[unicode, t, 12pt, aspectratio=169, unknownkeysallowed]{beamer}
+%\includeonlyframes{current}
+
+\usepackage{color}
+\usepackage{luatexja}
+\usepackage{comment}
+\usepackage{natbib}
+
+\usepackage[haranoaji,deluxe,scale=1]{luatexja-preset}
+\usepackage{appendixnumberbeamer}
+\renewcommand{\kanjifamilydefault}{\gtdefault}
+\renewcommand{\refname}{}
+\renewcommand{\bibsection}{}
+
+\usetheme[numbering=fraction]{metropolis}
+\usefonttheme[onlymath]{serif}
+
+\definecolor{Waseda}{HTML}{922E41}
+\definecolor{Orange}{HTML}{CF4A30}
+\setbeamercolor{alerted text}{fg=Orange}
+\setbeamercolor{frametitle}{bg=Waseda}
+\geometry{paperwidth=960bp,paperheight=540bp}
+\setbeamersize{text margin left=54bp,text margin right=54bp}
+%% BEGIN LANGUAGE
+% Japanese decks set larger type: a Japanese character carries more content than a Latin one.
+\newif\ifersjapanese
+%\ersjapanesetrue
+%% END LANGUAGE
+\ifersjapanese
+  \newcommand{\ersbodyfontsize}{32}\newcommand{\ersbodyleading}{40}
+  \newcommand{\ersframetitlefont}{\fontsize{36}{44}\selectfont}
+  \newcommand{\erstitlefont}{\fontsize{44}{54}\selectfont}
+  \DeclareMathSizes{32}{32}{22}{16}
+\else
+  \newcommand{\ersbodyfontsize}{28}\newcommand{\ersbodyleading}{35}
+  \newcommand{\ersframetitlefont}{\fontsize{32}{40}\selectfont}
+  \newcommand{\erstitlefont}{\fontsize{40}{48}\selectfont}
+  \DeclareMathSizes{28}{28}{20}{14}
+\fi
+\makeatletter
+\renewcommand\normalsize{\@setfontsize\normalsize{\ersbodyfontsize}{\ersbodyleading}}
+\makeatother
+\setbeamerfont{normal text}{size=\normalsize}
+\setbeamerfont{itemize/enumerate body}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\normalsize}
+\setbeamerfont{title}{size=\erstitlefont}
+\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamerfont{frametitle}{size=\ersframetitlefont,series=\bfseries}
+\setbeamerfont{author}{size=\normalsize}
+\setbeamerfont{institute}{size=\normalsize}
+\setbeamerfont{date}{size=\normalsize}
+\setbeamerfont{caption}{size=\normalsize}
+\setbeamerfont{footnote}{size=\normalsize}
+\AtBeginDocument{\normalsize}
+
+%% MODEL ADDITIONS (model content uses the template format above)
+\usepackage{tikz}
+\definecolor{Control}{HTML}{9A9A9A}
+\newcommand{\ersbig}{\fontsize{60}{66}\selectfont\bfseries}
+% Three headline numbers: \erstiles{n1}{label1}{n2}{label2}{n3}{label3}
+\newcommand{\erstile}[3]{%
+  \draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);
+  \node[Waseda] at (#1+134,170) {\ersbig #2};
+  \node[text width=236bp,align=center] at (#1+134,70) {#3};}
+\newcommand{\erstiles}[6]{%
+  \begin{tikzpicture}[x=1bp,y=1bp]
+    \erstile{0}{#1}{#2}\erstile{284}{#3}{#4}\erstile{568}{#5}{#6}
+  \end{tikzpicture}}
+\title{Reading: Designing Interrogations}
+\subtitle{Ispano and Vida (2024)}
+\author{Reading group}
+\institute{\textit{Review of Economic Studies} 91(6), 2024}
+\date{}
+\usepackage{amsmath}
+\begin{document}
+
+\begin{frame}[plain,b]
+  \titlepage
+\end{frame}
+
+% ers-structure {"genre":"reading_deck","research_type":"theory","language":"en","format":"beamer","exhibit_ids":["release_threshold","propositions"],"storyline_id":"interrogation"}
+
+\begin{frame}{Question: Can discretion and truthful disclosure coexist?}
+% ers-slot {"slot":"question","primary_message_id":"question","message_role":"question","exhibit_ids":[],"quantities":[]}
+Can a discretionary enforcer elicit the truth?
+\end{frame}
+
+\begin{frame}{Economics: Learning the type creates a motive to renege}
+% ers-slot {"slot":"economic_importance","primary_message_id":"economic_importance","message_role":"motivation","exhibit_ids":[],"quantities":[],"supporting_slots":["policy_importance","case_selection"]}
+  \begin{itemize}
+    \item Economics: a receiver who learns the type\newline wants to break its promise.
+    \item Policy: two errors, prosecuting the innocent\newline and releasing the guilty.
+    \item Question: when should the enforcer show the evidence?
+      \item Interrogation comes before prosecution and discovery.
+    \item The suspect knows the truth and guesses the evidence;\newline the enforcer sees the evidence.
+    \item A bound that refutes claims and proves guilt\newline makes the game solvable in closed form.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Setup: The suspect knows guilt, the enforcer sees evidence}
+% ers-slot {"slot":"agents_information","primary_message_id":"agents_information","message_role":"definition","exhibit_ids":[],"quantities":[]}
+  \begin{itemize}
+    \item Lawfulness $y$, evidence $z>y$; guilt means $y<t$.
+    \item A claim $m$ is refuted when $m\ge z$.
+    \item Release, prosecute, prosecute at extra cost:\newline suspect payoffs $1$, $0$, $-b$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Conditions: Larger lies are riskier and bounds are verifiable}
+% ers-slot {"slot":"assumptions","primary_message_id":"assumptions","message_role":"assumption","exhibit_ids":[],"quantities":[]}
+  \begin{itemize}
+    \item Density $h(y)g(z)$: the posterior at a pooling claim\newline is constant in $z$.
+    \item $b>0$: larger lies are riskier.
+    \item The enforcer can certify any bound $\zeta\ge z$;\newline verifiable bounds let disclosure replicate commitment.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Proof: Suspect indifference pins down release}
+% ers-slot {"slot":"proof","primary_message_id":"proof","message_role":"proof","exhibit_ids":["release_threshold"],"quantities":[]}
+  \vspace{6bp}
+  \[ g(z(m))\,z'(m)=-b\,g(m) \]
+  Here $m$ is the suspect's report, $z$ is the evidence, $z(m)$ is the release threshold at that report, and $z'(m)$ is its derivative. $g$ is the factor in the joint density for the evidence, and $b$ is the penalty for a detected lie.
+\end{frame}
+
+\begin{frame}{Theorem: Sequential disclosure matches commitment payoffs}
+% ers-slot {"slot":"theorem","primary_message_id":"theorem","message_role":"theorem","exhibit_ids":["propositions"],"quantities":[],"supporting_slots":["summary"]}
+  \vspace{10bp}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}ll@{}}
+    \hline
+    \textbf{Result} & \textbf{Statement} \\
+    \hline
+    Proposition 1 & low guilty types confess, the rest pool \\
+    Proposition 2 & commitment: Type II errors fall, Type I fixed \\
+    Proposition 3 & step-by-step disclosure attains commitment \\
+    \hline
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Comparative statics: An evidence threshold raises payoffs}
+% ers-slot {"slot":"comparative_statics","primary_message_id":"comparative_statics","message_role":"comparison","exhibit_ids":[],"quantities":[],"supporting_slots":["interpretation","policy_implication"]}
+  \begin{itemize}
+    \item Silence rule pays exactly when a silent suspect's cost\newline is below a detected liar's.
+    \item An evidence threshold for interrogating raises payoffs.
+    \item Higher $b$ or $\alpha$ widens confession.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Verdict: One evidence structure yields commitment payoffs}
+% ers-slot {"slot":"publication_verdict","primary_message_id":"publication_verdict","message_role":"judgment","exhibit_ids":[],"quantities":[],"supporting_slots":["design_evaluation"]}
+One information structure explains the equilibrium, the value of commitment and what sequential disclosure achieves.
+
+  \begin{itemize}
+    \item Equilibrium, the cost of discretion and its remedy\newline come from the same assumptions.
+    \item Closed-form thresholds yield policy rules.
+  \end{itemize}
+\end{frame}
+
+\end{document}

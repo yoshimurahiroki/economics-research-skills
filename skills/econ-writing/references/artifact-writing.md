@@ -1,0 +1,97 @@
+# Slides, materials and rendering
+
+Talks, meeting materials, research sites and the rendering of every artifact. The content comes from the worksheet and saved results; text follows [WRITING](../../../runtime/WRITING.md). Work through the steps in order and record the output paths in section 7 of the worksheet.
+
+## S1. Talk plan
+
+Inspect the sequence of a strong talk of the same type:
+
+```sh
+python3 skills/econ-writing/scripts/exemplars.py find --lang en --kind slide --query "<topic words>" --limit 3
+```
+
+Generate the draft from one `ers-storyline-v1` JSON record using the [genre registry](../../../registry/genre_structures.json). It carries the research question, answer and quantity IDs, identification or driving assumptions, ordered results with quantity and exhibit IDs, mechanism, contribution and economic consequence.
+
+```sh
+python3 harness/genre_structures.py skeleton --genre seminar --research-type empirical \
+  --language en --format beamer --storyline story.json --include preview > talk.tex
+```
+
+Use the same storyline and slot IDs in both languages. The registry supplies a results preview and the other optional slots. Place the preview where it helps the argument, and preserve the dependencies among slots.
+
+## S2. Compose slides
+
+1. Assign one `primary_message_id` to each body frame. Use the registry’s `label_message` form. Join the localized role label and the storyline’s concrete primary message with `: ` in English or `：` in Japanese. Use the registry’s short label when the full label exceeds the one-line width. The title page, references, appendix dividers and backup frames are exempt. Use the registry’s density ranges by function and let every exhibit and bullet serve the same message. Record the main placement and any re-display with the registry’s quantity roles.
+2. **Japanese wording** follows the Japanese passages selected under WRITING section 2; apply S3 type sizes.
+3. Where an exhibit needs interpretation, give the reader the comparison and its magnitude in the text, caption, title or exhibit. Register a display’s supported interpretation to `metadata.public_claims` when the display carries it.
+4. **Layout from an exemplar slide.** For each slide type (title, claim with figure, claim with table, equation, summary), take the slide of the same function from the S1 exemplar and inspect its geometry:
+
+   ```sh
+   python3 skills/econ-writing/scripts/exemplars.py layout DOC_ID --page N
+   ```
+
+   It outputs the title, text and exhibit geometry, body font size and saved PNG. Use the arrangement that fits the selected content and template. Record the DOC_ID and page per slide type in the worksheet line "Exemplars used".
+   **Meeting-bundle layouts**: `stack` for a claim with a wide table; `figure-left` for a figure beside its interpretation; `figures` for comparable panels on common scales. Population, period and units sit beside the exhibit. Dense content is split across slides at the same type size.
+5. **Theory and econometrics talks** select the research type in the registry. Meeting bundles place saved displays by their Gallery IDs.
+
+## S3. Type sizes and templates
+
+| Element | Screen slides (Quarto) | Beamer | HTML document |
+|---|---|---|---|
+| Page | 1280 × 720, top-aligned, 7% margin | 960 × 540 pt, top-aligned, 54 pt side margins | 44 rem column |
+| Title / heading | 40 / 32 pt | 40 / 32 pt | 34 px / 25 px |
+| Body, bullets, tables, captions | 28 pt (37.33 px); line height 1.45 | 28 pt | 18 px, line height 1.8 |
+
+Templates: paper `tex/paper/ecta_template.tex` (econsocart; registry slots for sections and introduction moves), Beamer `tex/slides/main.tex` (metropolis, Waseda colors, Harano Aji fonts; the registry sequence), Quarto `tex/paper/quarto_template.qmd` and `tex/slides/quarto_template.qmd`, meeting `tex/slides/meeting_template.qmd`. Fill used slots from the worksheet under WRITING and remove unused sections and frames. Complete every retained slot before rendering. `scripts/build_latex.py` handles LuaLaTeX, citations and keeps the previous PDF when a build fails.
+
+## S4. Results-based materials
+
+Compose text and slide bodies with named statistic tokens and project their numerical draft through the scalar input contract, caller command and completion criterion in [Artifact scope](result-artifacts.md#artifact-scope) before finish. Register saved displays and generate tables and figures through the existing [result artifacts](result-artifacts.md) producers and research DAG. Meeting materials come from saved displays and progress records ([meetings](../../../harness/meetings.md)), with editable Markdown, Quarto rendering and native Google Slides editions.
+
+For a research meeting, write the summary and story, build the skeleton from the claim titles, then place exhibits. Open with the prior agreement, new fact, meeting question and current answer. Give each hypothesis a decision criterion and verification status. Close with the seven items in the [meeting models](models/README.md). Choose the panel by what the audience needs to follow the claim (reference §8.5).
+
+| Panel | Condition |
+|---|---|
+| Single (`single`) | One exhibit shows the comparison and supports the title. |
+| Exhibit + premise (`exhibit_premise`) | The conclusion changes with the premise. Put the premise in the main slide area. |
+| Exhibit + method (`exhibit_method`) | The reader needs the calculation or comparison method to read the exhibit. |
+| Exhibit + interpretation (`exhibit_interpretation`) | The exhibit needs a step from observation to interpretation and research implication. |
+| Two-exhibit contrast (`exhibit_contrast`) | The difference between two exhibits establishes the claim. |
+| Overview + detail (`overview_detail`) | The full distribution locates the feature and the detail shows its magnitude or shape. |
+| Prior + new exhibit (`prior_new`) | A new estimate or source changes the interpretation of a result already discussed. |
+
+## S5. Other documents
+
+Decision proposals and pre-analysis plans follow [proposals](proposals.md). Research sites, progress reviews and meeting records take their structure from exemplars of the same purpose and their content from the worksheet and project records: decisions, basis, responsibility, timing and dependencies.
+
+## S6. Render and read
+
+Build through the existing path (`make build-slides`, `make slides-pdf QMD=...`, `make build-paper`, `harness/research.py meeting render`) . On explicit user instruction or to repair an evident rendering error, inspect the affected pages at presentation size:
+
+```
+Page <n>:   title and claim match the plan; numbers match the saved result; symbols, labels and intervals legible;
+            rendered body size (pdffonts or measurement) as in S3
+```
+
+Repair at the producer (text, layout or result), rebuild, and inspect the affected pages again. Compare total duration with speaking time when the user requests that check.
+
+### Figures at publication size
+
+Choose a format from the comparison in the saved result and its `kind` and `coordinate_type`. Use the matching [worked exhibit](models/figure-tables/figure-table-examples.md) for the title, axes and notes.
+
+| Saved comparison | Worked exhibit |
+|---|---|
+| Change over time or shares by group | `fig-trend`, `fig-choices` or `fig-composition` |
+| Distribution or association | `fig-wages`, `fig-hours` or `fig-hours-dense` |
+| Estimated effects with intervals or geographic levels | `fig-coefficients`, `fig-event` or `fig-regions` |
+| Summary statistics or estimates in a table | Descriptive table or `tab-regression` |
+
+Give each presentation slide one result and state that result in its title. Use the adopted display's units, sample and intervals in the exhibit or its notes.
+
+Use the [saved-coordinate renderer](result-artifacts.md#publish-figures-from-saved-coordinates) for both media. Place the 6.3×3.9 inch paper PDF at its published width and inspect its labels at 11 pt. For a 16:9 projection, place the 12.8×7.2 inch SVG on a single slide and inspect it in projection view at the 28 pt baseline. Check Japanese glyphs, minus signs, ticks, legends, line types and point shapes. Check the PDF page dimensions, SVG viewBox and PNG pixel dimensions against the preset. In the [employment example](models/figure-tables/figure-table-examples.md), trace the line endpoints and missing years, the plot's N and the saved interval endpoints to the result rows, then check the attached figure and table references in the QMD.
+
+Inspect the final pages for fit, clipping, numbering and the placement of each exhibit. Save the result ID, exhibit ID, preset, document path and rerun command with the delivery record. Sources are H §22.9 and §28.6.
+
+### Render from the adopted result or a dated release
+
+Use the [employment project](models/research-publication/workflow.md) for a Quarto article with inline result keys, figure and table links and a BibTeX citation. Open the current article from `paper-drawing.outputs.html`. For a talk, take the result ID and theme SHA-256 from the dated release. The worked Marp deck sets a theme and uses an exact CLI version. The Touying deck uses section and slide headings, 16:9 pages, 28 pt body text, a main figure and an appendix. The TeX models load a relative PDF figure and the article uses the same BibTeX key. Sources H §§25.1–25.5, 26.3–26.5 and 28.1–28.6, and E `docs/workflow/reporting_pipeline.md:93–147,173–209`, `slide/README.md:1–7`, `slide/weekly_iterations.md:1–13`, `package.json:24–27` at `6b3ea9b`.

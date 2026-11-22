@@ -1,0 +1,188 @@
+# OS and editor state
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+env/
+secrets/
+.webui_secret_key
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Pixi, R, and local package libraries
+.pixi/
+# Mini resolves its R environment locally.
+/rv.lock
+rv/
+scripts/temporary/
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+
+# Jupyter and notebooks
+.ipynb_checkpoints/
+
+# Node and frontend tooling
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Data, models, and generated research outputs
+data/
+outputs/
+artifacts/
+models/
+!skills/econ-writing/references/models/
+mlruns/
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.xlsx
+*.xls
+*.sav
+*.dta
+*.rds
+*.RData
+*.sqlite
+*.sqlite3
+*.db
+
+# Research definition tables
+!/docs/research/*.csv
+!/docs/research/*.tsv
+
+# Quarto and document builds
+_site/
+_book/
+.quarto/
+.qmd-cache/
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex
+*.synctex.gz
+*.toc
+*.vrb
+*.xdv
+_minted-*/
+
+# Local caches and temporary files
+.cache/
+tmp/
+.tmp/
+*.bak
+*.tmp
+*.temp
+
+# Local AI and reference state
+.agent_state/
+.agents/*
+.codex/
+!/.codex/
+/.codex/*
+!/.codex/config.toml
+!/.codex/agents/
+/.codex/agents/*
+!/.codex/agents/lead.toml
+!/.codex/agents/implementer.toml
+!/.codex/agents/retriever.toml
+!/.codex/agents/specialist.toml
+!/.codex/agents/reviewer.toml
+!/.codex/agents/sol.toml
+!/.codex/agents/luna.toml
+!/.codex/agents/astra.toml
+!references/repository-policy/.codex/
+references/repository-policy/.codex/*
+!references/repository-policy/.codex/agents/
+references/repository-policy/.codex/agents/*
+!references/repository-policy/.codex/agents/lead.toml
+!references/repository-policy/.codex/agents/implementer.toml
+!references/repository-policy/.codex/agents/retriever.toml
+!references/repository-policy/.codex/agents/specialist.toml
+!references/repository-policy/.codex/agents/reviewer.toml
+!references/repository-policy/.codex/agents/sol.toml
+!references/repository-policy/.codex/agents/luna.toml
+!references/repository-policy/.codex/agents/astra.toml
+.claude/*
+!.claude/settings.json
+!.claude/AGENTS.md
+!.claude/settings.json
+!/.claude/skills/
+/.claude/skills/*
+.cursor/
+.gemini/
+.opencode/
+.windsurf/
+.resources/
+
+# IDE-local workspace state
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.devcontainer/local-history/
+
+/.quarto/
+**/*.quarto_ipynb
+
+# Generated local MCP runtime configurations
+.agents/mcp.json
+.mcp.json
+mcp.json
+# Local marimo editor state.
+**/__marimo__/
+skills/*/references/bundle/
+
+# Economist worksheets (task notes)
+/work/
+
+
+# Owner exemplar snapshots
+/private-config/exemplars/*.sqlite-wal
+/private-config/exemplars/*.sqlite-shm
+/private-config/exemplars/*.sqlite-journal
+/private-config/exemplars/pdfs/
+
+# ERS-authored input fixtures for the data construction example.
+!/skills/econ-data/templates/intake/transactions.csv
+!/skills/econ-data/templates/intake/regional-panel.csv
+!/skills/econ-data/templates/intake/store-month.csv
+!/skills/econ-data/templates/intake/store-prices.csv
+!skills/econ-writing/references/models/**/*.csv

@@ -1,0 +1,1114 @@
+{
+  "domain": "問題定式化",
+  "units": [
+    {
+      "alternatives": [],
+      "anchor": "form-01",
+      "chapter": 36,
+      "concept_ids": [
+        "C-IO-03"
+      ],
+      "contract_ids": [
+        "MC-form-M01"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-01",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "L11",
+        "D43"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "IO-03"
+      ],
+      "subdomain": "二値参加・退出・規制遵守",
+      "title": "二値参加・退出・規制遵守",
+      "topic": "二値参加・退出・規制遵守",
+      "use_when": "参加・退出・登録・制度利用。競合案として検討する現象は参入障壁・企業数／政策選択が内生／個人の値が一定のときの平均値の変化。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-02",
+      "chapter": 36,
+      "concept_ids": [
+        "C-MATH-04"
+      ],
+      "contract_ids": [
+        "MC-form-M02"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-02",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "C61"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "MATH-04"
+      ],
+      "subdomain": "連続努力と成果報酬",
+      "title": "連続努力と成果報酬",
+      "topic": "連続努力と成果報酬",
+      "use_when": "報酬と成果・手抜き・不正。競合案として検討する現象は委託先・従業員の低い努力。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-03",
+      "chapter": 36,
+      "concept_ids": [
+        "C-MICRO-04"
+      ],
+      "contract_ids": [
+        "MC-form-M03"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-03",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "D24",
+        "D21"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "MICRO-04"
+      ],
+      "subdomain": "供給費用ショック",
+      "title": "供給費用ショック",
+      "topic": "供給費用ショック",
+      "use_when": "価格と取引量の同時変化。競合案として検討する現象は信用・保険の供給制約／競争企業の価格・数量／行列・配給・供給上限。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-04",
+      "chapter": 36,
+      "concept_ids": [
+        "C-MICRO-01"
+      ],
+      "contract_ids": [
+        "MC-form-M04"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-04",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "D11",
+        "D12"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "MICRO-01"
+      ],
+      "subdomain": "需要・支払意思ショック",
+      "title": "需要・支払意思ショック",
+      "topic": "需要・支払意思ショック",
+      "use_when": "価格と取引量の同時変化"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-05",
+      "chapter": 36,
+      "concept_ids": [
+        "C-LABOR-01"
+      ],
+      "contract_ids": [
+        "MC-form-M05"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-05",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "J22",
+        "J21"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "LABOR-01"
+      ],
+      "subdomain": "労働供給と所得・代替効果",
+      "title": "労働供給と所得・代替効果",
+      "topic": "労働供給と所得・代替効果",
+      "use_when": "賃金上昇と横ばいの労働供給。競合案として検討する現象は求人・失業の併存／家事・育児・有給労働。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-06",
+      "chapter": 36,
+      "concept_ids": [
+        "C-LABOR-03"
+      ],
+      "contract_ids": [
+        "MC-form-M06"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-06",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "J64",
+        "J41"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "LABOR-03"
+      ],
+      "subdomain": "探索・マッチング・摩擦的失業",
+      "title": "探索・マッチング・摩擦的失業",
+      "topic": "探索・マッチング・摩擦的失業",
+      "use_when": "求人・失業の併存。競合案として検討する現象は賃金上昇と横ばいの労働供給。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-07",
+      "chapter": 36,
+      "concept_ids": [
+        "C-DEV-01"
+      ],
+      "contract_ids": [
+        "MC-form-M07"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-07",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "O12",
+        "O11"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "DEV-01"
+      ],
+      "subdomain": "信用供給・信用需要の制約",
+      "title": "信用供給・信用需要の制約",
+      "topic": "信用供給・信用需要の制約",
+      "use_when": "信用・保険の供給制約。競合案として検討する現象は投資・設備更新の遅延／成長・投資の停滞。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-08",
+      "chapter": 36,
+      "concept_ids": [
+        "C-IO-04"
+      ],
+      "contract_ids": [
+        "MC-form-M08"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-08",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "D83",
+        "L11"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "IO-04"
+      ],
+      "subdomain": "情報異質性による価格変動・セール",
+      "title": "情報異質性による価格変動・セール",
+      "topic": "情報異質性による価格変動・セール",
+      "use_when": "価格変動・セール。競合案として検討する現象は価格と取引量の同時変化／学習・探索・情報の取得。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-09",
+      "chapter": 36,
+      "concept_ids": [
+        "C-IO-01"
+      ],
+      "contract_ids": [
+        "MC-form-M09"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-09",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "L13",
+        "D43"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "IO-01"
+      ],
+      "subdomain": "寡占・戦略的価格または数量",
+      "title": "寡占・戦略的価格または数量",
+      "topic": "寡占・戦略的価格または数量",
+      "use_when": "競争企業の価格・数量。競合案として検討する現象は価格と取引量の同時変化／価格変動・セール／参入障壁・企業数／店・住居が空間的に集積／行列・配給・供給上限。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-10",
+      "chapter": 36,
+      "concept_ids": [
+        "C-IO-03"
+      ],
+      "contract_ids": [
+        "MC-form-M10"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-10",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "L11",
+        "D43"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "IO-03"
+      ],
+      "subdomain": "参入・固定費・市場構造",
+      "title": "参入・固定費・市場構造",
+      "topic": "参入・固定費・市場構造",
+      "use_when": "参入障壁・企業数。競合案として検討する現象は参加・退出・登録・制度利用／競争企業の価格・数量／他社利用者が増えると利用価値が増加／個人の値が一定のときの平均値の変化。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-11",
+      "chapter": 36,
+      "concept_ids": [
+        "C-DYN-07"
+      ],
+      "contract_ids": [
+        "MC-form-M11"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-11",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "C61",
+        "C63"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "DYN-07"
+      ],
+      "subdomain": "不確実性下の不可逆投資",
+      "title": "不確実性下の不可逆投資",
+      "topic": "不確実性下の不可逆投資",
+      "use_when": "信用・保険の供給制約／投資・設備更新の遅延。競合案として検討する現象は短期利益と長期利益の乖離／成長・投資の停滞／事前の予期、政策実施前の反応。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-12",
+      "chapter": 36,
+      "concept_ids": [
+        "C-HEALTH-01"
+      ],
+      "contract_ids": [
+        "MC-form-M12"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-12",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "I13",
+        "I11"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "HEALTH-01"
+      ],
+      "subdomain": "逆選択と市場縮小",
+      "title": "逆選択と市場縮小",
+      "topic": "逆選択と市場縮小",
+      "use_when": "信用・保険の供給制約／品質の低下・良品の退出"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-13",
+      "chapter": 36,
+      "concept_ids": [
+        "C-INFO-03"
+      ],
+      "contract_ids": [
+        "MC-form-M13"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-13",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "D82",
+        "D83"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "INFO-03"
+      ],
+      "subdomain": "シグナリング・資格",
+      "title": "シグナリング・資格",
+      "topic": "シグナリング・資格",
+      "use_when": "学歴・資格の賃金差。競合案として検討する現象は品質の低下・良品の退出。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-14",
+      "chapter": 36,
+      "concept_ids": [
+        "C-CONTRACT-01"
+      ],
+      "contract_ids": [
+        "MC-form-M14"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-14",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "D86",
+        "D82"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "CONTRACT-01"
+      ],
+      "subdomain": "プリンシパル・エージェントと多次元努力",
+      "title": "プリンシパル・エージェントと多次元努力",
+      "topic": "プリンシパル・エージェントと多次元努力",
+      "use_when": "報酬と成果・手抜き・不正／委託先・従業員の低い努力。競合案として検討する現象は品質の低下・良品の退出／割当・マッチングの失敗／違反・犯罪・脱税。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-15",
+      "chapter": 36,
+      "concept_ids": [
+        "C-GAME-04"
+      ],
+      "contract_ids": [
+        "MC-form-M15"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-15",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "C72",
+        "D85"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "GAME-04"
+      ],
+      "subdomain": "戦略的補完性とネットワーク効果",
+      "title": "戦略的補完性とネットワーク効果",
+      "topic": "戦略的補完性とネットワーク効果",
+      "use_when": "同調・社会的模倣／他社利用者が増えると利用価値が増加。競合案として検討する現象は競争企業の価格・数量／店・住居が空間的に集積／成長・投資の停滞。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-16",
+      "chapter": 36,
+      "concept_ids": [
+        "C-INFO-02"
+      ],
+      "contract_ids": [
+        "MC-form-M16"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-16",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "D83",
+        "D81"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "INFO-02"
+      ],
+      "subdomain": "情報カスケード・逐次学習",
+      "title": "情報カスケード・逐次学習",
+      "topic": "情報カスケード・逐次学習",
+      "use_when": "同調・社会的模倣。競合案として検討する現象は他社利用者が増えると利用価値が増加／学習・探索・情報の取得。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-17",
+      "chapter": 36,
+      "concept_ids": [
+        "C-MICRO-06"
+      ],
+      "contract_ids": [
+        "MC-form-M17"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-17",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "D62",
+        "H41"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "MICRO-06"
+      ],
+      "subdomain": "外部性と権利・規制",
+      "title": "外部性と権利・規制",
+      "topic": "外部性と権利・規制",
+      "use_when": "公害・予防・共用資源。競合案として検討する現象は政策選択が内生／補助金・税・規制の厚生。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-18",
+      "chapter": 36,
+      "concept_ids": [
+        "C-MICRO-06"
+      ],
+      "contract_ids": [
+        "MC-form-M18"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-18",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "D62",
+        "H41"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "MICRO-06"
+      ],
+      "subdomain": "公共財・共有資源の集団行動",
+      "title": "公共財・共有資源の集団行動",
+      "topic": "公共財・共有資源の集団行動",
+      "use_when": "公害・予防・共用資源"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-19",
+      "chapter": 36,
+      "concept_ids": [
+        "C-DESIGN-04"
+      ],
+      "contract_ids": [
+        "MC-form-M19"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-19",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "C78",
+        "D47"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "DESIGN-04"
+      ],
+      "subdomain": "二面マッチングとルール設計",
+      "title": "二面マッチングとルール設計",
+      "topic": "二面マッチングとルール設計",
+      "use_when": "割当・マッチングの失敗"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-20",
+      "chapter": 36,
+      "concept_ids": [
+        "C-SPATIAL-02"
+      ],
+      "contract_ids": [
+        "MC-form-M20"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-20",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "R21",
+        "R31",
+        "R13"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "SPATIAL-02"
+      ],
+      "subdomain": "空間選択・立地と地代",
+      "title": "空間選択・立地と地代",
+      "topic": "空間選択・立地と地代",
+      "use_when": "店・住居が空間的に集積"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-21",
+      "chapter": 36,
+      "concept_ids": [
+        "C-POL-01"
+      ],
+      "contract_ids": [
+        "MC-form-M21"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-21",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "D72",
+        "D71"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "POL-01"
+      ],
+      "subdomain": "政策形成の内生性",
+      "title": "政策形成の内生性",
+      "topic": "政策形成の内生性",
+      "use_when": "政策選択が内生。競合案として検討する現象は参加・退出・登録・制度利用／求人・失業の併存／価格変動・セール／割当・マッチングの失敗。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-22",
+      "chapter": 36,
+      "concept_ids": [
+        "C-MATH-09"
+      ],
+      "contract_ids": [
+        "MC-form-M22"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-22",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "C61",
+        "C63",
+        "C44"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "MATH-09"
+      ],
+      "subdomain": "待ち行列・容量・非価格配分",
+      "title": "待ち行列・容量・非価格配分",
+      "topic": "待ち行列・容量・非価格配分",
+      "use_when": "行列・配給・供給上限"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-23",
+      "chapter": 36,
+      "concept_ids": [
+        "C-POL-03"
+      ],
+      "contract_ids": [
+        "MC-form-M23"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-23",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "K42"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "POL-03"
+      ],
+      "subdomain": "犯罪・不正・監督の期待利得",
+      "title": "犯罪・不正・監督の期待利得",
+      "topic": "犯罪・不正・監督の期待利得",
+      "use_when": "違反・犯罪・脱税。競合案として検討する現象は報酬と成果・手抜き・不正／委託先・従業員の低い努力。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-24",
+      "chapter": 36,
+      "concept_ids": [
+        "C-INFO-06"
+      ],
+      "contract_ids": [
+        "MC-form-M24"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-24",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "D91",
+        "D15"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "INFO-06"
+      ],
+      "subdomain": "現在バイアスと継続課金",
+      "title": "現在バイアスと継続課金",
+      "topic": "現在バイアスと継続課金",
+      "use_when": "短期利益と長期利益の乖離。競合案として検討する現象は賃金上昇と横ばいの労働供給／投資・設備更新の遅延／学歴・資格の賃金差／家事・育児・有給労働。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-25",
+      "chapter": 36,
+      "concept_ids": [
+        "C-MATH-04"
+      ],
+      "contract_ids": [
+        "MC-form-M25"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-25",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "C61"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "MATH-04"
+      ],
+      "subdomain": "拘束的成長制約の診断",
+      "title": "拘束的成長制約の診断",
+      "topic": "拘束的成長制約の診断",
+      "use_when": "成長・投資の停滞"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-26",
+      "chapter": 36,
+      "concept_ids": [
+        "C-LABOR-06"
+      ],
+      "contract_ids": [
+        "MC-form-M26"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-26",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "J13",
+        "J61"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "LABOR-06"
+      ],
+      "subdomain": "家計生産・時間配分",
+      "title": "家計生産・時間配分",
+      "topic": "家計生産・時間配分",
+      "use_when": "家事・育児・有給労働。競合案として検討する現象は報酬と成果・手抜き・不正／違反・犯罪・脱税。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-27",
+      "chapter": 36,
+      "concept_ids": [
+        "C-PUBLIC-05"
+      ],
+      "contract_ids": [
+        "MC-form-M27"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-27",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "H43",
+        "D61"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "PUBLIC-05"
+      ],
+      "subdomain": "政策厚生・分配と財政",
+      "title": "政策厚生・分配と財政",
+      "topic": "政策厚生・分配と財政",
+      "use_when": "補助金・税・規制の厚生。競合案として検討する現象は公害・予防・共用資源。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-28",
+      "chapter": 36,
+      "concept_ids": [
+        "C-DYN-02"
+      ],
+      "contract_ids": [
+        "MC-form-M28"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-28",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "C61",
+        "C63"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "DYN-02"
+      ],
+      "subdomain": "政策の予期と動学反応",
+      "title": "政策の予期と動学反応",
+      "topic": "政策の予期と動学反応",
+      "use_when": "事前の予期、政策実施前の反応。競合案として検討する現象は学歴・資格の賃金差／短期利益と長期利益の乖離。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-29",
+      "chapter": 36,
+      "concept_ids": [
+        "C-MEASURE-05"
+      ],
+      "contract_ids": [
+        "MC-form-M29"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-29",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "C81",
+        "C83"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "MEASURE-05"
+      ],
+      "subdomain": "選別・構成比の変化",
+      "title": "選別・構成比の変化",
+      "topic": "選別・構成比の変化",
+      "use_when": "個人の値が一定のときの平均値の変化。競合案として検討する現象は参加・退出・登録・制度利用／同調・社会的模倣／補助金・税・規制の厚生。"
+    },
+    {
+      "alternatives": [],
+      "anchor": "form-30",
+      "chapter": 36,
+      "concept_ids": [
+        "C-INFO-04"
+      ],
+      "contract_ids": [
+        "MC-form-M30"
+      ],
+      "domain": "問題定式化",
+      "file": "chapters/36-problem-formulation.md",
+      "id": "FORM-30",
+      "inputs": [
+        "対象となる行動",
+        "制度と情報",
+        "比較変化"
+      ],
+      "jel_codes": [
+        "D91",
+        "D83"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択と解",
+        "条件付き予測",
+        "判別に使う観測"
+      ],
+      "prerequisites": [],
+      "related": [
+        "INFO-04"
+      ],
+      "subdomain": "情報探索・注意・学習",
+      "title": "情報探索・注意・学習",
+      "topic": "情報探索・注意・学習",
+      "use_when": "学習・探索・情報の取得。競合案として検討する現象は価格と取引量の同時変化／同調・社会的模倣／事前の予期、政策実施前の反応。"
+    }
+  ]
+}

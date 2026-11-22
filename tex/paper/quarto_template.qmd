@@ -1,0 +1,84 @@
+---
+title: "Title"
+author:
+  - "First Author"
+support: "[fill: acknowledgments and funding, as supplied by the authors]"
+abstract: |
+  [Abstract]
+keywords:
+  - "[fill: keyword]"
+lang: en
+---
+
+<!-- ers-slot {"slot":"abstract","primary_message_id":"abstract","message_role":"answer","exhibit_ids":[],"quantities":[]} -->
+<!-- ers-structure {"genre":"paper","research_type":"empirical","language":"en","format":"quarto","exhibit_ids":[]} -->
+
+# Introduction
+
+<!-- ers-slot {"slot":"introduction","primary_message_id":"introduction","message_role":"question","exhibit_ids":[],"quantities":[]} -->
+
+<!-- ers-move {"slot":"intro_motivation","primary_message_id":"intro_motivation","message_role":"question","exhibit_ids":[],"quantities":[]} -->
+[Motivation and question]
+
+<!-- ers-move {"slot":"intro_method","primary_message_id":"intro_method","message_role":"comparison","exhibit_ids":[],"quantities":[]} -->
+[Design and method]
+
+<!-- ers-move {"slot":"intro_findings","primary_message_id":"intro_findings","message_role":"answer","exhibit_ids":[],"quantities":[]} -->
+[Principal findings]
+
+<!-- ers-move {"slot":"contribution","primary_message_id":"contribution","message_role":"contribution","exhibit_ids":[],"quantities":[]} -->
+[Contribution]
+
+# Institutional setting
+
+<!-- ers-slot {"slot":"setting","primary_message_id":"setting","message_role":"definition","exhibit_ids":[],"quantities":[]} -->
+
+[Institutional setting]
+
+# Data and sample
+
+<!-- ers-slot {"slot":"data","primary_message_id":"data","message_role":"definition","exhibit_ids":[],"quantities":[]} -->
+
+[Data and sample]
+
+# Model
+
+<!-- ers-slot {"slot":"model","primary_message_id":"model","message_role":"assumption","exhibit_ids":[],"quantities":[]} -->
+
+[Model]
+
+# Identification
+
+<!-- ers-slot {"slot":"identification","primary_message_id":"identification","message_role":"comparison","exhibit_ids":[],"quantities":[]} -->
+
+[Identification]
+
+# Estimation and inference
+
+<!-- ers-slot {"slot":"estimation","primary_message_id":"estimation","message_role":"estimator","exhibit_ids":[],"quantities":[]} -->
+
+[Estimation and inference]
+
+# Main results
+
+<!-- ers-slot {"slot":"results","primary_message_id":"results","message_role":"estimate","exhibit_ids":[],"quantities":[]} -->
+
+[Main results]
+
+# Robustness
+
+<!-- ers-slot {"slot":"robustness","primary_message_id":"robustness","message_role":"comparison","exhibit_ids":[],"quantities":[]} -->
+
+[Robustness]
+
+# Mechanism
+
+<!-- ers-slot {"slot":"mechanism","primary_message_id":"mechanism","message_role":"mechanism","exhibit_ids":[],"quantities":[]} -->
+
+[Mechanism]
+
+# Conclusion
+
+<!-- ers-slot {"slot":"conclusion","primary_message_id":"conclusion","message_role":"consequence","exhibit_ids":[],"quantities":[]} -->
+
+[Conclusion]

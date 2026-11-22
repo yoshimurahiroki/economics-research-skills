@@ -1,0 +1,2095 @@
+{
+  "body_sha256": "9dab13ae7bded241dd5e3c274b75323078a2b59566e550059c00df60a4e51d85",
+  "final_sha256": "5ac5873f28b5d4904e65d92dc8c304e44d1fdf28cdfa9a0dd082cf5ff69dc732",
+  "occurrences": [
+    {
+      "alias": "meeting-en_md_n1",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n1_constant"
+      },
+      "id": "meeting-en_md_n1-1",
+      "outcome": "meeting-en.md: title: \"Research meeting: SSI removal at 18 and crime, extension past the Medicaid expansion\"",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n1_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 1"
+        }
+      ],
+      "target": {
+        "end": 47,
+        "quote": "18",
+        "start": 45
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 47,
+        "quote": "",
+        "start": 47
+      },
+      "value": "18"
+    },
+    {
+      "alias": "meeting-en_md_n4",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n4_constant"
+      },
+      "id": "meeting-en_md_n4-2",
+      "outcome": "meeting-en.md: - Benchmark: the 1996-cohort estimates of Deshpande and Mueller-Smith (2022).",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n4_constant",
+      "rendered_unit": "",
+      "rendered_value": "1996",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 4"
+        }
+      ],
+      "target": {
+        "end": 1092,
+        "quote": "1996",
+        "start": 1088
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1092,
+        "quote": "",
+        "start": 1092
+      },
+      "value": "1996"
+    },
+    {
+      "alias": "meeting-en_md_n5",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n5_constant"
+      },
+      "id": "meeting-en_md_n5-3",
+      "outcome": "meeting-en.md: - Benchmark: the 1996-cohort estimates of Deshpande and Mueller-Smith (2022).",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n5_constant",
+      "rendered_unit": "",
+      "rendered_value": "2022",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 5"
+        }
+      ],
+      "target": {
+        "end": 1146,
+        "quote": "2022",
+        "start": 1142
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1146,
+        "quote": "",
+        "start": 1146
+      },
+      "value": "2022"
+    },
+    {
+      "alias": "meeting-en_md_n3",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n3_constant"
+      },
+      "id": "meeting-en_md_n3-4",
+      "outcome": "meeting-en.md: - Research question: does removal from Supplemental Security Income (SSI) at 18 still raise adult crime after the Affordable Care Act (ACA) expanded Medicaid?",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n3_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 3"
+        }
+      ],
+      "target": {
+        "end": 2974,
+        "quote": "18",
+        "start": 2972
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2974,
+        "quote": "",
+        "start": 2974
+      },
+      "value": "18"
+    },
+    {
+      "alias": "title_annual_benefit_loss",
+      "display": {
+        "format": ",.0f",
+        "quantity": "annual_benefit_loss"
+      },
+      "id": "title_annual_benefit_loss-5",
+      "outcome": "annual benefit loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "annual_benefit_loss",
+      "rendered_unit": "",
+      "rendered_value": "10,000",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less."
+        }
+      ],
+      "target": {
+        "end": 3114,
+        "quote": "10,000",
+        "start": 3108
+      },
+      "unit": "dollars per year",
+      "unit_target": {
+        "end": 3114,
+        "quote": "",
+        "start": 3114
+      },
+      "value": "10000"
+    },
+    {
+      "alias": "meeting-en_md_n8",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n8_constant"
+      },
+      "id": "meeting-en_md_n8-6",
+      "outcome": "meeting-en.md: | Share removed at the age-18 review | about 40% |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n8_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 8"
+        }
+      ],
+      "target": {
+        "end": 3470,
+        "quote": "18",
+        "start": 3468
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 3470,
+        "quote": "",
+        "start": 3470
+      },
+      "value": "18"
+    },
+    {
+      "alias": "meeting-en_md_n9",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n9_constant",
+        "suffix": "%"
+      },
+      "id": "meeting-en_md_n9-7",
+      "outcome": "meeting-en.md: | Share removed at the age-18 review | about 40% |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n9_constant",
+      "rendered_unit": "%",
+      "rendered_value": "40",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 9"
+        }
+      ],
+      "target": {
+        "end": 3489,
+        "quote": "40%",
+        "start": 3486
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 3489,
+        "quote": "%",
+        "start": 3488
+      },
+      "value": "40"
+    },
+    {
+      "alias": "meeting-en_md_n10",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "annual_benefit_loss"
+      },
+      "id": "meeting-en_md_n10-8",
+      "outcome": "annual benefit loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "annual_benefit_loss",
+      "rendered_unit": "",
+      "rendered_value": "10,000",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less."
+        }
+      ],
+      "target": {
+        "end": 3524,
+        "quote": "$10,000",
+        "start": 3517
+      },
+      "unit": "dollars per year",
+      "unit_target": {
+        "end": 3524,
+        "quote": "",
+        "start": 3524
+      },
+      "value": "10000"
+    },
+    {
+      "alias": "meeting-en_md_n11",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n11_constant",
+        "suffix": "%"
+      },
+      "id": "meeting-en_md_n11-9",
+      "outcome": "meeting-en.md: | Share with adult criminal justice involvement (recent cohorts) | about 40% |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n11_constant",
+      "rendered_unit": "%",
+      "rendered_value": "40",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 11"
+        }
+      ],
+      "target": {
+        "end": 3610,
+        "quote": "40%",
+        "start": 3607
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 3610,
+        "quote": "%",
+        "start": 3609
+      },
+      "value": "40"
+    },
+    {
+      "alias": "meeting-en_md_n12",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n12_constant",
+        "suffix": "%"
+      },
+      "id": "meeting-en_md_n12-10",
+      "outcome": "meeting-en.md: | Population covered by CJARS | about 50% |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n12_constant",
+      "rendered_unit": "%",
+      "rendered_value": "50",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 12"
+        }
+      ],
+      "target": {
+        "end": 3654,
+        "quote": "50%",
+        "start": 3651
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 3654,
+        "quote": "%",
+        "start": 3653
+      },
+      "value": "50"
+    },
+    {
+      "alias": "meeting-en_md_n6",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n6_constant"
+      },
+      "id": "meeting-en_md_n6-11",
+      "outcome": "meeting-en.md: - Application to link SSA records with CJARS. Identification keeps the August 22, 1996 cutoff; the extension compares state-years under adoption and pre-adoption of the Medicaid expansion.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n6_constant",
+      "rendered_unit": "",
+      "rendered_value": "22",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 6"
+        }
+      ],
+      "target": {
+        "end": 3954,
+        "quote": "22",
+        "start": 3952
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 3954,
+        "quote": "",
+        "start": 3954
+      },
+      "value": "22"
+    },
+    {
+      "alias": "meeting-en_md_n7",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n7_constant"
+      },
+      "id": "meeting-en_md_n7-12",
+      "outcome": "meeting-en.md: - Application to link SSA records with CJARS. Identification keeps the August 22, 1996 cutoff; the extension compares state-years under adoption and pre-adoption of the Medicaid expansion.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n7_constant",
+      "rendered_unit": "",
+      "rendered_value": "1996",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 7"
+        }
+      ],
+      "target": {
+        "end": 3960,
+        "quote": "1996",
+        "start": 3956
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 3960,
+        "quote": "",
+        "start": 3960
+      },
+      "value": "1996"
+    },
+    {
+      "alias": "title_enforcement_offset",
+      "display": {
+        "format": ".0f",
+        "quantity": "enforcement_offset"
+      },
+      "id": "title_enforcement_offset-13",
+      "outcome": "Share of gross savings offset by enforcement",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "enforcement_offset",
+      "rendered_unit": "",
+      "rendered_value": "84",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "slides-en.tex: numeric occurrence 88"
+        }
+      ],
+      "target": {
+        "end": 4105,
+        "quote": "84",
+        "start": 4103
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 4105,
+        "quote": "",
+        "start": 4105
+      },
+      "value": "84"
+    },
+    {
+      "alias": "meeting-en_md_n13",
+      "display": {
+        "format": ",.0f",
+        "quantity": "ssi_saving"
+      },
+      "id": "meeting-en_md_n13-14",
+      "outcome": "ssi saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "ssi_saving",
+      "rendered_unit": "",
+      "rendered_value": "37,700",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 4892,
+        "quote": "37,700",
+        "start": 4886
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 4892,
+        "quote": "",
+        "start": 4892
+      },
+      "value": "37700"
+    },
+    {
+      "alias": "meeting-en_md_n14",
+      "display": {
+        "format": ",.0f",
+        "quantity": "medicaid_saving"
+      },
+      "id": "meeting-en_md_n14-15",
+      "outcome": "medicaid saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "medicaid_saving",
+      "rendered_unit": "",
+      "rendered_value": "8,400",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 4909,
+        "quote": "8,400",
+        "start": 4904
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 4909,
+        "quote": "",
+        "start": 4909
+      },
+      "value": "8400"
+    },
+    {
+      "alias": "meeting-en_md_n15",
+      "display": {
+        "format": ",.0f",
+        "quantity": "tax_gain"
+      },
+      "id": "meeting-en_md_n15-16",
+      "outcome": "tax gain",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "tax_gain",
+      "rendered_unit": "",
+      "rendered_value": "3,000",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 4923,
+        "quote": "3,000",
+        "start": 4918
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 4923,
+        "quote": "",
+        "start": 4923
+      },
+      "value": "3000"
+    },
+    {
+      "alias": "meeting-en_md_n16",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "gross_saving"
+      },
+      "id": "meeting-en_md_n16-17",
+      "outcome": "gross_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "gross_saving",
+      "rendered_unit": "",
+      "rendered_value": "49,100",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 4934,
+        "quote": "$49,100",
+        "start": 4927
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 4934,
+        "quote": "",
+        "start": 4934
+      },
+      "value": "49100"
+    },
+    {
+      "alias": "meeting-en_md_n17",
+      "display": {
+        "format": ",.0f",
+        "quantity": "police_court_cost"
+      },
+      "id": "meeting-en_md_n17-18",
+      "outcome": "police court cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "police_court_cost",
+      "rendered_unit": "",
+      "rendered_value": "10,800",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 4982,
+        "quote": "10,800",
+        "start": 4976
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 4982,
+        "quote": "",
+        "start": 4982
+      },
+      "value": "10800"
+    },
+    {
+      "alias": "meeting-en_md_n18",
+      "display": {
+        "format": ",.0f",
+        "quantity": "incarceration_cost"
+      },
+      "id": "meeting-en_md_n18-19",
+      "outcome": "incarceration cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_cost",
+      "rendered_unit": "",
+      "rendered_value": "30,200",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 5005,
+        "quote": "30,200",
+        "start": 4999
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 5005,
+        "quote": "",
+        "start": 5005
+      },
+      "value": "30200"
+    },
+    {
+      "alias": "meeting-en_md_n19",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "enforcement_cost"
+      },
+      "id": "meeting-en_md_n19-20",
+      "outcome": "enforcement_cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "enforcement_cost",
+      "rendered_unit": "",
+      "rendered_value": "41,000",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 5016,
+        "quote": "$41,000",
+        "start": 5009
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 5016,
+        "quote": "",
+        "start": 5016
+      },
+      "value": "41000"
+    },
+    {
+      "alias": "meeting-en_md_n20",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "net_government_saving"
+      },
+      "id": "meeting-en_md_n20-21",
+      "outcome": "net_government_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "net_government_saving",
+      "rendered_unit": "",
+      "rendered_value": "8,100",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 5051,
+        "quote": "$8,100",
+        "start": 5045
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 5051,
+        "quote": "",
+        "start": 5051
+      },
+      "value": "8100"
+    },
+    {
+      "alias": "meeting-en_md_n21",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n21_constant",
+        "suffix": "%"
+      },
+      "id": "meeting-en_md_n21-22",
+      "outcome": "meeting-en.md: | Share of savings offset by enforcement | 84% |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n21_constant",
+      "rendered_unit": "%",
+      "rendered_value": "84",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 21"
+        }
+      ],
+      "target": {
+        "end": 5100,
+        "quote": "84%",
+        "start": 5097
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 5100,
+        "quote": "%",
+        "start": 5099
+      },
+      "value": "84"
+    },
+    {
+      "alias": "meeting-en_md_n22",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "victim_cost"
+      },
+      "id": "meeting-en_md_n22-23",
+      "outcome": "victim cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "victim_cost",
+      "rendered_unit": "",
+      "rendered_value": "85,600",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 5127,
+        "quote": "$85,600",
+        "start": 5120
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 5127,
+        "quote": "",
+        "start": 5127
+      },
+      "value": "85600"
+    },
+    {
+      "alias": "meeting-en_md_n23",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "social_loss"
+      },
+      "id": "meeting-en_md_n23-24",
+      "outcome": "social_loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "social_loss",
+      "rendered_unit": "",
+      "rendered_value": "77,500",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 5157,
+        "quote": "$77,500",
+        "start": 5150
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 5157,
+        "quote": "",
+        "start": 5157
+      },
+      "value": "77500"
+    },
+    {
+      "alias": "meeting-en_md_n32",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n32_constant",
+        "suffix": "%"
+      },
+      "id": "meeting-en_md_n32-25",
+      "outcome": "meeting-en.md: - Enforcement costs offset 84% of the savings.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n32_constant",
+      "rendered_unit": "%",
+      "rendered_value": "84",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 32"
+        }
+      ],
+      "target": {
+        "end": 5189,
+        "quote": "84%",
+        "start": 5186
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 5189,
+        "quote": "%",
+        "start": 5188
+      },
+      "value": "84"
+    },
+    {
+      "alias": "meeting-en_md_n24",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n24_constant"
+      },
+      "id": "meeting-en_md_n24-26",
+      "outcome": "meeting-en.md: | 1997–2001 | 45 points | 3.6 points |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n24_constant",
+      "rendered_unit": "",
+      "rendered_value": "1997",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 24"
+        }
+      ],
+      "target": {
+        "end": 5710,
+        "quote": "1997",
+        "start": 5706
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 5710,
+        "quote": "",
+        "start": 5710
+      },
+      "value": "1997"
+    },
+    {
+      "alias": "meeting-en_md_n25",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n25_constant"
+      },
+      "id": "meeting-en_md_n25-27",
+      "outcome": "meeting-en.md: | 1997–2001 | 45 points | 3.6 points |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n25_constant",
+      "rendered_unit": "",
+      "rendered_value": "2001",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 25"
+        }
+      ],
+      "target": {
+        "end": 5715,
+        "quote": "2001",
+        "start": 5711
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 5715,
+        "quote": "",
+        "start": 5715
+      },
+      "value": "2001"
+    },
+    {
+      "alias": "meeting-en_md_n26",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n26_constant",
+        "suffix": " points"
+      },
+      "id": "meeting-en_md_n26-28",
+      "outcome": "meeting-en.md: | 1997–2001 | 45 points | 3.6 points |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n26_constant",
+      "rendered_unit": " points",
+      "rendered_value": "45",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 26"
+        }
+      ],
+      "target": {
+        "end": 5727,
+        "quote": "45 points",
+        "start": 5718
+      },
+      "unit": "percentage points",
+      "unit_target": {
+        "end": 5727,
+        "quote": " points",
+        "start": 5720
+      },
+      "value": "45"
+    },
+    {
+      "alias": "meeting-en_md_n27",
+      "display": {
+        "format": ".1f",
+        "quantity": "early_income_crime_gap",
+        "suffix": " points"
+      },
+      "id": "meeting-en_md_n27-29",
+      "outcome": "early income crime gap",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "early_income_crime_gap",
+      "rendered_unit": " points",
+      "rendered_value": "3.6",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: | 1997–2001 | 45 points | 3.6 points |"
+        }
+      ],
+      "target": {
+        "end": 5740,
+        "quote": "3.6 points",
+        "start": 5730
+      },
+      "unit": "percentage points",
+      "unit_target": {
+        "end": 5740,
+        "quote": " points",
+        "start": 5733
+      },
+      "value": "3.6"
+    },
+    {
+      "alias": "meeting-en_md_n28",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n28_constant"
+      },
+      "id": "meeting-en_md_n28-30",
+      "outcome": "meeting-en.md: | 2007–2012 | 14 points | 5.7 points |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n28_constant",
+      "rendered_unit": "",
+      "rendered_value": "2007",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 28"
+        }
+      ],
+      "target": {
+        "end": 5749,
+        "quote": "2007",
+        "start": 5745
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 5749,
+        "quote": "",
+        "start": 5749
+      },
+      "value": "2007"
+    },
+    {
+      "alias": "meeting-en_md_n29",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n29_constant"
+      },
+      "id": "meeting-en_md_n29-31",
+      "outcome": "meeting-en.md: | 2007–2012 | 14 points | 5.7 points |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n29_constant",
+      "rendered_unit": "",
+      "rendered_value": "2012",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 29"
+        }
+      ],
+      "target": {
+        "end": 5754,
+        "quote": "2012",
+        "start": 5750
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 5754,
+        "quote": "",
+        "start": 5754
+      },
+      "value": "2012"
+    },
+    {
+      "alias": "meeting-en_md_n30",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n30_constant",
+        "suffix": " points"
+      },
+      "id": "meeting-en_md_n30-32",
+      "outcome": "meeting-en.md: | 2007–2012 | 14 points | 5.7 points |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n30_constant",
+      "rendered_unit": " points",
+      "rendered_value": "14",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 30"
+        }
+      ],
+      "target": {
+        "end": 5766,
+        "quote": "14 points",
+        "start": 5757
+      },
+      "unit": "percentage points",
+      "unit_target": {
+        "end": 5766,
+        "quote": " points",
+        "start": 5759
+      },
+      "value": "14"
+    },
+    {
+      "alias": "meeting-en_md_n31",
+      "display": {
+        "format": ".1f",
+        "quantity": "late_income_crime_gap",
+        "suffix": " points"
+      },
+      "id": "meeting-en_md_n31-33",
+      "outcome": "late income crime gap",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "late_income_crime_gap",
+      "rendered_unit": " points",
+      "rendered_value": "5.7",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: | 2007–2012 | 14 points | 5.7 points |"
+        }
+      ],
+      "target": {
+        "end": 5779,
+        "quote": "5.7 points",
+        "start": 5769
+      },
+      "unit": "percentage points",
+      "unit_target": {
+        "end": 5779,
+        "quote": " points",
+        "start": 5772
+      },
+      "value": "5.7"
+    },
+    {
+      "alias": "meeting-en_md_n33",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n33_constant"
+      },
+      "id": "meeting-en_md_n33-34",
+      "outcome": "meeting-en.md: The extension is worth doing for the size of the Medicaid channel. The 1996 cohort lost cash and health coverage together, because removal preceded the Medicaid expansion. A smaller effect in expansion states means lost coverage drives the crime; an equal effect means lost cash drives it, and ending age-18 removals is the direct policy lever.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n33_constant",
+      "rendered_unit": "",
+      "rendered_value": "1996",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 33"
+        }
+      ],
+      "target": {
+        "end": 6398,
+        "quote": "1996",
+        "start": 6394
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 6398,
+        "quote": "",
+        "start": 6398
+      },
+      "value": "1996"
+    },
+    {
+      "alias": "meeting-en_md_n34",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n34_constant"
+      },
+      "id": "meeting-en_md_n34-35",
+      "outcome": "meeting-en.md: The extension is worth doing for the size of the Medicaid channel. The 1996 cohort lost cash and health coverage together, because removal preceded the Medicaid expansion. A smaller effect in expansion states means lost coverage drives the crime; an equal effect means lost cash drives it, and ending age-18 removals is the direct policy lever.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n34_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 34"
+        }
+      ],
+      "target": {
+        "end": 6508,
+        "quote": "18",
+        "start": 6506
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 6508,
+        "quote": "",
+        "start": 6508
+      },
+      "value": "18"
+    },
+    {
+      "alias": "meeting-en_md_n35",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-en_md_n35_constant"
+      },
+      "id": "meeting-en_md_n35-36",
+      "outcome": "meeting-en.md: - Keep the 1996 cutoff for identification and interact it with state-year Medicaid expansion to estimate the cash and insurance channels by state-year expansion status.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n35_constant",
+      "rendered_unit": "",
+      "rendered_value": "1996",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 35"
+        }
+      ],
+      "target": {
+        "end": 7751,
+        "quote": "1996",
+        "start": 7747
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 7751,
+        "quote": "",
+        "start": 7751
+      },
+      "value": "1996"
+    },
+    {
+      "alias": "meeting_due_year",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting_due_year"
+      },
+      "id": "meeting_due_year-37",
+      "quantity_id": "meeting_due_year",
+      "rendered_unit": "",
+      "rendered_value": "2026",
+      "sources": [
+        {
+          "document_id": "ers-meeting-model",
+          "locator": "Illustrative research schedule"
+        }
+      ],
+      "target": {
+        "end": 8211,
+        "quote": "2026",
+        "start": 8207
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 8211,
+        "quote": "",
+        "start": 8211
+      },
+      "value": "2026"
+    },
+    {
+      "alias": "meeting_due_month",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting_due_month"
+      },
+      "id": "meeting_due_month-38",
+      "quantity_id": "meeting_due_month",
+      "rendered_unit": "",
+      "rendered_value": "12",
+      "sources": [
+        {
+          "document_id": "ers-meeting-model",
+          "locator": "Illustrative research schedule"
+        }
+      ],
+      "target": {
+        "end": 8214,
+        "quote": "12",
+        "start": 8212
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 8214,
+        "quote": "",
+        "start": 8214
+      },
+      "value": "12"
+    },
+    {
+      "alias": "meeting_due_day",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting_due_day"
+      },
+      "id": "meeting_due_day-39",
+      "quantity_id": "meeting_due_day",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "ers-meeting-model",
+          "locator": "Illustrative research schedule"
+        }
+      ],
+      "target": {
+        "end": 8217,
+        "quote": "18",
+        "start": 8215
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 8217,
+        "quote": "",
+        "start": 8217
+      },
+      "value": "18"
+    },
+    {
+      "alias": "meeting_due_year",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting_due_year"
+      },
+      "id": "meeting_due_year-40",
+      "quantity_id": "meeting_due_year",
+      "rendered_unit": "",
+      "rendered_value": "2026",
+      "sources": [
+        {
+          "document_id": "ers-meeting-model",
+          "locator": "Illustrative research schedule"
+        }
+      ],
+      "target": {
+        "end": 8607,
+        "quote": "2026",
+        "start": 8603
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 8607,
+        "quote": "",
+        "start": 8607
+      },
+      "value": "2026"
+    },
+    {
+      "alias": "meeting_due_month",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting_due_month"
+      },
+      "id": "meeting_due_month-41",
+      "quantity_id": "meeting_due_month",
+      "rendered_unit": "",
+      "rendered_value": "12",
+      "sources": [
+        {
+          "document_id": "ers-meeting-model",
+          "locator": "Illustrative research schedule"
+        }
+      ],
+      "target": {
+        "end": 8610,
+        "quote": "12",
+        "start": 8608
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 8610,
+        "quote": "",
+        "start": 8610
+      },
+      "value": "12"
+    },
+    {
+      "alias": "meeting_due_day",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting_due_day"
+      },
+      "id": "meeting_due_day-42",
+      "quantity_id": "meeting_due_day",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "ers-meeting-model",
+          "locator": "Illustrative research schedule"
+        }
+      ],
+      "target": {
+        "end": 8613,
+        "quote": "18",
+        "start": 8611
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 8613,
+        "quote": "",
+        "start": 8613
+      },
+      "value": "18"
+    },
+    {
+      "alias": "meeting_due_year",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting_due_year"
+      },
+      "id": "meeting_due_year-43",
+      "quantity_id": "meeting_due_year",
+      "rendered_unit": "",
+      "rendered_value": "2026",
+      "sources": [
+        {
+          "document_id": "ers-meeting-model",
+          "locator": "Illustrative research schedule"
+        }
+      ],
+      "target": {
+        "end": 8734,
+        "quote": "2026",
+        "start": 8730
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 8734,
+        "quote": "",
+        "start": 8734
+      },
+      "value": "2026"
+    },
+    {
+      "alias": "meeting_due_month",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting_due_month"
+      },
+      "id": "meeting_due_month-44",
+      "quantity_id": "meeting_due_month",
+      "rendered_unit": "",
+      "rendered_value": "12",
+      "sources": [
+        {
+          "document_id": "ers-meeting-model",
+          "locator": "Illustrative research schedule"
+        }
+      ],
+      "target": {
+        "end": 8737,
+        "quote": "12",
+        "start": 8735
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 8737,
+        "quote": "",
+        "start": 8737
+      },
+      "value": "12"
+    },
+    {
+      "alias": "meeting_due_day",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting_due_day"
+      },
+      "id": "meeting_due_day-45",
+      "quantity_id": "meeting_due_day",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "ers-meeting-model",
+          "locator": "Illustrative research schedule"
+        }
+      ],
+      "target": {
+        "end": 8740,
+        "quote": "18",
+        "start": 8738
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 8740,
+        "quote": "",
+        "start": 8740
+      },
+      "value": "18"
+    }
+  ],
+  "output": "skills/econ-writing/references/models/meeting-en.md",
+  "quantities": {
+    "annual_benefit_loss": {
+      "formula": null,
+      "input_ids": [],
+      "label": "annual benefit loss",
+      "outcome": "annual benefit loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "annual_benefit_loss",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less."
+        }
+      ],
+      "unit": "dollars per year",
+      "value": "10000"
+    },
+    "early_income_crime_gap": {
+      "formula": null,
+      "input_ids": [],
+      "label": "early income crime gap",
+      "outcome": "early income crime gap",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "early_income_crime_gap",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: | 1997–2001 | 45 points | 3.6 points |"
+        }
+      ],
+      "unit": "percentage points",
+      "value": "3.6"
+    },
+    "enforcement_cost": {
+      "formula": "police_court_cost + incarceration_cost",
+      "input_ids": [
+        "police_court_cost",
+        "incarceration_cost"
+      ],
+      "label": "enforcement cost",
+      "outcome": "enforcement_cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "enforcement_cost",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "41000"
+    },
+    "enforcement_offset": {
+      "formula": null,
+      "input_ids": [],
+      "label": "Share of gross savings offset by enforcement",
+      "outcome": "Share of gross savings offset by enforcement",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "enforcement_offset",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "slides-en.tex: numeric occurrence 88"
+        }
+      ],
+      "unit": "percent",
+      "value": "84"
+    },
+    "gross_saving": {
+      "formula": "ssi_saving + medicaid_saving + tax_gain",
+      "input_ids": [
+        "ssi_saving",
+        "medicaid_saving",
+        "tax_gain"
+      ],
+      "label": "gross saving",
+      "outcome": "gross_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "gross_saving",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "49100"
+    },
+    "incarceration_cost": {
+      "formula": null,
+      "input_ids": [],
+      "label": "incarceration cost",
+      "outcome": "incarceration cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_cost",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "30200"
+    },
+    "late_income_crime_gap": {
+      "formula": null,
+      "input_ids": [],
+      "label": "late income crime gap",
+      "outcome": "late income crime gap",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "late_income_crime_gap",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: | 2007–2012 | 14 points | 5.7 points |"
+        }
+      ],
+      "unit": "percentage points",
+      "value": "5.7"
+    },
+    "medicaid_saving": {
+      "formula": null,
+      "input_ids": [],
+      "label": "medicaid saving",
+      "outcome": "medicaid saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "medicaid_saving",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "8400"
+    },
+    "meeting-en_md_n11_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: | Share with adult criminal justice involvement (recent cohorts) | about 40% |",
+      "outcome": "meeting-en.md: | Share with adult criminal justice involvement (recent cohorts) | about 40% |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n11_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 11"
+        }
+      ],
+      "unit": "percent",
+      "value": "40"
+    },
+    "meeting-en_md_n12_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: | Population covered by CJARS | about 50% |",
+      "outcome": "meeting-en.md: | Population covered by CJARS | about 50% |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n12_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 12"
+        }
+      ],
+      "unit": "percent",
+      "value": "50"
+    },
+    "meeting-en_md_n1_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: title: \"Research meeting: SSI removal at 18 and crime, extension past the Medicaid expansion\"",
+      "outcome": "meeting-en.md: title: \"Research meeting: SSI removal at 18 and crime, extension past the Medicaid expansion\"",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n1_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 1"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "meeting-en_md_n21_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: | Share of savings offset by enforcement | 84% |",
+      "outcome": "meeting-en.md: | Share of savings offset by enforcement | 84% |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n21_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 21"
+        }
+      ],
+      "unit": "percent",
+      "value": "84"
+    },
+    "meeting-en_md_n24_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: | 1997–2001 | 45 points | 3.6 points |",
+      "outcome": "meeting-en.md: | 1997–2001 | 45 points | 3.6 points |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n24_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 24"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1997"
+    },
+    "meeting-en_md_n25_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: | 1997–2001 | 45 points | 3.6 points |",
+      "outcome": "meeting-en.md: | 1997–2001 | 45 points | 3.6 points |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n25_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 25"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2001"
+    },
+    "meeting-en_md_n26_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: | 1997–2001 | 45 points | 3.6 points |",
+      "outcome": "meeting-en.md: | 1997–2001 | 45 points | 3.6 points |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n26_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 26"
+        }
+      ],
+      "unit": "percentage points",
+      "value": "45"
+    },
+    "meeting-en_md_n28_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: | 2007–2012 | 14 points | 5.7 points |",
+      "outcome": "meeting-en.md: | 2007–2012 | 14 points | 5.7 points |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n28_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 28"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2007"
+    },
+    "meeting-en_md_n29_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: | 2007–2012 | 14 points | 5.7 points |",
+      "outcome": "meeting-en.md: | 2007–2012 | 14 points | 5.7 points |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n29_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 29"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2012"
+    },
+    "meeting-en_md_n30_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: | 2007–2012 | 14 points | 5.7 points |",
+      "outcome": "meeting-en.md: | 2007–2012 | 14 points | 5.7 points |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n30_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 30"
+        }
+      ],
+      "unit": "percentage points",
+      "value": "14"
+    },
+    "meeting-en_md_n32_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: - Enforcement costs offset 84% of the savings.",
+      "outcome": "meeting-en.md: - Enforcement costs offset 84% of the savings.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n32_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 32"
+        }
+      ],
+      "unit": "percent",
+      "value": "84"
+    },
+    "meeting-en_md_n33_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: The extension is worth doing for the size of the Medicaid channel. The 1996 cohort lost cash and health coverage together, because removal preceded the Medicaid expansion. A smaller effect in expansion states means lost coverage drives the crime; an equal effect means lost cash drives it, and ending age-18 removals is the direct policy lever.",
+      "outcome": "meeting-en.md: The extension is worth doing for the size of the Medicaid channel. The 1996 cohort lost cash and health coverage together, because removal preceded the Medicaid expansion. A smaller effect in expansion states means lost coverage drives the crime; an equal effect means lost cash drives it, and ending age-18 removals is the direct policy lever.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n33_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 33"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1996"
+    },
+    "meeting-en_md_n34_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: The extension is worth doing for the size of the Medicaid channel. The 1996 cohort lost cash and health coverage together, because removal preceded the Medicaid expansion. A smaller effect in expansion states means lost coverage drives the crime; an equal effect means lost cash drives it, and ending age-18 removals is the direct policy lever.",
+      "outcome": "meeting-en.md: The extension is worth doing for the size of the Medicaid channel. The 1996 cohort lost cash and health coverage together, because removal preceded the Medicaid expansion. A smaller effect in expansion states means lost coverage drives the crime; an equal effect means lost cash drives it, and ending age-18 removals is the direct policy lever.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n34_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 34"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "meeting-en_md_n35_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: - Keep the 1996 cutoff for identification and interact it with state-year Medicaid expansion to estimate the cash and insurance channels by state-year expansion status.",
+      "outcome": "meeting-en.md: - Keep the 1996 cutoff for identification and interact it with state-year Medicaid expansion to estimate the cash and insurance channels by state-year expansion status.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n35_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 35"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1996"
+    },
+    "meeting-en_md_n3_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: - Research question: does removal from Supplemental Security Income (SSI) at 18 still raise adult crime after the Affordable Care Act (ACA) expanded Medicaid?",
+      "outcome": "meeting-en.md: - Research question: does removal from Supplemental Security Income (SSI) at 18 still raise adult crime after the Affordable Care Act (ACA) expanded Medicaid?",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n3_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 3"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "meeting-en_md_n4_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: - Benchmark: the 1996-cohort estimates of Deshpande and Mueller-Smith (2022).",
+      "outcome": "meeting-en.md: - Benchmark: the 1996-cohort estimates of Deshpande and Mueller-Smith (2022).",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n4_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 4"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1996"
+    },
+    "meeting-en_md_n5_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: - Benchmark: the 1996-cohort estimates of Deshpande and Mueller-Smith (2022).",
+      "outcome": "meeting-en.md: - Benchmark: the 1996-cohort estimates of Deshpande and Mueller-Smith (2022).",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n5_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 5"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2022"
+    },
+    "meeting-en_md_n6_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: - Application to link SSA records with CJARS. Identification keeps the August 22, 1996 cutoff; the extension compares state-years under adoption and pre-adoption of the Medicaid expansion.",
+      "outcome": "meeting-en.md: - Application to link SSA records with CJARS. Identification keeps the August 22, 1996 cutoff; the extension compares state-years under adoption and pre-adoption of the Medicaid expansion.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n6_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 6"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "22"
+    },
+    "meeting-en_md_n7_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: - Application to link SSA records with CJARS. Identification keeps the August 22, 1996 cutoff; the extension compares state-years under adoption and pre-adoption of the Medicaid expansion.",
+      "outcome": "meeting-en.md: - Application to link SSA records with CJARS. Identification keeps the August 22, 1996 cutoff; the extension compares state-years under adoption and pre-adoption of the Medicaid expansion.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n7_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 7"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1996"
+    },
+    "meeting-en_md_n8_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: | Share removed at the age-18 review | about 40% |",
+      "outcome": "meeting-en.md: | Share removed at the age-18 review | about 40% |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n8_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 8"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "meeting-en_md_n9_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "meeting-en.md: | Share removed at the age-18 review | about 40% |",
+      "outcome": "meeting-en.md: | Share removed at the age-18 review | about 40% |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-en_md_n9_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-en.md: numeric occurrence 9"
+        }
+      ],
+      "unit": "percent",
+      "value": "40"
+    },
+    "meeting_due_day": {
+      "formula": null,
+      "input_ids": [],
+      "label": "Model meeting task due date, day",
+      "quantity_id": "meeting_due_day",
+      "sources": [
+        {
+          "document_id": "ers-meeting-model",
+          "locator": "Illustrative research schedule"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "meeting_due_month": {
+      "formula": null,
+      "input_ids": [],
+      "label": "Model meeting task due date, month",
+      "quantity_id": "meeting_due_month",
+      "sources": [
+        {
+          "document_id": "ers-meeting-model",
+          "locator": "Illustrative research schedule"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "12"
+    },
+    "meeting_due_year": {
+      "formula": null,
+      "input_ids": [],
+      "label": "Model meeting task due date, year",
+      "quantity_id": "meeting_due_year",
+      "sources": [
+        {
+          "document_id": "ers-meeting-model",
+          "locator": "Illustrative research schedule"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2026"
+    },
+    "net_government_saving": {
+      "formula": "gross_saving - enforcement_cost",
+      "input_ids": [
+        "gross_saving",
+        "enforcement_cost"
+      ],
+      "label": "net government saving",
+      "outcome": "net_government_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "net_government_saving",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "8100"
+    },
+    "police_court_cost": {
+      "formula": null,
+      "input_ids": [],
+      "label": "police court cost",
+      "outcome": "police court cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "police_court_cost",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "10800"
+    },
+    "social_loss": {
+      "formula": "victim_cost - net_government_saving",
+      "input_ids": [
+        "victim_cost",
+        "net_government_saving"
+      ],
+      "label": "social loss",
+      "outcome": "social_loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "social_loss",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "77500"
+    },
+    "ssi_saving": {
+      "formula": null,
+      "input_ids": [],
+      "label": "ssi saving",
+      "outcome": "ssi saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "ssi_saving",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "37700"
+    },
+    "tax_gain": {
+      "formula": null,
+      "input_ids": [],
+      "label": "tax gain",
+      "outcome": "tax gain",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "tax_gain",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "3000"
+    },
+    "victim_cost": {
+      "formula": null,
+      "input_ids": [],
+      "label": "victim cost",
+      "outcome": "victim cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "victim_cost",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "85600"
+    }
+  },
+  "schema": "ers-scalar-trace-v1",
+  "specification": {
+    "path": "skills/econ-writing/references/models/quantities.json",
+    "sha256": "6ce949f5abd1cc1dd16adbf5c2f83f4b7c96647e793da71de625205c60324b32"
+  },
+  "template": {
+    "sha256": "69ce1ec08d6f70ac2b30aa2ad93b4e91abf8226f7752638da713799fa0009bfe"
+  }
+}

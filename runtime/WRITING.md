@@ -1,0 +1,197 @@
+# Writing
+
+Writing expresses the adopted economic result from worksheet stages 1–6. Apply section 3 from the first visible message. Research judgment belongs to ECONOMIST and the task skill; this file governs expression, exemplars and form.
+
+## The exemplar library
+
+Use source wording throughout drafting and revision. The worksheet supplies the economic claims and evidence. Retrieve the expression needed at the current unit, copy its wording and syntax, and adapt economic names and actual quantities. Record the source IDs, page locators, query and copied expressions in Exemplars used. Batch lookups for changed terms or relations and reuse the retrieved passages.
+
+Choose search terms from the actor and action in the adopted claim. Use the economic names in the request and batch lookups for the same language and writing unit with repeated `--query` flags.
+
+On an empty result, retry once with the main term from the claim. Record the query that returned the passage you used.
+
+## 1. Borrow the argument from English originals
+
+Use `exemplars.py borrow --lang en --level paragraph --query "<adopted finding or mechanism>"` for the argument's move and economic reasoning. For a document or section, `outline --lang en --doc DOC_ID` supplies the original sequence of paragraph claims. Use that sequence to organize the established answer. Economic claims and assumptions come from the worksheet.
+
+## 2. Borrow Japanese wording while composing and revising
+
+First state the paragraph's intended answer in the economic names used by the question. For a comparison, name both observations, choices or periods and the same outcome for each. Select one economic point that changes the requested judgment. Write it with verbs and complete clauses; technical labels and nested comparison nouns stay in the derivation. Query exemplars from this plain statement and borrow expression for that meaning.
+
+Use the same retrieval tool at the unit being written:
+
+| Unit | Source retrieval | Borrow |
+|---|---|---|
+| Vocabulary, phrases and expressions | `borrow --lang ja --level phrase --query "<actor and action>"` | Original collocation and its full sentence; noun–verb combination and particles |
+| Sentences and syntax | `borrow --lang ja --level sentence --query "<economic relation>"` | Complete sentence, predicate, clause order, before/after context and connective |
+| Paragraph | `borrow --lang ja --level paragraph --query "<judgment and economic reason>"` | The original claim, explanation and consequence in their order |
+| Document or section | `outline --lang ja --doc DOC_ID` | Sequence of paragraph claims for the requested artifact |
+
+1. Select the draft format in section 5. Select a source paragraph expressing the plain judgment or mechanism and use its sentences to start the draft. Consult the retrieved full sentence and context before borrowing its language. Use economic objects and actions as query terms. Variable definitions serve requests for those definitions.
+2. Look up new technical compounds, predicates and noun–verb combinations for the changed passages. For a revised subject–predicate–object relation, run `borrow --relation SUBJECT PREDICATE OBJECT --limit 2` for passages from two originals. Adopt a new compound from an actual source or express its meaning as an ordinary clause. Compose from the retrieved phrases and sentence structure, using the adopted quantities and evidence.
+3. During rewriting, search again at the changed unit. A new compound noun, predicate or noun–verb combination receives a phrase lookup; a changed subject–predicate–object relation receives a sentence lookup; a changed paragraph argument receives a paragraph lookup. Copy the returned wording with the same kind of subject, action and object. Adapt the actual actors and quantities while expressing the economic relationship established in the worksheet. Reuse unchanged source expressions.
+4. Complete the existing finish review from the original question: a reader using its named objects can identify the two sides of every comparison, the outcome and the resulting action or finding. Replace compressed noun chains with those complete clauses. Delete tangential methodological discussion and warnings about claims or interpretations outside the request. Check each sentence against the adopted result and the source's full sentence. Use the task's economic names to state who acts, what the actor does or compares, the object and the resulting finding. Lead with the interpretation, scope or analytical result. Check each technical compound with its governing verb and name each pronoun's referent. Record the source IDs and copied expressions for each paragraph in Exemplars used; remove source comments from the public draft. Publish the edited draft through section 5. A marked passage follows the same local lookup and editing procedure.
+
+Run retrieval sequentially. Papers use 「，．」, conversational answers 「、。」; slides follow the selected originals.
+
+## 3. Expression rules
+
+**All-stage record.** Apply direct-claim and anti-defensive rules to every worksheet entry and visible message. Use affirmative clauses from the first message. State the adopted result, concrete specification or completed correction and its economic consequence directly. Each public sentence advances the answer to the original question, its derived economic mechanism or an actual saved numerical result. A premise or specification earns space through a substantive change in the economic judgment. State the adopted comparison and consequence directly; omit prerequisite announcements, added-premise plans and routine reporting promises. Use ECONOMIST Economic priority and Requested work from the first stage. Give the requested result directly. An explicit request authorizes routine sensitivity work, premise checks and procedure explanations in the deliverable. Record the strongest adopted conclusion and determining reason before drafting. Omit self-evident premises and objective-restatement boundaries; choice answers explain the decisive economic settings and select one action. Select public content from the substantive judgment and its decisive economic reason. Keep routine conditions, definitions and implementation in the worksheet. Use the source-backed result and actual quantities in the answer. Progress gives the concrete operation or saved finding.
+
+1. Use affirmative predicates. State what the comparison identifies, what the adopted specification does and which action follows. Express a detected error as its exact corrected result or replacement. Preserve scientific meaning by choosing the concrete supported claim. Lead with the answer in direct replies. In artifacts, use the [genre registry](../registry/genre_structures.json) for structural defaults and projections, and place the answer where it serves the argument. State the answer and magnitude in the abstract. A recommendation states the adopted action and its economic intuition. A review states its strongest derived conclusion and the economic reason that establishes it. A quantitative request receives the quantity and its specification. Deliver the requested artifact itself.
+2. Preserve evidence and saved measures of precision. Each number retains its source, population, unit and saved interval. Present computed values themselves. Section 5 selects `publish-brief` for two-page decision and implementation briefs with signed results, `publish-referee` for English referee reports with labeled quantities, `publish-labeled` for other labeled quantity lines, and `finish-table` for estimates that require the sample and period on each row. For other numerical passages in documents and slides, compose the wording and project the numerical draft through [Artifact scope](../skills/econ-writing/references/result-artifacts.md#artifact-scope) before the existing finish transaction. Routine statements promising a confidence interval, standard error or estimate belong in the worksheet. A design review leads with its strongest substantive judgment and the economic derivation that establishes it. Use precise work-specific names and specification labels; standard methods and software need their names. The result's actual scope and evidence determine the claim.
+3. For Japanese, retrieve and copy wording at the unit being composed or changed under section 2: vocabulary, phrase, sentence, paragraph or document. Adapt economic names and quantities to the adopted finding and use the original predicates, particles and clause structure. State each sentence's relation to the one before it with a connective of cause, consequence, restatement or sequence (したがって, そのため, その結果, すなわち, 次に), and vary the sentence-final forms. In である style, use である, となる, past forms and 体言止め. The finish review flags the sentence-final copula だ (`ja-da-ending`) and three consecutive sentences with the same final form (`ja-ending-run`). Write explanatory sentences in the manner of economists' Japanese prose: put the subject in the first half, state each relation with a verb, open a list of nouns into clauses with their own verbs, and give a sentence room for its reason. The finish review also flags eight or more consecutive nouns (`ja-noun-chain`) and three consecutive sentences of 30 characters or fewer (`ja-short-run`). Choose the Japanese verb for the actual operation. Use 「読み込む」 to load a file, 「取得する」 to retrieve a value, 「参照する」 to consult a document for guidance, 「解釈する」 to interpret a result, 「確かめる」 to check a match, and 「読む」 to read a text. Use 「出力する」 when a command outputs a result and 「得られる」 when a calculation yields one. Use 「与える」 to supply a value and 「登録する」 to register a record. Use 「調べる」 to look up information. Write a sequence as a sentence (取得したデータから推定値を作り、その結果を保存する) in place of arrows. The finish review flags these carried-over verbs and arrows in sentences (`ja-read-calque`). Complete the existing finish review against the source expressions used in each paragraph. For choice requests, name the contrasting economic settings, explain their induced behavior and different recommendations, then adopt one action under ECONOMIST Selecting an action. Omit self-evident premises and restatements of the objective. Keep derivation details and measurement plans in the worksheet.
+4. Apply the [regulated-expression definitions](../quality/prose_rules.md#規制表現の判定基準). Rewrite marked prose as direct, affirmative, definite statements. Preserve every number, unit, sign, fact and supported relationship. Report computed standard errors, confidence intervals or numeric p values. Examples state the result directly.
+
+## 4. Form
+
+Use the [Japanese](../profiles/academic-ja/PROFILE.md) or [English](../profiles/top-five-en/PROFILE.md) profile for document form and the matching template in `tex/`. A conversation follows the user’s requested length and headings. Lead with the answer and end with the last finding, reason or action. Profiles and templates specify presentation.
+
+For a short reply, state the requested result in the first sentence. Give the evidence that determines the result or the path to the deliverable in the next sentence. Use the freeform finish in section 5 when the request calls for a short prose draft.
+
+## 5. Finish
+
+1. Complete the worksheet headings, knowledge IDs, expression entry and closing header. Completed work uses Status: closed, Current step: 7, Next action: none. For a three-paragraph Japanese empirical policy introduction, use the [introduction recipe](#three-paragraph-japanese-empirical-policy-introductions). Use the matching recipe below for other structured drafts. Save freeform drafts with:
+
+   ```sh
+   python3 hooks/check.py finish work/TOPIC.md --session SESSION < work/TOPIC-draft.md
+   ```
+
+2. The hook supplies the concrete session argument. To select settled work before edits, use `python3 hooks/check.py bind-worksheet work/TOPIC.md --session SESSION`. Finish records the worksheet under the active task.
+3. The body is UTF-8 text with terminal CR/LF characters removed; every other character is preserved. Finish saves the answer and hash receipt and returns their paths, hashes and finished status. Report the complete saved body.
+4. Finish loads the genre metadata in the body and the recorded source deliverables. It reports structural repairs in one list. A successful finish records the outline with the body hash and reports the frame titles and message IDs, or the first sentence of each paragraph in a paper or memo, on the first finish of that version.
+5. For a revision with saved results, add `Revision evidence: {…}` to the worksheet with the project-relative `original` and `contract` paths. The JSON contract gives `results` with `id`, `labels`, `unit`, `population`, and `period`, and `fixed` passages with `text` and `sha256`.
+6. Use `finish --inspect` for explicit user instruction or repair of a directly established local error. Finish reports one rewrite request for flagged passages. The revised draft must clear the same rules before publication. Marked passages follow section 2. Inspect rendered pages at explicit user direction or to repair an evident local rendering error.
+
+### Two-page policy briefs with signed results
+
+Use `publish-brief` for a decision on page one and implementation on page two. Save the adopted content as `work/TOPIC-draft.json`.
+
+```sh
+python3 hooks/check.py publish-brief work/TOPIC.md work/TOPIC-draft.json --session SESSION --max-words LIMIT
+```
+
+```json
+{
+  "decision": "Fund weekend service on the busiest route.",
+  "results": [
+    {"label": "Completed trips per weekend", "quantity": "+800", "unit": "trips"},
+    {"label": "Operating cost per completed trip", "quantity": "−5", "unit": "percent"}
+  ],
+  "reason": "Compared with the current timetable, the added departures carry more riders during the busiest hours and lower the operating cost per trip.",
+  "implementation": "Assign the added buses to the busiest departure windows.\n\nUse trip counts and the operating ledger to track both outcomes."
+}
+```
+
+Lead with the action in `decision`. Give the results that determine the choice. Copy each measure name, signed change and unit from the adopted evidence. Use `reason` to explain why those changes favor the action over its alternative. Use `implementation` for concrete steps and how to measure the outcomes. Supply `--max-words` when the request sets a cap. The command saves both Markdown page sections and prints the complete brief. Output that body verbatim for a Markdown brief, the default format. When the user specifies a rendered format, use the same body as the source for rendering.
+
+### Short replies with a decision and a signed effect
+
+When the user asks for an action and a signed effect in prose, save the adopted results as `work/TOPIC-draft.json`.
+
+```sh
+python3 hooks/check.py publish-decision work/TOPIC.md work/TOPIC-draft.json --session SESSION
+```
+
+```json
+{
+  "decision": "Fund repairs to the failing pumps.",
+  "mechanism": "Repairs prevent outages by restoring pump capacity. A reserve crew speeds dispatch when a pump fails.",
+  "effect": "With a reserve crew, the average wait before dispatch falls by {change}.",
+  "change": "30 minutes",
+  "derivation": "The reserve crew cuts the average time to dispatch from 75 to 45 minutes."
+}
+```
+
+Use `decision` for the adopted action and `mechanism` for the economic difference that selects it. Name the outcome the source measures in `effect`, even when the opening question uses a broader term. Put `{change}` where the value and unit belong in that sentence. Give the direction with the predicate or a sign. Use `derivation` for the arithmetic or comparison that yields the effect. The command saves the two paragraphs and prints the complete saved answer. Output that text verbatim.
+
+### Labeled quantities in short replies
+
+Save the adopted results as `work/TOPIC-draft.json` and use the same finish transaction.
+
+```sh
+python3 hooks/check.py publish-labeled work/TOPIC.md work/TOPIC-draft.json --session SESSION
+```
+
+```json
+{
+  "results": [
+    {"label": "Fare rebate", "quantity": "700", "unit": "riders"},
+    {"label": "Extra departures", "quantity": "+120", "unit": "riders", "comparison": {"from": "Current schedule", "to": "Expanded schedule"}}
+  ],
+  "recommendation": {"label": "Recommendation", "action": "Add departures."},
+  "reason": "The fare rebate lowers travel costs and leaves capacity at 700 seats. Extra departures add 120 seats to the full route."
+}
+```
+
+Copy the requested labels and write each computed value or range as text with its sign and precision. Use a dedicated field for the measurement unit, such as `riders`. When a quantity identifies a specific pair, supply its two names as `comparison.from` and `comparison.to` in the order used to derive the result. The command prints the pair after the unit, as in `(Current schedule–Expanded schedule)`. State any scope shared by the results in the explanation. For a requested labeled decision, fill `recommendation`. Use `reason` for the decisive mechanism and implementation. For a policy choice, name what each option changes, what determines the outcome, and how to carry out the preferred action. The command saves the finished body and prints it to stdout. Output that text verbatim. With `--inspect`, the inspection receipt goes to stderr.
+
+### Referee reports with labeled quantities
+
+Use `publish-referee` for an English referee report that asks for labeled quantities, an editorial decision and an economic implication. Save the adopted content as `work/TOPIC-draft.json`.
+
+```sh
+python3 hooks/check.py publish-referee work/TOPIC.md work/TOPIC-draft.json --session SESSION
+```
+
+```json
+{
+  "finding": "The paper's pooled result masks a ridership decline on the peak routes targeted for expansion.",
+  "evidence": "Table 3 shows that off-peak routes account for the entire pooled gain.",
+  "results": [
+    {"label": "Pooled effect on ridership", "quantity": "+3", "unit": "percent"},
+    {"label": "Effect on peak-route ridership", "quantity": "−4", "unit": "percent"}
+  ],
+  "decision": "Major revision. Center the paper on the peak-route decline that governs the expansion decision.",
+  "implication": "During the trial, free fares cut peak ridership by four trips per 100 trips at the current fare. Keep the current fare on peak routes."
+}
+```
+
+Lead with the issue that decides the paper's fate. In `evidence`, show how the source comparison establishes that finding and, for a demonstrated error, why it changes the headline result by the reported amount. Give each requested quantity its own label, sign and unit. State the verdict and its reason in `decision`. In `implication`, use the decisive result to say how much the outcome changes relative to the relevant alternative in the named population and period. Give the action that follows when the report asks for one. Write each prose field on one line. Output the finished text from stdout.
+
+### Estimates with sample and period on each row
+
+Use this recipe when a short report or memo asks for each estimate with its sample and period. Put the recommendation and the evidence source before the table. Give each outcome a short label and put the signed estimate and its unit in the next cell. Report computed thresholds and give each quantity its own definition in the surrounding prose. Name each row’s sample and period. State the measurement window as each year or the full follow-up. Use the observed margins to explain the recommendation.
+
+```sh
+python3 hooks/check.py finish-table work/TOPIC.md work/TOPIC-draft.json --session SESSION
+```
+
+```json
+{
+  "before": "Keep the fare rebate on off-peak routes. Table 2 estimates its effects.",
+  "results": [
+    {"label": "Ridership", "quantity": "+800", "unit": "trips per week", "sample": "12 off-peak routes", "period": "May–June 2025, weekly"}
+  ],
+  "after": "The additional trips use seats already available on those routes."
+}
+```
+
+`before` and `after` are optional Markdown blocks for the report text. Set `headings` with `label`, `estimate`, `sample` and `period` to supply custom or translated column headings. The command renders the table and runs the same finish transaction. Output the complete saved answer.
+
+### Three-paragraph Japanese empirical policy introductions
+
+Use `publish-targeted-intro` when a signed subgroup effect gap determines which group to prioritize. The opening paragraph gives the constraint, the signed gap and the allocation decision in that order. Use the sources authorized by the request. Write the prose fields on one line each with 「，．」.
+
+```sh
+python3 hooks/check.py publish-targeted-intro work/TOPIC.md work/TOPIC-draft.json --session SESSION
+```
+
+```json
+{
+  "stakes": "郊外への終電が早いと，夜間勤務を終えた労働者は鉄道で帰宅しにくい．",
+  "policy_contrast": {"label": "終電延長による深夜の鉄道利用率の効果差", "quantity": "+2.6", "unit": "ポイント", "comparison": {"from": "乗継便の少ない地区", "to": "乗継便の多い地区", "from_quantity": "+3.2", "to_quantity": "+0.6"}},
+  "decision": "深夜の鉄道利用を増やすため，市は次期の終電延長で乗継便の少ない地区を優先する．",
+  "design": "終電を延長した地区と従来の時刻を維持した地区を差の差法で比較し，延長初年度の効果を推定した．",
+  "results": [
+    {"label": "延長地区の深夜の鉄道利用率への平均効果", "quantity": "+2.0", "unit": "ポイント", "precision": "地区単位でクラスタ化した標準誤差は0.6ポイント"},
+    {"label": "夜間勤務者の帰宅時の平均待ち時間への効果", "quantity": "−5", "unit": "分"}
+  ],
+  "interpretation": "待ち時間が短くなり，夜間勤務を終えてから鉄道で帰宅するまでの時間が縮まった．",
+  "contribution": "甲（2021）は増便に伴う日中の利用率の上昇を示し，乙（2023）は夜間勤務者の帰宅時刻を記録した．本稿は，終電延長が深夜の利用率をどれだけ高めたかを乗継便の本数別に推定する．"
+}
+```
+
+In `stakes`, state the policy and the constraint it changes. Put the decisive comparison in `policy_contrast`. In `decision`, name the policy actor, objective, action and group to prioritize. Put the sample and period in `design` or the relevant result label. Put the overall effect first in `results`, followed by any mechanism estimate that explains the decision. Each `label` names the outcome and the estimate. Copy signed quantities and units as text. Use `precision` for that row’s saved standard error, interval or p value. A comparison prints the signed gap with both group names in `from` minus `to` order, followed by the group estimates when supplied. Use `interpretation` to explain what the measured mechanism outcome says about the constraint in `stakes`. In `contribution`, pair each prior study's finding with the new policy margin or comparison. Output the saved introduction printed by the command.
+
+Use `publish-intro` for other three-paragraph Japanese empirical policy introductions. Reuse the shared fields, omit `policy_contrast`, and put any comparisons in `results`.

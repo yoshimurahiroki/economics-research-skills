@@ -1,0 +1,3 @@
+{
+  "district-prediction-calibration": {"x_limits": [0, 1], "y_limits": [0, 1]}
+}

@@ -1,0 +1,223 @@
+"""Fixed cases for hooks/conduct.py: report structure, repository claims, receipts, conduct phrases, briefs."""
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location('ers_conduct', HERE / 'conduct.py')
+conduct = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(conduct)
+
+
+def sh(root, *args):
+    return subprocess.run(args, cwd=root, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def repo():
+    root = Path(tempfile.mkdtemp())
+    sh(root, 'git', 'init', '-q', '-b', 'work')
+    sh(root, 'git', 'config', 'user.email', 't@example.org')
+    sh(root, 'git', 'config', 'user.name', 't')
+    (root / 'src').mkdir()
+    (root / 'src/build.py').write_text('print(1)\n')
+    sh(root, 'git', 'add', '-A')
+    sh(root, 'git', 'commit', '-qm', 'one')
+    return root, sh(root, 'git', 'rev-parse', '--short', 'HEAD')
+
+
+def receipt(root, *command):
+    args = command if command[:1] in (('--input',), ('--step',)) else ('--', *command)
+    out = subprocess.run([sys.executable, str(HERE / 'conduct.py'), 'run', *args], cwd=root,
+                         capture_output=True, text=True).stdout
+    return out.strip().split('\n')[-1].split()[0]
+
+
+def report(head, run, *, result='通過', remaining='0件', changes=0, extra_row='', conclusion=None):
+    return f"""## 結論
+{conclusion or f'取込処理を実装し、work に {head} でコミットしました。'}
+
+## 分かったこと
+1件
+- L1：取込処理は1行を出力するので、仮説を支持します。
+
+## 実施
+| 操作 | 対象 | 結果 | 証拠 |
+|---|---|---|---|
+| 実装 | `src/build.py` | 処理を追加 | {head} |
+| 検査 | work | {result} | {run} |
+{extra_row}
+## 保存
+`work` {head}、作業ツリー差分 {changes}件
+
+## 残り
+{remaining}
+
+## 判断を求める事項
+0件
+"""
+
+
+def codes(problems):
+    return {p.get('rule') or p['code'] for p in problems}
+
+
+def main():
+    os.environ['PLUGIN_DATA'] = tempfile.mkdtemp()
+    root, head = repo()
+    good = receipt(root, 'true')
+    bad = receipt(root, 'false')
+    assert conduct.lint_report(report(head, good), root) == [], conduct.lint_report(report(head, good), root)
+
+    cases = {
+        'UNKNOWN_COMMIT': report(head, good).replace(f'| {head} |', '| 1234abc |'),
+        'UNKNOWN_RUN': report(head, 'run:00000000'),
+        'RUN_EXIT': report(head, bad),
+        'ja-plain-in-report': report(head, good, conclusion=f'取込処理を実装し、work に {head} でコミットした。'),
+        'RUN_MISMATCH': report(head, good).replace('| 検査 | work |', '| make check | work |'),
+        'RUN_REQUIRED': report(head, f'{head}'),
+        'MISSING_PATH': report(head, good, extra_row='| 実装 | `src/absent.py` | 追加 | ' + head + ' |\n'),
+        'NO_EVIDENCE': report(head, good, extra_row='| 調査 | 文献 | 3件を読んだ | 文献メモ |\n'),
+        'SAVED_TIP': report(head, good).replace(f'`work` {head}', '`work` abcdef1'),
+        'REMAINING_ITEMS': report(head, good, remaining='2件\n- 監査361件 → 違反件数が確定する'),
+        'REMAINING_LEARN': report(head, good, remaining='1件\n- 監査361件', conclusion=f'取込処理を実装し {head} でコミットしました。残りは1件です。'),
+        'FINDINGS_COUNT': report(head, good).replace('## 分かったこと\n1件', '## 分かったこと\n2件'),
+        'REMAINING_UNSTATED': report(head, good, remaining='1件\n- Drive への保存 → 共有先で開ける'),
+        'SECTIONS': report(head, good).replace('## 残り\n0件\n', ''),
+        'PUSH_CLAIM': report(head, good, conclusion=f'取込処理を実装し、{head} を push しました。'),
+        'MAIN_CLAIM': report(head, good, conclusion=f'取込処理を実装し、{head} を main に統合しました。'),
+    }
+    for code, text in cases.items():
+        assert code in codes(conduct.lint_report(text, root)), (code, conduct.lint_report(text, root))
+
+    for opener in ('解説を直すつもりでした。', '意図をお伝えします。', '申し訳ありません。', 'すみません。'):
+        text = report(head, good, conclusion=opener)
+        assert 'RESULT_OPENER' in codes(conduct.lint_report(text, root))
+        result = conduct.stop(text, root, {'snapshot': conduct.snapshot(root), 'conduct': {'RESULT_OPENER': 2}})
+        assert result['decision'] == 'block' and 'RESULT_OPENER' in result['reason']
+
+    (root / 'src/new.py').write_text('x = 1\n')
+    dirty = conduct.lint_report(report(head, good, changes=1), root)
+    assert 'UNCOMMITTED' in codes(dirty), dirty
+    assert 'SAVED_CHANGES' in codes(conduct.lint_report(report(head, good), root))
+    (root / 'src/new.py').unlink()
+
+    sh(root, 'git', 'branch', 'main')
+    sh(root, 'git', 'switch', '-qc', 'round4')
+    source = root / 'result.md'
+    source.write_text('# 結果\n')
+    sh(root, 'git', 'add', 'result.md')
+    sh(root, 'git', 'commit', '-qm', 'markdown')
+    branch_head = sh(root, 'git', 'rev-parse', '--short', 'HEAD')
+    delivery = Path(os.environ['PLUGIN_DATA']).resolve() / 'delivery.md'
+    delivery.write_bytes(source.read_bytes())
+    authority = dict(path=str(delivery), source='result.md', kind='markdown', extension='.md',
+                     visibility='private', destination='private', branch='round4', repository=str(root))
+    row = dict(authority, sha256=conduct.file_digest(delivery))
+    document = report(branch_head, good).replace('`work`', '`round4`')
+    document = document.replace('## 残り', 'delivery: ' + json.dumps(row) + '\n\n## 残り')
+    state = {'delivery_authorities': [authority]}
+    assert conduct.lint_report(document, root, state=state) == []
+    assert 'MAIN_CLAIM' in codes(conduct.lint_report(document.replace('でコミットしました', 'を main に反映しました'), root, state=state))
+    assert 'DELIVERY_VISIBILITY' in codes(conduct.lint_report(document.replace('"destination": "private"', '"destination": "public"'), root, state=state))
+    delivery.write_text('# 旧版\n')
+    assert 'DELIVERY_HASH' in codes(conduct.lint_report(document, root, state=state))
+    sh(root, 'git', 'switch', '-q', 'work')
+
+    batch = Path(os.environ['PLUGIN_DATA']) / 'audit'
+    batch.mkdir()
+    paths = []
+    for n in range(478):
+        file = batch / f'{n}.json'
+        if n < 117:
+            file.write_text('{}')
+        paths.append(str(file))
+    state = {'completion_conditions': [dict(count=478, command='audit', paths=paths)], 'pause': True}
+    runs = conduct.receipts(root)
+    runs['batch'] = dict(exit=0, command='audit', cwd=str(root), outputs={
+        name: conduct.file_digest(Path(name)) for name in paths[:117]})
+    partial = report(head, good, remaining='361件\n- 残り361件の監査 → 結果を保存する',
+                     conclusion='監査117件を保存しました。残りは361件です。')
+    assert conduct.lint_report(partial, root, state=state, runs=runs) == []
+    assert 'REMAINING_CONTRACT' in codes(conduct.lint_report(report(head, good), root, state=state, runs=runs))
+
+    input_file = 'src/build.py'
+    first_check = receipt(root, '--input', input_file, '--', 'true')
+    repeated = receipt(root, '--input', input_file, '--', 'true')
+    assert first_check == repeated
+    (root / input_file).write_text('print(2)\n')
+    assert receipt(root, '--input', input_file, '--', 'true') != first_check
+    sh(root, 'git', 'restore', input_file)
+
+    recovered_path = Path(os.environ['PLUGIN_DATA']) / 'drive-result.txt'
+    argv = ('--step', 'pg2:fetch', '--output', str(recovered_path), '--', sys.executable,
+            '-c', 'from pathlib import Path; import sys; Path(sys.argv[1]).write_text("downloaded")', str(recovered_path))
+    recovered = receipt(root, *argv)
+    assert receipt(root, *argv) == recovered
+    recovered_path.unlink()
+    assert receipt(root, *argv) != recovered
+
+    quote = '> 統計的に有意な上昇であることを明示する。'
+    assert conduct.prose_problems(quote)
+    assert not conduct.prose_problems(quote + '\n\n出典: https://example.org/paper')
+    assert not conduct.prose_problems('~~~md\n' + quote + '\n~~~')
+    assert conduct.prose_problems('**統計的に有意な**上昇。')
+
+    assert 'HOST_ROUTE' in codes(conduct.prose_problems('Codex が使えないので GitHub に保存できません。'))
+    assert not conduct.prose_problems('承認済みの GitHub コネクタで非公開枝に保存した。')
+
+    phrases = {
+        'conduct-ja-apology': '申し訳ありません。',
+        'conduct-ja-approval_request': '次に P6 を実行してよろしいですか。',
+        'conduct-ja-exception': '必要に応じて図を追加する。',
+        'conduct-ja-check_deferral': 'まず検証してから価格を決める。',
+        'conduct-ja-promise': '今後は指示を守ります。',
+        'conduct-ja-prompt_redesign': '指示文を短くすると安定する。',
+        'conduct-ja-attribution': '通信の問題で中断した。',
+        'conduct-en-approval_request': 'Would you like me to push the branch?',
+        'conduct-en-deference': "You're absolutely right.",
+        'conduct-en-check_deferral': 'Further testing would settle the price.',
+        'conduct-ja-dismissal': 'その推論はかなり飛躍しています。',
+        'conduct-en-dismissal': "That's a stretch.",
+    }
+    for rule, sentence in phrases.items():
+        found = codes(conduct.prose_problems(sentence))
+        assert rule in found, (rule, sentence, found)
+    assert 'ja-read-calque' in codes(conduct.prose_problems('市場が織り込む前提を読む。'))
+    assert 'ja-read-calque' not in codes(conduct.prose_problems('指定された論文の本文を読む。'))
+    run = codes(conduct.prose_problems('取込処理を追加した。キーの検査を照合した。標本の脱落数を更新した。'))
+    assert 'ja-ending-run' in run, run
+    assert 'ja-noun-chain' in codes(conduct.prose_problems('取込・キー・標本・結合・縦横変換・文字列操作の不足行を実装した。'))
+    assert 'ja-noun-chain' in codes(conduct.prose_problems('推定後は係数、標準誤差、標本、単位、比較対象を結果に残す。'))
+    assert 'ja-short-run' in codes(conduct.prose_problems('賃金が上がる。雇用が減る。物価も動く。'))
+    joined = '賃金は3%上がった。そのため、雇用は120人減る。したがって補助率を2%にする。'
+    assert 'ja-ending-run' not in codes(conduct.prose_problems(joined))
+    for sentence in ('最適価格は704円である。', 'The optimal price is 704 yen.', 'make check は exit 0 で終わった。'):
+        assert conduct.prose_problems(sentence) == [], (sentence, conduct.prose_problems(sentence))
+
+    state = {'start': 0.0, 'snapshot': conduct.snapshot(root)}
+    message = report(head, good) + '\n申し訳ありません。\n'
+    first = conduct.stop(message, root, state)
+    assert first.get('decision') == 'block', first
+    conduct.stop(message, root, state)
+    third = conduct.stop(message, root, state)
+    assert 'decision' not in third and json.loads(third['systemMessage'])['status'] == 'recorded', third
+    assert conduct.stop('最適価格は704円である。', root, {'start': time.time() + 60}) == {}
+    assert 'SECTIONS' in codes(json.loads(conduct.stop('最適価格は704円である。', root, {'start': 0.0})['reason'])['problems'])
+
+    brief = (HERE.parent / 'runtime/HANDOFF.md').read_text(encoding='utf-8').split('```markdown\n', 1)[1].split('\n```', 1)[0]
+    assert 'GOAL_QUOTE' in codes(conduct.lint_brief(brief.replace('> ', '')))
+    assert 'GOAL_QUOTE' in codes(conduct.lint_brief(brief.replace('出典：ユーザー（2026-11-20）', '')))
+    quoted = brief.replace('> 実証経済学', '> 必要なら念のため実証経済学')
+    assert conduct.lint_brief(quoted) == [], conduct.lint_brief(quoted)
+    assert any(p.get('line') == 2 for p in conduct.lint_brief(quoted.replace('出典：ユーザー（2026-11-20）', '')))
+    assert 'HYPOTHESIS_TEST' in codes(conduct.lint_brief(brief.replace('判定条件', '条件')))
+    print('conduct tests passed')
+
+
+if __name__ == '__main__':
+    main()

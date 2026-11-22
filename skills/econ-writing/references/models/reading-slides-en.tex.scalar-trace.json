@@ -1,0 +1,5745 @@
+{
+  "body_sha256": "5dcef4590bf6af84d71d185606a185810793cb6a446593c085dc7c24aa587c8c",
+  "final_sha256": "3f198dbcffe23fbf7bd97ff11832f2468cf7010858d234a2e6754c01f5a59db5",
+  "occurrences": [
+    {
+      "alias": "reading-slides-en_tex_n1",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n1_constant"
+      },
+      "id": "reading-slides-en_tex_n1-1",
+      "outcome": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n1_constant",
+      "rendered_unit": "",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 1"
+        }
+      ],
+      "target": {
+        "end": 66,
+        "quote": "1",
+        "start": 65
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 66,
+        "quote": "",
+        "start": 66
+      },
+      "value": "1"
+    },
+    {
+      "alias": "reading-slides-en_tex_n2",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n2_constant"
+      },
+      "id": "reading-slides-en_tex_n2-2",
+      "outcome": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n2_constant",
+      "rendered_unit": "",
+      "rendered_value": "5",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 2"
+        }
+      ],
+      "target": {
+        "end": 68,
+        "quote": "5",
+        "start": 67
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 68,
+        "quote": "",
+        "start": 68
+      },
+      "value": "5"
+    },
+    {
+      "alias": "reading-slides-en_tex_n3",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n3_constant"
+      },
+      "id": "reading-slides-en_tex_n3-3",
+      "outcome": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n3_constant",
+      "rendered_unit": "",
+      "rendered_value": "2022",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 3"
+        }
+      ],
+      "target": {
+        "end": 111,
+        "quote": "2022",
+        "start": 107
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 111,
+        "quote": "",
+        "start": 111
+      },
+      "value": "2022"
+    },
+    {
+      "alias": "reading-slides-en_tex_n4",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n4_constant"
+      },
+      "id": "reading-slides-en_tex_n4-4",
+      "outcome": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n4_constant",
+      "rendered_unit": "",
+      "rendered_value": "137",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 4"
+        }
+      ],
+      "target": {
+        "end": 121,
+        "quote": "137",
+        "start": 118
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 121,
+        "quote": "",
+        "start": 121
+      },
+      "value": "137"
+    },
+    {
+      "alias": "reading-slides-en_tex_n5",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n5_constant"
+      },
+      "id": "reading-slides-en_tex_n5-5",
+      "outcome": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n5_constant",
+      "rendered_unit": "",
+      "rendered_value": "4",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 5"
+        }
+      ],
+      "target": {
+        "end": 123,
+        "quote": "4",
+        "start": 122
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 123,
+        "quote": "",
+        "start": 123
+      },
+      "value": "4"
+    },
+    {
+      "alias": "reading-slides-en_tex_n6",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n6_constant"
+      },
+      "id": "reading-slides-en_tex_n6-6",
+      "outcome": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n6_constant",
+      "rendered_unit": "",
+      "rendered_value": "2263",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 6"
+        }
+      ],
+      "target": {
+        "end": 130,
+        "quote": "2263",
+        "start": 126
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 130,
+        "quote": "",
+        "start": 130
+      },
+      "value": "2263"
+    },
+    {
+      "alias": "reading-slides-en_tex_n7",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n7_constant"
+      },
+      "id": "reading-slides-en_tex_n7-7",
+      "outcome": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n7_constant",
+      "rendered_unit": "",
+      "rendered_value": "2307",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 7"
+        }
+      ],
+      "target": {
+        "end": 135,
+        "quote": "2307",
+        "start": 131
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 135,
+        "quote": "",
+        "start": 135
+      },
+      "value": "2307"
+    },
+    {
+      "alias": "reading-slides-en_tex_n8",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n8_constant"
+      },
+      "id": "reading-slides-en_tex_n8-8",
+      "outcome": "reading-slides-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n8_constant",
+      "rendered_unit": "",
+      "rendered_value": "960",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 8"
+        }
+      ],
+      "target": {
+        "end": 188,
+        "quote": "960",
+        "start": 185
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 188,
+        "quote": "",
+        "start": 188
+      },
+      "value": "960"
+    },
+    {
+      "alias": "reading-slides-en_tex_n9",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n9_constant"
+      },
+      "id": "reading-slides-en_tex_n9-9",
+      "outcome": "reading-slides-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n9_constant",
+      "rendered_unit": "",
+      "rendered_value": "540",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 9"
+        }
+      ],
+      "target": {
+        "end": 192,
+        "quote": "540",
+        "start": 189
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 192,
+        "quote": "",
+        "start": 192
+      },
+      "value": "540"
+    },
+    {
+      "alias": "reading-slides-en_tex_n10",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n10_constant"
+      },
+      "id": "reading-slides-en_tex_n10-10",
+      "outcome": "reading-slides-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n10_constant",
+      "rendered_unit": "",
+      "rendered_value": "28",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 10"
+        }
+      ],
+      "target": {
+        "end": 203,
+        "quote": "28",
+        "start": 201
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 203,
+        "quote": "",
+        "start": 203
+      },
+      "value": "28"
+    },
+    {
+      "alias": "reading-slides-en_tex_n11",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n11_constant"
+      },
+      "id": "reading-slides-en_tex_n11-11",
+      "outcome": "reading-slides-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n11_constant",
+      "rendered_unit": "",
+      "rendered_value": "32",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 11"
+        }
+      ],
+      "target": {
+        "end": 222,
+        "quote": "32",
+        "start": 220
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 222,
+        "quote": "",
+        "start": 222
+      },
+      "value": "32"
+    },
+    {
+      "alias": "reading-slides-en_tex_n12",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n12_constant"
+      },
+      "id": "reading-slides-en_tex_n12-12",
+      "outcome": "reading-slides-en.tex: \\documentclass[unicode, t, 12pt, aspectratio=169, unknownkeysallowed]{beamer}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n12_constant",
+      "rendered_unit": "",
+      "rendered_value": "12",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 12"
+        }
+      ],
+      "target": {
+        "end": 255,
+        "quote": "12",
+        "start": 253
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 255,
+        "quote": "",
+        "start": 255
+      },
+      "value": "12"
+    },
+    {
+      "alias": "reading-slides-en_tex_n13",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n13_constant"
+      },
+      "id": "reading-slides-en_tex_n13-13",
+      "outcome": "reading-slides-en.tex: \\documentclass[unicode, t, 12pt, aspectratio=169, unknownkeysallowed]{beamer}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n13_constant",
+      "rendered_unit": "",
+      "rendered_value": "169",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 13"
+        }
+      ],
+      "target": {
+        "end": 274,
+        "quote": "169",
+        "start": 271
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 274,
+        "quote": "",
+        "start": 274
+      },
+      "value": "169"
+    },
+    {
+      "alias": "reading-slides-en_tex_n14",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n14_constant"
+      },
+      "id": "reading-slides-en_tex_n14-14",
+      "outcome": "reading-slides-en.tex: \\usepackage[haranoaji,deluxe,scale=1]{luatexja-preset}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n14_constant",
+      "rendered_unit": "",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 14"
+        }
+      ],
+      "target": {
+        "end": 453,
+        "quote": "1",
+        "start": 452
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 453,
+        "quote": "",
+        "start": 453
+      },
+      "value": "1"
+    },
+    {
+      "alias": "reading-slides-en_tex_n15",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n15_constant"
+      },
+      "id": "reading-slides-en_tex_n15-15",
+      "outcome": "reading-slides-en.tex: \\definecolor{Waseda}{HTML}{922E41}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n15_constant",
+      "rendered_unit": "",
+      "rendered_value": "922",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 15"
+        }
+      ],
+      "target": {
+        "end": 713,
+        "quote": "922",
+        "start": 710
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 713,
+        "quote": "",
+        "start": 713
+      },
+      "value": "922"
+    },
+    {
+      "alias": "reading-slides-en_tex_n16",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n16_constant"
+      },
+      "id": "reading-slides-en_tex_n16-16",
+      "outcome": "reading-slides-en.tex: \\definecolor{Waseda}{HTML}{922E41}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n16_constant",
+      "rendered_unit": "",
+      "rendered_value": "41",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 16"
+        }
+      ],
+      "target": {
+        "end": 716,
+        "quote": "41",
+        "start": 714
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 716,
+        "quote": "",
+        "start": 716
+      },
+      "value": "41"
+    },
+    {
+      "alias": "reading-slides-en_tex_n17",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n17_constant"
+      },
+      "id": "reading-slides-en_tex_n17-17",
+      "outcome": "reading-slides-en.tex: \\definecolor{Orange}{HTML}{CF4A30}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n17_constant",
+      "rendered_unit": "",
+      "rendered_value": "4",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 17"
+        }
+      ],
+      "target": {
+        "end": 748,
+        "quote": "4",
+        "start": 747
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 748,
+        "quote": "",
+        "start": 748
+      },
+      "value": "4"
+    },
+    {
+      "alias": "reading-slides-en_tex_n18",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n18_constant"
+      },
+      "id": "reading-slides-en_tex_n18-18",
+      "outcome": "reading-slides-en.tex: \\definecolor{Orange}{HTML}{CF4A30}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n18_constant",
+      "rendered_unit": "",
+      "rendered_value": "30",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 18"
+        }
+      ],
+      "target": {
+        "end": 751,
+        "quote": "30",
+        "start": 749
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 751,
+        "quote": "",
+        "start": 751
+      },
+      "value": "30"
+    },
+    {
+      "alias": "reading-slides-en_tex_n19",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n19_constant"
+      },
+      "id": "reading-slides-en_tex_n19-19",
+      "outcome": "reading-slides-en.tex: \\geometry{paperwidth=960bp,paperheight=540bp}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n19_constant",
+      "rendered_unit": "",
+      "rendered_value": "960",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 19"
+        }
+      ],
+      "target": {
+        "end": 857,
+        "quote": "960",
+        "start": 854
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 857,
+        "quote": "",
+        "start": 857
+      },
+      "value": "960"
+    },
+    {
+      "alias": "reading-slides-en_tex_n20",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n20_constant"
+      },
+      "id": "reading-slides-en_tex_n20-20",
+      "outcome": "reading-slides-en.tex: \\geometry{paperwidth=960bp,paperheight=540bp}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n20_constant",
+      "rendered_unit": "",
+      "rendered_value": "540",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 20"
+        }
+      ],
+      "target": {
+        "end": 875,
+        "quote": "540",
+        "start": 872
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 875,
+        "quote": "",
+        "start": 875
+      },
+      "value": "540"
+    },
+    {
+      "alias": "reading-slides-en_tex_n21",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n21_constant"
+      },
+      "id": "reading-slides-en_tex_n21-21",
+      "outcome": "reading-slides-en.tex: \\setbeamersize{text margin left=54bp,text margin right=54bp}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n21_constant",
+      "rendered_unit": "",
+      "rendered_value": "54",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 21"
+        }
+      ],
+      "target": {
+        "end": 913,
+        "quote": "54",
+        "start": 911
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 913,
+        "quote": "",
+        "start": 913
+      },
+      "value": "54"
+    },
+    {
+      "alias": "reading-slides-en_tex_n22",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n22_constant"
+      },
+      "id": "reading-slides-en_tex_n22-22",
+      "outcome": "reading-slides-en.tex: \\setbeamersize{text margin left=54bp,text margin right=54bp}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n22_constant",
+      "rendered_unit": "",
+      "rendered_value": "54",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 22"
+        }
+      ],
+      "target": {
+        "end": 936,
+        "quote": "54",
+        "start": 934
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 936,
+        "quote": "",
+        "start": 936
+      },
+      "value": "54"
+    },
+    {
+      "alias": "reading-slides-en_tex_n23",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n23_constant"
+      },
+      "id": "reading-slides-en_tex_n23-23",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\ersbodyfontsize}{32}\\newcommand{\\ersbodyleading}{40}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n23_constant",
+      "rendered_unit": "",
+      "rendered_value": "32",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 23"
+        }
+      ],
+      "target": {
+        "end": 1156,
+        "quote": "32",
+        "start": 1154
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1156,
+        "quote": "",
+        "start": 1156
+      },
+      "value": "32"
+    },
+    {
+      "alias": "reading-slides-en_tex_n24",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n24_constant"
+      },
+      "id": "reading-slides-en_tex_n24-24",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\ersbodyfontsize}{32}\\newcommand{\\ersbodyleading}{40}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n24_constant",
+      "rendered_unit": "",
+      "rendered_value": "40",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 24"
+        }
+      ],
+      "target": {
+        "end": 1188,
+        "quote": "40",
+        "start": 1186
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1188,
+        "quote": "",
+        "start": 1188
+      },
+      "value": "40"
+    },
+    {
+      "alias": "reading-slides-en_tex_n25",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n25_constant"
+      },
+      "id": "reading-slides-en_tex_n25-25",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\ersframetitlefont}{\\fontsize{36}{44}\\selectfont}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n25_constant",
+      "rendered_unit": "",
+      "rendered_value": "36",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 25"
+        }
+      ],
+      "target": {
+        "end": 1236,
+        "quote": "36",
+        "start": 1234
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1236,
+        "quote": "",
+        "start": 1236
+      },
+      "value": "36"
+    },
+    {
+      "alias": "reading-slides-en_tex_n26",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n26_constant"
+      },
+      "id": "reading-slides-en_tex_n26-26",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\ersframetitlefont}{\\fontsize{36}{44}\\selectfont}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n26_constant",
+      "rendered_unit": "",
+      "rendered_value": "44",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 26"
+        }
+      ],
+      "target": {
+        "end": 1240,
+        "quote": "44",
+        "start": 1238
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1240,
+        "quote": "",
+        "start": 1240
+      },
+      "value": "44"
+    },
+    {
+      "alias": "reading-slides-en_tex_n27",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n27_constant"
+      },
+      "id": "reading-slides-en_tex_n27-27",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\erstitlefont}{\\fontsize{44}{54}\\selectfont}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n27_constant",
+      "rendered_unit": "",
+      "rendered_value": "44",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 27"
+        }
+      ],
+      "target": {
+        "end": 1295,
+        "quote": "44",
+        "start": 1293
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1295,
+        "quote": "",
+        "start": 1295
+      },
+      "value": "44"
+    },
+    {
+      "alias": "reading-slides-en_tex_n28",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n28_constant"
+      },
+      "id": "reading-slides-en_tex_n28-28",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\erstitlefont}{\\fontsize{44}{54}\\selectfont}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n28_constant",
+      "rendered_unit": "",
+      "rendered_value": "54",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 28"
+        }
+      ],
+      "target": {
+        "end": 1299,
+        "quote": "54",
+        "start": 1297
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1299,
+        "quote": "",
+        "start": 1299
+      },
+      "value": "54"
+    },
+    {
+      "alias": "reading-slides-en_tex_n29",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n29_constant"
+      },
+      "id": "reading-slides-en_tex_n29-29",
+      "outcome": "reading-slides-en.tex: \\DeclareMathSizes{32}{32}{22}{16}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n29_constant",
+      "rendered_unit": "",
+      "rendered_value": "32",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 29"
+        }
+      ],
+      "target": {
+        "end": 1335,
+        "quote": "32",
+        "start": 1333
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1335,
+        "quote": "",
+        "start": 1335
+      },
+      "value": "32"
+    },
+    {
+      "alias": "reading-slides-en_tex_n30",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n30_constant"
+      },
+      "id": "reading-slides-en_tex_n30-30",
+      "outcome": "reading-slides-en.tex: \\DeclareMathSizes{32}{32}{22}{16}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n30_constant",
+      "rendered_unit": "",
+      "rendered_value": "32",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 30"
+        }
+      ],
+      "target": {
+        "end": 1339,
+        "quote": "32",
+        "start": 1337
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1339,
+        "quote": "",
+        "start": 1339
+      },
+      "value": "32"
+    },
+    {
+      "alias": "reading-slides-en_tex_n31",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n31_constant"
+      },
+      "id": "reading-slides-en_tex_n31-31",
+      "outcome": "reading-slides-en.tex: \\DeclareMathSizes{32}{32}{22}{16}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n31_constant",
+      "rendered_unit": "",
+      "rendered_value": "22",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 31"
+        }
+      ],
+      "target": {
+        "end": 1343,
+        "quote": "22",
+        "start": 1341
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1343,
+        "quote": "",
+        "start": 1343
+      },
+      "value": "22"
+    },
+    {
+      "alias": "reading-slides-en_tex_n32",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n32_constant"
+      },
+      "id": "reading-slides-en_tex_n32-32",
+      "outcome": "reading-slides-en.tex: \\DeclareMathSizes{32}{32}{22}{16}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n32_constant",
+      "rendered_unit": "",
+      "rendered_value": "16",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 32"
+        }
+      ],
+      "target": {
+        "end": 1347,
+        "quote": "16",
+        "start": 1345
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1347,
+        "quote": "",
+        "start": 1347
+      },
+      "value": "16"
+    },
+    {
+      "alias": "reading-slides-en_tex_n33",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n33_constant"
+      },
+      "id": "reading-slides-en_tex_n33-33",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\ersbodyfontsize}{28}\\newcommand{\\ersbodyleading}{35}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n33_constant",
+      "rendered_unit": "",
+      "rendered_value": "28",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 33"
+        }
+      ],
+      "target": {
+        "end": 1389,
+        "quote": "28",
+        "start": 1387
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1389,
+        "quote": "",
+        "start": 1389
+      },
+      "value": "28"
+    },
+    {
+      "alias": "reading-slides-en_tex_n34",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n34_constant"
+      },
+      "id": "reading-slides-en_tex_n34-34",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\ersbodyfontsize}{28}\\newcommand{\\ersbodyleading}{35}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n34_constant",
+      "rendered_unit": "",
+      "rendered_value": "35",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 34"
+        }
+      ],
+      "target": {
+        "end": 1421,
+        "quote": "35",
+        "start": 1419
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1421,
+        "quote": "",
+        "start": 1421
+      },
+      "value": "35"
+    },
+    {
+      "alias": "reading-slides-en_tex_n35",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n35_constant"
+      },
+      "id": "reading-slides-en_tex_n35-35",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\ersframetitlefont}{\\fontsize{32}{40}\\selectfont}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n35_constant",
+      "rendered_unit": "",
+      "rendered_value": "32",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 35"
+        }
+      ],
+      "target": {
+        "end": 1469,
+        "quote": "32",
+        "start": 1467
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1469,
+        "quote": "",
+        "start": 1469
+      },
+      "value": "32"
+    },
+    {
+      "alias": "reading-slides-en_tex_n36",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n36_constant"
+      },
+      "id": "reading-slides-en_tex_n36-36",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\ersframetitlefont}{\\fontsize{32}{40}\\selectfont}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n36_constant",
+      "rendered_unit": "",
+      "rendered_value": "40",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 36"
+        }
+      ],
+      "target": {
+        "end": 1473,
+        "quote": "40",
+        "start": 1471
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1473,
+        "quote": "",
+        "start": 1473
+      },
+      "value": "40"
+    },
+    {
+      "alias": "reading-slides-en_tex_n37",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n37_constant"
+      },
+      "id": "reading-slides-en_tex_n37-37",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\erstitlefont}{\\fontsize{40}{48}\\selectfont}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n37_constant",
+      "rendered_unit": "",
+      "rendered_value": "40",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 37"
+        }
+      ],
+      "target": {
+        "end": 1528,
+        "quote": "40",
+        "start": 1526
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1528,
+        "quote": "",
+        "start": 1528
+      },
+      "value": "40"
+    },
+    {
+      "alias": "reading-slides-en_tex_n38",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n38_constant"
+      },
+      "id": "reading-slides-en_tex_n38-38",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\erstitlefont}{\\fontsize{40}{48}\\selectfont}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n38_constant",
+      "rendered_unit": "",
+      "rendered_value": "48",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 38"
+        }
+      ],
+      "target": {
+        "end": 1532,
+        "quote": "48",
+        "start": 1530
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1532,
+        "quote": "",
+        "start": 1532
+      },
+      "value": "48"
+    },
+    {
+      "alias": "reading-slides-en_tex_n39",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n39_constant"
+      },
+      "id": "reading-slides-en_tex_n39-39",
+      "outcome": "reading-slides-en.tex: \\DeclareMathSizes{28}{28}{20}{14}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n39_constant",
+      "rendered_unit": "",
+      "rendered_value": "28",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 39"
+        }
+      ],
+      "target": {
+        "end": 1568,
+        "quote": "28",
+        "start": 1566
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1568,
+        "quote": "",
+        "start": 1568
+      },
+      "value": "28"
+    },
+    {
+      "alias": "reading-slides-en_tex_n40",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n40_constant"
+      },
+      "id": "reading-slides-en_tex_n40-40",
+      "outcome": "reading-slides-en.tex: \\DeclareMathSizes{28}{28}{20}{14}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n40_constant",
+      "rendered_unit": "",
+      "rendered_value": "28",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 40"
+        }
+      ],
+      "target": {
+        "end": 1572,
+        "quote": "28",
+        "start": 1570
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1572,
+        "quote": "",
+        "start": 1572
+      },
+      "value": "28"
+    },
+    {
+      "alias": "reading-slides-en_tex_n41",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n41_constant"
+      },
+      "id": "reading-slides-en_tex_n41-41",
+      "outcome": "reading-slides-en.tex: \\DeclareMathSizes{28}{28}{20}{14}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n41_constant",
+      "rendered_unit": "",
+      "rendered_value": "20",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 41"
+        }
+      ],
+      "target": {
+        "end": 1576,
+        "quote": "20",
+        "start": 1574
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1576,
+        "quote": "",
+        "start": 1576
+      },
+      "value": "20"
+    },
+    {
+      "alias": "reading-slides-en_tex_n42",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n42_constant"
+      },
+      "id": "reading-slides-en_tex_n42-42",
+      "outcome": "reading-slides-en.tex: \\DeclareMathSizes{28}{28}{20}{14}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n42_constant",
+      "rendered_unit": "",
+      "rendered_value": "14",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 42"
+        }
+      ],
+      "target": {
+        "end": 1580,
+        "quote": "14",
+        "start": 1578
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1580,
+        "quote": "",
+        "start": 1580
+      },
+      "value": "14"
+    },
+    {
+      "alias": "reading-slides-en_tex_n43",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n43_constant"
+      },
+      "id": "reading-slides-en_tex_n43-43",
+      "outcome": "reading-slides-en.tex: \\definecolor{Control}{HTML}{9A9A9A}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n43_constant",
+      "rendered_unit": "",
+      "rendered_value": "9",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 43"
+        }
+      ],
+      "target": {
+        "end": 2432,
+        "quote": "9",
+        "start": 2431
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2432,
+        "quote": "",
+        "start": 2432
+      },
+      "value": "9"
+    },
+    {
+      "alias": "reading-slides-en_tex_n44",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n44_constant"
+      },
+      "id": "reading-slides-en_tex_n44-44",
+      "outcome": "reading-slides-en.tex: \\definecolor{Control}{HTML}{9A9A9A}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n44_constant",
+      "rendered_unit": "",
+      "rendered_value": "9",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 44"
+        }
+      ],
+      "target": {
+        "end": 2434,
+        "quote": "9",
+        "start": 2433
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2434,
+        "quote": "",
+        "start": 2434
+      },
+      "value": "9"
+    },
+    {
+      "alias": "reading-slides-en_tex_n45",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n45_constant"
+      },
+      "id": "reading-slides-en_tex_n45-45",
+      "outcome": "reading-slides-en.tex: \\definecolor{Control}{HTML}{9A9A9A}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n45_constant",
+      "rendered_unit": "",
+      "rendered_value": "9",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 45"
+        }
+      ],
+      "target": {
+        "end": 2436,
+        "quote": "9",
+        "start": 2435
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2436,
+        "quote": "",
+        "start": 2436
+      },
+      "value": "9"
+    },
+    {
+      "alias": "reading-slides-en_tex_n46",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n46_constant"
+      },
+      "id": "reading-slides-en_tex_n46-46",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\ersbig}{\\fontsize{60}{66}\\selectfont\\bfseries}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n46_constant",
+      "rendered_unit": "",
+      "rendered_value": "60",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 46"
+        }
+      ],
+      "target": {
+        "end": 2472,
+        "quote": "60",
+        "start": 2470
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2472,
+        "quote": "",
+        "start": 2472
+      },
+      "value": "60"
+    },
+    {
+      "alias": "reading-slides-en_tex_n47",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n47_constant"
+      },
+      "id": "reading-slides-en_tex_n47-47",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\ersbig}{\\fontsize{60}{66}\\selectfont\\bfseries}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n47_constant",
+      "rendered_unit": "",
+      "rendered_value": "66",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 47"
+        }
+      ],
+      "target": {
+        "end": 2476,
+        "quote": "66",
+        "start": 2474
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2476,
+        "quote": "",
+        "start": 2476
+      },
+      "value": "66"
+    },
+    {
+      "alias": "reading-slides-en_tex_n48",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n48_constant"
+      },
+      "id": "reading-slides-en_tex_n48-48",
+      "outcome": "reading-slides-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n48_constant",
+      "rendered_unit": "",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 48"
+        }
+      ],
+      "target": {
+        "end": 2537,
+        "quote": "1",
+        "start": 2536
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2537,
+        "quote": "",
+        "start": 2537
+      },
+      "value": "1"
+    },
+    {
+      "alias": "reading-slides-en_tex_n49",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n49_constant"
+      },
+      "id": "reading-slides-en_tex_n49-49",
+      "outcome": "reading-slides-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n49_constant",
+      "rendered_unit": "",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 49"
+        }
+      ],
+      "target": {
+        "end": 2545,
+        "quote": "1",
+        "start": 2544
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2545,
+        "quote": "",
+        "start": 2545
+      },
+      "value": "1"
+    },
+    {
+      "alias": "reading-slides-en_tex_n50",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n50_constant"
+      },
+      "id": "reading-slides-en_tex_n50-50",
+      "outcome": "reading-slides-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n50_constant",
+      "rendered_unit": "",
+      "rendered_value": "2",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 50"
+        }
+      ],
+      "target": {
+        "end": 2549,
+        "quote": "2",
+        "start": 2548
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2549,
+        "quote": "",
+        "start": 2549
+      },
+      "value": "2"
+    },
+    {
+      "alias": "reading-slides-en_tex_n51",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n51_constant"
+      },
+      "id": "reading-slides-en_tex_n51-51",
+      "outcome": "reading-slides-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n51_constant",
+      "rendered_unit": "",
+      "rendered_value": "2",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 51"
+        }
+      ],
+      "target": {
+        "end": 2557,
+        "quote": "2",
+        "start": 2556
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2557,
+        "quote": "",
+        "start": 2557
+      },
+      "value": "2"
+    },
+    {
+      "alias": "reading-slides-en_tex_n52",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n52_constant"
+      },
+      "id": "reading-slides-en_tex_n52-52",
+      "outcome": "reading-slides-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n52_constant",
+      "rendered_unit": "",
+      "rendered_value": "3",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 52"
+        }
+      ],
+      "target": {
+        "end": 2561,
+        "quote": "3",
+        "start": 2560
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2561,
+        "quote": "",
+        "start": 2561
+      },
+      "value": "3"
+    },
+    {
+      "alias": "reading-slides-en_tex_n53",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n53_constant"
+      },
+      "id": "reading-slides-en_tex_n53-53",
+      "outcome": "reading-slides-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n53_constant",
+      "rendered_unit": "",
+      "rendered_value": "3",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 53"
+        }
+      ],
+      "target": {
+        "end": 2569,
+        "quote": "3",
+        "start": 2568
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2569,
+        "quote": "",
+        "start": 2569
+      },
+      "value": "3"
+    },
+    {
+      "alias": "reading-slides-en_tex_n54",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n54_constant"
+      },
+      "id": "reading-slides-en_tex_n54-54",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\erstile}[3]{%",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n54_constant",
+      "rendered_unit": "",
+      "rendered_value": "3",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 54"
+        }
+      ],
+      "target": {
+        "end": 2594,
+        "quote": "3",
+        "start": 2593
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2594,
+        "quote": "",
+        "start": 2594
+      },
+      "value": "3"
+    },
+    {
+      "alias": "reading-slides-en_tex_n55",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n55_constant"
+      },
+      "id": "reading-slides-en_tex_n55-55",
+      "outcome": "reading-slides-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n55_constant",
+      "rendered_unit": "",
+      "rendered_value": "2",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 55"
+        }
+      ],
+      "target": {
+        "end": 2625,
+        "quote": "2",
+        "start": 2624
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2625,
+        "quote": "",
+        "start": 2625
+      },
+      "value": "2"
+    },
+    {
+      "alias": "reading-slides-en_tex_n56",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n56_constant"
+      },
+      "id": "reading-slides-en_tex_n56-56",
+      "outcome": "reading-slides-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n56_constant",
+      "rendered_unit": "",
+      "rendered_value": "10",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 56"
+        }
+      ],
+      "target": {
+        "end": 2646,
+        "quote": "10",
+        "start": 2644
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2646,
+        "quote": "",
+        "start": 2646
+      },
+      "value": "10"
+    },
+    {
+      "alias": "reading-slides-en_tex_n57",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n57_constant"
+      },
+      "id": "reading-slides-en_tex_n57-57",
+      "outcome": "reading-slides-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n57_constant",
+      "rendered_unit": "",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 57"
+        }
+      ],
+      "target": {
+        "end": 2653,
+        "quote": "1",
+        "start": 2652
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2653,
+        "quote": "",
+        "start": 2653
+      },
+      "value": "1"
+    },
+    {
+      "alias": "reading-slides-en_tex_n58",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n58_constant"
+      },
+      "id": "reading-slides-en_tex_n58-58",
+      "outcome": "reading-slides-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n58_constant",
+      "rendered_unit": "",
+      "rendered_value": "0",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 58"
+        }
+      ],
+      "target": {
+        "end": 2655,
+        "quote": "0",
+        "start": 2654
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2655,
+        "quote": "",
+        "start": 2655
+      },
+      "value": "0"
+    },
+    {
+      "alias": "reading-slides-en_tex_n59",
+      "display": {
+        "format": ",.0f",
+        "quantity": "reading-slides-en_tex_n59_constant"
+      },
+      "id": "reading-slides-en_tex_n59-59",
+      "outcome": "reading-slides-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n59_constant",
+      "rendered_unit": "",
+      "rendered_value": "268,250",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 59"
+        }
+      ],
+      "target": {
+        "end": 2677,
+        "quote": "268,250",
+        "start": 2670
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2677,
+        "quote": "",
+        "start": 2677
+      },
+      "value": "268250"
+    },
+    {
+      "alias": "reading-slides-en_tex_n60",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n60_constant"
+      },
+      "id": "reading-slides-en_tex_n60-60",
+      "outcome": "reading-slides-en.tex: \\node[Waseda] at (#1+134,170) {\\ersbig #2};",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n60_constant",
+      "rendered_unit": "",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 60"
+        }
+      ],
+      "target": {
+        "end": 2702,
+        "quote": "1",
+        "start": 2701
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2702,
+        "quote": "",
+        "start": 2702
+      },
+      "value": "1"
+    },
+    {
+      "alias": "reading-slides-en_tex_n61",
+      "display": {
+        "format": ",.0f",
+        "quantity": "reading-slides-en_tex_n61_constant"
+      },
+      "id": "reading-slides-en_tex_n61-61",
+      "outcome": "reading-slides-en.tex: \\node[Waseda] at (#1+134,170) {\\ersbig #2};",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n61_constant",
+      "rendered_unit": "",
+      "rendered_value": "134,170",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 61"
+        }
+      ],
+      "target": {
+        "end": 2710,
+        "quote": "134,170",
+        "start": 2703
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2710,
+        "quote": "",
+        "start": 2710
+      },
+      "value": "134170"
+    },
+    {
+      "alias": "reading-slides-en_tex_n62",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n62_constant"
+      },
+      "id": "reading-slides-en_tex_n62-62",
+      "outcome": "reading-slides-en.tex: \\node[Waseda] at (#1+134,170) {\\ersbig #2};",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n62_constant",
+      "rendered_unit": "",
+      "rendered_value": "2",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 62"
+        }
+      ],
+      "target": {
+        "end": 2723,
+        "quote": "2",
+        "start": 2722
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2723,
+        "quote": "",
+        "start": 2723
+      },
+      "value": "2"
+    },
+    {
+      "alias": "reading-slides-en_tex_n63",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n63_constant"
+      },
+      "id": "reading-slides-en_tex_n63-63",
+      "outcome": "reading-slides-en.tex: \\node[text width=236bp,align=center] at (#1+134,70) {#3};}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n63_constant",
+      "rendered_unit": "",
+      "rendered_value": "236",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 63"
+        }
+      ],
+      "target": {
+        "end": 2748,
+        "quote": "236",
+        "start": 2745
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2748,
+        "quote": "",
+        "start": 2748
+      },
+      "value": "236"
+    },
+    {
+      "alias": "reading-slides-en_tex_n64",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n64_constant"
+      },
+      "id": "reading-slides-en_tex_n64-64",
+      "outcome": "reading-slides-en.tex: \\node[text width=236bp,align=center] at (#1+134,70) {#3};}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n64_constant",
+      "rendered_unit": "",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 64"
+        }
+      ],
+      "target": {
+        "end": 2771,
+        "quote": "1",
+        "start": 2770
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2771,
+        "quote": "",
+        "start": 2771
+      },
+      "value": "1"
+    },
+    {
+      "alias": "reading-slides-en_tex_n65",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n65_constant"
+      },
+      "id": "reading-slides-en_tex_n65-65",
+      "outcome": "reading-slides-en.tex: \\node[text width=236bp,align=center] at (#1+134,70) {#3};}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n65_constant",
+      "rendered_unit": "",
+      "rendered_value": "134",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 65"
+        }
+      ],
+      "target": {
+        "end": 2775,
+        "quote": "134",
+        "start": 2772
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2775,
+        "quote": "",
+        "start": 2775
+      },
+      "value": "134"
+    },
+    {
+      "alias": "reading-slides-en_tex_n66",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n66_constant"
+      },
+      "id": "reading-slides-en_tex_n66-66",
+      "outcome": "reading-slides-en.tex: \\node[text width=236bp,align=center] at (#1+134,70) {#3};}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n66_constant",
+      "rendered_unit": "",
+      "rendered_value": "70",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 66"
+        }
+      ],
+      "target": {
+        "end": 2778,
+        "quote": "70",
+        "start": 2776
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2778,
+        "quote": "",
+        "start": 2778
+      },
+      "value": "70"
+    },
+    {
+      "alias": "reading-slides-en_tex_n67",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n67_constant"
+      },
+      "id": "reading-slides-en_tex_n67-67",
+      "outcome": "reading-slides-en.tex: \\node[text width=236bp,align=center] at (#1+134,70) {#3};}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n67_constant",
+      "rendered_unit": "",
+      "rendered_value": "3",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 67"
+        }
+      ],
+      "target": {
+        "end": 2783,
+        "quote": "3",
+        "start": 2782
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2783,
+        "quote": "",
+        "start": 2783
+      },
+      "value": "3"
+    },
+    {
+      "alias": "reading-slides-en_tex_n68",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n68_constant"
+      },
+      "id": "reading-slides-en_tex_n68-68",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\erstiles}[6]{%",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n68_constant",
+      "rendered_unit": "",
+      "rendered_value": "6",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 68"
+        }
+      ],
+      "target": {
+        "end": 2811,
+        "quote": "6",
+        "start": 2810
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2811,
+        "quote": "",
+        "start": 2811
+      },
+      "value": "6"
+    },
+    {
+      "alias": "reading-slides-en_tex_n69",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n69_constant"
+      },
+      "id": "reading-slides-en_tex_n69-69",
+      "outcome": "reading-slides-en.tex: \\begin{tikzpicture}[x=1bp,y=1bp]",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n69_constant",
+      "rendered_unit": "",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 69"
+        }
+      ],
+      "target": {
+        "end": 2840,
+        "quote": "1",
+        "start": 2839
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2840,
+        "quote": "",
+        "start": 2840
+      },
+      "value": "1"
+    },
+    {
+      "alias": "reading-slides-en_tex_n70",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n70_constant"
+      },
+      "id": "reading-slides-en_tex_n70-70",
+      "outcome": "reading-slides-en.tex: \\begin{tikzpicture}[x=1bp,y=1bp]",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n70_constant",
+      "rendered_unit": "",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 70"
+        }
+      ],
+      "target": {
+        "end": 2846,
+        "quote": "1",
+        "start": 2845
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2846,
+        "quote": "",
+        "start": 2846
+      },
+      "value": "1"
+    },
+    {
+      "alias": "reading-slides-en_tex_n71",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n71_constant"
+      },
+      "id": "reading-slides-en_tex_n71-71",
+      "outcome": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n71_constant",
+      "rendered_unit": "",
+      "rendered_value": "0",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 71"
+        }
+      ],
+      "target": {
+        "end": 2864,
+        "quote": "0",
+        "start": 2863
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2864,
+        "quote": "",
+        "start": 2864
+      },
+      "value": "0"
+    },
+    {
+      "alias": "reading-slides-en_tex_n72",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n72_constant"
+      },
+      "id": "reading-slides-en_tex_n72-72",
+      "outcome": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n72_constant",
+      "rendered_unit": "",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 72"
+        }
+      ],
+      "target": {
+        "end": 2868,
+        "quote": "1",
+        "start": 2867
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2868,
+        "quote": "",
+        "start": 2868
+      },
+      "value": "1"
+    },
+    {
+      "alias": "reading-slides-en_tex_n73",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n73_constant"
+      },
+      "id": "reading-slides-en_tex_n73-73",
+      "outcome": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n73_constant",
+      "rendered_unit": "",
+      "rendered_value": "2",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 73"
+        }
+      ],
+      "target": {
+        "end": 2872,
+        "quote": "2",
+        "start": 2871
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2872,
+        "quote": "",
+        "start": 2872
+      },
+      "value": "2"
+    },
+    {
+      "alias": "reading-slides-en_tex_n74",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n74_constant"
+      },
+      "id": "reading-slides-en_tex_n74-74",
+      "outcome": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n74_constant",
+      "rendered_unit": "",
+      "rendered_value": "284",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 74"
+        }
+      ],
+      "target": {
+        "end": 2885,
+        "quote": "284",
+        "start": 2882
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2885,
+        "quote": "",
+        "start": 2885
+      },
+      "value": "284"
+    },
+    {
+      "alias": "reading-slides-en_tex_n75",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n75_constant"
+      },
+      "id": "reading-slides-en_tex_n75-75",
+      "outcome": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n75_constant",
+      "rendered_unit": "",
+      "rendered_value": "3",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 75"
+        }
+      ],
+      "target": {
+        "end": 2889,
+        "quote": "3",
+        "start": 2888
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2889,
+        "quote": "",
+        "start": 2889
+      },
+      "value": "3"
+    },
+    {
+      "alias": "reading-slides-en_tex_n76",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n76_constant"
+      },
+      "id": "reading-slides-en_tex_n76-76",
+      "outcome": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n76_constant",
+      "rendered_unit": "",
+      "rendered_value": "4",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 76"
+        }
+      ],
+      "target": {
+        "end": 2893,
+        "quote": "4",
+        "start": 2892
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2893,
+        "quote": "",
+        "start": 2893
+      },
+      "value": "4"
+    },
+    {
+      "alias": "reading-slides-en_tex_n77",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n77_constant"
+      },
+      "id": "reading-slides-en_tex_n77-77",
+      "outcome": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n77_constant",
+      "rendered_unit": "",
+      "rendered_value": "568",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 77"
+        }
+      ],
+      "target": {
+        "end": 2906,
+        "quote": "568",
+        "start": 2903
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2906,
+        "quote": "",
+        "start": 2906
+      },
+      "value": "568"
+    },
+    {
+      "alias": "reading-slides-en_tex_n78",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n78_constant"
+      },
+      "id": "reading-slides-en_tex_n78-78",
+      "outcome": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n78_constant",
+      "rendered_unit": "",
+      "rendered_value": "5",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 78"
+        }
+      ],
+      "target": {
+        "end": 2910,
+        "quote": "5",
+        "start": 2909
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2910,
+        "quote": "",
+        "start": 2910
+      },
+      "value": "5"
+    },
+    {
+      "alias": "reading-slides-en_tex_n79",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n79_constant"
+      },
+      "id": "reading-slides-en_tex_n79-79",
+      "outcome": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n79_constant",
+      "rendered_unit": "",
+      "rendered_value": "6",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 79"
+        }
+      ],
+      "target": {
+        "end": 2914,
+        "quote": "6",
+        "start": 2913
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2914,
+        "quote": "",
+        "start": 2914
+      },
+      "value": "6"
+    },
+    {
+      "alias": "reading-slides-en_tex_n80",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n80_constant"
+      },
+      "id": "reading-slides-en_tex_n80-80",
+      "outcome": "reading-slides-en.tex: \\subtitle{Deshpande and Mueller-Smith (2022)}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n80_constant",
+      "rendered_unit": "",
+      "rendered_value": "2022",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 80"
+        }
+      ],
+      "target": {
+        "end": 3026,
+        "quote": "2022",
+        "start": 3022
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 3026,
+        "quote": "",
+        "start": 3026
+      },
+      "value": "2022"
+    },
+    {
+      "alias": "reading-slides-en_tex_n81",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n81_constant"
+      },
+      "id": "reading-slides-en_tex_n81-81",
+      "outcome": "reading-slides-en.tex: \\institute{\\textit{Quarterly Journal of Economics} 137(4), 2022}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n81_constant",
+      "rendered_unit": "",
+      "rendered_value": "137",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 81"
+        }
+      ],
+      "target": {
+        "end": 3106,
+        "quote": "137",
+        "start": 3103
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 3106,
+        "quote": "",
+        "start": 3106
+      },
+      "value": "137"
+    },
+    {
+      "alias": "reading-slides-en_tex_n82",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n82_constant"
+      },
+      "id": "reading-slides-en_tex_n82-82",
+      "outcome": "reading-slides-en.tex: \\institute{\\textit{Quarterly Journal of Economics} 137(4), 2022}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n82_constant",
+      "rendered_unit": "",
+      "rendered_value": "4",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 82"
+        }
+      ],
+      "target": {
+        "end": 3108,
+        "quote": "4",
+        "start": 3107
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 3108,
+        "quote": "",
+        "start": 3108
+      },
+      "value": "4"
+    },
+    {
+      "alias": "reading-slides-en_tex_n83",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n83_constant"
+      },
+      "id": "reading-slides-en_tex_n83-83",
+      "outcome": "reading-slides-en.tex: \\institute{\\textit{Quarterly Journal of Economics} 137(4), 2022}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n83_constant",
+      "rendered_unit": "",
+      "rendered_value": "2022",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 83"
+        }
+      ],
+      "target": {
+        "end": 3115,
+        "quote": "2022",
+        "start": 3111
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 3115,
+        "quote": "",
+        "start": 3115
+      },
+      "value": "2022"
+    },
+    {
+      "alias": "title_column-en_md_n4_constant",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-en_md_n4_constant"
+      },
+      "id": "title_column-en_md_n4_constant-84",
+      "outcome": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n4_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 4"
+        }
+      ],
+      "target": {
+        "end": 3444,
+        "quote": "18",
+        "start": 3442
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 3444,
+        "quote": "",
+        "start": 3444
+      },
+      "value": "18"
+    },
+    {
+      "alias": "reading-slides-en_tex_n84",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n84_constant"
+      },
+      "id": "reading-slides-en_tex_n84-85",
+      "outcome": "reading-slides-en.tex: \\begin{frame}{Does losing SSI at 18 raise adult crime?}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n84_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 84"
+        }
+      ],
+      "target": {
+        "end": 3608,
+        "quote": "18",
+        "start": 3606
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 3608,
+        "quote": "",
+        "start": 3608
+      },
+      "value": "18"
+    },
+    {
+      "alias": "reading-slides-en_tex_n85",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n85_constant"
+      },
+      "id": "reading-slides-en_tex_n85-86",
+      "outcome": "reading-slides-en.tex: \\item Policy: the age-18 review removes 40\\% of recipients and \\$10,000 a year.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n85_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 85"
+        }
+      ],
+      "target": {
+        "end": 4076,
+        "quote": "18",
+        "start": 4074
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 4076,
+        "quote": "",
+        "start": 4076
+      },
+      "value": "18"
+    },
+    {
+      "alias": "reading-slides-en_tex_n86",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n86_constant",
+        "suffix": "\\%"
+      },
+      "id": "reading-slides-en_tex_n86-87",
+      "outcome": "reading-slides-en.tex: \\item Policy: the age-18 review removes 40\\% of recipients and \\$10,000 a year.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n86_constant",
+      "rendered_unit": "\\%",
+      "rendered_value": "40",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 86"
+        }
+      ],
+      "target": {
+        "end": 4096,
+        "quote": "40\\%",
+        "start": 4092
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 4096,
+        "quote": "\\%",
+        "start": 4094
+      },
+      "value": "40"
+    },
+    {
+      "alias": "reading-slides-en_tex_n87",
+      "display": {
+        "format": ",.0f",
+        "prefix": "\\$",
+        "quantity": "annual_benefit_loss"
+      },
+      "id": "reading-slides-en_tex_n87-88",
+      "outcome": "annual benefit loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "annual_benefit_loss",
+      "rendered_unit": "",
+      "rendered_value": "10,000",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less."
+        }
+      ],
+      "target": {
+        "end": 4123,
+        "quote": "\\$10,000",
+        "start": 4115
+      },
+      "unit": "dollars per year",
+      "unit_target": {
+        "end": 4123,
+        "quote": "",
+        "start": 4123
+      },
+      "value": "10000"
+    },
+    {
+      "alias": "reading-slides-en_tex_n88",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n88_constant",
+        "suffix": "\\%"
+      },
+      "id": "reading-slides-en_tex_n88-89",
+      "outcome": "reading-slides-en.tex: \\item Context: 40\\% of SSI youth enter adult criminal justice;\\newline a birthday rule assigns the review.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n88_constant",
+      "rendered_unit": "\\%",
+      "rendered_value": "40",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 88"
+        }
+      ],
+      "target": {
+        "end": 4155,
+        "quote": "40\\%",
+        "start": 4151
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 4155,
+        "quote": "\\%",
+        "start": 4153
+      },
+      "value": "40"
+    },
+    {
+      "alias": "reading-slides-en_tex_n89",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n89_constant"
+      },
+      "id": "reading-slides-en_tex_n89-90",
+      "outcome": "reading-slides-en.tex: \\vspace{10bp}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n89_constant",
+      "rendered_unit": "",
+      "rendered_value": "10",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 89"
+        }
+      ],
+      "target": {
+        "end": 4667,
+        "quote": "10",
+        "start": 4665
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 4667,
+        "quote": "",
+        "start": 4667
+      },
+      "value": "10"
+    },
+    {
+      "alias": "reading-slides-en_tex_n90",
+      "display": {
+        "format": ".2f",
+        "quantity": "reading-slides-en_tex_n90_constant"
+      },
+      "id": "reading-slides-en_tex_n90-91",
+      "outcome": "reading-slides-en.tex: \\renewcommand{\\arraystretch}{1.25}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n90_constant",
+      "rendered_unit": "",
+      "rendered_value": "1.25",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 90"
+        }
+      ],
+      "target": {
+        "end": 4706,
+        "quote": "1.25",
+        "start": 4702
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 4706,
+        "quote": "",
+        "start": 4706
+      },
+      "value": "1.25"
+    },
+    {
+      "alias": "reading-slides-en_tex_n92",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n92_constant"
+      },
+      "id": "reading-slides-en_tex_n92-92",
+      "outcome": "reading-slides-en.tex: \\item Unit: individual; annual outcomes 1997--2017, ages 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n92_constant",
+      "rendered_unit": "",
+      "rendered_value": "1997",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 92"
+        }
+      ],
+      "target": {
+        "end": 5596,
+        "quote": "1997",
+        "start": 5592
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 5596,
+        "quote": "",
+        "start": 5596
+      },
+      "value": "1997"
+    },
+    {
+      "alias": "reading-slides-en_tex_n93",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n93_constant"
+      },
+      "id": "reading-slides-en_tex_n93-93",
+      "outcome": "reading-slides-en.tex: \\item Unit: individual; annual outcomes 1997--2017, ages 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n93_constant",
+      "rendered_unit": "",
+      "rendered_value": "2017",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 93"
+        }
+      ],
+      "target": {
+        "end": 5602,
+        "quote": "2017",
+        "start": 5598
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 5602,
+        "quote": "",
+        "start": 5602
+      },
+      "value": "2017"
+    },
+    {
+      "alias": "reading-slides-en_tex_n94",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n94_constant"
+      },
+      "id": "reading-slides-en_tex_n94-94",
+      "outcome": "reading-slides-en.tex: \\item Unit: individual; annual outcomes 1997--2017, ages 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n94_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 94"
+        }
+      ],
+      "target": {
+        "end": 5611,
+        "quote": "18",
+        "start": 5609
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 5611,
+        "quote": "",
+        "start": 5611
+      },
+      "value": "18"
+    },
+    {
+      "alias": "reading-slides-en_tex_n95",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n95_constant"
+      },
+      "id": "reading-slides-en_tex_n95-95",
+      "outcome": "reading-slides-en.tex: \\item Unit: individual; annual outcomes 1997--2017, ages 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n95_constant",
+      "rendered_unit": "",
+      "rendered_value": "38",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 95"
+        }
+      ],
+      "target": {
+        "end": 5617,
+        "quote": "38",
+        "start": 5615
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 5617,
+        "quote": "",
+        "start": 5617
+      },
+      "value": "38"
+    },
+    {
+      "alias": "reading-slides-en_tex_n91",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n91_constant"
+      },
+      "id": "reading-slides-en_tex_n91-96",
+      "outcome": "reading-slides-en.tex: \\begin{frame}{Linked SSA and criminal records over 20 years}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n91_constant",
+      "rendered_unit": "",
+      "rendered_value": "20",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 91"
+        }
+      ],
+      "target": {
+        "end": 5665,
+        "quote": "20",
+        "start": 5663
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 5665,
+        "quote": "",
+        "start": 5665
+      },
+      "value": "20"
+    },
+    {
+      "alias": "reading-slides-en_tex_n96",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n96_constant"
+      },
+      "id": "reading-slides-en_tex_n96-97",
+      "outcome": "reading-slides-en.tex: \\vspace{6bp}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n96_constant",
+      "rendered_unit": "",
+      "rendered_value": "6",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 96"
+        }
+      ],
+      "target": {
+        "end": 5952,
+        "quote": "6",
+        "start": 5951
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 5952,
+        "quote": "",
+        "start": 5952
+      },
+      "value": "6"
+    },
+    {
+      "alias": "title_incarceration_increase",
+      "display": {
+        "format": ".0f",
+        "quantity": "incarceration_increase"
+      },
+      "id": "title_incarceration_increase-98",
+      "outcome": "Relative increase in annual incarceration",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_increase",
+      "rendered_unit": "",
+      "rendered_value": "60",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "slides-en.tex: numeric occurrence 166"
+        }
+      ],
+      "target": {
+        "end": 6448,
+        "quote": "60",
+        "start": 6446
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 6448,
+        "quote": "",
+        "start": 6448
+      },
+      "value": "60"
+    },
+    {
+      "alias": "reading-slides-en_tex_n107",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n107_constant"
+      },
+      "id": "reading-slides-en_tex_n107-99",
+      "outcome": "reading-slides-en.tex: \\vspace{20bp}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n107_constant",
+      "rendered_unit": "",
+      "rendered_value": "20",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 107"
+        }
+      ],
+      "target": {
+        "end": 6716,
+        "quote": "20",
+        "start": 6714
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 6716,
+        "quote": "",
+        "start": 6716
+      },
+      "value": "20"
+    },
+    {
+      "alias": "reading-slides-en_tex_n108",
+      "display": {
+        "format": ".0f",
+        "quantity": "charges_increase",
+        "suffix": "\\%"
+      },
+      "id": "reading-slides-en_tex_n108-100",
+      "outcome": "Relative increase in criminal charges",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "charges_increase",
+      "rendered_unit": "\\%",
+      "rendered_value": "20",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "slides-en.tex: numeric occurrence 90"
+        }
+      ],
+      "target": {
+        "end": 6737,
+        "quote": "20\\%",
+        "start": 6733
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 6737,
+        "quote": "\\%",
+        "start": 6735
+      },
+      "value": "20"
+    },
+    {
+      "alias": "reading-slides-en_tex_n109",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n109_constant"
+      },
+      "id": "reading-slides-en_tex_n109-101",
+      "outcome": "reading-slides-en.tex: \\erstiles{+20\\%}{criminal charges, 1997--2017}{+60\\%}{income-generating\\\\charges}{+60\\%}{annual incarceration}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n109_constant",
+      "rendered_unit": "",
+      "rendered_value": "1997",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 109"
+        }
+      ],
+      "target": {
+        "end": 6761,
+        "quote": "1997",
+        "start": 6757
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 6761,
+        "quote": "",
+        "start": 6761
+      },
+      "value": "1997"
+    },
+    {
+      "alias": "reading-slides-en_tex_n110",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n110_constant"
+      },
+      "id": "reading-slides-en_tex_n110-102",
+      "outcome": "reading-slides-en.tex: \\erstiles{+20\\%}{criminal charges, 1997--2017}{+60\\%}{income-generating\\\\charges}{+60\\%}{annual incarceration}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n110_constant",
+      "rendered_unit": "",
+      "rendered_value": "2017",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 110"
+        }
+      ],
+      "target": {
+        "end": 6767,
+        "quote": "2017",
+        "start": 6763
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 6767,
+        "quote": "",
+        "start": 6767
+      },
+      "value": "2017"
+    },
+    {
+      "alias": "reading-slides-en_tex_n111",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n111_constant",
+        "suffix": "\\%"
+      },
+      "id": "reading-slides-en_tex_n111-103",
+      "outcome": "reading-slides-en.tex: \\erstiles{+20\\%}{criminal charges, 1997--2017}{+60\\%}{income-generating\\\\charges}{+60\\%}{annual incarceration}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n111_constant",
+      "rendered_unit": "\\%",
+      "rendered_value": "60",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 111"
+        }
+      ],
+      "target": {
+        "end": 6774,
+        "quote": "60\\%",
+        "start": 6770
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 6774,
+        "quote": "\\%",
+        "start": 6772
+      },
+      "value": "60"
+    },
+    {
+      "alias": "reading-slides-en_tex_n112",
+      "display": {
+        "format": ".0f",
+        "quantity": "incarceration_increase",
+        "suffix": "\\%"
+      },
+      "id": "reading-slides-en_tex_n112-104",
+      "outcome": "Relative increase in annual incarceration",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_increase",
+      "rendered_unit": "\\%",
+      "rendered_value": "60",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "slides-en.tex: numeric occurrence 166"
+        }
+      ],
+      "target": {
+        "end": 6809,
+        "quote": "60\\%",
+        "start": 6805
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 6809,
+        "quote": "\\%",
+        "start": 6807
+      },
+      "value": "60"
+    },
+    {
+      "alias": "reading-slides-en_tex_n113",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n113_constant"
+      },
+      "id": "reading-slides-en_tex_n113-105",
+      "outcome": "reading-slides-en.tex: \\vspace{24bp}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n113_constant",
+      "rendered_unit": "",
+      "rendered_value": "24",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 113"
+        }
+      ],
+      "target": {
+        "end": 7166,
+        "quote": "24",
+        "start": 7164
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 7166,
+        "quote": "",
+        "start": 7166
+      },
+      "value": "24"
+    },
+    {
+      "alias": "reading-slides-en_tex_n114",
+      "display": {
+        "format": ".1f",
+        "quantity": "illicit_income_charge_change",
+        "suffix": " points"
+      },
+      "id": "reading-slides-en_tex_n114-106",
+      "outcome": "illicit income charge change",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "illicit_income_charge_change",
+      "rendered_unit": " points",
+      "rendered_value": "9.3",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "memo-en.md: 2. **Crime replaces lost income more often than work.** Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and of steady work at minimum-wage earnings by 4.4 points."
+        }
+      ],
+      "target": {
+        "end": 7210,
+        "quote": "9.3 points",
+        "start": 7200
+      },
+      "unit": "percentage points",
+      "unit_target": {
+        "end": 7210,
+        "quote": " points",
+        "start": 7203
+      },
+      "value": "9.3"
+    },
+    {
+      "alias": "reading-slides-en_tex_n115",
+      "display": {
+        "format": ".1f",
+        "quantity": "steady_employment_change",
+        "suffix": " points"
+      },
+      "id": "reading-slides-en_tex_n115-107",
+      "outcome": "steady employment change",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "steady_employment_change",
+      "rendered_unit": " points",
+      "rendered_value": "4.4",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "memo-en.md: 2. **Crime replaces lost income more often than work.** Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and of steady work at minimum-wage earnings by 4.4 points."
+        }
+      ],
+      "target": {
+        "end": 7240,
+        "quote": "4.4 points",
+        "start": 7230
+      },
+      "unit": "percentage points",
+      "unit_target": {
+        "end": 7240,
+        "quote": " points",
+        "start": 7233
+      },
+      "value": "4.4"
+    },
+    {
+      "alias": "title_social_loss",
+      "display": {
+        "format": ",.0f",
+        "quantity": "social_loss"
+      },
+      "id": "title_social_loss-108",
+      "outcome": "social_loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "social_loss",
+      "rendered_unit": "",
+      "rendered_value": "77,500",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 7328,
+        "quote": "77,500",
+        "start": 7322
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 7328,
+        "quote": "",
+        "start": 7328
+      },
+      "value": "77500"
+    },
+    {
+      "alias": "reading-slides-en_tex_n116",
+      "display": {
+        "format": ",.0f",
+        "prefix": "\\$",
+        "quantity": "net_government_saving"
+      },
+      "id": "reading-slides-en_tex_n116-109",
+      "outcome": "net_government_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "net_government_saving",
+      "rendered_unit": "",
+      "rendered_value": "8,100",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 7722,
+        "quote": "\\$8,100",
+        "start": 7715
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 7722,
+        "quote": "",
+        "start": 7722
+      },
+      "value": "8100"
+    },
+    {
+      "alias": "reading-slides-en_tex_n117",
+      "display": {
+        "format": ",.0f",
+        "prefix": "\\$",
+        "quantity": "social_loss"
+      },
+      "id": "reading-slides-en_tex_n117-110",
+      "outcome": "social_loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "social_loss",
+      "rendered_unit": "",
+      "rendered_value": "77,500",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 7750,
+        "quote": "\\$77,500",
+        "start": 7742
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 7750,
+        "quote": "",
+        "start": 7750
+      },
+      "value": "77500"
+    },
+    {
+      "alias": "reading-slides-en_tex_n118",
+      "display": {
+        "format": ",.0f",
+        "prefix": "\\$",
+        "quantity": "gross_saving"
+      },
+      "id": "reading-slides-en_tex_n118-111",
+      "outcome": "gross_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "gross_saving",
+      "rendered_unit": "",
+      "rendered_value": "49,100",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 7797,
+        "quote": "\\$49,100",
+        "start": 7789
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 7797,
+        "quote": "",
+        "start": 7797
+      },
+      "value": "49100"
+    },
+    {
+      "alias": "reading-slides-en_tex_n119",
+      "display": {
+        "format": ",.0f",
+        "prefix": "\\$",
+        "quantity": "enforcement_cost"
+      },
+      "id": "reading-slides-en_tex_n119-112",
+      "outcome": "enforcement_cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "enforcement_cost",
+      "rendered_unit": "",
+      "rendered_value": "41,000",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 7834,
+        "quote": "\\$41,000",
+        "start": 7826
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 7834,
+        "quote": "",
+        "start": 7834
+      },
+      "value": "41000"
+    },
+    {
+      "alias": "reading-slides-en_tex_n120",
+      "display": {
+        "format": ".1f",
+        "quantity": "mvpf"
+      },
+      "id": "reading-slides-en_tex_n120-113",
+      "outcome": "mvpf",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "mvpf",
+      "rendered_unit": "",
+      "rendered_value": "5.6",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: The fix is simple. Stop removing teenagers at the age-18 review, and let benefits end the way they already do for adults: when earnings rise above the program's limit. Every dollar the government spends on these young people returns $5.60 in value to them, and far more once the victims who are spared are counted."
+        }
+      ],
+      "target": {
+        "end": 7867,
+        "quote": "5.6",
+        "start": 7864
+      },
+      "unit": "dollars per net public dollar",
+      "unit_target": {
+        "end": 7867,
+        "quote": "",
+        "start": 7867
+      },
+      "value": "5.60"
+    },
+    {
+      "alias": "reading-slides-en_tex_n121",
+      "display": {
+        "format": ".1f",
+        "quantity": "mvpf_with_victims"
+      },
+      "id": "reading-slides-en_tex_n121-114",
+      "outcome": "mvpf with victims",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "mvpf_with_victims",
+      "rendered_unit": "",
+      "rendered_value": "16.1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "memo-en.md: The marginal value of public funds of youth SSI is 5.6: each dollar of net government cost delivers $5.60 to recipients. Counting victim costs, the value is 16.1."
+        }
+      ],
+      "target": {
+        "end": 7891,
+        "quote": "16.1",
+        "start": 7887
+      },
+      "unit": "dollars per net public dollar",
+      "unit_target": {
+        "end": 7891,
+        "quote": "",
+        "start": 7891
+      },
+      "value": "16.1"
+    },
+    {
+      "alias": "reading-slides-en_tex_n122",
+      "display": {
+        "format": ".0f",
+        "quantity": "reading-slides-en_tex_n122_constant"
+      },
+      "id": "reading-slides-en_tex_n122-115",
+      "outcome": "reading-slides-en.tex: \\item Sharp rule-based cutoff; first SSA--CJARS linkage over 20 years.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n122_constant",
+      "rendered_unit": "",
+      "rendered_value": "20",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 122"
+        }
+      ],
+      "target": {
+        "end": 8478,
+        "quote": "20",
+        "start": 8476
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 8478,
+        "quote": "",
+        "start": 8478
+      },
+      "value": "20"
+    }
+  ],
+  "output": "skills/econ-writing/references/models/reading-slides-en.tex",
+  "quantities": {
+    "annual_benefit_loss": {
+      "formula": null,
+      "input_ids": [],
+      "label": "annual benefit loss",
+      "outcome": "annual benefit loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "annual_benefit_loss",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less."
+        }
+      ],
+      "unit": "dollars per year",
+      "value": "10000"
+    },
+    "charges_increase": {
+      "formula": null,
+      "input_ids": [],
+      "label": "Relative increase in criminal charges",
+      "outcome": "Relative increase in criminal charges",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "charges_increase",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "slides-en.tex: numeric occurrence 90"
+        }
+      ],
+      "unit": "percent",
+      "value": "20"
+    },
+    "column-en_md_n4_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less.",
+      "outcome": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-en_md_n4_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: numeric occurrence 4"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "enforcement_cost": {
+      "formula": "police_court_cost + incarceration_cost",
+      "input_ids": [
+        "police_court_cost",
+        "incarceration_cost"
+      ],
+      "label": "enforcement cost",
+      "outcome": "enforcement_cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "enforcement_cost",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "41000"
+    },
+    "gross_saving": {
+      "formula": "ssi_saving + medicaid_saving + tax_gain",
+      "input_ids": [
+        "ssi_saving",
+        "medicaid_saving",
+        "tax_gain"
+      ],
+      "label": "gross saving",
+      "outcome": "gross_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "gross_saving",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "49100"
+    },
+    "illicit_income_charge_change": {
+      "formula": null,
+      "input_ids": [],
+      "label": "illicit income charge change",
+      "outcome": "illicit income charge change",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "illicit_income_charge_change",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "memo-en.md: 2. **Crime replaces lost income more often than work.** Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and of steady work at minimum-wage earnings by 4.4 points."
+        }
+      ],
+      "unit": "percentage points",
+      "value": "9.3"
+    },
+    "incarceration_cost": {
+      "formula": null,
+      "input_ids": [],
+      "label": "incarceration cost",
+      "outcome": "incarceration cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_cost",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "30200"
+    },
+    "incarceration_increase": {
+      "formula": null,
+      "input_ids": [],
+      "label": "Relative increase in annual incarceration",
+      "outcome": "Relative increase in annual incarceration",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_increase",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "slides-en.tex: numeric occurrence 166"
+        }
+      ],
+      "unit": "percent",
+      "value": "60"
+    },
+    "medicaid_saving": {
+      "formula": null,
+      "input_ids": [],
+      "label": "medicaid saving",
+      "outcome": "medicaid saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "medicaid_saving",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "8400"
+    },
+    "mvpf": {
+      "formula": null,
+      "input_ids": [],
+      "label": "mvpf",
+      "outcome": "mvpf",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "mvpf",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: The fix is simple. Stop removing teenagers at the age-18 review, and let benefits end the way they already do for adults: when earnings rise above the program's limit. Every dollar the government spends on these young people returns $5.60 in value to them, and far more once the victims who are spared are counted."
+        }
+      ],
+      "unit": "dollars per net public dollar",
+      "value": "5.60"
+    },
+    "mvpf_with_victims": {
+      "formula": null,
+      "input_ids": [],
+      "label": "mvpf with victims",
+      "outcome": "mvpf with victims",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "mvpf_with_victims",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "memo-en.md: The marginal value of public funds of youth SSI is 5.6: each dollar of net government cost delivers $5.60 to recipients. Counting victim costs, the value is 16.1."
+        }
+      ],
+      "unit": "dollars per net public dollar",
+      "value": "16.1"
+    },
+    "net_government_saving": {
+      "formula": "gross_saving - enforcement_cost",
+      "input_ids": [
+        "gross_saving",
+        "enforcement_cost"
+      ],
+      "label": "net government saving",
+      "outcome": "net_government_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "net_government_saving",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "8100"
+    },
+    "police_court_cost": {
+      "formula": null,
+      "input_ids": [],
+      "label": "police court cost",
+      "outcome": "police court cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "police_court_cost",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "10800"
+    },
+    "reading-slides-en_tex_n107_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\vspace{20bp}",
+      "outcome": "reading-slides-en.tex: \\vspace{20bp}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n107_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 107"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "20"
+    },
+    "reading-slides-en_tex_n109_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\erstiles{+20\\%}{criminal charges, 1997--2017}{+60\\%}{income-generating\\\\charges}{+60\\%}{annual incarceration}",
+      "outcome": "reading-slides-en.tex: \\erstiles{+20\\%}{criminal charges, 1997--2017}{+60\\%}{income-generating\\\\charges}{+60\\%}{annual incarceration}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n109_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 109"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1997"
+    },
+    "reading-slides-en_tex_n10_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt.",
+      "outcome": "reading-slides-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n10_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 10"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "28"
+    },
+    "reading-slides-en_tex_n110_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\erstiles{+20\\%}{criminal charges, 1997--2017}{+60\\%}{income-generating\\\\charges}{+60\\%}{annual incarceration}",
+      "outcome": "reading-slides-en.tex: \\erstiles{+20\\%}{criminal charges, 1997--2017}{+60\\%}{income-generating\\\\charges}{+60\\%}{annual incarceration}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n110_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 110"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2017"
+    },
+    "reading-slides-en_tex_n111_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\erstiles{+20\\%}{criminal charges, 1997--2017}{+60\\%}{income-generating\\\\charges}{+60\\%}{annual incarceration}",
+      "outcome": "reading-slides-en.tex: \\erstiles{+20\\%}{criminal charges, 1997--2017}{+60\\%}{income-generating\\\\charges}{+60\\%}{annual incarceration}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n111_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 111"
+        }
+      ],
+      "unit": "percent",
+      "value": "60"
+    },
+    "reading-slides-en_tex_n113_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\vspace{24bp}",
+      "outcome": "reading-slides-en.tex: \\vspace{24bp}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n113_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 113"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "24"
+    },
+    "reading-slides-en_tex_n11_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt.",
+      "outcome": "reading-slides-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n11_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 11"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "32"
+    },
+    "reading-slides-en_tex_n122_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\item Sharp rule-based cutoff; first SSA--CJARS linkage over 20 years.",
+      "outcome": "reading-slides-en.tex: \\item Sharp rule-based cutoff; first SSA--CJARS linkage over 20 years.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n122_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 122"
+        }
+      ],
+      "unit": "years",
+      "value": "20"
+    },
+    "reading-slides-en_tex_n12_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\documentclass[unicode, t, 12pt, aspectratio=169, unknownkeysallowed]{beamer}",
+      "outcome": "reading-slides-en.tex: \\documentclass[unicode, t, 12pt, aspectratio=169, unknownkeysallowed]{beamer}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n12_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 12"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "12"
+    },
+    "reading-slides-en_tex_n13_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\documentclass[unicode, t, 12pt, aspectratio=169, unknownkeysallowed]{beamer}",
+      "outcome": "reading-slides-en.tex: \\documentclass[unicode, t, 12pt, aspectratio=169, unknownkeysallowed]{beamer}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n13_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 13"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "169"
+    },
+    "reading-slides-en_tex_n14_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\usepackage[haranoaji,deluxe,scale=1]{luatexja-preset}",
+      "outcome": "reading-slides-en.tex: \\usepackage[haranoaji,deluxe,scale=1]{luatexja-preset}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n14_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 14"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1"
+    },
+    "reading-slides-en_tex_n15_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\definecolor{Waseda}{HTML}{922E41}",
+      "outcome": "reading-slides-en.tex: \\definecolor{Waseda}{HTML}{922E41}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n15_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 15"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "922"
+    },
+    "reading-slides-en_tex_n16_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\definecolor{Waseda}{HTML}{922E41}",
+      "outcome": "reading-slides-en.tex: \\definecolor{Waseda}{HTML}{922E41}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n16_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 16"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "41"
+    },
+    "reading-slides-en_tex_n17_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\definecolor{Orange}{HTML}{CF4A30}",
+      "outcome": "reading-slides-en.tex: \\definecolor{Orange}{HTML}{CF4A30}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n17_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 17"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "4"
+    },
+    "reading-slides-en_tex_n18_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\definecolor{Orange}{HTML}{CF4A30}",
+      "outcome": "reading-slides-en.tex: \\definecolor{Orange}{HTML}{CF4A30}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n18_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 18"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "30"
+    },
+    "reading-slides-en_tex_n19_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\geometry{paperwidth=960bp,paperheight=540bp}",
+      "outcome": "reading-slides-en.tex: \\geometry{paperwidth=960bp,paperheight=540bp}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n19_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 19"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "960"
+    },
+    "reading-slides-en_tex_n1_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "outcome": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n1_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 1"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1"
+    },
+    "reading-slides-en_tex_n20_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\geometry{paperwidth=960bp,paperheight=540bp}",
+      "outcome": "reading-slides-en.tex: \\geometry{paperwidth=960bp,paperheight=540bp}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n20_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 20"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "540"
+    },
+    "reading-slides-en_tex_n21_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\setbeamersize{text margin left=54bp,text margin right=54bp}",
+      "outcome": "reading-slides-en.tex: \\setbeamersize{text margin left=54bp,text margin right=54bp}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n21_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 21"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "54"
+    },
+    "reading-slides-en_tex_n22_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\setbeamersize{text margin left=54bp,text margin right=54bp}",
+      "outcome": "reading-slides-en.tex: \\setbeamersize{text margin left=54bp,text margin right=54bp}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n22_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 22"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "54"
+    },
+    "reading-slides-en_tex_n23_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\newcommand{\\ersbodyfontsize}{32}\\newcommand{\\ersbodyleading}{40}",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\ersbodyfontsize}{32}\\newcommand{\\ersbodyleading}{40}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n23_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 23"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "32"
+    },
+    "reading-slides-en_tex_n24_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\newcommand{\\ersbodyfontsize}{32}\\newcommand{\\ersbodyleading}{40}",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\ersbodyfontsize}{32}\\newcommand{\\ersbodyleading}{40}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n24_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 24"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "40"
+    },
+    "reading-slides-en_tex_n25_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\newcommand{\\ersframetitlefont}{\\fontsize{36}{44}\\selectfont}",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\ersframetitlefont}{\\fontsize{36}{44}\\selectfont}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n25_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 25"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "36"
+    },
+    "reading-slides-en_tex_n26_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\newcommand{\\ersframetitlefont}{\\fontsize{36}{44}\\selectfont}",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\ersframetitlefont}{\\fontsize{36}{44}\\selectfont}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n26_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 26"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "44"
+    },
+    "reading-slides-en_tex_n27_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\newcommand{\\erstitlefont}{\\fontsize{44}{54}\\selectfont}",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\erstitlefont}{\\fontsize{44}{54}\\selectfont}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n27_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 27"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "44"
+    },
+    "reading-slides-en_tex_n28_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\newcommand{\\erstitlefont}{\\fontsize{44}{54}\\selectfont}",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\erstitlefont}{\\fontsize{44}{54}\\selectfont}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n28_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 28"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "54"
+    },
+    "reading-slides-en_tex_n29_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\DeclareMathSizes{32}{32}{22}{16}",
+      "outcome": "reading-slides-en.tex: \\DeclareMathSizes{32}{32}{22}{16}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n29_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 29"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "32"
+    },
+    "reading-slides-en_tex_n2_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "outcome": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n2_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 2"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "5"
+    },
+    "reading-slides-en_tex_n30_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\DeclareMathSizes{32}{32}{22}{16}",
+      "outcome": "reading-slides-en.tex: \\DeclareMathSizes{32}{32}{22}{16}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n30_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 30"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "32"
+    },
+    "reading-slides-en_tex_n31_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\DeclareMathSizes{32}{32}{22}{16}",
+      "outcome": "reading-slides-en.tex: \\DeclareMathSizes{32}{32}{22}{16}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n31_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 31"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "22"
+    },
+    "reading-slides-en_tex_n32_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\DeclareMathSizes{32}{32}{22}{16}",
+      "outcome": "reading-slides-en.tex: \\DeclareMathSizes{32}{32}{22}{16}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n32_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 32"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "16"
+    },
+    "reading-slides-en_tex_n33_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\newcommand{\\ersbodyfontsize}{28}\\newcommand{\\ersbodyleading}{35}",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\ersbodyfontsize}{28}\\newcommand{\\ersbodyleading}{35}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n33_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 33"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "28"
+    },
+    "reading-slides-en_tex_n34_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\newcommand{\\ersbodyfontsize}{28}\\newcommand{\\ersbodyleading}{35}",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\ersbodyfontsize}{28}\\newcommand{\\ersbodyleading}{35}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n34_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 34"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "35"
+    },
+    "reading-slides-en_tex_n35_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\newcommand{\\ersframetitlefont}{\\fontsize{32}{40}\\selectfont}",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\ersframetitlefont}{\\fontsize{32}{40}\\selectfont}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n35_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 35"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "32"
+    },
+    "reading-slides-en_tex_n36_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\newcommand{\\ersframetitlefont}{\\fontsize{32}{40}\\selectfont}",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\ersframetitlefont}{\\fontsize{32}{40}\\selectfont}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n36_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 36"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "40"
+    },
+    "reading-slides-en_tex_n37_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\newcommand{\\erstitlefont}{\\fontsize{40}{48}\\selectfont}",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\erstitlefont}{\\fontsize{40}{48}\\selectfont}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n37_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 37"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "40"
+    },
+    "reading-slides-en_tex_n38_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\newcommand{\\erstitlefont}{\\fontsize{40}{48}\\selectfont}",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\erstitlefont}{\\fontsize{40}{48}\\selectfont}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n38_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 38"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "48"
+    },
+    "reading-slides-en_tex_n39_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\DeclareMathSizes{28}{28}{20}{14}",
+      "outcome": "reading-slides-en.tex: \\DeclareMathSizes{28}{28}{20}{14}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n39_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 39"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "28"
+    },
+    "reading-slides-en_tex_n3_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "outcome": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n3_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 3"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2022"
+    },
+    "reading-slides-en_tex_n40_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\DeclareMathSizes{28}{28}{20}{14}",
+      "outcome": "reading-slides-en.tex: \\DeclareMathSizes{28}{28}{20}{14}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n40_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 40"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "28"
+    },
+    "reading-slides-en_tex_n41_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\DeclareMathSizes{28}{28}{20}{14}",
+      "outcome": "reading-slides-en.tex: \\DeclareMathSizes{28}{28}{20}{14}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n41_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 41"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "20"
+    },
+    "reading-slides-en_tex_n42_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\DeclareMathSizes{28}{28}{20}{14}",
+      "outcome": "reading-slides-en.tex: \\DeclareMathSizes{28}{28}{20}{14}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n42_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 42"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "14"
+    },
+    "reading-slides-en_tex_n43_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\definecolor{Control}{HTML}{9A9A9A}",
+      "outcome": "reading-slides-en.tex: \\definecolor{Control}{HTML}{9A9A9A}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n43_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 43"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "9"
+    },
+    "reading-slides-en_tex_n44_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\definecolor{Control}{HTML}{9A9A9A}",
+      "outcome": "reading-slides-en.tex: \\definecolor{Control}{HTML}{9A9A9A}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n44_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 44"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "9"
+    },
+    "reading-slides-en_tex_n45_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\definecolor{Control}{HTML}{9A9A9A}",
+      "outcome": "reading-slides-en.tex: \\definecolor{Control}{HTML}{9A9A9A}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n45_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 45"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "9"
+    },
+    "reading-slides-en_tex_n46_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\newcommand{\\ersbig}{\\fontsize{60}{66}\\selectfont\\bfseries}",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\ersbig}{\\fontsize{60}{66}\\selectfont\\bfseries}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n46_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 46"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "60"
+    },
+    "reading-slides-en_tex_n47_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\newcommand{\\ersbig}{\\fontsize{60}{66}\\selectfont\\bfseries}",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\ersbig}{\\fontsize{60}{66}\\selectfont\\bfseries}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n47_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 47"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "66"
+    },
+    "reading-slides-en_tex_n48_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}",
+      "outcome": "reading-slides-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n48_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 48"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1"
+    },
+    "reading-slides-en_tex_n49_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}",
+      "outcome": "reading-slides-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n49_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 49"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1"
+    },
+    "reading-slides-en_tex_n4_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "outcome": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n4_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 4"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "137"
+    },
+    "reading-slides-en_tex_n50_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}",
+      "outcome": "reading-slides-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n50_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 50"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2"
+    },
+    "reading-slides-en_tex_n51_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}",
+      "outcome": "reading-slides-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n51_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 51"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2"
+    },
+    "reading-slides-en_tex_n52_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}",
+      "outcome": "reading-slides-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n52_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 52"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "3"
+    },
+    "reading-slides-en_tex_n53_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}",
+      "outcome": "reading-slides-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n53_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 53"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "3"
+    },
+    "reading-slides-en_tex_n54_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\newcommand{\\erstile}[3]{%",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\erstile}[3]{%",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n54_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 54"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "3"
+    },
+    "reading-slides-en_tex_n55_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);",
+      "outcome": "reading-slides-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n55_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 55"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2"
+    },
+    "reading-slides-en_tex_n56_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);",
+      "outcome": "reading-slides-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n56_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 56"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "10"
+    },
+    "reading-slides-en_tex_n57_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);",
+      "outcome": "reading-slides-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n57_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 57"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1"
+    },
+    "reading-slides-en_tex_n58_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);",
+      "outcome": "reading-slides-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n58_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 58"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "0"
+    },
+    "reading-slides-en_tex_n59_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);",
+      "outcome": "reading-slides-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n59_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 59"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "268250"
+    },
+    "reading-slides-en_tex_n5_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "outcome": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n5_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 5"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "4"
+    },
+    "reading-slides-en_tex_n60_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\node[Waseda] at (#1+134,170) {\\ersbig #2};",
+      "outcome": "reading-slides-en.tex: \\node[Waseda] at (#1+134,170) {\\ersbig #2};",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n60_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 60"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1"
+    },
+    "reading-slides-en_tex_n61_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\node[Waseda] at (#1+134,170) {\\ersbig #2};",
+      "outcome": "reading-slides-en.tex: \\node[Waseda] at (#1+134,170) {\\ersbig #2};",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n61_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 61"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "134170"
+    },
+    "reading-slides-en_tex_n62_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\node[Waseda] at (#1+134,170) {\\ersbig #2};",
+      "outcome": "reading-slides-en.tex: \\node[Waseda] at (#1+134,170) {\\ersbig #2};",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n62_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 62"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2"
+    },
+    "reading-slides-en_tex_n63_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\node[text width=236bp,align=center] at (#1+134,70) {#3};}",
+      "outcome": "reading-slides-en.tex: \\node[text width=236bp,align=center] at (#1+134,70) {#3};}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n63_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 63"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "236"
+    },
+    "reading-slides-en_tex_n64_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\node[text width=236bp,align=center] at (#1+134,70) {#3};}",
+      "outcome": "reading-slides-en.tex: \\node[text width=236bp,align=center] at (#1+134,70) {#3};}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n64_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 64"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1"
+    },
+    "reading-slides-en_tex_n65_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\node[text width=236bp,align=center] at (#1+134,70) {#3};}",
+      "outcome": "reading-slides-en.tex: \\node[text width=236bp,align=center] at (#1+134,70) {#3};}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n65_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 65"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "134"
+    },
+    "reading-slides-en_tex_n66_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\node[text width=236bp,align=center] at (#1+134,70) {#3};}",
+      "outcome": "reading-slides-en.tex: \\node[text width=236bp,align=center] at (#1+134,70) {#3};}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n66_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 66"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "70"
+    },
+    "reading-slides-en_tex_n67_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\node[text width=236bp,align=center] at (#1+134,70) {#3};}",
+      "outcome": "reading-slides-en.tex: \\node[text width=236bp,align=center] at (#1+134,70) {#3};}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n67_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 67"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "3"
+    },
+    "reading-slides-en_tex_n68_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\newcommand{\\erstiles}[6]{%",
+      "outcome": "reading-slides-en.tex: \\newcommand{\\erstiles}[6]{%",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n68_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 68"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "6"
+    },
+    "reading-slides-en_tex_n69_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\begin{tikzpicture}[x=1bp,y=1bp]",
+      "outcome": "reading-slides-en.tex: \\begin{tikzpicture}[x=1bp,y=1bp]",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n69_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 69"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1"
+    },
+    "reading-slides-en_tex_n6_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "outcome": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n6_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 6"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2263"
+    },
+    "reading-slides-en_tex_n70_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\begin{tikzpicture}[x=1bp,y=1bp]",
+      "outcome": "reading-slides-en.tex: \\begin{tikzpicture}[x=1bp,y=1bp]",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n70_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 70"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1"
+    },
+    "reading-slides-en_tex_n71_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "outcome": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n71_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 71"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "0"
+    },
+    "reading-slides-en_tex_n72_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "outcome": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n72_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 72"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1"
+    },
+    "reading-slides-en_tex_n73_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "outcome": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n73_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 73"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2"
+    },
+    "reading-slides-en_tex_n74_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "outcome": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n74_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 74"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "284"
+    },
+    "reading-slides-en_tex_n75_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "outcome": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n75_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 75"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "3"
+    },
+    "reading-slides-en_tex_n76_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "outcome": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n76_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 76"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "4"
+    },
+    "reading-slides-en_tex_n77_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "outcome": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n77_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 77"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "568"
+    },
+    "reading-slides-en_tex_n78_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "outcome": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n78_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 78"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "5"
+    },
+    "reading-slides-en_tex_n79_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "outcome": "reading-slides-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n79_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 79"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "6"
+    },
+    "reading-slides-en_tex_n7_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "outcome": "reading-slides-en.tex: % Model reading deck (English), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n7_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 7"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2307"
+    },
+    "reading-slides-en_tex_n80_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\subtitle{Deshpande and Mueller-Smith (2022)}",
+      "outcome": "reading-slides-en.tex: \\subtitle{Deshpande and Mueller-Smith (2022)}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n80_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 80"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2022"
+    },
+    "reading-slides-en_tex_n81_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\institute{\\textit{Quarterly Journal of Economics} 137(4), 2022}",
+      "outcome": "reading-slides-en.tex: \\institute{\\textit{Quarterly Journal of Economics} 137(4), 2022}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n81_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 81"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "137"
+    },
+    "reading-slides-en_tex_n82_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\institute{\\textit{Quarterly Journal of Economics} 137(4), 2022}",
+      "outcome": "reading-slides-en.tex: \\institute{\\textit{Quarterly Journal of Economics} 137(4), 2022}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n82_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 82"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "4"
+    },
+    "reading-slides-en_tex_n83_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\institute{\\textit{Quarterly Journal of Economics} 137(4), 2022}",
+      "outcome": "reading-slides-en.tex: \\institute{\\textit{Quarterly Journal of Economics} 137(4), 2022}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n83_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 83"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2022"
+    },
+    "reading-slides-en_tex_n84_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\begin{frame}{Does losing SSI at 18 raise adult crime?}",
+      "outcome": "reading-slides-en.tex: \\begin{frame}{Does losing SSI at 18 raise adult crime?}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n84_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 84"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "reading-slides-en_tex_n85_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\item Policy: the age-18 review removes 40\\% of recipients and \\$10,000 a year.",
+      "outcome": "reading-slides-en.tex: \\item Policy: the age-18 review removes 40\\% of recipients and \\$10,000 a year.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n85_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 85"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "reading-slides-en_tex_n86_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\item Policy: the age-18 review removes 40\\% of recipients and \\$10,000 a year.",
+      "outcome": "reading-slides-en.tex: \\item Policy: the age-18 review removes 40\\% of recipients and \\$10,000 a year.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n86_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 86"
+        }
+      ],
+      "unit": "percent",
+      "value": "40"
+    },
+    "reading-slides-en_tex_n88_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\item Context: 40\\% of SSI youth enter adult criminal justice;\\newline a birthday rule assigns the review.",
+      "outcome": "reading-slides-en.tex: \\item Context: 40\\% of SSI youth enter adult criminal justice;\\newline a birthday rule assigns the review.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n88_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 88"
+        }
+      ],
+      "unit": "percent",
+      "value": "40"
+    },
+    "reading-slides-en_tex_n89_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\vspace{10bp}",
+      "outcome": "reading-slides-en.tex: \\vspace{10bp}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n89_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 89"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "10"
+    },
+    "reading-slides-en_tex_n8_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt.",
+      "outcome": "reading-slides-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n8_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 8"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "960"
+    },
+    "reading-slides-en_tex_n90_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\renewcommand{\\arraystretch}{1.25}",
+      "outcome": "reading-slides-en.tex: \\renewcommand{\\arraystretch}{1.25}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n90_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 90"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1.25"
+    },
+    "reading-slides-en_tex_n91_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\begin{frame}{Linked SSA and criminal records over 20 years}",
+      "outcome": "reading-slides-en.tex: \\begin{frame}{Linked SSA and criminal records over 20 years}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n91_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 91"
+        }
+      ],
+      "unit": "years",
+      "value": "20"
+    },
+    "reading-slides-en_tex_n92_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\item Unit: individual; annual outcomes 1997--2017, ages 18 to 38.",
+      "outcome": "reading-slides-en.tex: \\item Unit: individual; annual outcomes 1997--2017, ages 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n92_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 92"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "1997"
+    },
+    "reading-slides-en_tex_n93_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\item Unit: individual; annual outcomes 1997--2017, ages 18 to 38.",
+      "outcome": "reading-slides-en.tex: \\item Unit: individual; annual outcomes 1997--2017, ages 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n93_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 93"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "2017"
+    },
+    "reading-slides-en_tex_n94_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\item Unit: individual; annual outcomes 1997--2017, ages 18 to 38.",
+      "outcome": "reading-slides-en.tex: \\item Unit: individual; annual outcomes 1997--2017, ages 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n94_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 94"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "18"
+    },
+    "reading-slides-en_tex_n95_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\item Unit: individual; annual outcomes 1997--2017, ages 18 to 38.",
+      "outcome": "reading-slides-en.tex: \\item Unit: individual; annual outcomes 1997--2017, ages 18 to 38.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n95_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 95"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "38"
+    },
+    "reading-slides-en_tex_n96_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: \\vspace{6bp}",
+      "outcome": "reading-slides-en.tex: \\vspace{6bp}",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n96_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 96"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "6"
+    },
+    "reading-slides-en_tex_n9_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "reading-slides-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt.",
+      "outcome": "reading-slides-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "reading-slides-en_tex_n9_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "reading-slides-en.tex: numeric occurrence 9"
+        }
+      ],
+      "unit": "presentation or bibliographic constant",
+      "value": "540"
+    },
+    "social_loss": {
+      "formula": "victim_cost - net_government_saving",
+      "input_ids": [
+        "victim_cost",
+        "net_government_saving"
+      ],
+      "label": "social loss",
+      "outcome": "social_loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "social_loss",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "77500"
+    },
+    "ssi_saving": {
+      "formula": null,
+      "input_ids": [],
+      "label": "ssi saving",
+      "outcome": "ssi saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "ssi_saving",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "37700"
+    },
+    "steady_employment_change": {
+      "formula": null,
+      "input_ids": [],
+      "label": "steady employment change",
+      "outcome": "steady employment change",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "steady_employment_change",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "memo-en.md: 2. **Crime replaces lost income more often than work.** Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and of steady work at minimum-wage earnings by 4.4 points."
+        }
+      ],
+      "unit": "percentage points",
+      "value": "4.4"
+    },
+    "tax_gain": {
+      "formula": null,
+      "input_ids": [],
+      "label": "tax gain",
+      "outcome": "tax gain",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "tax_gain",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "3000"
+    },
+    "victim_cost": {
+      "formula": null,
+      "input_ids": [],
+      "label": "victim cost",
+      "outcome": "victim cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "victim_cost",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "unit": "dollars per removal",
+      "value": "85600"
+    }
+  },
+  "schema": "ers-scalar-trace-v1",
+  "specification": {
+    "path": "skills/econ-writing/references/models/quantities.json",
+    "sha256": "6ce949f5abd1cc1dd16adbf5c2f83f4b7c96647e793da71de625205c60324b32"
+  },
+  "template": {
+    "sha256": "a9f36f2851429c4a6eb6d54388850bffd81e699f623f672473de665ae00564a2"
+  }
+}

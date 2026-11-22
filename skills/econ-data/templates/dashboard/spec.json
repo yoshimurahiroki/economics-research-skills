@@ -1,0 +1,408 @@
+{
+  "data": {
+    "label": "店舗月の合成データ",
+    "version": "0d3949e30fb1476de1562cf346005687f79e1d0f38b21b0dfcdbb8d3ed34197c"
+  },
+  "dimensions": {
+    "group": {
+      "label": "店舗群",
+      "options": [
+        {
+          "id": "all",
+          "label": "全店"
+        },
+        {
+          "id": "A",
+          "label": "A店"
+        },
+        {
+          "id": "B",
+          "label": "B店"
+        }
+      ]
+    },
+    "period": {
+      "label": "期間",
+      "options": [
+        {
+          "id": "all",
+          "label": "全期間"
+        },
+        {
+          "id": "jan-feb",
+          "label": "2020-01〜2020-02"
+        },
+        {
+          "id": "feb-apr",
+          "label": "2020-02〜2020-04"
+        },
+        {
+          "id": "jan",
+          "label": "2020-01"
+        }
+      ]
+    },
+    "region": {
+      "label": "地域",
+      "options": [
+        {
+          "id": "all",
+          "label": "全地域"
+        },
+        {
+          "id": "001",
+          "label": "地域001"
+        },
+        {
+          "id": "002",
+          "label": "地域002"
+        },
+        {
+          "id": "003",
+          "label": "地域003"
+        }
+      ]
+    },
+    "sample": {
+      "label": "標本",
+      "options": [
+        {
+          "id": "original",
+          "label": "P11の店舗月"
+        },
+        {
+          "id": "expanded",
+          "label": "追加した店舗月"
+        }
+      ]
+    }
+  },
+  "generated_at": "2026-11-20T00:00:00Z",
+  "language": "ja",
+  "panels": [
+    {
+      "default_slice": "original",
+      "dimensions": [
+        "sample"
+      ],
+      "id": "description",
+      "question": "来店件数と成約率はどれほどばらつくか",
+      "rule": "BK-09",
+      "slices": [
+        {
+          "id": "original",
+          "item_id": "description-original",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {
+            "sample": "original"
+          }
+        },
+        {
+          "id": "expanded",
+          "item_id": "description-expanded",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {
+            "sample": "expanded"
+          }
+        }
+      ],
+      "type": "descriptive"
+    },
+    {
+      "default_slice": "original",
+      "dimensions": [],
+      "id": "distribution",
+      "question": "成約率はどの率帯に集まるか",
+      "rule": "G01",
+      "slices": [
+        {
+          "id": "original",
+          "item_id": "distribution-original",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {}
+        }
+      ],
+      "type": "histogram"
+    },
+    {
+      "default_slice": "original",
+      "dimensions": [],
+      "id": "groups",
+      "question": "来店成約率の順位はどうなるか",
+      "rule": "G05",
+      "slices": [
+        {
+          "id": "original",
+          "item_id": "groups-original",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {}
+        }
+      ],
+      "type": "group"
+    },
+    {
+      "default_slice": "original",
+      "dimensions": [],
+      "id": "bars",
+      "question": "来店成約率と区間はどれほどか",
+      "rule": "G10",
+      "slices": [
+        {
+          "id": "original",
+          "item_id": "bars-original",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {}
+        }
+      ],
+      "type": "group"
+    },
+    {
+      "default_slice": "all-all",
+      "dimensions": [
+        "group",
+        "period"
+      ],
+      "id": "timeline",
+      "question": "成約率は月ごとにどう変わったか",
+      "rule": "G12",
+      "slices": [
+        {
+          "id": "all-all",
+          "item_id": "timeline-all-all",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {
+            "group": "all",
+            "period": "all"
+          }
+        },
+        {
+          "id": "all-jan-feb",
+          "item_id": "timeline-all-jan-feb",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {
+            "group": "all",
+            "period": "jan-feb"
+          }
+        },
+        {
+          "id": "all-feb-apr",
+          "item_id": "timeline-all-feb-apr",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {
+            "group": "all",
+            "period": "feb-apr"
+          }
+        },
+        {
+          "id": "A-all",
+          "item_id": "timeline-A-all",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {
+            "group": "A",
+            "period": "all"
+          }
+        },
+        {
+          "id": "A-feb-apr",
+          "item_id": "timeline-A-feb-apr",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {
+            "group": "A",
+            "period": "feb-apr"
+          }
+        },
+        {
+          "id": "B-jan-feb",
+          "item_id": "timeline-B-jan-feb",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {
+            "group": "B",
+            "period": "jan-feb"
+          }
+        }
+      ],
+      "type": "time"
+    },
+    {
+      "default_slice": "original",
+      "dimensions": [],
+      "id": "cross",
+      "question": "成約のある店舗月はどの群に多いか",
+      "rule": "G10",
+      "slices": [
+        {
+          "id": "original",
+          "item_id": "cross-original",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {}
+        }
+      ],
+      "type": "crosstab"
+    },
+    {
+      "default_slice": "original",
+      "dimensions": [],
+      "id": "pairs",
+      "question": "来店と成約はどう関係するか",
+      "rule": "G07",
+      "slices": [
+        {
+          "id": "original",
+          "item_id": "pairs-original",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {}
+        }
+      ],
+      "type": "scatter"
+    },
+    {
+      "default_slice": "all",
+      "dimensions": [
+        "group"
+      ],
+      "id": "concentration",
+      "question": "追加店舗の来店と成約はどこに集中するか",
+      "rule": "G07",
+      "slices": [
+        {
+          "id": "all",
+          "item_id": "concentration-all",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {
+            "group": "all"
+          }
+        },
+        {
+          "id": "A",
+          "item_id": "concentration-A",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {
+            "group": "A"
+          }
+        },
+        {
+          "id": "B",
+          "item_id": "concentration-B",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {
+            "group": "B"
+          }
+        }
+      ],
+      "type": "hexbin"
+    },
+    {
+      "default_slice": "all",
+      "dimensions": [
+        "region",
+        "sample"
+      ],
+      "id": "regions",
+      "question": "来店成約率は地域ごとにどれほどか",
+      "rule": "G21",
+      "slices": [
+        {
+          "id": "all",
+          "item_id": "regions-all",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {
+            "region": "all",
+            "sample": "expanded"
+          }
+        },
+        {
+          "id": "001",
+          "item_id": "regions-001",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {
+            "region": "001",
+            "sample": "expanded"
+          }
+        },
+        {
+          "id": "002",
+          "item_id": "regions-002",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {
+            "region": "002",
+            "sample": "expanded"
+          }
+        }
+      ],
+      "type": "map"
+    },
+    {
+      "default_slice": "original-jan-feb",
+      "dimensions": [
+        "period",
+        "sample"
+      ],
+      "id": "conversion-change",
+      "question": "成約率の低下はどの成分に対応するか",
+      "rule": "G18",
+      "slices": [
+        {
+          "id": "original-jan-feb",
+          "item_id": "conversion-change-original-jan-feb",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {
+            "period": "jan-feb",
+            "sample": "original"
+          }
+        }
+      ],
+      "type": "decomposition"
+    },
+    {
+      "default_slice": "expanded",
+      "dimensions": [
+        "sample"
+      ],
+      "id": "coefficients",
+      "question": "来店件数に対応する成約件数の係数はいくらか",
+      "rule": "coefficient",
+      "slices": [
+        {
+          "id": "expanded",
+          "item_id": "coefficients-expanded",
+          "result_id": "store-month-dashboard-v1",
+          "result_version": "4e8330760ff58018ddb09acb446036d17780aa2b40a2ee5a56b94ea4e8ace278",
+          "values": {
+            "sample": "expanded"
+          }
+        }
+      ],
+      "type": "coefficient"
+    }
+  ],
+  "project_id": "store-month-dashboard",
+  "schema": "ers-dashboard-spec-v1",
+  "theme": {
+    "face_index": 0,
+    "font": "analysis/dashboard/fonts/NotoSansCJK-Regular.ttc",
+    "license": "analysis/dashboard/fonts/OFL.txt",
+    "preset": "paper",
+    "sha256": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a"
+  },
+  "title": "店舗月の来店と成約"
+}

@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>$title</title>
+<style id="theme">
+@font-face{font-family:Research;src:url(data:font/woff;base64,$font) format("woff");font-display:block}
+:root{font-family:Research;color:#242424;background:#fff;--plot-ratio:$ratio;--type-size:$font_size}
+*{box-sizing:border-box}
+body{margin:0}
+header,nav,main,footer{max-width:72rem;margin:auto;padding:1rem clamp(1rem,4vw,3rem)}
+h1{margin:0 0 .5rem}
+p{margin:.55rem 0}
+button,select,textarea{font:inherit;color:inherit}
+button,select{background:white;border:1px solid #8a8a8a;border-radius:.2rem;padding:.35rem .5rem}
+button:focus-visible,select:focus-visible,a:focus-visible,[data-target]:focus-visible{outline:2px solid #0072b2;outline-offset:2px}
+a{color:#005882}
+code,pre{font-family:Research;overflow-wrap:anywhere;white-space:pre-wrap}
+#filters{position:sticky;top:0;z-index:2;background:#fff;border-block:1px solid #c5c5c5;padding:.5rem max(1rem,calc((100% - 66rem)/2));display:flex;gap:.5rem 1rem;flex-wrap:wrap;align-items:start;max-height:33vh;overflow:auto}
+#filters label{display:flex;gap:.4rem;align-items:center}
+#filters p{flex-basis:100%;font-size:.82rem;margin:0;color:#464646}
+#filters option:disabled{color:#666}
+nav ol{columns:2;column-width:18rem;padding-inline-start:1.8rem;margin:.4rem 0}
+nav li{padding:.2rem}
+.panel{border-block-start:1px solid #b9b9b9;min-height:27rem;padding:1.4rem 0 2rem;scroll-margin-top:34vh}
+.question,.dimensions,.changed,.result,.context{font-size:.9rem;color:#404040;overflow-wrap:anywhere}
+h2{font-size:1.35rem;margin:.3rem 0 1rem}
+.chart{overflow:auto;min-height:12rem}
+.chart:empty:before{display:block;content:"";width:min(100%,45rem);aspect-ratio:var(--plot-ratio)}
+.plot{display:block;width:min(100%,60rem);height:auto;overflow:visible}
+.plot text{font-family:Research;fill:#222}
+table{font-size:calc(var(--type-size) * 1pt);border-collapse:collapse;width:max-content;min-width:70%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:.42rem .6rem;border-bottom:1px solid #ddd}
+th:first-child,td:first-child{text-align:left}
+th{border-bottom:1px solid #777;color:#303030}
+.legend,.margins{list-style:none;display:flex;gap:.5rem 1.25rem;flex-wrap:wrap;padding:0;margin:.4rem 0}
+.legend li{display:flex;align-items:center;gap:.3rem}
+.legend svg{width:1rem;height:1rem}
+[data-target]{cursor:pointer}
+svg .highlight,svg .selected{stroke:#202020;stroke-width:3;opacity:1}
+td.highlight,li.highlight,td.selected{outline:2px solid #0072b2;outline-offset:-2px}
+.details{margin-top:1rem;max-width:55rem}
+.details label,textarea{display:block;width:100%}
+textarea{margin:.3rem 0 .6rem;padding:.45rem}
+.inspect{min-height:1.5rem;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>
+<h1>$title</h1>
+<p>$data_label: $data <code>$data_version</code></p>
+<p>$command_label <code>$command</code></p>
+</header>
+<div id="filters" aria-label="$filter_label"></div>
+<nav aria-label="$toc_label"><strong>$toc_label</strong><ol>$toc</ol></nav>
+<main>
+$panels
+</main>
+<footer><details><summary>$license_label</summary><pre id="font-license">$license</pre></details></footer>
+$templates
+<script id="dashboard-source" type="application/json">$source</script>
+<script id="dashboard-payload" type="application/json">$payload</script>
+<script id="dashboard-interaction">
+const interaction = (() => {
+  const axes = ["group", "period", "region", "sample"];
+  const match = (slice, values, keys) => keys.every(key => slice.values[key] === values[key]);
+  const fallback = panel => panel.slices.find(slice => slice.id === panel.default_slice);
+  const choices = (panel, current, axis) => {
+    const prefix = panel.dimensions.slice(0, panel.dimensions.indexOf(axis));
+    return new Set(panel.slices.filter(slice => match(slice, current.values, prefix)).map(slice => slice.values[axis]));
+  };
+  const change = (panel, current, axis, value) => {
+    const index = panel.dimensions.indexOf(axis);
+    if (index === -1) return current;
+    const probe = {...current.values, [axis]: value};
+    const candidates = panel.slices.filter(slice => match(slice, probe, panel.dimensions.slice(0, index + 1)));
+    return candidates.find(slice => match(slice, current.values, panel.dimensions.slice(index + 1))) || candidates[0] || current;
+  };
+  const switchPanel = (previous, panel) => {
+    const shared = panel.dimensions.filter(axis => axis in previous.values);
+    const options = panel.slices.filter(slice => match(slice, previous.values, shared));
+    const initial = fallback(panel);
+    return options.includes(initial) ? initial : options[0] || initial;
+  };
+  const globalChoices = (panels, axis) => panels.filter(panel => panel.dimensions.includes(axis));
+  const apply = (panel, current, values, axis) => {
+    if (!panel.dimensions.includes(axis)) return current;
+    const index = panel.dimensions.indexOf(axis);
+    const prefix = panel.dimensions.slice(0, index + 1);
+    const record = {...current.values, ...values};
+    const candidates = panel.slices.filter(slice => match(slice, record, prefix));
+    const base = candidates.find(slice => match(slice, current.values, panel.dimensions.slice(index + 1))) || candidates[0];
+    return base || change(panel, current, axis, values[axis]);
+  };
+  const differences = (slice, requested, axis) => axes.filter(key =>
+    key !== axis && key in slice.values && key in requested && slice.values[key] !== requested[key]);
+  const groupKeys = (display, target) => display.targets[target].group_keys;
+  const highlight = (display, key) => Object.keys(display.targets).filter(id => key && groupKeys(display, id).includes(key));
+  const hexGroup = (payload, panel, current, key) => {
+    if (!key || current.values.group !== "all") return current;
+    const group = key.split(":")[1];
+    return panel.slices.find(slice => slice.values.group === group &&
+      highlight(payload.displays[slice.item_id], key).length &&
+      match(slice, current.values, panel.dimensions.filter(axis => axis !== "group"))) || current;
+  };
+  const inspect = (payload, slice, target) => {
+    const display = payload.displays[slice.item_id];
+    const references = display.targets[target].cells;
+    const rowDetails = references.map(i => display.cells[i].source_path.at(-1));
+    const context = display.context_refs.filter(i => !rowDetails.includes(display.cells[i].source_path.at(-1)));
+    const indices = [...new Set([...references, ...context])];
+    return indices.map(i => ({...display.cells[i], result_id: slice.result_id, result_version: slice.result_version,
+      block_key: display.block_key}));
+  };
+  const draft = (payload, panel, slice, targets, observation) => {
+    const display = payload.displays[slice.item_id];
+    const selected = targets.map(id => display.targets[id]);
+    const rowsOf = marks => [...new Set(marks.flatMap(mark => mark.source_rows))].sort((a,b) => a-b);
+    const scopeOf = rows => display.evidence_scopes.find(scope =>
+      scope.source_rows.length === rows.length && scope.source_rows.every((row, i) => row === rows[i]));
+    const make = (marks, scope) => {
+      const paths = [...new Set(marks.flatMap(mark => mark.cells))].map(i => display.cells[i].source_path);
+      const evidence = paths.filter(path => path.length === 3 && path[0] === "rows")
+        .map(path => ({row: path[1], field: path[2]}));
+      return {schema: "ers-dashboard-finding-v1", project_id: payload.project_id, finding_id: null,
+        panel_id: panel.id, slice_id: slice.id, slice_values: slice.values, data_version: payload.data.version,
+        result_version: slice.result_version, scope_id: scope.id, evidence,
+        finding: {observation, population: scope.population, period: scope.period, denominator: scope.denominator,
+          unit: scope.unit, n_observations: scope.n_observations, n_entities: scope.n_entities,
+          result_id: slice.result_id, artifact_id: slice.item_id, source_rows: scope.source_rows}};
+    };
+    if (!observation.trim() || !selected.length || selected.some(mark => !mark.source_rows.length)) return [];
+    const scope = scopeOf(rowsOf(selected));
+    if (scope) return [make(selected, scope)];
+    const individual = selected.map(mark => scopeOf(rowsOf([mark])));
+    return individual.every(Boolean) ? selected.map((mark, i) => make([mark], individual[i])) : [];
+  };
+  return Object.freeze({axes, fallback, choices, change, switchPanel, globalChoices, apply, differences,
+    groupKeys, highlight, hexGroup, inspect, draft});
+})();
+</script>
+<script id="dashboard-ui">
+(() => {
+  const payload = JSON.parse(document.querySelector("#dashboard-payload").textContent);
+  const {panels, dimensions, words} = payload;
+  const sections = new Map(panels.map(panel => [panel.id, document.getElementById("panel-" + panel.id)]));
+  const states = new Map(panels.map(panel => [panel.id, {current: interaction.fallback(panel),
+    changed: [], selected: new Set(), ready: false}]));
+  const filters = document.querySelector("#filters");
+  const label = (axis, id) => dimensions[axis].options.find(option => option.id === id)?.label || id;
+  let active = panels[0].id;
+  let global = {...states.get(active).current.values};
+  let highlighted = null;
+
+  function activate(panel) {
+    if (active === panel.id) return;
+    const previous = states.get(active).current;
+    active = panel.id;
+    const state = states.get(active);
+    const next = interaction.switchPanel(previous, panel);
+    state.changed = interaction.differences(next, previous.values);
+    if (state.current.id !== next.id) state.selected.clear();
+    state.current = next;
+    global = {...previous.values, ...next.values};
+    if (state.ready) render(panel);
+    renderFilters();
+  }
+
+  function renderFilters() {
+    const focused = document.activeElement?.dataset.filter;
+    filters.replaceChildren();
+    const reasons = [];
+    for (const axis of interaction.axes) {
+      if (!(axis in dimensions)) continue;
+      const definition = dimensions[axis];
+      const scope = interaction.globalChoices(panels, axis);
+      const options = new Set(scope.flatMap(panel => [...interaction.choices(panel, states.get(panel.id).current, axis)]));
+      const control = document.createElement("select");
+      control.dataset.filter = axis;
+      control.setAttribute("aria-describedby", "unavailable");
+      for (const option of definition.options) {
+        const node = new Option(option.label, option.id);
+        node.disabled = !options.has(option.id);
+        if (node.disabled) {
+          node.title = words.unsaved;
+          node.text = option.label + " · " + words.unsaved;
+          reasons.push(definition.label + " / " + option.label);
+        }
+        control.add(node);
+      }
+      control.value = global[axis] || "";
+      if (!options.has(control.value)) control.selectedIndex = -1;
+      control.onchange = () => {
+        const requested = {...global, [axis]: control.value};
+        for (const panel of panels) {
+          const state = states.get(panel.id);
+          if (!panel.dimensions.includes(axis)) continue;
+          const previous = state.current;
+          const next = interaction.apply(panel, previous, requested, axis);
+          state.changed = panel.dimensions.filter(key => key !== axis && previous.values[key] !== next.values[key]
+            || key in requested && requested[key] !== next.values[key]);
+          if (previous.id !== next.id) state.selected.clear();
+          state.current = next;
+          if (state.ready) render(panel);
+        }
+        global = {...requested, ...states.get(active).current.values, [axis]: requested[axis]};
+        renderFilters();
+      };
+      const caption = document.createElement("label");
+      caption.append(definition.label, control);
+      filters.append(caption);
+    }
+    const group = document.createElement("select");
+    group.dataset.filter = "highlight";
+    group.add(new Option("—", ""));
+    const groups = new Set(panels.flatMap(panel => panel.slices.flatMap(slice =>
+      Object.values(payload.displays[slice.item_id].targets).flatMap(target => target.group_keys))));
+    for (const key of [...groups].sort()) group.add(new Option(key, key));
+    group.value = highlighted || "";
+    group.onchange = () => setHighlight(group.value || null);
+    const caption = document.createElement("label");
+    caption.append(words.highlight, group);
+    const reason = document.createElement("p");
+    reason.id = "unavailable";
+    reason.textContent = reasons.length ? words.unsaved + ": " + reasons.join(", ") : "";
+    const clear = document.createElement("button");
+    clear.type = "button";
+    clear.textContent = words.clear;
+    clear.hidden = !highlighted;
+    clear.onclick = () => {setHighlight(null); filters.querySelector('[data-filter="highlight"]').focus();};
+    filters.append(caption, clear, reason);
+    if (focused) filters.querySelector('[data-filter="' + focused + '"]')?.focus();
+  }
+
+  function setHighlight(key) {
+    highlighted = key;
+    for (const panel of panels) {
+      const state = states.get(panel.id);
+      const next = panel.type === "hexbin" ? interaction.hexGroup(payload, panel, state.current, key) : state.current;
+      if (next !== state.current) {
+        state.changed = panel.dimensions.filter(axis => next.values[axis] !== state.current.values[axis]);
+        state.selected.clear();
+        state.current = next;
+        if (state.ready) render(panel);
+      } else if (state.ready) {
+        highlightPanel(panel);
+      }
+    }
+    global = {...global, ...states.get(active).current.values};
+    renderFilters();
+  }
+
+  function highlightPanel(panel) {
+    const {current, selected} = states.get(panel.id);
+    const shown = new Set(interaction.highlight(payload.displays[current.item_id], highlighted));
+    sections.get(panel.id).querySelectorAll("[data-target]").forEach(node => {
+      node.classList.toggle("highlight", shown.has(node.dataset.target));
+      node.classList.toggle("selected", selected.has(node.dataset.target));
+    });
+  }
+
+  function render(panel) {
+    const {current, changed} = states.get(panel.id);
+    const section = sections.get(panel.id);
+    const display = payload.displays[current.item_id];
+    const context = display.context;
+    if (section.dataset.current !== current.id) {
+      section.querySelector("h2").textContent = display.title;
+      section.querySelector(".chart").replaceChildren(document.getElementById(current.template).content.cloneNode(true));
+      section.dataset.current = current.id;
+      section.querySelector(".inspect").textContent = "";
+      section.querySelector(".feedback").textContent = "";
+      const source = document.createElement("span");
+      source.textContent = [words.sample + ": " + context.sample_label + " (" + context.population + ")",
+        words.period + ": " + context.period, words.n + ": " + display.cells[display.context_refs[0]].display,
+        words.denominator + ": " + display.cells[display.context_refs[1]].display + " " + context.denominator.unit
+        + " (" + context.denominator.label + ")", words.unit + ": " + context.unit, words.weight + ": " + context.weight].join(" · ");
+      section.querySelector(".context").replaceChildren(source);
+      for (const note of display.notes) {
+        const line = document.createElement("span");
+        line.textContent = " · " + note;
+        section.querySelector(".context").append(line);
+      }
+      section.querySelector(".result").textContent = words.version + ": " + current.result_id + " / " + current.result_version;
+    }
+    const changedLine = section.querySelector(".changed");
+    changedLine.hidden = !changed.length;
+    changedLine.textContent = words.changed + ": " + changed.map(axis =>
+      dimensions[axis].label + " " + label(axis, current.values[axis])).join(" · ");
+    highlightPanel(panel);
+  }
+
+  for (const panel of panels) {
+    const section = sections.get(panel.id);
+    const state = states.get(panel.id);
+    const targetOf = event => event.target.closest("[data-target]")?.dataset.target;
+    const inspect = event => {
+      const target = targetOf(event);
+      if (!target) return;
+      const cells = interaction.inspect(payload, state.current, target);
+      section.querySelector(".inspect").textContent = cells.map(cell =>
+        cell.label + ": " + cell.display + (cell.unit ? " " + cell.unit : "")).join(" · ")
+        + " · " + state.current.result_id + " / " + state.current.result_version;
+    };
+    const select = event => {
+      const target = targetOf(event);
+      if (!target) return;
+      if (event.altKey) {
+        const key = interaction.groupKeys(payload.displays[state.current.item_id], target)[0];
+        if (key) setHighlight(key === highlighted ? null : key);
+      } else {
+        if (state.selected.has(target)) state.selected.delete(target);
+        else state.selected.add(target);
+        highlightPanel(panel);
+      }
+      inspect(event);
+    };
+    section.addEventListener("pointerover", inspect);
+    section.addEventListener("focusin", inspect);
+    section.addEventListener("click", select);
+    section.addEventListener("keydown", event => {
+      if (targetOf(event) && ["Enter", " "].includes(event.key)) {
+        event.preventDefault();
+        select(event);
+      }
+    });
+    section.querySelector(".save").onclick = () => {
+      const observation = section.querySelector("textarea").value;
+      const drafts = interaction.draft(payload, panel, state.current, [...state.selected], observation);
+      section.querySelector(".feedback").textContent = drafts.length ? "" : words.scope;
+      for (const draft of drafts) {
+        const link = document.createElement("a");
+        link.download = "finding-" + panel.id + "-" + state.current.id + ".json";
+        link.href = URL.createObjectURL(new Blob([JSON.stringify(draft)], {type: "application/json;charset=utf-8"}));
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }
+    };
+  }
+  document.querySelector("nav").addEventListener("click", event => {
+    const link = event.target.closest("a");
+    if (!link) return;
+    const panel = panels.find(item => "#panel-" + item.id === link.getAttribute("href"));
+    if (panel) activate(panel);
+  });
+  renderFilters();
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      const panel = panels.find(item => item.id === entry.target.dataset.panel);
+      states.get(panel.id).ready = true;
+      render(panel);
+      observer.unobserve(entry.target);
+    }
+  });
+  sections.forEach(section => observer.observe(section));
+  window.dashboardReady = (async () => {
+    await document.fonts.load("14px Research", payload.title);
+    while (!sections.get(panels[0].id).querySelector(".chart > *"))
+      await new Promise(requestAnimationFrame);
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return performance.now();
+  })();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "request_refs": [],
+  "goal_and_constraints": "Measure real sales and orders per 100 visits on the five observed store-months from January through April 2020.",
+  "active_instruction_refs": [],
+  "adopted_decisions": [
+    {
+      "decision_id": "store-month-conversion-denominator",
+      "version": 1,
+      "choice": "Sum orders and visits across observed stores in each month and divide the totals.",
+      "reason": "Orders per visit use visits as the unit of comparison.",
+      "switch_condition": "For a question about the typical store, use the arithmetic mean across stores."
+    },
+    {
+      "decision_id": "store-month-revenue-clock",
+      "version": 1,
+      "choice": "Use January 2020 prices and a lag of one calendar month.",
+      "reason": "A common price base and a fixed calendar distance define the sales comparison.",
+      "switch_condition": "A new comparison horizon changes the calendar lag."
+    }
+  ]
+}

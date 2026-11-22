@@ -1,0 +1,12 @@
+{
+  "fig-trend": {"title": "処置群と対照群の雇用率の推移", "x_label": "暦年", "y_label": "雇用率（比率）", "series": "series", "series_labels": {"control": "対照群", "treated": "処置群"}, "legend_location": "upper left"},
+  "fig-choices": {"title": "求職・訓練・就業を選んだ回答者の割合", "x_label": "回答者に占める割合", "y_label": "選択肢", "orientation": "horizontal"},
+  "fig-composition": {"title": "処置群と対照群の職業選択", "x_label": "群", "y_label": "回答者に占める割合", "series": "component", "legend_location": "above"},
+  "fig-wages": {"title": "時間給の階級ごとの労働者数", "x_label": "時間給（ドル）", "y_label": "度数／ドル"},
+  "fig-hours": {"title": "訓練時間ごとの労働者の時間給", "x_label": "訓練時間（時間）", "y_label": "時間給（ドル）"},
+  "fig-hours-dense": {"title": "訓練時間と時間給の組み合わせ別の度数", "x_label": "訓練時間（時間）", "y_label": "時間給（ドル）", "color_label": "有効ペア数"},
+  "fig-coefficients": {"title": "訓練と融資の雇用率への推定効果", "x_label": "雇用率の差（百分率ポイント）", "term_labels": {"training": "訓練", "credit": "融資"}},
+  "fig-event": {"title": "導入前後でみた処置群の雇用率への効果", "x_label": "導入からの年数（基準期 −1）", "y_label": "ATT（百分率ポイント）"},
+  "fig-regions": {"title": "調査対象労働者の雇用率を地区間で比較", "color_label": "雇用率（比率）"},
+  "tab-regression": {"title": "訓練と融資の雇用率への推定効果と区間", "term_labels": {"training": "訓練", "credit": "融資"}, "show_se": true, "show_ci": true, "formats": {"estimate": ".2f", "se": ".2f", "lower": ".2f", "upper": ".2f"}, "model_labels": {"employment-worked-example": "地区・年固定効果"}, "statistic_rows": [{"field": "n", "label": "観測数"}, {"field": "sample", "label": "標本"}, {"field": "cluster", "label": "クラスタ単位"}, {"field": "n_clusters", "label": "クラスタ数"}, {"field": "confidence_level", "label": "区間水準"}, {"field": "interval_type", "label": "区間の種類"}, {"field": "unit", "label": "単位"}]}
+}

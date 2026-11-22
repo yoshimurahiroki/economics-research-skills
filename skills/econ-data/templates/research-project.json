@@ -1,0 +1,1746 @@
+{
+  "pipeline": "regional-sales-intake",
+  "stages": [
+    {
+      "id": "snapshot",
+      "inputs": [
+        "skills/econ-data/templates/intake/build.py",
+        "skills/econ-data/templates/normalized-data.json",
+        "skills/econ-data/templates/data_audit.py",
+        "skills/econ-data/scripts/research_data.py",
+        "skills/econ-literature/scripts/research_sources.py",
+        "skills/econ-data/templates/intake/transactions.csv",
+        "skills/econ-data/templates/intake/regional-panel.csv",
+        "skills/econ-data/templates/intake/municipal-sales.html",
+        "skills/econ-data/templates/intake/municipal-sales.xlsx"
+      ],
+      "depends": {},
+      "outputs": {
+        "transactions": "data/raw/transactions.csv",
+        "panel": "data/raw/regional-panel.csv",
+        "html": "data/raw/municipal-sales.html",
+        "xlsx": "data/raw/municipal-sales.xlsx"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/intake/build.py",
+        "snapshot",
+        "{root}",
+        "{root}/skills/econ-data/templates/normalized-data.json",
+        "data/raw"
+      ],
+      "inherit_env": [
+        "PATH"
+      ],
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "pandas": null
+        }
+      }
+    },
+    {
+      "id": "receive",
+      "inputs": [
+        "skills/econ-data/templates/intake/build.py",
+        "skills/econ-data/templates/normalized-data.json",
+        "skills/econ-data/templates/data_audit.py",
+        "skills/econ-data/scripts/research_data.py",
+        "skills/econ-literature/scripts/research_sources.py"
+      ],
+      "depends": {
+        "snapshot": [
+          "transactions",
+          "panel"
+        ]
+      },
+      "outputs": {
+        "receipt": "data/intermediate/receipt.json",
+        "transactions": "data/intermediate/transactions.csv",
+        "customers": "data/intermediate/customers.csv",
+        "products": "data/intermediate/products.csv",
+        "panel-wide": "data/intermediate/panel-wide.csv"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/intake/build.py",
+        "receive",
+        "{root}",
+        "{root}/skills/econ-data/templates/normalized-data.json",
+        "data/intermediate",
+        "{dep:snapshot:transactions}"
+      ],
+      "inherit_env": [
+        "PATH"
+      ],
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "pandas": null
+        }
+      }
+    },
+    {
+      "id": "reconstruct",
+      "inputs": [
+        "skills/econ-data/templates/intake/build.py",
+        "skills/econ-data/templates/normalized-data.json",
+        "skills/econ-data/templates/data_audit.py",
+        "skills/econ-data/scripts/research_data.py",
+        "skills/econ-literature/scripts/research_sources.py"
+      ],
+      "depends": {
+        "receive": [
+          "receipt",
+          "transactions",
+          "customers",
+          "products"
+        ]
+      },
+      "outputs": {
+        "record": "data/intermediate/reconstructed/data-record.json",
+        "table": "data/intermediate/reconstructed/analysis.csv"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/intake/build.py",
+        "reconstruct",
+        "{root}",
+        "{root}/skills/econ-data/templates/normalized-data.json",
+        "data/intermediate/reconstructed",
+        "{dep:receive:receipt}"
+      ],
+      "inherit_env": [
+        "PATH"
+      ],
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "pandas": null
+        }
+      }
+    },
+    {
+      "id": "prepare",
+      "inputs": [
+        "skills/econ-data/templates/intake/build.py",
+        "skills/econ-data/templates/normalized-data.json",
+        "skills/econ-data/templates/data_audit.py",
+        "skills/econ-data/scripts/research_data.py",
+        "skills/econ-literature/scripts/research_sources.py",
+        "skills/econ-data/templates/intake/prepare.py",
+        "pixi.lock"
+      ],
+      "depends": {
+        "snapshot": [
+          "html",
+          "xlsx"
+        ],
+        "reconstruct": [
+          "table"
+        ]
+      },
+      "outputs": {
+        "municipal": "data/analysis/preparation/municipal-sales.csv",
+        "audit": "data/analysis/preparation/preparation.json",
+        "extraction": "data/analysis/preparation/html-source/data-record.json",
+        "extracted": "data/analysis/preparation/html-source/observations.csv"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/intake/build.py",
+        "prepare",
+        "{root}",
+        "{root}/skills/econ-data/templates/normalized-data.json",
+        "data/analysis/preparation",
+        "{dep:snapshot:xlsx}",
+        "{dep:reconstruct:table}"
+      ],
+      "inherit_env": [
+        "PATH"
+      ],
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "numpy": null,
+          "openpyxl": null,
+          "pandas": null
+        },
+        "files": [
+          "pixi.lock"
+        ]
+      }
+    },
+    {
+      "id": "reshape",
+      "inputs": [
+        "skills/econ-data/templates/intake/build.py",
+        "skills/econ-data/templates/normalized-data.json",
+        "skills/econ-data/templates/data_audit.py",
+        "skills/econ-data/scripts/research_data.py",
+        "skills/econ-literature/scripts/research_sources.py"
+      ],
+      "depends": {
+        "receive": [
+          "panel-wide"
+        ]
+      },
+      "outputs": {
+        "long": "data/intermediate/reshape/long/analysis.csv",
+        "long-record": "data/intermediate/reshape/long/data-record.json",
+        "wide": "data/intermediate/reshape/adapted-wide.csv",
+        "received": "data/intermediate/reshape/received.csv",
+        "roundtrip": "data/intermediate/reshape/roundtrip.json"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/intake/build.py",
+        "reshape",
+        "{root}",
+        "{root}/skills/econ-data/templates/normalized-data.json",
+        "data/intermediate/reshape",
+        "{dep:receive:panel-wide}"
+      ],
+      "inherit_env": [
+        "PATH"
+      ],
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "pandas": null
+        }
+      }
+    },
+    {
+      "id": "construct",
+      "inputs": [
+        "skills/econ-data/templates/intake/build.py",
+        "skills/econ-data/templates/normalized-data.json",
+        "skills/econ-data/templates/data_audit.py",
+        "skills/econ-data/scripts/research_data.py",
+        "skills/econ-literature/scripts/research_sources.py"
+      ],
+      "depends": {
+        "snapshot": [
+          "transactions"
+        ],
+        "receive": [
+          "receipt"
+        ],
+        "reconstruct": [
+          "record",
+          "table"
+        ],
+        "reshape": [
+          "received"
+        ]
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/intake/build.py",
+        "construct",
+        "{root}",
+        "{root}/skills/econ-data/templates/normalized-data.json",
+        "data/analysis",
+        "{dep:reconstruct:record}",
+        "{dep:receive:receipt}",
+        "{dep:reshape:received}"
+      ],
+      "outputs": {
+        "transactions": "data/analysis/transactions/analysis.csv",
+        "transaction-record": "data/analysis/transactions/data-record.json",
+        "panel": "data/analysis/panel/analysis.csv",
+        "panel-record": "data/analysis/panel/data-record.json"
+      },
+      "inherit_env": [
+        "PATH"
+      ],
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "pandas": null
+        }
+      }
+    },
+    {
+      "id": "aggregate",
+      "inputs": [
+        "skills/econ-data/templates/intake/build.py",
+        "skills/econ-data/templates/normalized-data.json",
+        "skills/econ-data/templates/data_audit.py",
+        "skills/econ-data/scripts/research_data.py",
+        "skills/econ-literature/scripts/research_sources.py"
+      ],
+      "depends": {
+        "construct": [
+          "panel-record",
+          "panel"
+        ]
+      },
+      "outputs": {
+        "record": "data/analysis/regions/data-record.json",
+        "table": "data/analysis/regions/analysis.csv"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/intake/build.py",
+        "aggregate",
+        "{root}",
+        "{root}/skills/econ-data/templates/normalized-data.json",
+        "data/analysis/regions",
+        "{dep:construct:panel-record}"
+      ],
+      "inherit_env": [
+        "PATH"
+      ],
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "pandas": null
+        }
+      }
+    },
+    {
+      "id": "publish",
+      "inputs": [
+        "skills/econ-data/templates/intake/build.py",
+        "skills/econ-data/templates/normalized-data.json",
+        "skills/econ-data/templates/data_audit.py",
+        "skills/econ-data/scripts/research_data.py",
+        "skills/econ-literature/scripts/research_sources.py",
+        "skills/econ-data/templates/codebook.qmd"
+      ],
+      "depends": {
+        "snapshot": [
+          "transactions",
+          "panel"
+        ],
+        "receive": [
+          "receipt",
+          "transactions",
+          "customers",
+          "products"
+        ],
+        "construct": [
+          "transactions",
+          "transaction-record",
+          "panel",
+          "panel-record"
+        ],
+        "aggregate": [
+          "record",
+          "table"
+        ]
+      },
+      "outputs": {
+        "result": "analysis/result.json",
+        "codebook": "manuscript/codebook.json",
+        "source": "manuscript/codebook.qmd",
+        "html": "manuscript/codebook.html"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/intake/build.py",
+        "publish",
+        "{root}",
+        "{root}/skills/econ-data/templates/normalized-data.json",
+        ".",
+        "{dep:receive:receipt}",
+        "{dep:construct:transaction-record}",
+        "{dep:construct:panel-record}",
+        "{dep:aggregate:record}",
+        "{root}/skills/econ-data/templates/codebook.qmd"
+      ],
+      "inherit_env": [
+        "PATH",
+        "HOME",
+        "QUARTO_CONDA_PREFIX",
+        "QUARTO_SHARE_PATH",
+        "QUARTO_DENO",
+        "QUARTO_PANDOC",
+        "QUARTO_ESBUILD",
+        "QUARTO_DART_SASS",
+        "DENO_DOM_PLUGIN"
+      ],
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "pandas": null
+        }
+      },
+      "executables": [
+        "quarto",
+        "deno",
+        "pandoc",
+        "esbuild",
+        "sass"
+      ]
+    },
+    {
+      "id": "explore",
+      "inputs": [
+        "skills/econ-writing/references/models/research-publication/publication.py",
+        "skills/econ-writing/references/models/research-publication/employment-v1.csv"
+      ],
+      "depends": {},
+      "outputs": {
+        "result": "notes/01-employment/result.json",
+        "table": "notes/01-employment/summary.csv",
+        "markdown": "notes/01-employment/summary.md"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-writing/references/models/research-publication/publication.py",
+        "estimate",
+        "{root}/skills/econ-writing/references/models/research-publication/employment-v1.csv",
+        "{out:result}",
+        "{out:table}",
+        "{out:markdown}"
+      ],
+      "inherit_env": [
+        "PATH"
+      ]
+    },
+    {
+      "id": "exploration-note",
+      "inputs": [
+        "skills/econ-writing/references/models/research-publication/publication.py",
+        "skills/econ-writing/references/models/research-publication/exploration.qmd",
+        "skills/econ-writing/references/models/research-publication/seminar-theme.json"
+      ],
+      "depends": {
+        "explore": [
+          "table",
+          "markdown"
+        ]
+      },
+      "outputs": {
+        "source": "notes/01-employment/exploration.qmd",
+        "html": "notes/01-employment/exploration.html",
+        "summary": "notes/01-employment/summary.md",
+        "figure": "notes/01-employment/employment.svg"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-writing/references/models/research-publication/publication.py",
+        "note",
+        "{root}/skills/econ-writing/references/models/research-publication/exploration.qmd",
+        "{dep:explore:table}",
+        "{dep:explore:markdown}",
+        "{root}/skills/econ-writing/references/models/research-publication/seminar-theme.json",
+        "{out:source}"
+      ],
+      "inherit_env": [
+        "PATH",
+        "HOME",
+        "QUARTO_CONDA_PREFIX",
+        "QUARTO_SHARE_PATH",
+        "QUARTO_DENO",
+        "QUARTO_PANDOC",
+        "QUARTO_ESBUILD",
+        "QUARTO_DART_SASS",
+        "DENO_DOM_PLUGIN"
+      ],
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "matplotlib": null
+        }
+      },
+      "executables": [
+        "quarto"
+      ]
+    },
+    {
+      "id": "seminar-source",
+      "inputs": [
+        "skills/econ-writing/references/models/research-publication/seminar.qmd"
+      ],
+      "depends": {
+        "explore": [
+          "result"
+        ]
+      },
+      "outputs": {
+        "source": "slides/2026-11-19/seminar.qmd"
+      },
+      "render": {
+        "template": "skills/econ-writing/references/models/research-publication/seminar.qmd",
+        "output": "source",
+        "statistics": {
+          "stores": {
+            "stage": "explore",
+            "output": "result",
+            "key": [
+              "statistics",
+              "stores"
+            ],
+            "unit": "stores",
+            "format": ".0f"
+          },
+          "contrast": {
+            "stage": "explore",
+            "output": "result",
+            "key": [
+              "statistics",
+              "contrast"
+            ],
+            "unit": "FTE employees per store",
+            "format": ".2f"
+          }
+        }
+      }
+    },
+    {
+      "id": "frozen-seminar",
+      "inputs": [
+        "skills/econ-writing/references/models/research-publication/publication.py",
+        "skills/econ-writing/references/models/research-publication/seminar-theme.json",
+        "skills/econ-writing/references/models/research-publication/seminar-release.json"
+      ],
+      "depends": {
+        "explore": [
+          "result",
+          "table"
+        ],
+        "seminar-source": [
+          "source"
+        ]
+      },
+      "outputs": {
+        "source": "slides/2026-11-19/seminar.qmd",
+        "html": "slides/2026-11-19/seminar.html",
+        "figure": "slides/2026-11-19/employment.svg",
+        "result": "slides/2026-11-19/result.json",
+        "theme": "slides/2026-11-19/theme.json",
+        "release": "slides/2026-11-19/release.json",
+        "table": "slides/2026-11-19/summary.csv"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-writing/references/models/research-publication/publication.py",
+        "freeze",
+        "{dep:seminar-source:source}",
+        "{root}/skills/econ-writing/references/models/research-publication/seminar-release.json",
+        "{dep:explore:result}",
+        "{dep:explore:table}",
+        "{root}/skills/econ-writing/references/models/research-publication/seminar-theme.json",
+        "{out:source}"
+      ],
+      "inherit_env": [
+        "PATH",
+        "HOME",
+        "QUARTO_CONDA_PREFIX",
+        "QUARTO_SHARE_PATH",
+        "QUARTO_DENO",
+        "QUARTO_PANDOC",
+        "QUARTO_ESBUILD",
+        "QUARTO_DART_SASS",
+        "DENO_DOM_PLUGIN"
+      ],
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "matplotlib": null
+        }
+      },
+      "executables": [
+        "quarto"
+      ]
+    },
+    {
+      "id": "current-result",
+      "inputs": [
+        "skills/econ-writing/references/models/research-publication/publication.py",
+        "skills/econ-writing/references/models/research-publication/adoption.json",
+        "skills/econ-writing/references/models/research-publication/employment-v1.csv"
+      ],
+      "depends": {
+        "explore": [
+          "result"
+        ]
+      },
+      "outputs": {
+        "result": "analysis/employment/result.json",
+        "table": "analysis/employment/summary.csv",
+        "gallery": "analysis/employment/gallery.json"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-writing/references/models/research-publication/publication.py",
+        "adopt",
+        "{root}/skills/econ-writing/references/models/research-publication/employment-v1.csv",
+        "{dep:explore:result}",
+        "{root}/skills/econ-writing/references/models/research-publication/adoption.json",
+        "{out:result}",
+        "{out:table}",
+        "--gallery",
+        "{out:gallery}"
+      ],
+      "inherit_env": [
+        "PATH"
+      ]
+    },
+    {
+      "id": "paper-source",
+      "inputs": [
+        "skills/econ-writing/references/models/research-publication/paper.qmd"
+      ],
+      "depends": {
+        "current-result": [
+          "result"
+        ]
+      },
+      "outputs": {
+        "source": "manuscript/paper.qmd"
+      },
+      "render": {
+        "template": "skills/econ-writing/references/models/research-publication/paper.qmd",
+        "output": "source",
+        "statistics": {
+          "stores": {
+            "stage": "current-result",
+            "output": "result",
+            "key": [
+              "statistics",
+              "stores"
+            ],
+            "unit": "stores",
+            "format": ".0f"
+          },
+          "contrast": {
+            "stage": "current-result",
+            "output": "result",
+            "key": [
+              "statistics",
+              "contrast"
+            ],
+            "unit": "FTE employees per store",
+            "format": ".2f"
+          },
+          "nj_stores": {
+            "stage": "current-result",
+            "output": "result",
+            "key": [
+              "statistics",
+              "states",
+              "NJ",
+              "stores"
+            ],
+            "unit": "stores",
+            "format": ".0f"
+          },
+          "nj_before": {
+            "stage": "current-result",
+            "output": "result",
+            "key": [
+              "statistics",
+              "states",
+              "NJ",
+              "before"
+            ],
+            "unit": "FTE employees per store",
+            "format": ".2f"
+          },
+          "nj_after": {
+            "stage": "current-result",
+            "output": "result",
+            "key": [
+              "statistics",
+              "states",
+              "NJ",
+              "after"
+            ],
+            "unit": "FTE employees per store",
+            "format": ".2f"
+          },
+          "nj_change": {
+            "stage": "current-result",
+            "output": "result",
+            "key": [
+              "statistics",
+              "states",
+              "NJ",
+              "change"
+            ],
+            "unit": "FTE employees per store",
+            "format": ".2f"
+          },
+          "pa_stores": {
+            "stage": "current-result",
+            "output": "result",
+            "key": [
+              "statistics",
+              "states",
+              "PA",
+              "stores"
+            ],
+            "unit": "stores",
+            "format": ".0f"
+          },
+          "pa_before": {
+            "stage": "current-result",
+            "output": "result",
+            "key": [
+              "statistics",
+              "states",
+              "PA",
+              "before"
+            ],
+            "unit": "FTE employees per store",
+            "format": ".2f"
+          },
+          "pa_after": {
+            "stage": "current-result",
+            "output": "result",
+            "key": [
+              "statistics",
+              "states",
+              "PA",
+              "after"
+            ],
+            "unit": "FTE employees per store",
+            "format": ".2f"
+          },
+          "pa_change": {
+            "stage": "current-result",
+            "output": "result",
+            "key": [
+              "statistics",
+              "states",
+              "PA",
+              "change"
+            ],
+            "unit": "FTE employees per store",
+            "format": ".2f"
+          }
+        }
+      }
+    },
+    {
+      "id": "paper-html",
+      "inputs": [
+        "skills/econ-writing/references/models/research-publication/publication.py",
+        "skills/econ-writing/references/models/research-publication/references.bib"
+      ],
+      "depends": {
+        "paper-source": [
+          "source"
+        ]
+      },
+      "outputs": {
+        "source": "manuscript/paper.qmd",
+        "html": "manuscript/paper.html",
+        "bib": "manuscript/references.bib"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-writing/references/models/research-publication/publication.py",
+        "paper",
+        "{dep:paper-source:source}",
+        "{root}/skills/econ-writing/references/models/research-publication/references.bib",
+        "{out:source}"
+      ],
+      "inherit_env": [
+        "PATH",
+        "HOME",
+        "QUARTO_CONDA_PREFIX",
+        "QUARTO_SHARE_PATH",
+        "QUARTO_DENO",
+        "QUARTO_PANDOC",
+        "QUARTO_ESBUILD",
+        "QUARTO_DART_SASS",
+        "DENO_DOM_PLUGIN"
+      ],
+      "executables": [
+        "quarto"
+      ]
+    },
+    {
+      "id": "paper-drawing",
+      "inputs": [
+        "skills/econ-writing/references/models/research-publication/publication.py",
+        "skills/econ-writing/references/models/research-publication/paper-theme.json"
+      ],
+      "depends": {
+        "current-result": [
+          "table"
+        ],
+        "paper-html": [
+          "source",
+          "html",
+          "bib"
+        ]
+      },
+      "outputs": {
+        "source": "manuscript/paper.qmd",
+        "html": "manuscript/paper.html",
+        "bib": "manuscript/references.bib",
+        "figure": "manuscript/figures/employment.svg",
+        "figure-pdf": "manuscript/figures/employment.pdf"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-writing/references/models/research-publication/publication.py",
+        "publish",
+        "{dep:paper-html:source}",
+        "{dep:paper-html:html}",
+        "{dep:paper-html:bib}",
+        "{dep:current-result:table}",
+        "{root}/skills/econ-writing/references/models/research-publication/paper-theme.json",
+        "{out:source}",
+        "{out:figure}",
+        "{out:figure-pdf}"
+      ],
+      "inherit_env": [
+        "PATH"
+      ],
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "matplotlib": null
+        }
+      }
+    },
+    {
+      "id": "empirical-compute",
+      "inputs": [
+        "skills/econ-data/templates/empirical_analysis.py",
+        "skills/econ-data/scripts/research_data.py",
+        "skills/econ-literature/scripts/research_sources.py",
+        "pixi.lock"
+      ],
+      "depends": {
+        "construct": [
+          "panel",
+          "panel-record"
+        ]
+      },
+      "outputs": {
+        "result": "analysis/empirical/result.json",
+        "data": "analysis/empirical/employment.csv",
+        "fit": "analysis/empirical/estimation.json"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/empirical_analysis.py",
+        "compute",
+        "{dep:construct:panel}",
+        "{out:result}"
+      ],
+      "inherit_env": [
+        "PATH"
+      ],
+      "env": {
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "SM_FORMULA_ENGINE": "patsy"
+      },
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "numpy": null,
+          "pandas": null,
+          "scipy": null,
+          "patsy": null,
+          "statsmodels": null
+        },
+        "files": [
+          "pixi.lock"
+        ]
+      }
+    },
+    {
+      "id": "empirical-coordinates",
+      "inputs": [
+        "skills/econ-data/templates/empirical_analysis.py",
+        "harness/research_artifacts.py",
+        "harness/research_evidence.py",
+        "harness/paragraph.py",
+        "harness/state.py",
+        "harness/local_checks.py"
+      ],
+      "depends": {
+        "empirical-compute": [
+          "result"
+        ]
+      },
+      "outputs": {
+        "gallery": "analysis/empirical/gallery.json"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/empirical_analysis.py",
+        "coordinates",
+        "{root}",
+        "{dep:empirical-compute:result}",
+        "{out:gallery}"
+      ],
+      "inherit_env": [
+        "PATH"
+      ]
+    },
+    {
+      "id": "empirical-figures",
+      "inputs": [
+        "skills/econ-data/templates/empirical_analysis.py",
+        "skills/econ-data/templates/empirical-analysis-display.json",
+        "harness/research_artifacts.py",
+        "harness/research_evidence.py",
+        "harness/paragraph.py",
+        "harness/state.py",
+        "harness/local_checks.py",
+        "pixi.lock"
+      ],
+      "depends": {
+        "empirical-coordinates": [
+          "gallery"
+        ]
+      },
+      "outputs": {
+        "workforce-bins-pdf": "figures/workforce-bins.pdf",
+        "workforce-bins-svg": "figures/workforce-bins.svg",
+        "workforce-bins-png": "figures/workforce-bins.png",
+        "workforce-bins-coordinates": "figures/workforce-bins.coordinates.json",
+        "workforce-residual-bins-pdf": "figures/workforce-residual-bins.pdf",
+        "workforce-residual-bins-svg": "figures/workforce-residual-bins.svg",
+        "workforce-residual-bins-png": "figures/workforce-residual-bins.png",
+        "workforce-residual-bins-coordinates": "figures/workforce-residual-bins.coordinates.json",
+        "workforce-smooth-pdf": "figures/workforce-smooth.pdf",
+        "workforce-smooth-svg": "figures/workforce-smooth.svg",
+        "workforce-smooth-png": "figures/workforce-smooth.png",
+        "workforce-smooth-coordinates": "figures/workforce-smooth.coordinates.json",
+        "workforce-spline-pdf": "figures/workforce-spline.pdf",
+        "workforce-spline-svg": "figures/workforce-spline.svg",
+        "workforce-spline-png": "figures/workforce-spline.png",
+        "workforce-spline-coordinates": "figures/workforce-spline.coordinates.json",
+        "workforce-ecdf-pdf": "figures/workforce-ecdf.pdf",
+        "workforce-ecdf-svg": "figures/workforce-ecdf.svg",
+        "workforce-ecdf-png": "figures/workforce-ecdf.png",
+        "workforce-ecdf-coordinates": "figures/workforce-ecdf.coordinates.json",
+        "workforce-calibration-pdf": "figures/workforce-calibration.pdf",
+        "workforce-calibration-svg": "figures/workforce-calibration.svg",
+        "workforce-calibration-png": "figures/workforce-calibration.png",
+        "workforce-calibration-coordinates": "figures/workforce-calibration.coordinates.json",
+        "workforce-raw-pdf": "figures/workforce-raw.pdf",
+        "workforce-raw-svg": "figures/workforce-raw.svg",
+        "workforce-raw-png": "figures/workforce-raw.png",
+        "workforce-raw-coordinates": "figures/workforce-raw.coordinates.json",
+        "workforce-within-pdf": "figures/workforce-within.pdf",
+        "workforce-within-svg": "figures/workforce-within.svg",
+        "workforce-within-png": "figures/workforce-within.png",
+        "workforce-within-coordinates": "figures/workforce-within.coordinates.json",
+        "workforce-residual-pdf": "figures/workforce-residual.pdf",
+        "workforce-residual-svg": "figures/workforce-residual.svg",
+        "workforce-residual-png": "figures/workforce-residual.png",
+        "workforce-residual-coordinates": "figures/workforce-residual.coordinates.json",
+        "workforce-diagnostic-pdf": "figures/workforce-diagnostic.pdf",
+        "workforce-diagnostic-svg": "figures/workforce-diagnostic.svg",
+        "workforce-diagnostic-png": "figures/workforce-diagnostic.png",
+        "workforce-diagnostic-coordinates": "figures/workforce-diagnostic.coordinates.json",
+        "regional-calendar-pdf": "figures/regional-calendar.pdf",
+        "regional-calendar-svg": "figures/regional-calendar.svg",
+        "regional-calendar-png": "figures/regional-calendar.png",
+        "regional-calendar-coordinates": "figures/regional-calendar.coordinates.json",
+        "regional-event-rate-pdf": "figures/regional-event-rate.pdf",
+        "regional-event-rate-svg": "figures/regional-event-rate.svg",
+        "regional-event-rate-png": "figures/regional-event-rate.png",
+        "regional-event-rate-coordinates": "figures/regional-event-rate.coordinates.json"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/empirical_analysis.py",
+        "render",
+        "{root}",
+        "{dep:empirical-coordinates:gallery}",
+        "{root}/skills/econ-data/templates/empirical-analysis-display.json",
+        "figures"
+      ],
+      "inherit_env": [
+        "PATH"
+      ],
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "matplotlib": null
+        },
+        "files": [
+          "pixi.lock"
+        ]
+      }
+    },
+    {
+      "id": "study-prediction",
+      "inputs": [
+        "skills/econ-data/templates/empirical_study.py",
+        "skills/econ-data/templates/empirical_analysis.py",
+        "skills/econ-data/scripts/research_data.py",
+        "skills/econ-literature/scripts/research_sources.py",
+        "pixi.lock",
+        "skills/econ-data/templates/empirical_prediction.py"
+      ],
+      "depends": {
+        "empirical-compute": [
+          "data"
+        ]
+      },
+      "outputs": {
+        "result": "analysis/district-study/prediction.json",
+        "fitted-models": "analysis/district-study/prediction-models.joblib"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/empirical_study.py",
+        "predict",
+        "{dep:empirical-compute:data}",
+        "{out:result}"
+      ],
+      "inherit_env": [
+        "PATH"
+      ],
+      "env": {
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "SM_FORMULA_ENGINE": "patsy",
+        "MPLBACKEND": "Agg"
+      },
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "numpy": null,
+          "pandas": null,
+          "scipy": null,
+          "statsmodels": null,
+          "scikit-learn": null,
+          "joblib": null
+        },
+        "files": [
+          "pixi.lock"
+        ]
+      }
+    },
+    {
+      "id": "study-causal",
+      "inputs": [
+        "skills/econ-data/templates/empirical_study.py",
+        "skills/econ-data/templates/empirical_analysis.py",
+        "skills/econ-data/scripts/research_data.py",
+        "skills/econ-literature/scripts/research_sources.py",
+        "pixi.lock",
+        "skills/econ-data/templates/empirical_design.py",
+        "skills/econ-data/scripts/research_causal.py",
+        "skills/econ-design/scripts/research_design.py"
+      ],
+      "depends": {
+        "empirical-compute": [
+          "data"
+        ]
+      },
+      "outputs": {
+        "result": "analysis/district-study/causal.json",
+        "synthetic-panel": "analysis/district-study/synthetic-control-panel.csv",
+        "synthetic-specification": "analysis/district-study/synthetic-control-panel.json"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/empirical_study.py",
+        "causal",
+        "{dep:empirical-compute:data}",
+        "{out:result}"
+      ],
+      "inherit_env": [
+        "PATH"
+      ],
+      "env": {
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "SM_FORMULA_ENGINE": "patsy",
+        "MPLBACKEND": "Agg"
+      },
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "numpy": null,
+          "pandas": null,
+          "scipy": null,
+          "statsmodels": null,
+          "scikit-learn": null,
+          "pysyncon": null
+        },
+        "files": [
+          "pixi.lock"
+        ]
+      }
+    },
+    {
+      "id": "study-spatial",
+      "inputs": [
+        "skills/econ-data/templates/empirical_study.py",
+        "skills/econ-data/templates/empirical_analysis.py",
+        "skills/econ-data/scripts/research_data.py",
+        "skills/econ-literature/scripts/research_sources.py",
+        "pixi.lock",
+        "skills/econ-data/templates/empirical_spatial.py",
+        "skills/econ-data/templates/intake/prepare.py",
+        "skills/econ-data/templates/data_audit.py"
+      ],
+      "depends": {
+        "empirical-compute": [
+          "data"
+        ]
+      },
+      "outputs": {
+        "result": "analysis/district-study/spatial.json",
+        "timing": "analysis/district-study/query-timing.json",
+        "period-00": "analysis/district-study/period-00.parquet",
+        "period-01": "analysis/district-study/period-01.parquet",
+        "period-02": "analysis/district-study/period-02.parquet",
+        "panel": "analysis/district-study/panel.parquet",
+        "attributes": "analysis/district-study/attributes.parquet"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/empirical_study.py",
+        "spatial",
+        "{dep:empirical-compute:data}",
+        "{out:result}"
+      ],
+      "inherit_env": [
+        "PATH"
+      ],
+      "env": {
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "SM_FORMULA_ENGINE": "patsy",
+        "MPLBACKEND": "Agg"
+      },
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "numpy": null,
+          "pandas": null,
+          "scipy": null,
+          "statsmodels": null,
+          "pyarrow": null,
+          "duckdb": null,
+          "shapely": null,
+          "pyproj": null
+        },
+        "files": [
+          "pixi.lock"
+        ]
+      }
+    },
+    {
+      "id": "study-results",
+      "inputs": [
+        "skills/econ-data/templates/empirical_study.py",
+        "skills/econ-data/templates/empirical_analysis.py",
+        "skills/econ-data/scripts/research_data.py",
+        "skills/econ-literature/scripts/research_sources.py",
+        "pixi.lock"
+      ],
+      "depends": {
+        "empirical-compute": [
+          "data",
+          "result"
+        ],
+        "study-prediction": [
+          "result"
+        ],
+        "study-causal": [
+          "result"
+        ],
+        "study-spatial": [
+          "result"
+        ]
+      },
+      "outputs": {
+        "result": "analysis/district-study/study.json"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/empirical_study.py",
+        "results",
+        "{root}",
+        "{dep:empirical-compute:data}",
+        "{dep:empirical-compute:result}",
+        "{dep:study-prediction:result}",
+        "{dep:study-causal:result}",
+        "{dep:study-spatial:result}",
+        "{out:result}"
+      ],
+      "inherit_env": [
+        "PATH"
+      ],
+      "env": {
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "SM_FORMULA_ENGINE": "patsy",
+        "MPLBACKEND": "Agg"
+      },
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "pandas": null,
+          "statsmodels": null
+        },
+        "files": [
+          "pixi.lock"
+        ]
+      }
+    },
+    {
+      "id": "study-coordinates",
+      "inputs": [
+        "skills/econ-data/templates/empirical_study.py",
+        "skills/econ-data/templates/empirical_analysis.py",
+        "skills/econ-data/scripts/research_data.py",
+        "skills/econ-literature/scripts/research_sources.py",
+        "pixi.lock",
+        "harness/research_artifacts.py",
+        "harness/research_evidence.py",
+        "harness/paragraph.py",
+        "harness/state.py",
+        "harness/local_checks.py"
+      ],
+      "depends": {
+        "study-results": [
+          "result"
+        ]
+      },
+      "outputs": {
+        "gallery": "analysis/district-study/gallery.json",
+        "scalar-bindings": "analysis/district-study/scalar-bindings.json"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/empirical_study.py",
+        "coordinates",
+        "{root}",
+        "{dep:study-results:result}",
+        "{out:gallery}",
+        "{out:scalar-bindings}"
+      ],
+      "inherit_env": [
+        "PATH"
+      ],
+      "env": {
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "SM_FORMULA_ENGINE": "patsy",
+        "MPLBACKEND": "Agg"
+      },
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "pandas": null,
+          "statsmodels": null
+        },
+        "files": [
+          "pixi.lock"
+        ]
+      }
+    },
+    {
+      "id": "study-exhibits",
+      "inputs": [
+        "skills/econ-data/templates/empirical_study.py",
+        "skills/econ-data/templates/empirical_analysis.py",
+        "skills/econ-data/scripts/research_data.py",
+        "skills/econ-literature/scripts/research_sources.py",
+        "pixi.lock",
+        "harness/research_artifacts.py",
+        "harness/research_evidence.py",
+        "harness/paragraph.py",
+        "harness/state.py",
+        "harness/local_checks.py",
+        "skills/econ-data/templates/empirical-study-display.json",
+        "skills/econ-data/templates/empirical-study-findings.md"
+      ],
+      "depends": {
+        "study-coordinates": [
+          "gallery",
+          "scalar-bindings"
+        ]
+      },
+      "outputs": {
+        "findings": "exhibits/district-study/findings.md",
+        "trace": "exhibits/district-study/findings.trace.json",
+        "district-wage-table-html": "exhibits/district-study/district-wage-table.html",
+        "district-wage-table-tex": "exhibits/district-study/district-wage-table.tex",
+        "district-wage-effects-pdf": "exhibits/district-study/district-wage-effects.pdf",
+        "district-wage-effects-svg": "exhibits/district-study/district-wage-effects.svg",
+        "district-wage-effects-png": "exhibits/district-study/district-wage-effects.png",
+        "district-wage-effects-coordinates": "exhibits/district-study/district-wage-effects.coordinates.json",
+        "district-match-balance-pdf": "exhibits/district-study/district-match-balance.pdf",
+        "district-match-balance-svg": "exhibits/district-study/district-match-balance.svg",
+        "district-match-balance-png": "exhibits/district-study/district-match-balance.png",
+        "district-match-balance-coordinates": "exhibits/district-study/district-match-balance.coordinates.json",
+        "district-synthetic-path-pdf": "exhibits/district-study/district-synthetic-path.pdf",
+        "district-synthetic-path-svg": "exhibits/district-study/district-synthetic-path.svg",
+        "district-synthetic-path-png": "exhibits/district-study/district-synthetic-path.png",
+        "district-synthetic-path-coordinates": "exhibits/district-study/district-synthetic-path.coordinates.json",
+        "district-station-coverage-pdf": "exhibits/district-study/district-station-coverage.pdf",
+        "district-station-coverage-svg": "exhibits/district-study/district-station-coverage.svg",
+        "district-station-coverage-png": "exhibits/district-study/district-station-coverage.png",
+        "district-station-coverage-coordinates": "exhibits/district-study/district-station-coverage.coordinates.json",
+        "district-prediction-calibration-pdf": "exhibits/district-study/district-prediction-calibration.pdf",
+        "district-prediction-calibration-svg": "exhibits/district-study/district-prediction-calibration.svg",
+        "district-prediction-calibration-png": "exhibits/district-study/district-prediction-calibration.png",
+        "district-prediction-calibration-coordinates": "exhibits/district-study/district-prediction-calibration.coordinates.json",
+        "district-cohort-event-pdf": "exhibits/district-study/district-cohort-event.pdf",
+        "district-cohort-event-svg": "exhibits/district-study/district-cohort-event.svg",
+        "district-cohort-event-png": "exhibits/district-study/district-cohort-event.png",
+        "district-cohort-event-coordinates": "exhibits/district-study/district-cohort-event.coordinates.json"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/empirical_study.py",
+        "publish",
+        "{root}",
+        "{dep:study-coordinates:scalar-bindings}",
+        "{dep:study-coordinates:gallery}",
+        "{out:findings}",
+        "{root}/skills/econ-data/templates/empirical-study-display.json",
+        "{root}/skills/econ-data/templates/empirical-study-findings.md"
+      ],
+      "inherit_env": [
+        "PATH"
+      ],
+      "env": {
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "SM_FORMULA_ENGINE": "patsy",
+        "MPLBACKEND": "Agg"
+      },
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "pandas": null,
+          "statsmodels": null,
+          "matplotlib": null
+        },
+        "files": [
+          "pixi.lock"
+        ]
+      }
+    },
+    {
+      "id": "store-assemble",
+      "inputs": [
+        "skills/econ-data/templates/intake/store_month.py",
+        "skills/econ-data/scripts/research_data.py",
+        "skills/econ-literature/scripts/research_sources.py",
+        "pixi.lock",
+        "skills/econ-data/templates/intake/store-month.csv",
+        "skills/econ-data/templates/intake/store-prices.csv",
+        "skills/econ-design/scripts/research_design.py"
+      ],
+      "depends": {},
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/intake/store_month.py",
+        "assemble",
+        "{root}",
+        "{root}/skills/econ-data/templates/intake/store-month.csv",
+        "{root}/skills/econ-data/templates/intake/store-prices.csv",
+        "{out:spec}",
+        "{out:table}"
+      ],
+      "outputs": {
+        "spec": "specifications/assemble.json",
+        "table": "analysis/store-month/analysis.csv",
+        "record": "analysis/store-month/data-record.json"
+      },
+      "inherit_env": [
+        "PATH"
+      ],
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "pandas": null
+        },
+        "files": [
+          "pixi.lock"
+        ]
+      }
+    },
+    {
+      "id": "store-describe",
+      "inputs": [
+        "skills/econ-data/templates/intake/store_month.py",
+        "skills/econ-data/scripts/research_data.py",
+        "skills/econ-literature/scripts/research_sources.py",
+        "pixi.lock"
+      ],
+      "depends": {
+        "store-assemble": [
+          "record",
+          "table"
+        ]
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/intake/store_month.py",
+        "describe",
+        "{root}",
+        "{dep:store-assemble:record}",
+        "{out:describe-spec}",
+        "{out:aggregate-spec}",
+        "{out:result}",
+        "{out:monthly}"
+      ],
+      "outputs": {
+        "describe-spec": "specifications/describe.json",
+        "aggregate-spec": "specifications/monthly.json",
+        "result": "analysis/descriptive/result.json",
+        "monthly": "analysis/monthly/analysis.csv",
+        "monthly-record": "analysis/monthly/data-record.json"
+      },
+      "inherit_env": [
+        "PATH"
+      ],
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "pandas": null,
+          "numpy": null,
+          "scipy": null
+        },
+        "files": [
+          "pixi.lock"
+        ]
+      }
+    },
+    {
+      "id": "store-explore",
+      "inputs": [
+        "skills/econ-data/templates/intake/store_exploration.py",
+        "skills/econ-data/templates/intake/store_month.py",
+        "skills/econ-data/templates/exploration-decisions.json",
+        "skills/econ-data/scripts/exploration.py",
+        "skills/econ-data/scripts/research_data.py",
+        "skills/econ-literature/scripts/research_sources.py",
+        "harness/paragraph.py",
+        "harness/research_artifacts.py",
+        "harness/research_evidence.py",
+        "harness/project_board.py",
+        "harness/research_task.py",
+        "harness/state.py",
+        "harness/local_checks.py",
+        "scripts/route_registry.py",
+        "pixi.lock"
+      ],
+      "depends": {
+        "store-assemble": [
+          "table",
+          "record"
+        ],
+        "store-describe": [
+          "result",
+          "monthly"
+        ]
+      },
+      "outputs": {
+        "result": "analysis/exploration/result.json",
+        "gallery": "analysis/exploration/gallery.json",
+        "records": "analysis/exploration/project-board.md",
+        "board": "analysis/exploration/board.md",
+        "sales-board": "analysis/exploration/board/sales.md"
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/intake/store_exploration.py",
+        "{root}",
+        "{dep:store-assemble:table}",
+        "{dep:store-assemble:record}",
+        "{dep:store-describe:result}",
+        "{dep:store-describe:monthly}",
+        "{root}/skills/econ-data/templates/exploration-decisions.json",
+        "{out:result}",
+        "{out:gallery}",
+        "{out:records}"
+      ],
+      "inherit_env": [
+        "PATH"
+      ],
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "pandas": null,
+          "numpy": null,
+          "scipy": null
+        },
+        "files": [
+          "pixi.lock"
+        ]
+      }
+    },
+    {
+      "id": "store-dashboard-results",
+      "inputs": [
+        "skills/econ-data/templates/dashboard/store_dashboard.py",
+        "harness/research_artifacts.py",
+        "harness/research_evidence.py",
+        "harness/state.py",
+        "pixi.lock"
+      ],
+      "depends": {
+        "store-assemble": [
+          "table"
+        ],
+        "store-explore": [
+          "result"
+        ]
+      },
+      "argv": [
+        "python3",
+        "{root}/skills/econ-data/templates/dashboard/store_dashboard.py",
+        "{root}",
+        "{dep:store-assemble:table}",
+        "{dep:store-explore:result}",
+        "{out:gallery}",
+        "{out:record}"
+      ],
+      "outputs": {
+        "gallery": "analysis/dashboard/gallery.json",
+        "record": "analysis/dashboard/data-record.json"
+      },
+      "inherit_env": [
+        "PATH"
+      ],
+      "env": {
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "MPLBACKEND": "Agg"
+      },
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "numpy": null,
+          "matplotlib": null,
+          "scipy": null
+        },
+        "files": [
+          "pixi.lock"
+        ]
+      }
+    },
+    {
+      "id": "dashboard",
+      "inputs": [
+        "skills/econ-data/templates/research-project.json",
+        "analysis/dashboard/spec.json",
+        "analysis/dashboard/fonts/NotoSansCJK-Regular.ttc",
+        "analysis/dashboard/fonts/OFL.txt",
+        "skills/econ-data/templates/dashboard/dashboard.html",
+        "harness/research_dashboard.py",
+        "harness/research_artifacts.py",
+        "harness/research_evidence.py",
+        "harness/state.py",
+        "harness/slop.py",
+        "quality/slop_rules.json",
+        "harness/local_checks.py",
+        ".cache/nltk_data/taggers/averaged_perceptron_tagger_eng/averaged_perceptron_tagger_eng.classes.json",
+        ".cache/nltk_data/taggers/averaged_perceptron_tagger_eng/averaged_perceptron_tagger_eng.tagdict.json",
+        ".cache/nltk_data/taggers/averaged_perceptron_tagger_eng/averaged_perceptron_tagger_eng.weights.json",
+        "pixi.lock"
+      ],
+      "depends": {
+        "store-dashboard-results": [
+          "gallery",
+          "record"
+        ]
+      },
+      "outputs": {
+        "html": "artifacts/dashboard/index.html",
+        "record": "artifacts/dashboard/version.json"
+      },
+      "argv": [
+        "python3",
+        "{root}/harness/research_dashboard.py",
+        "build",
+        "--root",
+        "{root}",
+        "--spec",
+        "{root}/analysis/dashboard/spec.json",
+        "--gallery",
+        "{dep:store-dashboard-results:gallery}",
+        "--data-record",
+        "{dep:store-dashboard-results:record}",
+        "--manifest",
+        "{root}/skills/econ-data/templates/research-project.json",
+        "--output",
+        "{out:html}",
+        "--record",
+        "{out:record}"
+      ],
+      "inherit_env": [
+        "PATH"
+      ],
+      "env": {
+        "MPLBACKEND": "Agg"
+      },
+      "runtime": {
+        "language": "python",
+        "probe_argv": [
+          "python3"
+        ],
+        "packages": {
+          "fonttools": "4.68.0",
+          "matplotlib": null
+        },
+        "files": [
+          "pixi.lock"
+        ]
+      }
+    }
+  ],
+  "profiles": {
+    "exploration": {
+      "stages": ["store-assemble", "store-describe", "store-explore"]
+    },
+    "store-month": {
+      "stages": ["store-assemble", "store-describe"]
+    },
+    "intake": {
+      "stages": [
+        "snapshot",
+        "receive",
+        "reconstruct",
+        "prepare",
+        "reshape",
+        "construct",
+        "aggregate",
+        "publish"
+      ]
+    },
+    "publication": {
+      "stages": [
+        "explore",
+        "exploration-note",
+        "seminar-source",
+        "frozen-seminar",
+        "current-result",
+        "paper-source",
+        "paper-html",
+        "paper-drawing"
+      ]
+    },
+    "empirical-analysis": {
+      "stages": [
+        "snapshot",
+        "receive",
+        "reconstruct",
+        "reshape",
+        "construct",
+        "empirical-compute",
+        "empirical-coordinates",
+        "empirical-figures"
+      ]
+    },
+    "district-study": {
+      "stages": [
+        "snapshot",
+        "receive",
+        "reconstruct",
+        "reshape",
+        "construct",
+        "empirical-compute",
+        "study-prediction",
+        "study-causal",
+        "study-spatial",
+        "study-results",
+        "study-coordinates",
+        "study-exhibits"
+      ]
+    },
+    "dashboard-inputs": {
+      "stages": [
+        "store-assemble",
+        "store-describe",
+        "store-explore",
+        "store-dashboard-results"
+      ]
+    },
+    "dashboard": {
+      "stages": [
+        "store-assemble",
+        "store-describe",
+        "store-explore",
+        "store-dashboard-results",
+        "dashboard"
+      ]
+    }
+  }
+}

@@ -1,0 +1,588 @@
+{
+  "schema": "ers-genre-structures-v1",
+  "route_outputs": {
+    "freeform": "runtime/WRITING.md#5-finish",
+    "document": "skills/econ-writing/references/artifact-writing.md#s5-other-documents",
+    "requested": {
+      "reading_deck": ["(?:読解|解説|reading).*?(?:スライド|deck)", "skills/econ-writing/references/artifact-writing.md#s1-talk-plan"],
+      "reading_notes": ["読解資料|reading notes", "skills/econ-literature/references/paper-reading.md"],
+      "short_talk": ["短い発表|short talk", "skills/econ-writing/references/artifact-writing.md#s1-talk-plan"],
+      "seminar": ["発表スライド|seminar deck|conference deck", "skills/econ-writing/references/artifact-writing.md#s1-talk-plan"],
+      "research_meeting": ["会議資料|meeting materials", "harness/meetings.md#create-a-bundle"],
+      "memo": ["(?:研究|政策)メモ|(?:research|policy) memo", "skills/econ-writing/references/artifact-writing.md#s5-other-documents"],
+      "public_column": ["一般向けコラム|public column", "skills/econ-writing/references/artifact-writing.md#s5-other-documents"],
+      "paper": ["論文全体|full paper", "skills/econ-writing/references/paper-workflow.md#w2-section-plan"]
+    }
+  },
+  "numbering": {
+    "meeting": {"ja": "第{number}回", "en": "Meeting {number}"},
+    "draft": {"ja": "第{number}稿", "en": "Draft {number}"}
+  },
+  "meeting_regression_rows": {
+    "n": {"en": "N", "ja": "観測数"},
+    "fixed_effects": {"en": "Fixed effects", "ja": "固定効果"},
+    "cluster": {"en": "Clustering", "ja": "クラスタ単位"}
+  },
+  "meeting_regression_labels": {
+    "en": {"se": "Standard error", "ci": "Interval", "p": "p-value", "outcome": "Outcome", "term": "Term"},
+    "ja": {"se": "標準誤差", "ci": "区間", "p": "p 値", "outcome": "アウトカム", "term": "項目"}
+  },
+  "claim_record": {
+    "schema": "ers-claim-record-v1",
+    "genres": {"reading_notes": "reading", "reading_deck": "reading-slides"},
+    "exemplar_suffix": {"empirical": "", "theory": "-theory", "econometrics": "-metrics"},
+    "types": ["question", "mechanism", "data", "estimate", "comparison", "verdict", "implication", "equation", "definition", "identification", "reason", "test"],
+    "slot_caps": {
+      "question": 2, "economic_importance": 2, "policy_importance": 2, "case_selection": 1,
+      "model": 8, "data_type": 2, "observation_unit": 2, "data_collection": 2, "estimation": 8,
+      "variables": 2, "identification": 8, "agents_information": 2, "assumptions": 2, "proof": 2,
+      "estimand": 8, "estimator": 8, "asymptotics": 2, "summary": 1, "results": 7,
+      "theorem": 2, "comparative_statics": 2, "guarantees": 2, "simulation": 2, "application": 2,
+      "interpretation": 2, "policy_implication": 2, "practice": 2, "publication_verdict": 1, "design_evaluation": 2
+    },
+    "writer_command": [
+      "codex", "exec",
+      "--ephemeral", "--disable", "hooks",
+      "--sandbox", "read-only", "--skip-git-repo-check", "--color", "never", "-"
+    ]
+  },
+  "storyline_schema": {
+    "schema": "ers-storyline-v1",
+    "required": ["research_question", "answer", "main_results", "mechanism", "contribution", "economic_consequence"],
+    "method_field": {
+      "empirical": "identification",
+      "theory": "driving_assumptions",
+      "econometrics": "identification"
+    },
+    "localized_text": "Optional en/ja text at drafting stage. A plain string is shared.",
+    "fields": {
+      "title": "localized_text",
+      "motivation": "localized_text",
+      "research_question": "localized_text",
+      "answer": "result",
+      "identification": "localized_text",
+      "driving_assumptions": "localized_text",
+      "main_results": "ordered result array",
+      "mechanism": "localized_text",
+      "contribution": "localized_text",
+      "economic_consequence": "localized_text",
+      "slots": "role ID to localized text or result",
+      "frame_messages": "deck genre to primary message ID to localized one-line message",
+      "exhibit_ids": "ordered array of gallery exhibit IDs"
+    },
+    "result": {
+      "required": ["text", "quantity_ids", "exhibit_ids"],
+      "main_results_required": ["id"],
+      "optional": ["redisplay_role", "title", "primary_message", "slot", "claim_id", "source_references", "decision_id"],
+      "quantity_roles": ["main", "summary", "conclusion", "comparison", "appendix"]
+    }
+  },
+  "projections": {
+    "preview": {
+      "fields": ["answer"],
+      "quantity_role": "summary"
+    },
+    "summary": {
+      "fields": ["answer", "economic_consequence"],
+      "quantity_role": "summary"
+    },
+    "abstract": {
+      "fields": ["motivation", "identification", "driving_assumptions", "answer", "economic_consequence"],
+      "quantity_role": "summary"
+    },
+    "conclusion": {
+      "fields": ["answer", "economic_consequence"],
+      "quantity_role": "conclusion"
+    }
+  },
+  "result_layout": {"max_exhibit_gap_fraction": 0.25},
+  "title_forms": {
+    "label_message": {
+      "separator": {"en": ": ", "ja": "："},
+      "title_width_bp": {"en": 920, "ja": 817.7777777778},
+      "font_size_pt": {"en": 32, "ja": 32},
+      "draft_message": {"en": "[State the primary message]", "ja": "［主メッセージを記入］"},
+      "exempt_roles": ["appendix"],
+      "exempt_headings": {
+        "en": ["References", "Bibliography", "Appendix", "Backup", "Backup slides"],
+        "ja": ["参考文献", "引用文献", "付録", "補足", "予備スライド"]
+      },
+      "exempt_classes": ["title-slide", "references", "appendix", "backup"],
+      "provenance": {
+        "economists_baseline": {"source": "S8 §1.2", "topic_label_percent_in_s11_brief": 86, "topic_labels": 12971, "body_frames": 14847, "english_decks": 352},
+        "user_decision": {"step": "S11", "date": "2026-11-18", "default": "label_message", "supersedes": "S9 topic-label default"}
+      }
+    }
+  },
+  "density": {
+    "baseline": "S8 §1.2, 14,847 body slides from 352 English decks; P10–P90 is pooled.",
+    "bullets": [0, 10],
+    "words": [7, 107],
+    "function_quartiles": {
+      "introduction": {
+        "bullets": [0, 3, 6],
+        "words": [36, 59, 83]
+      },
+      "background": {
+        "bullets": [0, 1, 4],
+        "words": [24, 52, 76]
+      },
+      "data": {
+        "bullets": [0, 2, 6],
+        "words": [26, 52, 80]
+      },
+      "model": {
+        "bullets": [0, 0, 4],
+        "words": [24, 49, 76]
+      },
+      "method": {
+        "bullets": [0, 2, 5],
+        "words": [21, 51, 82]
+      },
+      "results": {
+        "bullets": [0, 2, 6],
+        "words": [22, 48, 75]
+      },
+      "mechanism": {
+        "bullets": [0, 3, 6],
+        "words": [25, 58, 82]
+      },
+      "robustness": {
+        "bullets": [0, 3, 8],
+        "words": [23, 55, 84]
+      },
+      "conclusion": {
+        "bullets": [0, 2, 6],
+        "words": [21, 56, 85]
+      }
+    }
+  },
+  "components": {
+    "introduction_moves": {
+      "required_slots": ["intro_motivation", "intro_method", "intro_findings", "contribution"],
+      "optional_slots": ["intro_roadmap"],
+      "default_order": ["intro_motivation", "intro_method", "intro_findings", "contribution", "intro_roadmap"],
+      "dependencies": {}
+    }
+  },
+  "roles": {
+    "motivation": {"names": {"en": "Motivation", "ja": "研究の動機"}, "short_names": {"en": "Motivation", "ja": "動機"}, "function": "introduction", "message_role": "motivation"},
+    "question": {"names": {"en": "Research question", "ja": "研究課題"}, "short_names": {"en": "Question", "ja": "問い"}, "function": "introduction", "message_role": "question", "storyline_fields": ["research_question"]},
+    "question_answer": {"names": {"en": "Question and answer", "ja": "問いと答え"}, "short_names": {"en": "Answer", "ja": "答え"}, "function": "introduction", "message_role": "answer", "storyline_fields": ["research_question", "answer"], "main_results": true},
+    "preview": {"names": {"en": "Results preview", "ja": "主な結果の予告"}, "short_names": {"en": "Preview", "ja": "結果予告"}, "function": "results", "message_role": "answer", "projection": "preview"},
+    "summary": {"names": {"en": "Summary of findings", "ja": "主な結果"}, "short_names": {"en": "Summary", "ja": "要点"}, "function": "results", "message_role": "answer", "projection": "summary"},
+    "setting": {"names": {"en": "Institutional setting", "ja": "制度背景"}, "short_names": {"en": "Setting", "ja": "制度"}, "function": "background", "message_role": "definition"},
+    "data": {"names": {"en": "Data and sample", "ja": "データと標本"}, "short_names": {"en": "Data", "ja": "データ"}, "function": "data", "message_role": "definition"},
+    "model": {"names": {"en": "Model", "ja": "モデル"}, "function": "model", "message_role": "assumption"},
+    "identification": {"names": {"en": "Identification", "ja": "識別"}, "short_names": {"en": "Design", "ja": "識別"}, "function": "method", "message_role": "comparison", "storyline_fields": ["identification"]},
+    "assumptions": {"names": {"en": "Model conditions", "ja": "モデルの条件"}, "short_names": {"en": "Conditions", "ja": "条件"}, "function": "model", "message_role": "assumption", "storyline_fields": ["driving_assumptions"]},
+    "estimation": {"names": {"en": "Estimation and inference", "ja": "推定と推論"}, "short_names": {"en": "Estimation", "ja": "推定"}, "function": "method", "message_role": "estimator"},
+    "results": {"names": {"en": "Main results", "ja": "主な結果"}, "short_names": {"en": "Result", "ja": "結果"}, "function": "results", "message_role": "estimate", "main_results": true},
+    "mechanism": {"names": {"en": "Mechanism", "ja": "経済機構"}, "function": "mechanism", "message_role": "mechanism", "storyline_fields": ["mechanism"]},
+    "robustness": {"names": {"en": "Specification comparisons", "ja": "仕様間の推定値"}, "function": "robustness", "message_role": "comparison"},
+    "comparison": {"names": {"en": "Comparison", "ja": "比較"}, "function": "method", "message_role": "comparison", "storyline_fields": ["identification", "driving_assumptions", "mechanism"]},
+    "conclusion": {"names": {"en": "Conclusion", "ja": "結論"}, "function": "conclusion", "message_role": "consequence", "projection": "conclusion"},
+    "consequence": {"names": {"en": "Economic consequence", "ja": "経済的帰結"}, "short_names": {"en": "Implication", "ja": "帰結"}, "function": "conclusion", "message_role": "consequence", "storyline_fields": ["economic_consequence"]},
+    "contribution": {"names": {"en": "Contribution", "ja": "貢献"}, "function": "introduction", "message_role": "contribution", "storyline_fields": ["contribution"]},
+    "literature": {"names": {"en": "Related literature", "ja": "関連文献"}, "function": "introduction", "message_role": "contribution"},
+    "roadmap": {"names": {"en": "Roadmap", "ja": "発表の構成"}, "function": "introduction", "message_role": "roadmap"},
+    "appendix": {"names": {"en": "Appendix", "ja": "付録"}, "function": "appendix", "message_role": "definition"},
+    "abstract": {"names": {"en": "Abstract", "ja": "要旨"}, "function": "introduction", "message_role": "answer", "projection": "abstract"},
+    "introduction": {"names": {"en": "Introduction", "ja": "はじめに"}, "function": "introduction", "message_role": "question", "component": "introduction_moves"},
+    "intro_motivation": {"names": {"en": "Motivation and question", "ja": "動機と問い"}, "function": "introduction", "message_role": "question", "storyline_fields": ["motivation", "research_question"]},
+    "intro_method": {"names": {"en": "Design and method", "ja": "分析設計と方法"}, "function": "method", "message_role": "comparison", "storyline_fields": ["identification", "driving_assumptions"]},
+    "intro_findings": {"names": {"en": "Principal findings", "ja": "主な所見"}, "function": "results", "message_role": "answer", "projection": "preview"},
+    "intro_roadmap": {"names": {"en": "Organization of the paper", "ja": "論文の構成"}, "function": "introduction", "message_role": "roadmap"},
+    "theorem": {"names": {"en": "Main propositions", "ja": "主な命題"}, "short_names": {"en": "Theorem", "ja": "命題"}, "function": "results", "message_role": "theorem", "main_results": true},
+    "proof": {"names": {"en": "Proof", "ja": "証明"}, "function": "method", "message_role": "proof"},
+    "comparative_statics": {"names": {"en": "Comparative statics", "ja": "比較静学"}, "function": "results", "message_role": "comparison"},
+    "estimand": {"names": {"en": "Statistical setup and estimand", "ja": "統計的設定と推定対象"}, "short_names": {"en": "Estimand", "ja": "推定対象"}, "function": "background", "message_role": "definition"},
+    "estimator": {"names": {"en": "Estimator or test", "ja": "推定量または検定"}, "short_names": {"en": "Test", "ja": "検定"}, "function": "method", "message_role": "estimator"},
+    "guarantees": {"names": {"en": "Theoretical guarantees", "ja": "理論的性質"}, "short_names": {"en": "Guarantees", "ja": "性質"}, "function": "results", "message_role": "theorem", "main_results": true},
+    "simulation": {"names": {"en": "Simulation", "ja": "シミュレーション"}, "short_names": {"en": "Simulation", "ja": "模擬"}, "function": "results", "message_role": "comparison"},
+    "application": {"names": {"en": "Application", "ja": "応用"}, "function": "results", "message_role": "comparison"},
+    "decision_requested": {"names": {"en": "Decision requested", "ja": "求める決定"}, "function": "introduction", "message_role": "management_decision"},
+    "recommendation": {"names": {"en": "Recommendation and magnitude", "ja": "勧告と効果の大きさ"}, "function": "results", "message_role": "answer", "projection": "preview"},
+    "evidence": {"names": {"en": "Evidence", "ja": "根拠"}, "function": "results", "message_role": "estimate", "main_results": true},
+    "incidence": {"names": {"en": "Action and incidence", "ja": "行動と帰着"}, "function": "conclusion", "message_role": "consequence", "storyline_fields": ["economic_consequence"]},
+    "fiscal": {"names": {"en": "Fiscal effect", "ja": "財政効果"}, "function": "results", "message_role": "estimate"},
+    "phenomenon": {"names": {"en": "Phenomenon", "ja": "事例・現象"}, "function": "introduction", "message_role": "motivation"},
+    "agenda": {"names": {"en": "Today’s agenda", "ja": "今日の議題"}, "short_names": {"en": "Agenda", "ja": "議題"}, "function": "management", "message_role": "agenda"},
+    "previous": {"names": {"en": "Previous decisions", "ja": "前回の決定"}, "short_names": {"en": "Prior decision", "ja": "前回"}, "function": "management", "message_role": "management_decision"},
+    "previous-todos": {"names": {"en": "Previous tasks", "ja": "前回からの作業"}, "short_names": {"en": "Prior tasks", "ja": "前回作業"}, "function": "management", "message_role": "management_action"},
+    "completed": {"names": {"en": "Completed work", "ja": "完了した作業"}, "short_names": {"en": "Done", "ja": "完了"}, "function": "management", "message_role": "status"},
+    "active": {"names": {"en": "Current results", "ja": "現在の結果"}, "short_names": {"en": "Status", "ja": "進捗"}, "function": "management", "message_role": "status"},
+    "hypotheses": {"names": {"en": "Hypotheses under discussion", "ja": "仮説"}, "short_names": {"en": "Hypothesis", "ja": "仮説"}, "function": "management", "message_role": "comparison", "storyline_fields": ["mechanism"]},
+    "discussion": {"names": {"en": "Decisions for this meeting", "ja": "本日決める事項"}, "short_names": {"en": "Discussion", "ja": "議論"}, "function": "management", "message_role": "management_decision"},
+    "decisions": {"names": {"en": "Adopted decisions", "ja": "採用した判断"}, "short_names": {"en": "Decisions", "ja": "決定"}, "function": "management", "message_role": "management_decision"},
+    "next": {"names": {"en": "Next tasks, owners and due dates", "ja": "次のTo Do"}, "short_names": {"en": "Next tasks", "ja": "次の作業"}, "function": "management", "message_role": "management_action"},
+    "descriptive_summary": {"names": {"en": "Descriptive statistics", "ja": "記述統計"}, "short_names": {"en": "Descriptives", "ja": "記述統計"}, "function": "data", "message_role": "definition", "artifact_role": "descriptive", "meeting_id": "table1"},
+    "main_estimate": {"names": {"en": "Main estimates", "ja": "主な推定結果"}, "short_names": {"en": "Estimates", "ja": "推定結果"}, "function": "results", "message_role": "estimate", "main_results": true, "artifact_role": "main", "meeting_id": "results"},
+    "event_study": {"names": {"en": "Estimated effects over time", "ja": "効果の時間構造"}, "short_names": {"en": "Timing", "ja": "時間推移"}, "function": "mechanism", "message_role": "estimate", "artifact_role": "event_study", "meeting_id": "event-study"},
+    "table1": {"names": {"en": "Descriptive statistics", "ja": "記述統計"}, "function": "data", "message_role": "definition", "artifact_role": "descriptive"},
+    "raw_plot": {"names": {"en": "Comparisons of observed outcomes", "ja": "観測結果の比較"}, "function": "data", "message_role": "comparison", "artifact_role": "raw"},
+    "event-study": {"names": {"en": "Estimated effects over time", "ja": "効果の時間構造"}, "function": "mechanism", "message_role": "estimate", "artifact_role": "event_study"},
+    "additional": {"names": {"en": "Additional specifications", "ja": "追加の仕様比較"}, "short_names": {"en": "Specification comparisons", "ja": "仕様間の推定値"}, "function": "robustness", "message_role": "comparison", "artifact_role": "additional"},
+    "economic_importance": {"names": {"en": "Economic mechanism", "ja": "経済機構"}, "short_names": {"en": "Economics", "ja": "経済学"}, "function": "introduction", "message_role": "motivation"},
+    "policy_importance": {"names": {"en": "Policy outcomes", "ja": "政策の帰結"}, "function": "introduction", "message_role": "motivation"},
+    "case_selection": {"names": {"en": "Choice of setting", "ja": "分析対象・文脈の選択"}, "short_names": {"en": "Setting", "ja": "文脈"}, "function": "background", "message_role": "comparison"},
+    "data_type": {"names": {"en": "Data type", "ja": "データの種類"}, "short_names": {"en": "Data", "ja": "データ"}, "function": "data", "message_role": "definition"},
+    "observation_unit": {"names": {"en": "Unit of observation", "ja": "観察単位"}, "function": "data", "message_role": "definition"},
+    "data_collection": {"names": {"en": "Data collection", "ja": "取得方法"}, "function": "data", "message_role": "definition"},
+    "variables": {"names": {"en": "Outcome and explanatory variables", "ja": "被説明変数・説明変数"}, "short_names": {"en": "Variables", "ja": "変数"}, "function": "data", "message_role": "definition"},
+    "agents_information": {"names": {"en": "Agents, information and equilibrium", "ja": "主体・情報・均衡"}, "short_names": {"en": "Setup", "ja": "設定"}, "function": "model", "message_role": "definition"},
+    "asymptotics": {"names": {"en": "Identification and asymptotics", "ja": "識別と漸近理論"}, "short_names": {"en": "Identification", "ja": "識別"}, "function": "method", "message_role": "assumption", "storyline_fields": ["identification"]},
+    "interpretation": {"names": {"en": "Authors’ interpretation", "ja": "著者の解釈"}, "short_names": {"en": "Interpretation", "ja": "解釈"}, "function": "mechanism", "message_role": "mechanism", "storyline_fields": ["mechanism"]},
+    "policy_implication": {"names": {"en": "Policy implication", "ja": "政策含意"}, "short_names": {"en": "Policy", "ja": "政策"}, "function": "conclusion", "message_role": "consequence", "storyline_fields": ["economic_consequence"]},
+    "practice": {"names": {"en": "Use in practice", "ja": "実務での使い方"}, "short_names": {"en": "Practice", "ja": "実務"}, "function": "conclusion", "message_role": "consequence", "storyline_fields": ["economic_consequence"]},
+    "publication_verdict": {"names": {"en": "Publication verdict", "ja": "掲載の判定"}, "short_names": {"en": "Verdict", "ja": "掲載"}, "function": "conclusion", "message_role": "judgment"},
+    "design_evaluation": {"names": {"en": "Research design assessment", "ja": "研究設計の評価"}, "function": "conclusion", "message_role": "judgment"},
+    "sources": {"names": {"en": "Sources, versions and locations", "ja": "出典・版・配置"}, "function": "background", "message_role": "definition"},
+    "units_period": {"names": {"en": "Units and observation period", "ja": "単位・期間"}, "function": "data", "message_role": "definition"},
+    "disclosure_missing": {"names": {"en": "Disclosure and missingness", "ja": "公表条件・欠測"}, "function": "data", "message_role": "definition"},
+    "variable_coverage": {"names": {"en": "Variables and coverage", "ja": "利用変数・範囲"}, "function": "data", "message_role": "definition"},
+    "sample_region": {"names": {"en": "Sample and geography", "ja": "標本・地域"}, "function": "data", "message_role": "definition"},
+    "coverage_comparison": {"names": {"en": "Coverage comparison", "ja": "被覆の比較"}, "function": "data", "message_role": "comparison"},
+    "comparison_groups": {"names": {"en": "Main comparison, controls and geography", "ja": "主比較・対照群と所在地"}, "function": "data", "message_role": "comparison"},
+    "event_sample": {"names": {"en": "Period, event dates and sample", "ja": "期間・事象日と標本"}, "function": "data", "message_role": "definition"},
+    "regulatory_change": {"names": {"en": "Regulatory changes", "ja": "規制変更"}, "function": "background", "message_role": "definition"},
+    "outcome_definition": {"names": {"en": "Outcomes", "ja": "アウトカム"}, "function": "data", "message_role": "definition"},
+    "denominator_missing": {"names": {"en": "Denominators, aggregation and missingness", "ja": "分母・集計・欠測"}, "function": "data", "message_role": "definition"},
+    "dataset_comparison": {"names": {"en": "Comparison across data sources", "ja": "データ間の比較"}, "function": "data", "message_role": "comparison"},
+    "product_scope": {"names": {"en": "Product and brand coverage", "ja": "製品とブランド範囲"}, "function": "data", "message_role": "definition"},
+    "entrants": {"names": {"en": "Entrants", "ja": "新規参入者"}, "function": "data", "message_role": "comparison"},
+    "handback_files": {"names": {"en": "Verification sheets, tables and source records", "ja": "確認票・集計表・出典台帳"}, "function": "conclusion", "message_role": "definition"}
+  },
+  "meeting_content": {
+    "labels": {
+      "agenda": {
+        "en": ["Settled", "New", "Question", "Answer"],
+        "ja": ["前回までの合意", "新しい事実", "今日の問い", "現在の答え"]
+      },
+      "hypotheses": {
+        "en": ["Issue", "Current hypothesis", "Decision criterion", "Verification status"],
+        "ja": ["論点", "現在の仮説", "判定条件", "検証状況"]
+      },
+      "decisions": {
+        "en": ["Adopted claims", "Revised claims or reasons", "Issues for further verification", "Work continued", "Work stopped or changed", "Next owner, due date and deliverable", "Target for the next meeting"],
+        "ja": ["採用する主張", "修正する主張・論拠", "追加検証の論点", "継続する作業", "中止・変更する作業", "次の担当・期限・成果物", "次回までに達成する状態"]
+      },
+      "next": {
+        "en": ["Task", "Owner", "Due", "Deliverable"],
+        "ja": ["作業", "担当", "期限", "成果物"]
+      },
+      "reading": {
+        "en": ["Observation", "Interpretation", "Research implication"],
+        "ja": ["観測", "解釈", "研究上の含意"]
+      },
+      "premise": {"en": ["Premise"], "ja": ["前提"]},
+      "method": {"en": ["Method"], "ja": ["方法"]}
+    },
+    "panels": {
+      "single": 1,
+      "exhibit_premise": 1,
+      "exhibit_method": 1,
+      "exhibit_interpretation": 1,
+      "exhibit_contrast": 2,
+      "overview_detail": 2,
+      "prior_new": 2
+    }
+  },
+  "genres": {
+    "seminar": {
+      "empirical": {
+        "required_slots": ["motivation", "question", "data", "identification", "results", "conclusion"],
+        "optional_slots": ["preview", "literature", "contribution", "roadmap", "setting", "model", "mechanism", "robustness", "summary", "appendix"],
+        "default_order": ["motivation", "question", "preview", "literature", "contribution", "roadmap", "setting", "data", "model", "identification", "results", "mechanism", "robustness", "conclusion", "summary", "appendix"],
+        "dependencies": {
+          "identification": ["data"],
+          "results": ["identification"],
+          "conclusion": ["results"]
+        },
+        "long_talk_slots": ["literature", "roadmap"],
+        "names": {
+          "en": "Seminar or conference deck",
+          "ja": "セミナー・学会発表"
+        },
+        "title_form": "label_message",
+        "formats": ["beamer", "quarto"]
+      },
+      "theory": {
+        "required_slots": ["motivation", "question", "model", "assumptions", "theorem", "conclusion"],
+        "optional_slots": ["preview", "literature", "contribution", "roadmap", "mechanism", "robustness", "summary", "appendix"],
+        "default_order": ["motivation", "question", "preview", "literature", "contribution", "roadmap", "model", "assumptions", "theorem", "mechanism", "robustness", "conclusion", "summary", "appendix"],
+        "dependencies": {
+          "assumptions": ["model"],
+          "theorem": ["assumptions"],
+          "conclusion": ["theorem"]
+        },
+        "long_talk_slots": ["literature", "roadmap"],
+        "names": {
+          "en": "Seminar or conference deck",
+          "ja": "セミナー・学会発表"
+        },
+        "title_form": "label_message",
+        "formats": ["beamer", "quarto"]
+      },
+      "econometrics": {
+        "required_slots": ["motivation", "question", "estimand", "identification", "estimator", "guarantees", "conclusion"],
+        "optional_slots": ["preview", "literature", "contribution", "roadmap", "mechanism", "robustness", "summary", "appendix"],
+        "default_order": ["motivation", "question", "preview", "literature", "contribution", "roadmap", "estimand", "identification", "estimator", "guarantees", "mechanism", "robustness", "conclusion", "summary", "appendix"],
+        "dependencies": {
+          "identification": ["estimand"],
+          "guarantees": ["identification", "estimator"],
+          "conclusion": ["guarantees"]
+        },
+        "long_talk_slots": ["literature", "roadmap"],
+        "names": {
+          "en": "Seminar or conference deck",
+          "ja": "セミナー・学会発表"
+        },
+        "title_form": "label_message",
+        "formats": ["beamer", "quarto"]
+      }
+    },
+    "short_talk": {
+      "research_types": ["empirical", "theory", "econometrics"],
+      "structure": {
+        "required_slots": ["question_answer", "comparison", "consequence"],
+        "optional_slots": [],
+        "default_order": ["question_answer", "comparison", "consequence"],
+        "dependencies": {
+          "consequence": ["comparison"]
+        },
+        "names": {
+          "en": "Short talk",
+          "ja": "短い発表"
+        },
+        "title_form": "label_message",
+        "formats": ["beamer", "quarto"]
+      }
+    },
+    "research_meeting": {
+      "empirical": {
+        "required_slots": ["agenda", "active", "hypotheses", "question", "discussion", "decisions", "next"],
+        "optional_slots": ["previous", "previous-todos", "completed", "setting", "data", "model", "descriptive_summary", "raw_plot", "identification", "main_estimate", "event_study", "mechanism", "additional", "comparison", "summary"],
+        "default_order": ["agenda", "previous", "previous-todos", "completed", "active", "hypotheses", "question", "setting", "data", "model", "descriptive_summary", "raw_plot", "identification", "main_estimate", "event_study", "mechanism", "additional", "comparison", "summary", "discussion", "decisions", "next"],
+        "dependencies": {
+          "decisions": ["discussion"],
+          "next": ["decisions"],
+          "main_estimate": ["identification"]
+        },
+        "layers": {
+          "management": ["agenda", "previous", "previous-todos", "completed", "active", "hypotheses", "discussion", "decisions", "next"],
+          "content": ["question", "setting", "data", "model", "descriptive_summary", "raw_plot", "identification", "main_estimate", "event_study", "mechanism", "additional", "comparison", "summary"]
+        },
+        "operation": "research-meetings",
+        "names": {
+          "en": "Research meeting deck",
+          "ja": "研究会議デッキ"
+        },
+        "title_form": "label_message",
+        "formats": ["beamer", "quarto", "meeting"]
+      },
+      "theory": {
+        "required_slots": ["agenda", "active", "hypotheses", "question", "discussion", "decisions", "next"],
+        "optional_slots": ["previous", "previous-todos", "completed", "model", "assumptions", "theorem", "mechanism", "comparison", "additional", "summary"],
+        "default_order": ["agenda", "previous", "previous-todos", "completed", "active", "hypotheses", "question", "model", "assumptions", "theorem", "mechanism", "comparison", "additional", "summary", "discussion", "decisions", "next"],
+        "dependencies": {
+          "decisions": ["discussion"],
+          "next": ["decisions"],
+          "theorem": ["assumptions"]
+        },
+        "layers": {
+          "management": ["agenda", "previous", "previous-todos", "completed", "active", "hypotheses", "discussion", "decisions", "next"],
+          "content": ["question", "model", "assumptions", "theorem", "mechanism", "comparison", "additional", "summary"]
+        },
+        "operation": "research-meetings",
+        "names": {
+          "en": "Research meeting deck",
+          "ja": "研究会議デッキ"
+        },
+        "title_form": "label_message",
+        "formats": ["beamer", "quarto", "meeting"]
+      },
+      "econometrics": {
+        "required_slots": ["agenda", "active", "hypotheses", "question", "discussion", "decisions", "next"],
+        "optional_slots": ["previous", "previous-todos", "completed", "estimand", "identification", "estimator", "guarantees", "mechanism", "comparison", "additional", "summary"],
+        "default_order": ["agenda", "previous", "previous-todos", "completed", "active", "hypotheses", "question", "estimand", "identification", "estimator", "guarantees", "mechanism", "comparison", "additional", "summary", "discussion", "decisions", "next"],
+        "dependencies": {
+          "decisions": ["discussion"],
+          "next": ["decisions"],
+          "guarantees": ["identification", "estimator"]
+        },
+        "layers": {
+          "management": ["agenda", "previous", "previous-todos", "completed", "active", "hypotheses", "discussion", "decisions", "next"],
+          "content": ["question", "estimand", "identification", "estimator", "guarantees", "mechanism", "comparison", "additional", "summary"]
+        },
+        "operation": "research-meetings",
+        "names": {
+          "en": "Research meeting deck",
+          "ja": "研究会議デッキ"
+        },
+        "title_form": "label_message",
+        "formats": ["beamer", "quarto", "meeting"]
+      }
+    },
+    "paper": {
+      "empirical": {
+        "required_slots": ["abstract", "introduction", "data", "identification", "results", "conclusion"],
+        "optional_slots": ["literature", "setting", "model", "estimation", "robustness", "mechanism", "consequence", "appendix"],
+        "default_order": ["abstract", "introduction", "literature", "setting", "data", "model", "identification", "estimation", "results", "robustness", "mechanism", "consequence", "conclusion", "appendix"],
+        "dependencies": {
+          "identification": ["data"],
+          "results": ["identification"],
+          "conclusion": ["results"]
+        },
+        "names": {
+          "en": "Empirical paper",
+          "ja": "実証論文"
+        },
+        "formats": ["ecta", "quarto"]
+      },
+      "theory": {
+        "required_slots": ["abstract", "introduction", "model", "assumptions", "theorem", "proof", "conclusion"],
+        "optional_slots": ["literature", "comparative_statics", "mechanism", "consequence", "appendix"],
+        "default_order": ["abstract", "introduction", "literature", "model", "assumptions", "theorem", "proof", "comparative_statics", "mechanism", "consequence", "conclusion", "appendix"],
+        "dependencies": {
+          "assumptions": ["model"],
+          "theorem": ["assumptions"],
+          "proof": ["theorem"],
+          "comparative_statics": ["theorem"],
+          "conclusion": ["theorem"]
+        },
+        "names": {
+          "en": "Theory paper",
+          "ja": "理論論文"
+        },
+        "formats": ["ecta", "quarto"]
+      },
+      "econometrics": {
+        "required_slots": ["abstract", "introduction", "estimand", "identification", "estimator", "guarantees", "conclusion"],
+        "optional_slots": ["literature", "simulation", "application", "consequence", "appendix"],
+        "default_order": ["abstract", "introduction", "literature", "estimand", "identification", "estimator", "guarantees", "simulation", "application", "consequence", "conclusion", "appendix"],
+        "dependencies": {
+          "identification": ["estimand"],
+          "estimator": ["estimand"],
+          "guarantees": ["identification", "estimator"],
+          "conclusion": ["guarantees"]
+        },
+        "names": {
+          "en": "Econometrics paper",
+          "ja": "計量経済学論文"
+        },
+        "formats": ["ecta", "quarto"]
+      }
+    },
+    "memo": {
+      "general": {
+        "required_slots": ["decision_requested", "recommendation", "comparison", "evidence", "incidence"],
+        "optional_slots": ["fiscal", "summary"],
+        "default_order": ["decision_requested", "recommendation", "comparison", "evidence", "fiscal", "incidence", "summary"],
+        "dependencies": {},
+        "names": {
+          "en": "Policy memo",
+          "ja": "政策メモ"
+        },
+        "formats": ["markdown"]
+      }
+    },
+    "public_column": {
+      "general": {
+        "required_slots": ["phenomenon", "comparison", "results", "consequence"],
+        "optional_slots": ["question", "mechanism"],
+        "default_order": ["phenomenon", "question", "comparison", "results", "mechanism", "consequence"],
+        "dependencies": {},
+        "names": {
+          "en": "Public column",
+          "ja": "一般向けコラム"
+        },
+        "formats": ["markdown"]
+      }
+    },
+    "data_verification_sheet": {
+      "general": {
+        "required_slots": ["sources", "units_period", "disclosure_missing", "variable_coverage", "sample_region", "coverage_comparison", "results"],
+        "optional_slots": [],
+        "default_order": ["sources", "units_period", "disclosure_missing", "variable_coverage", "sample_region", "coverage_comparison", "results"],
+        "dependencies": {
+          "coverage_comparison": ["units_period", "sample_region"],
+          "results": ["coverage_comparison"]
+        },
+        "names": {
+          "en": "Data verification sheet",
+          "ja": "データ確認票"
+        },
+        "formats": ["markdown"]
+      }
+    },
+    "research_handback": {
+      "general": {
+        "required_slots": ["comparison_groups", "event_sample", "handback_files"],
+        "optional_slots": ["regulatory_change", "outcome_definition", "denominator_missing", "dataset_comparison", "product_scope", "entrants"],
+        "default_order": ["comparison_groups", "event_sample", "regulatory_change", "outcome_definition", "denominator_missing", "dataset_comparison", "product_scope", "entrants", "handback_files"],
+        "dependencies": {
+          "handback_files": ["comparison_groups", "event_sample"]
+        },
+        "result_slots": ["comparison_groups", "event_sample", "regulatory_change", "outcome_definition", "denominator_missing", "dataset_comparison", "product_scope", "entrants"],
+        "names": {
+          "en": "Research hand-back summary",
+          "ja": "研究引継ぎ要約"
+        },
+        "formats": ["markdown"]
+      }
+    },
+    "reading_notes": {
+      "empirical": {
+        "required_slots": ["question", "economic_importance", "policy_importance", "case_selection", "model", "data_type", "observation_unit", "data_collection", "estimation", "variables", "identification", "summary", "results", "interpretation", "policy_implication", "publication_verdict", "design_evaluation"],
+        "optional_slots": [],
+        "default_order": ["question", "economic_importance", "policy_importance", "case_selection", "model", "data_type", "observation_unit", "data_collection", "estimation", "variables", "identification", "summary", "results", "interpretation", "policy_implication", "publication_verdict", "design_evaluation"],
+        "dependencies": {},
+        "reading_groups": [{"id": "question", "names": {"en": "Research question", "ja": "研究の問い"}, "slots": ["question"]}, {"id": "importance", "names": {"en": "Economic and policy outcomes", "ja": "経済と政策の帰結"}, "slots": ["economic_importance", "policy_importance", "case_selection"]}, {"id": "method", "names": {"en": "How", "ja": "方法"}, "slots": ["model", "data_type", "observation_unit", "data_collection", "estimation", "variables", "identification"]}, {"id": "results", "names": {"en": "Results", "ja": "結果"}, "slots": ["summary", "results", "interpretation", "policy_implication"]}, {"id": "publication", "names": {"en": "Publication", "ja": "掲載評価"}, "slots": ["publication_verdict", "design_evaluation"]}],
+        "fixed_order": true,
+        "operation": "paper-reading",
+        "names": {
+          "en": "Paper reading notes",
+          "ja": "論文読解ノート"
+        },
+        "formats": ["markdown"]
+      },
+      "theory": {
+        "required_slots": ["question", "economic_importance", "policy_importance", "case_selection", "agents_information", "assumptions", "proof", "summary", "theorem", "comparative_statics", "interpretation", "policy_implication", "publication_verdict", "design_evaluation"],
+        "optional_slots": [],
+        "default_order": ["question", "economic_importance", "policy_importance", "case_selection", "agents_information", "assumptions", "proof", "summary", "theorem", "comparative_statics", "interpretation", "policy_implication", "publication_verdict", "design_evaluation"],
+        "dependencies": {},
+        "reading_groups": [{"id": "question", "names": {"en": "Research question", "ja": "研究の問い"}, "slots": ["question"]}, {"id": "importance", "names": {"en": "Economic and policy outcomes", "ja": "経済と政策の帰結"}, "slots": ["economic_importance", "policy_importance", "case_selection"]}, {"id": "method", "names": {"en": "How", "ja": "方法"}, "slots": ["agents_information", "assumptions", "proof"]}, {"id": "results", "names": {"en": "Results", "ja": "結果"}, "slots": ["summary", "theorem", "comparative_statics", "interpretation", "policy_implication"]}, {"id": "publication", "names": {"en": "Publication", "ja": "掲載評価"}, "slots": ["publication_verdict", "design_evaluation"]}],
+        "fixed_order": true,
+        "operation": "paper-reading",
+        "names": {
+          "en": "Paper reading notes",
+          "ja": "論文読解ノート"
+        },
+        "formats": ["markdown"]
+      },
+      "econometrics": {
+        "required_slots": ["question", "economic_importance", "policy_importance", "case_selection", "estimand", "estimator", "asymptotics", "summary", "guarantees", "simulation", "application", "interpretation", "practice", "publication_verdict", "design_evaluation"],
+        "optional_slots": [],
+        "default_order": ["question", "economic_importance", "policy_importance", "case_selection", "estimand", "estimator", "asymptotics", "summary", "guarantees", "simulation", "application", "interpretation", "practice", "publication_verdict", "design_evaluation"],
+        "dependencies": {},
+        "reading_groups": [{"id": "question", "names": {"en": "Research question", "ja": "研究の問い"}, "slots": ["question"]}, {"id": "importance", "names": {"en": "Economic and policy outcomes", "ja": "経済と政策の帰結"}, "slots": ["economic_importance", "policy_importance", "case_selection"]}, {"id": "method", "names": {"en": "How", "ja": "方法"}, "slots": ["estimand", "estimator", "asymptotics"]}, {"id": "results", "names": {"en": "Results", "ja": "結果"}, "slots": ["summary", "guarantees", "simulation", "application", "interpretation", "practice"]}, {"id": "publication", "names": {"en": "Publication", "ja": "掲載評価"}, "slots": ["publication_verdict", "design_evaluation"]}],
+        "fixed_order": true,
+        "operation": "paper-reading",
+        "names": {
+          "en": "Paper reading notes",
+          "ja": "論文読解ノート"
+        },
+        "formats": ["markdown"]
+      }
+    },
+    "reading_deck": {
+      "names": {
+        "en": "Paper reading deck",
+        "ja": "論文読解スライド"
+      },
+      "title_form": "label_message",
+      "formats": ["beamer", "quarto"]
+    }
+  }
+}

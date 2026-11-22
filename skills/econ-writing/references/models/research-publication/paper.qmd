@@ -1,0 +1,24 @@
+---
+title: Employment before and after a wage increase
+bibliography: references.bib
+link-citations: true
+format:
+  html:
+    embed-resources: true
+---
+
+The synthetic panel follows {{stat:stores}} stores across two periods. Mean full-time-equivalent employment changed by {{stat:contrast}} more employees per store in New Jersey than in Pennsylvania. @fig-employment shows both state means by period and @tbl-employment gives the paired-store changes. The two-state comparison follows the layout of [@card1994minimum, p. 780, table 3].
+
+![Mean full-time-equivalent employment per store before and after the increase.](figures/employment.svg){#fig-employment data-external="1"}
+
+| State | Stores | Before | After | Change |
+|:--|--:|--:|--:|--:|
+| New Jersey | {{stat:nj_stores}} | {{stat:nj_before}} | {{stat:nj_after}} | {{stat:nj_change}} |
+| Pennsylvania | {{stat:pa_stores}} | {{stat:pa_before}} | {{stat:pa_after}} | {{stat:pa_change}} |
+
+: Mean full-time-equivalent employees per store across the two periods. {#tbl-employment}
+
+# References
+
+::: {#refs}
+:::

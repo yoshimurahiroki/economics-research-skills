@@ -65,7 +65,7 @@ def inspect_source(path, source, policy):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     remaining = [rule for rule in policy['rules'] if 'feature' not in rule or rule['action'] == 'review']
-    exemptions = prose_exemptions(source, policy)
+    exemptions = prose_exemptions(source, policy, inspect=True)
     return [hit for hit in module.scan({path.name: source.encode('utf-8')},
                                       {**policy, 'rules': remaining}, inspect=True)
             if not is_exempt(exemptions.get(hit['rule_id'], ()), hit['start'], hit['end'])]
@@ -571,11 +571,14 @@ def whitelist_patterns():
     return patterns
 
 
-def prose_exemptions(source, policy):
+def prose_exemptions(source, policy, *, inspect=False):
     registered = whitelist_patterns()
     patterns = {rule['id']: registered[rule['id']] for rule in policy['rules']
                 if rule['id'] in registered
                 and (rule['action'] == 'flag' or rule.get('delivery_action') == 'flag')}
+    if inspect:
+        patterns.update({rule['id']: (re.compile(rule['review_exempt'], re.I),)
+                         for rule in policy['rules'] if rule['action'] == 'review' and 'review_exempt' in rule})
     if not patterns:
         return {}
     exemptions = {}

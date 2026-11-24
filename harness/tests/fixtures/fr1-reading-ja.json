@@ -5,6 +5,7 @@
     "research_type": "empirical",
     "language": "ja",
     "title": "配車の待ち時間と乗客の行動",
+    "bibliography": {"authors": ["Test Transit Study Team"], "year": 2024, "venue": "Transit Research Series"},
     "slots": {
       "question": [
         {
@@ -146,6 +147,7 @@
           "rows": [
             [
               "予約の取消し",
+              "待ち時間が長い予約と短い予約",
               "+10ポイント",
               "3ポイント",
               "20%",

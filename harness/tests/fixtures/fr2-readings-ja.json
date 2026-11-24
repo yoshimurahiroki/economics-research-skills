@@ -6,6 +6,7 @@
       "research_type": "theory",
       "language": "ja",
       "title": "配車の設計",
+      "bibliography": {"authors": ["Test Theory Study Team"], "year": 2024, "venue": "Theory Research Series"},
       "slots": {
         "question": [
           {
@@ -171,6 +172,7 @@
       "research_type": "econometrics",
       "language": "ja",
       "title": "配車の設計",
+      "bibliography": {"authors": ["Test Econometrics Study Team"], "year": 2024, "venue": "Econometrics Research Series"},
       "slots": {
         "question": [
           {

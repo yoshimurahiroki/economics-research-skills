@@ -14,13 +14,13 @@ Results:               each main quantity with population, sample, units, estima
 Implications:          what the results establish about the actors' choices, and through which comparison or mechanism
 Contribution:          the advance over the cited literature, stated as the comparison the paper makes
 Passages read:         section and page of every claim above
-Open dependencies:     appendix, cited result or code still needed, and why
+Open dependencies:     cited result or code still needed for the task, and why
 ```
 
 Rules:
 
-- A full reading covers the whole body and the requested appendices; an explanation states the premises the argument uses and the evidence for them.
-- Estimates are interpreted with their population, sample, outcome, comparison, estimator and inference; propositions with their domain, quantifiers and proof.
+- Explain the main text through its economic question, main analysis and results.
+- Estimates are interpreted with their population, sample, outcome, comparison, and estimator; propositions with their domain, quantifiers and proof.
 - Implementation work also reads the authors' code or the official API that the paper uses.
 - One study keeps one identity across its working-paper and published editions; differences between editions are recorded.
 - Originals, extracted text and notes stay in the user's private records.

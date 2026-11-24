@@ -23,7 +23,7 @@
     },
     "dictionary": {
       "path": "quality/slop_rules.json",
-      "sha256": "ef2287a2ace117806d38218cd8e8d30edd6dffc5505a1672c0c63e1f7f6c02c5"
+      "sha256": "d1f12425f910fc207ee178e67a8502c1fb3afdc614faa91098fca71b4f4e666f"
     },
     "local_checks": {
       "path": "harness/local_checks.py",
@@ -43,7 +43,7 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "e7e3dc0410085c965f96e2b70c278e805a2055bf8cfecd65151b6f1c473e3bdd"
+      "sha256": "5faba5da74763721ce2843f3efee0111bc68913f2f1abe3c4afcf5ea320715f3"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",
@@ -79,7 +79,7 @@
     },
     "resource:claim-record-tool": {
       "path": "harness/claim_record.py",
-      "sha256": "78a452fd1c79fe9cc40f03b1bb143bfb341c79947da29d9003bc09cda5f42556"
+      "sha256": "a74af69cfc5b6b3d322284632f962e07f3640ec422a7fb0d0c382175de15c143"
     },
     "resource:conduct-rules": {
       "path": "quality/conduct_rules.json",
@@ -383,7 +383,7 @@
     },
     "resource:genre-structure-registry": {
       "path": "registry/genre_structures.json",
-      "sha256": "7f7171e60817a54e7c4dd9b332ef64b37975a9aed572de3c5dffc4f880e9eea1"
+      "sha256": "e9582bf7ff25e64966491ffbd55b4c3022be29c9749821901430d1289fe215dc"
     },
     "resource:genre-structure-tool": {
       "path": "harness/genre_structures.py",
@@ -655,15 +655,15 @@
     },
     "resource:paper-empirical": {
       "path": "skills/econ-literature/references/read-empirical.md",
-      "sha256": "5d240d9d0916054aff695a8abdb6845c568517c0daab9636e3f90796a8e1a22c"
+      "sha256": "ab3d7dd0eaf7a510f1c29cc77d2fa6f503f4297761c47e199b745ff1c1cd8f56"
     },
     "resource:paper-reading": {
       "path": "skills/econ-literature/references/paper-reading.md",
-      "sha256": "e8e841c907c98baecc46a591ea586fdb9b7b080e608408a12baa11ac1e1220e8"
+      "sha256": "5e994a3c556c531a5243e8afa5407fd40fc97866c27175268f4677b79e91d046"
     },
     "resource:paper-structural": {
       "path": "skills/econ-literature/references/read-structural.md",
-      "sha256": "e3a38b7f904fe32c52d6ba17a16079091bf74e6ab062f3c1f59de43ba96af94c"
+      "sha256": "3ba44e81b759f82a62c68ddd9ee2534a71bbd2da0ef676fea592b056d68cbaa9"
     },
     "resource:paper-theory": {
       "path": "skills/econ-literature/references/read-theory.md",
@@ -1055,7 +1055,7 @@
     },
     "resource:slop-tool": {
       "path": "harness/slop.py",
-      "sha256": "9b05cfbd0d7f0d16264d43eb851b41dafa03eac41e67bdc4bfa47445fe133538"
+      "sha256": "5a5ccf3ba6ad8ea4f0377b22dfbe25fb7ca1d06d8f5acafeba3bc022bb0cc86f"
     },
     "resource:source-discovery": {
       "path": "skills/econ-literature/references/source-discovery.md",
@@ -1127,7 +1127,7 @@
     },
     "resource:writing-explain": {
       "path": "skills/econ-writing/references/explain.md",
-      "sha256": "2ec09881851c30b641645867dd63169233e2e316a30b11734d63c761bfed02b1"
+      "sha256": "476ff192a77e57373a2b1cf0666a4057d7db639a42c6fb10fafec5e19aeef50a"
     },
     "resource:writing-guidance": {
       "path": "skills/econ-writing/references/guidance.md",
@@ -1187,7 +1187,7 @@
     },
     "resource:writing-model-reading-exemplar-empirical-ja": {
       "path": "skills/econ-writing/references/models/reading-exemplar-empirical-ja.md",
-      "sha256": "0e99bb063e39015315b5a43d9d6a1d7429bff96da720cc2202b6b2bd5daaa58c"
+      "sha256": "c668a36a35b7d3ac9bd1b926ffb369716eefe45de44b6f28cd0f48668e926c48"
     },
     "resource:writing-model-reading-ja": {
       "path": "skills/econ-writing/references/models/reading-ja.md",
@@ -1199,7 +1199,7 @@
     },
     "resource:writing-model-reading-metrics-ja": {
       "path": "skills/econ-writing/references/models/reading-metrics-ja.md",
-      "sha256": "aeb31b6587d9201a008f6cf283847c222676bf56fc5087b09f8acfdccedaf884"
+      "sha256": "857ac95c8aca40f925200a3cda83e8756dfa6eba8615fe905dbcb440fde54a16"
     },
     "resource:writing-model-reading-slides-en": {
       "path": "skills/econ-writing/references/models/reading-slides-en.tex",
@@ -1231,7 +1231,7 @@
     },
     "resource:writing-model-reading-theory-ja": {
       "path": "skills/econ-writing/references/models/reading-theory-ja.md",
-      "sha256": "318348131de965e28535d9e3b86a99c5490d281c5abf27f0519d9af0460a008b"
+      "sha256": "6fd120fe29a999afeb84130f63c470b611acc153645b29e263db33bc1fd7a2b4"
     },
     "resource:writing-model-slides-en": {
       "path": "skills/econ-writing/references/models/slides-en.tex",

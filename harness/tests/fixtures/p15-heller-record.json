@@ -4,6 +4,7 @@
   "research_type": "empirical",
   "language": "ja",
   "title": "シカゴの警察記録で銃撃被害を予測し、予防に役立てる",
+  "bibliography": {"authors": ["Sara B. Heller", "Benjamin Jakubowski", "Zubin Jelveh", "Max Kapustin"], "year": 2026, "venue": "The Review of Economics and Statistics"},
   "slots": {
     "question": [
       {

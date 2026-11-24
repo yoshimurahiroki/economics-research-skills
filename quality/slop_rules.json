@@ -180,6 +180,42 @@
       "advice": "Give the estimate and the baseline mean, and explain the magnitude in the outcome’s terms. Put interval values in the table."
     },
     {
+      "id": "ja-reading-as-claim",
+      "kind": "hedge",
+      "language": "ja",
+      "action": "flag",
+      "delivery_only": true,
+      "pattern": "として読む|と読める|と読み取れる|みなせる",
+      "advice": "効果を直接述べる。例は「配属は武力行使率を高める」。変動の理由は，論文が示す事実を識別欄に書く。"
+    },
+    {
+      "id": "en-reading-as-claim",
+      "kind": "hedge",
+      "language": "en",
+      "action": "flag",
+      "delivery_only": true,
+      "pattern": "\\b(?:(?:can|could|may|might) be (?:read|interpreted|viewed|regarded|seen|taken|considered) as|to read (?:this|these|the (?:result|estimate|effect)s?) as)\\b",
+      "advice": "State the effect directly. State the paper’s factual reason for the variation in identification."
+    },
+    {
+      "id": "ja-reading-imprecision",
+      "kind": "significance",
+      "language": "ja",
+      "action": "flag",
+      "delivery_only": true,
+      "pattern": "ゼロ(?:付近|周辺|に近い)|ばらつき(?:がも?|も)大きい|推定のばらつき|推定上は横ばい|明瞭な(?:変化|効果)が見られ",
+      "advice": "推定値を比較の基準と並べて，大きさと方向を述べる。図では描いた量を述べ，その変化が問いにどう答えるかを示す。"
+    },
+    {
+      "id": "en-reading-imprecision",
+      "kind": "significance",
+      "language": "en",
+      "action": "flag",
+      "delivery_only": true,
+      "pattern": "\\b(?:(?:near|around|close to|in the vicinity of) (?:zero|0)|(?:estimates?|coefficients?) (?:are|were|remain(?:ed)?) (?:highly )?(?:imprecise|variable|flat)|(?:estimates?|coefficients?) (?:vary|varied|fluctuate[sd]?) (?:widely|substantially)|(?:substantial|large|wide) (?:dispersion|variation) (?:in|across) (?:the )?(?:estimates?|coefficients?)|(?:dispersion|variation) (?:in|across) (?:the )?estimates? (?:is|was) large|no (?:clear|discernible|apparent) (?:change|effect)|(?:clear|discernible) (?:change|effect) (?:is|was) not (?:seen|observed|apparent))\\b",
+      "advice": "Give the size and direction against the comparison baseline. Name what the figure plots and how its pattern answers the question."
+    },
+    {
       "id": "ja-variable-move-calque",
       "kind": "calque",
       "language": "ja",
@@ -532,6 +568,7 @@
       "kind": "deferral",
       "language": "ja",
       "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "review_exempt": "(?:著者|筆者|研究チーム)(?:ら)?(?:は|が)[^。．！？\\n]*?(?P<hit>と解釈)(?=する|した|している|していた)",
       "pattern": "扱(?:う|い|っ|わ|え|お)|取り扱|とりあつか|(?:見|み)な(?:す|し|さ)|見做|看做|捉(?:え|える)|とらえ|位置(?:付|づ)け|(?:と|に)(?:定義|解釈|整理|分類|区分|認定|認識|設定|評価|考え)|とする|とすれ|とします|としました|とし[、，]|として(?:採用|想定|設定|定義|解釈|整理|分類|区分|認定|認識|評価|考え|みな|見な|捉|とら|位置)"
     },
     {
@@ -540,6 +577,7 @@
       "kind": "deferral",
       "language": "en",
       "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
+      "review_exempt": "\\bthe (?:authors?|researchers?)\\s+(?P<hit>interpret(?:s|ed)?\\b[^.!?\\n]{0,55}\\bas\\b)",
       "pattern": "\\b(?:treat(?:s|ed|ing)?|regard(?:s|ed|ing)?|view(?:s|ed|ing)?|consider(?:s|ed|ing)?|classif(?:y|ies|ied|ying)|defin(?:e|es|ed|ing)|interpret(?:s|ed|ing)?|label(?:s|ed|led|ing|ling)?|characteri[sz](?:e|es|ed|ing)|frame(?:s|d)?|framing|constru(?:e|es|ed|ing))\\b[^.!?\\n]{0,55}\\bas\\b|\\b(?:assume|suppose|posit|stipulate)(?:s|d|ed|ing)?\\b"
     },
     {
@@ -4170,6 +4208,15 @@
       "pattern": "(?:(?:結果|成果|知見|示唆|洞察|エビデンス|根拠|証拠|推定(?:値|結果)?|推計(?:値|結果)?|分析|考察|調査|検証|議論|論点|仮説|理論|実践|実務|政策|施策|制度|提案|評価|判断|意思決定|決定|選択|実装|実行|運用|設計|方針|計画|戦略|目的|目標|手段|課題|業務|作業|工程|手順|段階|ステップ|フェーズ|プロセス|ワークフロー|フロー|ループ|活動|分野|概念|視点|観点|意味|解釈|問い|質問|回答|答え|結論|説明|記述|文章|文脈|論証|節|章|資料|原稿|報告(?:書)?|参照|出典|項目|要素|例(?:題)?|モデル|物語|話|研究(?:者|室)?|分配|収入還元|異質性|規模|チーム|担当(?:者|部署)?|部署|部門|自治体|行政|市町村|市民|住民|当事者|関係者|機関|組織|企業|人間|人物|人々|人材|コミュニティ|現場|サービス|事業|地域|市場|経済|価格|物価|賃金|成果低下|所得|雇用|就業|需要|供給|成長|生産性|効果|便益|費用|信頼|価値|経験|改善|悪化|理解|成功|問題|機会|状況|変化|解決|社会|行動|利用|投資|見落とし|再調整)(?:(?:を|が|と|に|へ|で|は|の|も|との|への|との間(?:で|の)?|に向けて|に基づ[きく]|から|まで))?(?:[ \\t]*|[ \\t]*(?:を|が|と|に|へ|で|は|の|も)[^\\n。．！？、，；;]{0,22}?[をがとにへではのも])[ \\t]*(?:直接|相互に|有機的に|一体的に|密接に|横断的に|一つに|ひとつに|ひとまとめに)?[ \\t]*|(?=(?:(?:つな|繋|繫)(?:が(?:ら|り|る|れ|ろ|っ)|[ぐぎがげい])|結び(?:[つ付][かきくけこい]|[合あ][わいうえおっ])|結[ばびぶべぼん]|(?:紐|ひも|ヒモ|関連|関係|対応|意味)(?:付け?|づけ?|ずけ?)|接続|接合|結合|連結|連関|リンク|連[携係動]|協[働調]|統合|融合|一体化|接点|結節点|直結|絡[まみむめもん]|束ね|組み合わ[さすせそ]|すり合わ[さすせそ])(?:られる|れる|える|よう|[るれろ])?(?:する|した|して|の)?[ \\t]*(?:結果|成果|知見|示唆|洞察|エビデンス|根拠|証拠|推定(?:値|結果)?|推計(?:値|結果)?|分析|考察|調査|検証|議論|論点|仮説|理論|実践|実務|政策|施策|制度|提案|評価|判断|意思決定|決定|選択|実装|実行|運用|設計|方針|計画|戦略|目的|目標|手段|課題|業務|作業|工程|手順|段階|ステップ|フェーズ|プロセス|ワークフロー|フロー|ループ|活動|分野|概念|視点|観点|意味|解釈|問い|質問|回答|答え|結論|説明|記述|文章|文脈|論証|節|章|資料|原稿|報告(?:書)?|参照|出典|項目|要素|例(?:題)?|モデル|物語|話|研究(?:者|室)?|分配|収入還元|異質性|規模|チーム|担当(?:者|部署)?|部署|部門|自治体|行政|市町村|市民|住民|当事者|関係者|機関|組織|企業|人間|人物|人々|人材|コミュニティ|現場|サービス|事業|地域|市場|経済|価格|物価|賃金|成果低下|所得|雇用|就業|需要|供給|成長|生産性|効果|便益|費用|信頼|価値|経験|改善|悪化|理解|成功|問題|機会|状況|変化|解決|社会|行動|利用|投資|見落とし|再調整)))((?:(?:つな|繋|繫)(?:が(?:ら|り|る|れ|ろ|っ)|[ぐぎがげい])|結び(?:[つ付][かきくけこい]|[合あ][わいうえおっ])|結[ばびぶべぼん]|(?:紐|ひも|ヒモ|関連|関係|対応|意味)(?:付け?|づけ?|ずけ?)|接続|接合|結合|連結|連関|リンク|連[携係動]|協[働調]|統合|融合|一体化|接点|結節点|直結|絡[まみむめもん]|束ね|組み合わ[さすせそ]|すり合わ[さすせそ])(?:られる|れる|える|よう|[るれろ])?)",
       "note": "抽象名詞を伴う述語、連体修飾と複合語。操作、因果または分担を書く。",
       "group": 1
+    },
+    {
+      "id": "ja-connection-reading-verbs",
+      "language": "ja",
+      "action": "flag",
+      "category": "connection",
+      "pattern": "(?:時刻|予定|時期|理由|事実|認定|判断|通報対応|配属|決定|結論|成果|記述|結果|知見|効果|制度|政策|実務|理論|議論|原因|行動|選択|分析|説明|指標|値)[をとにが](?:[ \\t　]|直接|互いに|相互に)*((?:結び[つ付](?:け(?:た|て|る|ます|ない)?|[くきかい])|(?:つな|繋)(?:ぐ|ぎ|いだ|いで|げ(?:た|て|る|ます|ない)?)))",
+      "group": 1,
+      "advice": "操作に合う述語を選ぶ。「対応させる」「同じ単位で扱う」「突き合わせる」「並べて測る」。"
     },
     {
       "id": "ja-connection-idiom",

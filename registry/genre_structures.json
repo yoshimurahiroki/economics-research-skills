@@ -578,7 +578,7 @@
                   "id": "model",
                   "label": {"ja": "（ア）理論", "en": "(a) Theory"},
                   "prompt": {"ja": "背後にある経済理論は何か。理論は何を予測するか。", "en": "What economic theory underlies the paper? What does it predict?"},
-                  "cap": 6, "types": ["mechanism", "equation", "comparison"]
+                  "cap": 6, "types": ["mechanism"]
                 },
                 {
                   "id": "data",
@@ -607,7 +607,7 @@
                   "id": "results",
                   "label": {"ja": "（ア）主な結果と著者の解釈", "en": "(a) Main estimates and the authors’ interpretation"},
                   "prompt": {"ja": "主たる推定結果は何か。著者は結果をどう解釈するか。", "en": "What are the main estimates? How do the authors interpret them?"},
-                  "cap": 10, "types": ["estimate", "mechanism", "comparison", "test", "table", "figure"]
+                  "cap": 6, "types": ["estimate", "table", "figure", "mechanism"]
                 },
                 {
                   "id": "policy_implication",
@@ -630,14 +630,23 @@
           ],
           "tables": {
             "data": {"ja": ["出典", "観察単位", "期間", "取得方法"], "en": ["Source", "Observation unit", "Period", "Collection method"]},
-            "results": {"ja": ["結果変数", "推定値", "標準誤差", "比較の基準（平均）", "大きさの意味"], "en": ["Outcome", "Estimate", "Standard error", "Comparison baseline (mean)", "Magnitude"]},
+            "results": {"ja": ["結果変数", "比較", "推定値", "標準誤差", "比較の基準", "大きさの意味"], "en": ["Outcome", "Comparison", "Estimate", "Standard error", "Comparison baseline", "Magnitude"]},
             "symbols": {"ja": ["記号", "意味", "単位 or 値域"], "en": ["Symbol", "Meaning", "Unit or range"]}
           },
           "checks": {
+            "exhibit_number": "(?:[A-Z]?[0-9]+(?:\\.[0-9]+)*[a-z]?|[IVXLCDM]+(?![A-Za-z])|[一二三四五六七八九十]+)",
+            "exhibit_label": "表|図|\\b(?:tables?|figs?\\.?|figures?)",
+            "exhibit_separator": "[・、,，\\-–—〜~]|\\band\\b",
+            "appendix": "付表|付図|補論|補足付録|付録[表図]|[表図]\\s*[A-Z][.-]?\\d|\\b(?:appendix|supplementary (?:table|figure))\\b",
+            "robustness": "調整しても|差し引いても|除いても|変えても|でも[^。．！？\\n]*同程度|関連は(?:全体に)?弱い|事前の傾向|バランス|表\\s*\\d+では[^。．！？\\n]*(?:欠席|本人で訴訟)[^。．！？\\n]*でも|\\b(?:robustness|placebo|pre[- ]trends?)\\b",
+            "secondary_result_row": "[（(]モデル[）)]|モデル(?:推定値|が推定|から(?:求め|得られ)|による|に基づ|の(?:値|予測))|反実仮想|試算|信頼区間の(?:下端|下限|上端|上限)|[（(]model[）)]|\\b(?:model[- ](?:implied|predicted|derived)|counterfactual|confidence (?:interval )?(?:bound|limit|endpoint)|(?:lower|upper) (?:bound|limit|endpoint) of (?:the |a )?confidence interval)\\b",
+            "unitless_label": {"ja": "単位なし", "en": "unitless"},
             "prose_number_exclusions": "(?:図表?|表|\\b(?:fig(?:ure)?\\.?|table))[ \\t]*(?:[A-Z]?\\d+(?:[.-]\\d+)*|[IVXLCDM]+\\b|[一二三四五六七八九十]+)(?:\\s*(?:[-–—〜~、,，・]|\\band\\b)\\s*(?:[A-Z]?\\d+(?:[.-]\\d+)*|[IVXLCDM]+\\b|[一二三四五六七八九十]+))*|(?<![\\d,.])(?:1[5-9]\\d{2}|20\\d{2}|21\\d{2}|[〇零一二三四五六七八九]{4})(?:\\s*[-–—〜~]\\s*(?:1[5-9]\\d{2}|20\\d{2}|21\\d{2}|[〇零一二三四五六七八九]{4}))?\\s*(?:年度?|\\byears?\\b)|(?<![\\d,.])(?:1[5-9]\\d{2}|20\\d{2}|21\\d{2}|[〇零一二三四五六七八九]{4})\\s*[-–—〜~]\\s*(?:1[5-9]\\d{2}|20\\d{2}|21\\d{2}|[〇零一二三四五六七八九]{4})(?![\\d,.])|(?<=\\b(?:in|by) )(?:1[5-9]\\d{2}|20\\d{2}|21\\d{2}|[〇零一二三四五六七八九]{4})(?![\\d,.])",
             "prose_kanji_number": "[〇零一二三四五六七八九十百千万億兆]+分の[〇零一二三四五六七八九十百千万億兆]+|[〇零一二三四五六七八九十百千万億兆]+(?=割|人|件|回|倍|日|年|世帯|円|つ|点|か月|ヶ月|カ月|ヵ月|週|時間|分間|%|ポイント)",
             "prose_precision": "標準誤差|信頼区間|\\bp[ -]?values?\\b|\\bp値|\\b(?:standard errors?|confidence intervals?|credible intervals?)\\b",
+            "prose_precision_rules": ["ja-reading-imprecision", "en-reading-imprecision"],
             "assumption_names": "平行トレンド|パラレルトレンド|除外制約|単調性|連続性",
+            "empirical_assumptions": "無関係|そろえると|の場合である|とき[^。．！？]{0,24}(?:相殺|識別)|\\b(?:unrelated|uncorrelated|only if|conditional on)\\b",
             "magnitude_inference": "標準誤差|信頼区間|帰無|有意|ゼロ|\\b(?:standard errors?|confidence intervals?|null|significan\\w*|zero)\\b",
             "economic_value_data": "申立[て]?|検索|件数|記録|後に実刑となった|(?:事件|処置|介入|改正)前からの[^。．！？]{0,25}差|\\b(?:filings?|search(?:es)?|counts?|records?)\\b",
             "document_meta": "掲載版|刊行版|出版版|公刊版|最終版|初版|改訂版|改訂稿|初稿|草稿|原稿|この稿|旧稿|別稿|(?:論文|文書|ペーパー)の(?:版|ページ)|(?:頁|ページ)番号|[0-9０-９]+\\s*(?:頁|ページ)|\\b(?:published|earlier|later|final|revised|working[- ]paper) version\\b|\\b(?:manuscripts?|drafts?|page\\s+(?:numbers?|\\d+)|pp?\\.\\s*\\d+)\\b",
@@ -645,13 +654,14 @@
             "unit_pattern": "[一二三四五六七八九十百千万億兆0-9]+分の[一二三四五六七八九十0-9]+単位|[+−-]?[0-9][0-9,.]*\\s*(?P<unit>%|‰|パーセント(?:ポイント)?|ポイント|ドル|円|標準偏差|percent(?:age points?)?|pp|dollars?|USD)(?![a-zA-Z])",
             "unitless_prohibited": "無次元",
             "log_units": {"ja": ["対数", "対数ポイント"], "en": ["log", "log point", "log points"]},
-            "result_cell": "(?:約\\+?|[+−-]?)\\s*[0-9]+(?:,[0-9]{3})*(?:\\.[0-9]+)?(?:\\s*[–〜]\\s*[+−-]?[0-9]+(?:\\.[0-9]+)?)?\\s*(?P<unit>%|‰|(?:パーセント|百分率)ポイント|ポイント|パーセント|ドル|円|標準偏差|対数(?:ポイント)?|—|人|件|回|組|票|percent(?:age points?)?|pp|dollars?|USD|log(?: points?)?|cases?|people|pairs?|votes?|counts?|standard deviations?)?",
-            "unit_aliases": {"パーセント": "%", "percent": "%", "パーセントポイント": "percentage point", "ポイント": "percentage point", "百分率ポイント": "percentage point", "—": "unitless", "log points": "log point", "pairs": "pair", "cases": "case", "votes": "vote", "counts": "count", "percentage points": "percentage point", "pp": "percentage point", "ドル": "usd", "dollar": "usd", "dollars": "usd", "標準偏差": "standard deviation"},
+            "result_cell": "(?:約[+−-]?|[+−-]?)\\s*[0-9]+(?:,[0-9]{3})*(?:\\.[0-9]+)?\\s*(?P<unit>%|‰|(?:パーセント|百分率)ポイント|ポイント|パーセント|ドル|円|標準偏差|対数(?:ポイント)?|単位なし|人|件|回|組|票|percent(?:age points?)?|pp|dollars?|USD|log(?: points?)?|unitless|cases?|people|pairs?|votes?|counts?|standard deviations?)?",
+            "unit_aliases": {"パーセント": "%", "percent": "%", "パーセントポイント": "percentage point", "ポイント": "percentage point", "百分率ポイント": "percentage point", "単位なし": "unitless", "log points": "log point", "pairs": "pair", "cases": "case", "votes": "vote", "counts": "count", "percentage points": "percentage point", "pp": "percentage point", "ドル": "usd", "dollar": "usd", "dollars": "usd", "標準偏差": "standard deviation"},
             "ja_sentence": {"math_word": "記号", "topic": "は", "subject": "が", "predicates": ["ある", "です", "だ", "か"], "auxiliaries": ["た", "だ", "ない", "ぬ", "れ", "られ"], "question_endings": ["？", "?", "か。", "か．"]}
           },
           "required_types": {"data": ["table"], "estimation": ["equation"], "results": ["estimate", "mechanism", "table", "figure"], "economic_policy": ["mechanism", "implication"]},
           "main_slot": "results",
-          "result_measurements": [1, 2],
+          "result_measurements": [2, 3],
+          "result_row_cap": 6,
           "overlap": 0.45
         },
         "required_slots": ["question", "economic_importance", "policy_importance", "case_selection", "model", "data_type", "observation_unit", "data_collection", "estimation", "variables", "identification", "summary", "results", "interpretation", "policy_implication", "publication_verdict", "design_evaluation"],
@@ -693,7 +703,7 @@
                 },
                 {
                   "id": "economic_value",
-                  "label": {"ja": "（ア-b）既存の理論で残る謎と探究の価値", "en": "(a-b) The puzzle and the value of investigating it"},
+                  "label": {"ja": "（ア-b）理論上の問いと探究の価値", "en": "(a-b) The puzzle and the value of investigating it"},
                   "prompt": {"ja": "既存の理論で説明できない現象や謎は何か。背後にある経済学は何か。探究する価値があるか。", "en": "What phenomenon does existing theory leave unexplained, which incentives drive it, and what does solving it teach beyond this case?"},
                   "cap": 4, "types": ["mechanism", "comparison"]
                 },

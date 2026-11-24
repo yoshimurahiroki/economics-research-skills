@@ -595,8 +595,12 @@ PROSE_REPAIR_INSTRUCTION = (
     'Use the draft with flagged sentences deleted. Keep those sentences and their paraphrases out of the repair. '
     'Keep every number, unit, sign and fact, including the relationship each quantity measures. '
     'Resolve the marked code findings in their source files. '
-    'For a ja-ending-run or ja-short-run passage, join the sentences by their logical relation with したがって, そのため, '
-    'その結果, すなわち or 次に, and vary the sentence-final forms. For a ja-noun-chain sentence, open the noun list into '
+    'For ja-short-run, put parallel facts, attributes, findings, steps or conditions in one bullet list. '
+    'Start with a sentence stating the claim the items support and use one grammatical form across the items. '
+    'In a reading claim record, select list rendering and give each item its own claim marker. '
+    'For cause, consequence, restatement or sequence, state the relation with したがって, そのため, その結果, すなわち or 次に. '
+    'For ja-ending-run, vary sentence endings and use the same connectives where those relations hold. '
+    'Put parallel items in a bullet list. For a ja-noun-chain sentence, open the noun list into '
     'clauses with a subject and a verb. '
     'For example, rewrite the finding about unfinished installations as '
     '「工事完了前に承認された支払いを完了件数に数えた」.'
@@ -923,12 +927,15 @@ def referee_body(draft):
 
 
 def brief_body(draft):
-    decision, reason = draft_fields(draft, 'decision', 'reason')
+    decision, = draft_fields(draft, 'decision')
+    reason = draft.get('reason')
+    if not isinstance(reason, str) or not reason.strip():
+        raise ValueError('Supply reason as nonempty Markdown text.')
     implementation = draft.get('implementation')
     if not isinstance(implementation, str) or not implementation.strip():
         raise ValueError('Supply implementation as nonempty Markdown text.')
     results = '\n'.join(f'- {line}' for line in labeled_lines(draft, signed=True))
-    return '\n\n'.join(('## Page 1 | Decision', decision, results, reason, '---',
+    return '\n\n'.join(('## Page 1 | Decision', decision, results, reason.strip(), '---',
                         '## Page 2 | Implementation', implementation.strip()))
 
 
@@ -997,7 +1004,11 @@ def introduction_body(draft, *, policy_contrast=''):
     stakes, decision, design, contribution = draft_fields(draft, 'stakes', 'decision', 'design', 'contribution')
     evidence = [design, *(introduction_result(row, index) for index, row in enumerate(draft_results(draft)))]
     if 'interpretation' in draft:
-        evidence.extend(draft_fields(draft, 'interpretation'))
+        interpretation = draft['interpretation']
+        if not isinstance(interpretation, str) or not interpretation.strip():
+            raise ValueError('Supply interpretation as nonempty Markdown text.')
+        interpretation = interpretation.strip()
+        evidence.append(('\n\n' if '\n' in interpretation else '') + interpretation)
     return '\n\n'.join((stakes + policy_contrast + decision, ''.join(evidence), contribution))
 
 

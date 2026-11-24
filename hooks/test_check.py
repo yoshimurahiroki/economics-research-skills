@@ -25,6 +25,7 @@ os.environ['ERS_SLOP_HAND_ONLY'] = '1'   # the generated block (gen-) is data me
 DICTIONARY = json.loads((Path(__file__).resolve().parents[1] / 'quality/slop_rules.json').read_text())
 FULL_DICTIONARY = {**DICTIONARY}
 DICTIONARY['rules'] = [rule for rule in DICTIONARY['rules'] if not rule['id'].startswith('gen-')]
+FW5 = json.loads((Path(__file__).resolve().parents[1] / 'harness/tests/fixtures/fw3-round2-ja.json').read_text())['fw5_conduct']
 
 
 def empty_outlet(root, session):
@@ -612,6 +613,13 @@ class FinishTests(unittest.TestCase):
         self.assertIn('publish-brief', result['repair_command'])
         self.assertEqual(self.pair(), saved)
 
+        data['results'][0]['quantity'] = '+800'
+        data['reason'] = FW5['lead'] + '\n\n' + FW5['bullets']
+        draft.write_text(json.dumps(data), encoding='utf-8')
+        proc, output = self.cli('publish-brief', self.path, draft, '--session', 's')
+        self.assertEqual(proc.returncode, 0, proc.stderr or output)
+        self.assertIn(data['reason'], output)
+
     def test_publish_decision_binds_change_to_its_outcome_and_saves_reply(self):
         draft = self.root / 'work/topic-draft.json'
         data = {
@@ -735,6 +743,12 @@ class FinishTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout or proc.stderr)
         self.assertIn('駅から遠い地区と駅に近い地区の通院回数への効果差（前者−後者）は+2.5回となる．', body)
         self.assertEqual(len(body.split('\n\n')), 3)
+
+        data['interpretation'] = FW5['intro_list']
+        draft.write_text(json.dumps(data))
+        proc, body = self.cli('publish-intro', self.path, draft, '--session', 's')
+        self.assertEqual(proc.returncode, 0, proc.stdout or proc.stderr)
+        self.assertIn('\n\n' + data['interpretation'] + '\n\n' + data['contribution'], body)
 
     def test_publish_targeted_intro_places_signed_gap_next_to_priority(self):
         draft = self.root / 'work/topic-draft.json'

@@ -63,7 +63,7 @@ Write each section from its plan lines and the checklist below.
 
 **Abstract.** Use the abstract projection in the [genre registry](../../../registry/genre_structures.json). Open with the method, model or motivation as the study calls for. State the answer and its magnitude from the storyline.
 
-**Introduction.** For a three-paragraph Japanese empirical introduction with a policy decision, use the [introduction recipe](../../../runtime/WRITING.md#three-paragraph-japanese-empirical-policy-introductions). For a paper manuscript, use `harness/genre_structures.py skeleton --genre paper` with the research type and either `--format ecta` or `--format quarto`. Take the moves and default order from the registry and group them into paragraphs that serve the argument.
+**Introduction.** For a three-part Japanese empirical introduction with a policy decision, use the [introduction recipe](../../../runtime/WRITING.md#three-paragraph-japanese-empirical-policy-introductions). For a paper manuscript, use `harness/genre_structures.py skeleton --genre paper` with the research type and either `--format ecta` or `--format quarto`. Take the moves and default order from the registry. Use paragraphs for the argument and give parallel short statements a lead sentence and a bullet list. Use Markdown bullets in Quarto and the native `itemize` environment when editing the generated ECTA source.
 
 **Literature review or survey.** Organize studies by the question and the object compared, explain which differences in population and design account for the findings, and end with the synthesis the paper uses.
 

@@ -352,7 +352,7 @@ def conduct_rules():
     return json.loads(source.read_text(encoding='utf-8'))['rules']
 
 
-def prose_problems(text):
+def prose_problems(text, *, list_sections=(), dated_list_section=None):
     """Regulated expressions (quality/slop_rules.json) and conduct phrases (quality/conduct_rules.json)."""
     slop = load_component('slop')
     policy = slop.dictionary()
@@ -367,8 +367,17 @@ def prose_problems(text):
         end = match.end() if hasattr(match, 'end') else start
         found.append({'code': 'PROSE', 'rule': rule['id'], 'category': rule.get('category', rule['action']),
                       'line': text.count('\n', 0, start) + 1, 'text': text[start:end]})
-    found += [{'code': 'PROSE', 'rule': hit['rule'], 'category': 'japanese_rhythm', 'line': hit['line'], 'text': hit['text']}
-              for hit in slop.ja_rhythm(text)]
+    form_items = set()
+    section = None
+    for number, line in enumerate(slop.fenced_prose(text).splitlines(), 1):
+        if line.startswith('## '):
+            section = line[3:].strip()
+        elif (ITEM.match(line) and not line[0].isspace()
+              and (section in list_sections or (section == dated_list_section and dated_list_section is not None
+                                               and re.match(r'^[-*+]\s+\d{4}-\d{2}-\d{2}\b', line)))):
+            form_items.add(number)
+    found += [{'code': 'PROSE', 'category': 'japanese_rhythm', **hit}
+              for hit in slop.ja_rhythm(text, list_exempt=form_items.__contains__)]
     return sorted(found, key=lambda p: (p['line'], p.get('rule', p['code'])))
 
 
@@ -558,7 +567,7 @@ def lint_report(text, cwd, since=0.0, *, state=None, repository=None, runs=None)
     problems += [{'code': 'REMAINING_LEARN', 'text': line.strip()} for line in items if not LEARN.search(line)]
     findings = body.get(findings_name, '')
     counted = COUNT.match(findings)
-    items = [line for line in findings.split('\n') if ITEM.match(line)]
+    items = [line for line in findings.split('\n') if ITEM.match(line) and not line[0].isspace()]
     if not counted or int(counted.group(1)) != len(items):
         problems.append({'code': 'FINDINGS_COUNT'})
     for line in items:
@@ -577,7 +586,7 @@ def lint_report(text, cwd, since=0.0, *, state=None, repository=None, runs=None)
     if not counted or int(counted.group(1)) != len(items):
         problems.append({'code': 'DECISION_COUNT'})
     problems += [{'code': 'DECISION_RECOMMEND', 'text': line.strip()} for line in items if not RECOMMEND.search(line)]
-    return problems + prose_problems(text)
+    return problems + prose_problems(text, list_sections=(findings_name, remaining_name, decisions_name))
 
 
 def lint_brief(text):
@@ -608,7 +617,7 @@ def lint_brief(text):
             problems.append({'code': 'LIST_REQUIRED', 'section': name})
     if 'REPORT.md' not in body.get(returned, ''):
         problems.append({'code': 'RETURN_FORM'})
-    return problems + prose_problems(text)
+    return problems + prose_problems(text, list_sections=(mode, issues, operation, done), dated_list_section=BRIEF[lang][3])
 
 
 def record(problems, cwd):
@@ -699,7 +708,10 @@ def stop(message, cwd, state):
         counts[name] = counts.get(name, 0) + 1
     reason = {'status': 'blocked', 'code': 'REPORT_REJECTED', 'form': str(HERE.parent / 'runtime/REPORT.md'),
               'instruction': ('Rewrite the final message as the work report of runtime/REPORT.md. Fix each problem: '
-                              'state every regulated or conduct span as a direct factual statement, join sentences flagged as an ending run or a short run by their logical relation (したがって, そのため, その結果, すなわち, 次に), open noun chains into clauses with verbs, cite existing '
+                              'state every regulated or conduct span as a direct factual statement. '
+                              'Put parallel short sentences in a bullet list with a lead sentence and vary repeated endings. '
+                              'Use したがって, そのため, その結果, すなわち or 次に for the corresponding relation in prose. '
+                              'Open noun chains into clauses with verbs, cite existing '
                               'commits, paths and run:ID receipts, commit finished changes to the working branch, and '
                               'count the remaining operations.'),
               'run_command': 'python3 ' + shlex.quote(str(HERE / 'conduct.py')) + ' run -- CMD',

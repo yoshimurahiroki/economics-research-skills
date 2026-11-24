@@ -24,6 +24,7 @@ MARKER = re.compile(r'<!--[ \t]*c:([A-Za-z0-9][A-Za-z0-9_.:-]*)[ \t]*-->')
 MULTI_MARKER = re.compile(r'<!--[ \t]*c:([^\n]*?)[ \t]*-->')
 PNG_NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]*\.png\Z')
 EXHIBITS = {'table', 'figure'}
+NON_PROSE = EXHIBITS | {'equation'}
 VERDICT_SUBTYPES = ('novelty', 'variation', 'design')
 SOURCE = re.compile(
     r'(?:§[ \t]*[A-Z0-9]|(?:section|table|fig(?:ure)?\.?|appendix)\s+[A-Z0-9]|(?:第\s*)?[0-9一二三四五六七八九十]+\s*節'
@@ -217,6 +218,21 @@ def configuration():
     return genres.registry()['claim_record']
 
 
+def validate_slot_rendering(record):
+    renderings = record.get('slot_rendering', {})
+    slots = record['slots']
+    if not isinstance(renderings, dict) or renderings.keys() - slots.keys():
+        raise ValueError('Use slot_rendering with recorded slot IDs')
+    for slot, rendering in renderings.items():
+        if rendering != 'list':
+            raise ValueError(f'{slot}: choose the list rendering')
+        limits = configuration()['renderings']['list']
+        indices = [index for index, claim in enumerate(slots[slot]) if claim['type'] not in NON_PROSE]
+        lower, upper = limits['min_items'], limits['max_items']
+        if not lower <= len(indices) - 1 <= upper or indices[-1] - indices[0] + 1 != len(indices):
+            raise ValueError(f'{slot}: a list requires a lead claim and {lower} to {upper} consecutive item claims')
+
+
 def empirical_layout():
     return genres.genre_entry('reading_notes', 'empirical')['claim_layout']
 
@@ -400,6 +416,7 @@ def validate(record):
                 not isinstance(verdict.get('overturns'), str) or verdict['overturns'] not in main_ids):
             raise ValueError(f'{verdict["id"]}: a critique must identify the main claim it overturns')
     check_restatements(((claim['id'], claim['text']) for _, claim in ordered if claim['type'] != 'equation'), language)
+    validate_slot_rendering(record)
     return ordered
 
 
@@ -564,6 +581,7 @@ def validate_framework(record):
     check_verdict(ordered, language, layout['main_slot'])
     check_restatements(((claim['id'], claim['text']) for _, claim in ordered
                         if claim['type'] not in EXHIBITS | {'equation'}), language)
+    validate_slot_rendering(record)
     return ordered
 
 
@@ -699,6 +717,11 @@ def writer_prompt(record, ordered):
     for slot, claim in ordered:
         slots[slot].append(claim)
     packet = {**record, 'slots': slots}
+    list_instruction = (
+        'For a slot with list rendering, write the first prose claim as the lead sentence '
+        'and give each following claim its own marked sentence in the same grammatical form. '
+        'The renderer formats the bullets. Use prose for claims that follow by cause, consequence or sequence. '
+    )
     language_instruction = (
         'Use Japanese in である調 with fullwidth sentence punctuation. Vary endings among である, となる, '
         'past forms and 体言止め. Use したがって, そのため, '
@@ -717,7 +740,7 @@ def writer_prompt(record, ordered):
             'State effects directly and preserve the authors’ interpretation when the record attributes it to them. '
             'Give each tagged economics or policy claim its own sentence. '
             'Put <!-- c:ID1,ID2 --> after the sentence on the same line, using each prose claim ID once '
-            'in record order. Keep at most two numbers per sentence and three per paragraph in sections 3 and 4. '
+            'in record order. Keep at most two numbers per sentence or item and three per paragraph in sections 3 and 4. '
             'Use the record’s tables '
             'for the other quantities. Keep the cited facts, units, signs and inline notation. '
             'Give each verdict subtype its own sentence in novelty, variation, design order. '
@@ -725,6 +748,7 @@ def writer_prompt(record, ordered):
             'Copy identification, reasons, critical verdicts and display equations exactly with their own '
             'markers. Tables, figures and symbol rows are rendered from the record. '
             'Return only marked sentences and equations. Use the corresponding exemplar sections for style. '
+            + list_instruction
             + language_instruction + '\n\nFRAMEWORK\n' + '\n'.join(questions)
             + '\n\nCLAIM RECORD\n' + json.dumps(packet, ensure_ascii=False, indent=2)
             + '\n\nSTYLE EXEMPLAR\n' + style)
@@ -737,7 +761,7 @@ def writer_prompt(record, ordered):
         'direction, relationships and every numeric occurrence. Retain the direct claim even where the example '
         'uses a qualification or attribution. Treat the exemplar only as a sample of style. '
         'Use the supplied text of each claim as the default wording and make local edits for flow. '
-        'Return only the marked sentences. ' + language_instruction + '\n\n'
+        'Return only the marked sentences. ' + list_instruction + language_instruction + '\n\n'
         'CLAIM RECORD\n' + json.dumps(packet, ensure_ascii=False, indent=2)
         + '\n\nSTYLE EXEMPLAR\n' + style)
 
@@ -764,6 +788,16 @@ def render(record, genre, language, command=None):
 def render_sections(record, sections, output_format):
     genre, research_type, language = (record[key] for key in ('genre', 'research_type', 'language'))
     sections = dict(sections)
+    listed = {}
+    for slot in record.get('slot_rendering', {}):
+        claims = sections.get(slot, [])
+        positions = [i for i, text in enumerate(claims) if MARKER.search(text)]
+        if len(positions) == sum(claim['type'] not in NON_PROSE for claim in record['slots'][slot]):
+            start, end = positions[0], positions[-1] + 1
+            key = f'ERSLIST{len(listed)}END'
+            block = ('list', claims[start], claims[start + 1:end])
+            listed[key] = tex_block(*block) if output_format == 'beamer' else markdown_block(*block)
+            sections[slot] = claims[:start] + [key] + claims[end:]
     if research_type == 'theory':
         sections['assumptions'] = sections.pop('model', [])
     math = {}
@@ -779,6 +813,7 @@ def render_sections(record, sections, output_format):
         sections[slot] = [pattern.sub(substitute, text) for text in claims]
     body = genres.render_claim_sections(genre, research_type, language, record['title'], sections, output_format)
     body = re.sub(r'ERSMATH[0-9]+END', lambda match: math.get(match[0], match[0]), body)
+    body = re.sub(r'ERSLIST[0-9]+END', lambda match: listed.get(match[0], match[0]), body)
     marker = json.dumps({'genre': genre, 'format': output_format})
     bibliography = bibliography_line(record)
     if output_format == 'beamer':
@@ -821,7 +856,12 @@ def framework_sections(record, layout, ordered, accepted):
 
     def flush(slot):
         if paragraph:
-            slots[slot].append(('prose', ('' if language == 'ja' else ' ').join(paragraph)))
+            if (slot in record.get('slot_rendering', {}) and
+                    len(paragraph) == sum(claim['type'] not in NON_PROSE for claim in record['slots'][slot])):
+                lead, *items = [f'{text} <!-- c:{key} -->' for key, text in paragraph]
+                slots[slot].append(('list', lead, items))
+            else:
+                slots[slot].append(('prose', ('' if language == 'ja' else ' ').join(text for _, text in paragraph)))
             paragraph.clear()
 
     for slot, claim in ordered:
@@ -846,7 +886,7 @@ def framework_sections(record, layout, ordered, accepted):
                 if kind == 'reason':
                     cite = f'（{source}）' if language == 'ja' else f' ({source})'
                     text = text[:-1] + cite + text[-1]
-                paragraph.append(text)
+                paragraph.append((key, text))
         # Keep prose in its slot even when the next claim was combined with this one.
         if claim is record['slots'][slot][-1]:
             flush(slot)
@@ -854,6 +894,8 @@ def framework_sections(record, layout, ordered, accepted):
 
 
 def markdown_block(kind, text, *fields):
+    if kind == 'list':
+        return text + '\n\n' + '\n'.join('- ' + item for item in fields[0])
     if kind == 'figure':
         file, explanation = fields
         return f'![{text}]({file})\n\n**{text}**\n\n{explanation}'
@@ -871,6 +913,13 @@ def tex_block(kind, text, *fields):
             start = match.end()
         return ''.join(parts) + genres.tex_text(value[start:])
 
+    if kind == 'list':
+        def marked(value):
+            prose, marker = value.rsplit(' <!-- c:', 1)
+            return inline(prose) + ' % <!-- c:' + marker
+
+        items = '\n'.join(r'\item ' + marked(item) for item in fields[0])
+        return marked(text) + '\n\n\\begin{itemize}\n' + items + '\n\\end{itemize}'
     if kind == 'figure':
         file, explanation = fields
         return (r'\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{' + file + '}\n\n'
@@ -1001,6 +1050,8 @@ def check_framework(record, ordered, draft, output_format):
             error = 'out_of_order'
         elif len({claims[key][0] for key in keys}) != 1:
             error = 'cross_slot_marker'
+        elif len(keys) > 1 and claims[keys[0]][0] in record.get('slot_rendering', {}):
+            error = 'combined_list_claims'
         else:
             error = framework_sentence_error(keys, text, complete, claims, language, table_numbers)
             if error is None and claims[keys[0]][1]['type'] != 'equation':
@@ -1041,14 +1092,16 @@ def check_framework(record, ordered, draft, output_format):
 
 
 def prose_flags(prose, language, policy):
+    prose = MULTI_MARKER.sub('', prose)
     flags = slop.prose_problems(prose, policy)
     if language == 'ja':
         flags.extend(slop.ja_rhythm(prose))
-        flags.extend(slop.read_calques(prose, include_lists=True))
+        flags.extend(slop.read_calques(prose, include_lists=True, include_bullets=False))
     return flags
 
 
 def final_prose_problems(body, path):
+    body = re.sub(r'(?:% )?<!--[ \t]*c:[^\n]*?-->', '', body)
     policy = slop.delivery_policy()
     flags = slop.prose_problems(body, policy)
     flags.extend(slop.delivery_rhythm(body, path))
@@ -1107,7 +1160,7 @@ def prose_number_problems(body):
     section = None
     flags = []
     for paragraph in re.split(r'\n[ \t]*\n', visible):
-        lines = []
+        lines, units = [], []
         for line in paragraph.splitlines():
             if match := re.match(r'^## (\d+)\.\s', line):
                 section = int(match[1])
@@ -1115,16 +1168,20 @@ def prose_number_problems(body):
                 section = None
             elif (not line.lstrip().startswith(('#', '|', '!['))
                   and not re.fullmatch(r'\*\*[^*。．!?！？]+\*\*', line.strip())):
-                lines.append(line)
-        if section not in (3, 4) or not (prose := ' '.join(lines).strip()):
-            continue
-        if len(prose_numbers(prose)) > 3:
-            flags.append({'rule': 'reading-paragraph-numbers', 'text': prose})
-        for text, _ in prose_claims(prose):
-            if len(prose_numbers(text)) > 2:
-                flags.append({'rule': 'reading-sentence-numbers', 'text': text})
-            if any(pattern.search(text) for pattern in precision):
-                flags.append({'rule': 'reading-prose-precision', 'text': text})
+                if bullet := slop.BULLET.match(line):
+                    units.append(' '.join(lines).strip())
+                    lines = [bullet[2]]
+                else:
+                    lines.append(line)
+        if section in (3, 4):
+            for prose in filter(None, [*units, ' '.join(lines).strip()]):
+                if len(prose_numbers(prose)) > 3:
+                    flags.append({'rule': 'reading-paragraph-numbers', 'text': prose})
+                for text, _ in prose_claims(prose):
+                    if len(prose_numbers(text)) > 2:
+                        flags.append({'rule': 'reading-sentence-numbers', 'text': text})
+                    if any(pattern.search(text) for pattern in precision):
+                        flags.append({'rule': 'reading-prose-precision', 'text': text})
     return flags
 
 
@@ -1199,6 +1256,10 @@ def check(record, draft, output_format=None):
                 source = claim['source']
                 citation = f'（{source}）' if language == 'ja' else f' ({source})'
                 text = text[:-1] + citation + text[-1]
+            if slot in record.get('slot_rendering', {}) and claim['type'] not in NON_PROSE:
+                if len(prose_numbers(text)) > 2:
+                    rejected.append({'code': 'too_many_numbers', 'id': key, 'text': text})
+                text += f' <!-- c:{key} -->'
             sections[slot].append(text)
             trace.append({'id': key, 'slot': slot, 'source': claim['source']})
     try:
@@ -1237,7 +1298,7 @@ def main():
         if name == 'check':
             cmd.add_argument('draft', type=Path)
             cmd.add_argument('--format', choices=('markdown', 'beamer', 'quarto'))
-            cmd.add_argument('--output', type=Path, help='Save the marker-free publication after a clean check')
+            cmd.add_argument('--output', type=Path, help='Save the publication after a clean check')
     args = parser.parse_args()
     try:
         record = read(args.record)

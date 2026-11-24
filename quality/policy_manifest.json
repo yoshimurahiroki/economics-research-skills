@@ -23,7 +23,7 @@
     },
     "dictionary": {
       "path": "quality/slop_rules.json",
-      "sha256": "d1f12425f910fc207ee178e67a8502c1fb3afdc614faa91098fca71b4f4e666f"
+      "sha256": "8c30bed5c9fdbc93b14f828947e4badcc6ab11b4a0a634f116ffeffc6543c718"
     },
     "local_checks": {
       "path": "harness/local_checks.py",
@@ -43,7 +43,7 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "5faba5da74763721ce2843f3efee0111bc68913f2f1abe3c4afcf5ea320715f3"
+      "sha256": "cdb9666906c4476e51c9ff8e0db532c566a6ca3c7c180d0e70122068f24c2e6d"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",
@@ -79,7 +79,7 @@
     },
     "resource:claim-record-tool": {
       "path": "harness/claim_record.py",
-      "sha256": "a74af69cfc5b6b3d322284632f962e07f3640ec422a7fb0d0c382175de15c143"
+      "sha256": "217024901c978a1ec885d40083b4fb1922d70a3e191da304d75e6dc8778c5dc4"
     },
     "resource:conduct-rules": {
       "path": "quality/conduct_rules.json",
@@ -87,7 +87,7 @@
     },
     "resource:conduct-tool": {
       "path": "hooks/conduct.py",
-      "sha256": "766868e57cba2322f00fecb755ed174946961b83f56968aa94ef9d1fda5c996e"
+      "sha256": "8d2698aaf23dc59ec783b6b03d1be0024b3c60351e3c975fc42ab0533ebe63c1"
     },
     "resource:config-template-codex-example-toml": {
       "path": "docs/ai/config-templates/codex.example.toml",
@@ -383,7 +383,7 @@
     },
     "resource:genre-structure-registry": {
       "path": "registry/genre_structures.json",
-      "sha256": "9792f5cd6257cf0d55f3aa2fd1937d76ed0fd974aefbc65087ae535a01c2fe8b"
+      "sha256": "01b4a18d67009718e00f60f7f5fcb1b253c167ad6a8a2a32adc048daf33863de"
     },
     "resource:genre-structure-tool": {
       "path": "harness/genre_structures.py",
@@ -399,7 +399,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "79df6fb290e38e00e987e54d797f2ae5bff8f75b6c90bdbdae5075e1e28d712a"
+      "sha256": "dea8c811efad862f39f119a417c00b7bb27d9cd69d7a76ddb7584072b0a67b7a"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",
@@ -683,7 +683,7 @@
     },
     "resource:paper-workflow": {
       "path": "skills/econ-writing/references/paper-workflow.md",
-      "sha256": "71a5632bf4615b9405fa6dfcf0b38f95852f4ba2715779c53f291221a4933008"
+      "sha256": "984f6eb8743f3695178a45c39615e9fd6efe521d2c1092ff3a7b6b1a08aa3c3c"
     },
     "resource:paragraph-schema": {
       "path": "harness/paragraph.schema.json",
@@ -1067,7 +1067,7 @@
     },
     "resource:slop-tool": {
       "path": "harness/slop.py",
-      "sha256": "5a5ccf3ba6ad8ea4f0377b22dfbe25fb7ca1d06d8f5acafeba3bc022bb0cc86f"
+      "sha256": "acd066f74774050b14ae62e91cd54abceb0585e62cabedb9d06d66b5f51552bd"
     },
     "resource:source-discovery": {
       "path": "skills/econ-literature/references/source-discovery.md",
@@ -1123,7 +1123,7 @@
     },
     "resource:writing-artifacts": {
       "path": "skills/econ-writing/references/artifact-writing.md",
-      "sha256": "56bc2a81ceb5913b2697de67d589729abe937b3978e1f46ca7ca3aac0fdeecb4"
+      "sha256": "fcede14d5a543e990f592f06bf2c9bc031f4d2d4541b2a27442e00a41e89dc1c"
     },
     "resource:writing-compose": {
       "path": "skills/econ-writing/references/compose.md",
@@ -1139,7 +1139,7 @@
     },
     "resource:writing-explain": {
       "path": "skills/econ-writing/references/explain.md",
-      "sha256": "476ff192a77e57373a2b1cf0666a4057d7db639a42c6fb10fafec5e19aeef50a"
+      "sha256": "9c9dcff9ff200b0ef76b7bf0b3f0d0b7ab6eb62bb122b72869c43fc280b739ac"
     },
     "resource:writing-guidance": {
       "path": "skills/econ-writing/references/guidance.md",
@@ -1199,7 +1199,7 @@
     },
     "resource:writing-model-reading-exemplar-empirical-ja": {
       "path": "skills/econ-writing/references/models/reading-exemplar-empirical-ja.md",
-      "sha256": "c668a36a35b7d3ac9bd1b926ffb369716eefe45de44b6f28cd0f48668e926c48"
+      "sha256": "bee1fee02cd2e756ce3efb1a94b84885b28d750bbd4367553417f70b7647f49a"
     },
     "resource:writing-model-reading-ja": {
       "path": "skills/econ-writing/references/models/reading-ja.md",

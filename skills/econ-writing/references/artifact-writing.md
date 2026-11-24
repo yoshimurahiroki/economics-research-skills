@@ -22,7 +22,7 @@ Use the same storyline and slot IDs in both languages. The registry supplies a r
 ## S2. Compose slides
 
 1. Assign one `primary_message_id` to each body frame. Use the registry’s `label_message` form. Join the localized role label and the storyline’s concrete primary message with `: ` in English or `：` in Japanese. Use the registry’s short label when the full label exceeds the one-line width. The title page, references, appendix dividers and backup frames are exempt. Use the registry’s density ranges by function and let every exhibit and bullet serve the same message. Record the main placement and any re-display with the registry’s quantity roles.
-2. **Japanese wording** follows the Japanese passages selected under WRITING section 2; apply S3 type sizes.
+2. **Japanese wording** follows the Japanese passages selected under WRITING section 2. Put parallel short statements in bullets under the frame's message. Use the slide profile's density and S3 type sizes. Use Markdown bullets in Quarto and editable meeting bodies. Use the native `itemize` environment when editing the generated Beamer source.
 3. Where an exhibit needs interpretation, give the reader the comparison and its magnitude in the text, caption, title or exhibit. Register a display’s supported interpretation to `metadata.public_claims` when the display carries it.
 4. **Layout from an exemplar slide.** For each slide type (title, claim with figure, claim with table, equation, summary), take the slide of the same function from the S1 exemplar and inspect its geometry:
 
@@ -63,6 +63,8 @@ For a research meeting, write the summary and story, build the skeleton from the
 ## S5. Other documents
 
 Decision proposals and pre-analysis plans follow [proposals](proposals.md). Research sites, progress reviews and meeting records take their structure from exemplars of the same purpose and their content from the worksheet and project records: decisions, basis, responsibility, timing and dependencies.
+
+In memos, public columns and meeting documents, apply the [bullet rule](../../../runtime/WRITING.md#3-expression-rules) within each issue. State the claim in a lead sentence and put its parallel findings, steps or conditions in Markdown bullets.
 
 ## S6. Render and read
 

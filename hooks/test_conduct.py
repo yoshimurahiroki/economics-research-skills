@@ -193,7 +193,25 @@ def main():
     assert 'ja-ending-run' in run, run
     assert 'ja-noun-chain' in codes(conduct.prose_problems('取込・キー・標本・結合・縦横変換・文字列操作の不足行を実装した。'))
     assert 'ja-noun-chain' in codes(conduct.prose_problems('推定後は係数、標準誤差、標本、単位、比較対象を結果に残す。'))
-    assert 'ja-short-run' in codes(conduct.prose_problems('賃金が上がる。雇用が減る。物価も動く。'))
+    fixture_path = HERE.parent / 'harness/tests/fixtures/fw3-round2-ja.json'
+    fixture = json.loads(fixture_path.read_text(encoding='utf-8'))['fw5_conduct']
+    lead = fixture['lead']
+    short = '賃金が上がる。雇用が減る。物価も動く。'
+    hits = conduct.prose_problems(lead + short)
+    assert 'ja-short-run' in codes(hits) and any(fixture['list_word'] in hit.get('advice', '') for hit in hits), hits
+    bullets = fixture['bullets']
+    assert not conduct.prose_problems(lead + '\n\n' + bullets)
+    assert 'ja-list-lead' in codes(conduct.prose_problems(bullets))
+    assert 'ja-list-length' in codes(conduct.prose_problems(lead + '\n\n' + bullets.rsplit('\n', 1)[0]))
+    assert 'ja-ending-run' in codes(conduct.prose_problems(lead + '\n\n' + fixture['same_ending']))
+    for rule, item in fixture['bad_items'].items():
+        passage = lead + '\n\n- ' + item + bullets[bullets.index('\n'):]
+        assert rule in codes(conduct.prose_problems(passage)), rule
+    measured = lead + '\n\n- ' + fixture['measured_item'] + bullets[bullets.index('\n'):]
+    assert 'ja-list-item' not in codes(conduct.prose_problems(measured))
+    assert not (problems := conduct.lint_report(report(head, good, conclusion=fixture['polite']), root,
+                                               repository=(root, 'work', head, {}))), problems
+    print('FW5 Japanese prose lists: paragraph, lead, length, endings and item checks passed')
     joined = '賃金は3%上がった。そのため、雇用は120人減る。したがって補助率を2%にする。'
     assert 'ja-ending-run' not in codes(conduct.prose_problems(joined))
     for sentence in ('最適価格は704円である。', 'The optimal price is 704 yen.', 'make check は exit 0 で終わった。'):
@@ -210,6 +228,10 @@ def main():
     assert 'SECTIONS' in codes(json.loads(conduct.stop('最適価格は704円である。', root, {'start': 0.0})['reason'])['problems'])
 
     brief = (HERE.parent / 'runtime/HANDOFF.md').read_text(encoding='utf-8').split('```markdown\n', 1)[1].split('\n```', 1)[0]
+    sections = list(conduct.sections(brief))
+    name, previous = sections[3]
+    brief_with_list = brief.replace(f'## {name}\n{previous}', f"## {name}\n{fixture['polite']}")
+    assert brief_with_list != brief and not (brief_problems := conduct.lint_brief(brief_with_list)), brief_with_list
     assert 'GOAL_QUOTE' in codes(conduct.lint_brief(brief.replace('> ', '')))
     assert 'GOAL_QUOTE' in codes(conduct.lint_brief(brief.replace('出典：ユーザー（2026-11-20）', '')))
     quoted = brief.replace('> 実証経済学', '> 必要なら念のため実証経済学')

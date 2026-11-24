@@ -1,5 +1,13 @@
 {
   "schema": "ers-genre-structures-v1",
+  "prose_lists": {
+    "rule": "runtime/WRITING.md#3-expression-rules",
+    "genres": {
+      "reading_notes": "prose", "reading_deck": "slide", "research_meeting": "slide",
+      "short_talk": "slide", "seminar": "slide", "memo": "prose", "paper": "prose",
+      "public_column": "prose", "work_report": "prose", "handoff": "prose", "policy_brief": "prose"
+    }
+  },
   "route_outputs": {
     "freeform": "runtime/WRITING.md#5-finish",
     "document": "skills/econ-writing/references/artifact-writing.md#s5-other-documents",
@@ -37,6 +45,7 @@
     "genres": {"reading_notes": "reading", "reading_deck": "reading-slides"},
     "exemplar_suffix": {"empirical": "", "theory": "-theory", "econometrics": "-metrics"},
     "types": ["question", "mechanism", "data", "estimate", "comparison", "verdict", "implication", "equation", "definition", "identification", "reason", "test"],
+    "renderings": {"list": {"min_items": 3, "max_items": 6}},
     "slot_caps": {
       "question": 2, "economic_importance": 2, "policy_importance": 2, "case_selection": 1,
       "model": 8, "data_type": 2, "observation_unit": 2, "data_collection": 2, "estimation": 8,

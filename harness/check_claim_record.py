@@ -396,13 +396,15 @@ def fw1_exemplar():
     body = claim_record.text_file(path)
     hits = claim_record.final_prose_problems(body, path)
     assert not hits, hits
+    lists = list(slop.bullet_lists(body))
+    assert len(lists) == 1 and len(lists[0][1]) == 3 and lists[0][0], lists
     record = claim_record.read(FIXTURES / 'fr1-reading-ja.json')['record']
     prompt = claim_record.writer_prompt(record, claim_record.validate(record))
     assert prompt.split('\n\nSTYLE EXEMPLAR\n', 1)[1] == path.name + '\n' + body
     slides = {**claim_record.read(FIXTURES / 'p15-heller-record.json'), 'genre': 'reading_deck'}
     prompt = claim_record.writer_prompt(slides, claim_record.validate(slides))
     assert '\n\nSLIDE PROSE EXEMPLAR\nreading-ja.md\n' in prompt
-    print('FW1 exemplar: P4, review, Japanese rhythm and writer selection passed')
+    print('FW1/FW5 exemplar: P4, review, Japanese rhythm, bullet list and writer selection passed')
 
 
 def fw3_structure():
@@ -567,6 +569,83 @@ def fw3_title_and_exemplars():
     print('FW3 bibliography and exemplars: title blocks, P4, review, Japanese rhythm and writer selection passed')
 
 
+def fw5_reading_lists():
+    base = claim_record.read(FIXTURES / 'fr1-reading-ja.json')['record']
+    base['slots']['publication_verdict'][-1]['text'] = ROUND2['fw5_transit_verdict']
+    legacy = claim_record.read(FIXTURES / 'p15-heller-record.json')
+    for fixture in ROUND2['fw5_readings']:
+        slot = fixture['slot']
+        records = [row(f'fw5-{index}', fixture['type'], text, fixture['source'],
+                       units=sorted(claim_record.units_in(text)))
+                   for index, text in enumerate(fixture['sentences'])]
+        record = deepcopy(base)
+        record['slots'][slot] = records + [item for item in record['slots'][slot] if item['type'] in claim_record.EXHIBITS]
+
+        def marked(record):
+            return '\n'.join(f"{item['text']} <!-- c:{item['id']} -->" for _, item in claim_record.validate(record)
+                             if item['type'] not in claim_record.EXHIBITS)
+
+        draft = marked(record)
+        _, flat = claim_record.check(record, draft)
+        assert 'ja-short-run' in {hit['rule'] for hit in flat['flags']}, (fixture['name'], flat)
+        record['slot_rendering'] = {slot: 'list'}
+        body, trace = claim_record.check(record, draft)
+        assert trace['pass'], (fixture['name'], trace)
+        assert trace['trace'] == flat['trace'], (fixture['name'], trace)
+        assert f"{records[0]['text']} <!-- c:fw5-0 -->\n\n- " in body
+        assert all(f"- {item['text']} <!-- c:{item['id']} -->" in body for item in records[1:])
+        assert not (hits := claim_record.final_prose_problems(body, 'reading.md')), hits
+        invalid = deepcopy(record)
+        invalid['slots'][slot].pop(0)
+        reject(invalid, 'requires a lead claim and 3 to 6')
+        if over := fixture.get('number_overflow'):
+            _, invalid = claim_record.check(record, draft.replace(records[1]['text'], over))
+            assert not invalid['pass'] and invalid['removed'][0]['code'] == 'too_many_numbers', invalid
+            joined = draft.replace(records[1]['text'] + ' <!-- c:fw5-1 -->\n', '').replace('c:fw5-2', 'c:fw5-1,fw5-2')
+            _, invalid = claim_record.check(record, joined)
+            assert not invalid['pass'] and invalid['removed'][0]['code'] == 'combined_list_claims', invalid
+            invalid = deepcopy(record)
+            invalid['slots'][slot][-1]['rows'][0].pop()
+            reject(invalid, '4 filled cells')
+
+    deck = {**legacy, 'genre': 'reading_deck', 'slot_rendering': {'results': 'list'}}
+    deck['slots']['results'] = [row(item['id'], 'comparison', item['text'], item['source']) for item in records]
+    draft = marked(deck)
+    for format_name, marker, suffix in (('beamer', r'\item ', '.tex'), ('quarto', '- ', '.qmd')):
+        slides, trace = claim_record.check(deck, draft, format_name)
+        assert trace['pass'] and all(marker + item['text'] in slides for item in records[1:]), trace
+        assert all(f"<!-- c:{item['id']} -->" in slides for item in records)
+        assert not (hits := slop.delivery_rhythm(slides, 'reading' + suffix)), hits
+    print('FW5 round-2 lists: Adger and Alsan, claim trace, numbers, tables, Beamer and Quarto passed')
+
+
+def fw5_genre_lists():
+    import research_meetings
+
+    fixture = ROUND2['fw5_conduct']
+    lead, bullets = fixture['lead'], fixture['bullets']
+    body = lead + '\n\n' + bullets
+    root = FIXTURES.resolve().parents[2]
+    genres = claim_record.genres
+    registry = genres.registry()['prose_lists']
+    assert registry['rule'].split('#')[0] == 'runtime/WRITING.md'
+    for genre, format_name in (('memo', 'markdown'), ('public_column', 'markdown'), ('paper', 'quarto'),
+                               ('seminar', 'quarto'), ('short_talk', 'quarto')):
+        slot = genres.genre_entry(genre, 'empirical')['required_slots'][1]
+        meta = genres.document_marker(genre, 'empirical', 'ja', format_name, [])
+        source = meta + '\n\n' + genres.render_rows([{'slot': slot, 'title': slot, 'body': body}], level=2)
+        assert body in source and not (hits := slop.delivery_rhythm(source, 'document.md')), (genre, source)
+        if registry['genres'][genre] == 'slide':
+            two = meta + '\n\n' + bullets.rsplit('\n', 1)[0]
+            assert not slop.delivery_rhythm(two, 'slides.qmd'), genre
+    native_list = lead + '\n\n' + r'\begin{itemize}' + '\n' + bullets.replace('- ', r'\item ') + '\n' + r'\end{itemize}'
+    assert not (hits := slop.delivery_rhythm(native_list, 'paper.tex')), hits
+    meeting = {'title': 'FW5', 'sections': [{'id': 'findings', 'title': 'Results'}]}
+    rendered = research_meetings.document_source(root, meeting, {'findings': body})
+    assert body in rendered
+    print('FW5 genre lists: memo, column, paper, seminar, short talk and meeting sources passed')
+
+
 def main():
     record_path = FIXTURES / 'p15-heller-record.json'
     old = FIXTURES / 'p15-heller-old.md'
@@ -637,6 +716,8 @@ def main():
     fw3_model()
     fw3_wording()
     fw3_title_and_exemplars()
+    fw5_reading_lists()
+    fw5_genre_lists()
     for name, expected in (('fail', ['ja-da-ending']), ('pass', [])):
         path = FIXTURES / f'fz1-da-{name}-ja.md'
         hits = slop.delivery_rhythm(path.read_text(encoding='utf-8'), path)

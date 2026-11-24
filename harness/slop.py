@@ -21,6 +21,7 @@ import unicodedata
 from collections import Counter
 from bisect import bisect_right
 from functools import lru_cache
+from itertools import chain
 from types import CodeType
 
 
@@ -34,6 +35,7 @@ TOKEN = re.compile(
     r'|(?P<block_quote>^[ \t]*>[^\n]*(?:\n[ \t]*>[^\n]*)*)'
     r'|(?P<quarto>^[ \t]*#\|[^\n]*)'
     r'|(?P<shortcode>\{\{(?:<[^\n]*?>|%[^\n]*?%)\}\})'
+    r'|(?P<claim_marker><!--[ \t]*c:[^\n]*?-->)'
     r'|(?P<url>(?:[a-z][a-z0-9+.-]*://|www\.|mailto:)[^\s<>"“”‘’「」『』、。！？]+|\]\()'
     r'|(?P<backticks>`+)'
     r'|(?P<citation>[（(](?:[A-Z][\w’.-]+|[一-鿿]{1,12})(?:[ \t]+[\w&.’-]+)*[,， \t]+(?:19|20)\d{2}[a-z]?(?:[,，;； \t]+[^()（）\r\n]{1,60})?[)）]'
@@ -230,6 +232,7 @@ FRAME_WORDS = {
 }
 BREAKS = re.compile(r'\n[ \t\r]*\n+|[。．！？.!?]+')
 DB_BREAKS = re.compile(r'\n[ \t\r]*\n+|\n|[。．！？.!?]+')
+BULLET_BREAKS = re.compile(BREAKS.pattern + r'|\n(?=[ \t]*(?:[-*+]\s|\\item\b))')
 
 
 def lang_of(text):
@@ -240,7 +243,7 @@ def lang_of(text):
 def sentences(source, *, database=False):
     """Yield prose sentence spans and mark the first sentence of each paragraph."""
     start, opening = 0, True
-    for stop in (DB_BREAKS if database else BREAKS).finditer(source):
+    for stop in (DB_BREAKS if database else BULLET_BREAKS).finditer(source):
         if any(ch.isalpha() for ch in source[start:stop.start()]):
             end = stop.start() if stop[0].startswith('\n') else stop.end()
             yield start, end, opening
@@ -729,7 +732,7 @@ CALQUE_ADVICE = (
 )
 
 
-def read_calques(source, *, include_lists=False):
+def read_calques(source, *, include_lists=False, include_bullets=True, list_exempt=None):
     """Flag literal translations of English verbs and arrows in Japanese prose."""
     visible = masked_prose(source, {'allowlist': [], 'sourced_block_quotes': True})
     found = []
@@ -739,6 +742,8 @@ def read_calques(source, *, include_lists=False):
     example_heading = settings['example_column']
     example_column = None
     for number, line in enumerate(visible.splitlines(), 1):
+        if list_exempt and list_exempt(number):
+            continue
         content = line.lstrip()
         if content.startswith('|'):
             cells = content[1:].split('|')
@@ -750,8 +755,12 @@ def read_calques(source, *, include_lists=False):
             example_column = None
         if content.startswith(('>', '<!--')):
             continue
-        if not include_lists and (content.startswith(('#', '|', '-', '*', '+'))
-                                  or re.match(r'\d+[.)]\s', content)):
+        if bullet := BULLET.match(content):
+            if not include_bullets:
+                continue
+            cells = [bullet[2]]
+        elif not include_lists and (content.startswith(('#', '|', '-', '*', '+'))
+                                    or re.match(r'\d+[.)]\s', content)):
             continue
         for index, cell in enumerate(cells):
             for sentence in re.split(r'[。．！？|]', cell):
@@ -793,8 +802,12 @@ def ja_paragraphs(source, minimum=8):
 
 def ending_runs(source, run=ENDING_RUN):
     """Japanese paragraphs where `run` or more consecutive sentences share the same ending."""
+    return repeated_endings(ja_paragraphs(source), run)
+
+
+def repeated_endings(groups, run):
     found = []
-    for paragraph in ja_paragraphs(source):
+    for paragraph in groups:
         previous, length = None, 0
         for number, sentence in paragraph:
             form = ending_form(sentence)
@@ -802,6 +815,101 @@ def ending_runs(source, run=ENDING_RUN):
             previous = form
             if form and length >= run:
                 found.append(row('ja-ending-run', number, f'{form}×{length}：{sentence[-40:]}。'))
+    return found
+
+
+BULLET = re.compile(r'^([ \t]*)(?:[-*+][ \t]+|\\item(?:\[[^\]\n]*\])?[ \t]+)(\S.*)')
+COMMENT = re.compile(r'<!--.*?-->', re.S)
+SLIDE_SOURCE = re.compile(
+    r'(?m)^(?:[ \t]*(?:<!--|%)\s+ers-(?:reading|structure)\s+\{[^\n]*'
+    r'"genre"\s*:\s*"(?:reading_deck|research_meeting|short_talk|seminar)"'
+    r'|\\documentclass(?:\[[^\]\n]*\])?\{beamer\}|format:\s*(?:beamer|revealjs)\b)'
+)
+
+
+def bullet_lists(source):
+    """Yield the lead and item lines of consecutive Markdown or TeX bullets."""
+    visible = COMMENT.sub(lambda match: mask_spans(match[0], [(0, len(match[0]))]), fenced_prose(source))
+    lead, groups = '', []
+    for number, raw in enumerate(visible.splitlines(), 1):
+        line = raw.strip()
+        if match := BULLET.match(raw):
+            width = len(match[1].expandtabs(4))
+            while groups and width < groups[-1][0]:
+                _, parent, items = groups.pop()
+                yield parent, items
+            if not groups or width > groups[-1][0]:
+                parent = groups[-1][2][-1][1] if groups else lead
+                groups.append((width, parent, []))
+            groups[-1][2].append((number, match[2].rstrip()))
+        elif not line or line == r'\begin{itemize}':
+            continue
+        elif (groups and not line.startswith(('\\', '#', '|', '>'))
+              and len(raw[:len(raw) - len(raw.lstrip(' \t'))].expandtabs(4)) > groups[-1][0]):
+            items = groups[-1][2]
+            first, item = items[-1]
+            items[-1] = first, item + ' ' + line
+        else:
+            for _, parent, items in reversed(groups):
+                yield parent, items
+            groups.clear()
+            lead = '' if line.startswith(('#', '|', '>', '\\', '![', ':::')) else line
+    for _, parent, items in reversed(groups):
+        yield parent, items
+
+
+def bullet_has_claim(text, *, allow_measure=True):
+    tagger, mode = japanese_tokenizer()
+    settings = dictionary()['japanese_prose']['list_item']
+    tokens = [token for token in tagger.tokenize(text, mode) if token.part_of_speech()[0] not in settings['skip']]
+    if not tokens:
+        return False
+    has_subject = any(token.surface() in settings['subject'] and token.part_of_speech()[0] == settings['particle']
+                      for token in tokens)
+    end = tokens[-1].part_of_speech()[0]
+    if has_subject and end in settings['predicate']:
+        return True
+    if not allow_measure or end not in settings['nominal']:
+        return False
+    measured = (any(hit.lastgroup == 'quantity' for hit in TOKEN.finditer(text))
+                or any(token.surface() in settings['fraction'] for token in tokens)
+                or any(left.part_of_speech()[1] == settings['numeral']
+                       and right.part_of_speech()[1] == settings['counter']
+                       for left, right in zip(tokens, tokens[1:])))
+    return measured
+
+
+def bullet_rhythm(source, *, exempt=None):
+    """Check Japanese prose lists and compare the final form of their items."""
+    found = []
+    policy_brief = source.startswith('## Page 1 | Decision\n')
+    for lead, items in bullet_lists(source):
+        if not any(lang_of(text) == 'ja' for _, text in items) or (exempt and exempt(items[0][0])):
+            continue
+        if all(re.match(r'[A-Z][\w.-]*\d (?:So what|Why so):', text) for _, text in items):
+            continue
+        if policy_brief and all(re.search(r' — [+-\u2212]\s*(?:\d|\.\d)', text) for _, text in items):
+            policy_brief = False
+            continue
+        number, first = items[0]
+        if len(items) < 3:
+            found.append(row('ja-list-length', number, first))
+        lead_body = re.sub(SENTENCE_END.pattern + r'$|[:\uff1a]$', '', lead)
+        if (lead_body == lead or not any(ch.isalpha() for ch in lead_body)
+                or (lang_of(lead_body) == 'ja' and not bullet_has_claim(lead_body, allow_measure=False))):
+            found.append(row('ja-list-lead', number, first))
+        endings = []
+        for line, text in items:
+            if lang_of(text) != 'ja':
+                endings.append((line, ''))
+                continue
+            sentences = [(line, re.sub(SENTENCE_END.pattern + '$', '', sentence))
+                         for _, _, sentence, _ in sentence_spans(text)]
+            if not all(bullet_has_claim(sentence) for _, sentence in sentences):
+                found.append(row('ja-list-item', line, text))
+            found.extend(repeated_endings([sentences], ENDING_RUN))
+            endings.append(sentences[-1])
+        found.extend(repeated_endings([endings], ENDING_RUN))
     return found
 
 
@@ -844,12 +952,15 @@ NOUN_CHAIN = 8
 SHORT_SENTENCE = 30
 
 
-def noun_chains(source, limit=NOUN_CHAIN):
+def noun_chains(source, limit=NOUN_CHAIN, *, list_exempt=None):
     """Flag runs of at least `limit` nouns, affixes and list separators (「・」「、」「／」) outside code."""
     tagger, mode = japanese_tokenizer()
     found = []
     visible = masked_prose(source, {'allowlist': [], 'sourced_block_quotes': True})
-    for paragraph in ja_paragraphs(visible):
+    items = (((line, sentence) for _, _, sentence, _ in sentence_spans(text))
+             for _, group in bullet_lists(visible) for line, text in group
+             if lang_of(text) == 'ja' and not (list_exempt and list_exempt(line)))
+    for paragraph in chain(ja_paragraphs(visible), items):
         for number, sentence in paragraph:
             run = longest = 0
             for token in tagger.tokenize(sentence, mode):
@@ -885,17 +996,33 @@ def da_endings(source):
             if sentence.endswith('だ') and tagger.tokenize(sentence, mode)[-1].part_of_speech()[4] == '助動詞-ダ']
 
 
-def ja_rhythm(source):
+def ja_rhythm(source, *, list_exempt=None, slide_lists=False):
     """Run the Japanese rhythm and calque checks for prose."""
-    return ending_runs(source) + noun_chains(source) + short_runs(source) + read_calques(source) + da_endings(source) + opening_runs(source)
+    found = (ending_runs(source) + noun_chains(source, list_exempt=list_exempt) + short_runs(source)
+             + read_calques(source, list_exempt=list_exempt)
+             + da_endings(source) + opening_runs(source))
+    if not slide_lists:
+        found.extend(bullet_rhythm(source, exempt=list_exempt))
+    advice = dictionary()['japanese_prose']['advice']
+    return [dict(hit, advice=advice[hit['rule']]) if hit['rule'] in advice else hit for hit in found]
 
 
 def delivery_rhythm(source, path):
+    slide_lists = bool(SLIDE_SOURCE.search(source))
     if Path(path).suffix.lower() == '.tex':
-        spans = protected_spans(source, {'allowlist': [], 'sourced_block_quotes': True})
+        source = re.sub(r'(?m)^([ \t]*)\\item(?:\[[^\]\n]*\])?[ \t]+', r'\1- ', source)
+        spans = []
+        for start, end in protected_spans(source, {'allowlist': [], 'sourced_block_quotes': True}):
+            if source[start:end] == r'\end{itemize}':
+                continue
+            token = TOKEN.match(source, start)
+            if token and token.lastgroup == 'quantity' and BULLET.match(source[source.rfind('\n', 0, start) + 1:]):
+                continue
+            spans.append((start, end))
         source = mask_spans(source, spans)
-    return [dict(hit, advice=CALQUE_ADVICE if hit['rule'] == 'ja-read-calque' else 'runtime/WRITING.md#3-expression-rules')
-            for hit in ja_rhythm(source)] if JA_CHAR.search(source) else []
+    return [dict(hit, advice=hit.get('advice', CALQUE_ADVICE if hit['rule'] == 'ja-read-calque'
+                                     else 'runtime/WRITING.md#3-expression-rules'))
+            for hit in ja_rhythm(source, slide_lists=slide_lists)] if JA_CHAR.search(source) else []
 
 
 def row(rule, line, text):

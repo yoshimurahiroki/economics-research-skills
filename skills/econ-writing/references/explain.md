@@ -9,6 +9,8 @@
 
 A request to explain or summarize a paper uses `reading_notes` for Markdown or `reading_deck` for slides. Choose `empirical`, `theory` or `econometrics` and the requested language. Use the claim record as the working document. Use the exemplars in `references/models` for style. Reserve readings in `work/` and `data/` for their own assignments.
 
+Apply the [bullet rule](../../../runtime/WRITING.md#3-expression-rules) to parallel short claims. In either record version, set `"slot_rendering": {"data": "list"}` to select a slot for a list. Give the slot a lead claim followed by three to six consecutive item claims. Give each prose claim its own marker. Keep tables, figures and equations in their existing positions outside the list. The renderer prints the lead and the bullets with their claim markers. Each item in sections 3 and 4 can carry up to two numbers.
+
 ### Framework readings
 
 1. Use the journal article when the input has several versions of the same paper. Take the bibliographic details from the paper. Explain the main text through its economic question, main analysis and results. Omit claims about manuscripts, pagination and agreement between documents.

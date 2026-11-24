@@ -1,9 +1,6 @@
+% ers-reading {"genre": "reading_deck", "format": "beamer"}
 % !TEX program = lualatex
-% Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531.
-% ERS: econ-literature (saved passages) -> econ-writing reading deck, theory type -> harness/slop.py fix
-% Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt.
 \documentclass[unicode, t, 12pt, aspectratio=169, unknownkeysallowed]{beamer}
-%\includeonlyframes{current}
 
 \usepackage{color}
 \usepackage{luatexja}
@@ -25,22 +22,10 @@
 \setbeamercolor{frametitle}{bg=Waseda}
 \geometry{paperwidth=960bp,paperheight=540bp}
 \setbeamersize{text margin left=54bp,text margin right=54bp}
-%% BEGIN LANGUAGE
-% Japanese decks set larger type: a Japanese character carries more content than a Latin one.
-\newif\ifersjapanese
-%\ersjapanesetrue
-%% END LANGUAGE
-\ifersjapanese
-  \newcommand{\ersbodyfontsize}{32}\newcommand{\ersbodyleading}{40}
-  \newcommand{\ersframetitlefont}{\fontsize{36}{44}\selectfont}
-  \newcommand{\erstitlefont}{\fontsize{44}{54}\selectfont}
-  \DeclareMathSizes{32}{32}{22}{16}
-\else
-  \newcommand{\ersbodyfontsize}{28}\newcommand{\ersbodyleading}{35}
-  \newcommand{\ersframetitlefont}{\fontsize{32}{40}\selectfont}
-  \newcommand{\erstitlefont}{\fontsize{40}{48}\selectfont}
-  \DeclareMathSizes{28}{28}{20}{14}
-\fi
+\newcommand{\ersbodyfontsize}{28}\newcommand{\ersbodyleading}{35}
+\newcommand{\ersframetitlefont}{\fontsize{32}{40}\selectfont}
+\newcommand{\erstitlefont}{\fontsize{40}{48}\selectfont}
+\DeclareMathSizes{28}{28}{20}{14}
 \makeatletter
 \renewcommand\normalsize{\@setfontsize\normalsize{\ersbodyfontsize}{\ersbodyleading}}
 \makeatother
@@ -58,107 +43,125 @@
 \setbeamerfont{footnote}{size=\normalsize}
 \AtBeginDocument{\normalsize}
 
-%% MODEL ADDITIONS (model content uses the template format above)
-\usepackage{tikz}
-\definecolor{Control}{HTML}{9A9A9A}
-\newcommand{\ersbig}{\fontsize{60}{66}\selectfont\bfseries}
-% Three headline numbers: \erstiles{n1}{label1}{n2}{label2}{n3}{label3}
-\newcommand{\erstile}[3]{%
-  \draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);
-  \node[Waseda] at (#1+134,170) {\ersbig #2};
-  \node[text width=236bp,align=center] at (#1+134,70) {#3};}
-\newcommand{\erstiles}[6]{%
-  \begin{tikzpicture}[x=1bp,y=1bp]
-    \erstile{0}{#1}{#2}\erstile{284}{#3}{#4}\erstile{568}{#5}{#6}
-  \end{tikzpicture}}
-\title{Reading: Designing Interrogations}
-\subtitle{Ispano and Vida (2024)}
-\author{Reading group}
-\institute{\textit{Review of Economic Studies} 91(6), 2024}
+%% BEGIN TITLE
+\title{Ispano and Vida (2024) — Designing interrogations}
 \date{}
+%% END TITLE
+
+%%%%% SLOTS
+\providecommand{\slot}[1]{{\color{gray}\itshape\ensuremath{\langle}#1\ensuremath{\rangle}}}
+%%%%% DOCUMENT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \usepackage{amsmath}
 \begin{document}
 
 \begin{frame}[plain,b]
-  \titlepage
+ \vfill{\usebeamerfont{title}\inserttitle}\vfill
 \end{frame}
 
-% ers-structure {"genre":"reading_deck","research_type":"theory","language":"en","format":"beamer","exhibit_ids":["release_threshold","propositions"],"storyline_id":"interrogation"}
-
-\begin{frame}{Question: Can discretion and truthful disclosure coexist?}
-% ers-slot {"slot":"question","primary_message_id":"question","message_role":"question","exhibit_ids":[],"quantities":[]}
-Can a discretionary enforcer elicit the truth?
+%% BEGIN BODY
+\begin{frame}{When should an interrogator disclose evidence?}
+When should an interrogator disclose evidence so that suspects reveal information and prosecution decisions make fewer errors?
 \end{frame}
 
-\begin{frame}{Economics: Learning the type creates a motive to renege}
-% ers-slot {"slot":"economic_importance","primary_message_id":"economic_importance","message_role":"motivation","exhibit_ids":[],"quantities":[],"supporting_slots":["policy_importance","case_selection"]}
-  \begin{itemize}
-    \item Economics: a receiver who learns the type\newline wants to break its promise.
-    \item Policy: two errors, prosecuting the innocent\newline and releasing the guilty.
-    \item Question: when should the enforcer show the evidence?
-      \item Interrogation comes before prosecution and discovery.
-    \item The suspect knows the truth and guesses the evidence;\newline the enforcer sees the evidence.
-    \item A bound that refutes claims and proves guilt\newline makes the game solvable in closed form.
-  \end{itemize}
+\begin{frame}{Suspects weigh release against the cost of a lie}
+Before disclosure, suspects weigh the chance of release after a denial against the cost of being caught lying. The police can use those incentives to decide when to disclose evidence and when to let suspects correct a statement.
 \end{frame}
 
-\begin{frame}{Setup: The suspect knows guilt, the enforcer sees evidence}
-% ers-slot {"slot":"agents_information","primary_message_id":"agents_information","message_role":"definition","exhibit_ids":[],"quantities":[]}
-  \begin{itemize}
-    \item Lawfulness $y$, evidence $z>y$; guilt means $y<t$.
-    \item A claim $m$ is refuted when $m\ge z$.
-    \item Release, prosecute, prosecute at extra cost:\newline suspect payoffs $1$, $0$, $-b$.
-  \end{itemize}
+\begin{frame}{The timing of prosecution changes disclosure incentives}
+Standard commitment models let an interrogator promise how the case will end, whereas an actual interrogator chooses whether to prosecute after hearing the suspect. The interrogator can revise the disposition after learning the suspect’s account, so the order of disclosure can elicit cooperation wherever a decision follows an inquiry.
 \end{frame}
 
-\begin{frame}{Conditions: Larger lies are riskier and bounds are verifiable}
-% ers-slot {"slot":"assumptions","primary_message_id":"assumptions","message_role":"assumption","exhibit_ids":[],"quantities":[]}
-  \begin{itemize}
-    \item Density $h(y)g(z)$: the posterior at a pooling claim\newline is constant in $z$.
-    \item $b>0$: larger lies are riskier.
-    \item The enforcer can certify any bound $\zeta\ge z$;\newline verifiable bounds let disclosure replicate commitment.
-  \end{itemize}
+\begin{frame}{Suspects know their conduct, officers know the evidence}
+A criminal interrogation gives the suspect private knowledge of the conduct and the interrogator private knowledge of the evidence.
 \end{frame}
 
-\begin{frame}{Proof: Suspect indifference pins down release}
-% ers-slot {"slot":"proof","primary_message_id":"proof","message_role":"proof","exhibit_ids":["release_threshold"],"quantities":[]}
-  \vspace{6bp}
-  \[ g(z(m))\,z'(m)=-b\,g(m) \]
-  Here $m$ is the suspect's report, $z$ is the evidence, $z(m)$ is the release threshold at that report, and $z'(m)$ is its derivative. $g$ is the factor in the joint density for the evidence, and $b$ is the penalty for a detected lie.
+\begin{frame}{Interrogators can disclose evidence after a statement}
+After hearing the first statement, the interrogator can decide the case or disclose evidence and allow the suspect to withdraw the statement before deciding.
 \end{frame}
 
-\begin{frame}{Theorem: Sequential disclosure matches commitment payoffs}
-% ers-slot {"slot":"theorem","primary_message_id":"theorem","message_role":"theorem","exhibit_ids":["propositions"],"quantities":[],"supporting_slots":["summary"]}
-  \vspace{10bp}
-  \renewcommand{\arraystretch}{1.25}
-  \begin{tabular}{@{}ll@{}}
-    \hline
-    \textbf{Result} & \textbf{Statement} \\
-    \hline
-    Proposition 1 & low guilty types confess, the rest pool \\
-    Proposition 2 & commitment: Type II errors fall, Type I fixed \\
-    Proposition 3 & step-by-step disclosure attains commitment \\
-    \hline
-  \end{tabular}
+\begin{frame}{Disclosure gives the suspect a second turn}
+Order of moves with intermediate disclosure（§2.1 / §3.2）
+
+{\fontsize{17}{21}\selectfont\begin{tabular}{p{0.225\linewidth}p{0.225\linewidth}p{0.225\linewidth}p{0.225\linewidth}}
+Agent & Information & Action & Move \\
+\hline
+Nature & Joint distribution of lawfulness and evidence & Draws lawfulness and evidence & Start \\
+Suspect & Own conduct & Makes a statement & First \\
+Interrogator & Evidence and initial statement & Decides or proves a lower bound on evidence strength & After statement \\
+Suspect & Disclosed evidence & Stands by the statement or retracts it and confesses & After disclosure \\
+Interrogator & Evidence and both statements & Releases, prosecutes, or prosecutes with a penalty & Last \\
+\end{tabular}}
 \end{frame}
 
-\begin{frame}{Comparative statics: An evidence threshold raises payoffs}
-% ers-slot {"slot":"comparative_statics","primary_message_id":"comparative_statics","message_role":"comparison","exhibit_ids":[],"quantities":[],"supporting_slots":["interpretation","policy_implication"]}
-  \begin{itemize}
-    \item Silence rule pays exactly when a silent suspect's cost\newline is below a detected liar's.
-    \item An evidence threshold for interrogating raises payoffs.
-    \item Higher $b$ or $\alpha$ widens confession.
-  \end{itemize}
+\begin{frame}{Evidence changes the cost of sustaining a denial}
+The interrogator can prove that the evidence meets a minimum strength, prompting the suspect to reassess the cost of sticking to the initial statement. With a zero penalty for a detected lie, guilty suspects keep denying and later disclosure yields the interrogator the same information.
 \end{frame}
 
-\begin{frame}{Verdict: One evidence structure yields commitment payoffs}
-% ers-slot {"slot":"publication_verdict","primary_message_id":"publication_verdict","message_role":"judgment","exhibit_ids":[],"quantities":[],"supporting_slots":["design_evaluation"]}
-One information structure explains the equilibrium, the value of commitment and what sequential disclosure achieves.
-
-  \begin{itemize}
-    \item Equilibrium, the cost of discretion and its remedy\newline come from the same assumptions.
-    \item Closed-form thresholds yield policy rules.
-  \end{itemize}
+\begin{frame}{Indifference determines the equilibrium cutoffs}
+In the baseline pure-strategy Nash equilibrium, innocent suspects report truthfully, guilty suspects choose a denial, and the interrogator sets a release cutoff for each report. Suspects’ indifference across denials determines the slope of the release cutoff. The interrogator’s indifference between release and prosecution determines the interval in which truthful reports and lies coincide.
 \end{frame}
+
+\begin{frame}{The release cutoff falls with the claimed lawfulness}
+$$g(z(m))z'(m)=-b g(m)$$
+
+{\fontsize{17}{21}\selectfont\begin{tabular}{p{0.300\linewidth}p{0.300\linewidth}p{0.300\linewidth}}
+Symbol & Meaning & Unit or range \\
+\hline
+$g$ & Factor determining the distribution of evidence & Density factor \\
+$z$ & Release cutoff by statement, with prime denoting the derivative & Between zero and one \\
+$m$ & Lawfulness asserted in the statement & Between zero and one \\
+$b$ & Penalty when a lie is detected & Release payoff net of prosecution is one \\
+\end{tabular}}
+\end{frame}
+
+\begin{frame}{Uniform evidence yields a linear cutoff}
+The uniform example sets the penalty for a detected lie at $b=1$ and solves for the release cutoff.
+\end{frame}
+
+\begin{frame}{A credible signal induces guilty suspects to retract a lie}
+A more favorable claim increases the chance that the evidence refutes it, and a higher chance of release when the claim survives offsets that risk. Strong evidence induces guilty suspects to confess to avoid the penalty for a sustained lie, while innocent suspects keep their truthful statements.
+\end{frame}
+
+\begin{frame}{Staged disclosure reproduces commitment payoffs}
+With commitment to a disposition rule, truthful statements reduce erroneous releases and leave wrongful prosecutions at the baseline rate. The disclosure game gives both parties the same expected payoffs as the optimal commitment mechanism.
+\end{frame}
+
+\begin{frame}{A higher penalty induces more types to confess}
+A larger penalty for a detected lie widens the range of types that confess and narrows the interval where truthful reports and lies coincide.
+\end{frame}
+
+\begin{frame}{The confession range varies with the parameters}
+Equilibrium responses to one parameter at a time（§2.2）
+
+{\fontsize{17}{21}\selectfont\begin{tabular}{p{0.300\linewidth}p{0.300\linewidth}p{0.300\linewidth}}
+Parameter & Outcome & Direction \\
+\hline
+Higher $b$ (penalty for a detected lie) & Range of confessors / range where reports coincide & Widens / narrows \\
+Higher $\alpha$ (loss from erroneous release) & Range of confessors / range where reports coincide & Widens / widens \\
+Higher $t$ (threshold for guilt) & Range of confessors & Widens \\
+\end{tabular}}
+\end{frame}
+
+\begin{frame}{Compare confession rates across disclosure times}
+Researchers can compare confessions after disclosure among initial deniers in cases with comparable evidence and varied disclosure timing. The model supports hearing the account first, then offering a correction after verifiable evidence shows that the case meets the disclosure threshold.
+\end{frame}
+
+\begin{frame}{Verifiable evidence can substitute for commitment}
+The interrogation model shows how a second opportunity to speak reproduces the gains from a commitment to dispositions. Modeling the evidence as verifiable and capable of refuting an account lets the authors solve the strategic interaction under staged disclosure. The same mechanism applies to audits and regulatory inquiries where an investigator can show evidence and let a respondent amend an account.
+\end{frame}
+%% END BODY
+
+\appendix
+
+%% BEGIN BIBLIOGRAPHY
+\IfFileExists{../bibliography.bib}{
+\begin{frame}{References}
+    \normalsize
+    \bibliography{../bibliography}  % Bibliography file (usually '*.bib')
+    \bibliographystyle{../paper/ecta-fullname} % Style BST file
+
+\end{frame}
+}{}
+%% END BIBLIOGRAPHY
 
 \end{document}

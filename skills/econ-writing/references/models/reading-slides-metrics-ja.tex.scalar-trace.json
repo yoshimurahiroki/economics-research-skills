@@ -1,3905 +1,726 @@
 {
-  "body_sha256": "64ef31707585dd47d8d47dae50825079396b5e9251fe4a4754e5cdaaaedddd41",
-  "final_sha256": "8a3e4dd83de0b3376f952b9cb40c871a2d7343fbc71757da19a258089e667723",
+  "body_sha256": "9e84aea72fafe8bd982586b5e96a272718b66e5294aadb3c4a4a1080f1f8a314",
+  "final_sha256": "fca11a1c302783737bbaeec5ada1aaf24252e8b58393088d62974c6c1cfe3cb1",
   "occurrences": [
     {
-      "alias": "model_literal_1",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_1"
-      },
-      "id": "model_literal_1-1",
-      "quantity_id": "model_literal_1",
-      "rendered_unit": "",
-      "rendered_value": "1",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "target": {
-        "end": 67,
-        "quote": "1",
-        "start": 66
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 67,
-        "quote": "",
-        "start": 67
-      },
-      "value": "1"
-    },
-    {
-      "alias": "model_literal_5",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_5"
-      },
-      "id": "model_literal_5-2",
-      "quantity_id": "model_literal_5",
-      "rendered_unit": "",
-      "rendered_value": "5",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "target": {
-        "end": 69,
-        "quote": "5",
-        "start": 68
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 69,
-        "quote": "",
-        "start": 69
-      },
-      "value": "5"
-    },
-    {
-      "alias": "model_literal_2023",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_2023"
-      },
-      "id": "model_literal_2023-3",
-      "quantity_id": "model_literal_2023",
-      "rendered_unit": "",
-      "rendered_value": "2023",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: % Model reading deck (English), rubric 1-5, metrics variant. Source: Frandsen, Lefgren and Leslie (2023), AER 113(1), 253-277."
-        }
-      ],
-      "target": {
-        "end": 130,
-        "quote": "2023",
-        "start": 126
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 130,
-        "quote": "",
-        "start": 130
-      },
-      "value": "2023"
-    },
-    {
-      "alias": "model_literal_113",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_113"
-      },
-      "id": "model_literal_113-4",
-      "quantity_id": "model_literal_113",
-      "rendered_unit": "",
-      "rendered_value": "113",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: % Model reading deck (English), rubric 1-5, metrics variant. Source: Frandsen, Lefgren and Leslie (2023), AER 113(1), 253-277."
-        }
-      ],
-      "target": {
-        "end": 140,
-        "quote": "113",
-        "start": 137
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 140,
-        "quote": "",
-        "start": 140
-      },
-      "value": "113"
-    },
-    {
-      "alias": "model_literal_1",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_1"
-      },
-      "id": "model_literal_1-5",
-      "quantity_id": "model_literal_1",
-      "rendered_unit": "",
-      "rendered_value": "1",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "target": {
-        "end": 142,
-        "quote": "1",
-        "start": 141
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 142,
-        "quote": "",
-        "start": 142
-      },
-      "value": "1"
-    },
-    {
-      "alias": "model_literal_253",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_253"
-      },
-      "id": "model_literal_253-6",
-      "quantity_id": "model_literal_253",
-      "rendered_unit": "",
-      "rendered_value": "253",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: % Model reading deck (English), rubric 1-5, metrics variant. Source: Frandsen, Lefgren and Leslie (2023), AER 113(1), 253-277."
-        }
-      ],
-      "target": {
-        "end": 148,
-        "quote": "253",
-        "start": 145
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 148,
-        "quote": "",
-        "start": 148
-      },
-      "value": "253"
-    },
-    {
-      "alias": "model_literal_277",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_277"
-      },
-      "id": "model_literal_277-7",
-      "quantity_id": "model_literal_277",
-      "rendered_unit": "",
-      "rendered_value": "277",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: % Model reading deck (English), rubric 1-5, metrics variant. Source: Frandsen, Lefgren and Leslie (2023), AER 113(1), 253-277."
-        }
-      ],
-      "target": {
-        "end": 152,
-        "quote": "277",
-        "start": 149
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 152,
-        "quote": "",
-        "start": 152
-      },
-      "value": "277"
-    },
-    {
-      "alias": "model_literal_960",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_960"
-      },
-      "id": "model_literal_960-8",
-      "quantity_id": "model_literal_960",
-      "rendered_unit": "",
-      "rendered_value": "960",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt."
-        }
-      ],
-      "target": {
-        "end": 316,
-        "quote": "960",
-        "start": 313
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 316,
-        "quote": "",
-        "start": 316
-      },
-      "value": "960"
-    },
-    {
-      "alias": "model_literal_540",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_540"
-      },
-      "id": "model_literal_540-9",
-      "quantity_id": "model_literal_540",
-      "rendered_unit": "",
-      "rendered_value": "540",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt."
-        }
-      ],
-      "target": {
-        "end": 320,
-        "quote": "540",
-        "start": 317
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 320,
-        "quote": "",
-        "start": 320
-      },
-      "value": "540"
-    },
-    {
-      "alias": "model_literal_32",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_32"
-      },
-      "id": "model_literal_32-10",
-      "quantity_id": "model_literal_32",
-      "rendered_unit": "",
-      "rendered_value": "32",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt."
-        }
-      ],
-      "target": {
-        "end": 331,
-        "quote": "32",
-        "start": 329
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 331,
-        "quote": "",
-        "start": 331
-      },
-      "value": "32"
-    },
-    {
-      "alias": "model_literal_36",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_36"
-      },
-      "id": "model_literal_36-11",
-      "quantity_id": "model_literal_36",
-      "rendered_unit": "",
-      "rendered_value": "36",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\newcommand{\\ersframetitlefont}{\\fontsize{36}{44}\\selectfont}"
-        }
-      ],
-      "target": {
-        "end": 350,
-        "quote": "36",
-        "start": 348
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 350,
-        "quote": "",
-        "start": 350
-      },
-      "value": "36"
-    },
-    {
-      "alias": "model_literal_12",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_12"
-      },
-      "id": "model_literal_12-12",
-      "quantity_id": "model_literal_12",
-      "rendered_unit": "",
-      "rendered_value": "12",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\documentclass[unicode, t, 12pt, aspectratio=169, unknownkeysallowed]{beamer}"
-        }
-      ],
-      "target": {
-        "end": 410,
-        "quote": "12",
-        "start": 408
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 410,
-        "quote": "",
-        "start": 410
-      },
-      "value": "12"
-    },
-    {
-      "alias": "model_literal_169",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_169"
-      },
-      "id": "model_literal_169-13",
-      "quantity_id": "model_literal_169",
-      "rendered_unit": "",
-      "rendered_value": "169",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\documentclass[unicode, t, 12pt, aspectratio=169, unknownkeysallowed]{beamer}"
-        }
-      ],
-      "target": {
-        "end": 429,
-        "quote": "169",
-        "start": 426
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 429,
-        "quote": "",
-        "start": 429
-      },
-      "value": "169"
-    },
-    {
-      "alias": "model_literal_1",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_1"
-      },
-      "id": "model_literal_1-14",
-      "quantity_id": "model_literal_1",
-      "rendered_unit": "",
-      "rendered_value": "1",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "target": {
-        "end": 608,
-        "quote": "1",
-        "start": 607
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 608,
-        "quote": "",
-        "start": 608
-      },
-      "value": "1"
-    },
-    {
-      "alias": "model_literal_922",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_922"
-      },
-      "id": "model_literal_922-15",
-      "quantity_id": "model_literal_922",
-      "rendered_unit": "",
-      "rendered_value": "922",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\definecolor{Waseda}{HTML}{922E41}"
-        }
-      ],
-      "target": {
-        "end": 868,
-        "quote": "922",
-        "start": 865
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 868,
-        "quote": "",
-        "start": 868
-      },
-      "value": "922"
-    },
-    {
-      "alias": "model_literal_41",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_41"
-      },
-      "id": "model_literal_41-16",
-      "quantity_id": "model_literal_41",
-      "rendered_unit": "",
-      "rendered_value": "41",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\definecolor{Waseda}{HTML}{922E41}"
-        }
-      ],
-      "target": {
-        "end": 871,
-        "quote": "41",
-        "start": 869
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 871,
-        "quote": "",
-        "start": 871
-      },
-      "value": "41"
-    },
-    {
-      "alias": "model_literal_4",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_4"
-      },
-      "id": "model_literal_4-17",
-      "quantity_id": "model_literal_4",
-      "rendered_unit": "",
-      "rendered_value": "4",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\definecolor{Orange}{HTML}{CF4A30}"
-        }
-      ],
-      "target": {
-        "end": 903,
-        "quote": "4",
-        "start": 902
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 903,
-        "quote": "",
-        "start": 903
-      },
-      "value": "4"
-    },
-    {
-      "alias": "model_literal_30",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_30"
-      },
-      "id": "model_literal_30-18",
-      "quantity_id": "model_literal_30",
-      "rendered_unit": "",
-      "rendered_value": "30",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\definecolor{Orange}{HTML}{CF4A30}"
-        }
-      ],
-      "target": {
-        "end": 906,
-        "quote": "30",
-        "start": 904
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 906,
-        "quote": "",
-        "start": 906
-      },
-      "value": "30"
-    },
-    {
-      "alias": "model_literal_960",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_960"
-      },
-      "id": "model_literal_960-19",
-      "quantity_id": "model_literal_960",
-      "rendered_unit": "",
-      "rendered_value": "960",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt."
-        }
-      ],
-      "target": {
-        "end": 1012,
-        "quote": "960",
-        "start": 1009
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1012,
-        "quote": "",
-        "start": 1012
-      },
-      "value": "960"
-    },
-    {
-      "alias": "model_literal_540",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_540"
-      },
-      "id": "model_literal_540-20",
-      "quantity_id": "model_literal_540",
-      "rendered_unit": "",
-      "rendered_value": "540",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt."
-        }
-      ],
-      "target": {
-        "end": 1030,
-        "quote": "540",
-        "start": 1027
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1030,
-        "quote": "",
-        "start": 1030
-      },
-      "value": "540"
-    },
-    {
-      "alias": "model_literal_54",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_54"
-      },
-      "id": "model_literal_54-21",
-      "quantity_id": "model_literal_54",
-      "rendered_unit": "",
-      "rendered_value": "54",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\setbeamersize{text margin left=54bp,text margin right=54bp}"
-        }
-      ],
-      "target": {
-        "end": 1068,
-        "quote": "54",
-        "start": 1066
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1068,
-        "quote": "",
-        "start": 1068
-      },
-      "value": "54"
-    },
-    {
-      "alias": "model_literal_54",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_54"
-      },
-      "id": "model_literal_54-22",
-      "quantity_id": "model_literal_54",
-      "rendered_unit": "",
-      "rendered_value": "54",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\setbeamersize{text margin left=54bp,text margin right=54bp}"
-        }
-      ],
-      "target": {
-        "end": 1091,
-        "quote": "54",
-        "start": 1089
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1091,
-        "quote": "",
-        "start": 1091
-      },
-      "value": "54"
-    },
-    {
-      "alias": "model_literal_32",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_32"
-      },
-      "id": "model_literal_32-23",
-      "quantity_id": "model_literal_32",
-      "rendered_unit": "",
-      "rendered_value": "32",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt."
-        }
-      ],
-      "target": {
-        "end": 1310,
-        "quote": "32",
-        "start": 1308
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1310,
-        "quote": "",
-        "start": 1310
-      },
-      "value": "32"
-    },
-    {
-      "alias": "model_literal_40",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_40"
-      },
-      "id": "model_literal_40-24",
-      "quantity_id": "model_literal_40",
-      "rendered_unit": "",
-      "rendered_value": "40",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\newcommand{\\ersbodyfontsize}{32}\\newcommand{\\ersbodyleading}{40}"
-        }
-      ],
-      "target": {
-        "end": 1342,
-        "quote": "40",
-        "start": 1340
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1342,
-        "quote": "",
-        "start": 1342
-      },
-      "value": "40"
-    },
-    {
-      "alias": "model_literal_36",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_36"
-      },
-      "id": "model_literal_36-25",
-      "quantity_id": "model_literal_36",
-      "rendered_unit": "",
-      "rendered_value": "36",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\newcommand{\\ersframetitlefont}{\\fontsize{36}{44}\\selectfont}"
-        }
-      ],
-      "target": {
-        "end": 1390,
-        "quote": "36",
-        "start": 1388
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1390,
-        "quote": "",
-        "start": 1390
-      },
-      "value": "36"
-    },
-    {
-      "alias": "model_literal_44",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_44"
-      },
-      "id": "model_literal_44-26",
-      "quantity_id": "model_literal_44",
-      "rendered_unit": "",
-      "rendered_value": "44",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\newcommand{\\ersframetitlefont}{\\fontsize{36}{44}\\selectfont}"
-        }
-      ],
-      "target": {
-        "end": 1394,
-        "quote": "44",
-        "start": 1392
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1394,
-        "quote": "",
-        "start": 1394
-      },
-      "value": "44"
-    },
-    {
-      "alias": "model_literal_44",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_44"
-      },
-      "id": "model_literal_44-27",
-      "quantity_id": "model_literal_44",
-      "rendered_unit": "",
-      "rendered_value": "44",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\newcommand{\\ersframetitlefont}{\\fontsize{36}{44}\\selectfont}"
-        }
-      ],
-      "target": {
-        "end": 1449,
-        "quote": "44",
-        "start": 1447
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1449,
-        "quote": "",
-        "start": 1449
-      },
-      "value": "44"
-    },
-    {
-      "alias": "model_literal_54",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_54"
-      },
-      "id": "model_literal_54-28",
-      "quantity_id": "model_literal_54",
-      "rendered_unit": "",
-      "rendered_value": "54",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\setbeamersize{text margin left=54bp,text margin right=54bp}"
-        }
-      ],
-      "target": {
-        "end": 1453,
-        "quote": "54",
-        "start": 1451
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1453,
-        "quote": "",
-        "start": 1453
-      },
-      "value": "54"
-    },
-    {
-      "alias": "model_literal_32",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_32"
-      },
-      "id": "model_literal_32-29",
-      "quantity_id": "model_literal_32",
-      "rendered_unit": "",
-      "rendered_value": "32",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt."
-        }
-      ],
-      "target": {
-        "end": 1489,
-        "quote": "32",
-        "start": 1487
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1489,
-        "quote": "",
-        "start": 1489
-      },
-      "value": "32"
-    },
-    {
-      "alias": "model_literal_32",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_32"
-      },
-      "id": "model_literal_32-30",
-      "quantity_id": "model_literal_32",
-      "rendered_unit": "",
-      "rendered_value": "32",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt."
-        }
-      ],
-      "target": {
-        "end": 1493,
-        "quote": "32",
-        "start": 1491
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1493,
-        "quote": "",
-        "start": 1493
-      },
-      "value": "32"
-    },
-    {
-      "alias": "model_literal_22",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_22"
-      },
-      "id": "model_literal_22-31",
-      "quantity_id": "model_literal_22",
-      "rendered_unit": "",
-      "rendered_value": "22",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\DeclareMathSizes{32}{32}{22}{16}"
-        }
-      ],
-      "target": {
-        "end": 1497,
-        "quote": "22",
-        "start": 1495
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1497,
-        "quote": "",
-        "start": 1497
-      },
-      "value": "22"
-    },
-    {
-      "alias": "model_literal_16",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_16"
-      },
-      "id": "model_literal_16-32",
-      "quantity_id": "model_literal_16",
-      "rendered_unit": "",
-      "rendered_value": "16",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\DeclareMathSizes{32}{32}{22}{16}"
-        }
-      ],
-      "target": {
-        "end": 1501,
-        "quote": "16",
-        "start": 1499
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1501,
-        "quote": "",
-        "start": 1501
-      },
-      "value": "16"
-    },
-    {
-      "alias": "model_literal_28",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_28"
-      },
-      "id": "model_literal_28-33",
-      "quantity_id": "model_literal_28",
-      "rendered_unit": "",
-      "rendered_value": "28",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt."
-        }
-      ],
-      "target": {
-        "end": 1543,
-        "quote": "28",
-        "start": 1541
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1543,
-        "quote": "",
-        "start": 1543
-      },
-      "value": "28"
-    },
-    {
-      "alias": "model_literal_35",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_35"
-      },
-      "id": "model_literal_35-34",
-      "quantity_id": "model_literal_35",
-      "rendered_unit": "",
-      "rendered_value": "35",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\newcommand{\\ersbodyfontsize}{28}\\newcommand{\\ersbodyleading}{35}"
-        }
-      ],
-      "target": {
-        "end": 1575,
-        "quote": "35",
-        "start": 1573
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1575,
-        "quote": "",
-        "start": 1575
-      },
-      "value": "35"
-    },
-    {
-      "alias": "model_literal_32",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_32"
-      },
-      "id": "model_literal_32-35",
-      "quantity_id": "model_literal_32",
-      "rendered_unit": "",
-      "rendered_value": "32",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt."
-        }
-      ],
-      "target": {
-        "end": 1623,
-        "quote": "32",
-        "start": 1621
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1623,
-        "quote": "",
-        "start": 1623
-      },
-      "value": "32"
-    },
-    {
-      "alias": "model_literal_40",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_40"
-      },
-      "id": "model_literal_40-36",
-      "quantity_id": "model_literal_40",
-      "rendered_unit": "",
-      "rendered_value": "40",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\newcommand{\\ersbodyfontsize}{32}\\newcommand{\\ersbodyleading}{40}"
-        }
-      ],
-      "target": {
-        "end": 1627,
-        "quote": "40",
-        "start": 1625
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1627,
-        "quote": "",
-        "start": 1627
-      },
-      "value": "40"
-    },
-    {
-      "alias": "model_literal_40",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_40"
-      },
-      "id": "model_literal_40-37",
-      "quantity_id": "model_literal_40",
-      "rendered_unit": "",
-      "rendered_value": "40",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\newcommand{\\ersbodyfontsize}{32}\\newcommand{\\ersbodyleading}{40}"
-        }
-      ],
-      "target": {
-        "end": 1682,
-        "quote": "40",
-        "start": 1680
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1682,
-        "quote": "",
-        "start": 1682
-      },
-      "value": "40"
-    },
-    {
-      "alias": "model_literal_48",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_48"
-      },
-      "id": "model_literal_48-38",
-      "quantity_id": "model_literal_48",
-      "rendered_unit": "",
-      "rendered_value": "48",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\newcommand{\\erstitlefont}{\\fontsize{40}{48}\\selectfont}"
-        }
-      ],
-      "target": {
-        "end": 1686,
-        "quote": "48",
-        "start": 1684
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1686,
-        "quote": "",
-        "start": 1686
-      },
-      "value": "48"
-    },
-    {
-      "alias": "model_literal_28",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_28"
-      },
-      "id": "model_literal_28-39",
-      "quantity_id": "model_literal_28",
-      "rendered_unit": "",
-      "rendered_value": "28",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt."
-        }
-      ],
-      "target": {
-        "end": 1722,
-        "quote": "28",
-        "start": 1720
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1722,
-        "quote": "",
-        "start": 1722
-      },
-      "value": "28"
-    },
-    {
-      "alias": "model_literal_28",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_28"
-      },
-      "id": "model_literal_28-40",
-      "quantity_id": "model_literal_28",
-      "rendered_unit": "",
-      "rendered_value": "28",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt."
-        }
-      ],
-      "target": {
-        "end": 1726,
-        "quote": "28",
-        "start": 1724
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1726,
-        "quote": "",
-        "start": 1726
-      },
-      "value": "28"
-    },
-    {
-      "alias": "model_literal_20",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_20"
-      },
-      "id": "model_literal_20-41",
-      "quantity_id": "model_literal_20",
-      "rendered_unit": "",
-      "rendered_value": "20",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\DeclareMathSizes{28}{28}{20}{14}"
-        }
-      ],
-      "target": {
-        "end": 1730,
-        "quote": "20",
-        "start": 1728
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1730,
-        "quote": "",
-        "start": 1730
-      },
-      "value": "20"
-    },
-    {
-      "alias": "model_literal_14",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_14"
-      },
-      "id": "model_literal_14-42",
-      "quantity_id": "model_literal_14",
-      "rendered_unit": "",
-      "rendered_value": "14",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\DeclareMathSizes{28}{28}{20}{14}"
-        }
-      ],
-      "target": {
-        "end": 1734,
-        "quote": "14",
-        "start": 1732
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 1734,
-        "quote": "",
-        "start": 1734
-      },
-      "value": "14"
-    },
-    {
-      "alias": "model_literal_9",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_9"
-      },
-      "id": "model_literal_9-43",
-      "quantity_id": "model_literal_9",
-      "rendered_unit": "",
-      "rendered_value": "9",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\definecolor{Control}{HTML}{9A9A9A}"
-        }
-      ],
-      "target": {
-        "end": 2586,
-        "quote": "9",
-        "start": 2585
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2586,
-        "quote": "",
-        "start": 2586
-      },
-      "value": "9"
-    },
-    {
-      "alias": "model_literal_9",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_9"
-      },
-      "id": "model_literal_9-44",
-      "quantity_id": "model_literal_9",
-      "rendered_unit": "",
-      "rendered_value": "9",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\definecolor{Control}{HTML}{9A9A9A}"
-        }
-      ],
-      "target": {
-        "end": 2588,
-        "quote": "9",
-        "start": 2587
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2588,
-        "quote": "",
-        "start": 2588
-      },
-      "value": "9"
-    },
-    {
-      "alias": "model_literal_9",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_9"
-      },
-      "id": "model_literal_9-45",
-      "quantity_id": "model_literal_9",
-      "rendered_unit": "",
-      "rendered_value": "9",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\definecolor{Control}{HTML}{9A9A9A}"
-        }
-      ],
-      "target": {
-        "end": 2590,
-        "quote": "9",
-        "start": 2589
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2590,
-        "quote": "",
-        "start": 2590
-      },
-      "value": "9"
-    },
-    {
-      "alias": "model_literal_60",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_60"
-      },
-      "id": "model_literal_60-46",
-      "quantity_id": "model_literal_60",
-      "rendered_unit": "",
-      "rendered_value": "60",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\newcommand{\\ersbig}{\\fontsize{60}{66}\\selectfont\\bfseries}"
-        }
-      ],
-      "target": {
-        "end": 2626,
-        "quote": "60",
-        "start": 2624
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2626,
-        "quote": "",
-        "start": 2626
-      },
-      "value": "60"
-    },
-    {
-      "alias": "model_literal_66",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_66"
-      },
-      "id": "model_literal_66-47",
-      "quantity_id": "model_literal_66",
-      "rendered_unit": "",
-      "rendered_value": "66",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\newcommand{\\ersbig}{\\fontsize{60}{66}\\selectfont\\bfseries}"
-        }
-      ],
-      "target": {
-        "end": 2630,
-        "quote": "66",
-        "start": 2628
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2630,
-        "quote": "",
-        "start": 2630
-      },
-      "value": "66"
-    },
-    {
-      "alias": "model_literal_1",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_1"
-      },
-      "id": "model_literal_1-48",
-      "quantity_id": "model_literal_1",
-      "rendered_unit": "",
-      "rendered_value": "1",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "target": {
-        "end": 2691,
-        "quote": "1",
-        "start": 2690
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2691,
-        "quote": "",
-        "start": 2691
-      },
-      "value": "1"
-    },
-    {
-      "alias": "model_literal_1",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_1"
-      },
-      "id": "model_literal_1-49",
-      "quantity_id": "model_literal_1",
-      "rendered_unit": "",
-      "rendered_value": "1",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "target": {
-        "end": 2699,
-        "quote": "1",
-        "start": 2698
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2699,
-        "quote": "",
-        "start": 2699
-      },
-      "value": "1"
-    },
-    {
-      "alias": "model_literal_2",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_2"
-      },
-      "id": "model_literal_2-50",
-      "quantity_id": "model_literal_2",
-      "rendered_unit": "",
-      "rendered_value": "2",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}"
-        }
-      ],
-      "target": {
-        "end": 2703,
-        "quote": "2",
-        "start": 2702
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2703,
-        "quote": "",
-        "start": 2703
-      },
-      "value": "2"
-    },
-    {
-      "alias": "model_literal_2",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_2"
-      },
-      "id": "model_literal_2-51",
-      "quantity_id": "model_literal_2",
-      "rendered_unit": "",
-      "rendered_value": "2",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}"
-        }
-      ],
-      "target": {
-        "end": 2711,
-        "quote": "2",
-        "start": 2710
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2711,
-        "quote": "",
-        "start": 2711
-      },
-      "value": "2"
-    },
-    {
-      "alias": "model_literal_3",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_3"
-      },
-      "id": "model_literal_3-52",
-      "quantity_id": "model_literal_3",
-      "rendered_unit": "",
-      "rendered_value": "3",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}"
-        }
-      ],
-      "target": {
-        "end": 2715,
-        "quote": "3",
-        "start": 2714
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2715,
-        "quote": "",
-        "start": 2715
-      },
-      "value": "3"
-    },
-    {
-      "alias": "model_literal_3",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_3"
-      },
-      "id": "model_literal_3-53",
-      "quantity_id": "model_literal_3",
-      "rendered_unit": "",
-      "rendered_value": "3",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}"
-        }
-      ],
-      "target": {
-        "end": 2723,
-        "quote": "3",
-        "start": 2722
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2723,
-        "quote": "",
-        "start": 2723
-      },
-      "value": "3"
-    },
-    {
-      "alias": "model_literal_3",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_3"
-      },
-      "id": "model_literal_3-54",
-      "quantity_id": "model_literal_3",
-      "rendered_unit": "",
-      "rendered_value": "3",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}"
-        }
-      ],
-      "target": {
-        "end": 2748,
-        "quote": "3",
-        "start": 2747
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2748,
-        "quote": "",
-        "start": 2748
-      },
-      "value": "3"
-    },
-    {
-      "alias": "model_literal_2",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_2"
-      },
-      "id": "model_literal_2-55",
-      "quantity_id": "model_literal_2",
-      "rendered_unit": "",
-      "rendered_value": "2",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}"
-        }
-      ],
-      "target": {
-        "end": 2779,
-        "quote": "2",
-        "start": 2778
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2779,
-        "quote": "",
-        "start": 2779
-      },
-      "value": "2"
-    },
-    {
-      "alias": "model_literal_10",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_10"
-      },
-      "id": "model_literal_10-56",
-      "quantity_id": "model_literal_10",
-      "rendered_unit": "",
-      "rendered_value": "10",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);"
-        }
-      ],
-      "target": {
-        "end": 2800,
-        "quote": "10",
-        "start": 2798
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2800,
-        "quote": "",
-        "start": 2800
-      },
-      "value": "10"
-    },
-    {
-      "alias": "model_literal_1",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_1"
-      },
-      "id": "model_literal_1-57",
-      "quantity_id": "model_literal_1",
-      "rendered_unit": "",
-      "rendered_value": "1",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "target": {
-        "end": 2807,
-        "quote": "1",
-        "start": 2806
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2807,
-        "quote": "",
-        "start": 2807
-      },
-      "value": "1"
-    },
-    {
-      "alias": "model_literal_0",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_0"
-      },
-      "id": "model_literal_0-58",
-      "quantity_id": "model_literal_0",
-      "rendered_unit": "",
-      "rendered_value": "0",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);"
-        }
-      ],
-      "target": {
-        "end": 2809,
-        "quote": "0",
-        "start": 2808
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2809,
-        "quote": "",
-        "start": 2809
-      },
-      "value": "0"
-    },
-    {
-      "alias": "model_literal_268",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_268"
-      },
-      "id": "model_literal_268-59",
-      "quantity_id": "model_literal_268",
-      "rendered_unit": "",
-      "rendered_value": "268",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);"
-        }
-      ],
-      "target": {
-        "end": 2827,
-        "quote": "268",
-        "start": 2824
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2827,
-        "quote": "",
-        "start": 2827
-      },
-      "value": "268"
-    },
-    {
-      "alias": "model_literal_250",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_250"
-      },
-      "id": "model_literal_250-60",
-      "quantity_id": "model_literal_250",
-      "rendered_unit": "",
-      "rendered_value": "250",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);"
-        }
-      ],
-      "target": {
-        "end": 2831,
-        "quote": "250",
-        "start": 2828
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2831,
-        "quote": "",
-        "start": 2831
-      },
-      "value": "250"
-    },
-    {
-      "alias": "model_literal_1",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_1"
-      },
-      "id": "model_literal_1-61",
-      "quantity_id": "model_literal_1",
-      "rendered_unit": "",
-      "rendered_value": "1",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "target": {
-        "end": 2856,
-        "quote": "1",
-        "start": 2855
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2856,
-        "quote": "",
-        "start": 2856
-      },
-      "value": "1"
-    },
-    {
-      "alias": "model_literal_134",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_134"
-      },
-      "id": "model_literal_134-62",
-      "quantity_id": "model_literal_134",
-      "rendered_unit": "",
-      "rendered_value": "134",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\node[Waseda] at (#1+134,170) {\\ersbig #2};"
-        }
-      ],
-      "target": {
-        "end": 2860,
-        "quote": "134",
-        "start": 2857
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2860,
-        "quote": "",
-        "start": 2860
-      },
-      "value": "134"
-    },
-    {
-      "alias": "model_literal_170",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_170"
-      },
-      "id": "model_literal_170-63",
-      "quantity_id": "model_literal_170",
-      "rendered_unit": "",
-      "rendered_value": "170",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\node[Waseda] at (#1+134,170) {\\ersbig #2};"
-        }
-      ],
-      "target": {
-        "end": 2864,
-        "quote": "170",
-        "start": 2861
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2864,
-        "quote": "",
-        "start": 2864
-      },
-      "value": "170"
-    },
-    {
-      "alias": "model_literal_2",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_2"
-      },
-      "id": "model_literal_2-64",
-      "quantity_id": "model_literal_2",
-      "rendered_unit": "",
-      "rendered_value": "2",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}"
-        }
-      ],
-      "target": {
-        "end": 2877,
-        "quote": "2",
-        "start": 2876
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2877,
-        "quote": "",
-        "start": 2877
-      },
-      "value": "2"
-    },
-    {
-      "alias": "model_literal_236",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_236"
-      },
-      "id": "model_literal_236-65",
-      "quantity_id": "model_literal_236",
-      "rendered_unit": "",
-      "rendered_value": "236",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\node[text width=236bp,align=center] at (#1+134,70) {#3};}"
-        }
-      ],
-      "target": {
-        "end": 2902,
-        "quote": "236",
-        "start": 2899
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2902,
-        "quote": "",
-        "start": 2902
-      },
-      "value": "236"
-    },
-    {
-      "alias": "model_literal_1",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_1"
-      },
-      "id": "model_literal_1-66",
-      "quantity_id": "model_literal_1",
-      "rendered_unit": "",
-      "rendered_value": "1",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "target": {
-        "end": 2925,
-        "quote": "1",
-        "start": 2924
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2925,
-        "quote": "",
-        "start": 2925
-      },
-      "value": "1"
-    },
-    {
-      "alias": "model_literal_134",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_134"
-      },
-      "id": "model_literal_134-67",
-      "quantity_id": "model_literal_134",
-      "rendered_unit": "",
-      "rendered_value": "134",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\node[Waseda] at (#1+134,170) {\\ersbig #2};"
-        }
-      ],
-      "target": {
-        "end": 2929,
-        "quote": "134",
-        "start": 2926
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2929,
-        "quote": "",
-        "start": 2929
-      },
-      "value": "134"
-    },
-    {
-      "alias": "model_literal_70",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_70"
-      },
-      "id": "model_literal_70-68",
-      "quantity_id": "model_literal_70",
-      "rendered_unit": "",
-      "rendered_value": "70",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\node[text width=236bp,align=center] at (#1+134,70) {#3};}"
-        }
-      ],
-      "target": {
-        "end": 2932,
-        "quote": "70",
-        "start": 2930
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2932,
-        "quote": "",
-        "start": 2932
-      },
-      "value": "70"
-    },
-    {
-      "alias": "model_literal_3",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_3"
-      },
-      "id": "model_literal_3-69",
-      "quantity_id": "model_literal_3",
-      "rendered_unit": "",
-      "rendered_value": "3",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}"
-        }
-      ],
-      "target": {
-        "end": 2937,
-        "quote": "3",
-        "start": 2936
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2937,
-        "quote": "",
-        "start": 2937
-      },
-      "value": "3"
-    },
-    {
-      "alias": "model_literal_6",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_6"
-      },
-      "id": "model_literal_6-70",
-      "quantity_id": "model_literal_6",
-      "rendered_unit": "",
-      "rendered_value": "6",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "target": {
-        "end": 2965,
-        "quote": "6",
-        "start": 2964
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2965,
-        "quote": "",
-        "start": 2965
-      },
-      "value": "6"
-    },
-    {
-      "alias": "model_literal_1",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_1"
-      },
-      "id": "model_literal_1-71",
-      "quantity_id": "model_literal_1",
-      "rendered_unit": "",
-      "rendered_value": "1",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "target": {
-        "end": 2994,
-        "quote": "1",
-        "start": 2993
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 2994,
-        "quote": "",
-        "start": 2994
-      },
-      "value": "1"
-    },
-    {
-      "alias": "model_literal_1",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_1"
-      },
-      "id": "model_literal_1-72",
-      "quantity_id": "model_literal_1",
-      "rendered_unit": "",
-      "rendered_value": "1",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "target": {
-        "end": 3000,
-        "quote": "1",
-        "start": 2999
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 3000,
-        "quote": "",
-        "start": 3000
-      },
-      "value": "1"
-    },
-    {
-      "alias": "model_literal_0",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_0"
-      },
-      "id": "model_literal_0-73",
-      "quantity_id": "model_literal_0",
-      "rendered_unit": "",
-      "rendered_value": "0",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);"
-        }
-      ],
-      "target": {
-        "end": 3018,
-        "quote": "0",
-        "start": 3017
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 3018,
-        "quote": "",
-        "start": 3018
-      },
-      "value": "0"
-    },
-    {
-      "alias": "model_literal_1",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_1"
-      },
-      "id": "model_literal_1-74",
-      "quantity_id": "model_literal_1",
-      "rendered_unit": "",
-      "rendered_value": "1",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "target": {
-        "end": 3022,
-        "quote": "1",
-        "start": 3021
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 3022,
-        "quote": "",
-        "start": 3022
-      },
-      "value": "1"
-    },
-    {
-      "alias": "model_literal_2",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_2"
-      },
-      "id": "model_literal_2-75",
-      "quantity_id": "model_literal_2",
-      "rendered_unit": "",
-      "rendered_value": "2",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}"
-        }
-      ],
-      "target": {
-        "end": 3026,
-        "quote": "2",
-        "start": 3025
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 3026,
-        "quote": "",
-        "start": 3026
-      },
-      "value": "2"
-    },
-    {
-      "alias": "model_literal_284",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_284"
-      },
-      "id": "model_literal_284-76",
-      "quantity_id": "model_literal_284",
-      "rendered_unit": "",
-      "rendered_value": "284",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}"
-        }
-      ],
-      "target": {
-        "end": 3039,
-        "quote": "284",
-        "start": 3036
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 3039,
-        "quote": "",
-        "start": 3039
-      },
-      "value": "284"
-    },
-    {
-      "alias": "model_literal_3",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_3"
-      },
-      "id": "model_literal_3-77",
-      "quantity_id": "model_literal_3",
-      "rendered_unit": "",
-      "rendered_value": "3",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}"
-        }
-      ],
-      "target": {
-        "end": 3043,
-        "quote": "3",
-        "start": 3042
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 3043,
-        "quote": "",
-        "start": 3043
-      },
-      "value": "3"
-    },
-    {
-      "alias": "model_literal_4",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_4"
-      },
-      "id": "model_literal_4-78",
-      "quantity_id": "model_literal_4",
-      "rendered_unit": "",
-      "rendered_value": "4",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\definecolor{Orange}{HTML}{CF4A30}"
-        }
-      ],
-      "target": {
-        "end": 3047,
-        "quote": "4",
-        "start": 3046
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 3047,
-        "quote": "",
-        "start": 3047
-      },
-      "value": "4"
-    },
-    {
-      "alias": "model_literal_568",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_568"
-      },
-      "id": "model_literal_568-79",
-      "quantity_id": "model_literal_568",
-      "rendered_unit": "",
-      "rendered_value": "568",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}"
-        }
-      ],
-      "target": {
-        "end": 3060,
-        "quote": "568",
-        "start": 3057
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 3060,
-        "quote": "",
-        "start": 3060
-      },
-      "value": "568"
-    },
-    {
-      "alias": "model_literal_5",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_5"
-      },
-      "id": "model_literal_5-80",
-      "quantity_id": "model_literal_5",
-      "rendered_unit": "",
-      "rendered_value": "5",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "target": {
-        "end": 3064,
-        "quote": "5",
-        "start": 3063
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 3064,
-        "quote": "",
-        "start": 3064
-      },
-      "value": "5"
-    },
-    {
-      "alias": "model_literal_6",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_6"
-      },
-      "id": "model_literal_6-81",
-      "quantity_id": "model_literal_6",
-      "rendered_unit": "",
-      "rendered_value": "6",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "target": {
-        "end": 3068,
-        "quote": "6",
-        "start": 3067
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 3068,
-        "quote": "",
-        "start": 3068
-      },
-      "value": "6"
-    },
-    {
-      "alias": "model_literal_2023",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_2023"
-      },
-      "id": "model_literal_2023-82",
-      "quantity_id": "model_literal_2023",
-      "rendered_unit": "",
-      "rendered_value": "2023",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: % Model reading deck (English), rubric 1-5, metrics variant. Source: Frandsen, Lefgren and Leslie (2023), AER 113(1), 253-277."
-        }
-      ],
-      "target": {
-        "end": 3157,
-        "quote": "2023",
-        "start": 3153
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 3157,
-        "quote": "",
-        "start": 3157
-      },
-      "value": "2023"
-    },
-    {
-      "alias": "model_literal_113",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_113"
-      },
-      "id": "model_literal_113-83",
-      "quantity_id": "model_literal_113",
-      "rendered_unit": "",
-      "rendered_value": "113",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: % Model reading deck (English), rubric 1-5, metrics variant. Source: Frandsen, Lefgren and Leslie (2023), AER 113(1), 253-277."
-        }
-      ],
-      "target": {
-        "end": 3223,
-        "quote": "113",
-        "start": 3220
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 3223,
-        "quote": "",
-        "start": 3223
-      },
-      "value": "113"
-    },
-    {
-      "alias": "model_literal_1",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_1"
-      },
-      "id": "model_literal_1-84",
-      "quantity_id": "model_literal_1",
-      "rendered_unit": "",
-      "rendered_value": "1",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "target": {
-        "end": 3225,
-        "quote": "1",
-        "start": 3224
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 3225,
-        "quote": "",
-        "start": 3225
-      },
-      "value": "1"
-    },
-    {
-      "alias": "model_literal_2023",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_2023"
-      },
-      "id": "model_literal_2023-85",
-      "quantity_id": "model_literal_2023",
-      "rendered_unit": "",
-      "rendered_value": "2023",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: % Model reading deck (English), rubric 1-5, metrics variant. Source: Frandsen, Lefgren and Leslie (2023), AER 113(1), 253-277."
-        }
-      ],
-      "target": {
-        "end": 3231,
-        "quote": "2023",
-        "start": 3227
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 3231,
-        "quote": "",
-        "start": 3231
-      },
-      "value": "2023"
-    },
-    {
-      "alias": "model_literal_244",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_244"
-      },
-      "id": "model_literal_244-86",
-      "quantity_id": "model_literal_244",
-      "rendered_unit": "",
-      "rendered_value": "244",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\item NYC: 244,750 felony cases, 256 judges, 2009--2013."
-        }
-      ],
-      "target": {
-        "end": 4333,
-        "quote": "244",
-        "start": 4330
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 4333,
-        "quote": "",
-        "start": 4333
-      },
-      "value": "244"
-    },
-    {
-      "alias": "model_literal_750",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_750"
-      },
-      "id": "model_literal_750-87",
-      "quantity_id": "model_literal_750",
-      "rendered_unit": "",
-      "rendered_value": "750",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\item NYC: 244,750 felony cases, 256 judges, 2009--2013."
-        }
-      ],
-      "target": {
-        "end": 4337,
-        "quote": "750",
-        "start": 4334
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 4337,
-        "quote": "",
-        "start": 4337
-      },
-      "value": "750"
-    },
-    {
-      "alias": "model_literal_256",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_256"
-      },
-      "id": "model_literal_256-88",
-      "quantity_id": "model_literal_256",
-      "rendered_unit": "",
-      "rendered_value": "256",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\item NYC: 244,750 felony cases, 256 judges, 2009--2013."
-        }
-      ],
-      "target": {
-        "end": 4345,
-        "quote": "256",
-        "start": 4342
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 4345,
-        "quote": "",
-        "start": 4345
-      },
-      "value": "256"
-    },
-    {
-      "alias": "model_literal_2009",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_2009"
-      },
-      "id": "model_literal_2009-89",
-      "quantity_id": "model_literal_2009",
-      "rendered_unit": "",
-      "rendered_value": "2009",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\item NYC: 244,750 felony cases, 256 judges, 2009--2013."
-        }
-      ],
-      "target": {
-        "end": 4351,
-        "quote": "2009",
-        "start": 4347
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 4351,
-        "quote": "",
-        "start": 4351
-      },
-      "value": "2009"
-    },
-    {
-      "alias": "model_literal_2013",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_2013"
-      },
-      "id": "model_literal_2013-90",
-      "quantity_id": "model_literal_2013",
-      "rendered_unit": "",
-      "rendered_value": "2013",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\item NYC: 244,750 felony cases, 256 judges, 2009--2013."
-        }
-      ],
-      "target": {
-        "end": 4357,
-        "quote": "2013",
-        "start": 4353
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 4357,
-        "quote": "",
-        "start": 4357
-      },
-      "value": "2013"
-    },
-    {
-      "alias": "model_literal_6",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_6"
-      },
-      "id": "model_literal_6-91",
-      "quantity_id": "model_literal_6",
-      "rendered_unit": "",
-      "rendered_value": "6",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "target": {
-        "end": 4925,
-        "quote": "6",
-        "start": 4924
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 4925,
-        "quote": "",
-        "start": 4925
-      },
-      "value": "6"
-    },
-    {
-      "alias": "model_literal_2",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_2"
-      },
-      "id": "model_literal_2-92",
-      "quantity_id": "model_literal_2",
-      "rendered_unit": "",
-      "rendered_value": "2",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}"
-        }
-      ],
-      "target": {
-        "end": 5339,
-        "quote": "2",
-        "start": 5338
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 5339,
-        "quote": "",
-        "start": 5339
-      },
-      "value": "2"
-    },
-    {
-      "alias": "model_literal_3",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_3"
-      },
-      "id": "model_literal_3-93",
-      "quantity_id": "model_literal_3",
-      "rendered_unit": "",
-      "rendered_value": "3",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}"
-        }
-      ],
-      "target": {
-        "end": 5387,
-        "quote": "3",
-        "start": 5386
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 5387,
-        "quote": "",
-        "start": 5387
-      },
-      "value": "3"
-    },
-    {
-      "alias": "model_literal_2",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_2"
-      },
-      "id": "model_literal_2-94",
-      "quantity_id": "model_literal_2",
-      "rendered_unit": "",
-      "rendered_value": "2",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}"
-        }
-      ],
-      "target": {
-        "end": 5389,
-        "quote": "2",
-        "start": 5388
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 5389,
-        "quote": "",
-        "start": 5389
-      },
-      "value": "2"
-    },
-    {
-      "alias": "model_literal_5",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_5"
-      },
-      "id": "model_literal_5-95",
-      "quantity_id": "model_literal_5",
-      "rendered_unit": "",
-      "rendered_value": "5",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "target": {
-        "end": 5665,
-        "quote": "5",
-        "start": 5664
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 5665,
-        "quote": "",
-        "start": 5665
-      },
-      "value": "5"
-    },
-    {
-      "alias": "model_literal_4_65",
+      "alias": "bootstrap",
       "display": {
         "format": ".2f",
-        "quantity": "model_literal_4_65"
+        "quantity": "bootstrap",
+        "sign": "unicode",
+        "suffix": ""
       },
-      "id": "model_literal_4_65-96",
-      "quantity_id": "model_literal_4_65",
+      "id": "bootstrap-1",
+      "quantity_id": "bootstrap",
       "rendered_unit": "",
-      "rendered_value": "4.65",
+      "rendered_value": "−0.34",
       "sources": [
         {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\item Simulated rejection 4.65--7.00\\% at nominal 5\\%."
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
         }
       ],
       "target": {
-        "end": 5675,
-        "quote": "4.65",
-        "start": 5671
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 5675,
-        "quote": "",
-        "start": 5675
-      },
-      "value": "4.65"
-    },
-    {
-      "alias": "model_literal_7_00",
-      "display": {
-        "format": ".2f",
-        "quantity": "model_literal_7_00"
-      },
-      "id": "model_literal_7_00-97",
-      "quantity_id": "model_literal_7_00",
-      "rendered_unit": "",
-      "rendered_value": "7.00",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\item Simulated rejection 4.65--7.00\\% at nominal 5\\%."
-        }
-      ],
-      "target": {
-        "end": 5681,
-        "quote": "7.00",
-        "start": 5677
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 5681,
-        "quote": "",
-        "start": 5681
-      },
-      "value": "7.00"
-    },
-    {
-      "alias": "model_literal_30",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_30"
-      },
-      "id": "model_literal_30-98",
-      "quantity_id": "model_literal_30",
-      "rendered_unit": "",
-      "rendered_value": "30",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\definecolor{Orange}{HTML}{CF4A30}"
-        }
-      ],
-      "target": {
-        "end": 5696,
-        "quote": "30",
-        "start": 5694
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 5696,
-        "quote": "",
-        "start": 5696
-      },
-      "value": "30"
-    },
-    {
-      "alias": "title_judge_iv_conviction_effect_pp",
-      "display": {
-        "format": ".0f",
-        "quantity": "judge_iv_conviction_effect_pp"
-      },
-      "id": "title_judge_iv_conviction_effect_pp-99",
-      "quantity_id": "judge_iv_conviction_effect_pp",
-      "rendered_unit": "",
-      "rendered_value": "15",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "New York City detention and conviction application"
-        }
-      ],
-      "target": {
-        "end": 5764,
-        "quote": "15",
-        "start": 5762
+        "end": 4019,
+        "quote": "−0.34",
+        "start": 4014
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 5764,
+        "end": 4019,
         "quote": "",
-        "start": 5764
+        "start": 4019
       },
-      "value": "15"
+      "value": "-0.34"
     },
     {
-      "alias": "model_literal_24",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_24"
-      },
-      "id": "model_literal_24-100",
-      "quantity_id": "model_literal_24",
-      "rendered_unit": "",
-      "rendered_value": "24",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\vspace{24bp}"
-        }
-      ],
-      "target": {
-        "end": 6031,
-        "quote": "24",
-        "start": 6029
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 6031,
-        "quote": "",
-        "start": 6031
-      },
-      "value": "24"
-    },
-    {
-      "alias": "title_judge_iv_conviction_effect_pp",
-      "display": {
-        "format": ".0f",
-        "quantity": "judge_iv_conviction_effect_pp"
-      },
-      "id": "title_judge_iv_conviction_effect_pp-101",
-      "quantity_id": "judge_iv_conviction_effect_pp",
-      "rendered_unit": "",
-      "rendered_value": "15",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "New York City detention and conviction application"
-        }
-      ],
-      "target": {
-        "end": 6050,
-        "quote": "15",
-        "start": 6048
-      },
-      "unit": "percentage points",
-      "unit_target": {
-        "end": 6050,
-        "quote": "",
-        "start": 6050
-      },
-      "value": "15"
-    },
-    {
-      "alias": "model_literal_2",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_2"
-      },
-      "id": "model_literal_2-102",
-      "quantity_id": "model_literal_2",
-      "rendered_unit": "",
-      "rendered_value": "2",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}"
-        }
-      ],
-      "target": {
-        "end": 6057,
-        "quote": "2",
-        "start": 6056
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 6057,
-        "quote": "",
-        "start": 6057
-      },
-      "value": "2"
-    },
-    {
-      "alias": "model_literal_3",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_3"
-      },
-      "id": "model_literal_3-103",
-      "quantity_id": "model_literal_3",
-      "rendered_unit": "",
-      "rendered_value": "3",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}"
-        }
-      ],
-      "target": {
-        "end": 6075,
-        "quote": "3",
-        "start": 6074
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 6075,
-        "quote": "",
-        "start": 6075
-      },
-      "value": "3"
-    },
-    {
-      "alias": "model_literal_0_882",
-      "display": {
-        "format": ".3f",
-        "quantity": "model_literal_0_882"
-      },
-      "id": "model_literal_0_882-104",
-      "quantity_id": "model_literal_0_882",
-      "rendered_unit": "",
-      "rendered_value": "0.882",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\erstiles{+15}{points of conviction,\\newline 2SLS (SE 3)}{0.882}{$p$-value\\newline at $K=1$}{0.013}{$p$-value\\newline at $K=0.4$}"
-        }
-      ],
-      "target": {
-        "end": 6083,
-        "quote": "0.882",
-        "start": 6078
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 6083,
-        "quote": "",
-        "start": 6083
-      },
-      "value": "0.882"
-    },
-    {
-      "alias": "model_literal_1",
-      "display": {
-        "format": ".0f",
-        "quantity": "model_literal_1"
-      },
-      "id": "model_literal_1-105",
-      "quantity_id": "model_literal_1",
-      "rendered_unit": "",
-      "rendered_value": "1",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "target": {
-        "end": 6089,
-        "quote": "1",
-        "start": 6088
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 6089,
-        "quote": "",
-        "start": 6089
-      },
-      "value": "1"
-    },
-    {
-      "alias": "model_literal_0_013",
-      "display": {
-        "format": ".3f",
-        "quantity": "model_literal_0_013"
-      },
-      "id": "model_literal_0_013-106",
-      "quantity_id": "model_literal_0_013",
-      "rendered_unit": "",
-      "rendered_value": "0.013",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\erstiles{+15}{points of conviction,\\newline 2SLS (SE 3)}{0.882}{$p$-value\\newline at $K=1$}{0.013}{$p$-value\\newline at $K=0.4$}"
-        }
-      ],
-      "target": {
-        "end": 6114,
-        "quote": "0.013",
-        "start": 6109
-      },
-      "unit": "literal",
-      "unit_target": {
-        "end": 6114,
-        "quote": "",
-        "start": 6114
-      },
-      "value": "0.013"
-    },
-    {
-      "alias": "model_literal_0_4",
+      "alias": "sao_reversal",
       "display": {
         "format": ".1f",
-        "quantity": "model_literal_0_4"
+        "quantity": "sao_reversal",
+        "sign": "unicode",
+        "suffix": "\\%"
       },
-      "id": "model_literal_0_4-107",
-      "quantity_id": "model_literal_0_4",
-      "rendered_unit": "",
-      "rendered_value": "0.4",
+      "id": "sao_reversal-2",
+      "quantity_id": "sao_reversal",
+      "rendered_unit": "\\%",
+      "rendered_value": "34.6",
       "sources": [
         {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\erstiles{+15}{points of conviction,\\newline 2SLS (SE 3)}{0.882}{$p$-value\\newline at $K=1$}{0.013}{$p$-value\\newline at $K=0.4$}"
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
         }
       ],
       "target": {
-        "end": 6122,
-        "quote": "0.4",
-        "start": 6119
+        "end": 4050,
+        "quote": "34.6\\%",
+        "start": 4044
       },
-      "unit": "literal",
+      "unit": "%",
       "unit_target": {
-        "end": 6122,
-        "quote": "",
-        "start": 6122
+        "end": 4050,
+        "quote": "\\%",
+        "start": 4048
       },
-      "value": "0.4"
+      "value": "34.6"
     },
     {
-      "alias": "model_literal_2",
+      "alias": "sao_negative",
       "display": {
-        "format": ".0f",
-        "quantity": "model_literal_2"
+        "format": ".1f",
+        "quantity": "sao_negative",
+        "sign": "unicode",
+        "suffix": "\\%"
       },
-      "id": "model_literal_2-108",
-      "quantity_id": "model_literal_2",
-      "rendered_unit": "",
-      "rendered_value": "2",
+      "id": "sao_negative-3",
+      "quantity_id": "sao_negative",
+      "rendered_unit": "\\%",
+      "rendered_value": "10.6",
       "sources": [
         {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}"
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
         }
       ],
       "target": {
-        "end": 6741,
-        "quote": "2",
-        "start": 6740
+        "end": 4068,
+        "quote": "10.6\\%",
+        "start": 4062
       },
-      "unit": "literal",
+      "unit": "%",
       "unit_target": {
-        "end": 6741,
-        "quote": "",
-        "start": 6741
+        "end": 4068,
+        "quote": "\\%",
+        "start": 4066
       },
-      "value": "2"
+      "value": "10.6"
+    },
+    {
+      "alias": "relative_gap",
+      "display": {
+        "format": ".0f",
+        "quantity": "relative_gap",
+        "sign": "unicode",
+        "suffix": "\\%"
+      },
+      "id": "relative_gap-4",
+      "quantity_id": "relative_gap",
+      "rendered_unit": "\\%",
+      "rendered_value": "9",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "target": {
+        "end": 4137,
+        "quote": "9\\%",
+        "start": 4134
+      },
+      "unit": "%",
+      "unit_target": {
+        "end": 4137,
+        "quote": "\\%",
+        "start": 4135
+      },
+      "value": "9"
+    },
+    {
+      "alias": "bootstrap",
+      "display": {
+        "format": ".2f",
+        "quantity": "bootstrap",
+        "sign": "unicode",
+        "suffix": ""
+      },
+      "id": "bootstrap-5",
+      "quantity_id": "bootstrap",
+      "rendered_unit": "",
+      "rendered_value": "−0.34",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "target": {
+        "end": 4441,
+        "quote": "−0.34",
+        "start": 4436
+      },
+      "unit": "percentage points",
+      "unit_target": {
+        "end": 4441,
+        "quote": "",
+        "start": 4441
+      },
+      "value": "-0.34"
+    },
+    {
+      "alias": "sao_reversal",
+      "display": {
+        "format": ".1f",
+        "quantity": "sao_reversal",
+        "sign": "unicode",
+        "suffix": "\\%"
+      },
+      "id": "sao_reversal-6",
+      "quantity_id": "sao_reversal",
+      "rendered_unit": "\\%",
+      "rendered_value": "34.6",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "target": {
+        "end": 4520,
+        "quote": "34.6\\%",
+        "start": 4514
+      },
+      "unit": "%",
+      "unit_target": {
+        "end": 4520,
+        "quote": "\\%",
+        "start": 4518
+      },
+      "value": "34.6"
+    },
+    {
+      "alias": "se_15",
+      "display": {
+        "format": ".1f",
+        "quantity": "se_15",
+        "sign": "unicode",
+        "suffix": ""
+      },
+      "id": "se_15-7",
+      "quantity_id": "se_15",
+      "rendered_unit": "",
+      "rendered_value": "1.5",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "target": {
+        "end": 4526,
+        "quote": "1.5",
+        "start": 4523
+      },
+      "unit": "percentage points",
+      "unit_target": {
+        "end": 4526,
+        "quote": "",
+        "start": 4526
+      },
+      "value": "1.5"
+    },
+    {
+      "alias": "brazil_reversal",
+      "display": {
+        "format": ".1f",
+        "quantity": "brazil_reversal",
+        "sign": "unicode",
+        "suffix": "\\%"
+      },
+      "id": "brazil_reversal-8",
+      "quantity_id": "brazil_reversal",
+      "rendered_unit": "\\%",
+      "rendered_value": "48.7",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "target": {
+        "end": 4597,
+        "quote": "48.7\\%",
+        "start": 4591
+      },
+      "unit": "%",
+      "unit_target": {
+        "end": 4597,
+        "quote": "\\%",
+        "start": 4595
+      },
+      "value": "48.7"
+    },
+    {
+      "alias": "se_81",
+      "display": {
+        "format": ".1f",
+        "quantity": "se_81",
+        "sign": "unicode",
+        "suffix": ""
+      },
+      "id": "se_81-9",
+      "quantity_id": "se_81",
+      "rendered_unit": "",
+      "rendered_value": "8.1",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "target": {
+        "end": 4603,
+        "quote": "8.1",
+        "start": 4600
+      },
+      "unit": "percentage points",
+      "unit_target": {
+        "end": 4603,
+        "quote": "",
+        "start": 4603
+      },
+      "value": "8.1"
+    },
+    {
+      "alias": "us_reversal",
+      "display": {
+        "format": ".1f",
+        "quantity": "us_reversal",
+        "sign": "unicode",
+        "suffix": "\\%"
+      },
+      "id": "us_reversal-10",
+      "quantity_id": "us_reversal",
+      "rendered_unit": "\\%",
+      "rendered_value": "41.9",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "target": {
+        "end": 4672,
+        "quote": "41.9\\%",
+        "start": 4666
+      },
+      "unit": "%",
+      "unit_target": {
+        "end": 4672,
+        "quote": "\\%",
+        "start": 4670
+      },
+      "value": "41.9"
+    },
+    {
+      "alias": "se_15",
+      "display": {
+        "format": ".1f",
+        "quantity": "se_15",
+        "sign": "unicode",
+        "suffix": ""
+      },
+      "id": "se_15-11",
+      "quantity_id": "se_15",
+      "rendered_unit": "",
+      "rendered_value": "1.5",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "target": {
+        "end": 4678,
+        "quote": "1.5",
+        "start": 4675
+      },
+      "unit": "percentage points",
+      "unit_target": {
+        "end": 4678,
+        "quote": "",
+        "start": 4678
+      },
+      "value": "1.5"
+    },
+    {
+      "alias": "sao_negative",
+      "display": {
+        "format": ".1f",
+        "quantity": "sao_negative",
+        "sign": "unicode",
+        "suffix": "\\%"
+      },
+      "id": "sao_negative-12",
+      "quantity_id": "sao_negative",
+      "rendered_unit": "\\%",
+      "rendered_value": "10.6",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "target": {
+        "end": 5024,
+        "quote": "10.6\\%",
+        "start": 5018
+      },
+      "unit": "%",
+      "unit_target": {
+        "end": 5024,
+        "quote": "\\%",
+        "start": 5022
+      },
+      "value": "10.6"
+    },
+    {
+      "alias": "se_11",
+      "display": {
+        "format": ".1f",
+        "quantity": "se_11",
+        "sign": "unicode",
+        "suffix": ""
+      },
+      "id": "se_11-13",
+      "quantity_id": "se_11",
+      "rendered_unit": "",
+      "rendered_value": "1.1",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "target": {
+        "end": 5030,
+        "quote": "1.1",
+        "start": 5027
+      },
+      "unit": "percentage points",
+      "unit_target": {
+        "end": 5030,
+        "quote": "",
+        "start": 5030
+      },
+      "value": "1.1"
+    },
+    {
+      "alias": "brazil_negative",
+      "display": {
+        "format": ".1f",
+        "quantity": "brazil_negative",
+        "sign": "unicode",
+        "suffix": "\\%"
+      },
+      "id": "brazil_negative-14",
+      "quantity_id": "brazil_negative",
+      "rendered_unit": "\\%",
+      "rendered_value": "9.2",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "target": {
+        "end": 5091,
+        "quote": "9.2\\%",
+        "start": 5086
+      },
+      "unit": "%",
+      "unit_target": {
+        "end": 5091,
+        "quote": "\\%",
+        "start": 5089
+      },
+      "value": "9.2"
+    },
+    {
+      "alias": "se_32",
+      "display": {
+        "format": ".1f",
+        "quantity": "se_32",
+        "sign": "unicode",
+        "suffix": ""
+      },
+      "id": "se_32-15",
+      "quantity_id": "se_32",
+      "rendered_unit": "",
+      "rendered_value": "3.2",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "target": {
+        "end": 5097,
+        "quote": "3.2",
+        "start": 5094
+      },
+      "unit": "percentage points",
+      "unit_target": {
+        "end": 5097,
+        "quote": "",
+        "start": 5097
+      },
+      "value": "3.2"
+    },
+    {
+      "alias": "us_negative",
+      "display": {
+        "format": ".1f",
+        "quantity": "us_negative",
+        "sign": "unicode",
+        "suffix": "\\%"
+      },
+      "id": "us_negative-16",
+      "quantity_id": "us_negative",
+      "rendered_unit": "\\%",
+      "rendered_value": "3.8",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "target": {
+        "end": 5158,
+        "quote": "3.8\\%",
+        "start": 5153
+      },
+      "unit": "%",
+      "unit_target": {
+        "end": 5158,
+        "quote": "\\%",
+        "start": 5156
+      },
+      "value": "3.8"
+    },
+    {
+      "alias": "se_05",
+      "display": {
+        "format": ".1f",
+        "quantity": "se_05",
+        "sign": "unicode",
+        "suffix": ""
+      },
+      "id": "se_05-17",
+      "quantity_id": "se_05",
+      "rendered_unit": "",
+      "rendered_value": "0.5",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "target": {
+        "end": 5164,
+        "quote": "0.5",
+        "start": 5161
+      },
+      "unit": "percentage points",
+      "unit_target": {
+        "end": 5164,
+        "quote": "",
+        "start": 5164
+      },
+      "value": "0.5"
     }
   ],
   "output": "skills/econ-writing/references/models/reading-slides-metrics-ja.tex",
   "quantities": {
-    "judge_iv_conviction_effect_pp": {
+    "bootstrap": {
       "formula": null,
       "input_ids": [],
-      "label": "Effect of pretrial detention on conviction",
-      "quantity_id": "judge_iv_conviction_effect_pp",
+      "label": "Bias of the reversal rate",
+      "quantity_id": "bootstrap",
       "sources": [
         {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "New York City detention and conviction application"
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
         }
       ],
       "unit": "percentage points",
-      "value": "15"
+      "value": "-0.34"
     },
-    "model_literal_0": {
+    "brazil_negative": {
       "formula": null,
       "input_ids": [],
-      "label": "Model source number 0",
-      "quantity_id": "model_literal_0",
+      "label": "brazil negative",
+      "quantity_id": "brazil_negative",
       "sources": [
         {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);"
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
         }
       ],
-      "unit": "literal",
-      "value": "0"
+      "unit": "%",
+      "value": "9.2"
     },
-    "model_literal_0_013": {
+    "brazil_reversal": {
       "formula": null,
       "input_ids": [],
-      "label": "Model source number 0.013",
-      "quantity_id": "model_literal_0_013",
+      "label": "brazil reversal",
+      "quantity_id": "brazil_reversal",
       "sources": [
         {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\erstiles{+15}{points of conviction,\\newline 2SLS (SE 3)}{0.882}{$p$-value\\newline at $K=1$}{0.013}{$p$-value\\newline at $K=0.4$}"
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
         }
       ],
-      "unit": "literal",
-      "value": "0.013"
+      "unit": "%",
+      "value": "48.7"
     },
-    "model_literal_0_4": {
+    "relative_gap": {
       "formula": null,
       "input_ids": [],
-      "label": "Model source number 0.4",
-      "quantity_id": "model_literal_0_4",
+      "label": "Illustrated relative downward displacement",
+      "quantity_id": "relative_gap",
       "sources": [
         {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\erstiles{+15}{points of conviction,\\newline 2SLS (SE 3)}{0.882}{$p$-value\\newline at $K=1$}{0.013}{$p$-value\\newline at $K=0.4$}"
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
         }
       ],
-      "unit": "literal",
-      "value": "0.4"
-    },
-    "model_literal_0_882": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 0.882",
-      "quantity_id": "model_literal_0_882",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\erstiles{+15}{points of conviction,\\newline 2SLS (SE 3)}{0.882}{$p$-value\\newline at $K=1$}{0.013}{$p$-value\\newline at $K=0.4$}"
-        }
-      ],
-      "unit": "literal",
-      "value": "0.882"
-    },
-    "model_literal_1": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 1",
-      "quantity_id": "model_literal_1",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "unit": "literal",
-      "value": "1"
-    },
-    "model_literal_10": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 10",
-      "quantity_id": "model_literal_10",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);"
-        }
-      ],
-      "unit": "literal",
-      "value": "10"
-    },
-    "model_literal_113": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 113",
-      "quantity_id": "model_literal_113",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: % Model reading deck (English), rubric 1-5, metrics variant. Source: Frandsen, Lefgren and Leslie (2023), AER 113(1), 253-277."
-        }
-      ],
-      "unit": "literal",
-      "value": "113"
-    },
-    "model_literal_12": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 12",
-      "quantity_id": "model_literal_12",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\documentclass[unicode, t, 12pt, aspectratio=169, unknownkeysallowed]{beamer}"
-        }
-      ],
-      "unit": "literal",
-      "value": "12"
-    },
-    "model_literal_134": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 134",
-      "quantity_id": "model_literal_134",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\node[Waseda] at (#1+134,170) {\\ersbig #2};"
-        }
-      ],
-      "unit": "literal",
-      "value": "134"
-    },
-    "model_literal_14": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 14",
-      "quantity_id": "model_literal_14",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\DeclareMathSizes{28}{28}{20}{14}"
-        }
-      ],
-      "unit": "literal",
-      "value": "14"
-    },
-    "model_literal_16": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 16",
-      "quantity_id": "model_literal_16",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\DeclareMathSizes{32}{32}{22}{16}"
-        }
-      ],
-      "unit": "literal",
-      "value": "16"
-    },
-    "model_literal_169": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 169",
-      "quantity_id": "model_literal_169",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\documentclass[unicode, t, 12pt, aspectratio=169, unknownkeysallowed]{beamer}"
-        }
-      ],
-      "unit": "literal",
-      "value": "169"
-    },
-    "model_literal_170": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 170",
-      "quantity_id": "model_literal_170",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\node[Waseda] at (#1+134,170) {\\ersbig #2};"
-        }
-      ],
-      "unit": "literal",
-      "value": "170"
-    },
-    "model_literal_2": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 2",
-      "quantity_id": "model_literal_2",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}"
-        }
-      ],
-      "unit": "literal",
-      "value": "2"
-    },
-    "model_literal_20": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 20",
-      "quantity_id": "model_literal_20",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\DeclareMathSizes{28}{28}{20}{14}"
-        }
-      ],
-      "unit": "literal",
-      "value": "20"
-    },
-    "model_literal_2009": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 2009",
-      "quantity_id": "model_literal_2009",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\item NYC: 244,750 felony cases, 256 judges, 2009--2013."
-        }
-      ],
-      "unit": "literal",
-      "value": "2009"
-    },
-    "model_literal_2013": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 2013",
-      "quantity_id": "model_literal_2013",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\item NYC: 244,750 felony cases, 256 judges, 2009--2013."
-        }
-      ],
-      "unit": "literal",
-      "value": "2013"
-    },
-    "model_literal_2023": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 2023",
-      "quantity_id": "model_literal_2023",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: % Model reading deck (English), rubric 1-5, metrics variant. Source: Frandsen, Lefgren and Leslie (2023), AER 113(1), 253-277."
-        }
-      ],
-      "unit": "literal",
-      "value": "2023"
-    },
-    "model_literal_22": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 22",
-      "quantity_id": "model_literal_22",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\DeclareMathSizes{32}{32}{22}{16}"
-        }
-      ],
-      "unit": "literal",
-      "value": "22"
-    },
-    "model_literal_236": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 236",
-      "quantity_id": "model_literal_236",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\node[text width=236bp,align=center] at (#1+134,70) {#3};}"
-        }
-      ],
-      "unit": "literal",
-      "value": "236"
-    },
-    "model_literal_24": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 24",
-      "quantity_id": "model_literal_24",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\vspace{24bp}"
-        }
-      ],
-      "unit": "literal",
-      "value": "24"
-    },
-    "model_literal_244": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 244",
-      "quantity_id": "model_literal_244",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\item NYC: 244,750 felony cases, 256 judges, 2009--2013."
-        }
-      ],
-      "unit": "literal",
-      "value": "244"
-    },
-    "model_literal_250": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 250",
-      "quantity_id": "model_literal_250",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);"
-        }
-      ],
-      "unit": "literal",
-      "value": "250"
-    },
-    "model_literal_253": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 253",
-      "quantity_id": "model_literal_253",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: % Model reading deck (English), rubric 1-5, metrics variant. Source: Frandsen, Lefgren and Leslie (2023), AER 113(1), 253-277."
-        }
-      ],
-      "unit": "literal",
-      "value": "253"
-    },
-    "model_literal_256": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 256",
-      "quantity_id": "model_literal_256",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\item NYC: 244,750 felony cases, 256 judges, 2009--2013."
-        }
-      ],
-      "unit": "literal",
-      "value": "256"
-    },
-    "model_literal_268": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 268",
-      "quantity_id": "model_literal_268",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);"
-        }
-      ],
-      "unit": "literal",
-      "value": "268"
-    },
-    "model_literal_277": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 277",
-      "quantity_id": "model_literal_277",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: % Model reading deck (English), rubric 1-5, metrics variant. Source: Frandsen, Lefgren and Leslie (2023), AER 113(1), 253-277."
-        }
-      ],
-      "unit": "literal",
-      "value": "277"
-    },
-    "model_literal_28": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 28",
-      "quantity_id": "model_literal_28",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt."
-        }
-      ],
-      "unit": "literal",
-      "value": "28"
-    },
-    "model_literal_284": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 284",
-      "quantity_id": "model_literal_284",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}"
-        }
-      ],
-      "unit": "literal",
-      "value": "284"
-    },
-    "model_literal_3": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 3",
-      "quantity_id": "model_literal_3",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Three headline numbers: \\erstiles{n1}{label1}{n2}{label2}{n3}{label3}"
-        }
-      ],
-      "unit": "literal",
-      "value": "3"
-    },
-    "model_literal_30": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 30",
-      "quantity_id": "model_literal_30",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\definecolor{Orange}{HTML}{CF4A30}"
-        }
-      ],
-      "unit": "literal",
-      "value": "30"
-    },
-    "model_literal_32": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 32",
-      "quantity_id": "model_literal_32",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt."
-        }
-      ],
-      "unit": "literal",
-      "value": "32"
-    },
-    "model_literal_35": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 35",
-      "quantity_id": "model_literal_35",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\newcommand{\\ersbodyfontsize}{28}\\newcommand{\\ersbodyleading}{35}"
-        }
-      ],
-      "unit": "literal",
-      "value": "35"
-    },
-    "model_literal_36": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 36",
-      "quantity_id": "model_literal_36",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\newcommand{\\ersframetitlefont}{\\fontsize{36}{44}\\selectfont}"
-        }
-      ],
-      "unit": "literal",
-      "value": "36"
-    },
-    "model_literal_4": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 4",
-      "quantity_id": "model_literal_4",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\definecolor{Orange}{HTML}{CF4A30}"
-        }
-      ],
-      "unit": "literal",
-      "value": "4"
-    },
-    "model_literal_40": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 40",
-      "quantity_id": "model_literal_40",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\newcommand{\\ersbodyfontsize}{32}\\newcommand{\\ersbodyleading}{40}"
-        }
-      ],
-      "unit": "literal",
-      "value": "40"
-    },
-    "model_literal_41": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 41",
-      "quantity_id": "model_literal_41",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\definecolor{Waseda}{HTML}{922E41}"
-        }
-      ],
-      "unit": "literal",
-      "value": "41"
-    },
-    "model_literal_44": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 44",
-      "quantity_id": "model_literal_44",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\newcommand{\\ersframetitlefont}{\\fontsize{36}{44}\\selectfont}"
-        }
-      ],
-      "unit": "literal",
-      "value": "44"
-    },
-    "model_literal_48": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 48",
-      "quantity_id": "model_literal_48",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\newcommand{\\erstitlefont}{\\fontsize{40}{48}\\selectfont}"
-        }
-      ],
-      "unit": "literal",
-      "value": "48"
-    },
-    "model_literal_4_65": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 4.65",
-      "quantity_id": "model_literal_4_65",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\item Simulated rejection 4.65--7.00\\% at nominal 5\\%."
-        }
-      ],
-      "unit": "literal",
-      "value": "4.65"
-    },
-    "model_literal_5": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 5",
-      "quantity_id": "model_literal_5",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "unit": "literal",
-      "value": "5"
-    },
-    "model_literal_54": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 54",
-      "quantity_id": "model_literal_54",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\setbeamersize{text margin left=54bp,text margin right=54bp}"
-        }
-      ],
-      "unit": "literal",
-      "value": "54"
-    },
-    "model_literal_540": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 540",
-      "quantity_id": "model_literal_540",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt."
-        }
-      ],
-      "unit": "literal",
-      "value": "540"
-    },
-    "model_literal_568": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 568",
-      "quantity_id": "model_literal_568",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\erstile{0}{#1}{#2}\\erstile{284}{#3}{#4}\\erstile{568}{#5}{#6}"
-        }
-      ],
-      "unit": "literal",
-      "value": "568"
-    },
-    "model_literal_6": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 6",
-      "quantity_id": "model_literal_6",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
-        }
-      ],
-      "unit": "literal",
-      "value": "6"
-    },
-    "model_literal_60": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 60",
-      "quantity_id": "model_literal_60",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\newcommand{\\ersbig}{\\fontsize{60}{66}\\selectfont\\bfseries}"
-        }
-      ],
-      "unit": "literal",
-      "value": "60"
-    },
-    "model_literal_66": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 66",
-      "quantity_id": "model_literal_66",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\newcommand{\\ersbig}{\\fontsize{60}{66}\\selectfont\\bfseries}"
-        }
-      ],
-      "unit": "literal",
-      "value": "66"
-    },
-    "model_literal_70": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 70",
-      "quantity_id": "model_literal_70",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\node[text width=236bp,align=center] at (#1+134,70) {#3};}"
-        }
-      ],
-      "unit": "literal",
-      "value": "70"
-    },
-    "model_literal_750": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 750",
-      "quantity_id": "model_literal_750",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\item NYC: 244,750 felony cases, 256 judges, 2009--2013."
-        }
-      ],
-      "unit": "literal",
-      "value": "750"
-    },
-    "model_literal_7_00": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 7.00",
-      "quantity_id": "model_literal_7_00",
-      "sources": [
-        {
-          "document_id": "frandsen-lefgren-leslie-2023",
-          "locator": "reading-slides-metrics-en.tex: \\item Simulated rejection 4.65--7.00\\% at nominal 5\\%."
-        }
-      ],
-      "unit": "literal",
-      "value": "7.00"
-    },
-    "model_literal_9": {
-      "formula": null,
-      "input_ids": [],
-      "label": "Model source number 9",
-      "quantity_id": "model_literal_9",
-      "sources": [
-        {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\definecolor{Control}{HTML}{9A9A9A}"
-        }
-      ],
-      "unit": "literal",
+      "unit": "%",
       "value": "9"
     },
-    "model_literal_922": {
+    "sao_negative": {
       "formula": null,
       "input_ids": [],
-      "label": "Model source number 922",
-      "quantity_id": "model_literal_922",
+      "label": "sao negative",
+      "quantity_id": "sao_negative",
       "sources": [
         {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: \\definecolor{Waseda}{HTML}{922E41}"
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
         }
       ],
-      "unit": "literal",
-      "value": "922"
+      "unit": "%",
+      "value": "10.6"
     },
-    "model_literal_960": {
+    "sao_reversal": {
       "formula": null,
       "input_ids": [],
-      "label": "Model source number 960",
-      "quantity_id": "model_literal_960",
+      "label": "sao reversal",
+      "quantity_id": "sao_reversal",
       "sources": [
         {
-          "document_id": "ispano-vida-2024",
-          "locator": "reading-slides-theory-en.tex: % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt."
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
         }
       ],
-      "unit": "literal",
-      "value": "960"
+      "unit": "%",
+      "value": "34.6"
+    },
+    "se_05": {
+      "formula": null,
+      "input_ids": [],
+      "label": "Bootstrap standard error",
+      "quantity_id": "se_05",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "unit": "percentage points",
+      "value": "0.5"
+    },
+    "se_11": {
+      "formula": null,
+      "input_ids": [],
+      "label": "Bootstrap standard error",
+      "quantity_id": "se_11",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "unit": "percentage points",
+      "value": "1.1"
+    },
+    "se_15": {
+      "formula": null,
+      "input_ids": [],
+      "label": "Bootstrap standard error",
+      "quantity_id": "se_15",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "unit": "percentage points",
+      "value": "1.5"
+    },
+    "se_32": {
+      "formula": null,
+      "input_ids": [],
+      "label": "Bootstrap standard error",
+      "quantity_id": "se_32",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "unit": "percentage points",
+      "value": "3.2"
+    },
+    "se_81": {
+      "formula": null,
+      "input_ids": [],
+      "label": "Bootstrap standard error",
+      "quantity_id": "se_81",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "unit": "percentage points",
+      "value": "8.1"
+    },
+    "us_negative": {
+      "formula": null,
+      "input_ids": [],
+      "label": "us negative",
+      "quantity_id": "us_negative",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "unit": "%",
+      "value": "3.8"
+    },
+    "us_reversal": {
+      "formula": null,
+      "input_ids": [],
+      "label": "us reversal",
+      "quantity_id": "us_reversal",
+      "sources": [
+        {
+          "document_id": "sigstad_2026",
+          "locator": "Table 2 and supplemental Table B.4"
+        }
+      ],
+      "unit": "%",
+      "value": "41.9"
     }
   },
   "schema": "ers-scalar-trace-v1",
   "specification": {
-    "path": "skills/econ-writing/references/models/quantities.json",
-    "sha256": "6ce949f5abd1cc1dd16adbf5c2f83f4b7c96647e793da71de625205c60324b32"
+    "path": "skills/econ-writing/references/models/reading-framework-models-ja.json",
+    "sha256": "aec929be6035f507da53ade253f3be6aae02f6ae52259b626324e0f3b13345c3"
   },
   "template": {
-    "sha256": "15ab1d01b2a203770898bd680967a775e47ba3feda7e0c5baa2c45c475be3fee"
+    "sha256": "63854a53f5fa629a67840ecef6493682446b7fd7f84fd2496898b2a32c52d006"
   }
 }

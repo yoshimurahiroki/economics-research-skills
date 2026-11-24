@@ -674,18 +674,35 @@ def read_calques(source, *, include_lists=False):
     """Flag literal translations of English verbs and arrows in Japanese prose."""
     visible = masked_prose(source, {'allowlist': [], 'sourced_block_quotes': True})
     found = []
+    settings = dictionary()['japanese_prose']
+    interpretation = re.compile(settings['interpretation_calque'])
+    literal_reading = re.compile(settings['literal_reading'])
+    example_heading = settings['example_column']
+    example_column = None
     for number, line in enumerate(visible.splitlines(), 1):
         content = line.lstrip()
+        if content.startswith('|'):
+            cells = content[1:].split('|')
+            headings = [cell.strip() for cell in cells]
+            if example_heading in headings:
+                example_column = headings.index(example_heading)
+        else:
+            cells = [content]
+            example_column = None
         if content.startswith(('>', '<!--')):
             continue
         if not include_lists and (content.startswith(('#', '|', '-', '*', '+'))
                                   or re.match(r'\d+[.)]\s', content)):
             continue
-        for sentence in re.split(r'[。．！？|]', line):
-            if len(JA_CHAR.findall(sentence)) < 4:
-                continue
-            for match in READ_CALQUE.finditer(sentence):
-                found.append(row('ja-read-calque', number, f'「{match[0]}」：{sentence.strip()[:60]}。'))
+        for index, cell in enumerate(cells):
+            for sentence in re.split(r'[。．！？|]', cell):
+                if len(JA_CHAR.findall(sentence)) < 4:
+                    continue
+                matches = list(READ_CALQUE.finditer(sentence))
+                if index != example_column and not literal_reading.search(sentence):
+                    matches.extend(interpretation.finditer(sentence))
+                for match in matches:
+                    found.append(row('ja-read-calque', number, f'「{match[0]}」：{sentence.strip()[:60]}。'))
     return found
 
 
@@ -726,6 +743,41 @@ def ending_runs(source, run=ENDING_RUN):
             previous = form
             if form and length >= run:
                 found.append(row('ja-ending-run', number, f'{form}×{length}：{sentence[-40:]}。'))
+    return found
+
+
+def opening_subject(sentence, settings):
+    tagger, mode = japanese_tokenizer()
+    phrase = []
+    sentence = re.sub(settings['opening_transition'], '', sentence)
+    for token in tagger.tokenize(sentence, mode):
+        surface, tag = token.surface(), token.part_of_speech()[0]
+        if surface in settings['opening_subject'] and tag == settings['opening_particle'] and phrase:
+            return ''.join(phrase) + surface
+        if tag == settings['opening_space']:
+            continue
+        if not phrase and (tag == settings['opening_connective'] or surface in settings['opening_punctuation']):
+            continue
+        if tag in settings['opening_nominals'] or (phrase and surface in settings['opening_modifiers']):
+            phrase.append(surface)
+        else:
+            return None
+    return None
+
+
+def opening_runs(source, run=ENDING_RUN):
+    """Flag consecutive Japanese sentences that open with the same subject phrase."""
+    visible = masked_prose(source, {'allowlist': [], 'sourced_block_quotes': True})
+    found = []
+    settings = dictionary()['japanese_prose']
+    for paragraph in ja_paragraphs(visible, minimum=4):
+        previous, length = None, 0
+        for number, sentence in paragraph:
+            phrase = opening_subject(sentence, settings)
+            length = length + 1 if phrase and phrase == previous else 1
+            previous = phrase
+            if phrase and length >= run:
+                found.append(row('ja-opening-run', number, f'{phrase}×{length}：{sentence[:40]}。'))
     return found
 
 
@@ -776,7 +828,7 @@ def da_endings(source):
 
 def ja_rhythm(source):
     """Run the Japanese rhythm and calque checks for prose."""
-    return ending_runs(source) + noun_chains(source) + short_runs(source) + read_calques(source) + da_endings(source)
+    return ending_runs(source) + noun_chains(source) + short_runs(source) + read_calques(source) + da_endings(source) + opening_runs(source)
 
 
 def delivery_rhythm(source, path):

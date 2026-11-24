@@ -1,0 +1,366 @@
+{
+  "records": [
+    {
+      "schema": "ers-claim-record-v2",
+      "genre": "reading_notes",
+      "research_type": "theory",
+      "language": "ja",
+      "title": "配車の設計",
+      "slots": {
+        "question": [
+          {
+            "id": "q",
+            "type": "question",
+            "text": "配車会社は利用者が予約を取り消すときに運賃をどう決めるか。",
+            "source": "§I",
+            "numbers": []
+          }
+        ],
+        "economic_policy": [
+          {
+            "id": "p",
+            "type": "mechanism",
+            "text": "利用者は予想される待ち時間を考えて配車を予約する。",
+            "source": "§I",
+            "numbers": []
+          },
+          {
+            "id": "pi",
+            "type": "implication",
+            "text": "市は最低運賃を決めるときに予約の成立件数を比較できる。",
+            "source": "§I",
+            "numbers": []
+          }
+        ],
+        "economic_value": [
+          {
+            "id": "v",
+            "type": "mechanism",
+            "text": "配車会社は予約の取消しで空く車両の費用を負担するため、取消しを減らす運賃を選ぶ。",
+            "source": "§I",
+            "numbers": []
+          }
+        ],
+        "case_selection": [
+          {
+            "id": "s",
+            "type": "mechanism",
+            "text": "配車市場では利用者は決済の前に予約を取り消せる。",
+            "source": "§I",
+            "numbers": []
+          }
+        ],
+        "model": [
+          {
+            "id": "model",
+            "type": "table",
+            "text": "配車の手番",
+            "source": "§I",
+            "numbers": [],
+            "rows": [
+              [
+                "配車会社",
+                "車両数",
+                "運賃を決める",
+                "先"
+              ],
+              [
+                "利用者",
+                "運賃と待ち時間",
+                "予約を選ぶ",
+                "後"
+              ]
+            ]
+          }
+        ],
+        "assumptions": [
+          {
+            "id": "a",
+            "type": "mechanism",
+            "text": "利用者は予約を取り消す費用が高いと待つ時間を延ばす。",
+            "source": "§I",
+            "numbers": []
+          }
+        ],
+        "equilibrium": [
+          {
+            "id": "e",
+            "type": "mechanism",
+            "text": "均衡では提示された時間を待てる利用者が予約を取る。",
+            "source": "§I",
+            "numbers": []
+          },
+          {
+            "id": "eq",
+            "type": "equation",
+            "text": "$$q=x$$",
+            "source": "§I",
+            "numbers": [],
+            "symbols": [
+              [
+                "$q$",
+                "成立する予約数",
+                "件"
+              ],
+              [
+                "$x$",
+                "予約を希望する人数",
+                "人"
+              ]
+            ]
+          }
+        ],
+        "proof": [
+          {
+            "id": "p2",
+            "type": "mechanism",
+            "text": "利用者は乗車の便益が待つ費用を上回ると予約を維持する。",
+            "source": "§I",
+            "numbers": []
+          }
+        ],
+        "theorem": [
+          {
+            "id": "t",
+            "type": "mechanism",
+            "text": "運賃の低下は乗車の便益を高めて予約を増やす。",
+            "source": "§I",
+            "numbers": []
+          }
+        ],
+        "comparative_statics": [
+          {
+            "id": "ct",
+            "type": "table",
+            "text": "待ち時間を一定にした比較",
+            "source": "§I",
+            "numbers": [],
+            "rows": [
+              [
+                "運賃の低下",
+                "予約件数",
+                "増加"
+              ]
+            ]
+          }
+        ],
+        "policy_implication": [
+          {
+            "id": "i",
+            "type": "implication",
+            "text": "市は運賃改定後に予約が成立した件数を追える。",
+            "source": "§I",
+            "numbers": []
+          }
+        ],
+        "publication_verdict": [
+          {
+            "id": "j",
+            "type": "verdict",
+            "text": "このモデルは運賃の変更から予約の成立を予測できる。",
+            "source": "§I",
+            "numbers": []
+          }
+        ]
+      }
+    },
+    {
+      "schema": "ers-claim-record-v2",
+      "genre": "reading_notes",
+      "research_type": "econometrics",
+      "language": "ja",
+      "title": "配車の設計",
+      "slots": {
+        "question": [
+          {
+            "id": "q",
+            "type": "question",
+            "text": "市は予約を抽選した記録から待ち時間と取消しの関係をどう推定するか。",
+            "source": "§I",
+            "numbers": []
+          }
+        ],
+        "inference_problem": [
+          {
+            "id": "a",
+            "type": "mechanism",
+            "text": "利用者は待ち時間を見て予約するので、待ち時間と取消しには利用者の選択が表れる。",
+            "source": "§I",
+            "numbers": []
+          }
+        ],
+        "statistical_economics": [
+          {
+            "id": "b",
+            "type": "mechanism",
+            "text": "急いでいる利用者は長く待つと予約を取り消す。",
+            "source": "§I",
+            "numbers": []
+          }
+        ],
+        "application_scope": [
+          {
+            "id": "c",
+            "type": "mechanism",
+            "text": "自治体は予約時の割当てを記録して、地区内で待ち時間と取消しを比較できる。",
+            "source": "§I",
+            "numbers": []
+          }
+        ],
+        "estimand": [
+          {
+            "id": "d",
+            "type": "comparison",
+            "text": "対象は抽選に応募した利用者で、自動抽選は利用者の選択と独立に待ち時間を決める。",
+            "source": "§I",
+            "numbers": []
+          }
+        ],
+        "estimator": [
+          {
+            "id": "e",
+            "type": "mechanism",
+            "text": "推定量は予約の割当てを受けた利用者が取り消した件数を数える。",
+            "source": "§I",
+            "numbers": []
+          },
+          {
+            "id": "eq",
+            "type": "equation",
+            "text": "$$q=x$$",
+            "source": "§I",
+            "numbers": [],
+            "symbols": [
+              [
+                "$q$",
+                "推定した取消し件数",
+                "件"
+              ],
+              [
+                "$x$",
+                "観察された取消し件数",
+                "件"
+              ]
+            ]
+          }
+        ],
+        "guarantees": [
+          {
+            "id": "f",
+            "type": "mechanism",
+            "text": "抽選を繰り返すと標本の平均は応募者の平均に収束する。",
+            "source": "§I",
+            "numbers": []
+          }
+        ],
+        "evaluation_design": [
+          {
+            "id": "g",
+            "type": "data",
+            "text": "模擬標本は応募者数を固定して抽選を繰り返し、実データは市の予約記録を使う。",
+            "source": "§I",
+            "numbers": []
+          }
+        ],
+        "theorem": [
+          {
+            "id": "h",
+            "type": "mechanism",
+            "text": "抽選は応募者の待ち時間を変えるため、待ち時間による取消しの変化を推定できる。",
+            "source": "§I",
+            "numbers": []
+          }
+        ],
+        "results": [
+          {
+            "id": "r",
+            "type": "estimate",
+            "text": "待ち時間の延長は取消しを増やした。",
+            "source": "§I",
+            "numbers": []
+          },
+          {
+            "id": "rt",
+            "type": "table",
+            "text": "模擬標本と予約記録",
+            "source": "§I",
+            "numbers": [],
+            "units": [
+              "パーセントポイント",
+              "件"
+            ],
+            "rows": [
+              [
+                "模擬標本",
+                "取消件数",
+                "+10件",
+                "2件",
+                "待ち時間が長い群で取消しが増える"
+              ],
+              [
+                "予約記録",
+                "取消率",
+                "+4パーセントポイント",
+                "—",
+                "待ち時間が長い群で取消率が上がる"
+              ]
+            ]
+          },
+          {
+            "id": "rf",
+            "type": "figure",
+            "text": "待ち時間と取消し",
+            "source": "§I",
+            "numbers": [],
+            "figure": {
+              "file": "dispatch.png",
+              "explanation": [
+                "横軸は待ち時間を表し、縦軸は予約を取り消した割合を示す。",
+                "長く待つ群では短く待つ群よりも取消率が高くなった。"
+              ]
+            }
+          }
+        ],
+        "practice": [
+          {
+            "id": "i",
+            "type": "implication",
+            "text": "市は抽選単位をそろえて待ち時間が取消しに及ぼす効果を報告できる。",
+            "source": "§I",
+            "numbers": []
+          }
+        ],
+        "publication_verdict": [
+          {
+            "id": "j",
+            "type": "verdict",
+            "text": "配車を調べる市は抽選記録と予約の結果から待ち時間の影響を直接推定できる。",
+            "source": "§I",
+            "numbers": []
+          }
+        ]
+      }
+    }
+  ],
+  "document_meta": "著者は掲載版と改訂稿の結果を照合した。",
+  "invalid_estimates": [
+    "+10",
+    "+10件（元の単位で表示）"
+  ],
+  "calques": [
+    "著者は予約の増加を需要の回復と読む。",
+    "予約の増加は需要が回復した証拠と読める。"
+  ],
+  "interpret": "解釈する",
+  "hedges": [
+    "需要が回復したと考える理由がある。",
+    "予約が増えると考えるだけの根拠はあった。",
+    "需要が戻ったと見なす根拠がある。"
+  ],
+  "opening_run": "著者は交通量の変化を調べた。次に、著者は運賃と予約件数を比べる。そのため、著者は配車台数を測って需要を推定できる。",
+  "clean": [
+    "辞書は次の漢字を「はし」と読むと記す。",
+    "著者は予約の増加を需要の回復と解釈する。",
+    "著者は雨天に主要駅を出発する車両が増えた経緯を配車記録から調べた。市は運賃と予約件数を比べる。配車会社は台数を調整して需要に対応できる。"
+  ]
+}

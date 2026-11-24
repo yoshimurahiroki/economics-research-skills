@@ -1,69 +1,87 @@
-# Reading notes: Frandsen, Lefgren and Leslie (2023), "Judging Judge Fixed Effects," *American Economic Review* 113(1): 253–277
+<!-- ers-reading {"genre": "reading_notes", "format": "markdown"} -->
 
-ERS: econ-literature (passages from the saved paper) → econ-writing reading notes, econometrics type → harness/slop.py fix
-
-Model reading notes for an econometrics paper (English). Sections follow the econometrics variant of the reading rubric; [reading-metrics-ja.md](reading-metrics-ja.md) carries the same content.
-
-<!-- ers-structure {"genre":"reading_notes","research_type":"econometrics","language":"en","format":"markdown","exhibit_ids":[],"storyline_id":"judge_iv"} -->
+# Sigstad (2026) — Judge votes and treatment effect weights
 
 ## 1. Research question
 
-<!-- ers-slot {"slot":"question","primary_message_id":"question","message_role":"question","exhibit_ids":[],"quantities":[]} -->
+How often do judges reverse their usual ordering on the same case, and how much do those reversals change a judge-IV estimate?
 
-When judges' treatment propensities and their ordering must be estimated, what observable restriction tests whether a judge IV design identifies a treatment effect?
+## 2. Why this question?
 
-## 2. Why it matters
+### (a-a) The problem with existing methods
 
-<!-- ers-slot {"slot":"economic_importance","primary_message_id":"economic_importance","message_role":"motivation","exhibit_ids":[],"quantities":[],"supporting_slots":["policy_importance","case_selection"]} -->
+A single-judge hearing records the assigned judge’s decision, and panel votes reveal the ranking within a case.
 
-**2.1 The inference problem and the work it changes.** Random assignment of cases to judges identifies the effect of being assigned a judge. Interpretation the 2SLS estimate as an effect of the treatment also needs the exclusion restriction for judge assignment and monotonicity (every judge pair orders treatment the same way for every case). Applied work built on this design covers incarceration, disability benefits and foster care (Table 1). Standard overidentification tests require a constant effect. Earlier nonparametric tests require a known ordering of the instrument. The paper tests the restrictions with heterogeneous effects and an estimated ordering. A valid test decides whether that literature measures treatment effects at all.
+### (a-b) The statistics and economics behind the problem
 
-**2.2 Why this model class and data.** A binary treatment and a categorical judge instrument expose, judge by judge, the mean outcome and the treatment rate, while treatment effects stay heterogeneous. The application uses 244,750 New York City felony cases for 183,612 defendants and 256 arraignment judges, 2009–2013, with at least 50 arraignments per judge. The treatment is pretrial detention and the outcome is conviction; the design conditions on court and calendar variation in shift assignments.
+Judges weigh evidence and offense types according to their own criteria, and a usually stringent judge can favor a defendant whom a usually lenient judge votes against. When that reversal also reverses the average stringency of the judges voting for treatment, two-stage least squares gives the case’s treatment effect a negative weight.
 
-## 3. How it answers
+### (b) Applications where the method helps
 
-<!-- ers-slot {"slot":"estimand","primary_message_id":"estimand","message_role":"definition","exhibit_ids":[],"quantities":[],"supporting_slots":["estimator","asymptotics"]} -->
+Researchers studying incarceration or pretrial detention can use panel votes to see how much their estimates reflect the treatment effects of particular cases.
 
-**3.1 Setup and assumptions.** Potential outcomes $Y_i(d)$, binary potential treatments $D_i(j)$, the assigned judge $J_i$, pretreatment covariates $X_i$ and the propensity $p_{j,x}=E[D_i(j)\mid X_i=x]$. Condition 1, conditional on $X_i=x$: assignment is independent of the potential variables; the direct effect of the judge on outcomes is zero; the range of judge propensities is positive and comes from at least two judges; and for each judge pair treatment statuses are ordered in the same direction for every case.
+## 3. How did the authors answer?
 
-$$
-p_{j,x}=E[D_i\mid J_i=j,X_i=x]
-$$
+### (a) Estimand and the basis for identification
 
-Here $p_{j,x}$ is the detention rate for cases with characteristics $x$ assigned to judge $j$, and $E$ denotes an expectation. $i$ indexes cases, $D_i$ indicates detention, $J_i$ identifies the assigned judge, and $X_i$ denotes characteristics measured before assignment.
+The targets are the share of split decisions that reverse the usual stringency ordering and the weights that two-stage least squares assigns to those cases. Individual panel votes show which judges favor treatment in a given case, so the researcher can compare those votes with each judge’s usual treatment rate. Panel and individual violation rates agree when deliberation suppresses disagreements in line with and against the usual ordering by the same proportion.
 
-**3.2 The test.** Compute judge means of $Y$ and $D$. Search for population means that satisfy the pairwise slope bound and minimize the maximum absolute standardized error in the two combinations $Y-KD$ and $Y+KD$; the minimization is a linear program. The critical value comes from the maximum of judge-level bivariate normal discrepancies. Covariates enter through an additive linear model or saturated cells.
+### (b) Estimator
 
-**3.3 Identification and asymptotics.** Under exclusion and monotonicity, the slope between two judges with unequal propensities equals the LATE for the cases on which they disagree. Theorem 2: with an i.i.d. sample, compact outcome support, a fixed finite set of judges and assignment shares bounded away from zero, the asymptotic rejection probability under Condition 1 is at most $\alpha$. Theorem 3: under random assignment, 2SLS equals a weighted average of treatment effects plus a term from direct judge effects; average monotonicity makes the weights nonnegative, and average exclusion sets the direct-effect term to zero.
+The estimator uses each judge’s prosecution vote share as stringency and divides its covariance with the votes in the case by its variance.
+
+$$w_i=\frac{\operatorname{Cov}_J(\hat p(J),D_{iJ})}{\operatorname{Var}_J(\hat p(J))}$$
+
+| Symbol | Meaning | Unit or range |
+| --- | --- | --- |
+| $w_i$ | Estimated weight on a case’s treatment effect | Unitless |
+| $i$ | Case | Case identifier |
+| $J$ | Judge drawn from the judges voting in the case | Judge identifier |
+| $p$ | Judge stringency function, estimated by the vote share | Between zero and one |
+| $D_{iJ}$ | Whether the judge votes for the prosecution in the case | Zero or one |
+
+### (c) Properties and guarantees
+
+With random assignment, an exclusion restriction and variation in treatment rates across judges, two-stage least squares converges to a weighted average of treatment effects. The São Paulo analysis compares how often each kind of disagreement surfaces before and after the final judge votes.
+
+### (d) Simulation and application design
+
+The bootstrap uses observed prosecution vote shares and disagreements as population rates, and it re-estimates stringency and violations in each sample of cases. The application uses individual votes from the São Paulo Appeal Court, the Brazilian Superior Court and the US Supreme Court.
 
 ## 4. Results
 
-<!-- ers-slot {"slot":"summary","primary_message_id":"summary","message_role":"answer","exhibit_ids":[],"quantities":[],"supporting_slots":["guarantees","simulation","application","interpretation","practice"]} -->
+### (a) Main theorems and properties
 
-**The testable implication (Theorem 1).** Under Condition 1, for every $x$ there is a $K$-Lipschitz function $\varphi_x$ on $[0,1]$ with
-$$E[Y_i\mid J_i=j,X_i=x]=\varphi_x(p_{j,x}),\qquad K=\sup\mathcal Y-\inf\mathcal Y .$$
+A case receives a nonnegative weight when judges favoring treatment are at least as stringent on average as judges opposing it. When cases with negative weights have larger treatment effects, the estimate falls below the average with positive weights in proportion to the sum of the negative weights.
 
-$Y_i$ denotes the outcome, $\varphi_x$ maps detention rates to mean outcomes at $x$, $K$ bounds its slope, and $\mathcal Y$ is the set of outcome values.
-Judge mean outcomes lie on a curve in judge propensities whose slope is bounded by the outcome range; for a binary outcome $K=1$, and judges with equal propensities have equal mean outcomes.
+### (b) Simulation and application results
 
-**Simulation and application.**
+Resampling São Paulo cases gives a bias of −0.34 percentage points for the estimated reversal rate. The São Paulo panel sample shows ranking reversals in 34.6% of split cases and negative weights in 10.6%. When negative-weight cases have twice the effect of cases with positive weights, the São Paulo estimate is about 9% below the positive-weight average.
 
-| | Result |
-|---|---|
-| Size, NYC-calibrated design, 2,000 iterations | rejection 4.65–7.00% at nominal 5%; 5.90% with 256 judges and 1,000 cases each |
-| Caseload | size near nominal at a 30-case minimum per judge; overrejection below |
-| First stage (leave-out severity) | 1.00 (SE 0.02) |
-| 2SLS, detention on conviction | +15 percentage points (SE 3) |
-| Test $p$-value at $K=1,\ 0.8,\ 0.6,\ 0.4$ | 0.882, 0.400, 0.090, 0.013 |
+**Bootstrap bias and observed reversals in panel votes（Table 2 / Table B.4 (Supplemental Appendix)）**
 
-With LATE bounded at ±40 percentage points, the NYC design yields a p value below 5%. The verdict on the design turns on the bound the researcher places on the detention effect on conviction.
+| Design or setting | Outcome | Estimate | Standard error | Magnitude |
+| --- | --- | --- | --- | --- |
+| Bootstrap (São Paulo) | Bias in reversal rate | −0.34 percentage points | — | Estimated stringency slightly lowers the reversal rate |
+| São Paulo Appeal Court | Cases with at least one reversal | 34.6% | 1.5 percentage points | Several cases in each panel reverse the usual ordering |
+| São Paulo Appeal Court | Cases assigned a negative weight | 10.6% | 1.1 percentage points | Fewer cases receive a negative weight |
+| Brazilian Superior Court | Cases with at least one reversal | 48.7% | 8.1 percentage points | Several cases in each panel reverse the usual ordering |
+| Brazilian Superior Court | Cases assigned a negative weight | 9.2% | 3.2 percentage points | Fewer cases receive a negative weight |
+| US Supreme Court | Cases with at least one reversal | 41.9% | 1.5 percentage points | Several cases in each panel reverse the usual ordering |
+| US Supreme Court | Cases assigned a negative weight | 3.8% | 0.5 percentage points | Fewer cases receive a negative weight |
 
-**Practical recommendation.** Report the caseload per judge and justify the LATE bound $K$. A rejection gives a verdict on the joint restrictions. A component-specific verdict requires a component-specific test. Nonnegative first stages within observed subgroups follow from average monotonicity and are worth reporting. With average monotonicity and average exclusion, 2SLS identifies a properly weighted average of treatment effects.
+![Table 2 (redrawn)　Share of split cases with reversals and negative weights](reading-metrics-results.png)
 
-## 5. Why a top journal published it
+**Table 2 (redrawn)　Share of split cases with reversals and negative weights**
 
-<!-- ers-slot {"slot":"publication_verdict","primary_message_id":"publication_verdict","message_role":"judgment","exhibit_ids":[],"quantities":[],"supporting_slots":["design_evaluation"]} -->
+The bars show the share of split decisions with at least one reversed ordering and the share assigned negative weights. The share receiving negative weights is smaller than the share with a reversal in all three courts.
 
-It gave the judge-IV literature its first test that allows heterogeneous effects and estimated judge propensities, and paired it with a size theorem, simulations, a flagship application and the conditions under which 2SLS still estimates a weighted treatment effect.
+### (c) Implications for empirical practice
 
-The test works with as few as two judges and allows the instrument ordering to be estimated, so every judge design in Table 1 can run it on data it already has.
+Researchers with panel votes can calculate case weights and multiply their negative mass by a treatment effect gap to gauge how much their estimates change.
+
+## 5. Why a top journal?
+
+The same comparison of votes within a case quantifies reversals and the resulting shift in estimates for studies of incarceration and pretrial detention. Individual votes let researchers check the usual ordering against each case, a comparison unavailable from mean outcomes by judge. Researchers can compute the weights before estimating treatment effects by tabulating vote shares and retaining the votes in each case.
+
+[Sigstad, *American Economic Review*](https://doi.org/10.1257/aer.20231104)

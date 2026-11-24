@@ -1,9 +1,6 @@
+% ers-reading {"genre": "reading_deck", "format": "beamer"}
 % !TEX program = lualatex
-% Model reading deck (English), rubric 1-5, metrics variant. Source: Frandsen, Lefgren and Leslie (2023), AER 113(1), 253-277.
-% ERS: econ-literature (saved passages) -> econ-writing reading deck, econometrics type -> harness/slop.py fix
-% Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 28pt, frame titles 32pt.
 \documentclass[unicode, t, 12pt, aspectratio=169, unknownkeysallowed]{beamer}
-%\includeonlyframes{current}
 
 \usepackage{color}
 \usepackage{luatexja}
@@ -25,22 +22,10 @@
 \setbeamercolor{frametitle}{bg=Waseda}
 \geometry{paperwidth=960bp,paperheight=540bp}
 \setbeamersize{text margin left=54bp,text margin right=54bp}
-%% BEGIN LANGUAGE
-% Japanese decks set larger type: a Japanese character carries more content than a Latin one.
-\newif\ifersjapanese
-%\ersjapanesetrue
-%% END LANGUAGE
-\ifersjapanese
-  \newcommand{\ersbodyfontsize}{32}\newcommand{\ersbodyleading}{40}
-  \newcommand{\ersframetitlefont}{\fontsize{36}{44}\selectfont}
-  \newcommand{\erstitlefont}{\fontsize{44}{54}\selectfont}
-  \DeclareMathSizes{32}{32}{22}{16}
-\else
-  \newcommand{\ersbodyfontsize}{28}\newcommand{\ersbodyleading}{35}
-  \newcommand{\ersframetitlefont}{\fontsize{32}{40}\selectfont}
-  \newcommand{\erstitlefont}{\fontsize{40}{48}\selectfont}
-  \DeclareMathSizes{28}{28}{20}{14}
-\fi
+\newcommand{\ersbodyfontsize}{28}\newcommand{\ersbodyleading}{35}
+\newcommand{\ersframetitlefont}{\fontsize{32}{40}\selectfont}
+\newcommand{\erstitlefont}{\fontsize{40}{48}\selectfont}
+\DeclareMathSizes{28}{28}{20}{14}
 \makeatletter
 \renewcommand\normalsize{\@setfontsize\normalsize{\ersbodyfontsize}{\ersbodyleading}}
 \makeatother
@@ -58,112 +43,129 @@
 \setbeamerfont{footnote}{size=\normalsize}
 \AtBeginDocument{\normalsize}
 
-%% MODEL ADDITIONS (model content uses the template format above)
-\usepackage{tikz}
-\definecolor{Control}{HTML}{9A9A9A}
-\newcommand{\ersbig}{\fontsize{60}{66}\selectfont\bfseries}
-% Three headline numbers: \erstiles{n1}{label1}{n2}{label2}{n3}{label3}
-\newcommand{\erstile}[3]{%
-  \draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);
-  \node[Waseda] at (#1+134,170) {\ersbig #2};
-  \node[text width=236bp,align=center] at (#1+134,70) {#3};}
-\newcommand{\erstiles}[6]{%
-  \begin{tikzpicture}[x=1bp,y=1bp]
-    \erstile{0}{#1}{#2}\erstile{284}{#3}{#4}\erstile{568}{#5}{#6}
-  \end{tikzpicture}}
-\title{Reading: Judging Judge Fixed Effects}
-\subtitle{Frandsen, Lefgren and Leslie (2023)}
-\author{Reading group}
-\institute{\textit{American Economic Review} 113(1), 2023}
+%% BEGIN TITLE
+\title{Sigstad (2026) — Judge votes and treatment effect weights}
 \date{}
+%% END TITLE
+
+%%%%% SLOTS
+\providecommand{\slot}[1]{{\color{gray}\itshape\ensuremath{\langle}#1\ensuremath{\rangle}}}
+%%%%% DOCUMENT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \usepackage{amsmath}
 \begin{document}
 
 \begin{frame}[plain,b]
-  \titlepage
+ \vfill{\usebeamerfont{title}\inserttitle}\vfill
 \end{frame}
 
-% ers-structure {"genre":"reading_deck","research_type":"econometrics","language":"en","format":"beamer","exhibit_ids":["judge_iv_restriction","detention_and_conviction"],"storyline_id":"judge_iv"}
-
-\begin{frame}{Question: Do judge IV designs identify treatment effects?}
-% ers-slot {"slot":"question","primary_message_id":"question","message_role":"question","exhibit_ids":[],"quantities":[]}
-Do judge IV designs measure treatment effects?
+%% BEGIN BODY
+\begin{frame}{How much do ranking reversals change judge IV?}
+How often do judges reverse their usual ordering on the same case, and how much do those reversals change a judge-IV estimate?
 \end{frame}
 
-\begin{frame}{Economics: Treatment effects require extra assumptions}
-% ers-slot {"slot":"economic_importance","primary_message_id":"economic_importance","message_role":"motivation","exhibit_ids":[],"quantities":[],"supporting_slots":["policy_importance","case_selection"]}
-  \begin{itemize}
-    \item Random judges identify the effect of the judge.
-    \item A treatment effect also needs exclusion and monotonicity.
-    \item Overidentification tests require constant effects.\newline earlier tests need a known ordering.
-  \end{itemize}
+\begin{frame}{Single-judge hearings record one decision}
+A single-judge hearing records the assigned judge’s decision, and panel votes reveal the ranking within a case.
 \end{frame}
 
-\begin{frame}{Estimand: Detention and conviction rates vary by judge}
-% ers-slot {"slot":"estimand","primary_message_id":"estimand","message_role":"definition","exhibit_ids":[],"quantities":[]}
-  \begin{itemize}
-    \item Binary treatment, categorical judge: a mean outcome\newline and a treatment rate for every judge.
-    \item NYC: 244,750 felony cases, 256 judges, 2009--2013.
-    \item Treatment: pretrial detention. Outcome: conviction.
-  \end{itemize}
+\begin{frame}{Ranking reversals can give cases negative weight}
+Judges weigh evidence and offense types according to their own criteria, and a usually stringent judge can favor a defendant whom a usually lenient judge votes against. When that reversal also reverses the average stringency of the judges voting for treatment, two-stage least squares gives the case’s treatment effect a negative weight.
 \end{frame}
 
-\begin{frame}{Test: Minimize the largest standardized discrepancy}
-% ers-slot {"slot":"estimator","primary_message_id":"estimator","message_role":"estimator","exhibit_ids":[],"quantities":[]}
-  \begin{itemize}
-    \item Judge means of $Y$ and $D$.
-    \item Minimize the largest standardized error in $Y-KD$\newline and $Y+KD$ under the slope bound.
-    \item Critical value: the maximum bivariate normal discrepancy.
-  \end{itemize}
+\begin{frame}{Panel votes reveal treatment-effect weights}
+Researchers studying incarceration or pretrial detention can use panel votes to see how much their estimates reflect the treatment effects of particular cases.
 \end{frame}
 
-\begin{frame}{Identification: Judge means obey a slope bound}
-% ers-slot {"slot":"asymptotics","primary_message_id":"asymptotics","message_role":"assumption","exhibit_ids":["judge_iv_restriction"],"quantities":[]}
-  \vspace{6bp}
-  \[ E[Y_i\mid J_i=j,X_i=x]=\varphi_x(p_{j,x}) \]
-  $i$ indexes cases, $Y_i$ is the outcome, $J_i$ is the assigned judge, $X_i$ is the covariate vector, and $E$ denotes expectation. $p_{j,x}$ is the detention rate at judge $j$ and covariates $x$, and $\varphi_x$ maps that rate to the mean outcome.
+\begin{frame}{Several votes reveal ranking reversals in one case}
+The targets are the share of split decisions that reverse the usual stringency ordering and the weights that two-stage least squares assigns to those cases. Individual panel votes show which judges favor treatment in a given case, so the researcher can compare those votes with each judge’s usual treatment rate. Panel and individual violation rates agree when deliberation suppresses disagreements in line with and against the usual ordering by the same proportion.
 \end{frame}
 
-\begin{frame}{Theoretical guarantees: The test controls asymptotic size}
-% ers-slot {"slot":"guarantees","primary_message_id":"guarantees","message_role":"theorem","exhibit_ids":[],"quantities":[],"supporting_slots":["summary"]}
-  \begin{itemize}
-    \item Theorem 2: rejection probability at most $\alpha$\newline with a fixed, finite set of judges.
-    \item Theorem 3: 2SLS = weighted effects + direct judge effects.
-    \item Average monotonicity and exclusion make it\newline a properly weighted average.
-  \end{itemize}
+\begin{frame}{Covariance determines the sign of the weight}
+The estimator uses each judge’s prosecution vote share as stringency and divides its covariance with the votes in the case by its variance.
 \end{frame}
 
-\begin{frame}{Simulation: Small caseloads cause overrejection}
-% ers-slot {"slot":"simulation","primary_message_id":"simulation","message_role":"comparison","exhibit_ids":[],"quantities":[]}
-  \begin{itemize}
-    \item Simulated rejection 4.65--7.00\% at nominal 5\%.
-    \item Below 30 cases per judge the test overrejects.
-  \end{itemize}
+\begin{frame}{Vote shares give the inputs for the weight formula}
+$$w_i=\frac{\operatorname{Cov}_J(\hat p(J),D_{iJ})}{\operatorname{Var}_J(\hat p(J))}$$
+
+{\fontsize{17}{21}\selectfont\begin{tabular}{p{0.300\linewidth}p{0.300\linewidth}p{0.300\linewidth}}
+Symbol & Meaning & Unit or range \\
+\hline
+$w_i$ & Estimated weight on a case’s treatment effect & Unitless \\
+$i$ & Case & Case identifier \\
+$J$ & Judge drawn from the judges voting in the case & Judge identifier \\
+$p$ & Judge stringency function, estimated by the vote share & Between zero and one \\
+$D_{iJ}$ & Whether the judge votes for the prosecution in the case & Zero or one \\
+\end{tabular}}
 \end{frame}
 
-\begin{frame}{Application: Detention raises convictions 15 points}
-% ers-slot {"slot":"application","primary_message_id":"application","message_role":"comparison","exhibit_ids":["detention_and_conviction"],"quantities":[{"id":"judge_iv_conviction_effect_pp","role":"main"}],"supporting_slots":["interpretation"]}
-  \vspace{24bp}
-  \erstiles{+15}{points of conviction,\newline 2SLS (SE 3)}{0.882}{$p$-value\newline at $K=1$}{0.013}{$p$-value\newline at $K=0.4$}
-
-Detention raises convictions. The test rejects at the tighter bound.
+\begin{frame}{Random assignment identifies a weighted average}
+With random assignment, an exclusion restriction and variation in treatment rates across judges, two-stage least squares converges to a weighted average of treatment effects. The São Paulo analysis compares how often each kind of disagreement surfaces before and after the final judge votes.
 \end{frame}
 
-\begin{frame}{Use in practice: Report caseloads and justify the slope bound}
-% ers-slot {"slot":"practice","primary_message_id":"practice","message_role":"consequence","exhibit_ids":[],"quantities":[]}
-\begin{itemize}
-  \item Report caseloads, justify $K$,\newline show subgroup first stages.
-  \end{itemize}
+\begin{frame}{The simulation re-estimates the ordering in each sample}
+The bootstrap uses observed prosecution vote shares and disagreements as population rates, and it re-estimates stringency and violations in each sample of cases. The application uses individual votes from the São Paulo Appeal Court, the Brazilian Superior Court and the US Supreme Court.
 \end{frame}
 
-\begin{frame}{Verdict: AER published a test with heterogeneous effects}
-% ers-slot {"slot":"publication_verdict","primary_message_id":"publication_verdict","message_role":"judgment","exhibit_ids":[],"quantities":[],"supporting_slots":["design_evaluation"]}
-The paper reached AER with the first test for heterogeneous effects and estimated judge propensities.
-
-  \begin{itemize}
-    \item Heterogeneous effects, estimated propensities, two judges.
-    \item A size theorem, simulations and a flagship application.
-  \end{itemize}
+\begin{frame}{The bias scales with negative weights and the effect gap}
+A case receives a nonnegative weight when judges favoring treatment are at least as stringent on average as judges opposing it. When cases with negative weights have larger treatment effects, the estimate falls below the average with positive weights in proportion to the sum of the negative weights.
 \end{frame}
+
+\begin{frame}{Negative weights are less common than reversals}
+Resampling São Paulo cases gives a bias of −0.34 percentage points for the estimated reversal rate. The São Paulo panel sample shows ranking reversals in 34.6\% of split cases and negative weights in 10.6\%. When negative-weight cases have twice the effect of cases with positive weights, the São Paulo estimate is about 9\% below the positive-weight average.
+\end{frame}
+
+\begin{frame}{Estimated stringency yields little bias in the simulation}
+Bootstrap bias and observed reversals in panel votes（Table 2 / Table B.4 (Supplemental Appendix)）
+
+{\fontsize{17}{21}\selectfont\begin{tabular}{p{0.180\linewidth}p{0.180\linewidth}p{0.180\linewidth}p{0.180\linewidth}p{0.180\linewidth}}
+Design or setting & Outcome & Estimate & Standard error & Magnitude \\
+\hline
+Bootstrap (São Paulo) & Bias in reversal rate & −0.34 percentage points & — & Estimated stringency slightly lowers the reversal rate \\
+São Paulo Appeal Court & Cases with at least one reversal & 34.6\% & 1.5 percentage points & Several cases in each panel reverse the usual ordering \\
+São Paulo Appeal Court & Cases assigned a negative weight & 10.6\% & 1.1 percentage points & Fewer cases receive a negative weight \\
+Brazilian Superior Court & Cases with at least one reversal & 48.7\% & 8.1 percentage points & Several cases in each panel reverse the usual ordering \\
+\end{tabular}}
+\end{frame}
+
+\begin{frame}{Panel votes show how often cases receive negative weights}
+Bootstrap bias and observed reversals in panel votes（Table 2 / Table B.4 (Supplemental Appendix)）
+
+{\fontsize{17}{21}\selectfont\begin{tabular}{p{0.180\linewidth}p{0.180\linewidth}p{0.180\linewidth}p{0.180\linewidth}p{0.180\linewidth}}
+Design or setting & Outcome & Estimate & Standard error & Magnitude \\
+\hline
+Brazilian Superior Court & Cases assigned a negative weight & 9.2\% & 3.2 percentage points & Fewer cases receive a negative weight \\
+US Supreme Court & Cases with at least one reversal & 41.9\% & 1.5 percentage points & Several cases in each panel reverse the usual ordering \\
+US Supreme Court & Cases assigned a negative weight & 3.8\% & 0.5 percentage points & Fewer cases receive a negative weight \\
+\end{tabular}}
+\end{frame}
+
+\begin{frame}{Reversals are more common than negative weights}
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{reading-metrics-results.png}
+
+Table 2 (redrawn)　Share of split cases with reversals and negative weights
+
+The bars show the share of split decisions with at least one reversed ordering and the share assigned negative weights. The share receiving negative weights is smaller than the share with a reversal in all three courts.
+\end{frame}
+
+\begin{frame}{Case weights let researchers gauge the change in estimates}
+Researchers with panel votes can calculate case weights and multiply their negative mass by a treatment effect gap to gauge how much their estimates change.
+\end{frame}
+
+\begin{frame}{Panel votes show when reversals matter for judge IV}
+The same comparison of votes within a case quantifies reversals and the resulting shift in estimates for studies of incarceration and pretrial detention. Individual votes let researchers check the usual ordering against each case, a comparison unavailable from mean outcomes by judge. Researchers can compute the weights before estimating treatment effects by tabulating vote shares and retaining the votes in each case.
+\end{frame}
+%% END BODY
+
+\appendix
+
+%% BEGIN BIBLIOGRAPHY
+\IfFileExists{../bibliography.bib}{
+\begin{frame}{References}
+    \normalsize
+    \bibliography{../bibliography}  % Bibliography file (usually '*.bib')
+    \bibliographystyle{../paper/ecta-fullname} % Style BST file
+
+\end{frame}
+}{}
+%% END BIBLIOGRAPHY
 
 \end{document}

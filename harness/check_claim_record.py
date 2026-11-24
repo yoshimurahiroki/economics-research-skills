@@ -187,6 +187,61 @@ def fr1():
     print('FR1 framework, union trace, published-source claims, exhibits and symbol-table fixtures: passed')
 
 
+def fr2():
+    path = FIXTURES / 'fr2-readings-ja.json'
+    fixture = claim_record.read(path)
+    for record in fixture['records']:
+        layout = claim_record.framework_layout(record)
+        ordered = claim_record.validate(record)
+        marked = '\n'.join(f"{claim['text']} <!-- c:{claim['id']} -->" for _, claim in ordered
+                           if claim['type'] not in claim_record.EXHIBITS)
+        body, report = claim_record.check(record, marked)
+        assert report['pass'] and len(report['trace']) == len(ordered), report
+        assert len(record['slots']) == 12 and body.count('\n### ') == 10
+        assert '## 2. ' + layout['groups'][1]['names']['ja'] in body
+        for columns in layout['tables'].values():
+            assert '| ' + ' | '.join(columns['ja']) + ' |' in body
+
+        for slot, kinds in layout['required_types'].items():
+            for kind in kinds:
+                invalid = deepcopy(record)
+                invalid['slots'][slot] = [cl for cl in invalid['slots'][slot] if cl['type'] != kind]
+                message = 'required types: ' + kind if invalid['slots'][slot] else 'required slots: ' + slot
+                reject(invalid, message)
+        invalid = deepcopy(record)
+        invalid['slots']['publication_verdict'][0]['text'] = fixture['document_meta']
+        reject(invalid, 'document-meta claims')
+        invalid = deepcopy(record)
+        equation = next(cl for claims in invalid['slots'].values() for cl in claims if cl['type'] == 'equation')
+        equation['symbols'].pop()
+        reject(invalid, 'undefined equation symbols')
+
+        deck = {**record, 'genre': 'reading_deck'}
+        for output_format, table in (('beamer', r'\begin{tabular}'), ('quarto', '| --- |')):
+            slides, report = claim_record.check(deck, marked, output_format)
+            assert report['pass'] and table in slides and equation['text'] in slides, report
+            if record['research_type'] == 'econometrics':
+                assert 'dispatch.png' in slides
+
+    metrics = fixture['records'][1]
+    for estimate in fixture['invalid_estimates']:
+        invalid = deepcopy(metrics)
+        table = next(cl for cl in invalid['slots']['results'] if cl['type'] == 'table')
+        table['rows'][0][2] = estimate
+        reject(invalid, 'source unit')
+    lexicon = slop.delivery_policy()
+    for text in fixture['calques']:
+        hits = slop.delivery_rhythm(text, 'reading.md')
+        assert [hit['rule'] for hit in hits] == ['ja-read-calque'] and fixture['interpret'] in hits[0]['advice']
+    for text in fixture['hedges']:
+        assert 'ja-r3-hedges' in {rule['id'] for rule, _ in slop.prose_matches(text, lexicon, 'flag')}
+    assert [hit['rule'] for hit in slop.opening_runs(fixture['opening_run'])] == ['ja-opening-run']
+    for text in fixture['clean']:
+        assert not (hits := slop.delivery_rhythm(text, 'reading.md')), hits
+        assert not (hits := list(slop.prose_matches(text, lexicon, 'flag'))), hits
+    print('FR2 theory and econometrics layouts, exhibits, result units and prose fixtures: passed')
+
+
 def main():
     record_path = FIXTURES / 'p15-heller-record.json'
     old = FIXTURES / 'p15-heller-old.md'
@@ -243,6 +298,7 @@ def main():
     print('P15 claim record, old-explainer forms, trace and deletion-first repair: passed')
     f5a(record, good)
     fr1()
+    fr2()
     for name, expected in (('fail', ['ja-da-ending']), ('pass', [])):
         path = FIXTURES / f'fz1-da-{name}-ja.md'
         hits = slop.delivery_rhythm(path.read_text(encoding='utf-8'), path)

@@ -1,9 +1,6 @@
+% ers-reading {"genre": "reading_deck", "format": "beamer"}
 % !TEX program = lualatex
-% Model reading deck (Japanese), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531.
-% ERS: econ-literature (saved passages) -> econ-writing reading deck, theory type -> harness/slop.py fix
-% Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 32pt, frame titles 36pt (template Japanese switch).
 \documentclass[unicode, t, 12pt, aspectratio=169, unknownkeysallowed]{beamer}
-%\includeonlyframes{current}
 
 \usepackage{color}
 \usepackage{luatexja}
@@ -25,22 +22,10 @@
 \setbeamercolor{frametitle}{bg=Waseda}
 \geometry{paperwidth=960bp,paperheight=540bp}
 \setbeamersize{text margin left=54bp,text margin right=54bp}
-%% BEGIN LANGUAGE
-% Japanese decks set larger type: a Japanese character carries more content than a Latin one.
-\newif\ifersjapanese
-\ersjapanesetrue
-%% END LANGUAGE
-\ifersjapanese
-  \newcommand{\ersbodyfontsize}{32}\newcommand{\ersbodyleading}{40}
-  \newcommand{\ersframetitlefont}{\fontsize{36}{44}\selectfont}
-  \newcommand{\erstitlefont}{\fontsize{44}{54}\selectfont}
-  \DeclareMathSizes{32}{32}{22}{16}
-\else
-  \newcommand{\ersbodyfontsize}{28}\newcommand{\ersbodyleading}{35}
-  \newcommand{\ersframetitlefont}{\fontsize{32}{40}\selectfont}
-  \newcommand{\erstitlefont}{\fontsize{40}{48}\selectfont}
-  \DeclareMathSizes{28}{28}{20}{14}
-\fi
+\newcommand{\ersbodyfontsize}{28}\newcommand{\ersbodyleading}{35}
+\newcommand{\ersframetitlefont}{\fontsize{32}{40}\selectfont}
+\newcommand{\erstitlefont}{\fontsize{40}{48}\selectfont}
+\DeclareMathSizes{28}{28}{20}{14}
 \makeatletter
 \renewcommand\normalsize{\@setfontsize\normalsize{\ersbodyfontsize}{\ersbodyleading}}
 \makeatother
@@ -58,107 +43,125 @@
 \setbeamerfont{footnote}{size=\normalsize}
 \AtBeginDocument{\normalsize}
 
-%% MODEL ADDITIONS (model content uses the template format above)
-\usepackage{tikz}
-\definecolor{Control}{HTML}{9A9A9A}
-\newcommand{\ersbig}{\fontsize{60}{66}\selectfont\bfseries}
-% Three headline numbers: \erstiles{n1}{label1}{n2}{label2}{n3}{label3}
-\newcommand{\erstile}[3]{%
-  \draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);
-  \node[Waseda] at (#1+134,170) {\ersbig #2};
-  \node[text width=236bp,align=center] at (#1+134,70) {#3};}
-\newcommand{\erstiles}[6]{%
-  \begin{tikzpicture}[x=1bp,y=1bp]
-    \erstile{0}{#1}{#2}\erstile{284}{#3}{#4}\erstile{568}{#5}{#6}
-  \end{tikzpicture}}
-\title{読解：取調べの設計}
-\subtitle{Ispano and Vida (2024)}
-\author{論文読解会}
-\institute{\textit{Review of Economic Studies} 91(6)、2024年}
+%% BEGIN TITLE
+\title{Ispano・Vida（2024）｜取調べと証拠開示}
 \date{}
+%% END TITLE
+
+%%%%% SLOTS
+\providecommand{\slot}[1]{{\color{gray}\itshape\ensuremath{\langle}#1\ensuremath{\rangle}}}
+%%%%% DOCUMENT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \usepackage{amsmath}
 \begin{document}
 
 \begin{frame}[plain,b]
-  \titlepage
+ \vfill{\usebeamerfont{title}\inserttitle}\vfill
 \end{frame}
 
-% ers-structure {"genre":"reading_deck","research_type":"theory","language":"ja","format":"beamer","exhibit_ids":["release_threshold","propositions"],"storyline_id":"interrogation"}
-
-\begin{frame}{研究課題：裁量を持つ執行者は真実を聞き出せるか}
-% ers-slot {"slot":"question","primary_message_id":"question","message_role":"question","exhibit_ids":[],"quantities":[]}
-裁量を持つ執行者は真実を引き出せるか
+%% BEGIN BODY
+\begin{frame}{証拠を示す順番は起訴と釈放をどう変えるか}
+取調官はいつ証拠を示せば、被疑者の供述を引き出し、起訴と釈放の誤りを減らせるか。
 \end{frame}
 
-\begin{frame}{経済機構：相手の型を知ると約束を破る誘因が生じる}
-% ers-slot {"slot":"economic_importance","primary_message_id":"economic_importance","message_role":"motivation","exhibit_ids":[],"quantities":[],"supporting_slots":["policy_importance","case_selection"]}
-  \begin{itemize}
-    \item 経済学：型を知った受け手は約束を破りたくなる
-    \item 政策：無実の者の起訴と有罪の者の釈放
-    \item 問い：証拠をいつ被疑者に示すべきか
-      \item 取調べは起訴と証拠開示より前に行われる
-    \item 被疑者は真実を知り，証拠について信念を持つ
-    \item 反証と有罪証明に使える上限で，ゲームが閉じた形で解ける
-  \end{itemize}
+\begin{frame}{供述は釈放の見込みと発覚の不利益で決まる}
+被疑者は証拠が開示される前に、否認が通って釈放される見込みと、虚偽が発覚したときの不利益を天秤にかける。警察はその誘因を踏まえ、いつ証拠を示し、被疑者が供述を訂正できる機会をいつ設けるかを決める。
 \end{frame}
 
-\begin{frame}{設定：被疑者は真相を知り執行者は証拠を見る}
-% ers-slot {"slot":"agents_information","primary_message_id":"agents_information","message_role":"definition","exhibit_ids":[],"quantities":[]}
-  \begin{itemize}
-    \item 合法性 $y$，証拠 $z>y$，有罪の条件は $y<t$
-    \item 主張 $m$ は $m\ge z$ で反証される
-    \item 釈放・起訴・費用つき起訴の利得は $1$，$0$，$-b$
-  \end{itemize}
+\begin{frame}{処分を決める時点が供述の誘因を変える}
+従来の契約理論は取調官が処分の約束を守ると扱うが、実際の取調官は供述を聞いた後で起訴するかを決める。取調官には起訴できると分かった相手への処分を変える誘因があるため、証拠を示す順番で協力を引き出す方法が分かれば、処分が審査の後で決まる交渉にも応用できる。
 \end{frame}
 
-\begin{frame}{条件：大きな嘘ほど危険で証拠の上限は証明できる}
-% ers-slot {"slot":"assumptions","primary_message_id":"assumptions","message_role":"assumption","exhibit_ids":[],"quantities":[]}
-  \begin{itemize}
-    \item 密度 $h(y)g(z)$：一括主張の事後確率は $z$ に対して一定
-    \item $b>0$：大きな嘘ほど危険
-    \item 執行者は任意の上限 $\zeta\ge z$ を証明できる
-  \end{itemize}
+\begin{frame}{被疑者は行為を知り、取調官は証拠を持つ}
+刑事取調べでは、被疑者が自分の行為を知り、取調官が証拠を持つため、双方が知っていることを供述と証拠でどこまで伝えられるかを分析できる。
 \end{frame}
 
-\begin{frame}{証明：被疑者の無差別条件が釈放の閾値を決める}
-% ers-slot {"slot":"proof","primary_message_id":"proof","message_role":"proof","exhibit_ids":["release_threshold"],"quantities":[]}
-  \vspace{6bp}
-  \[ g(z(m))\,z'(m)=-b\,g(m) \]
-  ここで $m$ は被疑者の申告、$z$ は証拠の値、$z(m)$ はその申告を受けて釈放を決める証拠の閾値、$z'(m)$ は申告が変わるときの閾値の変化率である。$g$ は証拠の密度を決める関数で、$b$ は虚偽が発覚した被疑者が被る罰の大きさを表す。
+\begin{frame}{供述を聞いてから証拠を示せる}
+取調官は最初の供述を受けて処分を決めるか、証拠の一端を示してから供述の撤回を待ち、その返答を踏まえて処分を選ぶ。
 \end{frame}
 
-\begin{frame}{命題：段階的な証拠開示が事前の約束と同じ利得を生む}
-% ers-slot {"slot":"theorem","primary_message_id":"theorem","message_role":"theorem","exhibit_ids":["propositions"],"quantities":[],"supporting_slots":["summary"]}
-  \vspace{10bp}
-  \renewcommand{\arraystretch}{1.25}
-  \begin{tabular}{@{}ll@{}}
-    \hline
-    \textbf{結果} & \textbf{内容} \\
-    \hline
-    命題1 & 低い型の有罪者は自白，残りは一括 \\
-    命題2 & 約束下で第2種の誤りが減る \\
-    命題3 & 段階的な開示が約束の利得に届く \\
-    \hline
-  \end{tabular}
+\begin{frame}{取調べでは証拠を示した後に再び供述を聞く}
+証拠を途中で示す取調べの手番（§2.1・§3.2）
+
+{\fontsize{17}{21}\selectfont\begin{tabular}{p{0.225\linewidth}p{0.225\linewidth}p{0.225\linewidth}p{0.225\linewidth}}
+主体 & 情報 & 行動 & 手番 \\
+\hline
+自然 & 証拠の上限が行為の適法性を上回る分布 & 適法性と証拠を抽選 & 開始時 \\
+被疑者 & 自分の行為 & 供述する & 最初 \\
+取調官 & 証拠と最初の供述 & 処分するか、証拠の強さの下限を証明する & 供述の後 \\
+被疑者 & 示された証拠 & 供述を維持するか、撤回して自白する & 証拠開示の後 \\
+取調官 & 証拠と二度の供述 & 釈放、起訴、追加の不利益を伴う起訴を選ぶ & 最後 \\
+\end{tabular}}
 \end{frame}
 
-\begin{frame}{比較静学：証拠の閾値を設けると利得が上がる}
-% ers-slot {"slot":"comparative_statics","primary_message_id":"comparative_statics","message_role":"comparison","exhibit_ids":[],"quantities":[],"supporting_slots":["interpretation","policy_implication"]}
-  \begin{itemize}
-    \item 黙秘規則は，黙秘の費用が嘘の発覚の費用より低いとき有効
-    \item 取調べを許す証拠の閾値も利得を上げる
-    \item $b$ や $\alpha$ が高いほど自白が広がる
-  \end{itemize}
+\begin{frame}{被疑者は証拠を見て供述を見直す}
+取調官は手持ちの証拠が一定の強さを満たすと証明できるため、被疑者は最初の供述を維持したときの不利益を見直す。虚偽が発覚した際の不利益がゼロのとき、被疑者は否認を続けるため、取調官は証拠を後から示しても供述から追加の情報を得る機会を失う。
 \end{frame}
 
-\begin{frame}{掲載の判定：一つの証拠構造から約束と同じ利得を導く}
-% ers-slot {"slot":"publication_verdict","primary_message_id":"publication_verdict","message_role":"judgment","exhibit_ids":[],"quantities":[],"supporting_slots":["design_evaluation"]}
-同じ情報構造から均衡、コミットメントの価値、段階的な開示の効果を導いた。
-
-  \begin{itemize}
-    \item 均衡，約束の欠如の損失，その解消が同じ仮定から出る
-    \item 閉じた形の閾値が政策規則まで導く
-  \end{itemize}
+\begin{frame}{証拠の境界は双方の無差別から決まる}
+基準の純粋戦略ナッシュ均衡では、無実の被疑者が事実を述べ、有罪の被疑者が否認の内容を選び、取調官が供述ごとに釈放を決める。釈放の境界は、被疑者が否認の内容を変えても期待利得が等しくなる式から求まる。無実の供述と虚偽の供述が重なる範囲は、取調官が起訴と釈放を同じように評価する点まで広がる。
 \end{frame}
+
+\begin{frame}{釈放の境界は供述の強さに応じて下がる}
+$$g(z(m))z'(m)=-b g(m)$$
+
+{\fontsize{17}{21}\selectfont\begin{tabular}{p{0.300\linewidth}p{0.300\linewidth}p{0.300\linewidth}}
+記号 & 意味 & 単位 or 値域 \\
+\hline
+$g$ & 証拠の分布を規定する関数 & 証拠の尺度に対応する密度の因子 \\
+$z$ & 供述ごとに釈放を決める証拠の境界、ダッシュは供述に関する微分 & 零から一 \\
+$m$ & 被疑者の供述が示す適法性 & 零から一 \\
+$b$ & 発覚した虚偽に対する追加の不利益 & 釈放と通常起訴の利得差が一 \\
+\end{tabular}}
+\end{frame}
+
+\begin{frame}{一様分布では境界を直線で示せる}
+一様分布の例は、虚偽が発覚したときの不利益を $b=1$ として釈放の境界を求める。
+\end{frame}
+
+\begin{frame}{証拠は供述を撤回する誘因を生む}
+有罪の被疑者は、自分の行為をより適法に見せるほど虚偽が発覚しやすくなるため、均衡では発覚の危険と釈放の見込みが相殺する。取調官が十分に強い証拠を示すと、有罪の被疑者は虚偽を維持した際の不利益を避けるため自白に切り替え、無実の被疑者は事実を述べた供述を維持する。
+\end{frame}
+
+\begin{frame}{段階的な開示で処分を約束した成果を得る}
+処分を前もって約束できる場合、有罪の被疑者は真実を述べるため、誤って釈放される有罪の被疑者が減り、無実の被疑者が起訴される確率は同じである。取調官が証拠の一端を示して撤回の機会を与える均衡では、双方が処分の約束を使う仕組みと同じ期待利得を得る。
+\end{frame}
+
+\begin{frame}{発覚時の不利益が増すと自白が増える}
+虚偽が発覚したときの不利益が増すと、自白を選ぶ有罪の型が増え、無実の供述と虚偽の供述が重なる範囲は狭まる。
+\end{frame}
+
+\begin{frame}{自白と供述の重なりはパラメータで変わる}
+ほかのパラメータを一定にした均衡の比較（§2.2）
+
+{\fontsize{17}{21}\selectfont\begin{tabular}{p{0.300\linewidth}p{0.300\linewidth}p{0.300\linewidth}}
+パラメータ & 帰結 & 方向 \\
+\hline
+$b$ の上昇（発覚時の不利益） & 自白する型の範囲／無実と有罪の供述が重なる範囲 & 広がる／狭まる \\
+$\alpha$ の上昇（有罪を釈放する損失の重み） & 自白する型の範囲／無実と有罪の供述が重なる範囲 & 広がる／広がる \\
+$t$ の上昇（有罪となる適法性の境界） & 自白する型の範囲 & 広がる \\
+\end{tabular}}
+\end{frame}
+
+\begin{frame}{開示の時点に応じて自白率を比較する}
+研究者は同程度の証拠を持つ事件を開示の時点で分け、最初に否認した被疑者が開示後に自白する割合を比べて予測を確かめられる。取調官は供述を先に聞き、証拠が十分に強い事件でその一端を示して訂正を受け付けると、無実の起訴の頻度を保ったまま有罪の誤った釈放を減らせる。
+\end{frame}
+
+\begin{frame}{検証できる証拠が処分の約束を補う}
+取調べのモデルは、被疑者が供述を訂正できる順序を選ぶことで、処分を約束した場合の成果を得られると示した。証拠を供述の裏付けにも反証にも使えるようにモデル化したため、私的な情報を持つ両者が段階を踏んで事実を確かめる仕組みを解けた。同じ仕組みは、情報を持つ相手に再申告を認め、処分する側が証拠を示せる監査や規制の手続きにも応用できる。
+\end{frame}
+%% END BODY
+
+\appendix
+
+%% BEGIN BIBLIOGRAPHY
+\IfFileExists{../bibliography.bib}{
+\begin{frame}{References}
+    \normalsize
+    \bibliography{../bibliography}  % Bibliography file (usually '*.bib')
+    \bibliographystyle{../paper/ecta-fullname} % Style BST file
+
+\end{frame}
+}{}
+%% END BIBLIOGRAPHY
 
 \end{document}

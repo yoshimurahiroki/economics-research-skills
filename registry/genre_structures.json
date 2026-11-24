@@ -605,7 +605,7 @@
                 {
                   "id": "results",
                   "label": {"ja": "（ア）主な結果と著者の解釈", "en": "(a) Main estimates and the authors’ interpretation"},
-                  "prompt": {"ja": "推定量を平均とともに表で示す。図から何が分かり、著者は何が結果を生んだと読むか。", "en": "Show the estimates against their baseline in a table. What does the figure show, and how do the authors explain the estimates?"},
+                  "prompt": {"ja": "推定量を平均とともに表で示す。図から何が分かり、著者は何が結果を生んだと解釈するか。", "en": "Show the estimates against their baseline in a table. What does the figure show, and how do the authors explain the estimates?"},
                   "cap": 10, "types": ["estimate", "mechanism", "comparison", "test", "table", "figure"]
                 },
                 {
@@ -636,9 +636,13 @@
             "document_meta": "掲載版|刊行版|出版版|公刊版|最終版|初版|改訂版|改訂稿|初稿|草稿|原稿|この稿|旧稿|別稿|(?:論文|文書|ペーパー)の(?:版|ページ)|(?:頁|ページ)番号|[0-9０-９]+\\s*(?:頁|ページ)|\\b(?:published|earlier|later|final|revised|working[- ]paper) version\\b|\\b(?:manuscripts?|drafts?|page\\s+(?:numbers?|\\d+)|pp?\\.\\s*\\d+)\\b",
             "reporting_fragment": "^[^、，。．]{0,30}(?:率|割合|係数|平均|推定値)は[^。．]*(?:から求める|で算出する)[。．]$",
             "unit_pattern": "[一二三四五六七八九十百千万億兆0-9]+分の[一二三四五六七八九十0-9]+単位|[+−-]?[0-9][0-9,.]*\\s*(?P<unit>%|‰|パーセント(?:ポイント)?|ポイント|ドル|円|標準偏差|percent(?:age points?)?|pp|dollars?|USD)(?![a-zA-Z])",
-            "unit_aliases": {"パーセント": "%", "percent": "%", "パーセントポイント": "percentage point", "ポイント": "percentage point", "percentage points": "percentage point", "pp": "percentage point", "ドル": "usd", "dollar": "usd", "dollars": "usd", "標準偏差": "standard deviation"},
+            "result_cell": "(?:約\\+?|[+−-]?)\\s*[0-9]+(?:,[0-9]{3})*(?:\\.[0-9]+)?(?:\\s*[–〜]\\s*[+−-]?[0-9]+(?:\\.[0-9]+)?)?\\s*(?P<unit>%|‰|(?:パーセント|百分率)ポイント|ポイント|パーセント|ドル|円|標準偏差|無次元|人|件|回|組|票|percent(?:age points?)?|pp|dollars?|USD|unitless|ratio|cases?|people|pairs?|votes?|counts?|standard deviations?)",
+            "unit_aliases": {"パーセント": "%", "percent": "%", "パーセントポイント": "percentage point", "ポイント": "percentage point", "百分率ポイント": "percentage point", "無次元": "unitless", "pairs": "pair", "cases": "case", "votes": "vote", "counts": "count", "percentage points": "percentage point", "pp": "percentage point", "ドル": "usd", "dollar": "usd", "dollars": "usd", "標準偏差": "standard deviation"},
             "ja_sentence": {"math_word": "記号", "topic": "は", "subject": "が", "predicates": ["ある", "です", "だ", "か"], "auxiliaries": ["た", "だ", "ない", "ぬ", "れ", "られ"], "question_endings": ["？", "?", "か。", "か．"]}
           },
+          "required_types": {"data": ["table"], "estimation": ["equation"], "results": ["estimate", "mechanism", "table", "figure"], "economic_policy": ["mechanism", "implication"]},
+          "main_slot": "results",
+          "result_measurements": [1, 2],
           "overlap": 0.45
         },
         "required_slots": ["question", "economic_importance", "policy_importance", "case_selection", "model", "data_type", "observation_unit", "data_collection", "estimation", "variables", "identification", "summary", "results", "interpretation", "policy_implication", "publication_verdict", "design_evaluation"],
@@ -655,6 +659,112 @@
         "formats": ["markdown"]
       },
       "theory": {
+        "claim_layout": {
+          "schema": "ers-claim-record-v2",
+          "groups": [
+            {
+              "names": {"ja": "研究の問い", "en": "Research question"},
+              "slots": [
+                {
+                  "id": "question",
+                  "prompt": {"ja": "論文が答える問いは何か。一文の疑問形で述べる。", "en": "What question does the paper answer? Use one interrogative sentence."},
+                  "cap": 1, "types": ["question"]
+                }
+              ]
+            },
+            {
+              "names": {"ja": "なぜこの問いか", "en": "Why this question?"},
+              "slots": [
+                {
+                  "id": "economic_policy",
+                  "label": {"ja": "（ア-a）経済学の論点と政策の論点", "en": "(a-a) Economic and policy issues"},
+                  "prompt": {"ja": "誰の経済行動が問われ、どの政策の選択に答えが必要か。", "en": "Whose behavior is at issue, and which policy choice needs an answer?"},
+                  "cap": 4, "types": ["mechanism", "implication"]
+                },
+                {
+                  "id": "economic_value",
+                  "label": {"ja": "（ア-b）既存の理論で残る謎と探究の価値", "en": "(a-b) The puzzle and the value of investigating it"},
+                  "prompt": {"ja": "既存の理論で説明できない現象は何か。背後にどの誘因があり、解くと他の場面の何が分かるか。", "en": "What phenomenon does existing theory leave unexplained, which incentives drive it, and what does solving it teach beyond this case?"},
+                  "cap": 4, "types": ["mechanism", "comparison"]
+                },
+                {
+                  "id": "case_selection",
+                  "label": {"ja": "（イ）なぜこの環境か", "en": "(b) Why this setting?"},
+                  "prompt": {"ja": "この市場や制度には、問われている行動を説明できるどの特徴があるか。", "en": "What feature of this market or institution reveals the behavior at issue?"},
+                  "cap": 4, "types": ["mechanism", "data", "comparison"]
+                }
+              ]
+            },
+            {
+              "names": {"ja": "どう答えたか", "en": "How did the authors answer?"},
+              "slots": [
+                {
+                  "id": "model",
+                  "label": {"ja": "（ア）モデル", "en": "(a) Model"},
+                  "prompt": {"ja": "誰が何を知り、いつ何を選ぶか。主体、情報、行動、手番を表に示す。", "en": "Show who knows what, who acts when, and what each agent can do in a model table."},
+                  "cap": 5, "types": ["mechanism", "table"]
+                },
+                {
+                  "id": "assumptions",
+                  "label": {"ja": "（イ）仮定と結果を生む仕組み", "en": "(b) How assumptions shape the result"},
+                  "prompt": {"ja": "どの仮定が結論を支え、それを変えると誰の選択がどのように変わるか。", "en": "Which assumption drives the result, and whose choice changes when it is relaxed?"},
+                  "cap": 5, "types": ["mechanism", "comparison"]
+                },
+                {
+                  "id": "equilibrium",
+                  "label": {"ja": "（ウ）均衡の概念と解き方", "en": "(c) Equilibrium concept and solution"},
+                  "prompt": {"ja": "どの均衡概念を使い、どの条件から解を求めるか。均衡条件の式と記号表で示す。", "en": "Name the equilibrium concept and explain how the equilibrium conditions determine the solution. Give an equation and a symbol table."},
+                  "cap": 6, "types": ["equation", "mechanism"]
+                },
+                {
+                  "id": "proof",
+                  "label": {"ja": "（エ）証明の核となる論理", "en": "(d) Logic of the proof"},
+                  "prompt": {"ja": "証明ではどの誘因または制約が、どの行動と結論を導くかを説明する。", "en": "Explain which incentives or constraints deliver each choice and the result in the proof."},
+                  "cap": 5, "types": ["mechanism", "comparison"]
+                }
+              ]
+            },
+            {
+              "names": {"ja": "結果", "en": "Results"},
+              "slots": [
+                {
+                  "id": "theorem",
+                  "label": {"ja": "（ア）主な命題・定理とその直観", "en": "(a) Main propositions and intuition"},
+                  "prompt": {"ja": "主な命題は誰の選択と帰結について何を示すか。なぜ成り立つか。", "en": "What do the main propositions establish about choices and outcomes, and why?"},
+                  "cap": 5, "types": ["mechanism", "comparison", "figure"]
+                },
+                {
+                  "id": "comparative_statics",
+                  "label": {"ja": "（イ）比較静学", "en": "(b) Comparative statics"},
+                  "prompt": {"ja": "ほかを一定にして各パラメータを変えると、どの帰結がどちらに変わるか。表で示す。", "en": "Use a table to show how each parameter changes an outcome and the direction of that change, holding other parameters fixed."},
+                  "cap": 5, "types": ["table", "mechanism", "comparison"]
+                },
+                {
+                  "id": "policy_implication",
+                  "label": {"ja": "（ウ）確かめられる予測と政策的含意", "en": "(c) Testable predictions and policy implications"},
+                  "prompt": {"ja": "何を観察すれば予測を確かめられるか。その予測はどの政策規則を支持するか。", "en": "What observation would test the prediction, and which policy rule does the result support?"},
+                  "cap": 5, "types": ["mechanism", "implication", "comparison"]
+                }
+              ]
+            },
+            {
+              "names": {"ja": "なぜトップジャーナルに載ったか", "en": "Why a top journal?"},
+              "slots": [
+                {
+                  "id": "publication_verdict",
+                  "prompt": {"ja": "何が新しく分かり、どのモデル化がその洞察を導いたか。同じ仕組みが働く場面を述べる。", "en": "What is the new insight, which modeling choice delivers it, and in what settings does the mechanism apply?"},
+                  "cap": 3, "types": ["verdict"]
+                }
+              ]
+            }
+          ],
+          "tables": {
+            "model": {"ja": ["主体", "情報", "行動", "手番"], "en": ["Agent", "Information", "Action", "Move"]},
+            "comparative_statics": {"ja": ["パラメータ", "帰結", "方向"], "en": ["Parameter", "Outcome", "Direction"]}
+          },
+          "required_types": {"economic_policy": ["mechanism", "implication"], "model": ["table"], "equilibrium": ["equation", "mechanism"], "comparative_statics": ["table"], "policy_implication": ["implication"]},
+          "main_slot": "theorem"
+        },
         "required_slots": ["question", "economic_importance", "policy_importance", "case_selection", "agents_information", "assumptions", "proof", "summary", "theorem", "comparative_statics", "interpretation", "policy_implication", "publication_verdict", "design_evaluation"],
         "optional_slots": [],
         "default_order": ["question", "economic_importance", "policy_importance", "case_selection", "agents_information", "assumptions", "proof", "summary", "theorem", "comparative_statics", "interpretation", "policy_implication", "publication_verdict", "design_evaluation"],
@@ -669,6 +779,112 @@
         "formats": ["markdown"]
       },
       "econometrics": {
+        "claim_layout": {
+          "schema": "ers-claim-record-v2",
+          "groups": [
+            {
+              "names": {"ja": "研究の問い", "en": "Research question"},
+              "slots": [
+                {
+                  "id": "question",
+                  "prompt": {"ja": "論文が答える問いは何か。一文の疑問形で述べる。", "en": "What question does the paper answer? Use one interrogative sentence."},
+                  "cap": 1, "types": ["question"]
+                }
+              ]
+            },
+            {
+              "names": {"ja": "なぜこの問いか", "en": "Why this question?"},
+              "slots": [
+                {
+                  "id": "inference_problem",
+                  "label": {"ja": "（ア-a）既存の手法で実証研究が困ること", "en": "(a-a) The problem with existing methods"},
+                  "prompt": {"ja": "既存の手法では実証研究のどの量を識別、推定または解釈するのが難しいか。", "en": "What quantity is difficult to identify, estimate, or interpret using existing methods?"},
+                  "cap": 4, "types": ["mechanism", "comparison"]
+                },
+                {
+                  "id": "statistical_economics",
+                  "label": {"ja": "（ア-b）背後にある統計と経済学", "en": "(a-b) The statistics and economics behind the problem"},
+                  "prompt": {"ja": "誰の行動がどの統計上の関係を作り、その関係が推定の解釈をどう変えるか。", "en": "Which economic behavior generates the statistical problem, and how does it change interpretation?"},
+                  "cap": 4, "types": ["mechanism", "comparison"]
+                },
+                {
+                  "id": "application_scope",
+                  "label": {"ja": "（イ）どの応用で効くか", "en": "(b) Applications where the method helps"},
+                  "prompt": {"ja": "どの応用でこの手法が役立ち、そこで観察できる何を使うか。", "en": "Where does the method help in applied work, and what observable information does it use?"},
+                  "cap": 4, "types": ["mechanism", "data", "comparison"]
+                }
+              ]
+            },
+            {
+              "names": {"ja": "どう答えたか", "en": "How did the authors answer?"},
+              "slots": [
+                {
+                  "id": "estimand",
+                  "label": {"ja": "（ア）推定対象と識別の根拠", "en": "(a) Estimand and the basis for identification"},
+                  "prompt": {"ja": "対象の母集団、因果量または統計量を示し、どの比較で識別するかと、その比較を支える行動や制度を述べる。", "en": "State the target population and causal or statistical quantity. Give the identifying comparison and the economic or institutional reason it works."},
+                  "cap": 6, "types": ["equation", "mechanism", "comparison"]
+                },
+                {
+                  "id": "estimator",
+                  "label": {"ja": "（イ）推定量", "en": "(b) Estimator"},
+                  "prompt": {"ja": "観測値をどう集計して対象を推定するか。式と記号表で示す。", "en": "Show how the estimator combines observations to recover the target, with an equation and a symbol table."},
+                  "cap": 6, "types": ["equation", "mechanism", "comparison"]
+                },
+                {
+                  "id": "guarantees",
+                  "label": {"ja": "（ウ）性質と保証", "en": "(c) Properties and guarantees"},
+                  "prompt": {"ja": "どの標本やデータの設定の下で、推定量または推論に何を保証できるか。", "en": "What can be guaranteed about estimation or inference, and under what sampling or data conditions?"},
+                  "cap": 5, "types": ["mechanism", "comparison"]
+                },
+                {
+                  "id": "evaluation_design",
+                  "label": {"ja": "（エ）シミュレーションと応用の設計", "en": "(d) Simulation and application design"},
+                  "prompt": {"ja": "シミュレーションでは何を固定し、何を変えるか。どの実データを取り、何を比較するか。", "en": "What is held fixed and varied in the simulation? Which data and comparison define the application?"},
+                  "cap": 6, "types": ["mechanism", "data", "comparison"]
+                }
+              ]
+            },
+            {
+              "names": {"ja": "結果", "en": "Results"},
+              "slots": [
+                {
+                  "id": "theorem",
+                  "label": {"ja": "（ア）主な定理と性質", "en": "(a) Main theorems and properties"},
+                  "prompt": {"ja": "主な定理は推定量、効果の重み、または推論の性質について何を示すか。", "en": "What do the main theorems establish about the estimator, its weights, or inference?"},
+                  "cap": 5, "types": ["mechanism", "comparison"]
+                },
+                {
+                  "id": "results",
+                  "label": {"ja": "（イ）シミュレーションと応用の結果", "en": "(b) Simulation and application results"},
+                  "prompt": {"ja": "シミュレーションで何が起き、応用で何が測れたか。結果を単位付きの表と原論文の図で示す。", "en": "What did the simulation and application find? Show the results in a table with units and a figure from the paper."},
+                  "cap": 10, "types": ["estimate", "mechanism", "comparison", "test", "table", "figure"]
+                },
+                {
+                  "id": "practice",
+                  "label": {"ja": "（ウ）実証の実務への含意", "en": "(c) Implications for empirical practice"},
+                  "prompt": {"ja": "実証研究者はいつこの手法を使い、何を計算、比較または報告するか。", "en": "When should applied researchers use the method, and what should they compute, compare, or report?"},
+                  "cap": 5, "types": ["implication", "mechanism"]
+                }
+              ]
+            },
+            {
+              "names": {"ja": "なぜトップジャーナルに載ったか", "en": "Why a top journal?"},
+              "slots": [
+                {
+                  "id": "publication_verdict",
+                  "prompt": {"ja": "どの応用に共通する問題を解き、何を既存の手法より直接測り、どのデータと計算で実装できるかを述べる。", "en": "How broadly does the problem arise, what can the new method measure directly, and what data and computation make it feasible?"},
+                  "cap": 3, "types": ["verdict"]
+                }
+              ]
+            }
+          ],
+          "tables": {
+            "results": {"ja": ["設計・対象", "結果変数", "推定値", "標準誤差", "大きさの意味"], "en": ["Design or setting", "Outcome", "Estimate", "Standard error", "Magnitude"]}
+          },
+          "result_measurements": [2, 3],
+          "required_types": {"estimator": ["equation", "mechanism"], "results": ["estimate", "table", "figure"], "practice": ["implication"]},
+          "main_slot": "theorem"
+        },
         "required_slots": ["question", "economic_importance", "policy_importance", "case_selection", "estimand", "estimator", "asymptotics", "summary", "guarantees", "simulation", "application", "interpretation", "practice", "publication_verdict", "design_evaluation"],
         "optional_slots": [],
         "default_order": ["question", "economic_importance", "policy_importance", "case_selection", "estimand", "estimator", "asymptotics", "summary", "guarantees", "simulation", "application", "interpretation", "practice", "publication_verdict", "design_evaluation"],

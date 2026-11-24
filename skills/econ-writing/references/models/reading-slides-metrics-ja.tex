@@ -1,9 +1,6 @@
+% ers-reading {"genre": "reading_deck", "format": "beamer"}
 % !TEX program = lualatex
-% Model reading deck (Japanese), rubric 1-5, metrics variant. Source: Frandsen, Lefgren and Leslie (2023), AER 113(1), 253-277.
-% ERS: econ-literature (saved passages) -> econ-writing reading deck, econometrics type -> harness/slop.py fix
-% Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 32pt, frame titles 36pt (template Japanese switch).
 \documentclass[unicode, t, 12pt, aspectratio=169, unknownkeysallowed]{beamer}
-%\includeonlyframes{current}
 
 \usepackage{color}
 \usepackage{luatexja}
@@ -25,22 +22,10 @@
 \setbeamercolor{frametitle}{bg=Waseda}
 \geometry{paperwidth=960bp,paperheight=540bp}
 \setbeamersize{text margin left=54bp,text margin right=54bp}
-%% BEGIN LANGUAGE
-% Japanese decks set larger type: a Japanese character carries more content than a Latin one.
-\newif\ifersjapanese
-\ersjapanesetrue
-%% END LANGUAGE
-\ifersjapanese
-  \newcommand{\ersbodyfontsize}{32}\newcommand{\ersbodyleading}{40}
-  \newcommand{\ersframetitlefont}{\fontsize{36}{44}\selectfont}
-  \newcommand{\erstitlefont}{\fontsize{44}{54}\selectfont}
-  \DeclareMathSizes{32}{32}{22}{16}
-\else
-  \newcommand{\ersbodyfontsize}{28}\newcommand{\ersbodyleading}{35}
-  \newcommand{\ersframetitlefont}{\fontsize{32}{40}\selectfont}
-  \newcommand{\erstitlefont}{\fontsize{40}{48}\selectfont}
-  \DeclareMathSizes{28}{28}{20}{14}
-\fi
+\newcommand{\ersbodyfontsize}{28}\newcommand{\ersbodyleading}{35}
+\newcommand{\ersframetitlefont}{\fontsize{32}{40}\selectfont}
+\newcommand{\erstitlefont}{\fontsize{40}{48}\selectfont}
+\DeclareMathSizes{28}{28}{20}{14}
 \makeatletter
 \renewcommand\normalsize{\@setfontsize\normalsize{\ersbodyfontsize}{\ersbodyleading}}
 \makeatother
@@ -58,112 +43,129 @@
 \setbeamerfont{footnote}{size=\normalsize}
 \AtBeginDocument{\normalsize}
 
-%% MODEL ADDITIONS (model content uses the template format above)
-\usepackage{tikz}
-\definecolor{Control}{HTML}{9A9A9A}
-\newcommand{\ersbig}{\fontsize{60}{66}\selectfont\bfseries}
-% Three headline numbers: \erstiles{n1}{label1}{n2}{label2}{n3}{label3}
-\newcommand{\erstile}[3]{%
-  \draw[Waseda,line width=2bp,rounded corners=10bp] (#1,0) rectangle ++(268,250);
-  \node[Waseda] at (#1+134,170) {\ersbig #2};
-  \node[text width=236bp,align=center] at (#1+134,70) {#3};}
-\newcommand{\erstiles}[6]{%
-  \begin{tikzpicture}[x=1bp,y=1bp]
-    \erstile{0}{#1}{#2}\erstile{284}{#3}{#4}\erstile{568}{#5}{#6}
-  \end{tikzpicture}}
-\title{読解：裁判官固定効果を裁く}
-\subtitle{Frandsen, Lefgren and Leslie (2023)}
-\author{論文読解会}
-\institute{\textit{American Economic Review} 113(1)、2023年}
+%% BEGIN TITLE
+\title{Sigstad（2026）｜裁判官の票と処置効果の重み}
 \date{}
+%% END TITLE
+
+%%%%% SLOTS
+\providecommand{\slot}[1]{{\color{gray}\itshape\ensuremath{\langle}#1\ensuremath{\rangle}}}
+%%%%% DOCUMENT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \usepackage{amsmath}
 \begin{document}
 
 \begin{frame}[plain,b]
-  \titlepage
+ \vfill{\usebeamerfont{title}\inserttitle}\vfill
 \end{frame}
 
-% ers-structure {"genre":"reading_deck","research_type":"econometrics","language":"ja","format":"beamer","exhibit_ids":["judge_iv_restriction","detention_and_conviction"],"storyline_id":"judge_iv"}
-
-\begin{frame}{研究課題：裁判官IVは処置効果を識別するか}
-% ers-slot {"slot":"question","primary_message_id":"question","message_role":"question","exhibit_ids":[],"quantities":[]}
-裁判官IVは処置効果を測っているか
+%% BEGIN BODY
+\begin{frame}{裁判官の順位の逆転は推定値をどれほど変えるか}
+同じ事件への裁判官の票から厳しさの順位の逆転をどれほど観察でき、その逆転は裁判官の割当てで推定する処置効果をどれほど変えるか。
 \end{frame}
 
-\begin{frame}{経済機構：処置効果を識別するには追加の仮定が要る}
-% ers-slot {"slot":"economic_importance","primary_message_id":"economic_importance","message_role":"motivation","exhibit_ids":[],"quantities":[],"supporting_slots":["policy_importance","case_selection"]}
-  \begin{itemize}
-    \item 無作為な割当ては裁判官の効果を識別する
-    \item 処置効果には除外制約と単調性も要る
-    \item 既存の検定は効果一定か既知の順序を課す
-  \end{itemize}
+\begin{frame}{単独審理では担当裁判官の判断が残る}
+単独審理に残る判断は担当裁判官一人のものなので、同一事件での厳しさの順位は合議の個別票を集めて初めて比較できる。
 \end{frame}
 
-\begin{frame}{統計的設定と推定対象：裁判官ごとの勾留率と有罪率}
-% ers-slot {"slot":"estimand","primary_message_id":"estimand","message_role":"definition","exhibit_ids":[],"quantities":[]}
-  \begin{itemize}
-    \item 裁判官ごとに帰結の平均と処置率が観測できる
-    \item NYCの重罪事件244,750件，裁判官256人，2009--2013年
-    \item 処置は公判前の勾留，帰結は有罪判決
-  \end{itemize}
+\begin{frame}{厳しさの順位が逆転すると負の重みが生じる}
+裁判官が犯罪の種類や証拠の重みをそれぞれの基準で評価すると、普段は厳しい裁判官がある事件では寛大な裁判官よりも被告に有利な判断を下す。その逆転が処置を選んだ裁判官の平均の厳しさまで逆転させると、その事件の処置効果には二段階最小二乗法で負の重みが付く。
 \end{frame}
 
-\begin{frame}{検定：標準化した乖離の最大値を最小化する}
-% ers-slot {"slot":"estimator","primary_message_id":"estimator","message_role":"estimator","exhibit_ids":[],"quantities":[]}
-  \begin{itemize}
-    \item 裁判官ごとに $Y$ と $D$ の平均をとる
-    \item 傾きの上限の下で $Y\pm KD$ の最大誤差を最小化
-    \item 臨界値は二変量正規の乖離の最大値
-  \end{itemize}
+\begin{frame}{合議票から処置効果の重みを調べられる}
+収監や公判前勾留の研究者は、同じ事件に対する複数の票から、裁判官の割当てを使う推定値がどの事件の効果をどれほど反映するかを調べられる。
 \end{frame}
 
-\begin{frame}{識別：裁判官ごとの平均値は傾きの上限を満たす}
-% ers-slot {"slot":"asymptotics","primary_message_id":"asymptotics","message_role":"assumption","exhibit_ids":["judge_iv_restriction"],"quantities":[]}
-  \vspace{6bp}
-  \[ E[Y_i\mid J_i=j,X_i=x]=\varphi_x(p_{j,x}) \]
-  $i$ は事件、$Y_i$ は帰結、$J_i$ は担当裁判官、$X_i$ は割当前の属性、$E$ は期待値を指す。$p_{j,x}$ は裁判官 $j$ と属性 $x$ の組の勾留率、$\varphi_x$ は勾留率から平均の帰結を求める関数である。
+\begin{frame}{個別票から厳しさの順位の逆転を測る}
+推定の対象は、裁判官の票が割れた事件で普段の厳しさの順位が逆転する割合と、そうした事件に二段階最小二乗法が与える重みである。合議体の個別票は同一事件で誰が処置に賛成したかを示すため、各裁判官の普段の賛成率と事件内の投票を直接比較できる。合議によって順位に沿う意見対立と順位が逆転する意見対立が同じ割合で減るとき、合議票で測った逆転率は単独審理の逆転率に一致する。
 \end{frame}
 
-\begin{frame}{理論的性質：検定は漸近サイズを保つ}
-% ers-slot {"slot":"guarantees","primary_message_id":"guarantees","message_role":"theorem","exhibit_ids":[],"quantities":[],"supporting_slots":["summary"]}
-  \begin{itemize}
-    \item 定理2：有限で固定された裁判官の集合では棄却確率は $\alpha$ 以下
-    \item 定理3：2SLS＝加重処置効果＋直接効果
-    \item 平均的な単調性と除外で適切な加重平均になる
-  \end{itemize}
+\begin{frame}{共分散の符号が重みの符号を決める}
+推定量は合議体ごとに検察側に賛成した票の割合で各裁判官の厳しさを測り、事件内の賛否との共分散を厳しさの分散で割る。
 \end{frame}
 
-\begin{frame}{模擬：裁判官当たりの件数が少ないと過剰に棄却する}
-% ers-slot {"slot":"simulation","primary_message_id":"simulation","message_role":"comparison","exhibit_ids":[],"quantities":[]}
-  \begin{itemize}
-    \item 名目5\%で棄却率4.65--7.00\%
-    \item 30件未満では過大に棄却する
-  \end{itemize}
+\begin{frame}{裁判官の賛成率と事件内の賛否で重みを求める}
+$$w_i=\frac{\operatorname{Cov}_J(\hat p(J),D_{iJ})}{\operatorname{Var}_J(\hat p(J))}$$
+
+{\fontsize{17}{21}\selectfont\begin{tabular}{p{0.300\linewidth}p{0.300\linewidth}p{0.300\linewidth}}
+記号 & 意味 & 単位 or 値域 \\
+\hline
+$w_i$ & 事件に付く二段階最小二乗法の推定上の重み & 無次元 \\
+$i$ & 事件 & 事件番号 \\
+$J$ & 事件に投票した裁判官から無作為に選んだ一人 & 裁判官の識別子 \\
+$p$ & 裁判官の厳しさを表す関数、帽子は検察側への賛成率で推定することを示す & 零から一 \\
+$D_{iJ}$ & 裁判官が事件で検察側に賛成したか & 零または一 \\
+\end{tabular}}
 \end{frame}
 
-\begin{frame}{応用：勾留で有罪率が15ポイント上がる}
-% ers-slot {"slot":"application","primary_message_id":"application","message_role":"comparison","exhibit_ids":["detention_and_conviction"],"quantities":[{"id":"judge_iv_conviction_effect_pp","role":"main"}],"supporting_slots":["interpretation"]}
-  \vspace{24bp}
-  \erstiles{+15}{有罪率，2SLS\newline （標準誤差3）}{0.882}{$K=1$ での\newline $p$ 値}{0.013}{$K=0.4$ での\newline $p$ 値}
-
-勾留で有罪判決が増える。効果の上限を狭めると検定は棄却する。
+\begin{frame}{無作為な割当ては処置効果の加重平均を与える}
+無作為に割り当てられた裁判官が処置を通じて結果を変え、裁判官間の処置率にばらつきがある場合、標本を増やすと二段階最小二乗推定量は処置効果の加重平均に収束する。サンパウロの投票順序を使う分析は、最後に投票する裁判官が加わる前後で、厳しさの順位に沿う対立と逆転する対立がどの程度表に出るかを比較する。
 \end{frame}
 
-\begin{frame}{実務：担当件数を示し傾きの上限の根拠を述べる}
-% ers-slot {"slot":"practice","primary_message_id":"practice","message_role":"consequence","exhibit_ids":[],"quantities":[]}
-\begin{itemize}
-  \item 件数を報告し，$K$ の根拠とサブグループ別の第一段階を示す
-  \end{itemize}
+\begin{frame}{模擬標本でも裁判官の順位を推定し直す}
+模擬標本は裁判官ごとの賛成率と対立の割合に実測値を使い、事件を抽出し直すたびに厳しさの順位と逆転率を推定する。著者はサンパウロ州の控訴裁判所で個別票を集め、ブラジルの上級裁判所と米国の連邦最高裁判所の資料でも同じ集計を行った。
 \end{frame}
 
-\begin{frame}{掲載の判定：異質な効果を許す検定がAERに掲載}
-% ers-slot {"slot":"publication_verdict","primary_message_id":"publication_verdict","message_role":"judgment","exhibit_ids":[],"quantities":[],"supporting_slots":["design_evaluation"]}
-異質な処置効果を許し、裁判官の処置率を推定して使える初の検定を示した。
-
-  \begin{itemize}
-    \item 異質な効果，推定された傾向，裁判官2人で使える
-    \item サイズの定理，シミュレーション，代表的な応用
-  \end{itemize}
+\begin{frame}{偏りは負の重みの総量と処置効果の差で決まる}
+命題の重みは、処置に賛成する裁判官の平均の厳しさが反対する裁判官の平均以上の事件で非負となる。負の重みが付く事件で処置効果がより大きいほど、その重みの総量に比例して、二段階最小二乗推定値が正の重みを再正規化した平均より低くなる。
 \end{frame}
+
+\begin{frame}{サンパウロでは順位の逆転より負の重みが少ない}
+再抽出で求めた順位逆転率の偏りは、サンパウロの合議票を使うと−0.34ポイントになった。サンパウロでは、票が割れた事件の34.6\%で裁判官の順位が逆転し、10.6\%で負の重みが付いた。負の重みを受ける事件の処置効果がほかの事件の倍になる例では、サンパウロの推定値は正の重みを再正規化した平均より約9\%低くなる。
+\end{frame}
+
+\begin{frame}{模擬標本では順位を推定する影響が小さい}
+模擬標本で測った偏りと合議票から求めた逆転率（表2・表B.4（補足付録））
+
+{\fontsize{17}{21}\selectfont\begin{tabular}{p{0.180\linewidth}p{0.180\linewidth}p{0.180\linewidth}p{0.180\linewidth}p{0.180\linewidth}}
+設計・対象 & 結果変数 & 推定値 & 標準誤差 & 大きさの意味 \\
+\hline
+再抽出（サンパウロ） & 順位逆転率の偏り & −0.34ポイント & — & 順位を推定するために逆転率がわずかに下がる \\
+サンパウロ州控訴裁判所 & 少なくとも一組の順位が逆転した事件の割合 & 34.6\% & 1.5ポイント & 票が割れた事件のおよそ三分の一を占める \\
+ブラジル上級裁判所 & 少なくとも一組の順位が逆転した事件の割合 & 48.7\% & 8.1ポイント & 票が割れた事件のおよそ半数を占める \\
+米国連邦最高裁判所 & 少なくとも一組の順位が逆転した事件の割合 & 41.9\% & 1.5ポイント & 票が割れた事件のおよそ四割を占める \\
+\end{tabular}}
+\end{frame}
+
+\begin{frame}{合議票から負の重みが付く頻度を測る}
+模擬標本で測った偏りと合議票から求めた逆転率（表2・表B.4（補足付録））
+
+{\fontsize{17}{21}\selectfont\begin{tabular}{p{0.180\linewidth}p{0.180\linewidth}p{0.180\linewidth}p{0.180\linewidth}p{0.180\linewidth}}
+設計・対象 & 結果変数 & 推定値 & 標準誤差 & 大きさの意味 \\
+\hline
+サンパウロ州控訴裁判所 & 負の重みを受ける事件の割合 & 10.6\% & 1.1ポイント & 票が割れた事件のおよそ一割を占める \\
+ブラジル上級裁判所 & 負の重みを受ける事件の割合 & 9.2\% & 3.2ポイント & 票が割れた事件のおよそ一割を占める \\
+米国連邦最高裁判所 & 負の重みを受ける事件の割合 & 3.8\% & 0.5ポイント & 票が割れた事件のおよそ二十六分の一を占める \\
+\end{tabular}}
+\end{frame}
+
+\begin{frame}{各裁判所で順位の逆転は負の重みより多い}
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{reading-metrics-results.png}
+
+表2から作図　順位が逆転した事件と負の重みを受ける事件の割合
+
+棒は票が割れた事件のうち、順位が逆転した割合と負の重みが付いた割合を示す。負の重みが付いた割合は、三つの裁判所のいずれでも順位が逆転した割合を下回る。
+\end{frame}
+
+\begin{frame}{事件ごとの重みから推定値の変化を計算できる}
+合議票を入手できる研究者は事件ごとの重みを計算し、負の重みの総量に処置効果の差を掛けて、裁判官の割当てを使う推定値がどれほど変わるかを示せる。
+\end{frame}
+
+\begin{frame}{合議票から裁判官の割当てによる推定を評価できる}
+同じ事件で投票を比較する方法は、収監や勾留の研究で、順位が逆転する頻度と推定値のずれをそれぞれ数量で示す。個別票は裁判官全員の判断を事件ごとに記録するため、普段の厳しさの順位と事件ごとの判断を直接照合できる。研究者は個別票を記録する裁判所で、賛成票の割合と事件内の賛否を集計すれば、処置効果を推定する前に重みを調べられる。
+\end{frame}
+%% END BODY
+
+\appendix
+
+%% BEGIN BIBLIOGRAPHY
+\IfFileExists{../bibliography.bib}{
+\begin{frame}{References}
+    \normalsize
+    \bibliography{../bibliography}  % Bibliography file (usually '*.bib')
+    \bibliographystyle{../paper/ecta-fullname} % Style BST file
+
+\end{frame}
+}{}
+%% END BIBLIOGRAPHY
 
 \end{document}

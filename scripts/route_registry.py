@@ -1,4 +1,5 @@
 """Retrieve stable operation/rule IDs from the three authoritative registries."""
+import hashlib
 import json
 import re
 import ast
@@ -868,13 +869,17 @@ def markdown_sections(text):
     return lines, headings
 
 
+# A body that passed for these exact bytes and locator passes again; the key holds the body's hash.
+VALIDATED_BODIES = set()
+
+
 def validate_rule_bodies(routes, rule_ids, read_resource, origin='registry'):
     """Validate every required locator against the actual resource bytes.
 
     Whole-resource selects a range, not a waiver of dependent section bodies.
     Non-Markdown resources are checked in their own syntax, never as headings.
     """
-    cache, verified = {}, set()
+    cache, verified, raws = {}, set(), {}
     for rule_id in rule_ids:
         rule_selection(routes, rule_id, origin)
         rule = routes['rules'][rule_id]
@@ -885,9 +890,17 @@ def validate_rule_bodies(routes, rule_ids, read_resource, origin='registry'):
         try:
             if (rid, sid) in verified:
                 continue
-            if rid not in cache:
+            if rid not in raws:
                 raw = read_resource(rid)
                 text = raw.decode('utf-8') if isinstance(raw, bytes) else raw
+                raws[rid] = text, (hashlib.sha256(text.encode('utf-8')).hexdigest() if isinstance(text, str) else None)
+            text, digest = raws[rid]
+            memo_key = (digest, Path(path).suffix.lower(), json.dumps(locator, sort_keys=True, default=str),
+                        json.dumps(routes['sections'][rid], sort_keys=True, default=str) if locator.get('whole_resource') else '')
+            if digest is not None and memo_key in VALIDATED_BODIES:
+                verified.add((rid, sid))
+                continue
+            if rid not in cache:
                 if not isinstance(text, str) or not text.strip():
                     raise ValueError('empty resource body')
                 if any(ord(char) < 32 and char not in '\t\n\r\f' or ord(char) == 127 for char in text):
@@ -906,6 +919,7 @@ def validate_rule_bodies(routes, rule_ids, read_resource, origin='registry'):
             text, suffix, lines, headings = cache[rid]
             if suffix != '.md':
                 verified.add((rid, sid))
+                VALIDATED_BODIES.add(memo_key)
                 continue
             if locator.get('whole_resource'):
                 missing = [section['heading'] for section in routes['sections'][rid].values()
@@ -972,6 +986,7 @@ def validate_rule_bodies(routes, rule_ids, read_resource, origin='registry'):
                        for char in ''.join(content)):
                 raise ValueError('section has no non-generated body')
             verified.add((rid, sid))
+            VALIDATED_BODIES.add(memo_key)
         except (OSError, ValueError, SyntaxError, UnicodeError, KeyError) as error:
             raise ValueError(f'Missing required rule {rule_id}; required section {needed}; operation {origin}; source {path}: {error}') from error
 

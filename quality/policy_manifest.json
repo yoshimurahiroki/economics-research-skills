@@ -1299,7 +1299,7 @@
     },
     "route_registry": {
       "path": "scripts/route_registry.py",
-      "sha256": "d8e4ab726bf2ded96410f8eb1f0012cffa3036b867dab9edcdb97e7f46089199"
+      "sha256": "9091ce70a36b94ca92afd778571fdfb028f09c6c3ffc7370383a2315f9514196"
     },
     "state": {
       "path": "harness/state.py",

@@ -58,6 +58,7 @@
     {"glob": "harness/policy_assets.py", "ids": ["A14", "E3"]},
     {"glob": "harness/project_board.py", "ids": ["A10", "C8", "E4"]},
     {"glob": "harness/promotion.py", "ids": ["A12", "E4"]},
+    {"glob": "harness/check_cache.py", "ids": ["A12", "E4"]},
     {"glob": "harness/publication.md", "ids": ["D1", "D7", "D8"]},
     {"glob": "harness/regulated_prose.py", "ids": ["B5", "C1", "C7", "C9", "D10"]},
     {"glob": "harness/reproduction.py", "ids": ["D1", "E4"]},

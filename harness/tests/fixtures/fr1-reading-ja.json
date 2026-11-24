@@ -1,0 +1,252 @@
+{
+  "record": {
+    "schema": "ers-claim-record-v2",
+    "genre": "reading_notes",
+    "research_type": "empirical",
+    "language": "ja",
+    "title": "配車の待ち時間と乗客の行動",
+    "slots": {
+      "question": [
+        {
+          "id": "q",
+          "type": "question",
+          "text": "利用客は待ち時間が延びると予約を取り消すか。",
+          "source": "§III",
+          "numbers": []
+        }
+      ],
+      "economic_policy": [
+        {
+          "id": "choice",
+          "type": "mechanism",
+          "text": "利用客は待ち時間と移動の便益を比べる。",
+          "source": "§III",
+          "numbers": []
+        },
+        {
+          "id": "service",
+          "type": "implication",
+          "text": "市は配車の間隔を縮めて予約の取消しを減らせる。",
+          "source": "§III",
+          "numbers": []
+        }
+      ],
+      "economic_value": [
+        {
+          "id": "value",
+          "type": "mechanism",
+          "text": "移動を急ぐ人は待ち時間が延びると代わりの交通手段を探す。",
+          "source": "§III",
+          "numbers": []
+        }
+      ],
+      "case_selection": [
+        {
+          "id": "setting",
+          "type": "data",
+          "text": "市の配車は受付番号で乗車予定を振り分ける。",
+          "source": "§III",
+          "numbers": []
+        }
+      ],
+      "model": [
+        {
+          "id": "model",
+          "type": "mechanism",
+          "text": "乗客は目的地に早く着く便益が追加の運賃を上回ればタクシーに乗る。",
+          "source": "§III",
+          "numbers": []
+        }
+      ],
+      "data": [
+        {
+          "id": "data",
+          "type": "table",
+          "text": "配車の記録",
+          "source": "§II",
+          "numbers": [],
+          "rows": [
+            [
+              "市の配車記録",
+              "予約",
+              "調査期間全体",
+              "予約と乗車を照合"
+            ]
+          ]
+        }
+      ],
+      "estimation": [
+        {
+          "id": "eq",
+          "type": "equation",
+          "text": "$$Y_i=\\beta D_i$$",
+          "source": "§III",
+          "numbers": [],
+          "symbols": [
+            [
+              "$Y_i$",
+              "予約の取消し",
+              "0または1"
+            ],
+            [
+              "$i$",
+              "予約",
+              "予約番号"
+            ],
+            [
+              "$\\beta$",
+              "待ち時間の効果",
+              "確率差"
+            ],
+            [
+              "$D_i$",
+              "長い待ち時間",
+              "0または1"
+            ]
+          ]
+        }
+      ],
+      "identification": [
+        {
+          "id": "design",
+          "type": "identification",
+          "text": "著者は受付番号による配車で長い待ち時間に割り当てられた予約を比べる。",
+          "source": "§III",
+          "numbers": [],
+          "design": {
+            "kind": "rct",
+            "assignment": "受付番号による配車",
+            "unit": "予約",
+            "variation": "長い待ち時間"
+          }
+        }
+      ],
+      "results": [
+        {
+          "id": "effect",
+          "type": "estimate",
+          "text": "配車の遅れは予約の取消しを増やした。",
+          "source": "§III",
+          "numbers": []
+        },
+        {
+          "id": "mechanism",
+          "type": "mechanism",
+          "text": "著者は夕方の取消しの増加を帰宅手段の乗り換えと解釈する。",
+          "source": "§III",
+          "numbers": []
+        },
+        {
+          "id": "results",
+          "type": "table",
+          "text": "主な推定値",
+          "source": "表2",
+          "numbers": [],
+          "rows": [
+            [
+              "予約の取消し",
+              "+0.10",
+              "0.03",
+              "0.20",
+              "平均の半分"
+            ]
+          ]
+        },
+        {
+          "id": "figure",
+          "type": "figure",
+          "text": "時間帯と取消し",
+          "source": "図1",
+          "numbers": [],
+          "figure": {
+            "file": "dispatch.png",
+            "explanation": [
+              "横軸は予約を受け付けた時刻を表し、縦軸は予約を取り消した割合である。",
+              "帰宅時間帯は昼間よりも取消しの割合が高くなった。"
+            ]
+          }
+        }
+      ],
+      "policy_implication": [
+        {
+          "id": "policy",
+          "type": "implication",
+          "text": "市は取消しが集中する時間帯に配車を増やせる。",
+          "source": "§III",
+          "numbers": []
+        }
+      ],
+      "publication_verdict": [
+        {
+          "id": "verdict",
+          "type": "verdict",
+          "text": "著者は同じ停留所への予約を受付番号で振り分けて待ち時間の効果を測った。",
+          "source": "§III",
+          "numbers": []
+        },
+        {
+          "id": "data_verdict",
+          "type": "verdict",
+          "text": "配車会社は未乗車の予約も記録するため、取消しが乗車前のどの時刻に起きたかを追える。",
+          "source": "§III",
+          "numbers": []
+        },
+        {
+          "id": "method_verdict",
+          "type": "verdict",
+          "text": "回帰は近い時刻に予約した客の間で待ち時間の効果を捉える。",
+          "source": "§III",
+          "numbers": []
+        }
+      ]
+    }
+  },
+  "old_claims": [
+    {
+      "paper": "Adger2026-The_effect_of_field_training_officers_on_police_use_of_forcerevisionsaer",
+      "slot": "results",
+      "text": "掲載版の表3と改訂稿の表3は，主推定の対象件数と各列の係数および標準誤差が一致する．",
+      "error": "document-meta"
+    },
+    {
+      "paper": "Gonçalves2026-Community_engagement_and_public_safety_-_Evidence_from_crime_enforcement_targeting_immigrantsCommunityEngagementCr",
+      "slot": "results",
+      "text": "掲載版とこの稿の表2は，ヒスパニック住民の被害と通報に関する推定値および標準誤差が一致する．",
+      "error": "document-meta"
+    },
+    {
+      "paper": "Dahl2026-Why_is_workplace_sexual_harassment_underreported_-_The_value_of_outside_options_amid_the_threat_of_retaliation",
+      "slot": "data",
+      "text": "郡の失業を使う分析には1995–2016年に米国の連邦・州の雇用差別担当機関が処理したセクハラ申告194,879件を用いた．",
+      "error": "explicit subject"
+    },
+    {
+      "paper": "Dahl2026-Why_is_workplace_sexual_harassment_underreported_-_The_value_of_outside_options_amid_the_threat_of_retaliation",
+      "slot": "data",
+      "text": "根拠認定率は，労働者が提出した個々の申告から求める．",
+      "error": "explicit subject"
+    },
+    {
+      "paper": "Dahl2026-Why_is_workplace_sexual_harassment_underreported_-_The_value_of_outside_options_amid_the_threat_of_retaliation",
+      "slot": "data",
+      "text": "連邦・州の担当機関の申告処理記録に，申告時の郡別失業統計を対応させる．",
+      "error": "explicit subject"
+    },
+    {
+      "paper": "Dahl2026-Why_is_workplace_sexual_harassment_underreported_-_The_value_of_outside_options_amid_the_threat_of_retaliation",
+      "slot": "results",
+      "text": "郡の失業率が1ポイント高いとセクハラ申告の根拠認定率は0.074ポイント高く，元の失業者数の係数16.6に対する標準誤差は4.56である（いずれも億分の1単位）．",
+      "error": "measurement units",
+      "units": [
+        "percentage point"
+      ]
+    }
+  ],
+  "combined": "利用客は待ち時間と移動の便益を比べるため、市は配車の間隔を縮めることで予約の取消しを減らせる。",
+  "vague_verdict": "論文は重要な発見を報告した。",
+  "weakness_list": "論文は調査の弱点を列挙する。",
+  "extra_verdict": "論文は配車の仕組みを調べた。",
+  "untraced": "市は空港に橋を架けた。",
+  "too_many": "配車の遅れは3人の予約のうち2件を5件に増やした。",
+  "unrelated": "市は港に住宅団地を建てた。"
+}

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check the claim validator, trace, and deletion-first repair."""
 from copy import deepcopy
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 import claim_record
@@ -122,6 +123,70 @@ def f5a(record, good):
     print('F5a equations, identification, reasons, conditions, repetition and editorial fixtures: passed')
 
 
+def fr1():
+    fixture_path = FIXTURES / 'fr1-reading-ja.json'
+    fixture = claim_record.read(fixture_path)
+    root = FIXTURES.resolve().parents[2]
+    trace = claim_record.read(root / 'quality/trace.json')
+    entry = next(row for row in trace['patterns']
+                 if fnmatchcase(fixture_path.resolve().relative_to(root).as_posix(), row['glob']))
+    assert {'D7', 'D11'} <= set(entry['ids']) and 'D12' in entry['ledger_ids'], entry
+    record = fixture['record']
+    ordered = claim_record.validate(record)
+    lines = {claim['id']: f"{claim['text']} <!-- c:{claim['id']} -->" for _, claim in ordered
+             if claim['type'] not in claim_record.EXHIBITS}
+    lines['choice'] = fixture['combined'] + ' <!-- c:choice,service -->'
+    del lines['service']
+    good = '\n'.join(lines.values())
+    body, report = claim_record.check(record, good)
+    assert report['pass'] and len(report['trace']) == len(ordered), report
+    layout = claim_record.empirical_layout()
+    assert '## 2. ' + layout['groups'][1]['names']['ja'] in body
+    assert body.count('\n### ') == 9
+    for columns in layout['tables'].values():
+        assert '| ' + ' | '.join(columns['ja']) + ' |' in body
+    assert '](dispatch.png)' in body
+    assert 'economic_value:' in claim_record.writer_prompt(record, ordered)
+
+    for case in fixture['old_claims']:
+        invalid = deepcopy(record)
+        slot = case['slot']
+        evidence = {'units': case['units']} if 'units' in case else {}
+        invalid['slots'][slot].insert(0, row('old', 'data' if slot == 'data' else 'estimate', case['text'], **evidence))
+        reject(invalid, case['error'])
+    for slot, kinds, message in (
+        ('economic_value', {'mechanism'}, 'required slots: economic_value'),
+        ('results', {'table'}, 'required types: table'),
+        ('results', {'figure'}, 'required types: figure'),
+        ('results', {'mechanism'}, 'required types: mechanism'),
+    ):
+        invalid = deepcopy(record)
+        invalid['slots'][slot] = [claim for claim in invalid['slots'][slot] if claim['type'] not in kinds]
+        reject(invalid, message)
+    invalid = deepcopy(record)
+    invalid['slots']['estimation'][0]['symbols'].pop()
+    reject(invalid, 'undefined equation symbols')
+    invalid = deepcopy(record)
+    invalid['slots']['publication_verdict'][0]['text'] = fixture['vague_verdict']
+    reject(invalid, 'regulated claim text')
+    invalid['slots']['publication_verdict'][0]['text'] = fixture['weakness_list']
+    reject(invalid, 'editorial evaluation')
+    invalid = deepcopy(record)
+    invalid['slots']['publication_verdict'].append(row('extra', 'verdict', fixture['extra_verdict']))
+    reject(invalid, 'expected 1 to 3 claims')
+    for draft, code in (
+        (fixture['untraced'] + '\n' + good, 'untraced_sentence'),
+        (good.replace('c:choice,service', 'c:choice,missing'), 'unknown_marker'),
+        (good.replace('c:choice,service', 'c:choice,choice'), 'duplicate_marker'),
+        (good.replace(record['slots']['results'][0]['text'], fixture['too_many']),
+         'too_many_numbers'),
+        (good.replace(record['slots']['results'][0]['text'], fixture['unrelated']), 'low_overlap'),
+    ):
+        _, report = claim_record.check(record, draft)
+        assert [hit['code'] for hit in report['removed']] == [code], report
+    print('FR1 framework, union trace, published-source claims, exhibits and symbol-table fixtures: passed')
+
+
 def main():
     record_path = FIXTURES / 'p15-heller-record.json'
     old = FIXTURES / 'p15-heller-old.md'
@@ -177,6 +242,7 @@ def main():
     assert not report['flagged'], report
     print('P15 claim record, old-explainer forms, trace and deletion-first repair: passed')
     f5a(record, good)
+    fr1()
     for name, expected in (('fail', ['ja-da-ending']), ('pass', [])):
         path = FIXTURES / f'fz1-da-{name}-ja.md'
         hits = slop.delivery_rhythm(path.read_text(encoding='utf-8'), path)

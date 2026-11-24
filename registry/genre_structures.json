@@ -534,6 +534,113 @@
     },
     "reading_notes": {
       "empirical": {
+        "claim_layout": {
+          "schema": "ers-claim-record-v2",
+          "groups": [
+            {
+              "names": {"ja": "研究の問い", "en": "Research question"},
+              "slots": [
+                {
+                  "id": "question",
+                  "prompt": {"ja": "論文が答える問いは何か。一文の疑問形で述べる。", "en": "What question does the paper answer? Use one interrogative sentence."},
+                  "cap": 1, "types": ["question"]
+                }
+              ]
+            },
+            {
+              "names": {"ja": "なぜこの問いか", "en": "Why this question?"},
+              "slots": [
+                {
+                  "id": "economic_policy",
+                  "label": {"ja": "（ア-a）経済学の論点と政策の論点", "en": "(a-a) Economic and policy issues"},
+                  "prompt": {"ja": "誰の行動がどう変わるか。どの政策判断がその答えを使うか。", "en": "Whose behavior changes, and which policy choice depends on that change?"},
+                  "cap": 4, "types": ["mechanism", "implication"]
+                },
+                {
+                  "id": "economic_value",
+                  "label": {"ja": "（ア-b）背後にある経済学と探究の価値", "en": "(a-b) The economics and the value of investigating it"},
+                  "prompt": {"ja": "政策の効果を測ることで、他の場面にも通じるどの関係が分かるか。", "en": "What economic relationship does the estimate reveal beyond this policy?"},
+                  "cap": 4, "types": ["mechanism", "comparison", "estimate"]
+                },
+                {
+                  "id": "case_selection",
+                  "label": {"ja": "（イ）なぜこの対象・文脈か", "en": "(b) Why this setting?"},
+                  "prompt": {"ja": "対象の制度や記録は、どの比較や測定を可能にするか。", "en": "What does this setting let the authors compare or measure?"},
+                  "cap": 4, "types": ["mechanism", "data", "comparison"]
+                }
+              ]
+            },
+            {
+              "names": {"ja": "どう答えたか", "en": "How did the authors answer?"},
+              "slots": [
+                {
+                  "id": "model",
+                  "label": {"ja": "（ア）理論", "en": "(a) Theory"},
+                  "prompt": {"ja": "誰が何を選び、どの便益と費用がその判断を変えるか。理論から何を予測するか。", "en": "Who chooses what, how do payoffs affect that choice, and what does the theory predict?"},
+                  "cap": 6, "types": ["mechanism", "equation", "comparison"]
+                },
+                {
+                  "id": "data",
+                  "label": {"ja": "（イ）データ", "en": "(b) Data"},
+                  "prompt": {"ja": "何を観察し、どの期間を調べ、誰の記録をどのように取得・接続したか。", "en": "What are the sources, observation units, periods, and collection or linkage methods?"},
+                  "cap": 5, "types": ["data", "table"]
+                },
+                {
+                  "id": "estimation",
+                  "label": {"ja": "（ウ-a）推定の種類と主要な変数", "en": "(c-a) Estimation and main variables"},
+                  "prompt": {"ja": "推定の種類と対象は何か。式と記号表で主要な変数を示す。", "en": "What is estimated and how? Show the equation and define its variables and units in a table."},
+                  "cap": 7, "types": ["equation", "data", "mechanism", "estimate"]
+                },
+                {
+                  "id": "identification",
+                  "label": {"ja": "（ウ-b）識別", "en": "(c-b) Identification"},
+                  "prompt": {"ja": "何を比較し、論文が述べるどの制度や行動がその変動を生むか。", "en": "What is the identifying comparison, and which institutional or economic fact in the paper generates the variation?"},
+                  "cap": 8, "types": ["identification", "reason"]
+                }
+              ]
+            },
+            {
+              "names": {"ja": "結果", "en": "Results"},
+              "slots": [
+                {
+                  "id": "results",
+                  "label": {"ja": "（ア）主な結果と著者の解釈", "en": "(a) Main estimates and the authors’ interpretation"},
+                  "prompt": {"ja": "推定量を平均とともに表で示す。図から何が分かり、著者は何が結果を生んだと読むか。", "en": "Show the estimates against their baseline in a table. What does the figure show, and how do the authors explain the estimates?"},
+                  "cap": 10, "types": ["estimate", "mechanism", "comparison", "test", "table", "figure"]
+                },
+                {
+                  "id": "policy_implication",
+                  "label": {"ja": "（イ）政策的含意", "en": "(b) Policy implications"},
+                  "prompt": {"ja": "結果が政策の選び方をどう変えるか。論文の証拠が支える帰結を述べる。", "en": "How does the evidence change a policy choice? State the implication supported by the paper."},
+                  "cap": 4, "types": ["implication"]
+                }
+              ]
+            },
+            {
+              "names": {"ja": "なぜトップジャーナルに載ったか", "en": "Why a top journal?"},
+              "slots": [
+                {
+                  "id": "publication_verdict",
+                  "prompt": {"ja": "どの測定が初めて可能になり、既存研究に欠けたデータや変動をどの設計で生かして問いに答えたか。掲載の判定を支える事実を述べる。", "en": "What was first measured, which missing data or variation did the design exploit, and how does that settle the question?"},
+                  "cap": 3, "types": ["verdict"]
+                }
+              ]
+            }
+          ],
+          "tables": {
+            "data": {"ja": ["出典", "観察単位", "期間", "取得方法"], "en": ["Source", "Observation unit", "Period", "Collection method"]},
+            "results": {"ja": ["結果変数", "推定値", "標準誤差", "比較の基準（平均）", "大きさの意味"], "en": ["Outcome", "Estimate", "Standard error", "Comparison baseline (mean)", "Magnitude"]},
+            "symbols": {"ja": ["記号", "意味", "単位 or 値域"], "en": ["Symbol", "Meaning", "Unit or range"]}
+          },
+          "checks": {
+            "document_meta": "掲載版|刊行版|出版版|公刊版|最終版|初版|改訂版|改訂稿|初稿|草稿|原稿|この稿|旧稿|別稿|(?:論文|文書|ペーパー)の(?:版|ページ)|(?:頁|ページ)番号|[0-9０-９]+\\s*(?:頁|ページ)|\\b(?:published|earlier|later|final|revised|working[- ]paper) version\\b|\\b(?:manuscripts?|drafts?|page\\s+(?:numbers?|\\d+)|pp?\\.\\s*\\d+)\\b",
+            "reporting_fragment": "^[^、，。．]{0,30}(?:率|割合|係数|平均|推定値)は[^。．]*(?:から求める|で算出する)[。．]$",
+            "unit_pattern": "[一二三四五六七八九十百千万億兆0-9]+分の[一二三四五六七八九十0-9]+単位|[+−-]?[0-9][0-9,.]*\\s*(?P<unit>%|‰|パーセント(?:ポイント)?|ポイント|ドル|円|標準偏差|percent(?:age points?)?|pp|dollars?|USD)(?![a-zA-Z])",
+            "unit_aliases": {"パーセント": "%", "percent": "%", "パーセントポイント": "percentage point", "ポイント": "percentage point", "percentage points": "percentage point", "pp": "percentage point", "ドル": "usd", "dollar": "usd", "dollars": "usd", "標準偏差": "standard deviation"},
+            "ja_sentence": {"math_word": "記号", "topic": "は", "subject": "が", "predicates": ["ある", "です", "だ", "か"], "auxiliaries": ["た", "だ", "ない", "ぬ", "れ", "られ"], "question_endings": ["？", "?", "か。", "か．"]}
+          },
+          "overlap": 0.45
+        },
         "required_slots": ["question", "economic_importance", "policy_importance", "case_selection", "model", "data_type", "observation_unit", "data_collection", "estimation", "variables", "identification", "summary", "results", "interpretation", "policy_implication", "publication_verdict", "design_evaluation"],
         "optional_slots": [],
         "default_order": ["question", "economic_importance", "policy_importance", "case_selection", "model", "data_type", "observation_unit", "data_collection", "estimation", "variables", "identification", "summary", "results", "interpretation", "policy_implication", "publication_verdict", "design_evaluation"],

@@ -1,6 +1,6 @@
 {
-  "body_sha256": "9e84aea72fafe8bd982586b5e96a272718b66e5294aadb3c4a4a1080f1f8a314",
-  "final_sha256": "fca11a1c302783737bbaeec5ada1aaf24252e8b58393088d62974c6c1cfe3cb1",
+  "body_sha256": "db84b48dcae6b388044fd4afd2fcfd76604816e21afa4750c4fe2ce976e88534",
+  "final_sha256": "9aa9b75a319adc6b4aed9e1fb5a253ebe91bc7defb42a94f8f202a6dd5739dbc",
   "occurrences": [
     {
       "alias": "bootstrap",
@@ -21,15 +21,15 @@
         }
       ],
       "target": {
-        "end": 4019,
+        "end": 4318,
         "quote": "−0.34",
-        "start": 4014
+        "start": 4313
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 4019,
+        "end": 4318,
         "quote": "",
-        "start": 4019
+        "start": 4318
       },
       "value": "-0.34"
     },
@@ -52,15 +52,15 @@
         }
       ],
       "target": {
-        "end": 4050,
+        "end": 4349,
         "quote": "34.6\\%",
-        "start": 4044
+        "start": 4343
       },
       "unit": "%",
       "unit_target": {
-        "end": 4050,
+        "end": 4349,
         "quote": "\\%",
-        "start": 4048
+        "start": 4347
       },
       "value": "34.6"
     },
@@ -83,15 +83,15 @@
         }
       ],
       "target": {
-        "end": 4068,
+        "end": 4367,
         "quote": "10.6\\%",
-        "start": 4062
+        "start": 4361
       },
       "unit": "%",
       "unit_target": {
-        "end": 4068,
+        "end": 4367,
         "quote": "\\%",
-        "start": 4066
+        "start": 4365
       },
       "value": "10.6"
     },
@@ -114,15 +114,15 @@
         }
       ],
       "target": {
-        "end": 4137,
+        "end": 4436,
         "quote": "9\\%",
-        "start": 4134
+        "start": 4433
       },
       "unit": "%",
       "unit_target": {
-        "end": 4137,
+        "end": 4436,
         "quote": "\\%",
-        "start": 4135
+        "start": 4434
       },
       "value": "9"
     },
@@ -145,15 +145,15 @@
         }
       ],
       "target": {
-        "end": 4441,
+        "end": 4740,
         "quote": "−0.34",
-        "start": 4436
+        "start": 4735
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 4441,
+        "end": 4740,
         "quote": "",
-        "start": 4441
+        "start": 4740
       },
       "value": "-0.34"
     },
@@ -176,15 +176,15 @@
         }
       ],
       "target": {
-        "end": 4520,
+        "end": 4819,
         "quote": "34.6\\%",
-        "start": 4514
+        "start": 4813
       },
       "unit": "%",
       "unit_target": {
-        "end": 4520,
+        "end": 4819,
         "quote": "\\%",
-        "start": 4518
+        "start": 4817
       },
       "value": "34.6"
     },
@@ -207,15 +207,15 @@
         }
       ],
       "target": {
-        "end": 4526,
+        "end": 4825,
         "quote": "1.5",
-        "start": 4523
+        "start": 4822
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 4526,
+        "end": 4825,
         "quote": "",
-        "start": 4526
+        "start": 4825
       },
       "value": "1.5"
     },
@@ -238,15 +238,15 @@
         }
       ],
       "target": {
-        "end": 4597,
+        "end": 4896,
         "quote": "48.7\\%",
-        "start": 4591
+        "start": 4890
       },
       "unit": "%",
       "unit_target": {
-        "end": 4597,
+        "end": 4896,
         "quote": "\\%",
-        "start": 4595
+        "start": 4894
       },
       "value": "48.7"
     },
@@ -269,15 +269,15 @@
         }
       ],
       "target": {
-        "end": 4603,
+        "end": 4902,
         "quote": "8.1",
-        "start": 4600
+        "start": 4899
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 4603,
+        "end": 4902,
         "quote": "",
-        "start": 4603
+        "start": 4902
       },
       "value": "8.1"
     },
@@ -300,15 +300,15 @@
         }
       ],
       "target": {
-        "end": 4672,
+        "end": 4971,
         "quote": "41.9\\%",
-        "start": 4666
+        "start": 4965
       },
       "unit": "%",
       "unit_target": {
-        "end": 4672,
+        "end": 4971,
         "quote": "\\%",
-        "start": 4670
+        "start": 4969
       },
       "value": "41.9"
     },
@@ -331,15 +331,15 @@
         }
       ],
       "target": {
-        "end": 4678,
+        "end": 4977,
         "quote": "1.5",
-        "start": 4675
+        "start": 4974
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 4678,
+        "end": 4977,
         "quote": "",
-        "start": 4678
+        "start": 4977
       },
       "value": "1.5"
     },
@@ -362,15 +362,15 @@
         }
       ],
       "target": {
-        "end": 5024,
+        "end": 5323,
         "quote": "10.6\\%",
-        "start": 5018
+        "start": 5317
       },
       "unit": "%",
       "unit_target": {
-        "end": 5024,
+        "end": 5323,
         "quote": "\\%",
-        "start": 5022
+        "start": 5321
       },
       "value": "10.6"
     },
@@ -393,15 +393,15 @@
         }
       ],
       "target": {
-        "end": 5030,
+        "end": 5329,
         "quote": "1.1",
-        "start": 5027
+        "start": 5326
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 5030,
+        "end": 5329,
         "quote": "",
-        "start": 5030
+        "start": 5329
       },
       "value": "1.1"
     },
@@ -424,15 +424,15 @@
         }
       ],
       "target": {
-        "end": 5091,
+        "end": 5390,
         "quote": "9.2\\%",
-        "start": 5086
+        "start": 5385
       },
       "unit": "%",
       "unit_target": {
-        "end": 5091,
+        "end": 5390,
         "quote": "\\%",
-        "start": 5089
+        "start": 5388
       },
       "value": "9.2"
     },
@@ -455,15 +455,15 @@
         }
       ],
       "target": {
-        "end": 5097,
+        "end": 5396,
         "quote": "3.2",
-        "start": 5094
+        "start": 5393
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 5097,
+        "end": 5396,
         "quote": "",
-        "start": 5097
+        "start": 5396
       },
       "value": "3.2"
     },
@@ -486,15 +486,15 @@
         }
       ],
       "target": {
-        "end": 5158,
+        "end": 5457,
         "quote": "3.8\\%",
-        "start": 5153
+        "start": 5452
       },
       "unit": "%",
       "unit_target": {
-        "end": 5158,
+        "end": 5457,
         "quote": "\\%",
-        "start": 5156
+        "start": 5455
       },
       "value": "3.8"
     },
@@ -517,15 +517,15 @@
         }
       ],
       "target": {
-        "end": 5164,
+        "end": 5463,
         "quote": "0.5",
-        "start": 5161
+        "start": 5460
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 5164,
+        "end": 5463,
         "quote": "",
-        "start": 5164
+        "start": 5463
       },
       "value": "0.5"
     }
@@ -718,9 +718,9 @@
   "schema": "ers-scalar-trace-v1",
   "specification": {
     "path": "skills/econ-writing/references/models/reading-framework-models-ja.json",
-    "sha256": "aec929be6035f507da53ade253f3be6aae02f6ae52259b626324e0f3b13345c3"
+    "sha256": "4703cbf127717311ec9acf19ea32778f1ff557a58f86aaec2275ed77ce6a21f9"
   },
   "template": {
-    "sha256": "63854a53f5fa629a67840ecef6493682446b7fd7f84fd2496898b2a32c52d006"
+    "sha256": "ef0a2edc01e2cc7a05e6ca5f08b8ffe2c6a6ceb531bad82f6dda36cf246b4bce"
   }
 }

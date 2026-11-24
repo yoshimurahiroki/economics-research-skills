@@ -1,6 +1,6 @@
 {
-  "body_sha256": "ffe1fc971423a75b1261781132f8e71d5fd1d76a981b1a8bc8980c100cbd2c07",
-  "final_sha256": "c03e52fd55c5aff5e310d66ed504802f771cd3e84049bec3660ac02cea5f7917",
+  "body_sha256": "a0cde091f4f76da451ac0372d6fbdd627949060f40ce4bbf970d807a866e2d06",
+  "final_sha256": "ebfa65b652bf701ca967e92a28737927148cc356cddbc122c423716ebebb757f",
   "occurrences": [
     {
       "alias": "penalty",
@@ -21,15 +21,15 @@
         }
       ],
       "target": {
-        "end": 3975,
+        "end": 4274,
         "quote": "1",
-        "start": 3974
+        "start": 4273
       },
       "unit": "payoff units",
       "unit_target": {
-        "end": 3975,
+        "end": 4274,
         "quote": "",
-        "start": 3975
+        "start": 4274
       },
       "value": "1"
     }
@@ -54,9 +54,9 @@
   "schema": "ers-scalar-trace-v1",
   "specification": {
     "path": "skills/econ-writing/references/models/reading-framework-models-ja.json",
-    "sha256": "aec929be6035f507da53ade253f3be6aae02f6ae52259b626324e0f3b13345c3"
+    "sha256": "4703cbf127717311ec9acf19ea32778f1ff557a58f86aaec2275ed77ce6a21f9"
   },
   "template": {
-    "sha256": "714d90696015beadf1f65da711ea440425a88084d0754cd1d4c2285c37c3e5fc"
+    "sha256": "f19c196d949dc8a4f1d2511255a420c25f3f63cea0664ffb61cae29895cb6ad6"
   }
 }

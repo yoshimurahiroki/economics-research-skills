@@ -1,6 +1,6 @@
 {
-  "body_sha256": "62c551c2eacd28dc9123f4e895951ccbb915bb9fef78c2588d4ac08730ff011c",
-  "final_sha256": "64a5f60f30c0b8d58e630b49208b8070f749b1900f5ce8440465e1995c39aef1",
+  "body_sha256": "0837575ba6fe599948cc2034417d4660e82c72177834f4d28edc9292b1f01879",
+  "final_sha256": "275d6357cdf289baaeaf165f900a31ee6ccfa359c99b57d9eaed413374a0c14c",
   "occurrences": [
     {
       "alias": "reading-ja_md_n1",
@@ -570,15 +570,15 @@
         }
       ],
       "target": {
-        "end": 2100,
+        "end": 2110,
         "quote": "50%",
-        "start": 2097
+        "start": 2107
       },
       "unit": "percent",
       "unit_target": {
-        "end": 2100,
+        "end": 2110,
         "quote": "%",
-        "start": 2099
+        "start": 2109
       },
       "value": "50"
     },
@@ -602,15 +602,15 @@
         }
       ],
       "target": {
-        "end": 2148,
+        "end": 2158,
         "quote": "1997",
-        "start": 2144
+        "start": 2154
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2148,
+        "end": 2158,
         "quote": "",
-        "start": 2148
+        "start": 2158
       },
       "value": "1997"
     },
@@ -634,15 +634,15 @@
         }
       ],
       "target": {
-        "end": 2153,
+        "end": 2163,
         "quote": "2017",
-        "start": 2149
+        "start": 2159
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2153,
+        "end": 2163,
         "quote": "",
-        "start": 2153
+        "start": 2163
       },
       "value": "2017"
     },
@@ -666,15 +666,15 @@
         }
       ],
       "target": {
-        "end": 2157,
+        "end": 2167,
         "quote": "18",
-        "start": 2155
+        "start": 2165
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2157,
+        "end": 2167,
         "quote": "",
-        "start": 2157
+        "start": 2167
       },
       "value": "18"
     },
@@ -698,15 +698,15 @@
         }
       ],
       "target": {
-        "end": 2160,
+        "end": 2170,
         "quote": "38",
-        "start": 2158
+        "start": 2168
       },
       "unit": "years",
       "unit_target": {
-        "end": 2160,
+        "end": 2170,
         "quote": "",
-        "start": 2160
+        "start": 2170
       },
       "value": "38"
     },
@@ -730,15 +730,15 @@
         }
       ],
       "target": {
-        "end": 2441,
+        "end": 2451,
         "quote": "1978",
-        "start": 2437
+        "start": 2447
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2441,
+        "end": 2451,
         "quote": "",
-        "start": 2441
+        "start": 2451
       },
       "value": "1978"
     },
@@ -762,15 +762,15 @@
         }
       ],
       "target": {
-        "end": 2443,
+        "end": 2453,
         "quote": "8",
-        "start": 2442
+        "start": 2452
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2443,
+        "end": 2453,
         "quote": "",
-        "start": 2443
+        "start": 2453
       },
       "value": "8"
     },
@@ -794,15 +794,15 @@
         }
       ],
       "target": {
-        "end": 2446,
+        "end": 2456,
         "quote": "22",
-        "start": 2444
+        "start": 2454
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2446,
+        "end": 2456,
         "quote": "",
-        "start": 2446
+        "start": 2456
       },
       "value": "22"
     },
@@ -826,15 +826,15 @@
         }
       ],
       "target": {
-        "end": 2471,
+        "end": 2481,
         "quote": "1996",
-        "start": 2467
+        "start": 2477
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2471,
+        "end": 2481,
         "quote": "",
-        "start": 2471
+        "start": 2481
       },
       "value": "1996"
     },
@@ -858,15 +858,15 @@
         }
       ],
       "target": {
-        "end": 2476,
+        "end": 2486,
         "quote": "18",
-        "start": 2474
+        "start": 2484
       },
       "unit": "years",
       "unit_target": {
-        "end": 2476,
+        "end": 2486,
         "quote": "",
-        "start": 2476
+        "start": 2486
       },
       "value": "18"
     },
@@ -890,15 +890,15 @@
         }
       ],
       "target": {
-        "end": 2535,
+        "end": 2545,
         "quote": "4",
-        "start": 2534
+        "start": 2544
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2535,
+        "end": 2545,
         "quote": "",
-        "start": 2535
+        "start": 2545
       },
       "value": "4"
     },
@@ -922,15 +922,15 @@
         }
       ],
       "target": {
-        "end": 3714,
+        "end": 3724,
         "quote": "1",
-        "start": 3713
+        "start": 3723
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3714,
+        "end": 3724,
         "quote": "",
-        "start": 3714
+        "start": 3724
       },
       "value": "1"
     },
@@ -954,15 +954,15 @@
         }
       ],
       "target": {
-        "end": 3729,
+        "end": 3739,
         "quote": "1997",
-        "start": 3725
+        "start": 3735
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3729,
+        "end": 3739,
         "quote": "",
-        "start": 3729
+        "start": 3739
       },
       "value": "1997"
     },
@@ -986,15 +986,15 @@
         }
       ],
       "target": {
-        "end": 3734,
+        "end": 3744,
         "quote": "2017",
-        "start": 3730
+        "start": 3740
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3734,
+        "end": 3744,
         "quote": "",
-        "start": 3734
+        "start": 3744
       },
       "value": "2017"
     },
@@ -1018,15 +1018,15 @@
         }
       ],
       "target": {
-        "end": 3743,
+        "end": 3753,
         "quote": "2.04",
-        "start": 3739
+        "start": 3749
       },
       "unit": "charges per person",
       "unit_target": {
-        "end": 3743,
+        "end": 3753,
         "quote": "",
-        "start": 3743
+        "start": 3753
       },
       "value": "2.04"
     },
@@ -1050,15 +1050,15 @@
         }
       ],
       "target": {
-        "end": 3750,
+        "end": 3760,
         "quote": "2.50",
-        "start": 3746
+        "start": 3756
       },
       "unit": "charges per person",
       "unit_target": {
-        "end": 3750,
+        "end": 3760,
         "quote": "",
-        "start": 3750
+        "start": 3760
       },
       "value": "2.50"
     },
@@ -1083,15 +1083,15 @@
         }
       ],
       "target": {
-        "end": 3757,
+        "end": 3767,
         "quote": "20%",
-        "start": 3754
+        "start": 3764
       },
       "unit": "percent",
       "unit_target": {
-        "end": 3757,
+        "end": 3767,
         "quote": "%",
-        "start": 3756
+        "start": 3766
       },
       "value": "20"
     },
@@ -1116,15 +1116,15 @@
         }
       ],
       "target": {
-        "end": 3780,
+        "end": 3790,
         "quote": "60%",
-        "start": 3777
+        "start": 3787
       },
       "unit": "percent",
       "unit_target": {
-        "end": 3780,
+        "end": 3790,
         "quote": "%",
-        "start": 3779
+        "start": 3789
       },
       "value": "60"
     },
@@ -1149,15 +1149,15 @@
         }
       ],
       "target": {
-        "end": 3803,
+        "end": 3813,
         "quote": "10%",
-        "start": 3800
+        "start": 3810
       },
       "unit": "percent",
       "unit_target": {
-        "end": 3803,
+        "end": 3813,
         "quote": "%",
-        "start": 3802
+        "start": 3812
       },
       "value": "10"
     },
@@ -1182,15 +1182,15 @@
         }
       ],
       "target": {
-        "end": 3822,
+        "end": 3832,
         "quote": "4.7%",
-        "start": 3818
+        "start": 3828
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 3822,
+        "end": 3832,
         "quote": "%",
-        "start": 3821
+        "start": 3831
       },
       "value": "4.7"
     },
@@ -1215,15 +1215,15 @@
         }
       ],
       "target": {
-        "end": 3829,
+        "end": 3839,
         "quote": "7.6%",
-        "start": 3825
+        "start": 3835
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 3829,
+        "end": 3839,
         "quote": "%",
-        "start": 3828
+        "start": 3838
       },
       "value": "7.6"
     },
@@ -1248,15 +1248,15 @@
         }
       ],
       "target": {
-        "end": 3836,
+        "end": 3846,
         "quote": "60%",
-        "start": 3833
+        "start": 3843
       },
       "unit": "percent",
       "unit_target": {
-        "end": 3836,
+        "end": 3846,
         "quote": "%",
-        "start": 3835
+        "start": 3845
       },
       "value": "60"
     },
@@ -1281,15 +1281,15 @@
         }
       ],
       "target": {
-        "end": 3850,
+        "end": 3860,
         "quote": "7.2%",
-        "start": 3846
+        "start": 3856
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 3850,
+        "end": 3860,
         "quote": "%",
-        "start": 3849
+        "start": 3859
       },
       "value": "7.2"
     },
@@ -1314,15 +1314,15 @@
         }
       ],
       "target": {
-        "end": 3858,
+        "end": 3868,
         "quote": "10.8%",
-        "start": 3853
+        "start": 3863
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 3858,
+        "end": 3868,
         "quote": "%",
-        "start": 3857
+        "start": 3867
       },
       "value": "10.8"
     },
@@ -1347,15 +1347,15 @@
         }
       ],
       "target": {
-        "end": 3865,
+        "end": 3875,
         "quote": "50%",
-        "start": 3862
+        "start": 3872
       },
       "unit": "percent",
       "unit_target": {
-        "end": 3865,
+        "end": 3875,
         "quote": "%",
-        "start": 3864
+        "start": 3874
       },
       "value": "50"
     },
@@ -1380,15 +1380,15 @@
         }
       ],
       "target": {
-        "end": 3879,
+        "end": 3889,
         "quote": "0.7%",
-        "start": 3875
+        "start": 3885
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 3879,
+        "end": 3889,
         "quote": "%",
-        "start": 3878
+        "start": 3888
       },
       "value": "0.7"
     },
@@ -1413,15 +1413,15 @@
         }
       ],
       "target": {
-        "end": 3886,
+        "end": 3896,
         "quote": "2.4%",
-        "start": 3882
+        "start": 3892
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 3886,
+        "end": 3896,
         "quote": "%",
-        "start": 3885
+        "start": 3895
       },
       "value": "2.4"
     },
@@ -1446,15 +1446,15 @@
         }
       ],
       "target": {
-        "end": 3894,
+        "end": 3904,
         "quote": "220%",
-        "start": 3890
+        "start": 3900
       },
       "unit": "percent",
       "unit_target": {
-        "end": 3894,
+        "end": 3904,
         "quote": "%",
-        "start": 3893
+        "start": 3903
       },
       "value": "220"
     },
@@ -1479,15 +1479,15 @@
         }
       ],
       "target": {
-        "end": 3930,
+        "end": 3940,
         "quote": "9.3%ポイント",
-        "start": 3922
+        "start": 3932
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 3930,
+        "end": 3940,
         "quote": "%ポイント",
-        "start": 3925
+        "start": 3935
       },
       "value": "9.3"
     },
@@ -1512,15 +1512,15 @@
         }
       ],
       "target": {
-        "end": 3956,
+        "end": 3966,
         "quote": "4.4%ポイント",
-        "start": 3948
+        "start": 3958
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 3956,
+        "end": 3966,
         "quote": "%ポイント",
-        "start": 3951
+        "start": 3961
       },
       "value": "4.4"
     },
@@ -1544,15 +1544,15 @@
         }
       ],
       "target": {
-        "end": 4014,
+        "end": 4056,
         "quote": "1997",
-        "start": 4010
+        "start": 4052
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4014,
+        "end": 4056,
         "quote": "",
-        "start": 4014
+        "start": 4056
       },
       "value": "1997"
     },
@@ -1576,15 +1576,15 @@
         }
       ],
       "target": {
-        "end": 4019,
+        "end": 4061,
         "quote": "2001",
-        "start": 4015
+        "start": 4057
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4019,
+        "end": 4061,
         "quote": "",
-        "start": 4019
+        "start": 4061
       },
       "value": "2001"
     },
@@ -1608,15 +1608,15 @@
         }
       ],
       "target": {
-        "end": 4026,
+        "end": 4068,
         "quote": "2007",
-        "start": 4022
+        "start": 4064
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4026,
+        "end": 4068,
         "quote": "",
-        "start": 4026
+        "start": 4068
       },
       "value": "2007"
     },
@@ -1640,15 +1640,15 @@
         }
       ],
       "target": {
-        "end": 4031,
+        "end": 4073,
         "quote": "2012",
-        "start": 4027
+        "start": 4069
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4031,
+        "end": 4073,
         "quote": "",
-        "start": 4031
+        "start": 4073
       },
       "value": "2012"
     },
@@ -1673,15 +1673,15 @@
         }
       ],
       "target": {
-        "end": 4053,
+        "end": 4095,
         "quote": "45%ポイント",
-        "start": 4046
+        "start": 4088
       },
       "unit": "percent",
       "unit_target": {
-        "end": 4053,
+        "end": 4095,
         "quote": "%ポイント",
-        "start": 4048
+        "start": 4090
       },
       "value": "45"
     },
@@ -1706,15 +1706,15 @@
         }
       ],
       "target": {
-        "end": 4062,
+        "end": 4104,
         "quote": "14%ポイント",
-        "start": 4055
+        "start": 4097
       },
       "unit": "percent",
       "unit_target": {
-        "end": 4062,
+        "end": 4104,
         "quote": "%ポイント",
-        "start": 4057
+        "start": 4099
       },
       "value": "14"
     },
@@ -1739,15 +1739,15 @@
         }
       ],
       "target": {
-        "end": 4087,
+        "end": 4129,
         "quote": "3.6%ポイント",
-        "start": 4079
+        "start": 4121
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 4087,
+        "end": 4129,
         "quote": "%ポイント",
-        "start": 4082
+        "start": 4124
       },
       "value": "3.6"
     },
@@ -1772,15 +1772,15 @@
         }
       ],
       "target": {
-        "end": 4097,
+        "end": 4139,
         "quote": "5.7%ポイント",
-        "start": 4089
+        "start": 4131
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 4097,
+        "end": 4139,
         "quote": "%ポイント",
-        "start": 4092
+        "start": 4134
       },
       "value": "5.7"
     },
@@ -1804,15 +1804,15 @@
         }
       ],
       "target": {
-        "end": 4131,
+        "end": 4173,
         "quote": "3",
-        "start": 4130
+        "start": 4172
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4131,
+        "end": 4173,
         "quote": "",
-        "start": 4131
+        "start": 4173
       },
       "value": "3"
     },
@@ -1836,15 +1836,15 @@
         }
       ],
       "target": {
-        "end": 4134,
+        "end": 4176,
         "quote": "1",
-        "start": 4133
+        "start": 4175
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4134,
+        "end": 4176,
         "quote": "",
-        "start": 4134
+        "start": 4176
       },
       "value": "1"
     },
@@ -1868,15 +1868,15 @@
         }
       ],
       "target": {
-        "end": 4212,
+        "end": 4254,
         "quote": "1",
-        "start": 4211
+        "start": 4253
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4212,
+        "end": 4254,
         "quote": "",
-        "start": 4212
+        "start": 4254
       },
       "value": "1"
     },
@@ -1901,15 +1901,15 @@
         }
       ],
       "target": {
-        "end": 4228,
+        "end": 4270,
         "quote": "49,100ドル",
-        "start": 4220
+        "start": 4262
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 4228,
+        "end": 4270,
         "quote": "ドル",
-        "start": 4226
+        "start": 4268
       },
       "value": "49100"
     },
@@ -1934,15 +1934,15 @@
         }
       ],
       "target": {
-        "end": 4241,
+        "end": 4283,
         "quote": "37,700ドル",
-        "start": 4233
+        "start": 4275
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 4241,
+        "end": 4283,
         "quote": "ドル",
-        "start": 4239
+        "start": 4281
       },
       "value": "37700"
     },
@@ -1967,15 +1967,15 @@
         }
       ],
       "target": {
-        "end": 4255,
+        "end": 4297,
         "quote": "8,400ドル",
-        "start": 4248
+        "start": 4290
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 4255,
+        "end": 4297,
         "quote": "ドル",
-        "start": 4253
+        "start": 4295
       },
       "value": "8400"
     },
@@ -2000,15 +2000,15 @@
         }
       ],
       "target": {
-        "end": 4265,
+        "end": 4307,
         "quote": "3,000ドル",
-        "start": 4258
+        "start": 4300
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 4265,
+        "end": 4307,
         "quote": "ドル",
-        "start": 4263
+        "start": 4305
       },
       "value": "3000"
     },
@@ -2033,15 +2033,15 @@
         }
       ],
       "target": {
-        "end": 4288,
+        "end": 4330,
         "quote": "41,000ドル",
-        "start": 4280
+        "start": 4322
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 4288,
+        "end": 4330,
         "quote": "ドル",
-        "start": 4286
+        "start": 4328
       },
       "value": "41000"
     },
@@ -2066,15 +2066,15 @@
         }
       ],
       "target": {
-        "end": 4308,
+        "end": 4350,
         "quote": "8,100ドル",
-        "start": 4301
+        "start": 4343
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 4308,
+        "end": 4350,
         "quote": "ドル",
-        "start": 4306
+        "start": 4348
       },
       "value": "8100"
     },
@@ -2099,15 +2099,15 @@
         }
       ],
       "target": {
-        "end": 4325,
+        "end": 4367,
         "quote": "85,600ドル",
-        "start": 4317
+        "start": 4359
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 4325,
+        "end": 4367,
         "quote": "ドル",
-        "start": 4323
+        "start": 4365
       },
       "value": "85600"
     },
@@ -2132,15 +2132,15 @@
         }
       ],
       "target": {
-        "end": 4343,
+        "end": 4385,
         "quote": "77,500ドル",
-        "start": 4335
+        "start": 4377
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 4343,
+        "end": 4385,
         "quote": "ドル",
-        "start": 4341
+        "start": 4383
       },
       "value": "77500"
     },
@@ -2164,15 +2164,15 @@
         }
       ],
       "target": {
-        "end": 4403,
+        "end": 4445,
         "quote": "5.6",
-        "start": 4400
+        "start": 4442
       },
       "unit": "dollars per net public dollar",
       "unit_target": {
-        "end": 4403,
+        "end": 4445,
         "quote": "",
-        "start": 4403
+        "start": 4445
       },
       "value": "5.60"
     },
@@ -2196,15 +2196,15 @@
         }
       ],
       "target": {
-        "end": 4419,
+        "end": 4461,
         "quote": "16.1",
-        "start": 4415
+        "start": 4457
       },
       "unit": "dollars per net public dollar",
       "unit_target": {
-        "end": 4419,
+        "end": 4461,
         "quote": "",
-        "start": 4419
+        "start": 4461
       },
       "value": "16.1"
     },
@@ -2228,15 +2228,15 @@
         }
       ],
       "target": {
-        "end": 4467,
+        "end": 4509,
         "quote": "18",
-        "start": 4465
+        "start": 4507
       },
       "unit": "years",
       "unit_target": {
-        "end": 4467,
+        "end": 4509,
         "quote": "",
-        "start": 4467
+        "start": 4509
       },
       "value": "18"
     },
@@ -2260,15 +2260,15 @@
         }
       ],
       "target": {
-        "end": 4503,
+        "end": 4545,
         "quote": "5",
-        "start": 4502
+        "start": 4544
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4503,
+        "end": 4545,
         "quote": "",
-        "start": 4503
+        "start": 4545
       },
       "value": "5"
     },
@@ -2292,15 +2292,15 @@
         }
       ],
       "target": {
-        "end": 4816,
+        "end": 4858,
         "quote": "1",
-        "start": 4815
+        "start": 4857
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4816,
+        "end": 4858,
         "quote": "",
-        "start": 4816
+        "start": 4858
       },
       "value": "1"
     },
@@ -2324,15 +2324,15 @@
         }
       ],
       "target": {
-        "end": 4856,
+        "end": 4898,
         "quote": "20",
-        "start": 4854
+        "start": 4896
       },
       "unit": "years",
       "unit_target": {
-        "end": 4856,
+        "end": 4898,
         "quote": "",
-        "start": 4856
+        "start": 4898
       },
       "value": "20"
     }
@@ -3614,9 +3614,9 @@
   "schema": "ers-scalar-trace-v1",
   "specification": {
     "path": "skills/econ-writing/references/models/quantities.json",
-    "sha256": "6ce949f5abd1cc1dd16adbf5c2f83f4b7c96647e793da71de625205c60324b32"
+    "sha256": "445658d5fcd7efabe4d33d0852fa8ebde3dc00c17274cec8e81808c682bd7567"
   },
   "template": {
-    "sha256": "f2346a8cb30dc42bddc34559f65db8c129159e3ede11fc81325f71d34e45452b"
+    "sha256": "4a976e9614f5f9ec9513933acdc13e7446b0a38e0b6d59e4d59a6ac679e43dfb"
   }
 }

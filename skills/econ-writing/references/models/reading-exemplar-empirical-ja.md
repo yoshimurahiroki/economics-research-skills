@@ -38,7 +38,7 @@ Gordon B. Dahl and Matthew Knepper (2026), “Why Is Workplace Sexual Harassment
 
 ### （ウ-a）推定の種類と主要な変数
 
-被説明変数は，申立てに根拠が認められたかどうかである．説明変数は，郡の失業者数と，ノースカロライナ州の給付削減後を示す指標である．給付削減には差の差の推定を使う．
+被説明変数は，申立てに根拠が認められたかどうかである．説明変数は，郡の失業者数と，ノースカロライナ州の給付削減後を示す指標である．給付削減の効果は，州ごとの根拠あり率の改正前後の変化を比べる差の差法で推定する．
 
 $$
 M_{ist}=\beta (N_{is}P_{st})+\tau_c+\phi_t+\epsilon_{ist}
@@ -74,7 +74,7 @@ $$
 
 **図6　給付削減の前後の根拠あり率**
 
-上段は，改正直前を基準にした，ノースカロライナ州と比較州の根拠あり率である．下段は，両者の差を示す．
+上段は，改正直前を基準にした，ノースカロライナ州と比較州の根拠あり率である．下段は，改正直前を基準にした根拠あり率の変化について，ノースカロライナ州と比較州の差を時期ごとに示す．
 
 図と推定結果によれば，給付を削減した州では，申立ての件数よりもその構成が変わった．
 
@@ -91,3 +91,5 @@ $$
 ## 5. なぜトップジャーナルに載ったか
 
 著者は公的機関の審査結果を使い，職を失う負担が申告する案件の選び方をどう変えるかを測った．ノースカロライナ州の給付改正は，失職時に受け取る所得が変わった州と，給付を保った近隣州を比べる機会を作った．郡ごとの再就職の見通しと州ごとの失業給付を使うことで，失職する費用が変わる経路をそれぞれ調べられる．
+
+<!-- In every genre, give a Japanese prose sentence its reason, size or condition in one clause or move parallel items into a bullet list when the sentence has a numeral count of zero and either has at most 20 characters and ends in a predicate or has at most 40 characters and uses a labelled copula. -->

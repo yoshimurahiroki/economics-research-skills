@@ -5,6 +5,8 @@
 1. Read a paper through [paper reading](../../econ-literature/references/paper-reading.md); recover its question, mechanism, comparison and results with population and units. For a theory, institution or method use the corresponding economic work in [ECONOMIST](../../../runtime/ECONOMIST.md).
 2. State the answer first in the question's economic names. For comparisons, name both observations or choices and the outcome being compared. Select one economic point per paragraph and express it with complete clauses. Borrow source expression under [WRITING](../../../runtime/WRITING.md) for that plain meaning; use the existing finish review to remove extra methodological commentary. Match its length to the request.
 
+In every genre, give a Japanese prose sentence its reason, size or condition in one clause or move parallel items into a bullet list when the sentence has a numeral count of zero and either has at most 20 characters and ends in a predicate or has at most 40 characters and uses a labelled copula.
+
 ### Paper readings
 
 A request to explain or summarize a paper uses `reading_notes` for Markdown or `reading_deck` for slides. Choose `empirical`, `theory` or `econometrics` and the requested language. Use the claim record as the working document. Use the exemplars in `references/models` for style. Reserve readings in `work/` and `data/` for their own assignments.

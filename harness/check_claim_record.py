@@ -260,7 +260,8 @@ def fr2():
     lexicon = slop.delivery_policy()
     for text in fixture['calques']:
         hits = slop.delivery_rhythm(text, 'reading.md')
-        assert [hit['rule'] for hit in hits] == ['ja-read-calque'] and fixture['interpret'] in hits[0]['advice']
+        assert [hit['rule'] for hit in hits] == ['ja-read-calque', 'ja-thin-sentence'], hits
+        assert fixture['interpret'] in hits[0]['advice'], hits
     for text in fixture['hedges']:
         assert 'ja-r3-hedges' in {rule['id'] for rule, _ in slop.prose_matches(text, lexicon, 'flag')}
     assert [hit['rule'] for hit in slop.opening_runs(fixture['opening_run'])] == ['ja-opening-run']
@@ -691,12 +692,12 @@ def main():
 
     path = 'p15-repair.md'
     bad = '一方、運賃の引き下げでバスの乗客が増える。'
-    retained = '市は郊外路線を延長した。'
+    retained = '市は郊外の住民が駅までバスで移動できるように路線を延長した。'
     cleaned, (report,) = slop.fix_deliverables(bad + ' ' + retained, path)
     assert cleaned == retained and report['deletion']['deleted'] == [bad], report
     prior = {path: report['deletion']}
     _, (report,) = slop.fix_deliverables(retained + '\n\n運賃の引き下げでバスの乗客が増えた。', path, previous=prior)
-    assert {hit['rule'] for hit in report['flagged']} == {'prose-paraphrase-return'}, report
+    assert {hit['rule'] for hit in report['flagged']} == {'prose-paraphrase-return', 'ja-thin-sentence'}, report
     _, (report,) = slop.fix_deliverables(retained, path, previous=prior)
     assert not report['flagged'], report
     print('P15 claim record, old-explainer forms, trace and deletion-first repair: passed')

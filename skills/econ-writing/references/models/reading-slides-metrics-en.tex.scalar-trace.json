@@ -687,7 +687,7 @@
   "schema": "ers-scalar-trace-v1",
   "specification": {
     "path": "skills/econ-writing/references/models/reading-framework-models-ja.json",
-    "sha256": "aec929be6035f507da53ade253f3be6aae02f6ae52259b626324e0f3b13345c3"
+    "sha256": "4703cbf127717311ec9acf19ea32778f1ff557a58f86aaec2275ed77ce6a21f9"
   },
   "template": {
     "sha256": "7533fdec5f0da28906153cfd3176b73632bc3d7f2f6609c4e8b232806c055976"

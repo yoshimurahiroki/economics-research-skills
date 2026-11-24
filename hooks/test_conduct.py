@@ -141,7 +141,7 @@ def main():
     runs['batch'] = dict(exit=0, command='audit', cwd=str(root), outputs={
         name: conduct.file_digest(Path(name)) for name in paths[:117]})
     partial = report(head, good, remaining='361件\n- 残り361件の監査 → 結果を保存する',
-                     conclusion='監査117件を保存しました。残りは361件です。')
+                     conclusion='監査117件を保存したため、残りの361件を監査して結果を保存する作業が続きます。')
     assert conduct.lint_report(partial, root, state=state, runs=runs) == []
     assert 'REMAINING_CONTRACT' in codes(conduct.lint_report(report(head, good), root, state=state, runs=runs))
 
@@ -193,7 +193,21 @@ def main():
     assert 'ja-ending-run' in run, run
     assert 'ja-noun-chain' in codes(conduct.prose_problems('取込・キー・標本・結合・縦横変換・文字列操作の不足行を実装した。'))
     assert 'ja-noun-chain' in codes(conduct.prose_problems('推定後は係数、標準誤差、標本、単位、比較対象を結果に残す。'))
-    fixture_path = HERE.parent / 'harness/tests/fixtures/fw3-round2-ja.json'
+    thin = codes(conduct.prose_problems('賃金の変化を比べた推定では、給付の削減後に認定率が上がった。結論は、賃金が上がることである。理由は、費用の差である。州の比較にも同じ傾向が見られる。'))
+    assert 'ja-thin-sentence' in thin, thin
+    assert 'ja-thin-sentence' not in codes(conduct.prose_problems('給付削減の後に認定率が上がったのは、労働者が救済を得やすい案件だけを選んで申告したためである。'))
+    fixture_dir = HERE.parent / 'harness/tests/fixtures'
+    thin_cases = json.loads((fixture_dir / 'fw6-thin-ja.json').read_text(encoding='utf-8'))
+    for case in thin_cases:
+        sentence = case['sentence']
+        assert sentence in case['prose'] and len(sentence.rstrip('。')) == case['characters'], case['id']
+        findings = conduct.prose_problems(case['prose'])
+        assert [hit['rule'] for hit in findings] == case['expected'], (case['id'], findings)
+        if 'repaired' in case:
+            assert findings[0]['text'].endswith(sentence), (case['id'], findings)
+            assert not (findings := conduct.prose_problems(case['repaired'])), (case['id'], findings)
+    print(f'FW6 ja-thin-sentence: {len(thin_cases)} fixed cases and their repairs passed')
+    fixture_path = fixture_dir / 'fw3-round2-ja.json'
     fixture = json.loads(fixture_path.read_text(encoding='utf-8'))['fw5_conduct']
     lead = fixture['lead']
     short = '賃金が上がる。雇用が減る。物価も動く。'

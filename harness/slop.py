@@ -781,7 +781,7 @@ def plain_sentences(source):
             if not POLITE_END.search(re.sub(r'[）)」』】`*\s]+$', '', sentence))]
 
 
-def ja_paragraphs(source, minimum=8):
+def ja_paragraphs(source, minimum=8, *, terminated=False):
     """Japanese prose paragraphs as lists of (line, sentence); lists, tables, headings and quotes end a paragraph."""
     visible = fenced_prose(source)
     paragraph = []
@@ -792,7 +792,8 @@ def ja_paragraphs(source, minimum=8):
                 yield paragraph
             paragraph = []
             continue
-        for sentence in re.split(r'[。．！？]', text):
+        sentences = re.split(r'[。．！？]', text)
+        for sentence in sentences[:-1] if terminated else sentences:
             sentence = sentence.strip()
             if len(re.findall(r'[ぁ-んァ-ヶ一-龠]', sentence)) >= minimum:
                 paragraph.append((number, sentence))
@@ -950,6 +951,12 @@ def opening_runs(source, run=ENDING_RUN):
 
 NOUN_CHAIN = 8
 SHORT_SENTENCE = 30
+THIN_SENTENCE = 20
+THIN_LABEL = 40
+THIN_LABELS = '結論|理由|原因|要点|結果|答え|目的|特徴|違い|ポイント|意味|効果|問い'
+THIN_END = re.compile(r'[るたすだいうくぐぬぶむつ]$')
+THIN_COPULA = re.compile(rf'(?:{THIN_LABELS})(?:は|とは)[、，,]?.*(?:である|です|だ)$')
+THIN_ADVICE = 'Give the sentence its reason, size or condition in one clause, or set parallel items as a bullet list.'
 
 
 def noun_chains(source, limit=NOUN_CHAIN, *, list_exempt=None):
@@ -987,6 +994,23 @@ def short_runs(source, limit=SHORT_SENTENCE, run=3):
     return found
 
 
+def thin_sentences(source, limit=THIN_SENTENCE, label=THIN_LABEL):
+    """Flag short predicate sentences and labelled copulas without a numeral."""
+    found = []
+    tagger, mode = japanese_tokenizer()
+    for paragraph in ja_paragraphs(source, minimum=1, terminated=True):
+        for number, sentence in paragraph:
+            size = len(sentence)
+            if size > label or not THIN_END.search(sentence) or re.search(r'\d', sentence):
+                continue
+            if size > limit and not THIN_COPULA.fullmatch(sentence):
+                continue
+            tags = [token.part_of_speech() for token in tagger.tokenize(sentence, mode)]
+            if tags[-1][0] in ('動詞', '助動詞', '形容詞', '形状詞') and all(tag[1] != '数詞' for tag in tags):
+                found.append(dict(row('ja-thin-sentence', number, f'{size}字：{sentence}。'), advice=THIN_ADVICE))
+    return found
+
+
 def da_endings(source):
     """Flag the sentence-final copula in Japanese research prose."""
     visible = masked_prose(source, {'allowlist': [], 'sourced_block_quotes': True})
@@ -996,11 +1020,12 @@ def da_endings(source):
             if sentence.endswith('だ') and tagger.tokenize(sentence, mode)[-1].part_of_speech()[4] == '助動詞-ダ']
 
 
-def ja_rhythm(source, *, list_exempt=None, slide_lists=False):
+def ja_rhythm(source, *, list_exempt=None, slide_lists=False, thin_source=None):
     """Run the Japanese rhythm and calque checks for prose."""
     found = (ending_runs(source) + noun_chains(source, list_exempt=list_exempt) + short_runs(source)
              + read_calques(source, list_exempt=list_exempt)
-             + da_endings(source) + opening_runs(source))
+             + da_endings(source) + opening_runs(source)
+             + thin_sentences(source if thin_source is None else thin_source))
     if not slide_lists:
         found.extend(bullet_rhythm(source, exempt=list_exempt))
     advice = dictionary()['japanese_prose']['advice']
@@ -1009,20 +1034,26 @@ def ja_rhythm(source, *, list_exempt=None, slide_lists=False):
 
 def delivery_rhythm(source, path):
     slide_lists = bool(SLIDE_SOURCE.search(source))
+    thin_source = None
     if Path(path).suffix.lower() == '.tex':
         source = re.sub(r'(?m)^([ \t]*)\\item(?:\[[^\]\n]*\])?[ \t]+', r'\1- ', source)
-        spans = []
+        spans, thin_spans = [], []
         for start, end in protected_spans(source, {'allowlist': [], 'sourced_block_quotes': True}):
             if source[start:end] == r'\end{itemize}':
                 continue
             token = TOKEN.match(source, start)
-            if token and token.lastgroup == 'quantity' and BULLET.match(source[source.rfind('\n', 0, start) + 1:]):
+            quantity = token and token.lastgroup == 'quantity'
+            # Keep quantities and inline math visible to the thin-sentence check.
+            if not quantity and not (token and token[0] in ('$', r'\(')):
+                thin_spans.append((start, end))
+            if quantity and BULLET.match(source[source.rfind('\n', 0, start) + 1:]):
                 continue
             spans.append((start, end))
+        thin_source = mask_spans(source, thin_spans)
         source = mask_spans(source, spans)
     return [dict(hit, advice=hit.get('advice', CALQUE_ADVICE if hit['rule'] == 'ja-read-calque'
                                      else 'runtime/WRITING.md#3-expression-rules'))
-            for hit in ja_rhythm(source, slide_lists=slide_lists)] if JA_CHAR.search(source) else []
+            for hit in ja_rhythm(source, slide_lists=slide_lists, thin_source=thin_source)] if JA_CHAR.search(source) else []
 
 
 def row(rule, line, text):

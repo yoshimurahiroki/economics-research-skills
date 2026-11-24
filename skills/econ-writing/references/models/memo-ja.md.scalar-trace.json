@@ -1,6 +1,6 @@
 {
-  "body_sha256": "1b6d60a1d8c6f81357aae982b6105ca9c1c5b38bffa25f074e580aaa08bd5bde",
-  "final_sha256": "576ae73e82b23aac17e695659033bf53872734927f600d73e7d966a0275e5b55",
+  "body_sha256": "94b107308d31326fc28a4b51c4200bb48aaf3690a97c2598d09699148cc9d8d4",
+  "final_sha256": "b3b9fc7b98dab5748f0c70336be982f4df5bf7f6384f9b9eab1e4e7058e711d0",
   "occurrences": [
     {
       "alias": "memo-ja_md_n1",
@@ -1356,15 +1356,15 @@
         }
       ],
       "target": {
-        "end": 3009,
+        "end": 3010,
         "quote": "5.6",
-        "start": 3006
+        "start": 3007
       },
       "unit": "dollars per net public dollar",
       "unit_target": {
-        "end": 3009,
+        "end": 3010,
         "quote": "",
-        "start": 3009
+        "start": 3010
       },
       "value": "5.60"
     },
@@ -1389,15 +1389,15 @@
         }
       ],
       "target": {
-        "end": 3022,
+        "end": 3023,
         "quote": "1ドル",
-        "start": 3019
+        "start": 3020
       },
       "unit": "dollars",
       "unit_target": {
-        "end": 3022,
+        "end": 3023,
         "quote": "ドル",
-        "start": 3020
+        "start": 3021
       },
       "value": "1"
     },
@@ -1422,15 +1422,15 @@
         }
       ],
       "target": {
-        "end": 3035,
+        "end": 3036,
         "quote": "5.6ドル",
-        "start": 3030
+        "start": 3031
       },
       "unit": "dollars per net public dollar",
       "unit_target": {
-        "end": 3035,
+        "end": 3036,
         "quote": "ドル",
-        "start": 3033
+        "start": 3034
       },
       "value": "5.60"
     },
@@ -1454,15 +1454,15 @@
         }
       ],
       "target": {
-        "end": 3057,
+        "end": 3058,
         "quote": "16.1",
-        "start": 3053
+        "start": 3054
       },
       "unit": "dollars per net public dollar",
       "unit_target": {
-        "end": 3057,
+        "end": 3058,
         "quote": "",
-        "start": 3057
+        "start": 3058
       },
       "value": "16.1"
     }
@@ -2217,9 +2217,9 @@
   "schema": "ers-scalar-trace-v1",
   "specification": {
     "path": "skills/econ-writing/references/models/quantities.json",
-    "sha256": "6ce949f5abd1cc1dd16adbf5c2f83f4b7c96647e793da71de625205c60324b32"
+    "sha256": "445658d5fcd7efabe4d33d0852fa8ebde3dc00c17274cec8e81808c682bd7567"
   },
   "template": {
-    "sha256": "bcf079e164d929ff9bf41955f44eaf8b5d12e74fa64eddb54151ce0b7665656b"
+    "sha256": "968988d68998d6589305b551d4da5d885d5292edc62ecf1bf494e6515bae9d0d"
   }
 }

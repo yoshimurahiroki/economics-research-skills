@@ -609,7 +609,7 @@ PROSE_REPAIR_INSTRUCTION = (
     'For cause, consequence, restatement or sequence, state the relation with したがって, そのため, その結果, すなわち or 次に. '
     'For ja-ending-run, vary sentence endings and use the same connectives where those relations hold. '
     'Put parallel items in a bullet list. For a ja-noun-chain sentence, open the noun list into '
-    'clauses with a subject and a verb. '
+    'clauses with a subject and a verb. For a ja-thin-sentence, give the sentence its reason, size or condition in one clause, or move parallel short items into a bullet list. '
     'For example, rewrite the finding about unfinished installations as '
     '「工事完了前に承認された支払いを完了件数に数えた」.'
 )

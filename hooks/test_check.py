@@ -624,7 +624,7 @@ class FinishTests(unittest.TestCase):
     def test_publish_decision_binds_change_to_its_outcome_and_saves_reply(self):
         draft = self.root / 'work/topic-draft.json'
         data = {
-            'decision': '故障したポンプの修理に予算を充てる．',
+            'decision': '故障したポンプを修理して給水を再開するため，市は修理費に予算を充てる．',
             'mechanism': 'ポンプの能力を回復させれば断水を防げるので，予備班の配置で出動も早まる．',
             'effect': '予備班を配置すると，出動までの平均待ち時間が{change}短くなる．',
             'change': '30分',
@@ -639,7 +639,7 @@ class FinishTests(unittest.TestCase):
         draft.write_text(json.dumps(data), encoding='utf-8')
         proc, _ = self.cli('publish-decision', self.path, draft, '--session', 's')
         self.assertEqual(proc.returncode, 0, proc.stdout or proc.stderr)
-        body = ('故障したポンプの修理に予算を充てる．'
+        body = ('故障したポンプを修理して給水を再開するため，市は修理費に予算を充てる．'
                 'ポンプの能力を回復させれば断水を防げるので，予備班の配置で出動も早まる．\n\n'
                 '予備班を配置すると，出動までの平均待ち時間が30分短くなる．'
                 '出動までの平均待ち時間は75分から45分に縮む．')
@@ -698,7 +698,7 @@ class FinishTests(unittest.TestCase):
             '## 5. Execution\n',
             '## 5. Execution\nCommands run and saved result files: [data: inputs/results.md]\n'))
         data = {
-            'stakes': '運賃が高いと通院の負担が増える．',
+            'stakes': '運賃が高い地区では，定期的に通院する世帯ほど交通費の負担が重くなる．',
             'decision': '市は次期の運賃補助で駅から遠い地区を優先する．',
             'design': '補助の利用資格を抽選で割り当て，初年度の通院の変化を推定した．',
             'results': [
@@ -709,7 +709,7 @@ class FinishTests(unittest.TestCase):
                                 'from_quantity': '+3.5', 'to_quantity': '+1.0'}},
                 {'label': '対象世帯の年間交通費への効果', 'quantity': '−20', 'unit': 'USD'},
             ],
-            'interpretation': '補助で通院にかかる交通費が下がった．',
+            'interpretation': '市が運賃の一部を負担したため，補助の対象世帯が通院時に支払う交通費が下がった．',
             'contribution': '甲（2022）は通院距離を調べた．本稿は運賃補助の効果を駅までの距離別に推定する．',
         }
         draft.write_text(json.dumps(data))
@@ -717,12 +717,12 @@ class FinishTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout or proc.stderr)
         self.assertEqual(source.read_text(), evidence)
         self.assertEqual(body, (
-            '運賃が高いと通院の負担が増える．市は次期の運賃補助で駅から遠い地区を優先する．\n\n'
+            '運賃が高い地区では，定期的に通院する世帯ほど交通費の負担が重くなる．市は次期の運賃補助で駅から遠い地区を優先する．\n\n'
             '補助の利用資格を抽選で割り当て，初年度の通院の変化を推定した．'
             '対象世帯の年間通院回数への平均効果は+2.0回（標準誤差は0.3回）である．'
             '駅から遠い地区と駅に近い地区の通院回数への効果差（前者−後者）は+2.5回で，'
             '前者の推定値は+3.5回，後者は+1.0回となる．'
-            '対象世帯の年間交通費への効果は−20 USDである．補助で通院にかかる交通費が下がった．\n\n'
+            '対象世帯の年間交通費への効果は−20 USDである．市が運賃の一部を負担したため，補助の対象世帯が通院時に支払う交通費が下がった．\n\n'
             '甲（2022）は通院距離を調べた．本稿は運賃補助の効果を駅までの距離別に推定する．\n'
         ))
         self.assertEqual(self.pair()[0], body.rstrip('\n').encode('utf-8'))
@@ -764,7 +764,7 @@ class FinishTests(unittest.TestCase):
             'design': '増設地区と非増設地区を比較し，初年度の効果を推定した．',
             'results': [{'label': 'バス利用率への平均効果', 'quantity': '+1.8', 'unit': 'パーセントポイント',
                          'precision': '標準誤差は0.4パーセントポイント'}],
-            'contribution': '甲（2022）は坂道の多い地区の移動を調べた．本稿は停留所増設の効果を推定する．',
+            'contribution': '甲（2022）は坂道の多い地区の移動を調べた．本稿は，停留所の増設がバス利用率に及ぼす効果を坂の多さで分けて推定する．',
         }
         draft.write_text(json.dumps(data))
         proc, body = self.cli('publish-targeted-intro', self.path, draft, '--session', 's')

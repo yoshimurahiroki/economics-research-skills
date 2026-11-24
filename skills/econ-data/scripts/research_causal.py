@@ -241,6 +241,8 @@ def _staggered_did(spec, data, data_path):
         raise ValueError('DID simultaneous bands require bstrap=true')
     if aggregate.get('cband', opt.get('cband', False)) and not aggregate.get('bstrap', opt.get('bstrap', False)):
         raise ValueError('aggte simultaneous bands require bstrap=true')
+    if (opt.get('bstrap', False) or aggregate.get('bstrap', False)) and 'seed' not in opt:
+        raise ValueError('DID bootstrap inference requires a seed')
     for key in ('alp',):
         for settings in (opt, aggregate):
             if key in settings and (isinstance(settings[key], bool) or not isinstance(settings[key], (int, float)) or not 0 < settings[key] < 1):
@@ -3902,6 +3904,9 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
         units = {key:'probability' for key in names}
     if method in DML_METHODS:
         units = {key:spec['unit'] for key in names}
+    if method in ('logit', 'poisson'):
+        scale = 'log-odds' if method == 'logit' else 'log conditional mean'
+        units = {key: scale if key == 'const' else f'{scale} per one unit of {key}' for key in names}
     stats={f'coefficient.{k}':{'value':v,'unit':units[k]} for k,v in zip(names,vals)}
     stats.update({f'standard_error.{k}':{'value':v,'unit':units[k]} for k,v in zip(names,std)})
     stats.update({f'p_value.{k}':{'value':float(pv.loc[k]),'unit':'probability'} for k in names})

@@ -399,9 +399,8 @@ def acquire(spec, directory):
         series, filters = spec['series'], spec.get('filters') or {}
         require(isinstance(series, str) and re.fullmatch(r'\d{10}', series), 'e-Stat statsDataId has ten digits')
         require(isinstance(filters, dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in filters.items()), 'e-Stat filters are string parameters')
-        url = 'https://api.e-stat.go.jp/rest/3.0/app/json/getStatsData?' + urlencode({'appId': app_id, 'statsDataId': series, 'lang': 'J', **filters})
-        payload, response = sources.get_json(url, directory / 'original', 'estat.json')
-        response = {k: (v.replace(app_id, '<appId>') if isinstance(v, str) else v) for k, v in response.items()} if isinstance(response, dict) else response
+        url = 'https://api.e-stat.go.jp/rest/3.0/app/json/getStatsData?' + urlencode({'statsDataId': series, 'lang': 'J', **filters})
+        payload, response = sources.get_json(url, directory / 'original', 'estat.json', estat_app_id=app_id)
         responses.append(response)
         root = (payload or {}).get('GET_STATS_DATA', {})
         require(str(root.get('RESULT', {}).get('STATUS')) in ('0', '1'), 'e-Stat error: ' + str(root.get('RESULT', {}).get('ERROR_MSG')))

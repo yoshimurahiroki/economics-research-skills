@@ -65,34 +65,40 @@ class SafeRedirect(HTTPRedirectHandler):
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if self.credential_request:
-            raise RuntimeError("Authenticated Census requests do not follow redirects")
+            raise RuntimeError("Authenticated requests do not follow redirects")
         validate_url(newurl)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def retrieve(url, directory, name, *, census_api_key=None):
+def retrieve(url, directory, name, *, census_api_key=None, estat_app_id=None):
     """Fetch bounded response and preserve exact bytes and retrieval identity."""
     validate_url(url)
     request_url, credential_values = url, set()
-    if census_api_key is not None:
+    if census_api_key is not None and estat_app_id is not None:
+        raise ValueError('Choose one credential for the retrieval')
+    if census_api_key is not None or estat_app_id is not None:
+        provider, host, path, parameter, credential = (
+            ('Census', 'api.census.gov', r'/data/[0-9]{4}/acs/acs5', 'key', census_api_key)
+            if census_api_key is not None else
+            ('e-Stat', 'api.e-stat.go.jp', r'/rest/3\.0/app/json/getStatsData', 'appId', estat_app_id))
         parts = urlsplit(url)
-        if (parts.scheme != 'https' or parts.hostname != 'api.census.gov' or parts.port not in (None, 443)
-                or not re.fullmatch(r'/data/[0-9]{4}/acs/acs5', parts.path)):
-            raise ValueError('Census credentials apply only to the official ACS observation endpoint')
-        if not isinstance(census_api_key, str) or not census_api_key.strip():
-            raise ValueError('Census credentials must be a nonempty string')
-        census_api_key = census_api_key.strip()
-        credential_values = {census_api_key, quote(census_api_key, safe=''),
-                             urlencode({'key': census_api_key}).partition('=')[2]}
+        if (parts.scheme != 'https' or parts.hostname != host or parts.port not in (None, 443)
+                or not re.fullmatch(path, parts.path)):
+            raise ValueError(f'{provider} credentials apply only to the official observation endpoint')
+        if not isinstance(credential, str) or not credential.strip():
+            raise ValueError(f'{provider} credentials must be a nonempty string')
+        credential = credential.strip()
+        credential_values = {credential, quote(credential, safe=''),
+                             urlencode({parameter: credential}).partition('=')[2]}
         request_url = parts._replace(query=urlencode([
-            *parse_qsl(parts.query, keep_blank_values=True), ('key', census_api_key)])).geturl()
+            *parse_qsl(parts.query, keep_blank_values=True), (parameter, credential)])).geturl()
     request = Request(request_url, headers={"User-Agent": "EconomicsResearchSources/1.0 (public research)", "Accept": "*/*"})
     for attempt in range(3):
         try:
             with build_opener(SafeRedirect(credential_request=bool(credential_values))).open(request, timeout=TIMEOUT) as response:
                 if credential_values:
                     if response.geturl() != request_url:
-                        raise ValueError('Authenticated Census response changed its request identity')
+                        raise ValueError(f'Authenticated {provider} response changed its request identity')
                     final_url = url
                 else:
                     final_url = validate_url(response.geturl())
@@ -118,10 +124,10 @@ def retrieve(url, directory, name, *, census_api_key=None):
             raise RuntimeError(f"HTTP request failed: {type(exc.reason).__name__}") from None
         except Exception as exc:
             if credential_values:
-                raise RuntimeError(f"Authenticated Census request failed ({type(exc).__name__})") from None
+                raise RuntimeError(f"Authenticated {provider} request failed ({type(exc).__name__})") from None
             raise
     if any(value.encode() in raw for value in credential_values):
-        raise RuntimeError('Census response echoed credentials; the response was not saved')
+        raise RuntimeError(f'{provider} response echoed credentials; the response was not saved')
     if credential_values:
         for value in credential_values:
             content_type = content_type.replace(value, '[redacted]') if content_type else content_type
@@ -144,9 +150,10 @@ class SourceResponseError(ValueError):
         self.response = response
 
 
-def get_json(url, directory, name, *, census_api_key=None):
-    raw, meta = (retrieve(url, directory, name) if census_api_key is None else
-                 retrieve(url, directory, name, census_api_key=census_api_key))
+def get_json(url, directory, name, *, census_api_key=None, estat_app_id=None):
+    credentials = {key: value for key, value in
+                   (('census_api_key', census_api_key), ('estat_app_id', estat_app_id)) if value is not None}
+    raw, meta = retrieve(url, directory, name, **credentials)
     try:
         return json.loads(raw), meta
     except (ValueError, UnicodeDecodeError):

@@ -61,7 +61,7 @@ exemplars:
 	test ! -e "$$assets" || test -L "$$assets" || { printf 'Exemplar assets already exist: %s\n' "$$assets" >&2; exit 1; }; \
 	if test -f "$$database"; then status=Reused; else \
 		test -f "$$source/library.sqlite.parts/manifest.json" || { printf 'Missing exemplar manifest: %s/library.sqlite.parts/manifest.json. Set ERS_EXEMPLARS_SOURCE to the private archive directory.\n' "$$source" >&2; exit 1; }; \
-		$(PIXI_PYTHON) private-config/exemplars/archive.py restore "$$source/library.sqlite.parts" "$$database"; status=Restored; \
+		$(PIXI_PYTHON) "$$source/archive.py" restore "$$source/library.sqlite.parts" "$$database"; status=Restored; \
 	fi; \
 	ln -sfnT "$$(realpath -- "$$source/library.assets")" "$$assets"; \
 	printf '%s exemplar library: %s\n' "$$status" "$$database"

@@ -22,24 +22,24 @@
         ]
       }
     ],
-    "PreToolUse": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/hooks/check.py\" PreToolUse",
-            "timeout": 10
-          }
-        ],
-        "matcher": "Write|Edit|MultiEdit|NotebookEdit"
-      }
-    ],
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/hooks/check.py\" Stop",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Agent|Task|spawn_agent|followup_task|start_agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/hooks/check.py\" PreToolUse",
             "timeout": 10
           }
         ]

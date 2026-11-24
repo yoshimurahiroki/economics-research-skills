@@ -167,6 +167,21 @@ def search_crossref_targeted(query, years, limit, raw, fields=()):
     for field in plan['fields'].values():
         venues += [v for v in field.get('journals', []) if v not in venues]
     out, errors = [], []
+    succeeded = False
+
+    def items(body, status, label):
+        nonlocal succeeded
+        if status != 200:
+            errors.append(f'{label} HTTP {status}')
+            return []
+        try:
+            rows = json.loads(body).get('message', {}).get('items', [])
+        except json.JSONDecodeError as exc:
+            errors.append(f'{label}: {exc}')
+            return []
+        succeeded = True
+        return rows
+
     for venue in venues:
         params = {'query.bibliographic': query, 'query.container-title': plan['venues'][venue]['name'],
                   'rows': max(5, min(limit, 10)),
@@ -177,22 +192,16 @@ def search_crossref_targeted(query, years, limit, raw, fields=()):
         else:
             params['filter'] = 'type:journal-article'
         body, status = fetch('https://api.crossref.org/works?' + urlencode(params), raw, f'crossref-{venue}-{slug(query)}.json')
-        if status != 200:
-            errors.append(f'{venue} HTTP {status}')
-            continue
         names = {norm_title(plan['venues'][venue]['name'])} | {norm_title(a) for a in plan['venues'][venue]['aliases']}
-        for w in json.loads(body).get('message', {}).get('items', []):
+        for w in items(body, status, venue):
             if norm_title((w.get('container-title') or [''])[0]) in names:
                 out.append(dict(crossref_record(w), sources=['journals']))
         time.sleep(0.2)
     nber = {'query.bibliographic': query, 'rows': min(limit, 20), 'filter': 'prefix:10.3386' +
             (f',from-pub-date:{years[0]}-01-01,until-pub-date:{years[1]}-12-31' if years else '')}
     body, status = fetch('https://api.crossref.org/works?' + urlencode(nber), raw, f'crossref-nber-{slug(query)}.json')
-    if status == 200:
-        out += [dict(crossref_record(w), sources=['journals']) for w in json.loads(body).get('message', {}).get('items', [])]
-    else:
-        errors.append(f'NBER HTTP {status}')
-    return out, ('; '.join(errors) if errors else None)
+    out += [dict(crossref_record(w), sources=['journals']) for w in items(body, status, 'NBER')]
+    return out, ('; '.join(errors) if errors else None), succeeded
 
 
 def search_semanticscholar(query, years, limit, raw):
@@ -405,10 +414,18 @@ def cmd_search(args):
     years = (args.year_from or 1900, args.year_to or 2100) if (args.year_from or args.year_to) else None
     sources = [s.strip() for s in args.sources.split(',') if s.strip()]
     records, notes = [], []
+    succeeded = False
     for source in sources:
         for query in args.query:
-            found, error = (search_crossref_targeted(query, years, args.per_source, raw, args.field)
-                            if source == 'journals' else SEARCHERS[source](query, years, args.per_source, raw))
+            try:
+                if source == 'journals':
+                    found, error, answered = search_crossref_targeted(query, years, args.per_source, raw, args.field)
+                else:
+                    found, error = SEARCHERS[source](query, years, args.per_source, raw)
+                    answered = error is None
+            except (json.JSONDecodeError, ET.ParseError) as exc:
+                found, error, answered = [], str(exc), False
+            succeeded |= answered
             if error:
                 notes.append(f'{source} / "{query}": {error}')
             records += found
@@ -418,6 +435,7 @@ def cmd_search(args):
     notes.insert(0, 'records by source: ' + ', '.join(f'{k} {v}' for k, v in counts.items()) +
                  f'; merged {len(merged)} from {len(records)}')
     save(out, merged, notes, args.limit, f'# Literature search: {"; ".join(args.query)}\n\n')
+    return 0 if succeeded else 1
 
 
 def cmd_snowball(args):
@@ -557,8 +575,8 @@ def main(argv=None):
     c.add_argument('--limit', type=int, default=200)
     c.add_argument('--output', required=True)
     args = parser.parse_args(argv)
-    {'search': cmd_search, 'snowball': cmd_snowball, 'contexts': cmd_contexts}[args.command](args)
+    return {'search': cmd_search, 'snowball': cmd_snowball, 'contexts': cmd_contexts}[args.command](args)
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

@@ -1,4 +1,5 @@
 """Public hook behavior: short answers, shared writing signals and bounded stops."""
+import csv
 import importlib.util
 import io
 import json
@@ -25,6 +26,16 @@ DICTIONARY['rules'] = [rule for rule in DICTIONARY['rules'] if not rule['id'].st
 
 
 class HookTests(unittest.TestCase):
+    def test_request_routes(self):
+        fixture = Path(__file__).resolve().parents[1] / 'harness/tests/routes.tsv'
+        with fixture.open(encoding='utf-8', newline='') as stream:
+            rows = list(csv.DictReader(stream, delimiter='\t'))
+        self.assertTrue(rows)
+        for row in rows:
+            with self.subTest(case=row['id'], request=row['request']):
+                self.assertEqual(check.entry_route(row['request']), row['expected'].split(','))
+        print(f'Route fixture: {len(rows)} requests', file=sys.stderr)
+
     def writing_signals(self, text, *, inspect=False):
         return scan({'answer.txt': text.encode('utf-8')}, DICTIONARY, inspect=inspect)
 

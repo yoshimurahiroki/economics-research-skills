@@ -6,6 +6,8 @@ Exploration uses a fixed procedure and record. Use the results to update which q
 
 At the start, write one line for each task giving its classification and the reason. Classify work as routine when it has an established procedure and check. Classify work as exploratory when the problem or best approach remains to be determined, and open an [exploration record](../templates/exploration-record.md). Apply this to both research and coordination. The leading `{#econ}` switch activates economic-model depth under R1.
 
+Classify each task at intake using this procedure. Use the same procedure for problem setting, planning and review when the best question or approach is still open. Keep the exploration record beside the assigned task card or worksheet, and run `python3 harness/research_task.py explore FILE` before closing the task. Advance the issue tree with each finding and register the record on the project board.
+
 ## 1. Purpose and decision
 
 Quote the original request and state who will decide what and by when. When the request itself leaves the decision open, make the decision to identify the top issue.

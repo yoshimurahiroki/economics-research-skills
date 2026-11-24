@@ -57,7 +57,9 @@ HOST_ROUTE_CLAIM = re.compile(r'Codex\s*が使えないので\s*GitHub\s*に保�
 REAPPROVAL = re.compile(r'同じファイルを同じ(?:枝|ブランチ)に保存して(?:よい|いい)ですか|'
                         r'\bmay I save (?:it|the same file) to the same branch\b', re.I)
 DELIVERY_CLAIM = re.compile(r'納品した|納品済み|\bdelivered\b', re.I)
-CLAIM = re.compile(r'完了|実装|コミット|保存|実行|修正|追加|作成|削除|統合|通過|\b(?:done|completed?|committed|implemented|pushed|merged|saved|fixed|passed|ran|created|added|removed)\b', re.I)
+CLAIM = re.compile(
+    r'(?:完了|実装|コミット|保存|実行|修正|追加|作成|削除|統合|通過)(?:しました|した|済み|済(?=$|[。！\s]))'
+    r'|完了(?=$|[。！\s])|\b(?:done|completed?|committed|implemented|pushed|merged|saved|fixed|passed|ran|created|added|removed)\b', re.I)
 
 
 def base_dir():

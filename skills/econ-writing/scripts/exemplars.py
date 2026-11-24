@@ -33,6 +33,7 @@ Functions: introduction, background, data, model, method, results, mechanism, ro
 """
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -802,15 +803,24 @@ def print_transitions(pairs, top):
               f"  {previous['text']}\n  {current['text']}")
 
 
-def style_sentences(rows):
+@lru_cache(maxsize=1)
+def style_policy():
     roots = Path(__file__).resolve().parents
+    script = next(path for root in roots for path in (root / 'harness/slop.py', root / 'slop.py') if path.is_file())
     policy = next(path for root in roots
                   for path in (root / 'quality/slop_rules.json', root / 'slop_rules.json')
                   if path.is_file())
-    rules = json.loads(policy.read_text(encoding='utf-8'))['rules']
-    patterns = [re.compile(rule['pattern'], re.IGNORECASE) for rule in rules
-                if rule['action'] != 'review' and not rule['language'].startswith('code-')]
-    return [row for row in rows if not any(pattern.search(row['text']) for pattern in patterns)
+    spec = importlib.util.spec_from_file_location('ers_exemplar_slop', script)
+    slop = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(slop)
+    dictionary = json.loads(policy.read_text(encoding='utf-8'))
+    dictionary['rules'] = [rule for rule in dictionary['rules'] if rule['action'] != 'review']
+    return slop.prose_matches, dictionary
+
+
+def style_sentences(rows):
+    matches, dictionary = style_policy()
+    return [row for row in rows if next(matches(row['text'], dictionary), None) is None
             and not re.search(r'(?:\d+\.\d+){3,}', row['text'])]
 
 
@@ -978,8 +988,8 @@ def main(argv=None):
         p.add_argument('--position', type=int, help='sentence position within a paragraph/slide (1-based)')
         if name == 'borrow':
             p.add_argument('--level', choices=('phrase', 'sentence', 'paragraph'), default='phrase')
-            p.add_argument('--relation', nargs=3, metavar=('SUBJECT', 'PREDICATE', 'OBJECT'),
-                           help='Match the relation in distinct originals; use --limit 2 for two examples')
+            p.add_argument('--relation', nargs=3, metavar=('FIRST', 'SECOND', 'THIRD'),
+                           help='Supply terms in their order in the source. Use --limit 2 for two originals.')
         if name == 'style':
             p.add_argument('--ngram', type=int, default=2)
         if name == 'transitions':

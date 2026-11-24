@@ -389,7 +389,7 @@ def export(target, profile='standalone', skills=None, *, task=None, support=(), 
         custom = custom if custom.is_absolute() else root / relative(effective_profile)
         if not custom.is_file() or custom.is_symlink():
             raise ValueError('Custom profile must be a regular file')
-    selections = {}
+    selections = {'package-license': {'whole_resource': True}}
     for op in operations:
         merge_selection(selections, op['resource_sections'])
     reference_required = []
@@ -737,6 +737,19 @@ def _prepare_distribution(root, routes=None, *, check=False, manifest_only=False
     outputs = {}
     routes = load_routes(root) if routes is None else routes
     if not manifest_only:
+        path = '.claude/settings.json'
+        settings = json.loads((root / path).read_text(encoding='utf-8')) if (root / path).is_file() else {}
+        settings['hooks'] = {
+            event: [{
+                **({'matcher': entry['matcher']} if event != 'SessionStart' and 'matcher' in entry else {}),
+                'hooks': [{**{key: value for key, value in hook.items()
+                              if key not in {'statusMessage', 'additionalContextLimit', 'commandWindows'}},
+                           'command': hook['command'].replace('$PLUGIN_ROOT/', '$CLAUDE_PROJECT_DIR/')}
+                          for hook in entry['hooks']],
+            } for entry in entries]
+            for event, entries in registration['hooks'].items()
+        }
+        outputs[path] = (json.dumps(settings, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
         generate_entries(root, routes, outputs=outputs)
     if check:
         ordered = sorted(routes['rules'], key=lambda key: bool(
@@ -968,7 +981,7 @@ def _generate_distribution(root, *, manifest_only=False, details=None):
     owners = sorted({op['owner_skill'] for op in routes['operations']} | knowledge_owner_ids(routes))
     targets = [Path(name) for name in (
         'docs/ai/compiled_ai_skills.md',
-        'docs/ai/project_instructions.txt', 'skills/econ-writing/agents/openai.yaml')]
+        'docs/ai/project_instructions.txt', 'skills/econ-writing/agents/openai.yaml', '.claude/settings.json')]
     targets += [Path(pointer['source_path']) for pointer in routes['placements']['policy_pointers']]
     targets += [Path(routes['resources'][owner]['source_path']) for owner in owners]
     targets += [Path(resource['source_path']) for resource in routes['resources'].values()
@@ -981,7 +994,7 @@ def _generate_distribution(root, *, manifest_only=False, details=None):
     targets = list(dict.fromkeys(targets))
     source_paths = {Path(record['source_path']) for record in routes['resources'].values()
                     if not record.get('source_distribution_only')}
-    source_paths.update(Path(name) for name in (*PLUGIN_MANIFESTS, 'AGENTS.md'))
+    source_paths.update(Path(name) for name in (*PLUGIN_MANIFESTS, 'AGENTS.md', '.claude/settings.json'))
     if any(condition.get('knowledge') for condition in routes['condition_definitions'].values()):
         source_paths.update(Path('skills/econ-knowledge/references') / name
                             for name in ('model-contracts.json', 'manifest.json'))

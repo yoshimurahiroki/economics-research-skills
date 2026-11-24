@@ -35,7 +35,7 @@ POINTER = (
 
 
 def reading_requested(prompt):
-    return (not re.search(r'推定結果.*説明文を書', prompt)
+    return (not re.search(request_signal('paper_reading_exclusion'), prompt)
             and conduct.load_component('claim_record').READING_REQUEST.search(prompt))
 
 
@@ -45,6 +45,11 @@ def route_registry():
     registry = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(registry)
     return registry
+
+
+def request_signal(name):
+    root = Path(__file__).resolve().parent.parent
+    return route_registry()._read_registry(root, 'registry/operations.json')['request_signals'][name]
 
 
 def entry_route(prompt, continued=()):
@@ -1131,8 +1136,7 @@ def main(event):
             elif editing:
                 role = 'coordinator'
             else:
-                research = route or re.search(r'論文|推定|モデル|分析|経済|文献|スライド|識別|研究|最低賃金|雇用'
-                                              r'|\b(?:estimate|model|analysis|paper|literature)\b', prompt, re.I)
+                research = route or re.search(request_signal('research'), prompt, re.I)
                 role = 'research' if research else state.get('scope', 'research')
         key = hashlib.sha256((str(Path(cwd).resolve()) + '\0' + prompt).encode()).hexdigest()
         tasks = state.get('tasks', {})

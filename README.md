@@ -2,6 +2,10 @@
 
 Economics Research Skills provides research procedures, economic models, numerical interfaces and academic writing tools.
 
+The shared instructions and tools sync from `econ-project-mini`. Run `make sync` to install the locked Pixi environment and `make exemplars` to restore the writing library from the archive source supplied through `ERS_EXEMPLARS_SOURCE`.
+
+Claude Code reads the project hooks from `.claude/settings.json`. For Codex, run `scripts/setup_ide_mcp.sh --codex-hooks`. The plugin includes its hook registration.
+
 ## Start a research task
 
 Open this repository in the selected agent host and start from [AGENTS.md](AGENTS.md). The [operation index](docs/ai/compiled_ai_skills.md) routes the request to economic design, literature, data, writing or review. `project-work` handles requested project contributions, requirements and execution prompts. The conditional [knowledge library](skills/econ-knowledge/SKILL.md) supplies the definitions and models needed by the selected operation.
@@ -21,3 +25,4 @@ Use public filings, company disclosures or local inputs with the equity workflow
 Follow the [plugin publication procedure](docs/ai/plugin-integration.md#publish-the-plugin). Assemble the plugin from tracked source in a disposable staging directory with `scripts/export_project.py --format plugin`. The output contains seven top-level Skill entrances and a shared runtime. The plugin manifests identify the release version.
 
 Keep project data, scientific results, user credentials and saved valuations in the projects or services that own them. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) records the supplied third-party material.
+ERS is distributed under the [MIT License](LICENSE).

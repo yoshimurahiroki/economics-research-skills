@@ -1075,6 +1075,11 @@
       "source_path": "THIRD_PARTY_NOTICES.md",
       "resource_kind": "support"
     },
+    "package-license": {
+      "source_path": "LICENSE",
+      "resource_kind": "support",
+      "sync": false
+    },
     "project-work": {
       "source_path": "skills/project-work/SKILL.md",
       "resource_kind": "rule",
@@ -1193,7 +1198,10 @@
     },
     "writing-exemplars": {
       "source_path": "skills/econ-writing/scripts/exemplars.py",
-      "resource_kind": "support"
+      "resource_kind": "support",
+      "required_resources": [
+        "slop-tool"
+      ]
     },
     "writing-compose": {
       "source_path": "skills/econ-writing/references/compose.md",
@@ -3529,7 +3537,9 @@
       },
       "purpose-and-entry": {
         "whole_resource": true
-      },
+      }
+    },
+    "project-practice": {
       "write-and-run-one-research-task-card": {
         "heading": "Write and run one research task card"
       },
@@ -3541,9 +3551,7 @@
       },
       "run-the-weekly-research-meeting": {
         "heading": "Run the weekly research meeting"
-      }
-    },
-    "project-practice": {
+      },
       "connect-the-current-case": {
         "whole_resource": true
       },
@@ -8047,7 +8055,7 @@
       "section_id": "reduce-a-reproduction-error-to-its-first-divergent-stage"
     },
     "project-work.write-and-run-one-research-task-card": {
-      "resource_id": "project-work",
+      "resource_id": "project-practice",
       "section_id": "write-and-run-one-research-task-card",
       "requires": [
         "project-task-card.all",
@@ -8055,14 +8063,14 @@
       ]
     },
     "project-work.take-an-issue-through-review-and-merge": {
-      "resource_id": "project-work",
+      "resource_id": "project-practice",
       "section_id": "take-an-issue-through-review-and-merge",
       "requires": [
         "project-work.write-and-run-one-research-task-card"
       ]
     },
     "project-work.run-the-weekly-research-meeting": {
-      "resource_id": "project-work",
+      "resource_id": "project-practice",
       "section_id": "run-the-weekly-research-meeting",
       "requires": [
         "meeting-materials.all",
@@ -8124,7 +8132,7 @@
       "section_id": "all"
     },
     "project-work.maintain-the-project-boards": {
-      "resource_id": "project-work",
+      "resource_id": "project-practice",
       "section_id": "maintain-the-project-boards",
       "requires": [
         "project-board.all",
@@ -8408,12 +8416,6 @@
         "paths-versions-and-retained-data",
         "record-the-command-and-restore-its-environment"
       ],
-      "project-work": [
-        "write-and-run-one-research-task-card",
-        "take-an-issue-through-review-and-merge",
-        "maintain-the-project-boards",
-        "run-the-weekly-research-meeting"
-      ],
       "project-task-card": [
         "all"
       ],
@@ -8449,6 +8451,10 @@
         "all"
       ],
       "project-practice": [
+        "write-and-run-one-research-task-card",
+        "take-an-issue-through-review-and-merge",
+        "maintain-the-project-boards",
+        "run-the-weekly-research-meeting",
         "manage-the-case",
         "resources-and-dates",
         "write-the-execution-prompt",

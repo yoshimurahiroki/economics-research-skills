@@ -549,11 +549,24 @@ def output_language(explicit, manuscript, prompt):
     return manuscript or ('ja' if re.search(r'[ぁ-んァ-ヶ一-龯]', prompt) else 'en')
 
 
-def _read_registry(root, path):
+def _read_registry_json(root, path):
     source = resource_path(root, {'source_path': path}, 'source')
-    obj = json.loads(source.read_text(encoding='utf-8'), object_pairs_hook=unique_object)
+    return json.loads(source.read_text(encoding='utf-8'), object_pairs_hook=unique_object)
+
+
+def _read_registry(root, path):
+    obj = _read_registry_json(root, path)
     if type(obj.get('schema_version')) is not int or obj['schema_version'] not in (2, 3):
         raise ValueError(f'Unsupported registry schema_version: {path}')
+    return obj
+
+
+def _read_genre_registry(root, layout):
+    prefix = '' if layout == 'source' else '.agents/'
+    path = prefix + 'registry/genre_structures.json'
+    obj = _read_registry_json(root, path)
+    if obj.get('schema') != 'ers-genre-structures-v1':
+        raise ValueError(f'Unsupported genre registry schema: {path}')
     return obj
 
 
@@ -1267,7 +1280,7 @@ def parse_cli_args(argv=None):
 
 
 def output_genre(root, layout, *, genre=None, prompt=''):
-    data = _read_registry(root, 'registry/genre_structures.json' if layout == 'source' else '.agents/registry/genre_structures.json')
+    data = _read_genre_registry(root, layout)
     outputs = data['route_outputs']
     requested = re.search(r'(?:^|\s)--genre\s+([a-z_]+)\b', prompt)
     if not genre:
@@ -1311,11 +1324,12 @@ def next_reading_stage(routes, root, args, stage, options, delivered):
     return None
 
 
-if __name__ == '__main__':
-    args = parse_cli_args()
+def main(argv=None, *, routes=None):
+    args = parse_cli_args(argv)
     script_root = Path(__file__).resolve().parent.parent
     root = args.root or (script_root if args.layout == 'source' else script_root.parent)
-    routes = load_routes(root, args.layout)
+    if routes is None:
+        routes = load_routes(root, args.layout)
     if args.command == 'index':
         print(resource_index(routes, args.resource) if args.resource else
               native_index(routes, operation=args.operation, family=args.family, query=args.query,
@@ -1412,3 +1426,8 @@ if __name__ == '__main__':
         result['sources'] = {rid: str(resource_path(root, routes['resources'][rid], args.layout))
                              for rid in result['resource_sections']}
         print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

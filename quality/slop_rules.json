@@ -144,13 +144,49 @@
   ],
   "rules": [
     {
+      "id": "ja-reading-hedge",
+      "kind": "hedge",
+      "language": "ja",
+      "action": "flag",
+      "delivery_only": true,
+      "pattern": "しうる|こともある",
+      "advice": "「〜しうる」「〜こともある」は動詞で言い切るか，理論が予測する関係を述べる。"
+    },
+    {
+      "id": "ja-affirmative-status",
+      "kind": "disclaimer",
+      "language": "ja",
+      "action": "flag",
+      "delivery_only": true,
+      "pattern": "(?:収監|服役|受刑)歴(?:が)?(?:ゼロ|0)(?!\\d)",
+      "advice": "「〜のない X」は状態を肯定文で述べる。例は「初めて収監された被告人」。"
+    },
+    {
+      "id": "ja-reading-inference-phrasing",
+      "kind": "significance",
+      "language": "ja",
+      "action": "flag",
+      "delivery_only": true,
+      "pattern": "ゼロをまたぐ|ゼロと整合|帰無仮説|棄却|標準誤差(?:より|と)(?:小さい|同程度|大きい)|信頼区間(?:の下限|の上限)?(?:は|が)?(?:ほぼ)?(?:ゼロ|0)|下限はほぼ",
+      "advice": "推定値と比較の基準の平均を並べ，大きさを意味で書く．区間は表に値で載せる"
+    },
+    {
+      "id": "en-reading-inference-phrasing",
+      "kind": "significance",
+      "language": "en",
+      "action": "flag",
+      "delivery_only": true,
+      "pattern": "\\b(?:(?:cross(?:es|ed)?|span(?:s|ned)?) zero|consistent with zero|null hypothes(?:is|es)|reject(?:s|ed|ing)?(?: the null)?|(?:smaller|larger|greater|bigger) than (?:its |the )?standard errors?|(?:comparable to|the same size as) (?:its |the )?standard errors?|(?:lower|upper) (?:confidence )?(?:limit|bound)(?: is)? (?:near(?:ly)? |about )?(?:zero|0))\\b",
+      "advice": "Give the estimate and the baseline mean, and explain the magnitude in the outcome’s terms. Put interval values in the table."
+    },
+    {
       "id": "ja-variable-move-calque",
       "kind": "calque",
       "language": "ja",
       "action": "flag",
       "delivery_only": true,
-      "pattern": "(?:変数|数量?|金額|数値|価格|物価|賃金|所得|費用|処置|結果|帰結|確率|比率|率|スコア|指数|係数|推定値|需要|供給|雇用|売上|利益|利潤|生産|投資|成長)(?:を|が)(?:大きく|小さく|直接|相対的に|わずかに|左右に|上下に)?動か(?:す|し|さ|せ|そ)",
-      "advice": "変数や結果には「変わる」か「変える」を使う。"
+      "pattern": "(?:変数|数量?|金額|数値|価格|物価|賃金|所得|費用|処置|結果|帰結|確率|比率|率|スコア|指数|係数|推定(?:値|量|結果|係数)?|需要|供給|雇用|売上|利益|利潤|生産|投資|成長)(?:を|が)(?:どれほど|どれだけ|大きく|小さく|直接|相対的に|わずかに|左右に|上下に)?動か(?:す|し|さ|せ|そ)",
+      "advice": "値や推定については「変える」または「変わる」を使う。"
     },
     {
       "id": "ja-result-limitation",
@@ -339,6 +375,7 @@
     {
       "action": "flag",
       "id": "ja-affirmative-predicate",
+      "advice": "「〜のない X」は状態を肯定文で述べる。例は「初めて収監された被告人」。",
       "kind": "disclaimer",
       "language": "ja",
       "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
@@ -473,6 +510,7 @@
     {
       "action": "review",
       "id": "ja-separate-classification",
+      "advice": "another の意味で使った「別の」は「他の」に替える。",
       "kind": "disclaimer",
       "language": "ja",
       "note": "Block in deliverables. The repository inventory retains its review classification.",

@@ -1,4 +1,5 @@
 """Public hook behavior: short answers, shared writing signals and bounded stops."""
+from contextlib import redirect_stdout
 import csv
 import importlib.util
 import io
@@ -26,6 +27,29 @@ DICTIONARY['rules'] = [rule for rule in DICTIONARY['rules'] if not rule['id'].st
 
 
 class HookTests(unittest.TestCase):
+    def test_registered_operation_condition_reads(self):
+        root = Path(__file__).resolve().parents[1]
+        registry = json.loads((root / 'registry/operations.json').read_text(encoding='utf-8'))
+        operations = [operation['id'] for operation in registry['operations']]
+        pairs = [(operation, condition) for condition, definition in registry['conditions'].items()
+                 for operation in (operations if definition['applies_to'] == '*' else definition['applies_to'])]
+        self.assertTrue(pairs)
+        reader = check.route_registry()
+        routes = reader.load_routes(root)
+        with open(os.devnull, 'w') as output, redirect_stdout(output):
+            for operation, condition in pairs:
+                with self.subTest(operation=operation, condition=condition):
+                    self.assertEqual(reader.main(['read', operation, '--stage', 'entry', '--limit', '1',
+                                                  '--condition', condition], routes=routes), 0)
+        with tempfile.TemporaryDirectory() as folder:
+            result = subprocess.run(
+                [sys.executable, 'scripts/route_registry.py', 'read', 'econ-writing:explain',
+                 '--session', 'S', '--stage', 'entry', '--condition', 'paper_reading'],
+                cwd=root, env={**os.environ, 'PLUGIN_DATA': folder},
+                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+        print(f'Registry entry reads: {len(pairs)} operation/condition pairs', file=sys.stderr)
+
     def test_request_routes(self):
         fixture = Path(__file__).resolve().parents[1] / 'harness/tests/routes.tsv'
         with fixture.open(encoding='utf-8', newline='') as stream:
@@ -354,6 +378,58 @@ class FinishTests(unittest.TestCase):
         artifact.write_text(published + '\nその結果は今後の注意点でもある。')
         with self.assertRaisesRegex(ValueError, 'differs from'):
             check.reading_artifact(artifact)
+
+    def test_stop_requires_the_current_reading_receipt(self):
+        root = Path(check.__file__).resolve().parents[1]
+        claim_record = check.conduct.load_component('claim_record')
+        record_file = self.root / 'work/record.json'
+        fixture = claim_record.read(root / 'harness/tests/fixtures/fr1-reading-ja.json')
+        record = fixture['record']
+        prose = claim_record.read(root / 'harness/tests/fixtures/fw1-round1-ja.json')['publication_words']
+        for claims in record['slots'].values():
+            for row in claims:
+                if row['id'] in prose:
+                    row['text'] = prose[row['id']]
+        record_file.write_text(json.dumps(record), encoding='utf-8')
+        marked = self.root / 'work/marked.md'
+        marked.write_text('\n'.join(f"{row['text']} <!-- c:{row['id']} -->"
+                                    for _, row in claim_record.validate(record)
+                                    if row['type'] not in claim_record.EXHIBITS), encoding='utf-8')
+        (self.root / 'work/dispatch.png').write_bytes(b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR')
+        output = self.root / 'work/reading.md'
+        command = [sys.executable, str(root / 'harness/claim_record.py'), 'check', str(record_file),
+                   str(marked), '--output', str(output)]
+        subprocess.run(['git', 'init', '-q', str(self.root)], check=True)
+        self.path.unlink()
+        context = self.event('UserPromptSubmit', prompt='Explain this empirical paper.')
+        instructions = context['hookSpecificOutput']['additionalContext']
+        self.assertIn('claim_record.py check RECORD DRAFT --output FILE', instructions)
+        self.assertNotIn('Complete the worksheet header', instructions)
+        edit = {'tool_name': 'Edit', 'tool_input': {'file_path': str(self.root / 'reading.md')}}
+        self.assertEqual(self.event('PreToolUse', **edit), {})
+        published = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(published.returncode, 0, published.stdout + published.stderr)
+        receipt = json.loads(published.stdout)['reading_receipt']
+        self.assertEqual(receipt['sha256'], hashlib.sha256(output.read_bytes()).hexdigest())
+        self.assertEqual(self.event('Stop', last_assistant_message='Adopt A.'), {})
+        output.write_text(output.read_text(encoding='utf-8') + '\nEditorial change.\n', encoding='utf-8')
+        rejected = self.event('Stop', last_assistant_message='Adopt A.')
+        self.assertEqual(rejected['code'], 'READING_RECEIPT_MISMATCH')
+        self.assertIn('Edit the claim record and render again', rejected['instruction'])
+
+        runner = [sys.executable, str(root / 'hooks/conduct.py'), 'run', '--', *command]
+        run_ids = []
+        for _ in range(2):
+            run = subprocess.run(runner, cwd=self.root, capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            run_ids.append(run.stdout.splitlines()[-1].split()[0])
+        report = ('## Result\nThe reading passed.\n\n## Findings\n0 items\n\n'
+                  '## Work\n| Operation | Target | Result | Evidence |\n| --- | --- | --- | --- |\n'
+                  f'| Claim check | `{output}` | passed | {{}} |\n\n'
+                  '## Saved\n\n## Remaining\n0 items\n\n## Decisions\n0 items\n')
+        for run_id, stale in zip(run_ids, (True, False)):
+            problems = check.conduct.lint_report(report.format(run_id), self.root)
+            self.assertEqual(any(row['code'] == 'READING_RUN_RECEIPT' for row in problems), stale)
 
     def test_finish_labeled_publishes_quantities_and_recommendation(self):
         draft = self.root / 'work/topic-draft.json'

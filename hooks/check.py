@@ -32,6 +32,11 @@ POINTER = (
     'and use section 5 to finish the selected genre. Complete the worksheet header and return the saved body. '
     'Reuse delivered sections with the registry reader in the same session.'
 )
+PAPER_READING = (
+    'Use the paper-reading procedure in skills/econ-writing/references/explain.md. '
+    'Save the claim record, marked draft and requested reading. Publish with '
+    '`harness/claim_record.py check RECORD DRAFT --output FILE`. Use the claim record for the reading’s working notes.'
+)
 
 
 def reading_requested(prompt):
@@ -157,9 +162,11 @@ def problem_setting_requested(prompt):
 
 
 def context_fragments(role, cwd, session, state, event, source):
+    paper_reading = 'paper_reading' in state.get('entry_route', ())
     common = (COORDINATOR.replace('CONDUCT_RUN',
               'python3 ' + shlex.quote(str(Path(__file__).resolve().parent / 'conduct.py')) + ' run -- CMD')
-              if role == 'coordinator' else POINTER + ' Use --session ' + shlex.quote(session) + '.')
+              if role == 'coordinator' else (PAPER_READING if paper_reading else POINTER)
+              + ' Use --session ' + shlex.quote(session) + ' for registry reads.')
     seen = set(state.get('context_seen', ())) if source not in {'compact', 'clear', 'fork'} else set()
     fragments = [common + '\n' + EXPLORATION]
     if role == 'research':
@@ -172,7 +179,7 @@ def context_fragments(role, cwd, session, state, event, source):
             fragments.append('Use conduct:handoff-brief via runtime/HANDOFF.md.')
         if route[-1].startswith(('publish-', 'finish-')):
             fragments.append(f'Finish with `{route[-1]}`.')
-        elif route[0] == 'econ-writing:explain' and role == 'research':
+        elif route[0] == 'econ-writing:explain' and role == 'research' and not paper_reading:
             fragments.append('Finish with `hooks/check.py finish --claim-record` and the marked writer draft.')
     new = [part for part in fragments if sha(part) not in seen]
     state['context_seen'] = sorted(seen | {sha(part) for part in fragments})
@@ -184,7 +191,7 @@ def context_fragments(role, cwd, session, state, event, source):
         lines.append(feedback)
     if materials := curation_hook(cwd, event):
         lines.append(materials)
-    if role == 'research' and (event == 'SessionStart' or state.get('resuming')):
+    if role == 'research' and not paper_reading and (event == 'SessionStart' or state.get('resuming')):
         registered = Path(state['worksheet']) if state.get('worksheet') else None
         if registered and registered.is_file():
             header = worksheet_header(registered.read_text(encoding='utf-8'))
@@ -435,6 +442,37 @@ def reading_artifact(path):
     except (OSError, ValueError) as exc:
         raise ValueError(f'{path}: reading publication requires its claim record and passing marked draft') from exc
     raise ValueError(f'{path}: reading publication differs from its passing marked draft')
+
+
+def reading_stop(cwd, state):
+    repository = conduct.repository_state(cwd)
+    root = repository[0] or Path(cwd).resolve()
+    changed, _ = conduct.turn_changes(state, repository)
+    paths = {root / name for name in changed if Path(name).suffix.lower() in {'.md', '.qmd', '.tex'}}
+    if 'paper_reading' in state.get('entry_route', ()):
+        # Work products can be outside Git or in the ignored work directory.
+        since = state.get('turn_start', state.get('start', 0.0))
+        paths.update(path for base in (root, root / 'work')
+                     for pattern in ('*.md', '*.qmd', '*.tex')
+                     for path in (base.rglob(pattern) if base.name == 'work' else base.glob(pattern))
+                     if path.is_file() and path.stat().st_mtime >= since)
+    if not paths:
+        return None
+    claim_record = conduct.load_component('claim_record')
+    mismatches = []
+    for path in sorted(paths):
+        try:
+            body = path.read_bytes()
+        except (OSError, ValueError):
+            continue
+        if claim_record.READING_MARKER.search(body):
+            receipt = claim_record.last_reading_receipt(path)
+            if not isinstance(receipt, dict) or receipt.get('sha256') != hashlib.sha256(body).hexdigest():
+                mismatches.append(str(path))
+    if mismatches:
+        return {'code': 'READING_RECEIPT_MISMATCH', 'paths': mismatches,
+                'instruction': 'Edit the claim record and render again with claim_record.py check --output FILE.'}
+    return None
 
 
 def clean_deliverables(body, final, worksheet=None, *, cwd=None, inspect=False, previous=None, edit_target=None):
@@ -1034,6 +1072,10 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
     finally:
         for path in staged.values():
             path.unlink(missing_ok=True)
+    if claim_path is not None:
+        claim_record.record_reading(answer, body)
+        if edit_target:
+            claim_record.record_reading(edit_target, body)
     bind_worksheet(worksheet, session)
     return {'status': 'finished', 'worksheet': str(worksheet), 'answer_path': str(answer),
             'receipt_path': str(receipt), **record, **inspection,
@@ -1200,6 +1242,8 @@ def main(event):
     if event == 'Stop':
         if problem := curation_hook(cwd, event):
             return problem
+        if problem := reading_stop(cwd, state):
+            return {'decision': 'block', 'reason': json.dumps(problem, ensure_ascii=False), **problem}
         if problem := conduct.turn_rule(cwd, state):
             return {'decision': 'block', 'reason': json.dumps(problem, ensure_ascii=False), **problem}
         if state.get('problem_setting') and not state.get('pause'):
@@ -1222,6 +1266,8 @@ def main(event):
         promotion_stop(cwd, payload.get('session_id'), state, rejected)
         return result
     state = load_state(session)
+    if 'paper_reading' in state.get('entry_route', ()):
+        return {}
     if event == 'PreToolUse' and role == 'research':
         if str(payload.get('tool_name', '')).rsplit('__', 1)[-1] not in EDIT_TOOLS:
             return {}

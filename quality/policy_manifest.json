@@ -23,7 +23,7 @@
     },
     "dictionary": {
       "path": "quality/slop_rules.json",
-      "sha256": "cf803b1b41a0e4f16794b8ac8f90d99d9873e715610342bd02e30ef7a1dfc80c"
+      "sha256": "6c37fec8273ca59307e35d33b186320084d2afa6004c89a33167cd9dd2030ac0"
     },
     "local_checks": {
       "path": "harness/local_checks.py",
@@ -43,7 +43,7 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "6f342fb8c0a4c5b2658f60127814a285e771049d28920e047abf09936a9cbdc0"
+      "sha256": "01267e49f89f0db00e4cbc9c12ac51b9925092dfbe20c1164951096681cab7c3"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",
@@ -55,11 +55,11 @@
     },
     "registry_placements": {
       "path": "registry/placements.json",
-      "sha256": "0a361e94553377364d06c3d9d3efefd3322bd6f4ccccf1ebb002ce825ef7ed58"
+      "sha256": "7ac677ef89648724041567786db9dab95046b6ee039e2005e4d2a75bff57e000"
     },
     "registry_resources": {
       "path": "registry/resources.json",
-      "sha256": "975f237641ee82816be99a52e4bbe2d0b3d5995316c5e5d43502b93270534c00"
+      "sha256": "c97aea3d1584776cf5a7d72cc3855cca1c4d42dc639c29d04551cc20855a345d"
     },
     "requirements_check": {
       "path": "harness/requirements_check.py",
@@ -79,7 +79,7 @@
     },
     "resource:claim-record-tool": {
       "path": "harness/claim_record.py",
-      "sha256": "d44578b769aaf81f94a09cb658cd10a800ea501054118a255b1ae198f18f2726"
+      "sha256": "78a452fd1c79fe9cc40f03b1bb143bfb341c79947da29d9003bc09cda5f42556"
     },
     "resource:conduct-rules": {
       "path": "quality/conduct_rules.json",
@@ -87,7 +87,7 @@
     },
     "resource:conduct-tool": {
       "path": "hooks/conduct.py",
-      "sha256": "fdcee744cecbc07795e1cd9c5b2d66b60544a273e4ed69ddf7a3fae5523412f7"
+      "sha256": "766868e57cba2322f00fecb755ed174946961b83f56968aa94ef9d1fda5c996e"
     },
     "resource:config-template-codex-example-toml": {
       "path": "docs/ai/config-templates/codex.example.toml",
@@ -383,7 +383,7 @@
     },
     "resource:genre-structure-registry": {
       "path": "registry/genre_structures.json",
-      "sha256": "43fbcd70e991f037bae1050c3a2b097e3ed46a76053a87a434c0945f7615992e"
+      "sha256": "7f7171e60817a54e7c4dd9b332ef64b37975a9aed572de3c5dffc4f880e9eea1"
     },
     "resource:genre-structure-tool": {
       "path": "harness/genre_structures.py",
@@ -399,7 +399,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "458a6927bb63b5b62b1156aab1a3bc9e235de2ac84aa558b5b861e696dda2172"
+      "sha256": "ec02b70a7ebe585f75c6e0f71e8ede73779e5733f03b64b2766a8b4c4b87bf69"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",
@@ -1055,7 +1055,7 @@
     },
     "resource:slop-tool": {
       "path": "harness/slop.py",
-      "sha256": "105366defce85e82aecfc6a06a17b95fb45d3d97c1063b0c288a0efdd8c3cd7a"
+      "sha256": "2816ad4d746a1609d351b63a2e59da2829bff7ead39ba47a674970bb685d87fd"
     },
     "resource:source-discovery": {
       "path": "skills/econ-literature/references/source-discovery.md",
@@ -1127,7 +1127,7 @@
     },
     "resource:writing-explain": {
       "path": "skills/econ-writing/references/explain.md",
-      "sha256": "b32cef16ed28fd18c0e38e393dc2e3df2318de789e77fdb51a353eb78ef5f79c"
+      "sha256": "2ec09881851c30b641645867dd63169233e2e316a30b11734d63c761bfed02b1"
     },
     "resource:writing-guidance": {
       "path": "skills/econ-writing/references/guidance.md",
@@ -1184,6 +1184,10 @@
     "resource:writing-model-reading-en": {
       "path": "skills/econ-writing/references/models/reading-en.md",
       "sha256": "617d324a5cf5af94d41f02ef8dcc5849555d85985e1117e5f78ba79a3a8ea752"
+    },
+    "resource:writing-model-reading-exemplar-empirical-ja": {
+      "path": "skills/econ-writing/references/models/reading-exemplar-empirical-ja.md",
+      "sha256": "0e99bb063e39015315b5a43d9d6a1d7429bff96da720cc2202b6b2bd5daaa58c"
     },
     "resource:writing-model-reading-ja": {
       "path": "skills/econ-writing/references/models/reading-ja.md",
@@ -1255,7 +1259,7 @@
     },
     "resource:writing-models": {
       "path": "skills/econ-writing/references/models/README.md",
-      "sha256": "ea2141b092109b8bc63a6d182fec0f8f24969b5faacc016f3ad2ceccf049c4fd"
+      "sha256": "1bc7eb5f7bdfeb1ab1842d2a525246804d41a7aff9cad744c2746db575fcdf4c"
     },
     "resource:writing-profile": {
       "path": "skills/econ-writing/references/profile.md",
@@ -1279,7 +1283,7 @@
     },
     "route_registry": {
       "path": "scripts/route_registry.py",
-      "sha256": "091b3bf7f14c86d34772a414e4b63a0f644005d95bab8f43bafd93e735f02a4f"
+      "sha256": "e5a6182db0682f883f6946c4a6e82469fe8363b463a4dce84fb24a9e65b9718f"
     },
     "state": {
       "path": "harness/state.py",

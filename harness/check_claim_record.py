@@ -10,6 +10,8 @@ import slop
 
 
 FIXTURES = Path(__file__).parent / 'tests/fixtures'
+ROUND1 = claim_record.read(FIXTURES / 'fw1-round1-ja.json')
+EXEMPLAR = Path('skills/econ-writing/references/models/reading-exemplar-empirical-ja.md')
 
 
 def reject(record, message):
@@ -135,8 +137,9 @@ def fr1():
     ordered = claim_record.validate(record)
     lines = {claim['id']: f"{claim['text']} <!-- c:{claim['id']} -->" for _, claim in ordered
              if claim['type'] not in claim_record.EXHIBITS}
-    lines['choice'] = fixture['combined'] + ' <!-- c:choice,service -->'
-    del lines['service']
+    separate = '\n'.join(lines.values())
+    lines['effect'] = ROUND1['combined_results'] + ' <!-- c:effect,mechanism -->'
+    del lines['mechanism']
     good = '\n'.join(lines.values())
     body, report = claim_record.check(record, good)
     assert report['pass'] and len(report['trace']) == len(ordered), report
@@ -147,6 +150,18 @@ def fr1():
         assert '| ' + ' | '.join(columns['ja']) + ' |' in body
     assert '](dispatch.png)' in body
     assert 'economic_value:' in claim_record.writer_prompt(record, ordered)
+    for spec in (slot for group in layout['groups'] for slot in group['slots']):
+        assert f"{spec['id']}: {spec['prompt']['ja']}" in claim_record.writer_prompt(record, ordered)
+    for text in ROUND1['economic_value']:
+        invalid = deepcopy(record)
+        invalid['slots']['economic_value'] = [row('bad-value', 'mechanism', text)]
+        reject(invalid, 'economic_value states the economic mechanism or question')
+    invalid = deepcopy(record)
+    invalid['slots']['economic_value'] = [row('economic-value', 'mechanism', ROUND1['passing_value'])]
+    claim_record.validate(invalid)
+    invalid = deepcopy(record)
+    invalid['slots']['economic_policy'][1]['topic'] = 'economics'
+    reject(invalid, 'one economics claim and one policy claim')
 
     for case in fixture['old_claims']:
         invalid = deepcopy(record)
@@ -176,11 +191,13 @@ def fr1():
     reject(invalid, 'expected 1 to 3 claims')
     for draft, code in (
         (fixture['untraced'] + '\n' + good, 'untraced_sentence'),
-        (good.replace('c:choice,service', 'c:choice,missing'), 'unknown_marker'),
-        (good.replace('c:choice,service', 'c:choice,choice'), 'duplicate_marker'),
-        (good.replace(record['slots']['results'][0]['text'], fixture['too_many']),
+        (good.replace('c:effect,mechanism', 'c:effect,missing'), 'unknown_marker'),
+        (good.replace('c:effect,mechanism', 'c:effect,effect'), 'duplicate_marker'),
+        (separate.replace(lines['choice'] + '\n' + lines['service'], fixture['combined'] + ' <!-- c:choice,service -->'),
+         'combined_topics'),
+        (separate.replace(record['slots']['results'][0]['text'], fixture['too_many']),
          'too_many_numbers'),
-        (good.replace(record['slots']['results'][0]['text'], fixture['unrelated']), 'low_overlap'),
+        (separate.replace(record['slots']['results'][0]['text'], fixture['unrelated']), 'low_overlap'),
     ):
         _, report = claim_record.check(record, draft)
         assert [hit['code'] for hit in report['removed']] == [code], report
@@ -198,6 +215,10 @@ def fr2():
         body, report = claim_record.check(record, marked)
         assert report['pass'] and len(report['trace']) == len(ordered), report
         assert len(record['slots']) == 12 and body.count('\n### ') == 10
+        topic_slot = 'economic_policy' if record['research_type'] == 'theory' else 'inference_problem'
+        invalid = deepcopy(record)
+        invalid['slots'][topic_slot][1]['topic'] = 'economics'
+        reject(invalid, 'one economics claim and one policy claim')
         assert '## 2. ' + layout['groups'][1]['names']['ja'] in body
         for columns in layout['tables'].values():
             assert '| ' + ' | '.join(columns['ja']) + ' |' in body
@@ -240,6 +261,140 @@ def fr2():
         assert not (hits := slop.delivery_rhythm(text, 'reading.md')), hits
         assert not (hits := list(slop.prose_matches(text, lexicon, 'flag'))), hits
     print('FR2 theory and econometrics layouts, exhibits, result units and prose fixtures: passed')
+
+
+def fw1_verdicts():
+    cases = ROUND1['verdict']
+
+    def ordered(verdict, result):
+        return ([('results', row('effect', 'estimate', result))]
+                + [('publication_verdict', row(f'verdict-{subtype}', 'verdict', sentence, subtype=subtype))
+                   for subtype, sentence in zip(claim_record.VERDICT_SUBTYPES, verdict)])
+
+    bad = ordered(cases['dahl'], cases['dahl_results'])
+    try:
+        claim_record.check_verdict(bad, 'ja', 'results')
+    except ValueError as exc:
+        assert 'restates result effect' in str(exc), exc
+    else:
+        raise AssertionError('Accepted Dahl’s result as a publication verdict')
+    claim_record.check_verdict(ordered(cases['amaral'], cases['amaral_results']), 'ja', 'results')
+    exemplar = claim_record.text_file(FIXTURES.parents[2] / EXEMPLAR)
+    verdict = exemplar.split('## 5. ', 1)[1].split('\n', 1)[1]
+    sentences = [sentence for _, _, sentence, _ in slop.sentence_spans(verdict)]
+    good = ordered(sentences, cases['dahl_results'])
+    claim_record.check_verdict(good, 'ja', 'results')
+    for invalid in (good[:2], [good[0], *reversed(good[1:])]):
+        try:
+            claim_record.check_verdict(invalid, 'ja', 'results')
+        except ValueError as exc:
+            assert 'at least two subtypes' in str(exc), exc
+        else:
+            raise AssertionError('Accepted incomplete or unordered verdict subtypes')
+    print('FW1 publication verdict: Dahl rejected; Amaral and the exemplar passed')
+
+
+def fw1_magnitudes():
+    record = claim_record.read(FIXTURES / 'fr1-reading-ja.json')['record']
+    policy = slop.delivery_policy()
+    for text in ROUND1['estimate_phrasing']:
+        assert any(rule['id'].endswith('-reading-inference-phrasing') and rule.get('advice')
+                   for rule, _ in slop.prose_matches(text, policy, 'flag')), text
+    for text in ['', *ROUND1['estimate_phrasing'][1:5]]:
+        invalid = deepcopy(record)
+        table = next(claim for claim in invalid['slots']['results'] if claim['type'] == 'table')
+        table['rows'][0][-1] = text
+        reject(invalid, 'state the magnitude' if text else 'nonempty table')
+    path = FIXTURES.parents[2] / EXEMPLAR
+    prose = claim_record.text_file(path).split('## 4. ', 1)[1]
+    rows = [line.strip('|').split(' | ') for line in prose.splitlines() if line.startswith('| ')]
+    table = next(claim for claim in record['slots']['results'] if claim['type'] == 'table')
+    table['rows'] = [[cell.strip() for cell in line] for line in rows[2:]]
+    claim_record.validate(record)
+    print('FW1 estimate magnitudes: round-1 inference language rejected; exemplar rows passed')
+
+
+def fw1_prose_numbers():
+    cases = ROUND1['numeric_prose']
+    for key, expected in (
+        ('garin', {'reading-paragraph-numbers', 'reading-sentence-numbers', 'reading-prose-precision'}),
+        ('sigstad', {'reading-paragraph-numbers'}),
+        ('amaral', {'reading-prose-precision'}),
+        ('chinese', {'reading-paragraph-numbers'}),
+        ('passing', set()),
+    ):
+        body = '## 4. Results\n\n' + cases[key]
+        assert {hit['rule'] for hit in claim_record.prose_number_problems(body)} == expected, key
+    print('FW1 prose numbers: Garin, Sigstad, Amaral and kanji quantities checked')
+
+
+def fw1_final_prose():
+    assert 'ja-noun-chain' in {hit['rule'] for hit in
+                              claim_record.final_prose_problems(ROUND1['rhythm'], 'reading.md')}
+    assert not claim_record.final_prose_problems(ROUND1['rhythm_pass'], 'reading.md')
+    print('FW1 final prose: Amaral’s noun chain rejected; the rewrite passed')
+
+
+def fw1_table_units():
+    record = claim_record.read(FIXTURES / 'fr1-reading-ja.json')['record']
+    table = next(claim for claim in record['slots']['results'] if claim['type'] == 'table')
+    original = table['rows'][0].copy()
+    table['rows'][0][1:3] = [ROUND1['unitless'], '0.031 —']
+    table['units'] = ['unitless', '%']
+    reject(record, 'use an em dash for a value without a printed unit')
+    table['rows'][0][1] = '+0.115 —'
+    claim_record.validate(record)
+
+    table['rows'][0][1:3] = ['+0.115', '0.031']
+    reject(record, 'source unit')
+    table['log_unit'] = ROUND1['log_unit']
+    table['units'][0] = table['log_unit']
+    ordered = claim_record.validate(record)
+    blocks = claim_record.framework_sections(record, claim_record.framework_layout(record), ordered, {})
+    headings = next(block[2] for block in blocks['results'] if block[0] == 'table')
+    assert all(table['log_unit'] in headings[index] for index in (1, 2))
+
+    label = ROUND1['repeated']
+    table.pop('log_unit')
+    table['units'] = claim_record.read(FIXTURES / 'fr1-reading-ja.json')['record']['slots']['results'][2]['units']
+    table['rows'] = [[label, *original[1:]] for _ in range(9)]
+    reject(record, 'first-column label')
+    table['rows'] = [[label], *[['', *original[1:]] for _ in range(9)]]
+    claim_record.validate(record)
+    print('FW1 results table: Dahl’s unit label and Sigstad’s repeated heading rejected')
+
+
+def fw1_replacements():
+    policy = slop.delivery_policy()
+    for old, new, name in ROUND1['replacements']:
+        hits = slop.prose_problems(old, policy)
+        assert any(hit['rule'] == name and hit.get('advice') for hit in hits), (old, hits)
+        assert not slop.prose_problems(new, policy), new
+    print('FW1 replacement advice: round-1 predicates rejected; direct wording passed')
+
+
+def fw1_assumption_slot():
+    record = claim_record.read(FIXTURES / 'fr1-reading-ja.json')['record']
+    assumption = row('assumption', 'mechanism', ROUND1['assumption'])
+    record['slots']['estimation'].append(assumption)
+    reject(record, 'conditions belong in model')
+    record['slots']['model'].append(record['slots']['estimation'].pop())
+    claim_record.validate(record)
+    print('FW1 assumption placement: Dahl’s sentence stopped in estimation and passed in model')
+
+
+def fw1_exemplar():
+    path = FIXTURES.parents[2] / EXEMPLAR
+    body = claim_record.text_file(path)
+    hits = claim_record.final_prose_problems(body, path)
+    assert not hits, hits
+    record = claim_record.read(FIXTURES / 'fr1-reading-ja.json')['record']
+    prompt = claim_record.writer_prompt(record, claim_record.validate(record))
+    assert prompt.split('\n\nSTYLE EXEMPLAR\n', 1)[1] == path.name + '\n' + body
+    slides = {**claim_record.read(FIXTURES / 'p15-heller-record.json'), 'genre': 'reading_deck'}
+    prompt = claim_record.writer_prompt(slides, claim_record.validate(slides))
+    assert '\n\nSLIDE PROSE EXEMPLAR\nreading-ja.md\n' in prompt
+    print('FW1 exemplar: P4, review, Japanese rhythm and writer selection passed')
 
 
 def main():
@@ -299,6 +454,14 @@ def main():
     f5a(record, good)
     fr1()
     fr2()
+    fw1_verdicts()
+    fw1_magnitudes()
+    fw1_prose_numbers()
+    fw1_final_prose()
+    fw1_table_units()
+    fw1_replacements()
+    fw1_assumption_slot()
+    fw1_exemplar()
     for name, expected in (('fail', ['ja-da-ending']), ('pass', [])):
         path = FIXTURES / f'fz1-da-{name}-ja.md'
         hits = slop.delivery_rhythm(path.read_text(encoding='utf-8'), path)

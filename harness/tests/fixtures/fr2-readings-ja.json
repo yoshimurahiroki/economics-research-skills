@@ -18,14 +18,14 @@
         ],
         "economic_policy": [
           {
-            "id": "p",
+            "id": "p", "topic": "economics",
             "type": "mechanism",
             "text": "利用者は予想される待ち時間を考えて配車を予約する。",
             "source": "§I",
             "numbers": []
           },
           {
-            "id": "pi",
+            "id": "pi", "topic": "policy",
             "type": "implication",
             "text": "市は最低運賃を決めるときに予約の成立件数を比較できる。",
             "source": "§I",
@@ -155,12 +155,13 @@
         ],
         "publication_verdict": [
           {
-            "id": "j",
+            "id": "j", "subtype": "novelty",
             "type": "verdict",
             "text": "このモデルは運賃の変更から予約の成立を予測できる。",
             "source": "§I",
             "numbers": []
-          }
+          },
+          {"id": "j-design", "subtype": "design", "type": "verdict", "text": "モデルは配車を待つ間に予約を取り消す選択を扱うため、市場の運賃に乗客の待ち時間がどう響くかを説明する。", "source": "§III", "numbers": []}
         ]
       }
     },
@@ -182,12 +183,13 @@
         ],
         "inference_problem": [
           {
-            "id": "a",
+            "id": "a", "topic": "economics",
             "type": "mechanism",
             "text": "利用者は待ち時間を見て予約するので、待ち時間と取消しには利用者の選択が表れる。",
             "source": "§I",
             "numbers": []
-          }
+          },
+          {"id": "a-policy", "topic": "policy", "type": "implication", "text": "市は運賃補助を決めるとき、配車を待つ負担を見積もる。", "source": "§I", "numbers": []}
         ],
         "statistical_economics": [
           {
@@ -332,12 +334,13 @@
         ],
         "publication_verdict": [
           {
-            "id": "j",
+            "id": "j", "subtype": "novelty",
             "type": "verdict",
             "text": "配車を調べる市は抽選記録と予約の結果から待ち時間の影響を直接推定できる。",
             "source": "§I",
             "numbers": []
-          }
+          },
+          {"id": "j-design", "subtype": "design", "type": "verdict", "text": "著者は配車の受付で行った抽選から、待ち時間の変化を生む制度を取り出した。", "source": "§II", "numbers": []}
         ]
       }
     }

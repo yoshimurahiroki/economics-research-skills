@@ -1073,6 +1073,10 @@
       "deployment_path": ".agents/skills/econ-writing/references/models/reading-en.md",
       "export_alias": "MODEL_READING_EN.md"
     },
+    "writing-model-reading-exemplar-empirical-ja": {
+      "deployment_path": ".agents/skills/econ-writing/references/models/reading-exemplar-empirical-ja.md",
+      "export_alias": "MODEL_READING_EXEMPLAR_EMPIRICAL_JA.md"
+    },
     "writing-model-reading-ja": {
       "deployment_path": ".agents/skills/econ-writing/references/models/reading-ja.md",
       "export_alias": "MODEL_READING_JA.md"

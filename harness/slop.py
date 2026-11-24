@@ -588,6 +588,15 @@ def prose_matches(source, policy, action=None, *, spans=None):
                                          styles[lang], indices[lang], kinds[lang])
 
 
+def prose_problems(source, policy=None):
+    policy = delivery_policy() if policy is None else policy
+    return [{**row(rule['id'], line_number(source, left), source[left:right]),
+             **({'advice': rule['advice']} if 'advice' in rule else {})}
+            for rule, match in prose_matches(source, policy)
+            if rule['action'] in ('flag', 'replace', 'delete')
+            for left, right in [match_span(rule, match)]]
+
+
 def reply_structure(source, prompt):
     visible = fenced_prose(source)
     prose = [(i, line.strip()) for i, line in enumerate(visible.splitlines(), 1)

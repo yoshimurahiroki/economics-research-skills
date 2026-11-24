@@ -305,6 +305,14 @@ def execute(command, cwd, root, output_paths, inputs, step_key=None):
         row['check_version'] = version
     row['outputs'] = {str(path): digest for name in output_paths
                       if (digest := file_digest(path := (Path(cwd) / name).resolve()))}
+    if done.returncode == 0 and claim_check_command(command):
+        try:
+            reading = json.loads(done.stdout).get('reading_receipt')
+        except (AttributeError, ValueError):
+            reading = None
+        if reading:
+            row['reading_receipt'] = reading
+            row['outputs'][reading['path']] = reading['sha256']
     if done.returncode == 0 and command[:2] == ['git', 'ls-remote']:
         row['remote_refs'] = dict((ref, commit) for item in done.stdout.decode().splitlines()
                                   if len(parts := item.split()) == 2 for commit, ref in [parts])
@@ -416,6 +424,11 @@ def command_of(operation):
     return text if re.match(r'(?:make|pytest|python3?|pixi|git|bash|sh|Rscript|R|quarto|uv|npm|latexmk|lualatex)\b', text) else ''
 
 
+def claim_check_command(command):
+    return any(Path(program).name in {'claim_record.py', 'TOOL_claim_record.py'} and action == 'check'
+               for program, action in zip(command, command[1:]))
+
+
 def is_commit(root, token):
     return root is not None and git(root, 'rev-parse', '--verify', '-q', token + '^{commit}')[0] == 0
 
@@ -453,12 +466,13 @@ def lint_report(text, cwd, since=0.0, *, state=None, repository=None, runs=None)
             else:
                 problems.append({'code': 'UNKNOWN_COMMIT', 'row': number, 'text': token})
         cited = RUN.findall(evidence)
+        operation_command = shlex.split(command_of(operation))
         for rid in cited:
             receipt = runs.get(rid)
             reusable = receipt and receipt['start'] < since and (current_check(receipt) or current_step(receipt))
             if receipt is None or receipt['start'] < since and not reusable:
                 problems.append({'code': 'UNKNOWN_RUN', 'row': number, 'text': 'run:' + rid})
-            elif command_of(operation) and shlex.split(command_of(operation)) != shlex.split(receipt['command']):
+            elif operation_command and operation_command != shlex.split(receipt['command']):
                 problems.append({'code': 'RUN_MISMATCH', 'row': number, 'text': 'run:' + rid,
                                  'operation': command_of(operation), 'command': receipt['command']})
             elif SUCCESS.search(result) and receipt['exit'] != 0:
@@ -468,10 +482,17 @@ def lint_report(text, cwd, since=0.0, *, state=None, repository=None, runs=None)
             else:
                 verified = True
                 cited_turn_runs.add(rid)
+                if receipt['exit'] == 0 and claim_check_command(shlex.split(receipt['command'])):
+                    reading = receipt.get('reading_receipt')
+                    targets = {str((Path(receipt['cwd']) / name).resolve()) for name in paths_in(target)
+                               if Path(name).suffix.lower() in {'.md', '.qmd', '.tex'}}
+                    if (not reading or targets and reading['path'] not in targets
+                            or load_component('claim_record').last_reading_receipt(reading['path']) != reading):
+                        problems.append({'code': 'READING_RUN_RECEIPT', 'row': number, 'text': 'run:' + rid})
                 for path, digest in receipt.get('outputs', {}).items():
                     if file_digest(Path(path)) != digest:
                         problems.append({'code': 'RUN_OUTPUT', 'row': number, 'path': path})
-        if SUCCESS.search(result) and not cited:
+        if (SUCCESS.search(result) or claim_check_command(operation_command)) and not cited:
             problems.append({'code': 'RUN_REQUIRED', 'row': number, 'text': result})
         for cell in (target, evidence):
             for name in paths_in(cell):

@@ -1229,6 +1229,7 @@
       "required_resources": [
         "claim-record-tool",
         "writing-model-reading-en",
+        "writing-model-reading-exemplar-empirical-ja",
         "writing-model-reading-ja",
         "writing-model-reading-metrics-en",
         "writing-model-reading-metrics-ja",
@@ -1650,6 +1651,10 @@
       "required_resources": [
         "writing-model-quantities"
       ]
+    },
+    "writing-model-reading-exemplar-empirical-ja": {
+      "source_path": "skills/econ-writing/references/models/reading-exemplar-empirical-ja.md",
+      "resource_kind": "support"
     },
     "writing-model-reading-ja": {
       "source_path": "skills/econ-writing/references/models/reading-ja.md",

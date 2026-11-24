@@ -25,8 +25,8 @@ Each body frame has one primary message. Body titles use the registry’s `label
 | Three-slide talk | [slides3-en.tex](slides3-en.tex) | [slides3-ja.tex](slides3-ja.tex) | econ-writing, `short_talk` |
 | Paper (Econometrica class) | [paper-en.tex](paper-en.tex) | [paper-ja.tex](paper-ja.tex) | econ-writing papers, `make build-paper PAPER=...`, [models.bib](models.bib) |
 | Abstract and introduction | [prose-en.md](prose-en.md) | [prose-ja.md](prose-ja.md) | paper-workflow |
-| Paper-reading notes (rubric 1–5) | [reading-en.md](reading-en.md) | [reading-ja.md](reading-ja.md) | econ-literature reading, econ-writing explanation |
-| Paper-reading deck | [reading-slides-en.tex](reading-slides-en.tex) | [reading-slides-ja.tex](reading-slides-ja.tex) | same rubric, beamer template |
+| Paper-reading notes (rubric 1–5) | [reading-en.md](reading-en.md) | [reading-exemplar-empirical-ja.md](reading-exemplar-empirical-ja.md) | econ-literature reading, econ-writing explanation |
+| Paper-reading deck | [reading-slides-en.tex](reading-slides-en.tex) | [reading-slides-ja.tex](reading-slides-ja.tex), [reading-ja.md](reading-ja.md) | same rubric, beamer template |
 | Theory-paper reading notes (rubric 1–5, theory type: model, driving assumptions, proof idea, theorems) | [reading-theory-en.md](reading-theory-en.md) | [reading-theory-ja.md](reading-theory-ja.md) | econ-literature reading, econ-writing explanation |
 | Theory-paper reading deck | [reading-slides-theory-en.tex](reading-slides-theory-en.tex) | [reading-slides-theory-ja.tex](reading-slides-theory-ja.tex) | same, beamer template |
 | Econometrics-paper reading notes (rubric 1–5, econometrics type: estimand, estimator, simulation, application and practice) | [reading-metrics-en.md](reading-metrics-en.md) | [reading-metrics-ja.md](reading-metrics-ja.md) | econ-literature reading, econ-writing explanation |

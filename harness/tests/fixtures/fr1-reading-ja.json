@@ -17,14 +17,14 @@
       ],
       "economic_policy": [
         {
-          "id": "choice",
+          "id": "choice", "topic": "economics",
           "type": "mechanism",
           "text": "利用客は待ち時間と移動の便益を比べる。",
           "source": "§III",
           "numbers": []
         },
         {
-          "id": "service",
+          "id": "service", "topic": "policy",
           "type": "implication",
           "text": "市は配車の間隔を縮めて予約の取消しを減らせる。",
           "source": "§III",
@@ -179,21 +179,21 @@
       ],
       "publication_verdict": [
         {
-          "id": "verdict",
+          "id": "verdict", "subtype": "novelty",
           "type": "verdict",
           "text": "著者は同じ停留所への予約を受付番号で振り分けて待ち時間の効果を測った。",
           "source": "§III",
           "numbers": []
         },
         {
-          "id": "data_verdict",
+          "id": "data_verdict", "subtype": "variation",
           "type": "verdict",
           "text": "配車会社は未乗車の予約も記録するため、取消しが乗車前のどの時刻に起きたかを追える。",
           "source": "§III",
           "numbers": []
         },
         {
-          "id": "method_verdict",
+          "id": "method_verdict", "subtype": "design",
           "type": "verdict",
           "text": "回帰は近い時刻に予約した客の間で待ち時間の効果を捉える。",
           "source": "§III",

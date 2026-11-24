@@ -2,6 +2,7 @@
 """Write and check research prose against the claims adopted for a reading."""
 import argparse
 from collections import Counter, defaultdict
+import hashlib
 import json
 from itertools import combinations
 import os
@@ -10,8 +11,9 @@ import re
 import shlex
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 import unicodedata
+from uuid import uuid4
 
 import genre_structures as genres
 import slop
@@ -22,6 +24,7 @@ MARKER = re.compile(r'<!--[ \t]*c:([A-Za-z0-9][A-Za-z0-9_.:-]*)[ \t]*-->')
 MULTI_MARKER = re.compile(r'<!--[ \t]*c:([^\n]*?)[ \t]*-->')
 PNG_NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]*\.png\Z')
 EXHIBITS = {'table', 'figure'}
+VERDICT_SUBTYPES = ('novelty', 'variation', 'design')
 SOURCE = re.compile(
     r'(?:§[ \t]*[A-Z0-9]|(?:section|table|fig(?:ure)?\.?|appendix)\s+[A-Z0-9]|(?:第\s*)?[0-9一二三四五六七八九十]+\s*節'
     r'|(?:表|図|付録)\s*[A-Z0-9一二三四五六七八九十])', re.I)
@@ -34,6 +37,7 @@ READING_REQUEST = re.compile(
 
 READING_GENRE = re.compile(
     r'(?m)^\s*(?:<!--|%)\s+ers-(?:reading|structure)\s+\{[^\n]*"genre"\s*:\s*"reading_(?:notes|deck)"')
+READING_MARKER = re.compile(rb'(?m)^[ \t]*(?:<!--|%)[ \t]+ers-reading[ \t]+')
 EQUATION_SLOTS = {'empirical': {'estimation'}, 'theory': {'model'}, 'econometrics': {'estimand', 'estimator'}}
 DISPLAY = re.compile(r'\$\$([^$]+)\$\$', re.S)
 INLINE = re.compile(r'(?<!\$)\$([^$\n]+)\$(?!\$)')
@@ -140,13 +144,14 @@ def reading_slots(genre, research_type):
 
 
 def check_content(key, slot, kind, text, policy, *, framework=False):
-    if kind == 'reason' and (ASSUMPTION.search(text) or REASON_WORD.search(text)):
+    assumption = ASSUMPTION.search(text) or framework_pattern('assumption_names').search(text)
+    if kind == 'reason' and (assumption or REASON_WORD.search(text)):
         raise ValueError(f'{key}: reason uses a prohibited word')
     if kind == 'test' and not REPORTED_TEST.search(text):
         raise ValueError(f'{key}: state the paper’s reported test')
     assumption_slots = {'model', 'assumptions', 'equilibrium', 'proof',
                         'estimand', 'estimator', 'guarantees', 'theorem'} if framework else {'model'}
-    if slot not in assumption_slots and kind != 'test' and ASSUMPTION.search(text):
+    if slot not in assumption_slots and kind != 'test' and assumption:
         raise ValueError(f'{key}: conditions belong in model or a reported test')
     if DESIGN_TEST.search(text):
         raise ValueError(f'{key}: design diagnostics stay out of readings')
@@ -158,7 +163,8 @@ def check_content(key, slot, kind, text, policy, *, framework=False):
     if slot in conclusion_slots and METHOD.search(text):
         raise ValueError(f'{key}: near the conclusion report the result, use or verdict')
     flags = [rule['id'] for rule, _ in slop.prose_matches(text, policy)
-             if rule['action'] in ('flag', 'replace', 'delete')]
+             if rule['action'] in ('flag', 'replace', 'delete')
+             and (framework or kind != 'test' or not rule['id'].endswith('-reading-inference-phrasing'))]
     if flags:
         raise ValueError(f'{key}: regulated claim text: {", ".join(flags)}')
 
@@ -375,20 +381,38 @@ def check_units(key, texts, evidence, cell_units=()):
         raise ValueError(f'{key}: measurement units must match the units recorded from the source')
 
 
-def check_table(key, rows, columns):
+def check_table(key, rows, columns, *, grouped=False):
     def cell_text(cell):
         return isinstance(cell, str) and plain(re.sub(r'^[+-](?=[0-9])', '', cell)) and '|' not in cell
 
-    if (not isinstance(rows, list) or not rows or any(
-            not isinstance(row, list) or len(row) != columns or not all(cell_text(cell) for cell in row)
-            for row in rows)):
+    def row_text(row):
+        if not isinstance(row, list) or not row:
+            return False
+        if grouped and len(row) == 1:
+            return cell_text(row[0])
+        return (len(row) == columns and (cell_text(row[0]) or grouped and row[0] == '')
+                and all(cell_text(cell) for cell in row[1:]))
+
+    if not isinstance(rows, list) or not rows or not all(row_text(row) for row in rows):
         raise ValueError(f'{key}: record a nonempty table with {columns} cells per row')
+    if grouped:
+        labels = Counter(row[0] for row in rows if row[0])
+        if any(count > 2 for count in labels.values()):
+            raise ValueError(f'{key}: use a group row when a first-column label would appear more than twice')
+        for index, row in enumerate(rows):
+            if ((len(row) == 1 and (index + 1 == len(rows) or rows[index + 1][0] != ''))
+                    or (not row[0] and (index == 0 or len(rows[index - 1]) != 1 and rows[index - 1][0]))):
+                raise ValueError(f'{key}: put a group heading before the rows that share it')
 
 
-def check_framework_text(key, slot, kind, text, language, policy):
+def check_framework_text(key, slot, kind, text, language, policy, *, empirical=False):
     if framework_pattern('document_meta').search(text):
         raise ValueError(f'{key}: document-meta claims stay out of readings')
     check_content(key, slot, kind, text, policy, framework=True)
+    if empirical and slot == 'economic_value' and (
+            numbers(text) or framework_pattern('prose_kanji_number').search(text)
+            or framework_pattern('economic_value_data').search(text)):
+        raise ValueError(f'{key}: economic_value states the economic mechanism or question')
     if not claim_sentence(text, language):
         raise ValueError(f'{key}: use one complete sentence with an explicit subject and predicate')
 
@@ -428,7 +452,12 @@ def validate_framework(record):
             if kind in extra:
                 fields.add(extra[kind])
             optional = {'units'}
+            if kind == 'table' and slot == 'results':
+                optional.add('log_unit')
+            if 'topics' in spec:
+                fields.add('topic')
             if kind == 'verdict':
+                fields.add('subtype')
                 optional.add('overturns')
             if not fields <= claim.keys() or claim.keys() - fields - optional:
                 raise ValueError(f'{key}: expected fields {", ".join(sorted(fields))}')
@@ -447,7 +476,8 @@ def validate_framework(record):
                     raise ValueError(f'{key}: use a plain exhibit caption')
                 check_content(key, slot, kind, text, policy, framework=True)
             else:
-                check_framework_text(key, slot, kind, text, language, policy)
+                check_framework_text(key, slot, kind, text, language, policy,
+                                     empirical=record['research_type'] == 'empirical')
                 question_endings = empirical_layout()['checks']['ja_sentence']['question_endings'] if language == 'ja' else ['?']
                 if kind == 'question' and not text.rstrip('」』）”').endswith(tuple(question_endings)):
                     raise ValueError(f'{key}: write the question as an interrogative')
@@ -459,7 +489,11 @@ def validate_framework(record):
                 check_units(key, measurement_texts, claim.get('units', []), cell_units)
             ordered.append((slot, claim))
     require_framework_claims(slots, layout)
+    for slot, spec in specs.items():
+        if 'topics' in spec and [claim['topic'] for claim in slots[slot]] != spec['topics']:
+            raise ValueError(f'{slot}: write one economics claim and one policy claim in that order')
     check_identification(record, slots.get('identification', []))
+    check_verdict(ordered, language, layout['main_slot'])
     check_restatements(((claim['id'], claim['text']) for _, claim in ordered
                         if claim['type'] not in EXHIBITS | {'equation'}), language)
     return ordered
@@ -491,21 +525,31 @@ def validate_exhibit(claim, slot, language, policy, layout):
     if claim['type'] == 'table':
         rows = claim['rows']
         columns = layout['tables'][slot][language]
-        check_table(key, rows, len(columns))
+        check_table(key, rows, len(columns), grouped=slot == 'results')
         if any(framework_pattern('document_meta').search(cell) for row in rows for cell in row):
             raise ValueError(f'{key}: document-meta claims stay out of readings')
         units = set()
         if slot == 'results':
             estimate, error = layout['result_measurements']
+            log_unit = claim.get('log_unit')
+            if 'log_unit' in claim and log_unit not in empirical_layout()['checks']['log_units'][language]:
+                raise ValueError(f'{key}: name the log unit in the measurement headings')
             for cells in rows:
+                if any(framework_pattern('unitless_prohibited').search(cell) for cell in cells):
+                    raise ValueError(f'{key}: use an em dash for a value without a printed unit')
+                if len(cells) == 1:
+                    continue
+                if framework_pattern('magnitude_inference').search(cells[-1]):
+                    raise ValueError(f'{key}: state the magnitude in the outcome’s terms')
                 for index in (estimate, error):
                     if index == error and cells[index] == '—':
                         continue
                     cell = unicodedata.normalize('NFKC', cells[index])
                     match = framework_pattern('result_cell').fullmatch(cell)
-                    if not match:
+                    unit = match and (match['unit'] or log_unit)
+                    if not unit or (log_unit and match['unit'] and printed_unit(unit) != printed_unit(log_unit)):
                         raise ValueError(f'{key}: give each estimate and standard error as a value with its source unit')
-                    units.add(printed_unit(match['unit']))
+                    units.add(printed_unit(unit))
         return [cell for row in rows for cell in row], units
     figure = claim['figure']
     if (not isinstance(figure, dict) or figure.keys() != {'file', 'explanation'}
@@ -516,7 +560,7 @@ def validate_exhibit(claim, slot, language, policy, layout):
         if not plain(text):
             raise ValueError(f'{key}: use plain figure explanation sentences')
         check_framework_text(key, slot, 'figure', text, language, policy)
-        if len(numbers(text)) > 2:
+        if len(prose_numbers(text)) > 2:
             raise ValueError(f'{key}: prose carries at most two numbers')
     return figure['explanation'], set()
 
@@ -545,13 +589,38 @@ def check_restatements(prose, language):
             raise ValueError(f'{other}: restatement of {key}')
 
 
+def check_verdict(ordered, language, main_slot, rendered=None):
+    def wording(claim):
+        return claim['text'] if rendered is None else rendered.get(claim['id'], '')
+
+    verdicts = [claim for slot, claim in ordered if slot == 'publication_verdict']
+    subtypes = [claim['subtype'] for claim in verdicts]
+    if (any(subtype not in VERDICT_SUBTYPES for subtype in subtypes)
+            or len(set(subtypes)) < 2 or subtypes != sorted(subtypes, key=VERDICT_SUBTYPES.index)):
+        raise ValueError('publication_verdict: give at least two subtypes in novelty, variation, design order')
+    findings = [(claim['id'], slop.content_words(wording(claim), language)) for slot, claim in ordered
+                if claim['type'] not in EXHIBITS | {'equation'}
+                and (slot in {'results', main_slot} or claim['type'] == 'estimate')]
+    for verdict in verdicts:
+        words = slop.content_words(wording(verdict), language)
+        for key, result in findings:
+            if slop.content_overlap(words, result) >= 0.45:
+                raise ValueError(f'{verdict["id"]}: publication verdict restates result {key}')
+
+
 def writer_prompt(record, ordered):
     genre, language = record['genre'], record['language']
     config = configuration()
     name = config['genres'][genre] + config['exemplar_suffix'][record['research_type']] + '-' + language
+    if (genre, record['research_type'], language) == ('reading_notes', 'empirical', 'ja'):
+        name = 'reading-exemplar-empirical-ja'
     suffix = '.md' if genre == 'reading_notes' else '.tex'
     exemplar = genres.asset('skills/econ-writing/references/models/' + name + suffix,
                             'MODEL_' + name.upper().replace('-', '_') + suffix)
+    style = name + suffix + '\n' + text_file(exemplar)
+    if (genre, record['research_type'], language) == ('reading_deck', 'empirical', 'ja'):
+        outline = genres.asset('skills/econ-writing/references/models/reading-ja.md', 'MODEL_READING_JA.md')
+        style += '\n\nSLIDE PROSE EXEMPLAR\nreading-ja.md\n' + text_file(outline)
     slots = defaultdict(list)
     for slot, claim in ordered:
         slots[slot].append(claim)
@@ -571,15 +640,19 @@ def writer_prompt(record, ordered):
             'Write Japanese or English explanatory prose for the research questions below. '
             'Write a complete sentence with an explicit subject. Explain why the observations support '
             'the economic relation. A sentence can combine consecutive claims in the same slot. '
+            'Give each tagged economics or policy claim its own sentence. '
             'Put <!-- c:ID1,ID2 --> after the sentence on the same line, using each prose claim ID once '
-            'in record order. Keep at most two numbers per sentence, and use the record’s tables '
+            'in record order. Keep at most two numbers per sentence and three per paragraph in sections 3 and 4. '
+            'Use the record’s tables '
             'for the other quantities. Keep the cited facts, units, signs and inline notation. '
+            'Give each verdict subtype its own sentence in novelty, variation, design order. '
+            'Explain what became learnable, what variation the literature lacked, or how the design settled the question. '
             'Copy identification, reasons, critical verdicts and display equations exactly with their own '
             'markers. Tables, figures and symbol rows are rendered from the record. '
             'Return only marked sentences and equations. Use the corresponding exemplar sections for style. '
             + language_instruction + '\n\nFRAMEWORK\n' + '\n'.join(questions)
             + '\n\nCLAIM RECORD\n' + json.dumps(packet, ensure_ascii=False, indent=2)
-            + '\n\nSTYLE EXEMPLAR\n' + text_file(exemplar))
+            + '\n\nSTYLE EXEMPLAR\n' + style)
     return (
         'Write the reading from the claim record below. Output one complete plain-text sentence per claim, '
         'in the given slot and claim order. Append a space and <!-- c:ID --> to each sentence on the same line. '
@@ -591,7 +664,7 @@ def writer_prompt(record, ordered):
         'Use the supplied text of each claim as the default wording and make local edits for flow. '
         'Return only the marked sentences. ' + language_instruction + '\n\n'
         'CLAIM RECORD\n' + json.dumps(packet, ensure_ascii=False, indent=2)
-        + '\n\nSTYLE EXEMPLAR\n' + text_file(exemplar))
+        + '\n\nSTYLE EXEMPLAR\n' + style)
 
 
 def render(record, genre, language, command=None):
@@ -658,6 +731,7 @@ def prose_claims(text):
 
 
 def markdown_table(columns, rows):
+    rows = [(['**' + row[0] + '**'] + [''] * (len(columns) - 1) if len(row) == 1 else row) for row in rows]
     return '\n'.join(['| ' + ' | '.join(columns) + ' |', '| ' + ' | '.join(['---'] * len(columns)) + ' |']
                      + ['| ' + ' | '.join(row) + ' |' for row in rows])
 
@@ -678,7 +752,11 @@ def framework_sections(record, layout, ordered, accepted):
         if kind in EXHIBITS or kind == 'equation':
             flush(slot)
         if kind == 'table':
-            slots[slot].append((kind, f'{claim["text"]}（{source}）', names[slot][language], claim['rows']))
+            columns = names[slot][language].copy()
+            if log_unit := claim.get('log_unit'):
+                for index in layout['result_measurements']:
+                    columns[index] += f' ({log_unit})'
+            slots[slot].append((kind, f'{claim["text"]}（{source}）', columns, claim['rows']))
         elif kind == 'figure':
             figure = claim['figure']
             slots[slot].append((kind, f'{source}　{claim["text"]}', figure['file'],
@@ -722,7 +800,8 @@ def tex_block(kind, text, *fields):
                 + inline(text) + '\n\n' + inline(explanation))
     if kind in {'table', 'equation'}:
         columns, rows = fields
-        lines = [' & '.join(map(inline, row)) + r' \\' for row in (columns, *rows)]
+        lines = [(r'\multicolumn{' + str(len(columns)) + r'}{l}{\textbf{' + inline(row[0]) + '}}'
+                  if len(row) == 1 else ' & '.join(map(inline, row))) + r' \\' for row in (columns, *rows)]
         # Fixed-width cells wrap long definitions and keep the exhibit inside the frame.
         width = f'{.9 / len(columns):.3f}'
         table = (r'{\fontsize{17}{21}\selectfont\begin{tabular}{'
@@ -780,11 +859,15 @@ def framework_sentence_error(keys, text, complete, claims, language, table_numbe
         return None if len(rows) == 1 and text == rows[0]['text'] else 'equation_mismatch'
     if not complete or not claim_sentence(text, language):
         return 'invalid_sentence'
+    if len(rows) > 1 and any('topic' in row for row in rows):
+        return 'combined_topics'
+    if len(rows) > 1 and any(row['type'] == 'verdict' for row in rows):
+        return 'combined_verdicts'
     if any(row['type'] in {'identification', 'reason'} or 'overturns' in row for row in rows):
         if len(rows) != 1 or text != rows[0]['text']:
             return 'exact_claim_mismatch'
     counts = Counter(numbers(text))
-    if counts.total() > 2:
+    if len(prose_numbers(text)) > 2:
         return 'too_many_numbers'
     recorded = Counter(number for row in rows for number in row['numbers'])
     if counts - recorded:
@@ -837,7 +920,8 @@ def check_framework(record, ordered, draft, output_format):
             if error is None and claims[keys[0]][1]['type'] != 'equation':
                 slot, claim = claims[keys[0]]
                 try:
-                    check_framework_text(','.join(keys), slot, claim['type'], text, language, policy)
+                    check_framework_text(','.join(keys), slot, claim['type'], text, language, policy,
+                                         empirical=record['research_type'] == 'empirical')
                 except ValueError as exc:
                     rejected.append({'code': 'claim_content', 'id': ','.join(keys), 'text': text, 'reason': str(exc)})
                     used.update(keys)
@@ -851,6 +935,7 @@ def check_framework(record, ordered, draft, output_format):
             position = positions[keys[-1]]
     rejected.extend({'code': 'untraced_sentence', 'text': text} for text, _ in draft_claims(draft[start:]))
     try:
+        check_verdict(ordered, language, framework_layout(record)['main_slot'], accepted)
         check_restatements(((key, text) for key, text in accepted.items()
                             if claims[key][1]['type'] != 'equation'), language)
     except ValueError as exc:
@@ -858,7 +943,7 @@ def check_framework(record, ordered, draft, output_format):
     trace = [{'id': claim['id'], 'slot': slot, 'source': claim['source']} for slot, claim in ordered
              if claim['id'] in covered or claim['type'] in EXHIBITS]
     markdown = render_framework(record, ordered, accepted, 'markdown')
-    flags = prose_flags(markdown, language, policy)
+    flags = prose_flags(markdown, language, policy) + prose_number_problems(markdown)
     body = markdown if output_format == 'markdown' else render_framework(record, ordered, accepted, output_format)
     missing = [key for key in claims if key not in covered]
     return body, {'pass': not (rejected or missing or flags), 'trace': trace,
@@ -866,13 +951,86 @@ def check_framework(record, ordered, draft, output_format):
 
 
 def prose_flags(prose, language, policy):
-    flags = [{'rule': rule['id'], 'text': prose[left:right]}
-             for rule, match in slop.prose_matches(prose, policy)
-             if rule['action'] in ('flag', 'replace', 'delete')
-             for left, right in [slop.match_span(rule, match)]]
+    flags = slop.prose_problems(prose, policy)
     if language == 'ja':
         flags.extend(slop.ja_rhythm(prose))
         flags.extend(slop.read_calques(prose, include_lists=True))
+    return flags
+
+
+def final_prose_problems(body, path):
+    policy = slop.delivery_policy()
+    flags = slop.prose_problems(body, policy)
+    flags.extend(slop.delivery_rhythm(body, path))
+    flags.extend(prose_number_problems(body))
+    for hit in slop.inspect_source(Path(path), body, policy):
+        if hit['action'] == 'review':
+            start, end = hit['start'], hit['end']
+            flags.append(slop.row(hit['rule_id'], slop.line_number(body, start), body[start:end]))
+    return flags
+
+
+def reading_receipt_path(output):
+    data = (os.environ.get('PLUGIN_DATA') or os.environ.get('CLAUDE_PLUGIN_DATA')
+            or Path.home() / '.local' / 'state' / 'econ-harness')
+    key = hashlib.sha256(os.fsencode(Path(output).resolve())).hexdigest()
+    return Path(data) / 'reading-checks' / (key + '.json')
+
+
+def last_reading_receipt(output):
+    try:
+        return read(reading_receipt_path(output))
+    except (OSError, ValueError):
+        return None
+
+
+def record_reading(output, body):
+    output = Path(output).resolve()
+    actual = hashlib.sha256(output.read_bytes()).hexdigest()
+    if actual != hashlib.sha256(body.encode('utf-8')).hexdigest():
+        raise ValueError(f'{output}: reading changed before its receipt was saved')
+    receipt = {'id': uuid4().hex, 'path': str(output), 'sha256': actual}
+    path = reading_receipt_path(output)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+    try:
+        temporary.write_text(json.dumps(receipt) + '\n', encoding='utf-8')
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+    return receipt
+
+
+def prose_numbers(text):
+    text = unicodedata.normalize('NFKC', INLINE.sub(' ', text))
+    text = framework_pattern('prose_number_exclusions').sub(' ', text)
+    return numbers(text) + framework_pattern('prose_kanji_number').findall(text)
+
+
+def prose_number_problems(body):
+    visible = re.sub(r'<!--.*?-->', '', DISPLAY.sub('', body), flags=re.S)
+    section = None
+    flags = []
+    for paragraph in re.split(r'\n[ \t]*\n', visible):
+        lines = []
+        for line in paragraph.splitlines():
+            if match := re.match(r'^## (\d+)\.\s', line):
+                section = int(match[1])
+            elif line.startswith('## '):
+                section = None
+            elif (not line.lstrip().startswith(('#', '|', '!['))
+                  and not re.fullmatch(r'\*\*[^*。．!?！？]+\*\*', line.strip())):
+                lines.append(line)
+        if section not in (3, 4) or not (prose := ' '.join(lines).strip()):
+            continue
+        if len(prose_numbers(prose)) > 3:
+            flags.append({'rule': 'reading-paragraph-numbers', 'text': prose})
+        for text, _ in prose_claims(prose):
+            if len(prose_numbers(text)) > 2:
+                flags.append({'rule': 'reading-sentence-numbers', 'text': text})
+            if framework_pattern('prose_precision').search(text):
+                flags.append({'rule': 'reading-prose-precision', 'text': text})
     return flags
 
 
@@ -1002,9 +1160,13 @@ def main():
         body, results = check(record, text_file(args.draft), args.format)
         if results['pass'] and framework_record(record):
             check_figure_files(record, (args.output or args.draft).parent)
-        print(json.dumps(results, ensure_ascii=False))
         if results['pass'] and args.output:
-            args.output.write_text(body, encoding='utf-8')
+            results['flags'] = final_prose_problems(body, args.output)
+            results['pass'] = not results['flags']
+            if results['pass']:
+                args.output.write_bytes(body.encode('utf-8'))
+                results['reading_receipt'] = record_reading(args.output, body)
+        print(json.dumps(results, ensure_ascii=False))
         return 0 if results['pass'] else 1
     except (OSError, ValueError) as exc:
         parser.exit(1, f'claim-record: {exc}\n')

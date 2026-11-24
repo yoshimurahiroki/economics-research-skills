@@ -55,11 +55,11 @@
     },
     "registry_placements": {
       "path": "registry/placements.json",
-      "sha256": "7ac677ef89648724041567786db9dab95046b6ee039e2005e4d2a75bff57e000"
+      "sha256": "34e3eda9bf3010a049f5ceb5c5866d701c44da1f8ab76f839b6edd7a0354d82f"
     },
     "registry_resources": {
       "path": "registry/resources.json",
-      "sha256": "c97aea3d1584776cf5a7d72cc3855cca1c4d42dc639c29d04551cc20855a345d"
+      "sha256": "d701a3293c86faf78549d93c6ac513f8c2e14e2ee4711bdb9281ae20531e5c1a"
     },
     "requirements_check": {
       "path": "harness/requirements_check.py",
@@ -383,7 +383,7 @@
     },
     "resource:genre-structure-registry": {
       "path": "registry/genre_structures.json",
-      "sha256": "e9582bf7ff25e64966491ffbd55b4c3022be29c9749821901430d1289fe215dc"
+      "sha256": "9792f5cd6257cf0d55f3aa2fd1937d76ed0fd974aefbc65087ae535a01c2fe8b"
     },
     "resource:genre-structure-tool": {
       "path": "harness/genre_structures.py",
@@ -391,7 +391,7 @@
     },
     "resource:handoff-form": {
       "path": "runtime/HANDOFF.md",
-      "sha256": "38e1f751c4e4423048e386b9b299bf9df9e412de7a87655760db5a769d78d6f5"
+      "sha256": "850a252fe6b40928ebbd3866a1bb506ee0488ef4c3b735114a46b6ec1d517778"
     },
     "resource:hook-registration": {
       "path": "hooks/hooks.json",
@@ -399,7 +399,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "ec02b70a7ebe585f75c6e0f71e8ede73779e5733f03b64b2766a8b4c4b87bf69"
+      "sha256": "79df6fb290e38e00e987e54d797f2ae5bff8f75b6c90bdbdae5075e1e28d712a"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",
@@ -645,6 +645,18 @@
       "path": "docs/ai/compiled_ai_skills.md",
       "sha256": "b33b74ab0007cb255f2a115460f9bdd3f42b3ae024e5d10927728f7136068655"
     },
+    "resource:outlet-form": {
+      "path": "runtime/OUTLET.md",
+      "sha256": "2a1c827f25fbe50540d7587f08bdbe5b6b81be2860bfeec30a814ad4173729e3"
+    },
+    "resource:outlet-promotion": {
+      "path": "harness/promotion.py",
+      "sha256": "b4789852eca0ae96294d7c36c3dee8db7a9bd846a871f7a82b8050168ba7286c"
+    },
+    "resource:outlet-tool": {
+      "path": "harness/outlet.py",
+      "sha256": "b6ab592cf17e64c95d03f882292796271075aad5bef223a15a2b9ccc94e65ef7"
+    },
     "resource:package-license": {
       "path": "LICENSE",
       "sha256": "a859c33d161543d1537af86fad59601619eda59116093976c1abc1526d7beaec"
@@ -871,7 +883,7 @@
     },
     "resource:report-form": {
       "path": "runtime/REPORT.md",
-      "sha256": "d2e17a4d4e381e7a60617e2c2fd6581d93623ea8fa9b3a06364d789fc807cbed"
+      "sha256": "9323e0c10de1f8022260a2dead117e83cd9b02b5988953726bd76bb07a4d710e"
     },
     "resource:repository-policy": {
       "path": "references/repository-policy/.cursorrules",
@@ -1283,7 +1295,7 @@
     },
     "route_registry": {
       "path": "scripts/route_registry.py",
-      "sha256": "e5a6182db0682f883f6946c4a6e82469fe8363b463a4dce84fb24a9e65b9718f"
+      "sha256": "b2919a8ecc97e219cb80e21ddefa35ff63648d7066db2d199205dc53b505bf3c"
     },
     "state": {
       "path": "harness/state.py",

@@ -289,6 +289,18 @@
       "deployment_path": ".agents/hooks/check.py",
       "export_alias": "ECON_HOOK_CHECK.py"
     },
+    "outlet-tool": {
+      "deployment_path": ".agents/harness/outlet.py",
+      "export_alias": "outlet.py"
+    },
+    "outlet-form": {
+      "deployment_path": ".agents/runtime/OUTLET.md",
+      "export_alias": "OUTLET.md"
+    },
+    "outlet-promotion": {
+      "deployment_path": ".agents/harness/promotion.py",
+      "export_alias": "promotion.py"
+    },
     "hook-registration": {
       "deployment_path": ".agents/hooks/hooks.json",
       "export_alias": "ECON_HOOKS.json"

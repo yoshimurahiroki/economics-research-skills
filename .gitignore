@@ -113,6 +113,7 @@ tmp/
 # Local AI and reference state
 .agent_state/
 .agents/*
+/.agents/outlet/
 .codex/
 !/.codex/
 /.codex/*

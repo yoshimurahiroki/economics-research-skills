@@ -15,6 +15,7 @@ import sys
 import time
 
 from state import locked, relative, save
+from outlet import STORE as OUTLET_STORE
 
 
 STORE = '.agents/state/promotion.json'
@@ -26,6 +27,7 @@ RULES = 'conduct'
 CHECKS = 'make check'
 COMMANDS = 'run receipt'
 EXPERIENCE = 'experience'
+OUTLETS = '要注意点一覧'
 ID = re.compile(r'(?:run:)?[a-f0-9]{8,64}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}|[A-Z]{1,4}-?\d+[a-z]?')
 ID_OPTIONS = {'-p', '--pid', '--session', '--session-id', '--task-id', '--id'}
 
@@ -118,6 +120,13 @@ def sources(root, conduct, sessions, returned):
             yield RULES, key, f'violation:{index + 1}', at, row.get('session_id'), brief(example)
     for row in returned:
         yield RULES, row['key'], row['id'], row['at'], row['session'], row['example']
+    for session, turns in read(root / OUTLET_STORE, {}).items():
+        seen_categories = set()
+        for at, counts in sorted(turns.items(), key=lambda row: float(row[0])):
+            for category, count in counts.items():
+                if count > 0 and category not in seen_categories:
+                    yield OUTLETS, category, f'outlet:{session}', float(at), session, category
+                    seen_categories.add(category)
 
     repo = conduct.repo_root(root) or root
     receipts = list(conduct.receipts(repo).values())
@@ -146,7 +155,7 @@ def sources(root, conduct, sessions, returned):
     store_dir = root / '.agents/state'
     seen = set()
     for path in sorted(store_dir.glob('*.json')):
-        if path.name == Path(STORE).name:
+        if path.name in {Path(STORE).name, Path(OUTLET_STORE).name}:
             continue
         for task_id, task in read(path, {}).get('tasks', {}).items():
             output = task.get('outputs', {}).get('experience:procedure', {})

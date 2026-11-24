@@ -14,6 +14,7 @@ HARNESS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HARNESS))
 
 import promotion
+import outlet
 from research_task import BOARD_EXAMPLE, validate_board
 
 
@@ -57,7 +58,12 @@ def fixtures():
 
             def hook(event, session, **payload):
                 value = json.dumps({'session_id': session, 'cwd': str(root), **payload})
-                return json.loads(run(HARNESS.parent / 'hooks/check.py', event, cwd=root, input=value))
+                result = json.loads(run(HARNESS.parent / 'hooks/check.py', event, cwd=root, input=value))
+                if event == 'UserPromptSubmit':
+                    sheet = outlet.list_path(root, session, 'work_report')
+                    sheet.write_text(sheet.read_text(encoding='utf-8').replace('- 節番号: ', '- 該当なし'),
+                                     encoding='utf-8')
+                return result
 
             def count():
                 run(HARNESS / 'promotion.py', 'count', '--root', root, cwd=root)
@@ -140,6 +146,22 @@ def fixtures():
             assert result[identity]['follow_up']['recurrences'] == 0
             assert f"| {identity} | \u5b8c\u4e86 |" in board.read_text(encoding='utf-8')
             print('FX1 follow-up: open at 19 sessions and closed at 20 with the check present')
+
+            category = '頑健性の確認'
+            for n in range(1, 4):
+                for turn in range(2):
+                    session = f'outlet-{n}'
+                    sheet = outlet.create(root, session, 'memo', 'メモ')
+                    text = sheet.read_text(encoding='utf-8').replace(
+                        f'## {category}\n\n- 節番号: ', f'## {category}\n\n- 2: 表を比較した。')
+                    sheet.write_text(text.replace('- 節番号: ', '- 該当なし'), encoding='utf-8')
+                    outlet.dispose(root, session, turn=started + n * 10 + turn)
+                key, entry = count()[category]
+                assert entry['count'] == n and entry['source'] == promotion.OUTLETS
+                assert entry['status'] == ('observed', 'candidate', 'task')[n - 1]
+            assert key in board.read_text(encoding='utf-8')
+            assert '表を比較した。' not in board.read_text(encoding='utf-8')
+            print('FS1 FX1: one outlet occurrence per category and session; third session queues a task')
 
 
 if __name__ == '__main__':

@@ -27,6 +27,14 @@ FULL_DICTIONARY = {**DICTIONARY}
 DICTIONARY['rules'] = [rule for rule in DICTIONARY['rules'] if not rule['id'].startswith('gen-')]
 
 
+def empty_outlet(root, session):
+    outlet = check.outlet_module()
+    kind = check.load_state(session).get('outlet_genre')
+    if kind:
+        sheet = outlet.list_path(outlet.project(root), session, kind)
+        sheet.write_text(sheet.read_text(encoding='utf-8').replace('- 節番号: ', '- 該当なし'), encoding='utf-8')
+
+
 class HookTests(unittest.TestCase):
     def test_registered_operation_condition_reads(self):
         root = Path(__file__).resolve().parents[1]
@@ -144,7 +152,10 @@ class HookTests(unittest.TestCase):
             def event(name, **extra):
                 payload = {'session_id': 'coordinator', 'cwd': folder, **extra}
                 with patch.object(sys, 'stdin', io.StringIO(json.dumps(payload))):
-                    return check.main(name)
+                    result = check.main(name)
+                if name == 'UserPromptSubmit':
+                    empty_outlet(folder, 'coordinator')
+                return result
 
             economic = '{#econ} 推定コードを使って失業給付の上流の政策問題を解け'
             cases = (
@@ -187,7 +198,10 @@ class HookTests(unittest.TestCase):
             def event(name, **extra):
                 payload = {'session_id': 'question', 'cwd': folder, **extra}
                 with patch.object(sys, 'stdin', io.StringIO(json.dumps(payload))):
-                    return check.main(name)
+                    result = check.main(name)
+                if name == 'UserPromptSubmit':
+                    empty_outlet(folder, 'question')
+                return result
 
             git('init', '-q')
             paper = root / 'paper.md'
@@ -287,7 +301,10 @@ class FinishTests(unittest.TestCase):
 
     def event(self, name, **kwargs):
         with patch.object(sys, 'stdin', io.StringIO(json.dumps({'session_id':'s', 'cwd':str(self.root), **kwargs}))):
-            return check.main(name)
+            result = check.main(name)
+        if name == 'UserPromptSubmit':
+            empty_outlet(self.root, kwargs.get('session_id', 's'))
+        return result
 
     def cli(self, *args, body=''):
         proc = subprocess.run([sys.executable, str(Path(check.__file__)), *map(str,args)], input=body, capture_output=True, text=True)
@@ -849,6 +866,9 @@ class FinishTests(unittest.TestCase):
         proc, result = self.cli('finish', self.path, '--session', 's', body=body)
         self.assertEqual(proc.returncode, 0)
         self.assertEqual(result['answer_sha256'], check.sha(body))
+        for path in (report, slides):
+            sheet = check.outlet_module().create(self.root, 's', str(path.relative_to(self.root)))
+            sheet.write_text(sheet.read_text(encoding='utf-8').replace('- 節番号: ', '- 該当なし'), encoding='utf-8')
         self.assertEqual(self.event('Stop', last_assistant_message=body), {})
 
     def test_protected_spans_and_read_only_count(self):
@@ -1033,6 +1053,118 @@ class FinishTests(unittest.TestCase):
         for args in [('--help',),('finish','--help'),('bind-worksheet','--help')]:
             proc,_=self.cli(*args)
             self.assertEqual(proc.returncode,0)
+
+
+class OutletTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.repo = Path(check.__file__).resolve().parents[1]
+        self.outlet = check.outlet_module()
+        environment = patch.dict(os.environ, {'PLUGIN_DATA': str(self.root / '.agents/state/hooks'),
+                                               'ERS_HARNESS_ROLE': 'coordinator', 'ERS_OUTLET': ''})
+        environment.start()
+        self.addCleanup(environment.stop)
+        self.cases = json.loads((self.repo / 'harness/tests/fixtures/fs1-outlet.json').read_bytes())
+
+    def event(self, event, **kwargs):
+        payload = {'cwd': str(self.root), 'session_id': 'fs1', **kwargs}
+        with patch.object(sys, 'stdin', io.StringIO(json.dumps(payload))):
+            return check.main(event)
+
+    def complete(self, sheet, case=None):
+        body = sheet.read_text(encoding='utf-8').replace('- 節番号: ', '- 該当なし')
+        if case:
+            body = body.replace(f'## {case["category"]}\n\n- 該当なし',
+                                f'## {case["category"]}\n\n- {case["item"]}')
+        sheet.write_text(body, encoding='utf-8')
+
+    def test_outlet_path_instructions_and_receipt(self):
+        subprocess.run(['git', 'init', '-q', str(self.root)], check=True)
+        (self.root / '.gitignore').write_bytes((self.repo / '.gitignore').read_bytes())
+        script = self.repo / 'harness/outlet.py'
+        sheet = Path(subprocess.check_output(
+            [sys.executable, str(script), 'path', '--session', 'fs1', '--deliverable', 'memo'],
+            cwd=self.root, text=True).strip())
+        self.assertEqual(sheet, self.root / '.agents/outlet/fs1/要注意点一覧-memo.md')
+        title = sheet.read_text(encoding='utf-8')
+        self.assertTrue(title.startswith('# 要注意点一覧（提出必須）\n\n成果物: '))
+        self.assertEqual(re.findall(r'(?m)^## (.+)$', title), list(self.outlet.CATEGORIES))
+        subprocess.run(['git', '-C', str(self.root), 'check-ignore', '-q', str(sheet)], check=True)
+        start = self.event('UserPromptSubmit', prompt='Write a research memo.')
+        incomplete = self.event('Stop', last_assistant_message='Observe the schedule.')
+        self.assertEqual(incomplete['lists'][0]['missing_sections'], list(self.outlet.CATEGORIES))
+        sheet.unlink()
+        missing = self.event('Stop', last_assistant_message='Observe the schedule.')
+        self.assertEqual(missing['lists'][0]['missing_sections'], list(self.outlet.CATEGORIES))
+        sheet = self.outlet.create(self.root, 'fs1', 'memo', 'メモ')
+        self.complete(sheet, self.cases['adger'])
+        secret = self.cases['adger']['item']
+        for result in (start, self.event('SessionStart', source='compact'),
+                       self.event('UserPromptSubmit', prompt='Continue with the research memo.')):
+            ctx = result['hookSpecificOutput']['additionalContext']
+            self.assertIn(self.outlet.instruction(sheet, 'メモ'), ctx)
+            self.assertNotIn(secret, ctx)
+        read = subprocess.run([sys.executable, str(self.repo / 'scripts/route_registry.py'),
+                               'read', 'econ-writing:explain', '--stage', 'entry', '--genre', 'memo',
+                               '--session', 'fs1', '--user-profile', str(sheet)],
+                              capture_output=True, text=True, check=True, cwd=self.repo)
+        self.assertIn(self.outlet.instruction(sheet, 'メモ'), read.stdout)
+        self.assertNotIn(secret, read.stdout)
+        self.assertEqual(self.event('Stop', last_assistant_message='Observe the schedule.'), {})
+        self.assertFalse(sheet.parent.exists())
+        counts = next(iter(json.loads((self.root / self.outlet.STORE).read_bytes())['fs1'].values()))
+        self.assertEqual(counts, {name: int(name == '頑健性の確認') for name in self.outlet.CATEGORIES})
+
+    def test_outlet_cross_check_prose_cells_and_captions(self):
+        sheet = self.outlet.create(self.root, 'fs1', 'reading_notes', '論文解説')
+        for key, wrapper in (('dahl', '## 第5節\n\n{}'), ('adger', '| A | B |\n|---|---|\n| {} | 完了 |'),
+                             ('adger', '![{}](figure-1.png)'), ('adger', r'\caption{{{}}}'),
+                             ('cue', '{}')):
+            with self.subTest(key=key, wrapper=wrapper):
+                case = self.cases[key]
+                self.complete(sheet, case)
+                body = wrapper.format(case['sentence'])
+                hits = self.outlet.cross_check(sheet, body)
+                self.assertTrue(hits)
+                self.assertEqual(hits[0]['item'], '- ' + case['item'])
+                self.assertEqual(hits[0]['instruction'], '一覧に残し，論文解説 から文を削除する')
+                self.assertEqual(self.outlet.cross_check(sheet, self.cases['unrelated']), [])
+                sheet.unlink()
+                self.outlet.create(self.root, 'fs1', 'reading_notes', '論文解説')
+                self.complete(sheet, {**case, 'item': '7: ' + self.cases['unrelated']})
+                self.assertEqual(self.outlet.cross_check(sheet, body), [])
+                sheet.unlink()
+                self.outlet.create(self.root, 'fs1', 'reading_notes', '論文解説')
+        cue = self.cases['cue']
+        self.assertLess(slop.content_overlap(self.outlet.Passage(cue['sentence']).grams,
+                                            self.outlet.Passage(cue['item'][3:]).grams), 0.45)
+
+    def test_outlet_stop_rejects_repetition_and_keeps_for_evaluation(self):
+        self.event('UserPromptSubmit', prompt='Write a research memo.')
+        sheet = self.outlet.list_path(self.root, 'fs1', 'memo')
+        self.complete(sheet, self.cases['dahl'])
+        source = self.root / 'memo.md'
+        source.write_text(self.cases['dahl']['sentence'], encoding='utf-8')
+        message = 'The memo is here. [Open memo](memo.md)'
+        rejected = self.event('Stop', last_assistant_message=message)
+        self.assertEqual(rejected['code'], 'OUTLET_DUPLICATE', rejected)
+        self.assertEqual(rejected['deliverable'], str(source))
+        self.assertTrue(sheet.is_file())
+        self.assertFalse((self.root / self.outlet.STORE).exists())
+        source.write_text(self.cases['unrelated'], encoding='utf-8')
+        with patch.dict(os.environ, {'ERS_OUTLET': 'keep'}):
+            self.assertEqual(self.event('Stop', last_assistant_message=message), {})
+        self.assertTrue(sheet.is_file())
+        (sheet.parent / 'other-file').write_text('scratch', encoding='utf-8')
+        self.outlet.dispose(self.root, 'fs1')
+        self.assertFalse(sheet.parent.exists())
+        self.event('UserPromptSubmit', prompt='Write a research memo.')
+        self.complete(sheet)
+        aside = self.event('Stop', last_assistant_message='In conclusion, the estimate is crucial.')
+        self.assertEqual(aside.get('decision'), 'block', aside)
+        self.assertTrue(sheet.is_file())
 
 
 if __name__ == '__main__':

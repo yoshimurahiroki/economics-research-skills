@@ -385,7 +385,30 @@
         "research-curation-tool",
         "research-artifacts",
         "slop-tool",
-        "formulation-validator"
+        "formulation-validator",
+        "outlet-tool",
+        "outlet-promotion"
+      ]
+    },
+    "outlet-tool": {
+      "source_path": "harness/outlet.py",
+      "resource_kind": "support",
+      "required_resources": [
+        "slop-tool",
+        "team-state-helper",
+        "outlet-form"
+      ]
+    },
+    "outlet-form": {
+      "source_path": "runtime/OUTLET.md",
+      "resource_kind": "support"
+    },
+    "outlet-promotion": {
+      "source_path": "harness/promotion.py",
+      "resource_kind": "support",
+      "required_resources": [
+        "team-state-helper",
+        "project-board-tool"
       ]
     },
     "hook-registration": {

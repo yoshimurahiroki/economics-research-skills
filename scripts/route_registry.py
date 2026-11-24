@@ -14,6 +14,10 @@ PUBLIC_CODEX_ROLES = ('lead', 'implementer', 'retriever', 'specialist', 'reviewe
 READING_STAGES = ('entry', 'contract', 'compose', 'review', 'finalize')
 
 
+def outlet_resource(path):
+    return '/.agents/outlet/' in Path(path).as_posix()
+
+
 def unique_object(pairs):
     result = {}
     for key, value in pairs:
@@ -388,7 +392,7 @@ def extract_sections(text, selection, resource):
 def read_selected(routes, root, selector, *, layout='source', mode=None, conditions=(),
                   user_profile=None, project_profile=None, offset=0, limit=48000, stage=None,
                   seen=(), compact=False, restore=False, kernel_delivered=False, expected_hash=None,
-                  language=None, genre=None):
+                  language=None, genre=None, outlet_line=None):
     """Deliver exact selected bodies; pagination never marks them as loaded.
 
     A body is reused when its complete hash is present in seen. A hook
@@ -450,12 +454,14 @@ def read_selected(routes, root, selector, *, layout='source', mode=None, conditi
     bodies, sources = {}, []
     for rid, scope in selection.items():
         path = resource_path(root, routes['resources'][rid], layout)
+        if outlet_resource(path.resolve()):
+            raise ValueError('An outlet list cannot be a stage resource')
         raw = path.read_bytes()
         bodies[rid] = raw.decode('utf-8')
         sources.append({'resource_id': rid, 'path': str(path),
                         'sha256': hashlib.sha256(raw).hexdigest(), 'selection': scope})
     validate_rule_bodies(routes, active, bodies.__getitem__, origin=selector)
-    if custom_profile is not None:
+    if custom_profile is not None and not outlet_resource(custom_profile.resolve()):
         raw = custom_profile.read_bytes()
         bodies['selected-profile'] = raw.decode('utf-8')
         if not bodies['selected-profile'].strip():
@@ -501,6 +507,10 @@ def read_selected(routes, root, selector, *, layout='source', mode=None, conditi
                              + '\n'.join(commands))
     if kernel_omitted:
         delivered.insert(0, 'ECONOMIST and WRITING were delivered earlier; rerun with `--restore` if they are absent from context.')
+    if outlet_line:
+        delivered = [re.sub(r'(?m)^``要注意点一覧 `OUTLET_PATH`[^\n]*``(?:\n\n|$)', '', part)
+                     for part in delivered]
+        delivered.insert(0, outlet_line)
     text = '\n\n'.join(delivered) + ('\n' if delivered or not body_hashes else '')
     content_hash = hashlib.sha256(text.encode('utf-8')).hexdigest()
     if expected_hash is not None and content_hash != expected_hash:
@@ -531,6 +541,8 @@ def matching_profile(routes, root, layout, profile, language, default):
     if profile:
         path = (resource_path(root, routes['resources'][profile], layout)
                 if profile in routes['resources'] else Path(root) / profile)
+        if outlet_resource(path.resolve()):
+            return None
         declaration = re.search(r'\bLanguages?:\s*([^\n.]+)', path.read_text(encoding='utf-8'), re.I)
         names = {'ja': r'\b(?:ja|Japanese)\b|日本語', 'en': r'\b(?:en|English)\b|英語'}
         if not declaration or re.search(names[language], declaration[1], re.I):
@@ -568,6 +580,12 @@ def _read_genre_registry(root, layout):
     if obj.get('schema') != 'ers-genre-structures-v1':
         raise ValueError(f'Unsupported genre registry schema: {path}')
     return obj
+
+
+def outlet_names(root, layout):
+    data = _read_genre_registry(root, layout)
+    return {**{key: row['doc_name'] for key, row in data.get('outlets', {}).items()},
+            **{key: row['outlet']['doc_name'] for key, row in data['genres'].items() if 'outlet' in row}}
 
 
 def rule_selection(routes, rule_id, origin='registry'):
@@ -1286,7 +1304,7 @@ def output_genre(root, layout, *, genre=None, prompt=''):
     if not genre:
         genre = requested[1] if requested else next(
             (key for key, (pattern, _) in outputs['requested'].items() if re.search(pattern, prompt, re.I)), 'freeform')
-    if genre != 'freeform' and genre not in data['genres']:
+    if genre != 'freeform' and genre not in data['genres'] and genre not in data.get('outlets', {}):
         raise ValueError('Unknown genre: ' + genre)
     return dict(genre=genre, reference=outputs.get(genre) or outputs['requested'].get(genre, ('', outputs['document']))[1])
 
@@ -1337,15 +1355,17 @@ def main(argv=None, *, routes=None):
     elif args.command == 'read':
         hook = None
         stage = args.stage or (None if args.operation in routes['rules'] else 'entry')
+        outlet_context_needed = stage is not None or args.operation in ('report-form.all', 'handoff-form.all', 'team.resumption')
         command = reading_command(root, args, stage=stage, restore=args.restore)
         seen = args.seen
-        if args.session:
+        if args.session or outlet_context_needed and 'outlet-tool' in routes['resources']:
             import hashlib
             import importlib.util
             hook_path = resource_path(root, routes['resources']['hook-wrapper'], args.layout)
             spec = importlib.util.spec_from_file_location('ers_reader_hook', hook_path)
             hook = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(hook)
+        if args.session:
             reader = hook.load_state(args.session)
             pages = reader.setdefault('reader_pages', {})
             page_key = hashlib.sha256(shlex.join(command).encode()).hexdigest()
@@ -1361,12 +1381,20 @@ def main(argv=None, *, routes=None):
                        seen=seen, compact=args.format != 'json', restore=args.restore,
                        kernel_delivered=args.kernel_delivered)
         if stage is not None:
-            prompt = reader.get('original_prompt', '') if hook else ''
+            prompt = reader.get('original_prompt', '') if args.session else ''
             output = output_genre(root, args.layout, genre=args.genre, prompt=prompt)
             output['language'] = output_language(args.language, args.manuscript_language, prompt)
             options.update(language=output['language'], genre=output['genre'])
+        if outlet_context_needed and hook and (outlet := hook.outlet_module()):
+            context = reader if args.session else {}
+            role = context.get('scope', 'research')
+            kind = hook.outlet_genre(context, role, genre=args.genre, selector=args.operation,
+                                     conditions=args.condition)
+            location = context.get('project') or root
+            options['outlet_line'] = (hook.outlet_context(location, args.session, context, role, genre=kind)
+                                      if args.session else outlet.instruction('OUTLET_PATH', hook.outlet_names()[kind]))
         expected = args.content_sha256
-        if hook and args.offset:
+        if args.session and args.offset:
             expected = page['sha256']
             if args.content_sha256 and args.content_sha256 != expected:
                 raise SystemExit('The continuation hash does not match the preceding page.')
@@ -1374,7 +1402,7 @@ def main(argv=None, *, routes=None):
                                limit=args.limit, expected_hash=expected, **options)
         result['working_directory'] = str(root.resolve())
         delivered = sorted(set(seen) | set(result['bodies'].values())
-                           | (set(reader.get('reader_seen', ())) if hook else set()))
+                           | (set(reader.get('reader_seen', ())) if args.session else set()))
         if result['next_offset'] is not None:
             result['next_command'] = command_in(root, [*command, '--offset', str(result['next_offset']),
                                                         '--content-sha256', result['content_sha256']])
@@ -1399,7 +1427,7 @@ def main(argv=None, *, routes=None):
                 print('\nOutput: ' + output['language'] + ' | ' + output['genre'] + ' | ' + output['reference'])
         else:
             print(json.dumps(result, ensure_ascii=False, indent=2))
-        if hook:
+        if args.session:
             import sys
             sys.stdout.flush()
             if result['next_offset'] is not None:

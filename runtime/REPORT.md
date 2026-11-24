@@ -4,6 +4,8 @@ A coordinator turn that changes files, runs commands or states completed work en
 
 ## Form
 
+``要注意点一覧 `OUTLET_PATH` に，確認，頑健性，仮定，断り書き，代替説明，未確認の事項を節ごとに記入する．一覧に入れた事項と同旨・類似の記述は，報告 に入れない．一覧は提出必須の書類である．``
+
 Six headings, in this order, each once. Use the user's language. The report follows the order a reader decides in: the answer, what changed in the evidence, the work behind it, where it is saved, what comes next and what the reader decides.
 
 | Japanese | English | Content |

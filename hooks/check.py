@@ -5,6 +5,7 @@ import shlex
 import tempfile
 import hashlib
 import importlib.util
+from itertools import chain
 import json
 import os
 import re
@@ -129,6 +130,65 @@ def writing_record():
     return ''
 
 
+def outlet_module():
+    directory = Path(__file__).resolve().parents[1] / 'harness'
+    if not (directory / 'outlet.py').is_file():
+        return None
+    sys.path.insert(0, str(directory))
+    try:
+        return conduct.load_component('outlet')
+    finally:
+        sys.path.remove(str(directory))
+
+
+def outlet_genre(state, role, *, genre=None, selector=None, conditions=()):
+    route = state.get('entry_route', ())
+    selector = selector or next(iter(route), '')
+    prompt = state.get('prompt', '')
+    if not genre and (selector in {'team.resumption', 'handoff-form.all'} or selector.startswith('conduct:handoff')
+                      or re.search(r'引き継ぎ書|handoff (?:brief|document)', prompt, re.I)):
+        return 'handoff'
+    if not genre and selector == 'report-form.all':
+        return 'work_report'
+    root = Path(__file__).resolve().parents[1]
+    installed = root.name == '.agents'
+    output = route_registry().output_genre(root.parent if installed else root,
+                                           'installed' if installed else 'source', genre=genre, prompt=prompt)
+    if output['genre'] != 'freeform' or genre:
+        return output['genre']
+    if 'paper_reading' in (*route, *conditions):
+        return 'reading_notes'
+    for pattern, kind in ((r'データ確認票|data verification sheet', 'data_verification_sheet'),
+                          (r'研究引継ぎ要約|research hand-back', 'research_handback'),
+                          (r'論文解説|paper reading', 'reading_notes'),
+                          (r'スライド|\bslides\b', 'seminar'),
+                          (r'\b(?:memo|memorandum)\b|メモ(?:を|に)', 'memo')):
+        if re.search(pattern, prompt, re.I):
+            return kind
+    return 'work_report' if role == 'coordinator' and not state.get('question_prompt') else 'freeform'
+
+
+def outlet_names():
+    root = Path(__file__).resolve().parents[1]
+    installed = root.name == '.agents'
+    return route_registry().outlet_names(root.parent if installed else root, 'installed' if installed else 'source')
+
+
+def outlet_context(cwd, session, state, role, *, genre=None, start=False):
+    outlet = outlet_module()
+    if outlet is None:
+        return ''
+    kind = genre or state.get('outlet_genre') or outlet_genre(state, role)
+    name = outlet_names()[kind]
+    root = outlet.project(cwd)
+    if start or 'outlet_genre' in state and 'outlet_accepted' not in state:
+        state['outlet_genre'] = kind
+        path = outlet.create(root, session, kind, name)
+    else:
+        path = outlet.list_path(root, session, kind)
+    return outlet.instruction(path, name)
+
+
 EXPLORATION = 'Classify the task as 定型 or 探索 and run 探索 tasks through skills/project-work/references/exploration.md.'
 PROBLEM_SETTING_ROUTE = 'project-exploration.all'
 PROBLEM_SETTING_CONTEXT = (
@@ -184,6 +244,8 @@ def context_fragments(role, cwd, session, state, event, source):
     new = [part for part in fragments if sha(part) not in seen]
     state['context_seen'] = sorted(seen | {sha(part) for part in fragments})
     lines = new or [role.capitalize() + ' role.']
+    if line := outlet_context(cwd, session, state, role, start=event == 'UserPromptSubmit' and not state.get('pause')):
+        lines.append(line)
     if event == 'UserPromptSubmit' and state.get('problem_setting'):
         lines.append(PROBLEM_SETTING_CONTEXT)
     lines.append(depth_instruction(state.get('depth', False)))
@@ -425,6 +487,7 @@ def gated(path, cwd):
 ARTIFACT_PATH = re.compile(
     r'(?:`(?P<code>[^`\n]+)`|<(?P<angle>[^>\n]+)>|"(?P<quoted>[^"\n]+)"|(?P<bare>[^\s`<>";,、，()\[\]]+))'
 )
+OUTLET_MARKER = re.compile(r'(?m)^[ \t]*(?:<!--|%)[ \t]+ers-(?:structure|reading) (\{[^\n]*\})')
 
 
 def reading_artifact(path):
@@ -444,7 +507,7 @@ def reading_artifact(path):
     raise ValueError(f'{path}: reading publication differs from its passing marked draft')
 
 
-def reading_stop(cwd, state):
+def reading_outputs(cwd, state):
     repository = conduct.repository_state(cwd)
     root = repository[0] or Path(cwd).resolve()
     changed, _ = conduct.turn_changes(state, repository)
@@ -456,6 +519,11 @@ def reading_stop(cwd, state):
                      for pattern in ('*.md', '*.qmd', '*.tex')
                      for path in (base.rglob(pattern) if base.name == 'work' else base.glob(pattern))
                      if path.is_file() and path.stat().st_mtime >= since)
+    return paths
+
+
+def reading_stop(cwd, state, outlets=()):
+    paths = reading_outputs(cwd, state) | {path for path in outlets if path.suffix.lower() in {'.md', '.tex', '.qmd'}}
     if not paths:
         return None
     claim_record = conduct.load_component('claim_record')
@@ -475,6 +543,30 @@ def reading_stop(cwd, state):
     return None
 
 
+def artifact_paths(text, directories, suffixes):
+    links = re.findall(r'(?<!!)\[[^]\n]*\]\((?:<([^>\n]+)>|([^()\s]+))\)', text)
+    values = [angle or bare for angle, bare in links]
+    values.extend(match['bare'].rstrip('.,。:：') if match['bare'] else match.group(match.lastgroup)
+                  for match in ARTIFACT_PATH.finditer(text))
+    for value in values:
+        path = Path(value)
+        if path.suffix.lower() in suffixes:
+            for directory in directories:
+                candidate = directory / path
+                if candidate.is_file():
+                    yield candidate.resolve()
+                    break
+
+
+def worksheet_artifacts(worksheet, cwd, suffixes, *, excluded=()):
+    found = sections(worksheet.read_text(encoding='utf-8'))
+    entry = label_text(found.get(SECTIONS[6], []), 'Deliverable and its path', set())
+    outlet = outlet_module()
+    return dict.fromkeys(path for path in artifact_paths(entry, (cwd, worksheet.parent), suffixes)
+                         if path not in excluded and not path.is_relative_to(cwd / '.agents/research')
+                         and not (outlet and outlet.inside_outlet(path)))
+
+
 def clean_deliverables(body, final, worksheet=None, *, cwd=None, inspect=False, previous=None, edit_target=None):
     directory = Path(__file__).resolve().parent
     source = next(path for path in (directory.parent / 'harness/slop.py', directory / 'slop.py')
@@ -487,21 +579,8 @@ def clean_deliverables(body, final, worksheet=None, *, cwd=None, inspect=False, 
         worksheet = Path(worksheet).resolve()
         cwd = Path(cwd or next((parent.parent for parent in worksheet.parents if parent.name == 'work'),
                                worksheet.parent))
-        found = sections(worksheet.read_text(encoding='utf-8'))
-        entry = label_text(found.get(SECTIONS[6], []), 'Deliverable and its path', set())
         excluded = {worksheet, answer_paths(worksheet)[0].resolve(), Path(final).resolve(), edit_target}
-        for match in ARTIFACT_PATH.finditer(entry):
-            value = match['bare'].rstrip('.,。:：') if match['bare'] else match.group(match.lastgroup)
-            path = Path(value)
-            if path.suffix.lower() not in slop.ARTIFACTS:
-                continue
-            for candidate in (cwd / path, worksheet.parent / path):
-                if candidate.is_file():
-                    target = candidate.resolve()
-                    if (target not in excluded and target not in artifacts
-                            and not target.is_relative_to(cwd / '.agents/research')):
-                        artifacts.append(target)
-                    break
+        artifacts = list(worksheet_artifacts(worksheet, cwd, slop.ARTIFACTS, excluded=excluded))
     for artifact in artifacts:
         if artifact.suffix.lower() in {'.md', '.tex', '.qmd'}:
             reading_artifact(artifact)
@@ -1129,6 +1208,112 @@ def promotion_stop(cwd, session, state, rejected=None):
         sys.path.remove(str(module_dir))
 
 
+def outlet_artifact_kind(path, default, names, outlet):
+    if path.suffix.lower() not in outlet.slop.PROSE:
+        return default
+    with path.open(encoding='utf-8', errors='replace') as stream:
+        header = stream.read(16384)
+    if match := OUTLET_MARKER.search(header):
+        kind = json.loads(match[1]).get('genre')
+        if kind in names:
+            return kind
+    if default == 'work_report' and any(
+            all(f'## {heading}\n' in header for heading in headings[:3]) for headings in conduct.REPORT.values()):
+        return default
+    return None
+
+
+def outlet_delivery(cwd, session, state, message, role):
+    """Bind the turn's reply and artifact sources to their required lists."""
+    outlet = outlet_module()
+    if not outlet or state.get('pause') or 'outlet_accepted' in state or 'outlet_genre' not in state:
+        return None
+    cwd = Path(cwd).resolve()
+    root = outlet.project(cwd)
+    kind = state['outlet_genre']
+    names = outlet_names()
+    primary = outlet.list_path(root, session, kind)
+    lists = {primary: (names[kind], set())}
+    paths = set()
+    for sheet in outlet.session_lists(root, session):
+        if target := outlet.bound_file(sheet):
+            source = (root / target).resolve()
+            if not source.is_file() or outlet.inside_outlet(source):
+                raise ValueError(f'{sheet}: 成果物のパスを指定してください。 {target}')
+            found = outlet_artifact_kind(source, kind, names, outlet) or kind
+            lists[sheet] = (names[found], {source})
+            paths.add(source)
+    worksheet = Path(state['worksheet']).resolve() if state.get('worksheet') else None
+    if worksheet and worksheet.is_file():
+        paths.update(worksheet_artifacts(worksheet, cwd, outlet.SUFFIXES,
+                                        excluded={worksheet, *(p.resolve() for p in answer_paths(worksheet))}))
+    for path in artifact_paths(message, (cwd, root), outlet.SUFFIXES):
+        if not outlet.inside_outlet(path) and (
+                kind not in {'freeform', 'work_report'} or outlet_artifact_kind(path, kind, names, outlet)):
+            paths.add(path)
+    declared = [row.get('path') for row in state.get('delivery_authorities', [])]
+    declared.extend(path for row in state.get('completion_conditions', []) for path in row.get('paths', []))
+    for name in filter(None, declared):
+        path = (root / name).resolve()
+        if path.suffix.lower() in outlet.SUFFIXES and path.is_file() and not outlet.inside_outlet(path):
+            paths.add(path)
+    for path in reading_outputs(cwd, state):
+        if not path.is_file() or outlet.inside_outlet(path):
+            continue
+        if outlet_artifact_kind(path, kind, names, outlet):
+            paths.add(path.resolve())
+    bound = set().union(*(files for _, files in lists.values()))
+    grouped = {}
+    for path in sorted(paths - bound):
+        found = outlet_artifact_kind(path, kind, names, outlet) or kind
+        grouped.setdefault(found, []).append(path)
+    for found, files in grouped.items():
+        if found == kind and len(files) == 1:
+            lists[primary][1].update(files)
+            continue
+        for path in files:
+            target = os.path.relpath(path, root)
+            sheet = outlet.create(root, session, target, names[found])
+            lists[sheet] = (names[found], {path})
+    report = any(heading in conduct.REPORT['ja'] + conduct.REPORT['en']
+                 for heading, _ in conduct.sections(message))
+    reply = primary
+    if report and role == 'coordinator' and kind != 'work_report':
+        reply = outlet.create(root, session, 'work_report', names['work_report'])
+        lists[reply] = (names['work_report'], set())
+    return root, lists, reply
+
+
+def outlet_rejection(problem):
+    return {'decision': 'block', 'reason': json.dumps(problem, ensure_ascii=False), **problem}
+
+
+def outlet_accept(delivery, session, state, message):
+    if not delivery:
+        return None
+    outlet = outlet_module()
+    root, lists, reply = delivery
+    try:
+        for sheet, (name, paths) in lists.items():
+            # A completed empty list avoids opening binary exports for comparison.
+            _, rows = outlet.entries(sheet)
+            if not any(text for items in rows.values() for _, text in items):
+                continue
+            bodies = ((str(path), outlet.document_text(path)) for path in sorted(paths))
+            if sheet == reply:
+                bodies = chain((('chat', message),), bodies)
+            for target, body in bodies:
+                if hits := outlet.cross_check(sheet, body, doc_name=name):
+                    return outlet_rejection({'code': 'OUTLET_DUPLICATE', 'list': str(sheet),
+                                             'deliverable': target, 'hits': hits})
+        outlet.dispose(root, session, turn=state['turn_start'])
+    except (OSError, ValueError, LookupError) as error:
+        return outlet_rejection({'code': 'OUTLET_ERROR', 'message': str(error)})
+    state['outlet_accepted'] = True
+    save_state(session, state)
+    return None
+
+
 def main(event):
     try:
         payload = json.load(sys.stdin)
@@ -1198,6 +1383,8 @@ def main(event):
         state = dict(tasks.get(key, {'start': time.time(), 'blocks': 0}))
         state.pop('slop_repair_worksheet', None)
         state.pop('waiting_for_target', None)
+        state.pop('outlet_genre', None)
+        state.pop('outlet_accepted', None)
         if key != last:
             state.pop('prose_deletions', None)
         if state.get('project') != str(Path(cwd).resolve()):
@@ -1240,9 +1427,21 @@ def main(event):
         return {'hookSpecificOutput': {'hookEventName': event, 'permissionDecision': 'deny',
                                       'permissionDecisionReason': 'The original request assigns this work to one agent.'}}
     if event == 'Stop':
+        message = str(payload.get('last_assistant_message') or '')
+        try:
+            delivery = outlet_delivery(cwd, session, state, message, role)
+            if delivery:
+                outlet = outlet_module()
+                incomplete = [dict(problem, instruction=outlet.instruction(sheet, name))
+                              for sheet, (name, _) in delivery[1].items() if (problem := outlet.check(sheet))]
+                if incomplete:
+                    return outlet_rejection({'code': 'OUTLET_INCOMPLETE', 'lists': incomplete})
+        except (OSError, ValueError) as error:
+            return outlet_rejection({'code': 'OUTLET_ERROR', 'message': str(error)})
         if problem := curation_hook(cwd, event):
             return problem
-        if problem := reading_stop(cwd, state):
+        artifacts = set().union(*(files for _, files in delivery[1].values())) if delivery else ()
+        if problem := reading_stop(cwd, state, artifacts):
             return {'decision': 'block', 'reason': json.dumps(problem, ensure_ascii=False), **problem}
         if problem := conduct.turn_rule(cwd, state):
             return {'decision': 'block', 'reason': json.dumps(problem, ensure_ascii=False), **problem}
@@ -1258,15 +1457,19 @@ def main(event):
     if role == 'coordinator':
         if event != 'Stop':
             return {}
-        state = load_state(session)
         previous = dict(state.get('conduct', {}))
-        result = conduct.stop(str(payload.get('last_assistant_message') or ''), cwd, state)
+        result = conduct.stop(message, cwd, state)
         save_state(session, state)
         rejected = {key: count for key, count in state.get('conduct', {}).items() if count > previous.get(key, 0)}
+        if result.get('decision') != 'block' and (problem := outlet_accept(delivery, session, state, message)):
+            return problem
         promotion_stop(cwd, payload.get('session_id'), state, rejected)
         return result
-    state = load_state(session)
     if 'paper_reading' in state.get('entry_route', ()):
+        if event == 'Stop':
+            if problem := outlet_accept(delivery, session, state, message):
+                return problem
+            promotion_stop(cwd, payload.get('session_id'), state)
         return {}
     if event == 'PreToolUse' and role == 'research':
         if str(payload.get('tool_name', '')).rsplit('__', 1)[-1] not in EDIT_TOOLS:
@@ -1294,12 +1497,14 @@ def main(event):
                 if (pending.endswith(('?', '？')) and message == pending
                         and re.fullmatch(r'[1-7]', label_value(header, 'Current step'))
                         and count.isascii() and count.isdecimal() and count.lstrip('0') != '1'):
+                    if problem := outlet_accept(delivery, session, state, message):
+                        return problem
                     state['waiting_for_target'] = True
                     save_state(session, state)
                     return {}
                 runs = conduct.receipts(conduct.repo_root(cwd) or cwd)
                 if conduct.failed_dependency(state, runs):
-                    return {}
+                    return outlet_accept(delivery, session, state, message) or {}
                 return stop_failure(state, session, repair('WORKSHEET_OPEN', path, session))
             problems.extend(closing_problems(header))
         if problems:
@@ -1309,6 +1514,8 @@ def main(event):
             return stop_failure(state, session, repair(code, path, session))
         if not message or sha(message) != answer_state(answer_paths(path)[1])['answer_sha256']:
             return stop_failure(state, session, repair('FINAL_BODY_MISMATCH', path, session))
+        if problem := outlet_accept(delivery, session, state, message):
+            return problem
         state['completion'] = 'completed'
         save_state(session, state)
         promotion_stop(cwd, payload.get('session_id'), state)

@@ -4,6 +4,8 @@ A lead hands work to another agent with a brief, and the agent submits a work re
 
 ## Brief
 
+``要注意点一覧 `OUTLET_PATH` に，確認，頑健性，仮定，断り書き，代替説明，未確認の事項を節ごとに記入する．一覧に入れた事項と同旨・類似の記述は，引き継ぎ書 に入れない．一覧は提出必須の書類である．``
+
 Nine headings, in this order, each once. The brief carries the work plan of one issue: the task mode, the question it answers, the decision it serves, the sources, the output and the done-when checks.
 
 Fill the template below from the current worksheet or task card.

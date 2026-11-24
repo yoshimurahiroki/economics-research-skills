@@ -510,11 +510,11 @@
     {
       "action": "review",
       "id": "ja-separate-classification",
-      "advice": "another の意味で使った「別の」は「他の」に替える。",
+      "advice": "「他の」が平明な表現です。他の対象を指す名詞の前では「別の」も通ります。",
       "kind": "disclaimer",
       "language": "ja",
       "note": "Block in deliverables. The repository inventory retains its review classification.",
-      "pattern": "別の|別と|別物|別個|別枠|別々|別途|別扱|別建て|切り分け|切分け|区分け|(?:切り|切)離(?:す|し|さ)|独立(?:した|の)(?:対象|問題|論点|推定対象|扱い)",
+      "pattern": "別の|別と|別物|別個|別枠|別々|別途|別扱|別建て|(?<![一-龯ァ-ヺ])別に|切り分け|切分け|区分け|(?:切り|切)離(?:す|し|さ)|独立(?:した|の)(?:対象|問題|論点|推定対象|扱い)",
       "delivery_action": "flag"
     },
     {

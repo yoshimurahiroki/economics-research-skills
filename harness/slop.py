@@ -65,7 +65,10 @@ def inspect_source(path, source, policy):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     remaining = [rule for rule in policy['rules'] if 'feature' not in rule or rule['action'] == 'review']
-    return module.scan({path.name: source.encode('utf-8')}, {**policy, 'rules': remaining}, inspect=True)
+    exemptions = prose_exemptions(source, policy)
+    return [hit for hit in module.scan({path.name: source.encode('utf-8')},
+                                      {**policy, 'rules': remaining}, inspect=True)
+            if not is_exempt(exemptions.get(hit['rule_id'], ()), hit['start'], hit['end'])]
 
 
 @lru_cache(maxsize=1)
@@ -553,7 +556,51 @@ def semantic_matches(source, rules, spans):
         yield rule, match
 
 
+@lru_cache(maxsize=1)
+def whitelist():
+    paths = (HERE.parent / 'quality/lexicon_whitelist.json', HERE / 'lexicon_whitelist.json')
+    path = next((path for path in paths if path.is_file()), None)
+    return tuple(json.loads(path.read_text(encoding='utf-8'))) if path else ()
+
+
+@lru_cache(maxsize=1)
+def whitelist_patterns():
+    patterns = {}
+    for entry in whitelist():
+        patterns.setdefault(entry['rule'], []).append(re.compile(entry['pattern'], re.I))
+    return patterns
+
+
+def prose_exemptions(source, policy):
+    registered = whitelist_patterns()
+    patterns = {rule['id']: registered[rule['id']] for rule in policy['rules']
+                if rule['id'] in registered
+                and (rule['action'] == 'flag' or rule.get('delivery_action') == 'flag')}
+    if not patterns:
+        return {}
+    exemptions = {}
+    for left, _, sentence, _ in sentence_spans(source):
+        for rule, regexes in patterns.items():
+            for regex in regexes:
+                for match in regex.finditer(sentence):
+                    start, end = match.span('hit' if 'hit' in regex.groupindex else 0)
+                    if 0 <= start < end:
+                        exemptions.setdefault(rule, []).append((left + start, left + end))
+    return exemptions
+
+
+def is_exempt(spans, start, end):
+    return any(left <= start and end <= right for left, right in spans)
+
+
 def prose_matches(source, policy, action=None, *, spans=None):
+    exemptions = prose_exemptions(source, policy)
+    for rule, match in lexicon_matches(source, policy, action, spans=spans):
+        if not is_exempt(exemptions.get(rule['id'], ()), *match_span(rule, match)):
+            yield rule, match
+
+
+def lexicon_matches(source, policy, action=None, *, spans=None):
     if spans is None:
         spans = protected_spans(source, policy)
     pieces = prose_regions(source, spans)

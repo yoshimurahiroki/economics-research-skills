@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import tempfile
 import subprocess
@@ -101,6 +102,40 @@ class HookTests(unittest.TestCase):
         print(f"Regulated probes: {positive} in, {len(probes['out'])} out, "
               f"{sum(len(row['spans']) for row in probes['passages'])} passage spans, "
               f"{len(probes['deletions'])} deletions", file=sys.stderr)
+
+    def test_lexicon_whitelist(self):
+        entries = slop.whitelist()
+        self.assertTrue(1 <= len(entries) <= 25)
+        delivery = slop.delivery_policy(FULL_DICTIONARY)
+        for entry in entries:
+            with self.subTest(rule=entry.get('rule'), pattern=entry.get('pattern')):
+                self.assertEqual(set(entry), {'rule', 'pattern', 'meaning', 'source', 'pass', 'fail'})
+                self.assertTrue(all(isinstance(value, str) and value.strip() for value in entry.values()))
+                rule = next(rule for rule in delivery['rules'] if rule['id'] == entry['rule'])
+                self.assertEqual(rule['action'], 'flag')
+                pattern = re.compile(entry['pattern'], re.I)
+                self.assertTrue(pattern.search(entry['source']))
+                marker = 'hit' if 'hit' in pattern.groupindex else 0
+                spans = [match.span(marker) for match in pattern.finditer(entry['pass'])]
+                self.assertTrue(any(hit_rule == rule and slop.is_exempt(spans, *slop.match_span(hit_rule, match))
+                                    for hit_rule, match in slop.lexicon_matches(entry['pass'], delivery, 'flag')))
+                for policy in (FULL_DICTIONARY, delivery):
+                    cleaned, report = slop.fix(entry['pass'], 'answer.md', policy, inspect=True)
+                    self.assertEqual(cleaned, entry['pass'])
+                    self.assertEqual(report['flagged'], [])
+                    self.assertNotIn(entry['rule'], {hit['rule'] for hit in report['review']})
+                self.assertIn(entry['rule'], {hit['rule'] for hit in slop.prose_problems(entry['fail'], delivery)})
+
+        path = Path(__file__).resolve().parents[1] / 'harness/tests/fixtures/fw1-round1-ja.json'
+        cases = json.loads(path.read_text(encoding='utf-8'))['whitelist']
+        for source in cases['pass']:
+            self.assertEqual(slop.prose_problems(source, delivery), [], source)
+        for source in cases['fail']:
+            self.assertTrue(slop.prose_problems(source, delivery), source)
+        mixed = cases['mixed']
+        hits = [(rule['id'], slop.match_span(rule, match)) for rule, match in slop.prose_matches(mixed, delivery, 'flag')]
+        self.assertEqual(hits, [('ja-separate-classification', (2, 4))])
+        print(f'Lexicon whitelist: {len(entries)} pass/fail pairs, block and delivery', file=sys.stderr)
 
     def test_coordinator_bypasses_worksheets_and_research_keeps_them(self):
         with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {'PLUGIN_DATA': folder, 'ERS_HARNESS_ROLE': ''}):

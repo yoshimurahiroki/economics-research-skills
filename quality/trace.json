@@ -89,6 +89,7 @@
     {"glob": "profiles/*", "ids": ["A6", "B7", "C11", "D7", "E9"]},
     {"glob": "quality/ai_parallel_corpus.jsonl", "ids": ["B5", "C12"]},
     {"glob": "quality/conduct_rules.json", "ids": ["A6", "A7", "A8", "A9", "E10"]},
+    {"glob": "quality/lexicon_whitelist.json", "ids": ["C1", "C2", "C3"], "ledger_ids": ["C15"]},
     {"glob": "quality/policy_manifest.json", "ids": ["A14", "E3"]},
     {"glob": "quality/prose_rules.md", "ids": ["B5", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"]},
     {"glob": "quality/regulated_prose_baseline.json", "ids": ["B5", "C1", "E4"]},

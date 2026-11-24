@@ -23,7 +23,7 @@
     },
     "dictionary": {
       "path": "quality/slop_rules.json",
-      "sha256": "8678e189defe29a3eac147082c423393a24649e1862a1a30713a701e368cdedb"
+      "sha256": "7f695659f9ba4518b5daccd2a2ffe212b919568a6b2ce54fb045fbc0ae2b71dd"
     },
     "local_checks": {
       "path": "harness/local_checks.py",
@@ -43,7 +43,7 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "ed996618dc9a7480f5a4ac9b35aacf06f6842747290aa2a2b233a273c5e18644"
+      "sha256": "4db25c62638923020b819e4423430fd5220a3250ed615b20a24341a7528fb29a"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",
@@ -79,7 +79,7 @@
     },
     "resource:claim-record-tool": {
       "path": "harness/claim_record.py",
-      "sha256": "217024901c978a1ec885d40083b4fb1922d70a3e191da304d75e6dc8778c5dc4"
+      "sha256": "88dfe74e1f3f3c176b6ddd7f7800c5ebb4aff6b372c567b19439ccf28d07383a"
     },
     "resource:conduct-rules": {
       "path": "quality/conduct_rules.json",
@@ -383,7 +383,7 @@
     },
     "resource:genre-structure-registry": {
       "path": "registry/genre_structures.json",
-      "sha256": "87504685d01d21bc0ae17c3d050948ba8fc3662f9cfa243af00769cda443a5cf"
+      "sha256": "2cf1aeb085368a97796699610e390d2167d022931011adb4a6d21a56ddb4ee48"
     },
     "resource:genre-structure-tool": {
       "path": "harness/genre_structures.py",
@@ -671,7 +671,7 @@
     },
     "resource:paper-empirical": {
       "path": "skills/econ-literature/references/read-empirical.md",
-      "sha256": "ab3d7dd0eaf7a510f1c29cc77d2fa6f503f4297761c47e199b745ff1c1cd8f56"
+      "sha256": "80521e02c628da6e2ad28d3c955c759b279581d766a0f6eadf36d328a6c29cba"
     },
     "resource:paper-reading": {
       "path": "skills/econ-literature/references/paper-reading.md",
@@ -1143,7 +1143,7 @@
     },
     "resource:writing-explain": {
       "path": "skills/econ-writing/references/explain.md",
-      "sha256": "2bec8dae624fbdb891b96abc0d22626fa2ce068d30191714f8911ba298cac110"
+      "sha256": "b38546183c47d786b3ae36d6eb737ebcf759596d7f23e859297a5ca639bbcca7"
     },
     "resource:writing-guidance": {
       "path": "skills/econ-writing/references/guidance.md",
@@ -1203,7 +1203,7 @@
     },
     "resource:writing-model-reading-exemplar-empirical-ja": {
       "path": "skills/econ-writing/references/models/reading-exemplar-empirical-ja.md",
-      "sha256": "d03b84ef317da850db18766a5f75c368afb854091d5d55f1d66420c6de2f67ce"
+      "sha256": "f50f958603907cb0ad8de9010a6a829287c953e144be56de6b1af0d33308f35a"
     },
     "resource:writing-model-reading-ja": {
       "path": "skills/econ-writing/references/models/reading-ja.md",

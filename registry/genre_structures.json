@@ -606,14 +606,14 @@
                 {
                   "id": "data",
                   "label": {"ja": "（イ）データ", "en": "(b) Data"},
-                  "prompt": {"ja": "どのようなデータか。観察単位は何か。どのように取得したか。", "en": "What data are used? What is observed, and how were the observations obtained?"},
+                  "prompt": {"ja": "データの取得方法と観察単位は何か。調査実験では，各群に何を示し，どの回答を得たか。", "en": "What data are used, what is observed, and how were the observations obtained? For a survey experiment, what does each group see and what responses are recorded?"},
                   "cap": 5, "types": ["data", "table"]
                 },
                 {
                   "id": "estimation",
                   "label": {"ja": "（ウ-a）推定の種類と主要な変数", "en": "(c-a) Estimation and main variables"},
-                  "prompt": {"ja": "どのような推定を行うか。主要な被説明変数と説明変数は何か。", "en": "What estimation does the paper perform? What are the main dependent and explanatory variables?"},
-                  "cap": 7, "types": ["equation", "data", "mechanism", "estimate"]
+                  "prompt": {"ja": "どの推定法を使い，どの変数，推定標本，ウェイトを用いるか。推定式と記号を示す。", "en": "What estimator, variables, estimation sample and weights does the paper use? Show the estimating equation and define its symbols."},
+                  "cap": 7, "types": ["equation", "estimator", "variable", "sample", "weights"]
                 },
                 {
                   "id": "identification",
@@ -629,7 +629,7 @@
                 {
                   "id": "results",
                   "label": {"ja": "（ア）主な結果と著者の解釈", "en": "(a) Main estimates and the authors’ interpretation"},
-                  "prompt": {"ja": "主たる推定結果は何か。著者は結果をどう解釈するか。", "en": "What are the main estimates? How do the authors interpret them?"},
+                  "prompt": {"ja": "主表と主要図は問いにどう答えるか。本文と箇条書きはその結果を述べ，著者が結果をどう解釈するかを示す。", "en": "How do the main table and key figure answer the question? Restate their findings in prose and bullets, then give the authors’ interpretation."},
                   "cap": 6, "types": ["estimate", "table", "figure", "mechanism"]
                 },
                 {
@@ -660,6 +660,7 @@
             "exhibit_number": "(?:[A-Z]?[0-9]+(?:\\.[0-9]+)*[a-z]?|[IVXLCDM]+(?![A-Za-z])|[一二三四五六七八九十]+)",
             "exhibit_label": "表|図|\\b(?:tables?|figs?\\.?|figures?)",
             "exhibit_separator": "[・、,，\\-–—〜~]|\\band\\b",
+            "results_interpretation": "著者[^。．！？]*(?:解釈|説明|考え|捉え)|著者によれば|\\b(?:the )?(?:authors?|researchers?)\\b[^.!?]*(?:\\binterpret\\w*|\\bexplain\\w*|\\battribut\\w*|\\bargue\\w*|\\bview\\w*)",
             "appendix": "付表|付図|補論|補足付録|付録[表図]|[表図]\\s*[A-Z][.-]?\\d|\\b(?:appendix|supplementary (?:table|figure))\\b",
             "robustness": "調整しても|差し引いても|除いても|変えても|でも[^。．！？\\n]*同程度|関連は(?:全体に)?弱い|事前の傾向|バランス|表\\s*\\d+では[^。．！？\\n]*(?:欠席|本人で訴訟)[^。．！？\\n]*でも|\\b(?:robustness|placebo|pre[- ]trends?)\\b",
             "secondary_result_row": "[（(]モデル[）)]|モデル(?:推定値|が推定|から(?:求め|得られ)|による|に基づ|の(?:値|予測))|反実仮想|試算|信頼区間の(?:下端|下限|上端|上限)|[（(]model[）)]|\\b(?:model[- ](?:implied|predicted|derived)|counterfactual|confidence (?:interval )?(?:bound|limit|endpoint)|(?:lower|upper) (?:bound|limit|endpoint) of (?:the |a )?confidence interval)\\b",

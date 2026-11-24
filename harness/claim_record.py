@@ -254,13 +254,14 @@ def framework_record(record):
     return isinstance(record, dict) and record.get('schema') == empirical_layout()['schema']
 
 
-def exhibit_references(text):
+def exhibit_references(text, *, anchored=False):
     refs = set()
     checks = empirical_layout()['checks']
     number = checks['exhibit_number']
     label = checks['exhibit_label']
     separator = checks['exhibit_separator']
-    pattern = rf'(?P<label>{label})\s*(?P<numbers>{number}(?:\s*(?:{separator})\s*{number})*)'
+    start = '^' if anchored else ''
+    pattern = rf'{start}(?P<label>{label})\s*(?P<numbers>{number}(?:\s*(?:{separator})\s*{number})*)'
     for match in re.finditer(pattern, unicodedata.normalize('NFKC', text), re.I):
         kind = 'table' if match['label'].lower().startswith(('table', '\u8868')) else 'figure'
         for value in re.findall(number, match['numbers'], re.I):
@@ -483,6 +484,9 @@ def check_framework_text(key, slot, kind, text, language, policy, *, empirical=F
             numbers(text) or framework_pattern('prose_kanji_number').search(text)
             or framework_pattern('economic_value_data').search(text)):
         raise ValueError(f'{key}: economic_value states the economic mechanism or question')
+    if (empirical and slot == 'results' and kind == 'mechanism'
+            and not framework_pattern('results_interpretation').search(text)):
+        raise ValueError(f'{key}: state the authors’ interpretation of the main results')
     if not claim_sentence(text, language):
         raise ValueError(f'{key}: use one complete sentence with an explicit subject and predicate')
 
@@ -567,10 +571,15 @@ def validate_framework(record):
             ordered.append((slot, claim))
     require_framework_claims(slots, layout)
     if empirical:
-        if sum(claim['type'] == 'figure' for claim in slots['results']) > 1:
+        results = slots[layout['main_slot']]
+        if sum(claim['type'] == 'figure' for claim in results) > 1:
             raise ValueError('results: record one key figure')
-        allowed = main_exhibits(slots['results'])
-        for claim in slots['results']:
+        lead = next(claim for claim in results if claim['type'] not in EXHIBITS)
+        allowed = main_exhibits(results)
+        for claim in results:
+            if (claim is not lead and claim['type'] in EXHIBITS | {'estimate'}
+                    and not exhibit_references(claim['source'], anchored=True)):
+                raise ValueError(f'{claim["id"]}: cite the main table or key figure in source')
             cells = [cell for row in claim.get('rows', []) for cell in row]
             explanation = claim.get('figure', {}).get('explanation', [])
             check_main_exhibits(claim['id'], allowed, claim['source'], claim['text'], *cells, *explanation)
@@ -628,6 +637,10 @@ def validate_exhibit(claim, slot, language, policy, layout, *, empirical=False):
             for cells in rows:
                 if any(framework_pattern('unitless_prohibited').search(cell) for cell in cells):
                     raise ValueError(f'{key}: label a value without a printed unit as unitless')
+                if empirical and (hits := slop.prose_problems(cells[-1], policy)):
+                    finding = hits[0]
+                    raise ValueError(f'{key}: state the magnitude in the outcome’s terms ({finding["rule"]}). '
+                                     f'{finding.get("advice", "")}')
                 if framework_pattern('magnitude_inference').search(cells[-1]):
                     raise ValueError(f'{key}: state the magnitude in the outcome’s terms')
                 if cap is not None and any(framework_pattern('secondary_result_row').search(cell) for cell in cells):

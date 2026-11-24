@@ -53,6 +53,8 @@ Run retrieval sequentially. Papers use 「，．」, conversational answers 「�
 | `〜しうる`、`〜こともある` | 動詞で言い切るか，理論が予測する関係を述べる。 |
 | 値や推定についての`動かす` | `変える`または`変わる`を使う。 |
 
+For the magnitude of an empirical result, give the signed estimate and its standard error in the table. In prose, state the direction of the point estimate and explain the magnitude in the outcome’s terms.
+
 ## 4. Form
 
 Use the [Japanese](../profiles/academic-ja/PROFILE.md) or [English](../profiles/top-five-en/PROFILE.md) profile for document form and the matching template in `tex/`. A conversation follows the user’s requested length and headings. Lead with the answer and end with the last finding, reason or action. Profiles and templates specify presentation.

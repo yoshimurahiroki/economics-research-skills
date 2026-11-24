@@ -385,9 +385,10 @@ def fw1_replacements():
 def fw1_assumption_slot():
     record = claim_record.read(FIXTURES / 'fr1-reading-ja.json')['record']
     assumption = row('assumption', 'mechanism', ROUND1['assumption'])
-    record['slots']['estimation'].append(assumption)
+    record['slots']['estimation'].append({**assumption, 'type': 'estimator'})
     reject(record, 'conditions stay out')
-    record['slots']['model'].append(record['slots']['estimation'].pop())
+    record['slots']['estimation'].pop()
+    record['slots']['model'].append(assumption)
     reject(record, 'conditions stay out')
     print('F5a/FW3 assumption placement: Dahl’s sentence rejected in estimation and model')
 
@@ -494,9 +495,9 @@ def fw3_model():
     record = claim_record.read(FIXTURES / 'fr1-reading-ja.json')['record']
     model = record['slots']['model']
     cases = ROUND2['model']
-    for slot in ('model', 'estimation', 'results', 'policy_implication'):
+    for slot, kind in (('model', 'mechanism'), ('estimation', 'estimator'),
+                       ('results', 'mechanism'), ('policy_implication', 'implication')):
         claims = record['slots'][slot]
-        kind = 'implication' if slot == 'policy_implication' else 'mechanism'
         for text in cases['assumptions']:
             claims.append(row('assumption', kind, text))
             reject(record, 'conditions stay out')
@@ -647,6 +648,48 @@ def fw5_genre_lists():
     print('FW5 genre lists: memo, column, paper, seminar, short talk and meeting sources passed')
 
 
+def fw7_round3():
+    cases = claim_record.read(FIXTURES / 'fw7-round3-ja.json')
+    record = claim_record.read(FIXTURES / 'fr1-reading-ja.json')['record']
+    results = record['slots']['results']
+    table = next(claim for claim in results if claim['type'] == 'table')
+    table['source'] = cases['main_table_result']['source']
+    figure = next(claim for claim in results if claim['type'] == 'figure')
+    results.remove(table)
+    results.remove(figure)
+    results[:0] = [table, figure]
+    results.append(row('figure-result', 'estimate', figure['figure']['explanation'][1], figure['source']))
+    record['slot_rendering'] = {'results': 'list'}
+    for claim in cases['section_results']:
+        results.append(claim)
+        error = ('cite the main table or key figure in source' if claim['type'] == 'estimate'
+                 else 'state the authors’ interpretation of the main results')
+        reject(record, f'{claim["id"]}: {error}')
+        results.pop()
+    results.append(cases['main_table_result'])
+    marked = '\n'.join(f"{claim['text']} <!-- c:{claim['id']} -->"
+                       for _, claim in claim_record.validate(record) if claim['type'] not in claim_record.EXHIBITS)
+    body, trace = claim_record.check(record, marked)
+    assert trace['pass'] and f"- {cases['main_table_result']['text']} <!-- c:moreno-main-table -->" in body, trace
+    print('FW7 results: six Moreno-Medina and Tuttle extensions rejected; main-table claim passed')
+
+    for cells in cases['imprecise_rows']:
+        table['rows'] = [cells]
+        reject(record, 'ja-reading-imprecision')
+    assert not slop.prose_problems(cases['precise_cell'])
+    table['rows'] = [[*cases['imprecise_rows'][0][:-1], cases['precise_magnitude']]]
+    claim_record.validate(record)
+    print('FW7 magnitude: two Gonçalves cells rejected; signed estimate and standard error passed')
+
+    for claim in cases['experiment_in_estimation']:
+        record['slots']['estimation'].append(claim)
+        reject(record, f'{claim["id"]}: claim type does not fit estimation')
+        record['slots']['estimation'].pop()
+    record['slots']['data'].append(cases['experiment_in_data'])
+    claim_record.validate(record)
+    print('FW7 estimation: two Moreno-Medina stimulus claims rejected; treatment arms passed in data')
+
+
 def main():
     record_path = FIXTURES / 'p15-heller-record.json'
     old = FIXTURES / 'p15-heller-old.md'
@@ -719,6 +762,7 @@ def main():
     fw3_title_and_exemplars()
     fw5_reading_lists()
     fw5_genre_lists()
+    fw7_round3()
     for name, expected in (('fail', ['ja-da-ending']), ('pass', [])):
         path = FIXTURES / f'fz1-da-{name}-ja.md'
         hits = slop.delivery_rhythm(path.read_text(encoding='utf-8'), path)

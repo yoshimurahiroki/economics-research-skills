@@ -4218,6 +4218,22 @@
       "pattern": "\\blet[ \\t]+me[ \\t]+(?:outline|summarize|recap|break[ \\t]+down|lay[ \\t]+out)\\b|\\bto[ \\t]+(?:summarize|recap|sum[ \\t]+up),|\\blet's[ \\t]+(?:recap|summarize|break[ \\t]+down)\\b|\\bhere(?:'s|[ \\t]+is)[ \\t]+(?:an?[ \\t]+)?(?:overview|recap|rundown)\\b"
     },
     {
+      "id": "g3-ja-answer-announcement",
+      "language": "ja",
+      "action": "flag",
+      "category": "meta_verb",
+      "pattern": "(?:ご?質問|ご?指摘|ご?依頼|ご?要望|お尋ね|お問い合わせ)(?:への|に対する|に)(?:お?答え|回答|返答|結論|対応)(?:は|を)|(?:ご?質問|お問い合わせ)にお答え(?:します|いたします)|(?:答え|回答|返答|結論|理由|原因|要点|結果|方針|対応|内訳|中身|詳細|ポイント|違い)は[、,]?(?:これ|それ|あれ|こう|こちら|次|以下)(?:です|だ|でした|となります|のとおり(?:です|だ)|の通り(?:です|だ)|のようになります|のようです)",
+      "advice": "答えを案内する言い方（「答えは、これです」「結論は次のとおりです」）は書かない。述べる内容を、主語と動詞のある文でそのまま書く。"
+    },
+    {
+      "id": "g3-en-answer-announcement",
+      "language": "en",
+      "action": "flag",
+      "category": "meta_verb",
+      "pattern": "\\b(?:the|my) (?:answer|response|reply) to your (?:question|request|query|point) (?:is|follows)\\b|\\bhere(?:'s| is) (?:the|my) (?:answer|response|reply)\\b|\\bthe (?:answer|conclusion|reason|result|point) (?:is|are) (?:this|these|as follows|the following)\\b",
+      "advice": "State the content directly in a sentence with a subject and a verb; drop the announcement of an answer."
+    },
+    {
       "id": "ja-connection-construction",
       "language": "ja",
       "action": "flag",

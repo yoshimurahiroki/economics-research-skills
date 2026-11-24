@@ -639,14 +639,24 @@
     "論点を整理します。",
     "要点をまとめると賃金が上がった。",
     "次のように整理しておく。",
-    "ここで整理した。"
+    "ここで整理した。",
+    "ご質問への答えは、これです。",
+    "結論は次のとおりです。",
+    "理由は、それです。",
+    "ご依頼への回答は以下のとおりです。",
+    "原因はこちらです。",
+    "違いは、これです。"
    ],
    "en": [
     "Let me outline the steps.",
     "To summarize, wages rose.",
     "Let's recap the estimates.",
     "Here is an overview of the data.",
-    "Let me break down the costs."
+    "Let me break down the costs.",
+    "The answer to your question is this.",
+    "Here is the answer.",
+    "The conclusion is as follows.",
+    "Here's my response."
    ]
   }
  },

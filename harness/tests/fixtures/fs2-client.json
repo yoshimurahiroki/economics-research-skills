@@ -1,0 +1,33 @@
+{
+  "detection": [
+    {
+      "environment": "codex",
+      "transcript_path": "/home/fixture/.claude/projects/session.jsonl",
+      "client": "codex"
+    },
+    {
+      "environment": "claude",
+      "transcript_path": "/home/fixture/.codex/sessions/session.jsonl",
+      "client": "claude"
+    },
+    {
+      "transcript_path": "/home/fixture/.codex/sessions/session.jsonl",
+      "client": "codex"
+    },
+    {
+      "transcript_path": "/home/fixture/.claude/projects/session.jsonl",
+      "client": "claude"
+    },
+    {
+      "client": "claude"
+    }
+  ],
+  "pre_fs1": {
+    "revision": "81fd1075fecced632f0653e17610317ef8667f4a",
+    "prompt": "Write a research memo.",
+    "contexts": {
+      "SessionStart": "Coordinator role. Follow AGENTS.md and runtime/REPORT.md. Run evaluations sequentially in separate directories. Code, development and file operations skip the worksheet. Complete authorized steps, decide reversible choices, and record decisions in the report. Ask about scope changes, documented external blockers, user choices and irreversible actions. Use python3 CONDUCT_PATH run -- CMD for cited runs. Commit finished changes. Use runtime/HANDOFF.md for authorized handoffs.\nClassify the task as \u5b9a\u578b or \u63a2\u7d22 and run \u63a2\u7d22 tasks through skills/project-work/references/exploration.md.\nR1 depth is off for this turn.",
+      "UserPromptSubmit": "Coordinator role.\nR1 depth is off for this turn."
+    }
+  }
+}

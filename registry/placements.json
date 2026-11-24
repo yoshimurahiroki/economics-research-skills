@@ -293,6 +293,10 @@
       "deployment_path": ".agents/harness/outlet.py",
       "export_alias": "outlet.py"
     },
+    "hook-client": {
+      "deployment_path": ".agents/harness/client.py",
+      "export_alias": "client.py"
+    },
     "outlet-form": {
       "deployment_path": ".agents/runtime/OUTLET.md",
       "export_alias": "OUTLET.md"

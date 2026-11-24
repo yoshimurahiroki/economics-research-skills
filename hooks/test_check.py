@@ -22,6 +22,7 @@ spec.loader.exec_module(check)
 
 
 os.environ['ERS_SLOP_HAND_ONLY'] = '1'   # the generated block (gen-) is data measured by harness/slopmine.py
+os.environ['ERS_CLIENT'] = 'codex'
 DICTIONARY = json.loads((Path(__file__).resolve().parents[1] / 'quality/slop_rules.json').read_text())
 FULL_DICTIONARY = {**DICTIONARY}
 DICTIONARY['rules'] = [rule for rule in DICTIONARY['rules'] if not rule['id'].startswith('gen-')]
@@ -1081,6 +1082,7 @@ class OutletTests(unittest.TestCase):
         environment.start()
         self.addCleanup(environment.stop)
         self.cases = json.loads((self.repo / 'harness/tests/fixtures/fs1-outlet.json').read_bytes())
+        self.clients = json.loads((self.repo / 'harness/tests/fixtures/fs2-client.json').read_bytes())
 
     def event(self, event, **kwargs):
         payload = {'cwd': str(self.root), 'session_id': 'fs1', **kwargs}
@@ -1093,6 +1095,56 @@ class OutletTests(unittest.TestCase):
             body = body.replace(f'## {case["category"]}\n\n- 該当なし',
                                 f'## {case["category"]}\n\n- {case["item"]}')
         sheet.write_text(body, encoding='utf-8')
+
+    def test_outlet_client_detection(self):
+        for index, case in enumerate(self.clients['detection']):
+            with self.subTest(case=case), patch.dict(os.environ):
+                if 'environment' in case:
+                    os.environ['ERS_CLIENT'] = case['environment']
+                else:
+                    os.environ.pop('ERS_CLIENT', None)
+                session = f'fs2-detection-{index}'
+                context = self.event('SessionStart', session_id=session, transcript_path=case.get('transcript_path'))
+                self.assertEqual(check.load_state(session)['client'], case['client'])
+                self.assertEqual(self.outlet.PREFIX in context['hookSpecificOutput']['additionalContext'],
+                                 case['client'] == 'codex')
+                if case.get('environment') == 'codex':
+                    start = self.event('UserPromptSubmit', session_id=session, transcript_path=case['transcript_path'],
+                                       prompt='Explain how this paper identifies the policy effect in Table 2.')
+                    line = next(line for line in start['hookSpecificOutput']['additionalContext'].splitlines()
+                                if line.startswith('Start with `'))
+                    read = subprocess.run(['bash', '-c', line.removeprefix('Start with `').removesuffix('`.')],
+                                          capture_output=True, text=True, check=True,
+                                          env={key: value for key, value in os.environ.items()
+                                               if key not in {'ERS_CLIENT', 'PLUGIN_DATA'}})
+                    self.assertIn(str(self.root / '.agents/outlet' / session), read.stdout)
+        print(f"FS2 client detection: {len(self.clients['detection'])} cases", file=sys.stderr)
+
+    def test_claude_uses_pre_fs1_context_and_stop(self):
+        baseline = self.clients['pre_fs1']
+        session = 'fs2'
+        with patch.dict(os.environ, {'ERS_CLIENT': 'claude', 'ERS_OUTLET': 'keep'}):
+            for event, expected in baseline['contexts'].items():
+                payload = {'prompt': baseline['prompt']} if event == 'UserPromptSubmit' else {}
+                result = self.event(event, session_id=session, **payload)
+                context = result['hookSpecificOutput']['additionalContext']
+                self.assertEqual(context, expected.replace('CONDUCT_PATH', str(self.repo / 'hooks/conduct.py')))
+            self.assertFalse((self.root / '.agents/outlet').exists())
+            for operation in ('report-form.all', 'team.resumption'):
+                read = subprocess.run([sys.executable, str(self.repo / 'scripts/route_registry.py'),
+                                       'read', operation, '--session', session],
+                                      capture_output=True, text=True, check=True, cwd=self.repo)
+                self.assertNotIn('OUTLET_PATH', read.stdout)
+                self.assertNotIn(self.outlet.PREFIX, read.stdout)
+            # The Stop event also ignores an outlet registered under a prior client.
+            state = check.load_state(session)
+            state['outlet_genre'] = 'memo'
+            check.save_state(session, state)
+            result = self.event('Stop', session_id=session, last_assistant_message='Observe the schedule.')
+            self.assertEqual(result, {})
+            self.assertFalse((self.root / self.outlet.STORE).exists())
+            side = self.event('Stop', session_id=session, last_assistant_message='In conclusion, the estimate is crucial.')
+            self.assertEqual(side.get('decision'), 'block', side)
 
     def test_outlet_path_instructions_and_receipt(self):
         subprocess.run(['git', 'init', '-q', str(self.root)], check=True)
@@ -1111,6 +1163,7 @@ class OutletTests(unittest.TestCase):
         self.assertEqual(incomplete['lists'][0]['missing_sections'], list(self.outlet.CATEGORIES))
         sheet.unlink()
         missing = self.event('Stop', last_assistant_message='Observe the schedule.')
+        self.assertEqual(missing['decision'], 'block')
         self.assertEqual(missing['lists'][0]['missing_sections'], list(self.outlet.CATEGORIES))
         sheet = self.outlet.create(self.root, 'fs1', 'memo', 'メモ')
         self.complete(sheet, self.cases['adger'])
@@ -1123,7 +1176,8 @@ class OutletTests(unittest.TestCase):
         read = subprocess.run([sys.executable, str(self.repo / 'scripts/route_registry.py'),
                                'read', 'econ-writing:explain', '--stage', 'entry', '--genre', 'memo',
                                '--session', 'fs1', '--user-profile', str(sheet)],
-                              capture_output=True, text=True, check=True, cwd=self.repo)
+                              capture_output=True, text=True, check=True, cwd=self.repo,
+                              env={key: value for key, value in os.environ.items() if key != 'ERS_CLIENT'})
         self.assertIn(self.outlet.instruction(sheet, 'メモ'), read.stdout)
         self.assertNotIn(secret, read.stdout)
         self.assertEqual(self.event('Stop', last_assistant_message='Observe the schedule.'), {})

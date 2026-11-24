@@ -3,6 +3,7 @@ import json
 import re
 import ast
 import html
+import os
 import unicodedata
 import posixpath
 import shlex
@@ -35,6 +36,15 @@ def relative(value):
 
 def command_in(root, command):
     return '(cd -- ' + shlex.quote(str(Path(root).resolve())) + ' && ' + shlex.join(command) + ')'
+
+
+def reader_environment(current):
+    if current != 'codex':
+        return []
+    environment = ['env', 'ERS_CLIENT=codex']
+    if data := os.environ.get('PLUGIN_DATA'):
+        environment.append('PLUGIN_DATA=' + data)
+    return environment
 
 
 def load_routes(root, layout='source'):
@@ -473,9 +483,12 @@ def read_selected(routes, root, selector, *, layout='source', mode=None, conditi
     for row in sources:
         rid = row['resource_id']
         scope = row['selection']
+        body = bodies[rid]
+        if rid in ('report-form', 'handoff-form'):
+            body = re.sub(r'(?m)^``要注意点一覧 `OUTLET_PATH`[^\n]*``(?:\n\n|$)', '', body)
         fragments = []
-        if not scope.get('whole_resource') and not bodies[rid].startswith('---\n'):
-            lines, headings = markdown_sections(bodies[rid])
+        if not scope.get('whole_resource') and not body.startswith('---\n'):
+            lines, headings = markdown_sections(body)
             selected_heads = sorted((h for h in headings if any(
                 name in (h['title'], h['id'], '#' + h['id']) for name in scope.get('sections', []))),
                 key=lambda h: (h['start'], -h['end']))
@@ -486,7 +499,7 @@ def read_selected(routes, root, selector, *, layout='source', mode=None, conditi
                 fragments.append((rid + '#' + heading['id'], ''.join(lines[heading['start']:heading['end']])))
                 end = heading['end']
         else:
-            fragments = [(rid, extract_sections(bodies[rid], scope, rid))]
+            fragments = [(rid, extract_sections(body, scope, rid))]
         unread = []
         for key, body in fragments:
             digest = hashlib.sha256(('# Resource: ' + rid + '\n\n' + body.rstrip() + '\n').encode('utf-8')).hexdigest()
@@ -508,8 +521,6 @@ def read_selected(routes, root, selector, *, layout='source', mode=None, conditi
     if kernel_omitted:
         delivered.insert(0, 'ECONOMIST and WRITING were delivered earlier; rerun with `--restore` if they are absent from context.')
     if outlet_line:
-        delivered = [re.sub(r'(?m)^``要注意点一覧 `OUTLET_PATH`[^\n]*``(?:\n\n|$)', '', part)
-                     for part in delivered]
         delivered.insert(0, outlet_line)
     text = '\n\n'.join(delivered) + ('\n' if delivered or not body_hashes else '')
     content_hash = hashlib.sha256(text.encode('utf-8')).hexdigest()
@@ -580,12 +591,6 @@ def _read_genre_registry(root, layout):
     if obj.get('schema') != 'ers-genre-structures-v1':
         raise ValueError(f'Unsupported genre registry schema: {path}')
     return obj
-
-
-def outlet_names(root, layout):
-    data = _read_genre_registry(root, layout)
-    return {**{key: row['doc_name'] for key, row in data.get('outlets', {}).items()},
-            **{key: row['outlet']['doc_name'] for key, row in data['genres'].items() if 'outlet' in row}}
 
 
 def rule_selection(routes, rule_id, origin='registry'):
@@ -1310,7 +1315,7 @@ def output_genre(root, layout, *, genre=None, prompt=''):
 
 
 def reading_command(root, args, *, stage=None, restore=False, include_seen=True):
-    command = ['python3', str(Path(__file__).resolve()), '--root', str(root.resolve()),
+    command = [*reader_environment(os.environ.get('ERS_CLIENT')), 'python3', str(Path(__file__).resolve()), '--root', str(root.resolve()),
                '--layout', args.layout, 'read', args.operation]
     for option in ('mode', 'user_profile', 'project_profile', 'session', 'format', 'limit',
                    'genre', 'language', 'manuscript_language'):
@@ -1385,14 +1390,12 @@ def main(argv=None, *, routes=None):
             output = output_genre(root, args.layout, genre=args.genre, prompt=prompt)
             output['language'] = output_language(args.language, args.manuscript_language, prompt)
             options.update(language=output['language'], genre=output['genre'])
-        if outlet_context_needed and hook and (outlet := hook.outlet_module()):
+        if outlet_context_needed and hook:
             context = reader if args.session else {}
             role = context.get('scope', 'research')
-            kind = hook.outlet_genre(context, role, genre=args.genre, selector=args.operation,
-                                     conditions=args.condition)
             location = context.get('project') or root
-            options['outlet_line'] = (hook.outlet_context(location, args.session, context, role, genre=kind)
-                                      if args.session else outlet.instruction('OUTLET_PATH', hook.outlet_names()[kind]))
+            options['outlet_line'] = hook.outlet_context(location, args.session, context, role, genre=args.genre,
+                                                        selector=args.operation, conditions=args.condition)
         expected = args.content_sha256
         if args.session and args.offset:
             expected = page['sha256']

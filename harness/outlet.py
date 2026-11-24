@@ -17,6 +17,7 @@ from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 
 import slop
+from client import client
 from state import locked, save
 
 CATEGORIES = ('確認した事項', '頑健性の確認', '置いた仮定', '断り書き', '検討した代替説明', '未確認の事項')
@@ -31,6 +32,16 @@ INSTRUCTION = ('要注意点一覧 `{path}` に，確認，頑健性，仮定，
                '一覧に入れた事項と同旨・類似の記述は，{doc_name} に入れない．一覧は提出必須の書類である．')
 ATTACHMENTS = ('.docx', '.pptx', '.xlsx', '.pdf')
 SUFFIXES = slop.PROSE | set(ATTACHMENTS)
+
+
+def settings():
+    registry = Path(__file__).resolve().parents[1] / 'registry/genre_structures.json'
+    data = json.loads(registry.read_bytes())
+    return {**data['outlets'], **{kind: row['outlet'] for kind, row in data['genres'].items() if 'outlet' in row}}
+
+
+def enabled_names(configuration, current):
+    return {kind: row['doc_name'] for kind, row in configuration.items() if current in row['clients']}
 
 
 def project(root):
@@ -286,6 +297,8 @@ def main(argv=None):
         if operation == 'cross-check':
             command.add_argument('--deliverable', type=Path, required=True)
     args = parser.parse_args(argv)
+    if not enabled_names(settings(), client()):
+        return 0
     root = project(args.root)
     try:
         if args.operation == 'path':

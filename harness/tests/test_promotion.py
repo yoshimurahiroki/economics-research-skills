@@ -52,7 +52,8 @@ def fixtures():
         board = root / 'board.md'
         body, _, _ = BOARD_EXAMPLE.read_text(encoding='utf-8').partition('\n## \u63a2\u7d22\u8a18\u9332\n')
         (root / 'project-board.md').write_text(body, encoding='utf-8')
-        with patch.dict(os.environ, {'PLUGIN_DATA': str(data), 'ERS_HARNESS_ROLE': 'coordinator'}):
+        with patch.dict(os.environ, {'PLUGIN_DATA': str(data), 'ERS_HARNESS_ROLE': 'coordinator',
+                                     'ERS_CLIENT': 'codex'}):
             sys.path.insert(0, str(HARNESS.parent / 'hooks'))
             import conduct
 

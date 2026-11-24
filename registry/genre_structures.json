@@ -23,9 +23,9 @@
     }
   },
   "outlets": {
-    "freeform": {"doc_name": "回答"},
-    "work_report": {"doc_name": "報告"},
-    "handoff": {"doc_name": "引き継ぎ書"}
+    "freeform": {"doc_name": "回答", "clients": ["codex"]},
+    "work_report": {"doc_name": "報告", "clients": ["codex"]},
+    "handoff": {"doc_name": "引き継ぎ書", "clients": ["codex"]}
   },
   "numbering": {
     "meeting": {"ja": "第{number}回", "en": "Meeting {number}"},
@@ -304,7 +304,7 @@
   },
   "genres": {
     "seminar": {
-      "outlet": {"doc_name": "スライド"},
+      "outlet": {"doc_name": "スライド", "clients": ["codex"]},
       "empirical": {
         "required_slots": ["motivation", "question", "data", "identification", "results", "conclusion"],
         "optional_slots": ["preview", "literature", "contribution", "roadmap", "setting", "model", "mechanism", "robustness", "summary", "appendix"],
@@ -358,7 +358,7 @@
       }
     },
     "short_talk": {
-      "outlet": {"doc_name": "スライド"},
+      "outlet": {"doc_name": "スライド", "clients": ["codex"]},
       "research_types": ["empirical", "theory", "econometrics"],
       "structure": {
         "required_slots": ["question_answer", "comparison", "consequence"],
@@ -376,7 +376,7 @@
       }
     },
     "research_meeting": {
-      "outlet": {"doc_name": "会議資料"},
+      "outlet": {"doc_name": "会議資料", "clients": ["codex"]},
       "empirical": {
         "required_slots": ["agenda", "active", "hypotheses", "question", "discussion", "decisions", "next"],
         "optional_slots": ["previous", "previous-todos", "completed", "setting", "data", "model", "descriptive_summary", "raw_plot", "identification", "main_estimate", "event_study", "mechanism", "additional", "comparison", "summary"],
@@ -442,7 +442,7 @@
       }
     },
     "paper": {
-      "outlet": {"doc_name": "論文"},
+      "outlet": {"doc_name": "論文", "clients": ["codex"]},
       "empirical": {
         "required_slots": ["abstract", "introduction", "data", "identification", "results", "conclusion"],
         "optional_slots": ["literature", "setting", "model", "estimation", "robustness", "mechanism", "consequence", "appendix"],
@@ -493,7 +493,7 @@
       }
     },
     "memo": {
-      "outlet": {"doc_name": "メモ"},
+      "outlet": {"doc_name": "メモ", "clients": ["codex"]},
       "general": {
         "required_slots": ["decision_requested", "recommendation", "comparison", "evidence", "incidence"],
         "optional_slots": ["fiscal", "summary"],
@@ -507,7 +507,7 @@
       }
     },
     "public_column": {
-      "outlet": {"doc_name": "一般向けコラム"},
+      "outlet": {"doc_name": "一般向けコラム", "clients": ["codex"]},
       "general": {
         "required_slots": ["phenomenon", "comparison", "results", "consequence"],
         "optional_slots": ["question", "mechanism"],
@@ -521,7 +521,7 @@
       }
     },
     "data_verification_sheet": {
-      "outlet": {"doc_name": "データ確認票"},
+      "outlet": {"doc_name": "データ確認票", "clients": ["codex"]},
       "general": {
         "required_slots": ["sources", "units_period", "disclosure_missing", "variable_coverage", "sample_region", "coverage_comparison", "results"],
         "optional_slots": [],
@@ -538,7 +538,7 @@
       }
     },
     "research_handback": {
-      "outlet": {"doc_name": "引き継ぎ書"},
+      "outlet": {"doc_name": "引き継ぎ書", "clients": ["codex"]},
       "general": {
         "required_slots": ["comparison_groups", "event_sample", "handback_files"],
         "optional_slots": ["regulatory_change", "outcome_definition", "denominator_missing", "dataset_comparison", "product_scope", "entrants"],
@@ -555,7 +555,7 @@
       }
     },
     "reading_notes": {
-      "outlet": {"doc_name": "論文解説"},
+      "outlet": {"doc_name": "論文解説", "clients": ["codex"]},
       "empirical": {
         "claim_layout": {
           "schema": "ers-claim-record-v2",
@@ -944,7 +944,7 @@
       }
     },
     "reading_deck": {
-      "outlet": {"doc_name": "論文解説スライド"},
+      "outlet": {"doc_name": "論文解説スライド", "clients": ["codex"]},
       "names": {
         "en": "Paper reading deck",
         "ja": "論文読解スライド"

@@ -1,5 +1,7 @@
 # 要注意点一覧
 
+要注意点一覧の提出と検査は ChatGPT（Codex）のセッションで行います。
+
 書き手は成果物と要注意点一覧を提出します。フックは文書の種類に応じて、一覧の場所と成果物名を一行で知らせます。次に、書き手は `- 節番号: 内容` の形で一件ずつ記入し、空欄に当たる節には `- 該当なし` と記します。
 
 | 種類 | 成果物名 | 一覧のファイル名に使う識別子 | 指示を表示する場所 |
@@ -20,9 +22,9 @@
 一覧はプロジェクト直下の `.agents/outlet/<session>/要注意点一覧-<deliverable-slug>.md` に置きます。フックは種別の識別子から一覧を作ります。同じ種別で複数のファイルを提出するときは、ファイルごとに下のコマンドを使います。ファイルを指定すると、識別子はファイル名の拡張子を除いた部分とパスのハッシュから作られます。
 
 ```sh
-python3 harness/outlet.py path --session S --deliverable work/result.md
-python3 harness/outlet.py check --list LIST
-python3 harness/outlet.py cross-check --list LIST --deliverable work/result.md
+ERS_CLIENT=codex python3 harness/outlet.py path --session S --deliverable work/result.md
+ERS_CLIENT=codex python3 harness/outlet.py check --list LIST
+ERS_CLIENT=codex python3 harness/outlet.py cross-check --list LIST --deliverable work/result.md
 ```
 
 Stop は一覧の六つの節が埋まったことを確かめ、次に従来の成果物検査を実行します。その後、成果物の本文、表の各セル、図の説明に対し、一覧の各項目との共通性を調べます。文字三連と、合図語および内容を表す名詞が判定に使われます。

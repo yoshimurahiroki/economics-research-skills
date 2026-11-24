@@ -394,10 +394,16 @@
       "source_path": "harness/outlet.py",
       "resource_kind": "support",
       "required_resources": [
+        "hook-client",
+        "genre-structure-registry",
         "slop-tool",
         "team-state-helper",
         "outlet-form"
       ]
+    },
+    "hook-client": {
+      "source_path": "harness/client.py",
+      "resource_kind": "support"
     },
     "outlet-form": {
       "source_path": "runtime/OUTLET.md",

@@ -68,7 +68,7 @@ def entry_route(prompt, continued=()):
     return route
 
 
-def route_command(route, session, *, stage='entry', restore=False):
+def route_command(route, session, *, stage='entry', restore=False, current=None):
     root = Path(__file__).resolve().parent.parent
     layout = ['--layout', 'installed'] if root.name == '.agents' else []
     selector, *options = route
@@ -78,7 +78,8 @@ def route_command(route, session, *, stage='entry', restore=False):
     argv.extend(arg for option in options if not option.startswith(('publish-', 'finish-'))
                 for arg in ('--condition', option))
     cwd = root.parent if layout else root
-    return route_registry().command_in(cwd, argv + (['--restore'] if restore else []))
+    registry = route_registry()
+    return registry.command_in(cwd, registry.reader_environment(current) + argv + (['--restore'] if restore else []))
 
 
 def project_feedback_context(cwd):
@@ -168,18 +169,23 @@ def outlet_genre(state, role, *, genre=None, selector=None, conditions=()):
     return 'work_report' if role == 'coordinator' and not state.get('question_prompt') else 'freeform'
 
 
-def outlet_names():
-    root = Path(__file__).resolve().parents[1]
-    installed = root.name == '.agents'
-    return route_registry().outlet_names(root.parent if installed else root, 'installed' if installed else 'source')
-
-
-def outlet_context(cwd, session, state, role, *, genre=None, start=False):
+def outlet_context(cwd, session, state, role, *, genre=None, selector=None, conditions=(), payload=None, start=False):
     outlet = outlet_module()
     if outlet is None:
         return ''
-    kind = genre or state.get('outlet_genre') or outlet_genre(state, role)
-    name = outlet_names()[kind]
+    if payload is None:
+        current = outlet.client(recorded=state.get('client'))
+    else:
+        current = state['client'] = outlet.client(payload.get('transcript_path'))
+    if not (names := outlet.enabled_names(outlet.settings(), current)):
+        return ''
+    kind = (state.get('outlet_genre') if selector is None else None) or outlet_genre(
+        state, role, genre=genre, selector=selector, conditions=conditions)
+    if kind not in names:
+        return ''
+    name = names[kind]
+    if session is None:
+        return outlet.instruction('OUTLET_PATH', name)
     root = outlet.project(cwd)
     if start or 'outlet_genre' in state and 'outlet_accepted' not in state:
         state['outlet_genre'] = kind
@@ -221,18 +227,20 @@ def problem_setting_requested(prompt):
     return bool(PROBLEM_SETTING_REQUEST.search(prose))
 
 
-def context_fragments(role, cwd, session, state, event, source):
+def context_fragments(role, cwd, session, state, event, payload):
+    outlet_line = outlet_context(cwd, session, state, role, payload=payload,
+                                 start=event == 'UserPromptSubmit' and not state.get('pause'))
     paper_reading = 'paper_reading' in state.get('entry_route', ())
     common = (COORDINATOR.replace('CONDUCT_RUN',
               'python3 ' + shlex.quote(str(Path(__file__).resolve().parent / 'conduct.py')) + ' run -- CMD')
               if role == 'coordinator' else (PAPER_READING if paper_reading else POINTER)
               + ' Use --session ' + shlex.quote(session) + ' for registry reads.')
-    seen = set(state.get('context_seen', ())) if source not in {'compact', 'clear', 'fork'} else set()
+    seen = set(state.get('context_seen', ())) if payload.get('source') not in {'compact', 'clear', 'fork'} else set()
     fragments = [common + '\n' + EXPLORATION]
     if role == 'research':
         fragments.append(writing_record())
     if event == 'UserPromptSubmit' and (route := state.get('entry_route')):
-        fragments.append('Start with `' + route_command(route, session) + '`.')
+        fragments.append('Start with `' + route_command(route, session, current=state.get('client')) + '`.')
         if route[0] == 'econ-workflow':
             fragments.append('担当する操作か、今回納める成果物を指定してください。')
         if route[0] == 'team.resumption':
@@ -244,8 +252,8 @@ def context_fragments(role, cwd, session, state, event, source):
     new = [part for part in fragments if sha(part) not in seen]
     state['context_seen'] = sorted(seen | {sha(part) for part in fragments})
     lines = new or [role.capitalize() + ' role.']
-    if line := outlet_context(cwd, session, state, role, start=event == 'UserPromptSubmit' and not state.get('pause')):
-        lines.append(line)
+    if outlet_line:
+        lines.append(outlet_line)
     if event == 'UserPromptSubmit' and state.get('problem_setting'):
         lines.append(PROBLEM_SETTING_CONTEXT)
     lines.append(depth_instruction(state.get('depth', False)))
@@ -1234,15 +1242,18 @@ def outlet_artifact_kind(path, default, names, outlet):
     return None
 
 
-def outlet_delivery(cwd, session, state, message, role):
+def outlet_delivery(cwd, session, state, message, role, transcript_path):
     """Bind the turn's reply and artifact sources to their required lists."""
     outlet = outlet_module()
     if not outlet or state.get('pause') or 'outlet_accepted' in state or 'outlet_genre' not in state:
         return None
+    kind = state['outlet_genre']
+    configuration = outlet.settings()
+    names = outlet.enabled_names(configuration, outlet.client(transcript_path))
+    if kind not in names:
+        return None
     cwd = Path(cwd).resolve()
     root = outlet.project(cwd)
-    kind = state['outlet_genre']
-    names = outlet_names()
     primary = outlet.list_path(root, session, kind)
     lists = {primary: (names[kind], set())}
     paths = set()
@@ -1251,16 +1262,17 @@ def outlet_delivery(cwd, session, state, message, role):
             source = (root / target).resolve()
             if not source.is_file() or outlet.inside_outlet(source):
                 raise ValueError(f'{sheet}: 成果物のパスを指定してください。 {target}')
-            found = outlet_artifact_kind(source, kind, names, outlet) or kind
-            lists[sheet] = (names[found], {source})
             paths.add(source)
+            found = outlet_artifact_kind(source, kind, configuration, outlet) or kind
+            if found in names:
+                lists[sheet] = (names[found], {source})
     worksheet = Path(state['worksheet']).resolve() if state.get('worksheet') else None
     if worksheet and worksheet.is_file():
         paths.update(worksheet_artifacts(worksheet, cwd, outlet.SUFFIXES,
                                         excluded={worksheet, *(p.resolve() for p in answer_paths(worksheet))}))
     for path in artifact_paths(message, (cwd, root), outlet.SUFFIXES):
         if not outlet.inside_outlet(path) and (
-                kind not in {'freeform', 'work_report'} or outlet_artifact_kind(path, kind, names, outlet)):
+                kind not in {'freeform', 'work_report'} or outlet_artifact_kind(path, kind, configuration, outlet)):
             paths.add(path)
     declared = [row.get('path') for row in state.get('delivery_authorities', [])]
     declared.extend(path for row in state.get('completion_conditions', []) for path in row.get('paths', []))
@@ -1271,13 +1283,14 @@ def outlet_delivery(cwd, session, state, message, role):
     for path in reading_outputs(cwd, state):
         if not path.is_file() or outlet.inside_outlet(path):
             continue
-        if outlet_artifact_kind(path, kind, names, outlet):
+        if outlet_artifact_kind(path, kind, configuration, outlet):
             paths.add(path.resolve())
     bound = set().union(*(files for _, files in lists.values()))
     grouped = {}
     for path in sorted(paths - bound):
-        found = outlet_artifact_kind(path, kind, names, outlet) or kind
-        grouped.setdefault(found, []).append(path)
+        found = outlet_artifact_kind(path, kind, configuration, outlet) or kind
+        if found in names:
+            grouped.setdefault(found, []).append(path)
     for found, files in grouped.items():
         if found == kind and len(files) == 1:
             lists[primary][1].update(files)
@@ -1289,7 +1302,7 @@ def outlet_delivery(cwd, session, state, message, role):
     report = any(heading in conduct.REPORT['ja'] + conduct.REPORT['en']
                  for heading, _ in conduct.sections(message))
     reply = primary
-    if report and role == 'coordinator' and kind != 'work_report':
+    if report and role == 'coordinator' and kind != 'work_report' and 'work_report' in names:
         reply = outlet.create(root, session, 'work_report', names['work_report'])
         lists[reply] = (names['work_report'], set())
     return root, lists, reply
@@ -1431,7 +1444,7 @@ def main(event):
         save_state(session, state)
     role = role or state.get('scope', 'research')
     if event in ('SessionStart', 'UserPromptSubmit'):
-        context = context_fragments(role, cwd, session, state, event, payload.get('source'))
+        context = context_fragments(role, cwd, session, state, event, payload)
         save_state(session, state)
         return {'hookSpecificOutput': {'hookEventName': event, 'additionalContext': context}}
     if event == 'PreToolUse' and delegation_tool(payload.get('tool_name')) and sequential_requested(state.get('original_prompt', '')):
@@ -1440,7 +1453,7 @@ def main(event):
     if event == 'Stop':
         message = str(payload.get('last_assistant_message') or '')
         try:
-            delivery = outlet_delivery(cwd, session, state, message, role)
+            delivery = outlet_delivery(cwd, session, state, message, role, payload.get('transcript_path'))
             if delivery:
                 outlet = outlet_module()
                 incomplete = [dict(problem, instruction=outlet.instruction(sheet, name))

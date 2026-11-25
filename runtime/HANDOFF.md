@@ -67,6 +67,45 @@ Validate and hand over the same saved brief. Reuse a successful receipt when the
 `work/inventory4/P10a-execution.md`、`runtime/REPORT.md` の形式。
 ```
 
+## Template
+
+Copy the block below into the brief file and replace each `<...>`. Keep the nine headings in this order. For an exploratory task, write the 論点 and 決めること lines under 論点と仮説 and the `research_task.py explore` check under 完了条件, as the table above describes.
+
+```markdown
+## 目的
+> <ユーザーの依頼を一字一句そのまま引用する>
+
+出典：ユーザー（<YYYY-MM-DD>）
+
+<目的を1文で書く。>
+
+## 区分
+定型：<既存の型の場所と、その検査>
+
+## 論点と仮説
+- 論点：<1つの問い>
+- 仮説：<1つの仮説>
+- 判定条件：<仮説を支持する条件と、修正する条件>
+
+## 確定事項
+- <YYYY-MM-DD> <決めた人>: <決定>
+
+## 入力
+- `<パスまたはハッシュ>`
+
+## 担当範囲
+- `<書いてよいファイルとディレクトリ>`
+
+## 操作
+1. <実行順の操作>
+
+## 完了条件
+- <終了コード0で終わるコマンド、そろうファイル、Nに等しい件数>
+
+## 返却
+`<報告のパス>`、`runtime/REPORT.md` の形式。
+```
+
 ## Return
 
 The report is a work report. Its `## 残り` counts the brief's operations and done-when items that are still open. Its `## 判断を求める事項` lists the choices that belong to the lead or the user, each with the recommended option.

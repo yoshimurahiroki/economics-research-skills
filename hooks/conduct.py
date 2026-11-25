@@ -54,7 +54,7 @@ RECOMMEND = re.compile(r'推奨|\brecommend', re.I)
 TOTAL_SCOPE = re.compile(r'全部|すべて|全て|漏れなく|残らず|徹底|隅々|\b(?:everything|exhaustive(?:ly)?|thoroughly)\b', re.I)
 DEFERRAL = re.compile(
     r'未確認|未判定|未読|未着手|未実施|読んでいません|確認していません|確認できていません|判定していません|実施していません'
-    r'|後回し|別途|次回|次に[^。\n]{0,40}(?:読み|判定|確認|進め|実施|行い)ます|\b(?:not yet|have not|haven\'t|still need to)\b', re.I)
+    r'|後回し|別途|次回|(?:次は|次に|これから|今から|このあと|その後は?|続けて)[^。\n]{0,60}(?:読|確認|判定|点検|検査|検証|進め|実施|行い|調べ|整備|入れ|直し)(?:み|し|む|る)?(?:ます|る予定|るつもり|予定|つもり)|\b(?:not yet|have not|haven\'t|still need to)\b', re.I)
 USER_DECISION = re.compile(r'決めてください|ご判断|判断をお願い|選んでください|ご確認ください|承認して|教えてください|[？?]\s*$', re.M)
 SCOPE_HOURS = 24
 COVERAGE_CLAIM = re.compile(
@@ -726,7 +726,8 @@ def open_scope(project, prompt, *, pause=False, question=False):
 
 def scope_problems(message, project, state):
     """While a request for everything is open, a final message may not report work as unread, unchecked or left for later."""
-    row = scope_read().get(str(project))
+    rows = scope_read()
+    row = next((rows[str(p)] for p in (Path(project), *Path(project).parents) if str(p) in rows), None)
     if not row or state.get('pause') or state.get('question_prompt') or time.time() - row['at'] > SCOPE_HOURS * 3600:
         return []
     found = sorted({match.group(0) for match in DEFERRAL.finditer(message)})
@@ -742,6 +743,20 @@ def scope_problems(message, project, state):
                          'instruction': 'A claim that everything was checked states its count as N件中N件 (or N/N) '
                                         'with the items listed.'})
     return problems
+
+
+def scope_stop(message, project, state):
+    """Block a final message that leaves part of an open request for later; at most MAX_SCOPE_RETURNS times."""
+    scope = scope_problems(message, project, state)
+    counts = state.setdefault('conduct', {})
+    if not scope or counts.get('TOTAL_SCOPE_OPEN', 0) >= MAX_SCOPE_RETURNS:
+        return None
+    counts['TOTAL_SCOPE_OPEN'] = counts.get('TOTAL_SCOPE_OPEN', 0) + 1
+    reason = {'status': 'blocked', 'code': scope[0]['code'], 'problems': scope,
+              'instruction': 'The request covers everything. Do the work the message reports as unread, unchecked '
+                             'or left for later now, then report what was done. Stop only for a decision that '
+                             'only the user can make, and state that decision as a question.'}
+    return {'decision': 'block', 'reason': json.dumps(reason, ensure_ascii=False)}
 
 
 def stop(message, cwd, state):
@@ -761,14 +776,8 @@ def stop(message, cwd, state):
     else:
         problems = prose_problems(message)
     counts = state.setdefault('conduct', {})
-    scope = scope_problems(message, root or Path(cwd).resolve(), state)
-    if scope and counts.get('TOTAL_SCOPE_OPEN', 0) < MAX_SCOPE_RETURNS:
-        counts['TOTAL_SCOPE_OPEN'] = counts.get('TOTAL_SCOPE_OPEN', 0) + 1
-        reason = {'status': 'blocked', 'code': scope[0]['code'], 'problems': scope,
-                  'instruction': 'The request covers everything. Do the work the message reports as unread, unchecked '
-                                 'or left for later now, then report what was done. Stop only for a decision that '
-                                 'only the user can make, and state that decision as a question.'}
-        return {'decision': 'block', 'reason': json.dumps(reason, ensure_ascii=False)}
+    if blocked := scope_stop(message, root or Path(cwd).resolve(), state):
+        return blocked
     if not problems:
         return {}
     blocking = [p for p in problems if p['code'] == 'RESULT_OPENER' or counts.get(key(p), 0) < MAX_RETURNS]

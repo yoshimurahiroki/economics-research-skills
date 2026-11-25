@@ -278,6 +278,11 @@ def main():
     assert conduct.scope_problems(deferred, root, {'question_prompt': True}) == []
     assert conduct.scope_problems(deferred, root, {'pause': True}) == []
     assert conduct.scope_problems(deferred, Path(tempfile.mkdtemp()), {}) == []
+    for promise in ('次は cross_check の後半を読みます。', 'これから本文を確認します。', '続けて判定を進めます。'):
+        assert [p['code'] for p in conduct.scope_problems(promise, root, {})] == ['TOTAL_SCOPE_OPEN'], promise
+    assert conduct.scope_problems('cross_check の後半を読み、類似度の閾値を直した。', root, {}) == []
+    assert conduct.scope_problems(deferred, root / 'src', {})
+    assert conduct.scope_stop(deferred, root, {})['decision'] == 'block'
     assert [p['code'] for p in conduct.scope_problems('全部確認しました。', root, {})] == ['TOTAL_SCOPE_COVERAGE']
     assert conduct.scope_problems('全部確認しました。外した検査は20件中20件です。', root, {}) == []
     assert conduct.scope_problems('All checks were verified: 12/12.', root, {}) == []

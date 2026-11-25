@@ -1506,6 +1506,10 @@ def main(event):
                                 session, [str(exc)])
                 result['procedure'] = PROBLEM_SETTING_CONTEXT
                 return stop_failure(state, session, result)
+    if event == 'Stop' and role != 'coordinator' and (
+            blocked := conduct.scope_stop(message, Path(state.get('project') or cwd).resolve(), state)):
+        save_state(session, state)
+        return blocked
     if role == 'coordinator':
         if event != 'Stop':
             return {}

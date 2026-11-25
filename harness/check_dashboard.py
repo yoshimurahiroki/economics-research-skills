@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 import io
 import json
@@ -287,8 +288,10 @@ def check_negative(root, page, source, payload):
         path = root / 'fail' / f'{number:02}-{rule}-{case}' / 'index.html'
         path.parent.mkdir(parents=True)
         path.write_text(body, encoding='utf-8')
-        command(sys.executable, CLI, 'check', path, expected=rule + ' ')
         paths.append((rule, path))
+    # The fixtures are independent files; one CLI process each runs in parallel.
+    with ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as pool:
+        list(pool.map(lambda row: command(sys.executable, CLI, 'check', row[1], expected=row[0] + ' '), paths))
     (root / 'fail.json').write_text(json.dumps([(rule, str(path)) for rule, path in paths]), encoding='utf-8')
     print(f'dashboard-conformance: rejected {len(paths)} independent CLI fixtures')
 

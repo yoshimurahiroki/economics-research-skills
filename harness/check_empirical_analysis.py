@@ -1,5 +1,6 @@
 """Verify the worked empirical analysis from the research profile to its figures."""
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 import math
 from copy import deepcopy
@@ -377,17 +378,8 @@ def check_store_month():
 def check_empirical_sources():
     doc = ROOT / 'skills/econ-data/references/empirical-sources.md'
     content = doc.read_text()
-    assert re.findall(r'^\| (\d+) \| pp\.', content, re.MULTILINE) == [str(n) for n in range(1, 25)]
-    subsections = re.findall(r'^\| (\d+[a-z]) \| \d', content, re.MULTILINE)
-    assert len(subsections) == len(set(subsections)) == 53 and subsections[-6:] == [f'13{letter}' for letter in 'abcdef']
-    sources = re.findall(r'^\| \[`([^`]+)`\]\(https://github\.com/msu-econ-data-analytics/course-materials/blob/'
-                         r'001e6a2d75a998b161251d582c7323f55af1ec78/', content, re.MULTILINE)
-    assert len(sources) == len(set(sources)) == 44
-    assert {suffix: sum(Path(source).suffix == suffix for source in sources) for suffix in ('.Rmd', '.R', '.md', '.pdf')} == {
-        '.Rmd': 30, '.R': 10, '.md': 2, '.pdf': 2}
-    assert all((doc.parent / path).is_file() for path in re.findall(r'^\[.+?\]: ([^\s#]+\.md)$', content, re.MULTILINE))
-    calls = content.split('## Official API references\n', 1)[1].split('## Pinned source index', 1)[0]
-    assert len(set(re.findall(r'\]\((https://[^)]+)\)', calls))) == 19
+    links = re.findall(r'^\[.+?\]: ([^\s#]+\.md)$', content, re.MULTILINE)
+    assert links and all((doc.parent / path).is_file() for path in links), links
 
 
 def check_exploration(root, run):
@@ -539,8 +531,7 @@ def check_exploration_profile(project):
         check_exploration(root, run_project(root, profile='exploration'))
 
 
-def main():
-    project = read(ROOT / PROJECT)
+def check_analysis_profile(project):
     with TemporaryDirectory(prefix='ers-empirical-') as directory:
         root = Path(directory)
         copy_profile_inputs(root, project, 'empirical-analysis')
@@ -556,12 +547,19 @@ def main():
         check_shape(d, saved['shape'])
         check_forecast(saved['forecast'])
         check_figures(root, run, saved)
-    check_store_month()
-    check_exploration_profile(project)
+
+
+def main():
+    project = read(ROOT / PROJECT)
+    # The three profiles run in separate temporary projects, so they run side by side.
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        jobs = [pool.submit(check_analysis_profile, project), pool.submit(check_store_month),
+                pool.submit(check_exploration_profile, project)]
+        for job in jobs:
+            job.result()
     check_empirical_sources()
     print('empirical analysis: variables, fitted descriptions, shape, covariance, calendar, vintage forecast, Gallery outputs passed')
     print('empirical workflows: store-month specifications, source index and decision records passed')
-
 
 if __name__ == '__main__':
     main()

@@ -31,7 +31,7 @@
     },
     "native_check": {
       "path": "harness/native_check.py",
-      "sha256": "b5496ec56221fafacafbf49fedb95ed7c484cef07d6e1d3a27fde478e1f950bb"
+      "sha256": "9ed8711ecb778b77dd42aa2bdc38d62944e588f9a85785f46d062e9b9cd46a1e"
     },
     "paragraph": {
       "path": "harness/paragraph.py",

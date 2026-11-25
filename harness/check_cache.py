@@ -45,6 +45,8 @@ STEPS = {
     'publication-curation': ('{PY} harness/check_research_publication.py --curation', 'closure', 'harness/check_research_publication.py'),
     'replication': ('{PY} harness/check_replication_and_tasks.py', 'closure', 'harness/check_replication_and_tasks.py'),
     'task-board': ('{PY} harness/research_task.py board --check', 'tree', None),
+    'promotion-test': ('{PY} harness/tests/test_promotion.py', 'closure', 'harness/tests/test_promotion.py'),
+    'exemplars': ('{PY} skills/econ-writing/scripts/test_exemplars.py', 'closure', 'skills/econ-writing/scripts/test_exemplars.py'),
     'json': ('{PY} -c \'import json; from pathlib import Path; [json.loads(path.read_text()) for directory in ("registry", "quality") for path in sorted(Path(directory).glob("*.json"))]\'', 'tree', None),
 }
 SHARDS = 8

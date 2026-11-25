@@ -263,16 +263,6 @@ def stop(cwd, conduct, session, start, rejected):
 def make_check(script):
     """Run the check recipe and keep the failing command and its first output line."""
     started = time.time()
-    fixture = HERE / 'tests/test_promotion.py'
-    fixtures = subprocess.run([sys.executable, str(fixture)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    sys.stdout.buffer.write(fixtures.stdout)
-    if fixtures.returncode:
-        Path('.cache/make-check').mkdir(parents=True, exist_ok=True)
-        Path('.cache/make-check/result').write_text(f'make check: failed (exit {fixtures.returncode})\n')
-        failure = next((line for line in fixtures.stdout.decode(errors='replace').splitlines() if line.strip()), '')
-        append(Path(MAKE_FAILURES), {'start': started, 'end': time.time(),
-                                    'check_name': str(fixture.relative_to(HERE.parent)), 'first_failing_line': failure})
-        return fixtures.returncode
     marker = f'+ers-promotion-{os.getpid()}:'
     recipe = f'PS4={shlex.quote(marker)}; set -x; {script}'
     failing_command, first_line = '', ''

@@ -655,7 +655,7 @@
     },
     "resource:outlet-promotion": {
       "path": "harness/promotion.py",
-      "sha256": "b4789852eca0ae96294d7c36c3dee8db7a9bd846a871f7a82b8050168ba7286c"
+      "sha256": "9da3ac65e2532de4f4baca035f6560258d9f429d8119038b54201218f982fca4"
     },
     "resource:outlet-tool": {
       "path": "harness/outlet.py",

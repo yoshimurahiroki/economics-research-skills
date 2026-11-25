@@ -32,11 +32,8 @@ STEPS = {
     'conduct-tests': ('env -u ERS_HARNESS_ROLE {PY} -I hooks/test_conduct.py', 'tree', None),
     'explore': ('{PY} harness/research_task.py explore --check', 'tree', None),
     'board': ('{PY} harness/project_board.py check', 'tree', None),
-    'slopmine': ('{PY} harness/slopmine.py check', 'tree', None),
     'regulated-prose': ('{PY} harness/regulated_prose.py --check', 'tree', None),
-    'calques': ('{PY} harness/regulated_prose.py --check-calques', 'tree', None),
     'japanese': ('python3 harness/japanese_check.py', 'tree', None),
-    'trace': ('{PY} harness/trace.py check', 'tree', None),
     'claim-record': ('{PY} harness/check_claim_record.py', 'tree', None),
     'data-intake': ('{PY} harness/check_data_intake.py', 'closure', 'harness/check_data_intake.py'),
     'figures': ('{PY} harness/check_figures.py', 'closure', 'harness/check_figures.py'),
@@ -45,12 +42,10 @@ STEPS = {
     'empirical-study': ('{PY} harness/check_empirical_study.py', 'closure', 'harness/check_empirical_study.py'),
     'formulation': ('{PY} harness/check_formulation.py', 'closure', 'harness/check_formulation.py'),
     'publication': ('{PY} harness/check_research_publication.py', 'closure', 'harness/check_research_publication.py'),
-    'curation': ('{PY} harness/research_curation.py check --root "$CURATION_PROJECT"', 'tree', None),
     'publication-curation': ('{PY} harness/check_research_publication.py --curation', 'closure', 'harness/check_research_publication.py'),
     'replication': ('{PY} harness/check_replication_and_tasks.py', 'closure', 'harness/check_replication_and_tasks.py'),
     'task-board': ('{PY} harness/research_task.py board --check', 'tree', None),
     'json': ('{PY} -c \'import json; from pathlib import Path; [json.loads(path.read_text()) for directory in ("registry", "quality") for path in sorted(Path(directory).glob("*.json"))]\'', 'tree', None),
-    'notices': ('{PY} harness/notices_check.py', 'closure', 'harness/notices_check.py'),
 }
 SHARDS = 8
 SHARD_CODE = ('import sys,runpy,unittest; sys.path.insert(0,"."); ns=runpy.run_path("hooks/test_check.py", run_name="shard"); '

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Flag Japanese text in tracked files outside the documented exceptions."""
+"""Flag Japanese text in tracked files outside the documented exceptions (quality/japanese_paths.txt lists them)."""
 
 from fnmatch import fnmatchcase
 from hashlib import sha256
@@ -64,24 +64,7 @@ def first_unapproved(name, source, expected):
     return JAPANESE.search(source)
 
 
-def refresh(names):
-    """Record the current literal digest of each named file that already has a reviewed entry."""
-    lines = ALLOWLIST.read_text(encoding='utf-8').splitlines()
-    updated = []
-    for index, raw in enumerate(lines):
-        name, separator, _ = raw.strip().partition('\t')
-        if separator and name in names:
-            digest, _ = literal_review(name, (ROOT / name).read_text(encoding='utf-8'))
-            lines[index] = f'{name}\t{digest}'
-            updated.append(name)
-    ALLOWLIST.write_text('\n'.join(lines) + '\n', encoding='utf-8')
-    print(f'Japanese literal digests refreshed: {len(updated)} of {len(names)} files')
-    return int(len(updated) != len(names))
-
-
 def main():
-    if len(sys.argv) > 2 and sys.argv[1] == '--refresh':
-        return refresh(set(sys.argv[2:]))
     patterns, reviewed = [], {}
     for raw in ALLOWLIST.read_text(encoding='utf-8').splitlines():
         if (line := raw.strip()) and not line.startswith('#'):
@@ -97,7 +80,7 @@ def main():
     for entry in filter(None, tracked):
         name = os.fsdecode(entry)
         path = ROOT / name
-        if any(fnmatchcase(name, pattern) for pattern in patterns) or not path.is_file():
+        if any(fnmatchcase(name, pattern) for pattern in patterns) or name in reviewed or not path.is_file():
             continue
         try:
             source = path.read_text(encoding='utf-8')

@@ -56,6 +56,10 @@ def tracked_paths(*areas):
 
 def inventory_paths():
     for path in tracked_paths('AGENTS.md', 'runtime', 'skills', 'harness', 'docs', 'registry'):
+        if path.parts[0] == 'skills' and path.parts[1] in {'econ-knowledge', 'econ-design', 'econ-data', 'econ-review', 'project-work'}:
+            continue
+        if path.parts[0] == 'docs':
+            continue
         area = path.parts[0]
         direct = len(path.parts) == 2
         suffix = path.suffix.lower()

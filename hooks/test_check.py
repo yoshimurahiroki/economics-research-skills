@@ -429,6 +429,10 @@ class FinishTests(unittest.TestCase):
         artifact.with_name('reading-record.json').write_bytes(fixture.read_bytes())
         artifact.with_name('reading-marked.md').write_text(marked)
         check.reading_artifact(artifact)
+        artifact.write_text(published + '\n<!-- c:leaked -->\n')
+        line = published.count('\n') + 2
+        with self.assertRaisesRegex(ValueError, f':{line}:.*claim_record.py render'):
+            check.reading_artifact(artifact)
         artifact.write_text(published + '\nその結果は今後の注意点でもある。')
         with self.assertRaisesRegex(ValueError, 'differs from'):
             check.reading_artifact(artifact)
@@ -470,6 +474,13 @@ class FinishTests(unittest.TestCase):
         rejected = self.event('Stop', last_assistant_message='Adopt A.')
         self.assertEqual(rejected['code'], 'READING_RECEIPT_MISMATCH')
         self.assertIn('Edit the claim record and render again', rejected['instruction'])
+        contaminated = output.read_text(encoding='utf-8') + '<!-- c:leaked -->\n'
+        output.write_text(contaminated, encoding='utf-8')
+        claim_record.record_reading(output, contaminated)
+        rejected = self.event('Stop', last_assistant_message='Adopt A.')
+        self.assertEqual(rejected['code'], 'READING_CLAIM_MARK')
+        self.assertEqual(rejected['hits'][0]['line'], contaminated.count('\n'))
+        self.assertIn('claim_record.py render', rejected['instruction'])
 
         runner = [sys.executable, str(root / 'hooks/conduct.py'), 'run', '--', *command]
         run_ids = []

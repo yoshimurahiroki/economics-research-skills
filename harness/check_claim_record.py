@@ -2,8 +2,14 @@
 """Check the claim validator, trace, and deletion-first repair."""
 from copy import deepcopy
 from fnmatch import fnmatchcase
+import json
+import os
 from pathlib import Path
 import re
+import shlex
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 
 import claim_record
 import regulated_prose
@@ -594,8 +600,9 @@ def fw5_reading_lists():
         body, trace = claim_record.check(record, draft)
         assert trace['pass'], (fixture['name'], trace)
         assert trace['trace'] == flat['trace'], (fixture['name'], trace)
-        assert f"{records[0]['text']} <!-- c:fw5-0 -->\n\n- " in body
-        assert all(f"- {item['text']} <!-- c:{item['id']} -->" in body for item in records[1:])
+        assert f"{records[0]['text']}\n\n- " in body
+        assert all(f"- {item['text']}" in body for item in records[1:])
+        assert '<!-- c:' not in body
         assert not (hits := claim_record.final_prose_problems(body, 'reading.md')), hits
         invalid = deepcopy(record)
         invalid['slots'][slot].pop(0)
@@ -616,7 +623,7 @@ def fw5_reading_lists():
     for format_name, marker, suffix in (('beamer', r'\item ', '.tex'), ('quarto', '- ', '.qmd')):
         slides, trace = claim_record.check(deck, draft, format_name)
         assert trace['pass'] and all(marker + item['text'] in slides for item in records[1:]), trace
-        assert all(f"<!-- c:{item['id']} -->" in slides for item in records)
+        assert '<!-- c:' not in slides
         assert not (hits := slop.delivery_rhythm(slides, 'reading' + suffix)), hits
     print('FW5 round-2 lists: Adger and Alsan, claim trace, numbers, tables, Beamer and Quarto passed')
 
@@ -670,7 +677,8 @@ def fw7_round3():
     marked = '\n'.join(f"{claim['text']} <!-- c:{claim['id']} -->"
                        for _, claim in claim_record.validate(record) if claim['type'] not in claim_record.EXHIBITS)
     body, trace = claim_record.check(record, marked)
-    assert trace['pass'] and f"- {cases['main_table_result']['text']} <!-- c:moreno-main-table -->" in body, trace
+    assert trace['pass'] and f"- {cases['main_table_result']['text']}" in body, trace
+    assert '<!-- c:' not in body
     print('FW7 results: six Moreno-Medina and Tuttle extensions rejected; main-table claim passed')
 
     for cells in cases['imprecise_rows']:
@@ -688,6 +696,59 @@ def fw7_round3():
     record['slots']['data'].append(cases['experiment_in_data'])
     claim_record.validate(record)
     print('FW7 estimation: two Moreno-Medina stimulus claims rejected; treatment arms passed in data')
+
+
+def fw9_delivery():
+    fixture = claim_record.read(FIXTURES / 'fw9-round4-ja.json')
+    old = fixture['chalfin_delivered']
+    hits = claim_record.delivery_mark_problems(old)
+    assert [hit['line'] for hit in hits] == [33, 35, 36, 37, 106, 108, 109, 110], hits
+    assert [hit for hit in claim_record.final_prose_problems(old, 'chalfin.md')
+            if hit['rule'] == 'reading-claim-mark'] == hits
+    assert all('claim_record.py render' in hit['advice'] for hit in hits)
+
+    no_list = claim_record.read(FIXTURES / 'fr1-reading-ja.json')['record']
+    words = ROUND1['publication_words']
+    for claims in no_list['slots'].values():
+        for item in claims:
+            if item['id'] in words:
+                item['text'] = words[item['id']]
+    cases = [('chalfin', fixture['chalfin'], 38, 8),
+             ('moreno', fixture['moreno'], 31, 10),
+             ('transit', no_list, None, 0)]
+    with TemporaryDirectory(prefix='ers-fw9-') as temporary:
+        directory = Path(temporary)
+        for name, record, mark_count, list_count in cases:
+            ordered = claim_record.validate(record)
+            entries = [(slot, item) for slot, item in ordered if item['type'] not in claim_record.EXHIBITS]
+            draft = '\n'.join(f"{item['text']} <!-- c:{item['id']} -->" for _, item in entries) + '\n'
+            source = directory / (name + '-record.json')
+            source.write_text(json.dumps(record, ensure_ascii=False), encoding='utf-8')
+            writer = directory / 'writer.md'
+            writer.write_text(draft, encoding='utf-8')
+            for _, item in ordered:
+                if item['type'] == 'figure':
+                    (directory / item['figure']['file']).write_bytes(b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR')
+            output = directory / (name + '.md')
+            marked = directory / (name + '-marked.md')
+            command = [sys.executable, str(Path(claim_record.__file__).resolve()), 'render', str(source),
+                       record['genre'], record['language'], '--output', str(output)]
+            env = {**os.environ, 'PLUGIN_DATA': str(directory / 'state'),
+                   'ERS_CLAIM_WRITER': shlex.join([sys.executable, '-c',
+                       'import sys; from pathlib import Path; sys.stdout.write(Path(sys.argv[1]).read_text(encoding="utf-8"))',
+                       str(writer)])}
+            rendered = subprocess.run(command, env=env, text=True, capture_output=True)
+            assert rendered.returncode == 0, rendered.stdout + rendered.stderr
+            assert marked.read_text(encoding='utf-8') == draft
+            assert draft.count('<!-- c:') == (mark_count if mark_count is not None else len(entries))
+            assert sum(slot in record.get('slot_rendering', {}) for slot, _ in entries) == list_count
+            body = output.read_text(encoding='utf-8')
+            assert '<!-- c:' not in body
+            assert bool(re.search(r'^- ', body, re.M)) == bool(list_count)
+            assert not claim_record.final_prose_problems(body, output)
+            checked, trace = claim_record.check(record, marked.read_text(encoding='utf-8'))
+            assert trace['pass'] and checked == body, trace
+    print('FW9 round-4 delivery: Chalfin 0/38, Moreno 0/31 (10 list claims), reading without lists passed; old Chalfin rejected')
 
 
 def main():
@@ -763,6 +824,7 @@ def main():
     fw5_reading_lists()
     fw5_genre_lists()
     fw7_round3()
+    fw9_delivery()
     for name, expected in (('fail', ['ja-da-ending']), ('pass', [])):
         path = FIXTURES / f'fz1-da-{name}-ja.md'
         hits = slop.delivery_rhythm(path.read_text(encoding='utf-8'), path)

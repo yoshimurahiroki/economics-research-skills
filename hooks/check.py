@@ -501,6 +501,8 @@ OUTLET_MARKER = re.compile(r'(?m)^[ \t]*(?:<!--|%)[ \t]+ers-(?:structure|reading
 def reading_artifact(path):
     claim_record = conduct.load_component('claim_record')
     body = path.read_text(encoding='utf-8')
+    if hits := claim_record.delivery_mark_problems(body):
+        raise ValueError(f"{path}:{hits[0]['line']}: {claim_record.DELIVERY_MARK_ADVICE}")
     if not claim_record.READING_GENRE.search(body):
         return
     try:
@@ -535,16 +537,20 @@ def reading_stop(cwd, state, outlets=()):
     if not paths:
         return None
     claim_record = conduct.load_component('claim_record')
-    mismatches = []
+    mismatches, marks = [], []
     for path in sorted(paths):
         try:
             body = path.read_bytes()
         except (OSError, ValueError):
             continue
         if claim_record.READING_MARKER.search(body):
+            marks.extend({'file': str(path), **hit}
+                         for hit in claim_record.delivery_mark_problems(body.decode('utf-8', errors='replace')))
             receipt = claim_record.last_reading_receipt(path)
             if not isinstance(receipt, dict) or receipt.get('sha256') != hashlib.sha256(body).hexdigest():
                 mismatches.append(str(path))
+    if marks:
+        return {'code': 'READING_CLAIM_MARK', 'hits': marks, 'instruction': claim_record.DELIVERY_MARK_ADVICE}
     if mismatches:
         return {'code': 'READING_RECEIPT_MISMATCH', 'paths': mismatches,
                 'instruction': 'Edit the claim record and render again with claim_record.py check --output FILE.'}

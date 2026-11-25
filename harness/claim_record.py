@@ -39,6 +39,7 @@ READING_REQUEST = re.compile(
 READING_GENRE = re.compile(
     r'(?m)^\s*(?:<!--|%)\s+ers-(?:reading|structure)\s+\{[^\n]*"genre"\s*:\s*"reading_(?:notes|deck)"')
 READING_MARKER = re.compile(rb'(?m)^[ \t]*(?:<!--|%)[ \t]+ers-reading[ \t]+')
+DELIVERY_MARK_ADVICE = 'Render the delivered file with claim_record.py render RECORD GENRE LANGUAGE --output FILE.'
 EQUATION_SLOTS = {'empirical': {'estimation'}, 'theory': {'model'}, 'econometrics': {'estimand', 'estimator'}}
 DISPLAY = re.compile(r'\$\$([^$]+)\$\$', re.S)
 INLINE = re.compile(r'(?<!\$)\$([^$\n]+)\$(?!\$)')
@@ -908,7 +909,7 @@ def framework_sections(record, layout, ordered, accepted):
 
 def markdown_block(kind, text, *fields):
     if kind == 'list':
-        return text + '\n\n' + '\n'.join('- ' + item for item in fields[0])
+        return unmark(text) + '\n\n' + '\n'.join('- ' + unmark(item) for item in fields[0])
     if kind == 'figure':
         file, explanation = fields
         return f'![{text}]({file})\n\n**{text}**\n\n{explanation}'
@@ -916,6 +917,10 @@ def markdown_block(kind, text, *fields):
         caption = f'**{text}**' if kind == 'table' else text
         return caption + '\n\n' + markdown_table(*fields)
     return text
+
+
+def unmark(text):
+    return MULTI_MARKER.sub('', text).rstrip()
 
 
 def tex_block(kind, text, *fields):
@@ -927,12 +932,8 @@ def tex_block(kind, text, *fields):
         return ''.join(parts) + genres.tex_text(value[start:])
 
     if kind == 'list':
-        def marked(value):
-            prose, marker = value.rsplit(' <!-- c:', 1)
-            return inline(prose) + ' % <!-- c:' + marker
-
-        items = '\n'.join(r'\item ' + marked(item) for item in fields[0])
-        return marked(text) + '\n\n\\begin{itemize}\n' + items + '\n\\end{itemize}'
+        items = '\n'.join(r'\item ' + inline(unmark(item)) for item in fields[0])
+        return inline(unmark(text)) + '\n\n\\begin{itemize}\n' + items + '\n\\end{itemize}'
     if kind == 'figure':
         file, explanation = fields
         return (r'\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{' + file + '}\n\n'
@@ -1113,10 +1114,19 @@ def prose_flags(prose, language, policy):
     return flags
 
 
+def delivery_mark_problems(body):
+    if not body.startswith('<!-- ers-reading '):
+        return []
+    return [dict(slop.row('reading-claim-mark', slop.line_number(body, match.start()), match[0]),
+                 advice=DELIVERY_MARK_ADVICE)
+            for match in re.finditer(r'<!--[ \t]*c:[^\n]*?(?:-->|$)', body, re.M)]
+
+
 def final_prose_problems(body, path):
+    flags = delivery_mark_problems(body)
     body = re.sub(r'(?:% )?<!--[ \t]*c:[^\n]*?-->', '', body)
     policy = slop.delivery_policy()
-    flags = slop.prose_problems(body, policy)
+    flags.extend(slop.prose_problems(body, policy))
     flags.extend(slop.delivery_rhythm(body, path))
     flags.extend(prose_number_problems(body))
     for hit in slop.inspect_source(Path(path), body, policy):
@@ -1298,6 +1308,19 @@ def check_figure_files(record, directory):
                     raise ValueError(f'{path}: expected a PNG crop from the paper')
 
 
+def publish(record, draft, draft_path, output, output_format=None):
+    body, results = check(record, draft, output_format)
+    if results['pass'] and framework_record(record):
+        check_figure_files(record, (output or draft_path).parent)
+    if results['pass'] and output:
+        results['flags'] = final_prose_problems(body, output)
+        results['pass'] = not results['flags']
+        if results['pass']:
+            output.write_bytes(body.encode('utf-8'))
+            results['reading_receipt'] = record_reading(output, body)
+    return results
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
@@ -1307,7 +1330,8 @@ def main():
         if name == 'render':
             cmd.add_argument('genre', choices=configuration()['genres'])
             cmd.add_argument('language', choices=('ja', 'en'))
-            cmd.add_argument('--output', type=Path)
+            cmd.add_argument('--output', type=Path,
+                             help='Save the reading and its -marked.md draft; a marked.md or *-marked.md path saves only the draft')
         if name == 'check':
             cmd.add_argument('draft', type=Path)
             cmd.add_argument('--format', choices=('markdown', 'beamer', 'quarto'))
@@ -1322,18 +1346,16 @@ def main():
             body = render(record, args.genre, args.language)
             if args.output is None:
                 sys.stdout.write(body)
-            else:
+                return 0
+            if args.output.name == 'marked.md' or args.output.name.endswith('-marked.md'):
                 args.output.write_text(body, encoding='utf-8')
-            return 0
-        body, results = check(record, text_file(args.draft), args.format)
-        if results['pass'] and framework_record(record):
-            check_figure_files(record, (args.output or args.draft).parent)
-        if results['pass'] and args.output:
-            results['flags'] = final_prose_problems(body, args.output)
-            results['pass'] = not results['flags']
-            if results['pass']:
-                args.output.write_bytes(body.encode('utf-8'))
-                results['reading_receipt'] = record_reading(args.output, body)
+                return 0
+            marked = args.output.with_name(args.output.stem + '-marked.md')
+            marked.write_text(body, encoding='utf-8')
+            output_format = {'.md': 'markdown', '.tex': 'beamer', '.qmd': 'quarto'}.get(args.output.suffix.lower())
+            results = publish(record, body, marked, args.output, output_format)
+        else:
+            results = publish(record, text_file(args.draft), args.draft, args.output, args.format)
         print(json.dumps(results, ensure_ascii=False))
         return 0 if results['pass'] else 1
     except (OSError, ValueError) as exc:

@@ -43,7 +43,7 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "4db25c62638923020b819e4423430fd5220a3250ed615b20a24341a7528fb29a"
+      "sha256": "0906ef9bfa0366854bc665ebbf74d49cc336199d99450959b62c8208925dbff5"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",
@@ -79,7 +79,7 @@
     },
     "resource:claim-record-tool": {
       "path": "harness/claim_record.py",
-      "sha256": "88dfe74e1f3f3c176b6ddd7f7800c5ebb4aff6b372c567b19439ccf28d07383a"
+      "sha256": "30cc0bc1dcd4b0ef217875e9f5f1b8643bb0136aa9f3946122b0f3d060608c50"
     },
     "resource:conduct-rules": {
       "path": "quality/conduct_rules.json",
@@ -403,7 +403,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "28f72d2b0336848765b161b4bb7b284ea3a64726f973e766fa334758d0a7bfbf"
+      "sha256": "981c760585e3c8fd7349837dbba76a2a0533b3de3f9d1b4dde665e476b142372"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",

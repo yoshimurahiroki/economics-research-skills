@@ -46,6 +46,8 @@ Run retrieval sequentially. Papers use 「，．」, conversational answers 「�
    In every genre, give a Japanese prose sentence its reason, size or condition in one clause or move parallel items into a bullet list when the sentence has a numeral count of zero and either has at most 20 characters and ends in a predicate or has at most 40 characters and uses a labelled copula.
 4. Apply the [regulated-expression definitions](../quality/prose_rules.md#規制表現の判定基準). Rewrite marked prose as direct, affirmative, definite statements. Preserve every number, unit, sign, fact and supported relationship. Put computed standard errors, confidence intervals and numeric p values in tables. In a paper reading, state the estimate, its unit and its size against the baseline mean. Explain what that size means in the outcome’s terms. State the effect directly, as in 「配属は武力行使率を高める」. Use 「著者は…と解釈する」 when attributing a mechanism to the authors. Give the paper’s factual reason for the variation in the identification slot. For a figure, state what it plots and answer the question with the direction and size of the pattern.
 
+   Render the delivered reading with `claim_record.py render RECORD GENRE LANGUAGE --output FILE`, keeping claim marks in the accompanying `*-marked.md` draft.
+
 | 指摘する表現 | 言い換え |
 | --- | --- |
 | `別の`（another の意味） | `他の`が平明な表現。他の対象を指す名詞の前では`別の`も通る。 |

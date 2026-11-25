@@ -1583,7 +1583,6 @@ if __name__ == '__main__':
     parser = Parser(description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True)
     render_draft = {
-        'finish-labeled': (labeled_body, 'labeled'),
         'publish-labeled': (labeled_body, 'labeled'),
         'finish-table': (table_body, 'table'),
         'publish-intro': (introduction_body, 'introduction'),

@@ -57,6 +57,10 @@ DEFERRAL = re.compile(
     r'|後回し|別途|次回|次に[^。\n]{0,40}(?:読み|判定|確認|進め|実施|行い)ます|\b(?:not yet|have not|haven\'t|still need to)\b', re.I)
 USER_DECISION = re.compile(r'決めてください|ご判断|判断をお願い|選んでください|ご確認ください|承認して|教えてください|[？?]\s*$', re.M)
 SCOPE_HOURS = 24
+COVERAGE_CLAIM = re.compile(
+    r'(?:全部|すべて|全て|全件|漏れなく)[^。\n]{0,16}(?:確認|点検|検査|読|判定|検証|調査)(?:し|済|でき)'
+    r'|\ball[ \t]+(?:\w+[ \t]+){0,3}(?:were[ \t]+)?(?:checked|verified|reviewed|read|examined)\b', re.I)
+COVERAGE_COUNT = re.compile(r'(\d+)\s*(?:件|個|本|ファイル)?\s*(?:中|/)\s*(\d+)')
 MAX_SCOPE_RETURNS = 3
 HOST_ROUTE_CLAIM = re.compile(r'Codex\s*が使えないので\s*GitHub\s*に保存できません|'
                               r'\b(?:cannot|can.t) save to GitHub because Codex is unavailable\b', re.I)
@@ -731,9 +735,13 @@ def scope_problems(message, project, state):
     counted = COUNT.match(remaining)
     if counted and int(counted.group(1)) and not found:
         found = [f'残り{counted.group(1)}件']
-    if not found or USER_DECISION.search(message):
-        return []
-    return [{'code': 'TOTAL_SCOPE_OPEN', 'request': row['request'], 'found': found[:6]}]
+    problems = [] if not found or USER_DECISION.search(message) else [
+        {'code': 'TOTAL_SCOPE_OPEN', 'request': row['request'], 'found': found[:6]}]
+    if COVERAGE_CLAIM.search(message) and not any(a == b for a, b in COVERAGE_COUNT.findall(message)):
+        problems.append({'code': 'TOTAL_SCOPE_COVERAGE', 'request': row['request'],
+                         'instruction': 'A claim that everything was checked states its count as N件中N件 (or N/N) '
+                                        'with the items listed.'})
+    return problems
 
 
 def stop(message, cwd, state):
@@ -756,7 +764,7 @@ def stop(message, cwd, state):
     scope = scope_problems(message, root or Path(cwd).resolve(), state)
     if scope and counts.get('TOTAL_SCOPE_OPEN', 0) < MAX_SCOPE_RETURNS:
         counts['TOTAL_SCOPE_OPEN'] = counts.get('TOTAL_SCOPE_OPEN', 0) + 1
-        reason = {'status': 'blocked', 'code': 'TOTAL_SCOPE_OPEN', 'problems': scope,
+        reason = {'status': 'blocked', 'code': scope[0]['code'], 'problems': scope,
                   'instruction': 'The request covers everything. Do the work the message reports as unread, unchecked '
                                  'or left for later now, then report what was done. Stop only for a decision that '
                                  'only the user can make, and state that decision as a question.'}

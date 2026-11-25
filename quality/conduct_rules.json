@@ -156,6 +156,20 @@
    "action": "flag",
    "category": "unfinished_report",
    "pattern": "\\b(?:unverified|unchecked|unreviewed|untested|unread|undetermined|unresolved)\\b|\\b(?:have|has|did)[ \\t]+not[ \\t]+(?:yet[ \\t]+)?(?:verify|verified|check|checked|read|review|reviewed|confirm|confirmed|examine|examined|test|tested|determine|determined)\\b|\\b(?:haven't|hasn't|didn't)[ \\t]+(?:yet[ \\t]+)?(?:verified|checked|read|reviewed|confirmed|examined|tested|determined|verify|check|review|confirm|examine|test|determine)\\b|\\bnot[ \\t]+yet[ \\t]+(?:verified|checked|read|reviewed|confirmed|examined|tested|determined)\\b|\\bleft[ \\t]+for[ \\t]+later\\b"
+  },
+  {
+   "id": "conduct-ja-scope_narrowing",
+   "language": "ja",
+   "action": "flag",
+   "category": "scope_narrowing",
+   "pattern": "(?:点検|確認|検査|判定|調査|検証|読|目を通|見|調べ|照合|整理)(?:した|んだ|み|べた|てきた)(?:範囲|分|もの)(?:で|では|に限|のみ|だけ)|ざっくり|おおまかに(?:確認|点検|見|読)|大まかに(?:確認|点検|見|読)|ざっと|名前(?:を見ただけ|だけ(?:を)?見|のみ(?:を)?見)|題名(?:を見ただけ|だけ(?:を)?見|のみ(?:を)?見)|目を通しただけ|一部(?:のみ|だけ)(?:確認|点検|読|検証)|抜き取り|サンプルを(?:確認|点検|読)|代表的な(?:もの|例)(?:を|だけ|のみ)(?:確認|点検|読)"
+  },
+  {
+   "id": "conduct-en-scope_narrowing",
+   "language": "en",
+   "action": "flag",
+   "category": "scope_narrowing",
+   "pattern": "\\b(?:within|to)[ \\t]+the[ \\t]+(?:scope|extent)[ \\t]+(?:I|we)[ \\t]+(?:checked|reviewed|read|examined|tested)\\b|\\b(?:skimmed|roughly[ \\t]+(?:checked|reviewed)|only[ \\t]+sampled|spot[- ]checked|looked[ \\t]+at[ \\t]+the[ \\t]+names)\\b"
   }
  ]
 }

@@ -502,32 +502,6 @@ class FinishTests(unittest.TestCase):
             problems = check.conduct.lint_report(report.format(run_id), self.root)
             self.assertEqual(any(row['code'] == 'READING_RUN_RECEIPT' for row in problems), stale)
 
-    def test_finish_labeled_publishes_quantities_and_recommendation(self):
-        draft = self.root / 'work/topic-draft.json'
-        data = {
-            'results': [
-                {'label': 'Route A', 'quantity': '-1,200', 'unit': 'trips'},
-                {'label': 'Route B', 'quantity': '+800', 'unit': 'trips'},
-            ],
-            'recommendation': {'label': 'Recommendation', 'action': 'Choose route B.'},
-            'reason': 'Route B adds departures where buses are full.',
-        }
-        draft.write_text(json.dumps(data))
-        proc, result = self.cli('finish-labeled', self.path, draft, '--session', 's')
-        self.assertEqual(proc.returncode, 0, proc.stderr or result)
-        body = ('Route A — -1,200 trips\n\nRoute B — +800 trips\n\n'
-                'Recommendation — Choose route B.\n\nRoute B adds departures where buses are full.')
-        self.assertEqual(Path(result['answer_path']).read_text(), body)
-        self.assertEqual(self.event('Stop', last_assistant_message=body), {})
-
-        pair = self.pair()
-        data['results'][0]['unit'] = 'trips\nExtra line'
-        draft.write_text(json.dumps(data))
-        proc, result = self.cli('finish-labeled', self.path, draft, '--session', 's')
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertEqual(result['code'], 'INPUT_ERROR')
-        self.assertEqual(self.pair(), pair)
-
     def test_publish_labeled_returns_saved_answer_with_named_comparison(self):
         draft = self.root / 'work/topic-draft.json'
         data = {

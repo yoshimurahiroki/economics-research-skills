@@ -182,6 +182,8 @@ def main():
         'conduct-en-dismissal': "That's a stretch.",
         'conduct-ja-unfinished_report': 'hook-tests の40件は未確認です。',
         'conduct-en-unfinished_report': 'The registry reads are unverified.',
+        'conduct-ja-scope_narrowing': '点検した範囲で問題はない。',
+        'conduct-en-scope_narrowing': 'I skimmed the files.',
     }
     for rule, sentence in phrases.items():
         found = codes(conduct.prose_problems(sentence))
@@ -276,6 +278,10 @@ def main():
     assert conduct.scope_problems(deferred, root, {'question_prompt': True}) == []
     assert conduct.scope_problems(deferred, root, {'pause': True}) == []
     assert conduct.scope_problems(deferred, Path(tempfile.mkdtemp()), {}) == []
+    assert [p['code'] for p in conduct.scope_problems('全部確認しました。', root, {})] == ['TOTAL_SCOPE_COVERAGE']
+    assert conduct.scope_problems('全部確認しました。外した検査は20件中20件です。', root, {}) == []
+    assert conduct.scope_problems('All checks were verified: 12/12.', root, {}) == []
+    assert [p['code'] for p in conduct.scope_problems('All files were checked.', root, {})] == ['TOTAL_SCOPE_COVERAGE']
     state = {}
     blocked = [conduct.stop(deferred, root, state) for _ in range(conduct.MAX_SCOPE_RETURNS + 1)]
     assert [row.get('decision') for row in blocked[:-1]] == ['block'] * conduct.MAX_SCOPE_RETURNS

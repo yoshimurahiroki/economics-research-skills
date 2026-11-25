@@ -3,7 +3,9 @@
 
 `warm` runs every step whose input fingerprint has no recorded pass, in parallel, and records the passes.
 `hit NAME` exits 0 when the step passed on its current inputs; `save NAME` records a pass.
-CHECK_FULL=1 ignores the record. The Makefile chain keeps every step, so a failing step reruns there
+Closure steps (the research-execution checks) leave out the shared prose lexicon (SHARED_PROSE): a lexicon edit
+reuses their passes, since they use it only for a final gate on generated text. CHECK_FULL=1 ignores the record and
+is the run before any push. The Makefile chain keeps every step, so a failing step reruns there
 with its output and its name in the promotion record.
 """
 import hashlib
@@ -59,6 +61,7 @@ SHARD_STEPS = {f'hook-tests-{j}': ('env -u ERS_HARNESS_ROLE {PY} -I -c \'' + SHA
 ALL = {**STEPS, **SHARD_STEPS}
 MODULE = re.compile(r'^\s*(?:from|import)\s+([A-Za-z_][\w.]*)', re.M)
 BROAD = {'skills', 'docs', 'runtime', 'registry', 'quality', 'hooks', 'scripts', 'harness', 'tex', 'profiles', 'references'}
+SHARED_PROSE = {'harness/slop.py', 'quality/slop_rules.json', 'quality/lexicon_whitelist.json', 'quality/japanese_paths.txt'}
 LITERAL = re.compile(r'''["']([A-Za-z0-9_./-]{3,})["']''')
 
 
@@ -89,14 +92,14 @@ def closure_files(script):
         for module in MODULE.findall(text):
             name = module.split('.')[-1]
             for candidate in (ROOT / 'harness' / f'{name}.py', ROOT / 'hooks' / f'{name}.py', ROOT / 'scripts' / f'{name}.py'):
-                if candidate.exists():
+                if candidate.exists() and str(candidate.relative_to(ROOT)) not in SHARED_PROSE:
                     queue.append(candidate)
         for token in LITERAL.findall(text):
             if token.startswith('/') or '..' in token or token in BROAD:
                 continue
             for base in (ROOT, ROOT / 'harness'):
                 path = base / token
-                if path.exists() and ROOT in path.resolve().parents and not (set(path.relative_to(ROOT).parts) & SKIP_DIRS):
+                if path.exists() and str(path.relative_to(ROOT)) not in SHARED_PROSE and ROOT in path.resolve().parents and not (set(path.relative_to(ROOT).parts) & SKIP_DIRS):
                     if path.is_dir() and item != ROOT / script:
                         continue
                     for found in files_under(path):

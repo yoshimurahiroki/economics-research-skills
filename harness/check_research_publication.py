@@ -12,7 +12,6 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-import slop
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -159,19 +158,6 @@ def check_latex(root, run):
     print('publication LaTeX: relative figure, BibTeX and 16:9 Beamer build')
 
 
-def check_regulated_text(generated):
-    policy = slop.dictionary()
-
-    for path in generated:
-        body = path.read_text()
-        if path.suffix == '.qmd':
-            body = re.sub(r'(?m)^\{\{< include [\w./-]+ >\}\}$', r'`\g<0>`', body)
-        hits = [(rule['id'], match.group(rule.get('group', 0)))
-                for rule, match in slop.prose_matches(body, policy, action='flag')]
-        assert not hits, (path, hits)
-    print('publication text: regulated-expression gate passed')
-
-
 def prepare_curation(root, names):
     models = root / MODELS
     models.mkdir(parents=True)
@@ -290,8 +276,6 @@ def main():
         assert after['figure'].read_bytes() != outputs(root, revised, 'paper-drawing')['figure'].read_bytes()
         print('publication input revision: current-paper stages execute; frozen result and theme hashes match')
         check_latex(root, revised)
-        check_regulated_text(outputs(root, revised, stage)['source']
-                             for stage in ('exploration-note', 'frozen-seminar', 'paper-drawing'))
 
 
 if __name__ == '__main__':

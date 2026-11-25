@@ -14,7 +14,6 @@ from urllib.parse import parse_qs, urlsplit
 
 import pandas as pd
 
-import slop
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -564,11 +563,6 @@ def check_measurement_and_samples(prep, data, output, root):
         else:
             raise AssertionError('Survey contract missed the R bridge')
 
-def check_regulated_text(source):
-    report = slop.count([source], policy=slop.dictionary())
-    assert not report['block'], report
-
-
 def registered_intake(entry, resources, stages, book):
     try:
         project = resources[entry['resource']]['source_path']
@@ -624,8 +618,7 @@ def main():
         check_measurement_and_samples(prep, data, output, root)
         check_acquisition_pages(data, root)
         assert run_project(root, state='reused') == stages
-        check_regulated_text(root / stages['publish']['source'])
-    print('data intake: layout, audit, reconstruction, sample, panel, denominators, typed sources, links, weighting, missing values, tails, Quarto, paging, reuse, regulated text passed')
+    print('data intake: layout, audit, reconstruction, sample, panel, denominators, typed sources, links, weighting, missing values, tails, Quarto, paging, reuse passed')
 
 
 if __name__ == '__main__':

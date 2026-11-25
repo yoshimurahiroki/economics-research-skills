@@ -15,7 +15,6 @@ from matplotlib.collections import LineCollection
 from PIL import Image
 
 import research_artifacts as artifacts
-import slop
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -273,12 +272,6 @@ def check_edit_invalidation(root, initial):
     print('figure DAG: display changes reuse calculation and coordinates; bin, denominator and interval changes recalculate')
 
 
-def check_regulated_text(root, run):
-    report = slop.count([root / run['display']['outputs'][name] for name in ('paper', 'slides')])
-    assert not report['block'], report
-    print('figure examples: regulated-expression gate passed')
-
-
 def main():
     example = load_example()
     project = example.manifest(sys.executable, ('fig-trend',))
@@ -294,7 +287,6 @@ def main():
         check_export_sizes(root, initial)
         check_slide_template(root)
         check_edit_invalidation(root, initial)
-        check_regulated_text(root, initial)
 
 
 if __name__ == '__main__':

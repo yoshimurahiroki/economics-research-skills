@@ -145,12 +145,13 @@ check:
 	@set -eu; mkdir -p "$(dir $(CHECK_RESULT))"; \
 	result_file=$$(mktemp "$(CHECK_RESULT).XXXXXX"); trap 'rm -f -- "$$result_file"' EXIT; \
 	if python3 harness/check_cache.py warm \
+	  && { python3 harness/check_cache.py hit-all || { true \
 	  && { python3 harness/check_cache.py hit export || { $(PIXI_PYTHON) scripts/export_project.py --check && python3 harness/check_cache.py save export; }; } \
 	  && { python3 harness/check_cache.py hit hook-tests || { env -u ERS_HARNESS_ROLE $(PIXI_PYTHON) -I -c 'import sys,runpy; sys.path.insert(0,"."); runpy.run_path("hooks/test_check.py", run_name="__main__")' && python3 harness/check_cache.py save hook-tests; }; } \
 	  && { python3 harness/check_cache.py hit conduct-tests || { env -u ERS_HARNESS_ROLE $(PIXI_PYTHON) -I hooks/test_conduct.py && python3 harness/check_cache.py save conduct-tests; }; } \
 	  && { python3 harness/check_cache.py hit explore || { $(PIXI_PYTHON) harness/research_task.py explore --check && python3 harness/check_cache.py save explore; }; } \
 	  && { python3 harness/check_cache.py hit board || { $(PIXI_PYTHON) harness/project_board.py check && python3 harness/check_cache.py save board; }; } \
-	  && $(PIXI_PYTHON) -c 'import json; from pathlib import Path; [json.loads(path.read_text()) for directory in ("registry", "quality") for path in sorted(Path(directory).glob("*.json"))]' \
+	  && { python3 harness/check_cache.py hit json || { $(PIXI_PYTHON) -c 'import json; from pathlib import Path; [json.loads(path.read_text()) for directory in ("registry", "quality") for path in sorted(Path(directory).glob("*.json"))]' && python3 harness/check_cache.py save json; }; } \
 	  && { python3 harness/check_cache.py hit slopmine || { $(PIXI_PYTHON) harness/slopmine.py check && python3 harness/check_cache.py save slopmine; }; } \
 	  && { python3 harness/check_cache.py hit regulated-prose || { $(PIXI_PYTHON) harness/regulated_prose.py --check && python3 harness/check_cache.py save regulated-prose; }; } \
 	  && { python3 harness/check_cache.py hit calques || { $(PIXI_PYTHON) harness/regulated_prose.py --check-calques && python3 harness/check_cache.py save calques; }; } \
@@ -167,7 +168,7 @@ check:
 	  && { python3 harness/check_cache.py hit curation || { $(PIXI_PYTHON) harness/research_curation.py check --root "$$CURATION_PROJECT" && python3 harness/check_cache.py save curation; }; } && { python3 harness/check_cache.py hit publication-curation || { $(PIXI_PYTHON) harness/check_research_publication.py --curation && python3 harness/check_cache.py save publication-curation; }; } \
 	  && { python3 harness/check_cache.py hit replication || { $(PIXI_PYTHON) harness/check_replication_and_tasks.py && python3 harness/check_cache.py save replication; }; } \
 	  && { python3 harness/check_cache.py hit task-board || { $(PIXI_PYTHON) harness/research_task.py board --check && python3 harness/check_cache.py save task-board; }; } \
-	  && { python3 harness/check_cache.py hit notices || { $(PIXI_PYTHON) harness/notices_check.py && python3 harness/check_cache.py save notices; }; }; then \
+	  && { python3 harness/check_cache.py hit notices || { $(PIXI_PYTHON) harness/notices_check.py && python3 harness/check_cache.py save notices; }; }; }; then \
 		result=0; printf '%s\n' 'make check: passed' > "$$result_file"; \
 	else \
 		result=$$?; printf 'make check: failed (exit %s)\n' "$$result" > "$$result_file"; \

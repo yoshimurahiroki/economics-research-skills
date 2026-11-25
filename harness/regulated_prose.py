@@ -8,6 +8,8 @@ from contextlib import nullcontext
 from functools import lru_cache
 import io
 import json
+import os
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import re
 import subprocess
@@ -132,28 +134,37 @@ def prose_sources(path, source):
         yield 1, tex_prose(source) if suffix == '.tex' else source
 
 
-def inventory():
-    policy = json.loads((ROOT / 'quality/slop_rules.json').read_text(encoding='utf-8'))
-    @lru_cache(maxsize=16384)
-    def scan(prose):
-        matches = []
-        for rule, match in slop.prose_matches(prose, policy, 'flag'):
-            start, end = slop.match_span(rule, match)
-            start_line = prose.rfind('\n', 0, start) + 1
-            end_line = prose.find('\n', end)
-            context = prose[start_line:end_line if end_line >= 0 else len(prose)]
-            matches.append((slop.line_number(prose, start), rule['id'], prose[start:end], context))
-        return matches
+@lru_cache(maxsize=1)
+def lexicon_policy():
+    return json.loads((ROOT / 'quality/slop_rules.json').read_text(encoding='utf-8'))
 
-    for path in inventory_paths():
-        findings = []
-        source = (ROOT / path).read_text(encoding='utf-8')
-        for location, prose in prose_sources(path, source):
-            for line, rule, match, context in scan(prose):
-                where = location + line - 1 if isinstance(location, int) else location
-                findings.append({'at': where, 'rule': rule, 'text': match, 'context': context})
-        findings.sort(key=lambda hit: (hit['at'], hit['rule'], hit['text'], hit['context']))
-        yield path.as_posix(), findings
+
+def scan_file(path):
+    policy = lexicon_policy()
+    cache = {}
+    findings = []
+    source = (ROOT / path).read_text(encoding='utf-8')
+    for location, prose in prose_sources(path, source):
+        if prose not in cache:
+            matches = []
+            for rule, match in slop.prose_matches(prose, policy, 'flag'):
+                start, end = slop.match_span(rule, match)
+                start_line = prose.rfind('\n', 0, start) + 1
+                end_line = prose.find('\n', end)
+                context = prose[start_line:end_line if end_line >= 0 else len(prose)]
+                matches.append((slop.line_number(prose, start), rule['id'], prose[start:end], context))
+            cache[prose] = matches
+        for line, rule, match, context in cache[prose]:
+            where = location + line - 1 if isinstance(location, int) else location
+            findings.append({'at': where, 'rule': rule, 'text': match, 'context': context})
+    findings.sort(key=lambda hit: (hit['at'], hit['rule'], hit['text'], hit['context']))
+    return path.as_posix(), findings
+
+
+def inventory():
+    paths = list(inventory_paths())
+    with ProcessPoolExecutor(max_workers=min(len(paths), os.cpu_count() or 4)) as pool:
+        yield from pool.map(scan_file, paths, chunksize=8)
 
 
 def code_text(path, source):

@@ -49,19 +49,26 @@ STEPS = {
     'publication-curation': ('{PY} harness/check_research_publication.py --curation', 'closure', 'harness/check_research_publication.py'),
     'replication': ('{PY} harness/check_replication_and_tasks.py', 'closure', 'harness/check_replication_and_tasks.py'),
     'task-board': ('{PY} harness/research_task.py board --check', 'tree', None),
+    'json': ('{PY} -c \'import json; from pathlib import Path; [json.loads(path.read_text()) for directory in ("registry", "quality") for path in sorted(Path(directory).glob("*.json"))]\'', 'tree', None),
     'notices': ('{PY} harness/notices_check.py', 'closure', 'harness/notices_check.py'),
 }
 SHARDS = 8
 SHARD_CODE = ('import sys,runpy,unittest; sys.path.insert(0,"."); ns=runpy.run_path("hooks/test_check.py", run_name="shard"); '
-              'names=[(c,n) for c in ("HookTests","FinishTests","OutletTests") for n in sorted(unittest.defaultTestLoader.getTestCaseNames(ns[c]))]; '
+              'names=[(c,n) for c in ("HookTests","FinishTests","OutletTests") for n in sorted(unittest.defaultTestLoader.getTestCaseNames(ns[c])) if n!="test_registered_operation_condition_reads"]; '
               'suite=unittest.TestSuite(); [suite.addTest(ns[c](n)) for i,(c,n) in enumerate(names) if i%{K}=={J}]; '
               'r=unittest.TextTestRunner(verbosity=0).run(suite); sys.exit(0 if r.wasSuccessful() else 1)')
 SHARD_STEPS = {f'hook-tests-{j}': ('env -u ERS_HARNESS_ROLE {PY} -I -c \'' + SHARD_CODE.format(K=SHARDS, J=j) + '\'', 'tree', None)
                for j in range(SHARDS)}
-ALL = {**STEPS, **SHARD_STEPS}
+# The 4240-pair registry read costs 40 s of the hook tests and reads no lexicon: its own step, tree scope without SHARED_PROSE.
+REGISTRY_READS = ('env -u ERS_HARNESS_ROLE {PY} -I -c \'import sys,runpy,unittest; sys.path.insert(0,"."); ns=runpy.run_path("hooks/test_check.py", run_name="shard"); '
+                  'r=unittest.TextTestRunner(verbosity=0).run(ns["HookTests"]("test_registered_operation_condition_reads")); sys.exit(0 if r.wasSuccessful() else 1)\'', 'treex', None)
+ALL = {**STEPS, **SHARD_STEPS, 'registry-reads': REGISTRY_READS}
+# Steps that never failed in the recorded history and cost most run after the cheap steps pass.
+SLOW = {'data-intake', 'figures', 'dashboard', 'empirical-analysis', 'empirical-study', 'publication', 'publication-curation', 'registry-reads'}
 MODULE = re.compile(r'^\s*(?:from|import)\s+([A-Za-z_][\w.]*)', re.M)
 BROAD = {'skills', 'docs', 'runtime', 'registry', 'quality', 'hooks', 'scripts', 'harness', 'tex', 'profiles', 'references'}
-SHARED_PROSE = {'harness/slop.py', 'quality/slop_rules.json', 'quality/lexicon_whitelist.json', 'quality/japanese_paths.txt'}
+SHARED_PROSE = {'harness/slop.py', 'quality/slop_rules.json', 'quality/lexicon_whitelist.json', 'quality/japanese_paths.txt',
+                'harness/tests/regulated_probes.json'}
 LITERAL = re.compile(r'''["']([A-Za-z0-9_./-]{3,})["']''')
 
 
@@ -75,11 +82,36 @@ def files_under(path):
             yield Path(base) / name
 
 
+_tree = []
+
+
 def tree_files():
-    return list(files_under(ROOT))
+    if not _tree:
+        _tree.extend(files_under(ROOT))
+    return list(_tree)
+
+
+_literal_paths = {}
+_closures = {}
+
+
+def literal_paths(token):
+    """Existing project paths that a quoted token names, resolved once per process."""
+    if token not in _literal_paths:
+        found = []
+        if not (token.startswith('/') or '..' in token or token in BROAD):
+            for base in (ROOT, ROOT / 'harness'):
+                path = base / token
+                if path.exists() and ROOT in path.resolve().parents and not (set(path.relative_to(ROOT).parts) & SKIP_DIRS):
+                    if str(path.relative_to(ROOT)) not in SHARED_PROSE:
+                        found.append(path)
+        _literal_paths[token] = found
+    return _literal_paths[token]
 
 
 def closure_files(script):
+    if script in _closures:
+        return _closures[script]
     seen, queue = set(), [ROOT / script]
     while queue:
         item = queue.pop()
@@ -94,29 +126,77 @@ def closure_files(script):
             for candidate in (ROOT / 'harness' / f'{name}.py', ROOT / 'hooks' / f'{name}.py', ROOT / 'scripts' / f'{name}.py'):
                 if candidate.exists() and str(candidate.relative_to(ROOT)) not in SHARED_PROSE:
                     queue.append(candidate)
-        for token in LITERAL.findall(text):
-            if token.startswith('/') or '..' in token or token in BROAD:
-                continue
-            for base in (ROOT, ROOT / 'harness'):
-                path = base / token
-                if path.exists() and str(path.relative_to(ROOT)) not in SHARED_PROSE and ROOT in path.resolve().parents and not (set(path.relative_to(ROOT).parts) & SKIP_DIRS):
-                    if path.is_dir() and item != ROOT / script:
-                        continue
-                    for found in files_under(path):
-                        if found not in seen:
-                            queue.append(found)
-    return sorted(seen)
+        for token in set(LITERAL.findall(text)):
+            for path in literal_paths(token):
+                if path.is_dir() and item != ROOT / script:
+                    continue
+                for found in files_under(path):
+                    if found not in seen:
+                        queue.append(found)
+    _closures[script] = sorted(seen)
+    return _closures[script]
+
+
+HASHES = STORE.parent / 'filehash.json'
+_memo = {}
+
+
+_session = {}
+
+
+def file_digest(path):
+    """(relative name, sha256) of a file, reused while its size and mtime stay the same; None for a missing file."""
+    if path in _session:
+        return _session[path]
+    if not _memo:
+        try:
+            _memo.update(json.loads(HASHES.read_text()))
+        except (OSError, ValueError):
+            pass
+    key = os.path.relpath(path, ROOT)
+    try:
+        stat = os.stat(path)
+    except OSError:
+        _session[path] = None
+        return None
+    if not os.path.isfile(path):
+        _session[path] = None
+        return None
+    stamp = [stat.st_size, stat.st_mtime_ns]
+    row = _memo.get(key)
+    if row and row[:2] == stamp:
+        digest = row[2]
+    else:
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        _memo[key] = stamp + [digest]
+    _session[path] = (key, digest)
+    return _session[path]
+
+
+def flush_hashes():
+    try:
+        HASHES.parent.mkdir(parents=True, exist_ok=True)
+        HASHES.write_text(json.dumps(_memo))
+    except OSError:
+        pass
 
 
 def fingerprint(name):
     command, scope, script = ALL[name]
     digest = hashlib.sha256(f'{name}\n{command}\n{sys.version_info[:2]}\n'.encode())
-    paths = tree_files() if scope == 'tree' else closure_files(script)
-    paths = sorted(set(paths) | {ROOT / 'pixi.lock', ROOT / 'Makefile'})
-    for path in paths:
-        if path.is_file():
-            digest.update(str(path.relative_to(ROOT)).encode() + b'\0')
-            digest.update(hashlib.sha256(path.read_bytes()).digest())
+    if scope == 'tree':
+        paths = tree_files()
+    elif scope == 'treex':
+        paths = tree_files()
+    else:
+        paths = closure_files(script)
+    rows = {}
+    for path in set(paths) | {ROOT / 'pixi.lock', ROOT / 'Makefile'}:
+        row = file_digest(path)
+        if row and not (scope == 'treex' and row[0] in SHARED_PROSE):
+            rows[row[0]] = row[1]
+    for key in sorted(rows):
+        digest.update(key.encode() + b'\0' + rows[key].encode())
     return digest.hexdigest()
 
 
@@ -149,23 +229,29 @@ def run(name, python):
 
 def warm():
     python = os.environ.get('CHECK_PY') or 'python3'
-    names = [name for name in STEPS if name != 'hook-tests'] + list(SHARD_STEPS)
+    names = [name for name in STEPS if name != 'hook-tests'] + list(SHARD_STEPS) + ['registry-reads']
     fps = {name: fingerprint(name) for name in names + ['hook-tests']}
     todo = [name for name in names if not passed(name, fps[name])]
     skipped = [name for name in names if name not in todo]
     started = time.time()
     results = []
-    if todo:
-        with ThreadPoolExecutor(max_workers=min(len(todo), os.cpu_count() or 4)) as pool:
-            for name, code, seconds in pool.map(lambda n: run(n, python), todo):
-                results.append((name, code, seconds))
-                if code == 0:
-                    save(name, fps[name], seconds)
+    held = []
+    for phase in ([n for n in todo if n not in SLOW], [n for n in todo if n in SLOW]):
+        if any(code for _, code, _ in results):
+            held += phase
+            continue
+        if phase:
+            with ThreadPoolExecutor(max_workers=min(len(phase), os.cpu_count() or 4)) as pool:
+                for name, code, seconds in pool.map(lambda n: run(n, python), phase):
+                    results.append((name, code, seconds))
+                    if code == 0:
+                        save(name, fps[name], seconds)
     failed = [name for name, code, _ in results if code]
-    if not any(name in failed for name in SHARD_STEPS):
-        save('hook-tests', fps['hook-tests'], sum(sec for name, _, sec in results if name in SHARD_STEPS))
-    print(f'check_cache: {len(skipped)} steps reused, {len(todo)} run in parallel in {time.time() - started:.0f}s'
-          + (f', failed: {", ".join(failed)}' if failed else ''))
+    shard_names = list(SHARD_STEPS) + ['registry-reads']
+    if not any(name in failed or name in held for name in shard_names):
+        save('hook-tests', fps['hook-tests'], sum(sec for name, _, sec in results if name in shard_names))
+    print(f'check_cache: {len(skipped)} steps reused, {len(results)} run in parallel in {time.time() - started:.0f}s'
+          + (f', failed: {", ".join(failed)}' if failed else '') + (f', held after the failure: {len(held)}' if held else ''))
     for name, code, seconds in sorted(results, key=lambda row: -row[2])[:5]:
         print(f'  {seconds:5.0f}s  {name}  {"ok" if code == 0 else "FAILED"}')
     return 0
@@ -173,13 +259,23 @@ def warm():
 
 def main(argv):
     if len(argv) >= 2 and argv[1] == 'warm':
-        return warm()
+        code = warm()
+        flush_hashes()
+        return code
+    if len(argv) == 2 and argv[1] == 'hit-all':
+        names = list(STEPS)
+        code = 0 if all(passed(name, fingerprint(name)) for name in names) else 1
+        flush_hashes()
+        return code
     if len(argv) == 3 and argv[1] == 'hit':
-        return 0 if passed(argv[2], fingerprint(argv[2])) else 1
+        code = 0 if passed(argv[2], fingerprint(argv[2])) else 1
+        flush_hashes()
+        return code
     if len(argv) == 3 and argv[1] == 'save':
         save(argv[2], fingerprint(argv[2]), 0)
+        flush_hashes()
         return 0
-    print('usage: check_cache.py warm | hit NAME | save NAME', file=sys.stderr)
+    print('usage: check_cache.py warm | hit NAME | hit-all | save NAME', file=sys.stderr)
     return 2
 
 

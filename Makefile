@@ -167,6 +167,7 @@ check:
 	  && { python3 harness/check_cache.py hit replication || { $(PIXI_PYTHON) harness/check_replication_and_tasks.py && python3 harness/check_cache.py save replication; }; } \
 	  && { python3 harness/check_cache.py hit promotion-test || { $(PIXI_PYTHON) harness/tests/test_promotion.py && python3 harness/check_cache.py save promotion-test; }; } \
 	  && { python3 harness/check_cache.py hit exemplars || { $(PIXI_PYTHON) skills/econ-writing/scripts/test_exemplars.py && python3 harness/check_cache.py save exemplars; }; } \
+	  && { python3 harness/check_cache.py hit templates || { $(PIXI_PYTHON) -I skills/econ-design/templates/test_simulate_model.py && python3 harness/check_cache.py save templates; }; } \
 	  && { python3 harness/check_cache.py hit task-board || { $(PIXI_PYTHON) harness/research_task.py board --check && python3 harness/check_cache.py save task-board; }; }; }; }; then \
 		result=0; printf '%s\n' 'make check: passed' > "$$result_file"; \
 	else \

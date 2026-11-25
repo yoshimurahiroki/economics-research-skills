@@ -47,6 +47,7 @@ STEPS = {
     'task-board': ('{PY} harness/research_task.py board --check', 'tree', None),
     'promotion-test': ('{PY} harness/tests/test_promotion.py', 'closure', 'harness/tests/test_promotion.py'),
     'exemplars': ('{PY} skills/econ-writing/scripts/test_exemplars.py', 'closure', 'skills/econ-writing/scripts/test_exemplars.py'),
+    'templates': ('{PY} -I skills/econ-design/templates/test_simulate_model.py', 'closure', 'skills/econ-design/templates/test_simulate_model.py'),
     'json': ('{PY} -c \'import json; from pathlib import Path; [json.loads(path.read_text()) for directory in ("registry", "quality") for path in sorted(Path(directory).glob("*.json"))]\'', 'tree', None),
 }
 SHARDS = 8
@@ -69,6 +70,11 @@ SHARED_PROSE = {'harness/slop.py', 'quality/slop_rules.json', 'quality/lexicon_w
                 # The research-execution checks reach the hook only through static imports; hook-tests and
                 # conduct-tests run it.
                 'hooks/check.py', 'hooks/conduct.py', 'quality/conduct_rules.json', 'runtime/WRITING.md'}
+# export_project.py names every shipped file as a string; the checks that import it do not read them.
+NO_LITERALS = {'scripts/export_project.py'}
+# Documents, entry files and CI config that generators name but the research checks never read.
+UNREAD = ('docs/ai/', '.github/')
+UNREAD_FILES = {'AGENTS.md', 'CLAUDE.md', 'CODEX.md', 'README.md'}
 LITERAL = re.compile(r'''["']([A-Za-z0-9_./-]{3,})["']''')
 
 
@@ -115,7 +121,8 @@ def closure_files(script):
     seen, queue = set(), [ROOT / script]
     while queue:
         item = queue.pop()
-        if item in seen or not item.exists():
+        relative = str(item.relative_to(ROOT)) if item.is_relative_to(ROOT) else ''
+        if item in seen or not item.exists() or (relative.startswith(UNREAD) or relative in UNREAD_FILES) and item != ROOT / script:
             continue
         seen.add(item)
         if item.suffix != '.py':
@@ -126,7 +133,7 @@ def closure_files(script):
             for candidate in (ROOT / 'harness' / f'{name}.py', ROOT / 'hooks' / f'{name}.py', ROOT / 'scripts' / f'{name}.py'):
                 if candidate.exists() and str(candidate.relative_to(ROOT)) not in SHARED_PROSE:
                     queue.append(candidate)
-        for token in set(LITERAL.findall(text)):
+        for token in set(LITERAL.findall(text)) if str(item.relative_to(ROOT)) not in NO_LITERALS else ():
             for path in literal_paths(token):
                 if path.is_dir() and item != ROOT / script:
                     continue
@@ -191,7 +198,7 @@ def fingerprint(name):
     else:
         paths = closure_files(script)
     rows = {}
-    for path in set(paths) | {ROOT / 'pixi.lock', ROOT / 'Makefile'}:
+    for path in set(paths) | {ROOT / 'pixi.lock'}:
         row = file_digest(path)
         if row and not (scope == 'treex' and row[0] in SHARED_PROSE):
             rows[row[0]] = row[1]

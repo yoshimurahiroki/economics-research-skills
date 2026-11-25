@@ -87,7 +87,7 @@
     },
     "resource:conduct-tool": {
       "path": "hooks/conduct.py",
-      "sha256": "ca871f5c0ffef7f370a903d62a3406a6aa75ec07dbecee606807d381b287d0e3"
+      "sha256": "5876bb10dd3ccf63521fa1e9cb70175d4d40ec506d1052dac394b5c5b8a8e934"
     },
     "resource:config-template-codex-example-toml": {
       "path": "docs/ai/config-templates/codex.example.toml",
@@ -403,7 +403,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "cf12c12ef95a6838a36007faaf65f1d7f7a2b90f03292955a67a7da5e951a0c4"
+      "sha256": "5630d1d4bdaa6aa21873292e0c2015274e7804d1ab8700c148f4ec8efe8332ae"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",

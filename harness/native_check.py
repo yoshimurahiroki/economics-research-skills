@@ -486,38 +486,3 @@ def _operation_results(report, events, outcomes=None, *, authorized_inputs=()):
         seen.add(event_id)
     gate.require(seen == set(expected), 'required actions lack source-matched returned tool results')
     return seen
-
-
-WEB_READ_TOOLS = {'web__run', 'mcp__codex_apps__search_service_web_run'}
-
-
-LIBRARY_READ_TOOLS = {'mcp__codex_apps__library_read'}
-
-
-CONNECTOR_READ_TOOLS = {
-    'mcp__codex_apps__app_equity_sources',
-    'mcp__codex_apps__google_drive_get_document',
-}
-CONNECTOR_READ_TOOLS.update('mcp__codex_apps__github_' + action for action in (
-    'compare_commits', 'download_user_content', 'download_workflow_artifact', 'fetch', 'fetch_blob',
-    'fetch_commit', 'fetch_commit_workflow_runs', 'fetch_file', 'fetch_issue', 'fetch_issue_comments',
-    'fetch_pr', 'fetch_pr_comments', 'fetch_pr_file_patch', 'fetch_pr_patch', 'fetch_workflow_job_logs',
-    'fetch_workflow_job_steps', 'fetch_workflow_run_artifacts', 'fetch_workflow_run_jobs',
-    'get_commit_combined_status', 'get_issue_comment_reactions', 'get_pr_diff', 'get_pr_info',
-    'get_pr_reactions', 'get_pr_review_comment_reactions', 'get_profile', 'get_repo',
-    'get_repo_collaborator_permission', 'get_user_login', 'get_users_recent_prs_in_repo',
-    'list_installations', 'list_installed_accounts', 'list_pr_changed_filenames',
-    'list_pull_request_review_threads', 'list_pull_request_reviews', 'list_recent_issues',
-    'list_repositories', 'list_repositories_by_affiliation', 'list_repositories_by_installation',
-    'list_user_org_memberships', 'list_user_orgs', 'search', 'search_branches', 'search_commits',
-    'search_installed_repositories_streaming', 'search_installed_repositories_v2', 'search_issues',
-    'search_prs', 'search_repositories'))
-CONNECTOR_READ_TOOLS.update('mcp__codex_apps__plugin_creator_' + action for action in (
-    'get_owned_plugin_archive', 'get_plugin_files', 'get_plugin_metadata', 'get_plugin_sharing',
-    'list_owned_personal_plugins', 'list_plugin_releases'))
-
-# Admit only aliases of registered read operations, never unknown connectors.
-for _tool in tuple(CONNECTOR_READ_TOOLS):
-    for _prefix in ('mcp__codex_apps__github_', 'mcp__codex_apps__plugin_creator_'):
-        if _tool.startswith(_prefix):
-            CONNECTOR_READ_TOOLS.add(_prefix + '_' + _tool[len(_prefix):])

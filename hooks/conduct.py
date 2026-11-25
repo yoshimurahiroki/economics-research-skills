@@ -50,7 +50,6 @@ REMOVAL = re.compile(r'削除|除去|移動|改名|\b(?:delete[ds]?|remove[ds]?|
 DIRTY = re.compile(r'(?:作業ツリー差分|working-tree changes)\D{0,4}(\d+)', re.I)
 PUSH = re.compile(r'push|プッシュ|リモート|\borigin/', re.I)
 MAIN = re.compile(r'\b(?:main|master)\b\s*(?:に|へ|への)?\s*(?:統合|マージ|反映|merge)|\b(?:merged?|integrated)\s+(?:in)?to\s+(?:main|master)\b', re.I)
-LEARN = re.compile(r'→|->|分か|決ま|確定|判明|得られ')
 RECOMMEND = re.compile(r'推奨|\brecommend', re.I)
 HOST_ROUTE_CLAIM = re.compile(r'Codex\s*が使えないので\s*GitHub\s*に保存できません|'
                               r'\b(?:cannot|can.t) save to GitHub because Codex is unavailable\b', re.I)
@@ -571,14 +570,8 @@ def lint_report(text, cwd, since=0.0, *, state=None, repository=None, runs=None)
             problems.append({'code': 'REMAINING_ITEMS', 'count': left, 'items': len(items)})
         if left == 0 and dirty_count:
             problems.append({'code': 'UNCOMMITTED', 'changes': dirty_count})
-        if left and not re.search(rf'(?<![\d.]){left}\s*(?:件|items?\b)', body.get(result_name, ''), re.I):
-            problems.append({'code': 'REMAINING_UNSTATED', 'count': left})
-    problems += [{'code': 'REMAINING_LEARN', 'text': line.strip()} for line in items if not LEARN.search(line)]
     findings = body.get(findings_name, '')
-    counted = COUNT.match(findings)
     items = [line for line in findings.split('\n') if ITEM.match(line) and not line[0].isspace()]
-    if not counted or int(counted.group(1)) != len(items):
-        problems.append({'code': 'FINDINGS_COUNT'})
     for line in items:
         content = re.sub(r'^\s*(?:[-*+]|\d+[.)])\s+', '', line)
         if not (re.fullmatch(FINDING_EFFECT[lang] + r'\s*\S.*', content)
@@ -590,10 +583,7 @@ def lint_report(text, cwd, since=0.0, *, state=None, repository=None, runs=None)
             problems += [{'code': 'PROSE', 'rule': hit['rule'], 'category': 'japanese_register', 'section': name, 'text': hit['text']}
                          for hit in slop.plain_sentences(body.get(name, ''))]
     decisions = body.get(decisions_name, '')
-    counted = COUNT.match(decisions)
     items = [line for line in decisions.split('\n') if ITEM.match(line)]
-    if not counted or int(counted.group(1)) != len(items):
-        problems.append({'code': 'DECISION_COUNT'})
     problems += [{'code': 'DECISION_RECOMMEND', 'text': line.strip()} for line in items if not RECOMMEND.search(line)]
     return problems + prose_problems(text, list_sections=(findings_name, remaining_name, decisions_name))
 

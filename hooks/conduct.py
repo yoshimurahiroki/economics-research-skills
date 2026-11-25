@@ -80,12 +80,19 @@ def repo_root(cwd):
     return Path(out) if code == 0 and out else None
 
 
+REUSE = None
+
+
 def repository_state(cwd):
     root = repo_root(cwd)
     if root is None:
         return None, '', '', {}
+    if REUSE is not None and root in REUSE:
+        return REUSE[root]
+    # A submodule's own status stats every tracked file one by one on a 9p mount
+    # (about 5 s for ers/); its new commits still show, its worktree is its own repository's business.
     _, status = git(root, 'status', '--porcelain=v2', '--untracked-files=all',
-                    '--no-renames', '--branch', '-z')
+                    '--ignore-submodules=dirty', '--no-renames', '--branch', '-z')
     fields = status.rstrip(chr(0)).split(chr(0))
     headers = dict(field[2:].split(' ', 1) for field in fields if field.startswith('# '))
     branch, head = headers.get('branch.head', ''), headers.get('branch.oid', '')
@@ -98,6 +105,8 @@ def repository_state(cwd):
         elif field.startswith('? '):
             name = field[2:]
             paths[name] = [['?'], file_digest(root / name)]
+    if REUSE is not None:
+        REUSE[root] = (root, branch, head, paths)
     return root, branch, head, paths
 
 

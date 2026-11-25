@@ -43,7 +43,7 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "65783502688c5cd3ba7f76d49ee2a4deff097508c0f11fe37565b7ad06700bde"
+      "sha256": "d818b1a9ac5abcf2b4a489b38bdef13d6b06e03431ceee01f39bfbb6930406eb"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",
@@ -79,7 +79,7 @@
     },
     "resource:claim-record-tool": {
       "path": "harness/claim_record.py",
-      "sha256": "8d294f5e79d07ab25b8083848ebb64708573ac54f81a633203b38605954b2c8a"
+      "sha256": "a1da5e135b66639d7109a8fc606e6f568cbf2b1d0fe88dcfe18590b4c308a806"
     },
     "resource:conduct-rules": {
       "path": "quality/conduct_rules.json",
@@ -87,7 +87,7 @@
     },
     "resource:conduct-tool": {
       "path": "hooks/conduct.py",
-      "sha256": "8d2698aaf23dc59ec783b6b03d1be0024b3c60351e3c975fc42ab0533ebe63c1"
+      "sha256": "f3c56d8195113703db0be55820b7a565f5db4337172f3548ee02d687f43ef0c2"
     },
     "resource:config-template-codex-example-toml": {
       "path": "docs/ai/config-templates/codex.example.toml",
@@ -399,11 +399,11 @@
     },
     "resource:hook-registration": {
       "path": "hooks/hooks.json",
-      "sha256": "409bcd00a726e07b21c39c1a461c0572e52089833525afd7e6a4ebf6b879306f"
+      "sha256": "23e24340224659b7b6c1cfb387542a8ddf144664beb7edb3809f49640210ed1f"
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "853b99a45e5fe3268b57c891585b0373e48ca9f12e178be9de2608fd820156aa"
+      "sha256": "b1b825fd0c8e3195c50c36ffe1431b001ce55366e02b4bb2a6b0c406d88d9c4b"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",
@@ -1071,7 +1071,7 @@
     },
     "resource:slop-tool": {
       "path": "harness/slop.py",
-      "sha256": "98a99276a1b6e35db994e17350bd691770848f03fd2df44b102078ccc0392e0f"
+      "sha256": "d8fdfd368eb9e9ea1b247f6cda788d6b7d781e162e17db8805fc3d56de8101c7"
     },
     "resource:source-discovery": {
       "path": "skills/econ-literature/references/source-discovery.md",

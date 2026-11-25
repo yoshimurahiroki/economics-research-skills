@@ -903,11 +903,6 @@ def main():
     fw9_delivery()
     fz3_standard()
     fz4_native_style()
-    for name, expected in (('fail', ['ja-da-ending']), ('pass', [])):
-        path = FIXTURES / f'fz1-da-{name}-ja.md'
-        hits = slop.delivery_rhythm(path.read_text(encoding='utf-8'), path)
-        assert [hit['rule'] for hit in hits] == expected, (path, hits)
-        print(f'FZ1 ja-da-ending {name} fixture: passed')
 
 
 if __name__ == '__main__':

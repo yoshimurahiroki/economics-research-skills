@@ -798,7 +798,7 @@ def writer_prompt(record, ordered):
         'The renderer formats the bullets. Use prose for claims that follow by cause, consequence or sequence. '
     )
     language_instruction = (
-        'Use Japanese in である調 with fullwidth sentence punctuation. Vary endings among である, となる, '
+        'Use Japanese in だ・である style with fullwidth sentence punctuation. Vary endings among である, となる, '
         'past forms and 体言止め. Use したがって, そのため, '
         'その結果, すなわち or 次に where a consequence, cause, restatement or sequence holds. '
         'Use clauses with verbs for noun lists and give the subject in the first half of the sentence. Vary sentence openings. '

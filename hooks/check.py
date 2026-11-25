@@ -1352,6 +1352,7 @@ def outlet_accept(delivery, session, state, message):
 
 
 def main(event):
+    conduct.REUSE = {}
     try:
         payload = json.load(sys.stdin)
     except Exception:

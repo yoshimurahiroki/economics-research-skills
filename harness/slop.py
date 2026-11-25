@@ -1144,20 +1144,11 @@ def native_style(source, size=ENDING_SENTENCES, *, list_exempt=None):
     return found
 
 
-def da_endings(source):
-    """Flag the sentence-final copula in Japanese research prose."""
-    visible = masked_prose(source, {'allowlist': [], 'sourced_block_quotes': True})
-    tagger, mode = japanese_tokenizer()
-    return [row('ja-da-ending', number, sentence[-40:] + '。')
-            for paragraph in ja_paragraphs(visible, minimum=2) for number, sentence in paragraph
-            if sentence.endswith('だ') and tagger.tokenize(sentence, mode)[-1].part_of_speech()[4] == '助動詞-ダ']
-
-
 def ja_rhythm(source, *, list_exempt=None, slide_lists=False, thin_source=None):
     """Run the Japanese rhythm and calque checks for prose."""
     found = (ending_runs(source) + noun_chains(source, list_exempt=list_exempt) + short_runs(source)
              + read_calques(source, list_exempt=list_exempt)
-             + da_endings(source) + opening_runs(source)
+             + opening_runs(source)
              + thin_sentences(source if thin_source is None else thin_source)
              + long_sentences(source, list_exempt=list_exempt) + no_chains(source, list_exempt=list_exempt)
              + koto_de_aru(source, list_exempt=list_exempt) + label_topics(source, list_exempt=list_exempt)

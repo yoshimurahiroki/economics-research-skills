@@ -47,8 +47,14 @@ class HookTests(unittest.TestCase):
         self.assertTrue(pairs)
         reader = check.route_registry()
         routes = reader.load_routes(root)
+        # Every pair must resolve its rules and sections; the bodies come from the same files for every pair,
+        # so each operation reads them once.
+        for operation, condition in pairs:
+            with self.subTest(operation=operation, condition=condition):
+                reader.resolve_operation(routes, operation, conditions=(condition,), default_profile='default-micro')
         with open(os.devnull, 'w') as output, redirect_stdout(output):
-            for operation, condition in pairs:
+            for operation in dict.fromkeys(operation for operation, _ in pairs):
+                condition = next(condition for name, condition in pairs if name == operation)
                 with self.subTest(operation=operation, condition=condition):
                     self.assertEqual(reader.main(['read', operation, '--stage', 'entry', '--limit', '1',
                                                   '--condition', condition], routes=routes), 0)

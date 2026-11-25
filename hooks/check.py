@@ -517,7 +517,17 @@ def reading_artifact(path):
     raise ValueError(f'{path}: reading publication differs from its passing marked draft')
 
 
+READING_OUTPUTS = {}
+
+
 def reading_outputs(cwd, state):
+    key = (str(cwd), state.get('turn_start'), tuple(state.get('entry_route', ())))
+    if key not in READING_OUTPUTS:
+        READING_OUTPUTS[key] = scan_reading_outputs(cwd, state)
+    return set(READING_OUTPUTS[key])
+
+
+def scan_reading_outputs(cwd, state):
     repository = conduct.repository_state(cwd)
     root = repository[0] or Path(cwd).resolve()
     changed, _ = conduct.turn_changes(state, repository)
@@ -525,10 +535,13 @@ def reading_outputs(cwd, state):
     if 'paper_reading' in state.get('entry_route', ()):
         # Work products can be outside Git or in the ignored work directory.
         since = state.get('turn_start', state.get('start', 0.0))
-        paths.update(path for base in (root, root / 'work')
-                     for pattern in ('*.md', '*.qmd', '*.tex')
-                     for path in (base.rglob(pattern) if base.name == 'work' else base.glob(pattern))
-                     if path.is_file() and path.stat().st_mtime >= since)
+        suffixes = ('.md', '.qmd', '.tex')
+        for base, recurse in ((root, False), (root / 'work', True)):
+            for folder, names, files in os.walk(base):
+                paths.update(Path(folder, name) for name in files if name.endswith(suffixes)
+                             and Path(folder, name).is_file() and Path(folder, name).stat().st_mtime >= since)
+                if not recurse:
+                    break
     return paths
 
 

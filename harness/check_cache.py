@@ -65,7 +65,10 @@ SLOW = {'data-intake', 'figures', 'dashboard', 'empirical-analysis', 'empirical-
 MODULE = re.compile(r'^\s*(?:from|import)\s+([A-Za-z_][\w.]*)', re.M)
 BROAD = {'skills', 'docs', 'runtime', 'registry', 'quality', 'hooks', 'scripts', 'harness', 'tex', 'profiles', 'references'}
 SHARED_PROSE = {'harness/slop.py', 'quality/slop_rules.json', 'quality/lexicon_whitelist.json', 'quality/japanese_paths.txt',
-                'harness/tests/regulated_probes.json'}
+                'harness/tests/regulated_probes.json',
+                # The research-execution checks reach the hook only through static imports; hook-tests and
+                # conduct-tests run it.
+                'hooks/check.py', 'hooks/conduct.py', 'quality/conduct_rules.json', 'runtime/WRITING.md'}
 LITERAL = re.compile(r'''["']([A-Za-z0-9_./-]{3,})["']''')
 
 

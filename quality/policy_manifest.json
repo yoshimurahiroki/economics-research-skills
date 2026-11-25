@@ -23,7 +23,7 @@
     },
     "dictionary": {
       "path": "quality/slop_rules.json",
-      "sha256": "7f695659f9ba4518b5daccd2a2ffe212b919568a6b2ce54fb045fbc0ae2b71dd"
+      "sha256": "3fadd8b11ab5ba66dd1fd675a6ff60f54c815a7121b3f2eb53c7370f56df7169"
     },
     "local_checks": {
       "path": "harness/local_checks.py",
@@ -1071,7 +1071,7 @@
     },
     "resource:slop-tool": {
       "path": "harness/slop.py",
-      "sha256": "23aefd3959f1a4d217fac6c5c72c9e2c83c8b24e21e770a42f0c1ba74d4c5b19"
+      "sha256": "4339283740500d05b7c71d738ed472acfae4edf03701053557f3e54383994e90"
     },
     "resource:source-discovery": {
       "path": "skills/econ-literature/references/source-discovery.md",

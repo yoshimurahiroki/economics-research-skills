@@ -86,7 +86,7 @@ def dictionary():
 def delivery_policy(policy=None):
     policy = dictionary() if policy is None else policy
     return {**policy, 'sourced_block_quotes': True, 'rules': [
-        {key: value for key, value in rule.items() if key != 'delivery_only'}
+        {key: value for key, value in rule.items() if key not in ('delivery_only', 'base_pattern')}
         | {'action': rule.get('delivery_action', rule['action'])}
         for rule in policy['rules']
     ]}
@@ -616,6 +616,8 @@ def lexicon_matches(source, policy, action=None, *, spans=None):
         if (rule.get('delivery_only') or rule['language'].startswith('code-')
                 or action is not None and action != rule['action']):
             continue
+        if 'base_pattern' in rule:
+            rule = {**rule, 'pattern': rule['base_pattern']}
         if 'feature' in rule:
             contextual[rule['language']].append(rule)
             continue

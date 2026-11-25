@@ -187,6 +187,13 @@ def main():
     for rule, sentence in phrases.items():
         found = codes(conduct.prose_problems(sentence))
         assert rule in found, (rule, sentence, found)
+    slop = conduct.load_component('slop')
+    probes = json.loads((HERE.parent / 'harness/tests/regulated_probes.json').read_text(encoding='utf-8'))
+    for case in probes['delivery_pairs']:
+        findings = slop.prose_problems(case['fail'])
+        assert any(hit['rule'] == case['rule'] and hit.get('advice') for hit in findings), (case, findings)
+        assert not (findings := slop.prose_problems(case['pass'])), (case, findings)
+    print(f"FW8 delivery probes: {len(probes['delivery_pairs'])} rejected and {len(probes['delivery_pairs'])} accepted")
     assert 'ja-read-calque' in codes(conduct.prose_problems('市場が織り込む前提を読む。'))
     assert 'ja-read-calque' not in codes(conduct.prose_problems('指定された論文の本文を読む。'))
     run = codes(conduct.prose_problems('取込処理を追加した。キーの検査を照合した。標本の脱落数を更新した。'))

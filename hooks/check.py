@@ -1467,6 +1467,7 @@ def main(event):
             and (stripped.endswith(('？', '?')) or
                  re.match(r'なぜ|どれ|どの|何|どう|(?:why|which|what)\b', stripped, re.I)))
         state['progress_files'] = conduct.progress_snapshot(prompt, cwd)
+        conduct.open_scope(state['project'], prompt, pause=state['pause'], question=state['question_prompt'])
         state['turn_start'] = time.time()
         save_state(session, state)
     role = role or state.get('scope', 'research')

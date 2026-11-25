@@ -51,6 +51,13 @@ DIRTY = re.compile(r'(?:作業ツリー差分|working-tree changes)\D{0,4}(\d+)'
 PUSH = re.compile(r'push|プッシュ|リモート|\borigin/', re.I)
 MAIN = re.compile(r'\b(?:main|master)\b\s*(?:に|へ|への)?\s*(?:統合|マージ|反映|merge)|\b(?:merged?|integrated)\s+(?:in)?to\s+(?:main|master)\b', re.I)
 RECOMMEND = re.compile(r'推奨|\brecommend', re.I)
+TOTAL_SCOPE = re.compile(r'全部|すべて|全て|漏れなく|残らず|徹底|隅々|\b(?:everything|exhaustive(?:ly)?|thoroughly)\b', re.I)
+DEFERRAL = re.compile(
+    r'未確認|未判定|未読|未着手|未実施|読んでいません|確認していません|確認できていません|判定していません|実施していません'
+    r'|後回し|別途|次回|次に[^。\n]{0,40}(?:読み|判定|確認|進め|実施|行い)ます|\b(?:not yet|have not|haven\'t|still need to)\b', re.I)
+USER_DECISION = re.compile(r'決めてください|ご判断|判断をお願い|選んでください|ご確認ください|承認して|教えてください|[？?]\s*$', re.M)
+SCOPE_HOURS = 24
+MAX_SCOPE_RETURNS = 3
 HOST_ROUTE_CLAIM = re.compile(r'Codex\s*が使えないので\s*GitHub\s*に保存できません|'
                               r'\b(?:cannot|can.t) save to GitHub because Codex is unavailable\b', re.I)
 REAPPROVAL = re.compile(r'同じファイルを同じ(?:枝|ブランチ)に保存して(?:よい|いい)ですか|'
@@ -679,6 +686,56 @@ def turn_rule(cwd, state):
     return None
 
 
+def scope_path():
+    return base_dir() / 'scope.json'
+
+
+def scope_read():
+    try:
+        return json.loads(scope_path().read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+
+
+def scope_write(rows):
+    try:
+        scope_path().parent.mkdir(parents=True, exist_ok=True)
+        scope_path().write_text(json.dumps(rows, ensure_ascii=False), encoding='utf-8')
+    except OSError:
+        pass
+
+
+def open_scope(project, prompt, *, pause=False, question=False):
+    """A request for everything stays open for the project until the user stops it or it expires."""
+    rows = scope_read()
+    if pause:
+        rows.pop(project, None)
+    else:
+        match = None if question else TOTAL_SCOPE.search(prompt)
+        if not match:
+            return
+        sentences = re.split(r'(?<=[。．！？!?])|\n', prompt)
+        quote = next((x.strip() for x in sentences if TOTAL_SCOPE.search(x)), match.group(0))
+        rows[project] = {'request': quote[:160], 'at': time.time()}
+    scope_write(rows)
+
+
+def scope_problems(message, project, state):
+    """While a request for everything is open, a final message may not report work as unread, unchecked or left for later."""
+    row = scope_read().get(str(project))
+    if not row or state.get('pause') or state.get('question_prompt') or time.time() - row['at'] > SCOPE_HOURS * 3600:
+        return []
+    found = sorted({match.group(0) for match in DEFERRAL.finditer(message)})
+    lang = 'ja' if re.search(r'[\u3040-\u30ff\u4e00-\u9fff]', message) else 'en'
+    remaining = dict(sections(message)).get(REPORT[lang][4], '')
+    counted = COUNT.match(remaining)
+    if counted and int(counted.group(1)) and not found:
+        found = [f'残り{counted.group(1)}件']
+    if not found or USER_DECISION.search(message):
+        return []
+    return [{'code': 'TOTAL_SCOPE_OPEN', 'request': row['request'], 'found': found[:6]}]
+
+
 def stop(message, cwd, state):
     """Coordinator Stop: produce a hook result and update state['conduct'] in place."""
     shot = state.get('snapshot') or {}
@@ -695,9 +752,17 @@ def stop(message, cwd, state):
         problems = lint_report(message, cwd, since=since, state=state, repository=repository, runs=runs)
     else:
         problems = prose_problems(message)
+    counts = state.setdefault('conduct', {})
+    scope = scope_problems(message, root or Path(cwd).resolve(), state)
+    if scope and counts.get('TOTAL_SCOPE_OPEN', 0) < MAX_SCOPE_RETURNS:
+        counts['TOTAL_SCOPE_OPEN'] = counts.get('TOTAL_SCOPE_OPEN', 0) + 1
+        reason = {'status': 'blocked', 'code': 'TOTAL_SCOPE_OPEN', 'problems': scope,
+                  'instruction': 'The request covers everything. Do the work the message reports as unread, unchecked '
+                                 'or left for later now, then report what was done. Stop only for a decision that '
+                                 'only the user can make, and state that decision as a question.'}
+        return {'decision': 'block', 'reason': json.dumps(reason, ensure_ascii=False)}
     if not problems:
         return {}
-    counts = state.setdefault('conduct', {})
     blocking = [p for p in problems if p['code'] == 'RESULT_OPENER' or counts.get(key(p), 0) < MAX_RETURNS]
     passed = [p for p in problems if p not in blocking]
     record(passed, cwd)

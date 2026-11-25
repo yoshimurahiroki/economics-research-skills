@@ -83,11 +83,11 @@
     },
     "resource:conduct-rules": {
       "path": "quality/conduct_rules.json",
-      "sha256": "2b0ba00fbfdf549da5512a4089e8aac94acd6d953a477ec08e6710210809f0a4"
+      "sha256": "cbc7d890530f20e997435d367aca54a218d3f9d7682a603172686bcff770a7ed"
     },
     "resource:conduct-tool": {
       "path": "hooks/conduct.py",
-      "sha256": "f3c56d8195113703db0be55820b7a565f5db4337172f3548ee02d687f43ef0c2"
+      "sha256": "ee885750ec7cd3d8777caa98c3036a9b0f7e1916ab319e822cd0e129903169f8"
     },
     "resource:config-template-codex-example-toml": {
       "path": "docs/ai/config-templates/codex.example.toml",
@@ -403,7 +403,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "314b5f30001ec20a11131ef61b78ac26da4c55b52c534a274e0de0ac491aa800"
+      "sha256": "0648fafea748aa1cea5729107255b654c2a65806db1e21c4ff0a4d1dda25c845"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",
@@ -791,7 +791,7 @@
     },
     "resource:project-instructions": {
       "path": "docs/ai/project_instructions.txt",
-      "sha256": "66260b17463b3223ec5b7afb2fef1f53df76b0bff36fbc8d78ba366196007cfe"
+      "sha256": "0753c72ce2d85508b9822ed60f215b6330365525b2bf63d1945d9ca5da294424"
     },
     "resource:project-practice": {
       "path": "skills/project-work/references/practice.md",

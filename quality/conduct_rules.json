@@ -142,6 +142,20 @@
    "action": "flag",
    "category": "dismissal",
    "pattern": "\\b(?:that's|that[ \\t]+is)[ \\t]+(?:a[ \\t]+)?(?:leap|stretch)\\b|\\byou[ \\t]+may[ \\t]+have[ \\t]+misunderstood\\b|\\bthat[ \\t]+(?:is|was)[ \\t]+not[ \\t]+what[ \\t]+I[ \\t]+meant\\b|\\bto[ \\t]+be[ \\t]+fair\\b|\\bin[ \\t]+my[ \\t]+defen[cs]e\\b"
+  },
+  {
+   "id": "conduct-ja-unfinished_report",
+   "language": "ja",
+   "action": "flag",
+   "category": "unfinished_report",
+   "pattern": "未(?:確認|判定|検証|点検|検査|読|着手|実施|完了|解決|対応|調査|評価|実行|検討|反映)|(?:確認|判定|検証|点検|検査|調査|実施|対応|実行|評価|反映|検討)(?:し|でき)て(?:い(?:ません|ない|なかった)|おりません)|読(?:んで|めて)い(?:ません|ない|なかった)|後回し|今後の課題|残(?:り)?の課題|別途(?:確認|検討|対応|実施|判断)"
+  },
+  {
+   "id": "conduct-en-unfinished_report",
+   "language": "en",
+   "action": "flag",
+   "category": "unfinished_report",
+   "pattern": "\\b(?:unverified|unchecked|unreviewed|untested|unread|undetermined|unresolved)\\b|\\b(?:have|has|did)[ \\t]+not[ \\t]+(?:yet[ \\t]+)?(?:verify|verified|check|checked|read|review|reviewed|confirm|confirmed|examine|examined|test|tested|determine|determined)\\b|\\b(?:haven't|hasn't|didn't)[ \\t]+(?:yet[ \\t]+)?(?:verified|checked|read|reviewed|confirmed|examined|tested|determined|verify|check|review|confirm|examine|test|determine)\\b|\\bnot[ \\t]+yet[ \\t]+(?:verified|checked|read|reviewed|confirmed|examined|tested|determined)\\b|\\bleft[ \\t]+for[ \\t]+later\\b"
   }
  ]
 }

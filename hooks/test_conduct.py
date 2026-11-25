@@ -180,6 +180,8 @@ def main():
         'conduct-en-check_deferral': 'Further testing would settle the price.',
         'conduct-ja-dismissal': 'その推論はかなり飛躍しています。',
         'conduct-en-dismissal': "That's a stretch.",
+        'conduct-ja-unfinished_report': 'hook-tests の40件は未確認です。',
+        'conduct-en-unfinished_report': 'The registry reads are unverified.',
     }
     for rule, sentence in phrases.items():
         found = codes(conduct.prose_problems(sentence))
@@ -263,6 +265,26 @@ def main():
     assert conduct.lint_brief(quoted) == [], conduct.lint_brief(quoted)
     assert any(p.get('line') == 2 for p in conduct.lint_brief(quoted.replace('出典：ユーザー（2026-11-20）', '')))
     assert 'HYPOTHESIS_TEST' in codes(conduct.lint_brief(brief.replace('判定条件', '条件')))
+    project = str(root)
+    conduct.open_scope(project, '検査を全部点検して最適化しろ。')
+    assert conduct.scope_read()[project]['request'] == '検査を全部点検して最適化しろ。'
+    deferred = '点検しました。ただし hook-tests の40件は未確認です。'
+    assert [p['code'] for p in conduct.scope_problems(deferred, root, {})] == ['TOTAL_SCOPE_OPEN']
+    assert conduct.scope_problems('次に残りの検査を読みます。', root, {})
+    assert conduct.scope_problems('点検を終えました。外した検査は3件です。', root, {}) == []
+    assert conduct.scope_problems(deferred + '続けてよいですか？', root, {}) == []
+    assert conduct.scope_problems(deferred, root, {'question_prompt': True}) == []
+    assert conduct.scope_problems(deferred, root, {'pause': True}) == []
+    assert conduct.scope_problems(deferred, Path(tempfile.mkdtemp()), {}) == []
+    state = {}
+    blocked = [conduct.stop(deferred, root, state) for _ in range(conduct.MAX_SCOPE_RETURNS + 1)]
+    assert [row.get('decision') for row in blocked[:-1]] == ['block'] * conduct.MAX_SCOPE_RETURNS
+    assert 'TOTAL_SCOPE_OPEN' in blocked[0]['reason'] and state['conduct']['TOTAL_SCOPE_OPEN'] == conduct.MAX_SCOPE_RETURNS
+    conduct.open_scope(project, '中断して', pause=True)
+    assert project not in conduct.scope_read()
+    conduct.open_scope(project, 'なぜ全部やらないのか', question=True)
+    assert project not in conduct.scope_read()
+    print('total-scope gate: deferrals blocked, user decisions, questions and pause pass')
     print('conduct tests passed')
 
 

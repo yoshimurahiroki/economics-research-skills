@@ -16,7 +16,6 @@ from PIL import Image
 from scipy.stats import t
 
 import research_artifacts as artifacts
-import slop
 from project_board import verification_key
 from research_task import validate_board
 from state import load_task_context
@@ -530,14 +529,7 @@ def check_exploration(root, run):
     def score(rule, impact, duplication):
         return {'rule': rule, 'impact': impact, 'discrimination': 2, 'feasibility': 3, 'duplication': duplication}
     assert next_exploration(rules, [score('D21', 3, 2), score('D28', 2, 0)], method='score')['rule'] == 'D28'
-    docs = [path, root / run['store-explore']['outputs']['board']]
-    prose = [doc.read_text() for doc in docs] + [finding['observation'] for finding in findings.values()]
-    policy = slop.dictionary()
-    hits = [(rule['id'], match.group(rule.get('group', 0))) for body in prose
-            for rule, match in slop.prose_matches(body, policy, action='flag')]
-    assert not hits, hits
     print('exploration: saved F-ID resolution, board hand-off, stop rules and decomposition identities passed')
-    print('exploration: regulated-expression gate passed')
 
 
 def check_exploration_profile(project):

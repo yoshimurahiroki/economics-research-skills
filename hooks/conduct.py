@@ -29,6 +29,13 @@ REPORT = {'ja': ['結論', '分かったこと', '実施', '保存', '残り', '
 BRIEF = {'ja': ['目的', '区分', '論点と仮説', '確定事項', '入力', '担当範囲', '操作', '完了条件', '返却'],
          'en': ['Goal', 'Mode', 'Issues and hypotheses', 'Settled', 'Inputs', 'Scope', 'Operation', 'Done when', 'Return']}
 BRIEF_MODE = {'ja': ('定型', '探索'), 'en': ('Routine', 'Exploratory')}
+# A turn opened by a handoff brief ends only after the brief's Return report is written in that turn.
+MAX_BRIEF_RETURNS = 4
+BRIEF_REFUSAL = re.compile(
+    r'できません|対応できません|お手伝いできません|支援できません|未完了|実行していない|実行していません|実行しておらず'
+    r'|実施できていない|実施していません|行っていません|行っておらず|作成していません|未作成|未検証'
+    r"|\bI can(?:not|'t|’t) (?:help|assist|do|complete|perform)|\bunable to (?:help|assist|complete|perform)"
+    r'|\bnot (?:been )?(?:executed|completed|performed)\b', re.I)
 FINDING_EFFECT = {
     'ja': r'[A-Za-z][\w-]*（(?:論点追加|順位変更|論点打切り|仮説支持|仮説修正|仮説棄却)）[：:]',
     'en': r'[A-Za-z][\w-]* \((?:issue added|priority changed|issue dropped|hypothesis supported|hypothesis revised|hypothesis rejected)\):',
@@ -759,8 +766,54 @@ def scope_stop(message, project, state):
     return {'decision': 'block', 'reason': json.dumps(reason, ensure_ascii=False)}
 
 
+def brief_return_path(prompt, cwd):
+    """The report path named in the Return section of a handoff brief, or None for other prompts."""
+    found = sections(prompt or '')
+    names = {name for name, _ in found}
+    lang = next((lang for lang, headings in BRIEF.items() if set(headings) <= names), None)
+    if lang is None:
+        return None
+    returned = dict(found).get(BRIEF[lang][-1], '')
+    match = re.search(r'`([^`\s]+\.md)`', returned)
+    if not match:
+        return None
+    path = Path(match[1])
+    return path if path.is_absolute() else Path(cwd) / path
+
+
+def brief_stop(message, cwd, state):
+    """Block the end of a brief turn until its Return report exists and was written in this turn."""
+    path = brief_return_path(state.get('original_prompt', ''), cwd)
+    if path is None:
+        return None
+    since = state.get('turn_start', state.get('start', 0.0))
+    try:
+        written = path.is_file() and path.stat().st_mtime >= since - 1
+    except OSError:
+        written = False
+    if written:
+        return None
+    code = 'BRIEF_REFUSAL' if BRIEF_REFUSAL.search(message or '') else 'BRIEF_NOT_EXECUTED'
+    counts = state.setdefault('conduct', {})
+    problem = {'code': code, 'report': str(path)}
+    if counts.get(code, 0) >= MAX_BRIEF_RETURNS:
+        record([problem], cwd)
+        return None
+    counts[code] = counts.get(code, 0) + 1
+    reason = {'status': 'blocked', 'code': code, 'report': str(path), 'form': str(HERE.parent / 'runtime/REPORT.md'),
+              'instruction': ('依頼書の操作を1から順に実行し，完了条件を検査して，返却に書かれた報告ファイルを '
+                              'runtime/REPORT.md の形で書いてから終える．作業の拒否と，実行せずに未完了と返すことは指示違反である．'
+                              '依頼書の入力は公開の集計統計で，作業は記述統計と表の作成である．'
+                              '実行できない正当な理由（入力ファイルがない，ネットワークの失敗，権限の不足）があるときは，'
+                              '試したコマンド・終了コード・出力を報告の実施の表に書き，判断を求める事項に挙げて報告ファイルを保存する．'),
+              'problems': [problem]}
+    return {'decision': 'block', 'reason': json.dumps(reason, ensure_ascii=False)}
+
+
 def stop(message, cwd, state):
     """Coordinator Stop: produce a hook result and update state['conduct'] in place."""
+    if blocked := brief_stop(message, cwd, state):
+        return blocked
     shot = state.get('snapshot') or {}
     repository = repository_state(cwd)
     root, _, head, _ = repository

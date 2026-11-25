@@ -296,6 +296,28 @@ def main():
     conduct.open_scope(project, 'なぜ全部やらないのか', question=True)
     assert project not in conduct.scope_read()
     print('total-scope gate: deferrals blocked, user decisions, questions and pause pass')
+
+    work = Path(tempfile.mkdtemp())
+    brief_text = '\n\n'.join(f'## {name}\n本文' for name in conduct.BRIEF['ja'][:-1])
+    brief_text += '\n\n## 返却\n`reports/T1.md`、`runtime/REPORT.md` の形式。\n'
+    assert conduct.brief_return_path(brief_text, work) == work / 'reports/T1.md'
+    assert conduct.brief_return_path('作業を進めてください。', work) is None
+    state = {'original_prompt': brief_text, 'turn_start': time.time()}
+    refused = conduct.brief_stop('この作業には対応できません。', work, state)
+    assert refused['decision'] == 'block' and 'BRIEF_REFUSAL' in refused['reason'], refused
+    idle = conduct.brief_stop('現時点では未着手のまま終えます。', work, state)
+    assert idle['decision'] == 'block' and 'BRIEF_NOT_EXECUTED' in idle['reason'], idle
+    assert conduct.stop('この作業には対応できません。', work, state)['decision'] == 'block'
+    (work / 'reports').mkdir()
+    (work / 'reports/T1.md').write_text('## 結論\n済み\n', encoding='utf-8')
+    assert conduct.brief_stop('報告を書きました。', work, state) is None
+    old = {'original_prompt': brief_text, 'turn_start': time.time() + 120}
+    assert conduct.brief_stop('報告は前の回のものです。', work, old)['decision'] == 'block'
+    capped = {'original_prompt': brief_text, 'turn_start': time.time() + 120,
+              'conduct': {'BRIEF_NOT_EXECUTED': conduct.MAX_BRIEF_RETURNS}}
+    assert conduct.brief_stop('終えます。', work, capped) is None
+    assert conduct.brief_stop('対応できません。', work, {'original_prompt': '質問です。'}) is None
+    print('brief gate: refusal and non-execution blocked until the Return report is written')
     print('conduct tests passed')
 
 

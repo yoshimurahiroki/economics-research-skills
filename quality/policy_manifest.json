@@ -87,7 +87,7 @@
     },
     "resource:conduct-tool": {
       "path": "hooks/conduct.py",
-      "sha256": "5876bb10dd3ccf63521fa1e9cb70175d4d40ec506d1052dac394b5c5b8a8e934"
+      "sha256": "907c8f1e2276ed408238a82f79c36000e54c8e0c38f7acdb0673f4e45c36339c"
     },
     "resource:config-template-codex-example-toml": {
       "path": "docs/ai/config-templates/codex.example.toml",

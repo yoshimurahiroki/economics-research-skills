@@ -391,7 +391,7 @@
     },
     "resource:handoff-form": {
       "path": "runtime/HANDOFF.md",
-      "sha256": "b11a61c1cff471bd123cdb87733cb69c6780ca109bc9f770dc3fb851299eaf34"
+      "sha256": "bde5dfd89cad43255dfe97338e3fe9453d9c4da878afdb046ae85cb50305626e"
     },
     "resource:hook-client": {
       "path": "harness/client.py",

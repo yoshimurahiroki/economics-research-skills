@@ -142,7 +142,7 @@ check: PIXI_PYTHON = $(CHECK_PYTHON)
 check: export CHECK_PY = $(CHECK_PYTHON)
 check: SHELL := ./harness/promotion.py
 check:
-	@set -eu; mkdir -p "$(dir $(CHECK_RESULT))"; \
+	@set -eu; mkdir -p "$(dir $(CHECK_RESULT))"; CHECK_RUN=$$(date +%s%N); export CHECK_RUN; \
 	result_file=$$(mktemp "$(CHECK_RESULT).XXXXXX"); trap 'rm -f -- "$$result_file"' EXIT; \
 	if python3 harness/check_cache.py warm \
 	  && { python3 harness/check_cache.py hit-all || { true \
@@ -168,7 +168,7 @@ check:
 	  && { python3 harness/check_cache.py hit curation || { $(PIXI_PYTHON) harness/research_curation.py check --root "$$CURATION_PROJECT" && python3 harness/check_cache.py save curation; }; } && { python3 harness/check_cache.py hit publication-curation || { $(PIXI_PYTHON) harness/check_research_publication.py --curation && python3 harness/check_cache.py save publication-curation; }; } \
 	  && { python3 harness/check_cache.py hit replication || { $(PIXI_PYTHON) harness/check_replication_and_tasks.py && python3 harness/check_cache.py save replication; }; } \
 	  && { python3 harness/check_cache.py hit task-board || { $(PIXI_PYTHON) harness/research_task.py board --check && python3 harness/check_cache.py save task-board; }; } \
-	  && { python3 harness/check_cache.py hit notices || { $(PIXI_PYTHON) harness/notices_check.py && python3 harness/check_cache.py save notices; }; }; }; then \
+	  && { python3 harness/check_cache.py hit notices || { $(PIXI_PYTHON) harness/notices_check.py && python3 harness/check_cache.py save notices; }; }; }; }; then \
 		result=0; printf '%s\n' 'make check: passed' > "$$result_file"; \
 	else \
 		result=$$?; printf 'make check: failed (exit %s)\n' "$$result" > "$$result_file"; \

@@ -1013,6 +1013,81 @@ def thin_sentences(source, limit=THIN_SENTENCE, label=THIN_LABEL):
     return found
 
 
+LONG_SENTENCE = 90
+NO_CHAIN = 5
+NOUN_NO = re.compile(r'(?<=[一-龠ァ-ヶー0-9A-Za-z）)])の(?=[一-龠ァ-ヶA-Za-z0-9（(])')
+KOTO_DE_ARU = re.compile(r'^[^，、]{0,30}?[はが][，、].{30,}こと(?:である|です)$')
+OPENING_SHARE = 0.4
+OPENING_SECTION = 5
+
+
+def prose_sentences(source, *, list_exempt=None):
+    """(section, line, sentence) for every Japanese prose or bullet sentence; headings, tables, quotes and code stay out."""
+    visible = masked_prose(source, {'allowlist': [], 'sourced_block_quotes': True})
+    section = 0
+    for number, line in enumerate(visible.splitlines(), 1):
+        text = line.strip()
+        if text.startswith('#'):
+            section += 1
+            continue
+        if not text or text.startswith(('|', '>', '<!--', '$$', '!')) or (list_exempt and list_exempt(number)):
+            continue
+        text = re.sub(r'^(?:[-*+]|\d+[.)])[ \t]+', '', text)
+        text = re.sub(r'^\*\*[^*\n]*\*\*[ \t]*', '', text)
+        for sentence in re.split(r'[。．！？]', text):
+            sentence = sentence.strip()
+            if len(re.findall(r'[ぁ-んァ-ヶ一-龠]', sentence)) >= 8:
+                yield section, number, sentence
+
+
+def long_sentences(source, limit=LONG_SENTENCE, *, list_exempt=None):
+    """Flag Japanese sentences longer than `limit` characters."""
+    sizes = [(number, sentence, len(re.sub(r'\s', '', sentence)))
+             for _, number, sentence in prose_sentences(source, list_exempt=list_exempt)]
+    return [row('ja-long-sentence', number, f'{size}字：{sentence[:40]}。') for number, sentence, size in sizes if size > limit]
+
+
+def no_chains(source, limit=NO_CHAIN, *, list_exempt=None):
+    """Flag Japanese sentences that join `limit` or more noun phrases with の."""
+    return [row('ja-no-chain', number, f'の{len(NOUN_NO.findall(sentence))}回：{sentence[:50]}。')
+            for _, number, sentence in prose_sentences(source, list_exempt=list_exempt)
+            if len(NOUN_NO.findall(sentence)) >= limit]
+
+
+def koto_de_aru(source, *, list_exempt=None):
+    """Flag a topic plus a long clause closed by 「ことである」."""
+    return [row('ja-koto-de-aru', number, sentence[:50] + '。')
+            for _, number, sentence in prose_sentences(source, list_exempt=list_exempt) if KOTO_DE_ARU.match(sentence)]
+
+
+LABEL_TOPIC = re.compile(r'^(?:[^，、。]{0,10}[のな])?(?:論点|問題|課題|目的|意義|狙い|焦点|争点|要点|結論|理由|原因|特徴|違い|意味|主張)(?:は|とは)[，、]')
+
+
+def label_topics(source, *, list_exempt=None):
+    """Flag a sentence whose subject is a label such as 論点 or 理由 and whose predicate restates the content."""
+    return [row('ja-label-topic', number, sentence[:50] + '。')
+            for _, number, sentence in prose_sentences(source, list_exempt=list_exempt)
+            if LABEL_TOPIC.match(sentence) and not (len(sentence) <= THIN_LABEL and THIN_COPULA.fullmatch(sentence))]
+
+
+def opening_share(source, share=OPENING_SHARE, size=OPENING_SECTION, *, list_exempt=None):
+    """Flag a section whose sentences open with one subject phrase in `share` or more of its sentences."""
+    settings = dictionary()['japanese_prose']
+    sections = {}
+    for section, number, sentence in prose_sentences(source, list_exempt=list_exempt):
+        sections.setdefault(section, []).append((number, sentence))
+    found = []
+    for group in sections.values():
+        if len(group) < size:
+            continue
+        phrases = [opening_subject(sentence, settings) for _, sentence in group]
+        top = Counter(phrase for phrase in phrases if phrase).most_common(1)
+        if top and top[0][1] / len(group) >= share and top[0][1] >= 3:
+            number = next(number for (number, _), phrase in zip(group, phrases) if phrase == top[0][0])
+            found.append(row('ja-opening-share', number, f'{top[0][0]}で始まる文が{len(group)}文中{top[0][1]}文。'))
+    return found
+
+
 def da_endings(source):
     """Flag the sentence-final copula in Japanese research prose."""
     visible = masked_prose(source, {'allowlist': [], 'sourced_block_quotes': True})
@@ -1027,7 +1102,10 @@ def ja_rhythm(source, *, list_exempt=None, slide_lists=False, thin_source=None):
     found = (ending_runs(source) + noun_chains(source, list_exempt=list_exempt) + short_runs(source)
              + read_calques(source, list_exempt=list_exempt)
              + da_endings(source) + opening_runs(source)
-             + thin_sentences(source if thin_source is None else thin_source))
+             + thin_sentences(source if thin_source is None else thin_source)
+             + long_sentences(source, list_exempt=list_exempt) + no_chains(source, list_exempt=list_exempt)
+             + koto_de_aru(source, list_exempt=list_exempt) + label_topics(source, list_exempt=list_exempt)
+             + opening_share(source, list_exempt=list_exempt))
     if not slide_lists:
         found.extend(bullet_rhythm(source, exempt=list_exempt))
     advice = dictionary()['japanese_prose']['advice']

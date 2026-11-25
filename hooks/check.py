@@ -616,6 +616,10 @@ PROSE_REPAIR_INSTRUCTION = (
     'For ja-ending-run, vary sentence endings and use the same connectives where those relations hold. '
     'Put parallel items in a bullet list. For a ja-noun-chain sentence, open the noun list into '
     'clauses with a subject and a verb. For a ja-thin-sentence, give the sentence its reason, size or condition in one clause, or move parallel short items into a bullet list. '
+    'For ja-long-sentence, ja-no-chain and ja-koto-de-aru, split the sentence in two, state each relation with a verb '
+    'and drop each の that only joins nouns; show a computation as an equation block. '
+    'For ja-label-topic, make the actor the subject and state what it does. '
+    'For ja-opening-share, vary the subject or merge parallel actions into one sentence or a bullet list. '
     'For example, rewrite the finding about unfinished installations as '
     '「工事完了前に承認された支払いを完了件数に数えた」.'
 )

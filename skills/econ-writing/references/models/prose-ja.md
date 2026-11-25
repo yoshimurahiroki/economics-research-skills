@@ -6,7 +6,7 @@
 
 <!-- ers-slot {"slot":"abstract","primary_message_id":"abstract","message_role":"answer","exhibit_ids":[],"quantities":[{"id":"incarceration_kept","role":"main"},{"id":"incarceration_removed","role":"main"},{"id":"mvpf","role":"main"}]} -->
 
-本稿は，1996年の福祉改革を用いて受給打ち切りの効果を推定する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．打ち切られた若者の刑事訴追の増加は，両群のSSI受給率の差が縮んだ後も続く．不利な立場の若者が失った所得を合法的な手段で補えば，給付を削減した政府は財政支出を節約できる．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．
+本稿は，1996年の福祉改革を用いて受給打ち切りの効果を推定する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の審査を課した．それ以前の対象者には，従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．打ち切られた若者の刑事訴追の増加は，両群のSSI受給率の差が縮んだ後も続く．不利な立場の若者が失った所得を合法的な手段で補えば，給付を削減した政府は財政支出を節約できる．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．
 
 ## 1. はじめに
 
@@ -18,7 +18,7 @@
 
 <!-- ers-move {"slot":"intro_method","primary_message_id":"intro_method","message_role":"comparison","exhibit_ids":[],"quantities":[]} -->
 
-識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．
+識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は，刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）を使う．社会保障局の給付・所得記録をこの記録と接続し，各コホートを18歳から38歳まで追跡する．
 
 <!-- ers-move {"slot":"intro_findings","primary_message_id":"intro_findings","message_role":"answer","exhibit_ids":[],"quantities":[{"id":"charges_kept","role":"main"},{"id":"charges_removed","role":"main"},{"id":"incarceration_kept","role":"summary"},{"id":"incarceration_removed","role":"summary"}]} -->
 

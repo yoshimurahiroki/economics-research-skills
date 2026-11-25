@@ -214,6 +214,13 @@ def main():
             assert findings[0]['text'].endswith(sentence), (case['id'], findings)
             assert not (findings := conduct.prose_problems(case['repaired'])), (case['id'], findings)
     print(f'FW6 ja-thin-sentence: {len(thin_cases)} fixed cases and their repairs passed')
+    rhythm_cases = json.loads((fixture_dir / 'fz2-rhythm-ja.json').read_text(encoding='utf-8'))
+    for case in rhythm_cases:
+        findings = conduct.prose_problems(case['fail'])
+        assert [hit['rule'] for hit in findings] == case['expected'], (case['id'], findings)
+        assert all(hit.get('advice') for hit in findings), (case['id'], findings)
+        assert not (findings := conduct.prose_problems(case['pass'])), (case['id'], findings)
+    print(f'FZ2 sentence rhythm: {len(rhythm_cases)} cases rejected with advice and their repairs accepted')
     fixture_path = fixture_dir / 'fw3-round2-ja.json'
     fixture = json.loads(fixture_path.read_text(encoding='utf-8'))['fw5_conduct']
     lead = fixture['lead']

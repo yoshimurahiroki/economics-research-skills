@@ -577,7 +577,7 @@
                   "id": "economic_policy",
                   "label": {"ja": "（ア-a）経済学の論点と政策の論点", "en": "(a-a) Economic and policy issues"},
                   "topics": ["economics", "policy"],
-                  "prompt": {"ja": "経済学の論点は何か。政策の論点は何か。それぞれを一文で述べる。", "en": "What is the economic issue? What is the policy issue? Use one sentence for each."},
+                  "prompt": {"ja": "誰が何を比べて何を決めるか（経済学）。政策担当者は何を決めるか（政策）。それぞれを，行為者を主語にした一文で述べる。", "en": "What is the economic issue? What is the policy issue? Use one sentence for each."},
                   "cap": 2, "types": ["mechanism", "implication"]
                 },
                 {
@@ -722,7 +722,7 @@
                   "id": "economic_policy",
                   "label": {"ja": "（ア-a）経済学の論点と政策の論点", "en": "(a-a) Economic and policy issues"},
                   "topics": ["economics", "policy"],
-                  "prompt": {"ja": "経済学の論点は何か。政策の論点は何か。それぞれを一文で述べる。", "en": "What is the economic issue? What is the policy issue? Use one sentence for each."},
+                  "prompt": {"ja": "誰が何を比べて何を決めるか（経済学）。政策担当者は何を決めるか（政策）。それぞれを，行為者を主語にした一文で述べる。", "en": "What is the economic issue? What is the policy issue? Use one sentence for each."},
                   "cap": 2, "types": ["mechanism", "implication"]
                 },
                 {

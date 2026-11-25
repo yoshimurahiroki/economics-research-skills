@@ -54,6 +54,6 @@
 
 <!-- ers-slot {"slot":"incidence","primary_message_id":"incidence","message_role":"consequence","exhibit_ids":[],"quantities":[{"id":"mvpf","role":"main"},{"id":"mvpf_with_victims","role":"main"}]} -->
 
-収監の増加は，黒人の若者と親の所得が低い若者に集中するため，打ち切りは既存の収監の格差を広げる．
+打ち切りで増える収監は，黒人の若者と親の所得が低い若者に集中し，収監の既存の格差を広げる．
 
 若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．政府の純費用1ドルあたり，受給者に5.6ドルの価値が届く．被害の回避額を加えると16.1である．

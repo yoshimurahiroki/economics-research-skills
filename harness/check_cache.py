@@ -209,15 +209,19 @@ def record(name):
 
 
 def passed(name, fp):
-    if os.environ.get('CHECK_FULL') == '1':
-        return False
     row = record(name)
+    if os.environ.get('CHECK_FULL') == '1':
+        # A full run accepts the passes recorded by the same make invocation (CHECK_RUN) and no earlier ones,
+        # so the chain after the parallel warm-up does not run every step a second time.
+        run = os.environ.get('CHECK_RUN')
+        return bool(run) and row.get('run') == run and bool(row.get('ok')) and row.get('fp') == fp
     return bool(row.get('ok')) and row.get('fp') == fp
 
 
 def save(name, fp, seconds):
     STORE.mkdir(parents=True, exist_ok=True)
-    (STORE / f'{name}.json').write_text(json.dumps({'ok': True, 'fp': fp, 'seconds': round(seconds, 1)}))
+    row = {'ok': True, 'fp': fp, 'seconds': round(seconds, 1), 'run': os.environ.get('CHECK_RUN')}
+    (STORE / f'{name}.json').write_text(json.dumps(row))
 
 
 def run(name, python):

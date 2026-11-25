@@ -1,0 +1,13 @@
+{
+  "sentences": 51045,
+  "documents": 174,
+  "style": "plain (である調)",
+  "rates": {
+    "author_opening": 0.0001,
+    "paper_opening": 0.0044,
+    "connective_opening": 0.0923,
+    "passive_ending": 0.0788,
+    "copular_ending": 0.1338,
+    "past_ending": 0.1236
+  }
+}

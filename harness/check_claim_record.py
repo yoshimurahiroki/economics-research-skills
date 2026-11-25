@@ -294,15 +294,20 @@ def fw1_verdicts():
         raise AssertionError('Accepted Dahl’s result as a publication verdict')
     claim_record.check_verdict(ordered(cases['amaral'], cases['amaral_results']), 'ja', 'results')
     exemplar = claim_record.text_file(FIXTURES.parents[2] / EXEMPLAR)
-    verdict = exemplar.split('## 5. ', 1)[1].split('\n', 1)[1]
+    verdict = exemplar.split('## 5. ', 1)[1].split('\n', 1)[1].split('<!--')[0]
     sentences = [sentence for _, _, sentence, _ in slop.sentence_spans(verdict)]
-    good = ordered(sentences, cases['dahl_results'])
-    claim_record.check_verdict(good, 'ja', 'results')
-    for invalid in (good[:2], [good[0], *reversed(good[1:])]):
+    assert len(sentences) == 4, sentences
+    record = claim_record.read(FIXTURES / 'fr1-reading-ja.json')['record']
+    record['bibliography']['venue'] = 'American Economic Review'
+    good = ([('results', row('effect', 'estimate', cases['dahl_results']))]
+            + [('publication_verdict', row(f'verdict-{subtype}', 'verdict', sentence, subtype=subtype))
+               for subtype, sentence in zip(claim_record.STATUS_SUBTYPES, sentences)])
+    claim_record.check_verdict(good, 'ja', 'results', status='published', record=record)
+    for invalid in (good[:3], [good[0], *reversed(good[1:])]):
         try:
-            claim_record.check_verdict(invalid, 'ja', 'results')
+            claim_record.check_verdict(invalid, 'ja', 'results', status='published', record=record)
         except ValueError as exc:
-            assert 'at least two subtypes' in str(exc), exc
+            assert 'gap, design, consequence and status' in str(exc), exc
         else:
             raise AssertionError('Accepted incomplete or unordered verdict subtypes')
     print('FW1 publication verdict: Dahl rejected; Amaral and the exemplar passed')
@@ -751,8 +756,79 @@ def fw9_delivery():
     print('FW9 round-4 delivery: Chalfin 0/38, Moreno 0/31 (10 list claims), reading without lists passed; old Chalfin rejected')
 
 
+def fz3_standard():
+    """The second content standard: a verdict with gap, design, consequence and status; required types; tense; heading."""
+    record = claim_record.read(FIXTURES / 'fz3-standard-ja.json')['record']
+    ordered = claim_record.validate(record)
+    marked = '\n'.join(f"{claim['text']} <!-- c:{claim['id']} -->" for _, claim in ordered
+                       if claim['type'] not in claim_record.EXHIBITS)
+    body, trace = claim_record.check(record, marked)
+    assert trace['pass'] and '## 5. トップジャーナルに載りそうか' in body, trace
+    published = deepcopy(record)
+    published['publication_status'] = 'published'
+    published['bibliography']['venue'] = 'Review of Economic Studies'
+    published['slots']['publication_verdict'][-1]['text'] = '本論文はReview of Economic Studiesに載り，実際の逮捕から判断の価値を推定した点が，その貢献に当たる．'
+    published_body, published_trace = claim_record.check(
+        published, '\n'.join(f"{claim['text']} <!-- c:{claim['id']} -->" for _, claim in claim_record.validate(published)
+                             if claim['type'] not in claim_record.EXHIBITS))
+    assert published_trace['pass'] and '## 5. なぜトップジャーナルに載ったか' in published_body, published_trace
+
+    def verdict(record, subtype):
+        return next(claim for claim in record['slots']['publication_verdict'] if claim['subtype'] == subtype)
+
+    invalid = deepcopy(record)
+    gap = verdict(invalid, 'gap')
+    gap['text'], gap['numbers'] = '警察官が逮捕の費用を見積もって逮捕を選ぶ判断は，これまでの研究で残された．', []
+    reject(invalid, 'the gap names a prior study with its year')
+    invalid = deepcopy(record)
+    invalid['slots']['publication_verdict'] = [claim for claim in invalid['slots']['publication_verdict']
+                                               if claim['subtype'] != 'consequence']
+    reject(invalid, 'give gap, design, consequence and status claims in that order')
+    invalid = deepcopy(record)
+    design = verdict(invalid, 'design')
+    design['text'], design['numbers'] = 'ダラス警察の勤務表は，逮捕の費用が約35%変わる状況を作り，逮捕後の有罪率までその効果を確かめられる．', ['35%']
+    design['units'] = sorted(claim_record.units_in(design['text']))
+    reject(invalid, 'the publication verdict repeats a result or an exhibit')
+    invalid = deepcopy(record)
+    verdict(invalid, 'status')['text'] = '本論文は実際の逮捕から判断の価値を推定した点が，一流の経済誌が求める貢献に当たる．'
+    reject(invalid, 'the status names the venue NBER Working Paper')
+    invalid = deepcopy(record)
+    invalid['slots']['economic_value'] = [claim for claim in invalid['slots']['economic_value'] if claim['type'] != 'question']
+    reject(invalid, 'economic_value: record required types: question')
+    invalid = deepcopy(record)
+    invalid['slots']['case_selection'] = [claim for claim in invalid['slots']['case_selection'] if claim['type'] != 'mechanism']
+    reject(invalid, 'case_selection: record required types: mechanism')
+    invalid = deepcopy(record)
+    invalid['publication_status'] = 'accepted'
+    reject(invalid, 'publication_status: choose')
+
+    present = marked.replace('勤務の中ほどより約35%低かった．', '勤務の中ほどより約35%低い．')
+    assert present != marked
+    _, trace = claim_record.check(record, present)
+    assert any(item.get('code') == 'claim_content' and 'past form' in item.get('reason', '')
+               for item in trace['removed']), trace
+    print('FZ3 second content standard: verdict types, venue, required types, past form and headings by status passed')
+
+
+def fz4_native_style():
+    """A reading composed like English prose is stopped; the exemplars read like native economists' Japanese."""
+    old = claim_record.read(FIXTURES / 'fw9-round4-ja.json')['chalfin_delivered']
+    hits = slop.delivery_rhythm(old, 'chalfin.md')
+    expected = {'ja-author-subject', 'ja-connective-share', 'ja-ending-copula', 'ja-passive-share'}
+    found = {hit['rule'] for hit in hits if hit['rule'] in expected}
+    assert found == expected, (found, hits)
+    assert all(hit.get('advice') for hit in hits if hit['rule'] in expected), hits
+    for name in ('reading-exemplar-empirical-ja.md', 'reading-theory-ja.md', 'reading-metrics-ja.md'):
+        path = FIXTURES.parents[2] / EXEMPLAR.with_name(name)
+        native = {hit['rule'] for hit in slop.delivery_rhythm(claim_record.text_file(path), path)
+                  if hit['rule'] in expected | {'ja-ending-past'}}
+        assert not native, (name, native)
+    print('FZ4 native-style composition: author openers, connectives, passives and endings of an English-shaped reading rejected')
+
+
 def main():
     record_path = FIXTURES / 'p15-heller-record.json'
+
     old = FIXTURES / 'p15-heller-old.md'
     record = claim_record.read(record_path)
     ordered = claim_record.validate(record)
@@ -825,6 +901,8 @@ def main():
     fw5_genre_lists()
     fw7_round3()
     fw9_delivery()
+    fz3_standard()
+    fz4_native_style()
     for name, expected in (('fail', ['ja-da-ending']), ('pass', [])):
         path = FIXTURES / f'fz1-da-{name}-ja.md'
         hits = slop.delivery_rhythm(path.read_text(encoding='utf-8'), path)

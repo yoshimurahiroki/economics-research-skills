@@ -3897,7 +3897,7 @@
   "schema": "ers-scalar-trace-v1",
   "specification": {
     "path": "skills/econ-writing/references/models/quantities.json",
-    "sha256": "f40229069bfc1ff40cbeb520066bbf29b55a940ca86439bf2406105166943e82"
+    "sha256": "a16a4efc555f9e28263a432cd0d731b6a232cefcbc7a7dd4d31c5ff552fb1a57"
   },
   "template": {
     "sha256": "8abcb5c50b301321af709e021c3a529ff79e19b101ffc106a34efda5cde1b06c"

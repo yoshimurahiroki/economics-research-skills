@@ -620,6 +620,9 @@ PROSE_REPAIR_INSTRUCTION = (
     'and drop each の that only joins nouns; show a computation as an equation block. '
     'For ja-label-topic, make the actor the subject and state what it does. '
     'For ja-opening-share, vary the subject or merge parallel actions into one sentence or a bullet list. '
+    'For ja-author-subject, ja-connective-share and ja-passive-share, compose as a Japanese economist does: call the paper 本稿 or 本論文, '
+    'make the object the topic or use the passive for what the authors did, and open some sentences with an open connective. '
+    'For ja-ending-copula and ja-ending-past, state definitions and states with である and what the authors did or observed in the past form. '
     'For example, rewrite the finding about unfinished installations as '
     '「工事完了前に承認された支払いを完了件数に数えた」.'
 )

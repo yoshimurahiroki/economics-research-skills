@@ -36,7 +36,7 @@ lang: ja
 <!-- ers-slot {"slot":"completed","primary_message_id":"completed","message_role":"status","exhibit_ids":[],"quantities":[]} -->
 
 - 公表された費用項目から，打ち切り1件あたりの財政収支を再構成した．
-- 公表値の時期別の差（受給率と所得目的の訴追確率）を表にした．
+- 公表値の時期ごとの差（受給率と所得目的の訴追確率）を表にした．
 
 ## 現在の結果：SSAとCJARSの接続申請を準備中
 

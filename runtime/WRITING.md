@@ -32,6 +32,8 @@ Use the same retrieval tool at the unit being written:
 3. During rewriting, search again at the changed unit. A new compound noun, predicate or noun–verb combination receives a phrase lookup; a changed subject–predicate–object relation receives a sentence lookup; a changed paragraph argument receives a paragraph lookup. Copy the returned wording with the same kind of subject, action and object. Adapt the actual actors and quantities while expressing the economic relationship established in the worksheet. Reuse unchanged source expressions.
 4. Complete the existing finish review from the original question: a reader using its named objects can identify the two sides of every comparison, the outcome and the resulting action or finding. Replace compressed noun chains with those complete clauses. Delete tangential methodological discussion and warnings about claims or interpretations outside the request. Check each sentence against the adopted result and the source's full sentence. Use the task's economic names to state who acts, what the actor does or compares, the object and the resulting finding. Lead with the interpretation, scope or analytical result. Check each technical compound with its governing verb and name each pronoun's referent. Record the source IDs and copied expressions for each paragraph in Exemplars used; remove source comments from the public draft. Publish the edited draft through section 5. A marked passage follows the same local lookup and editing procedure.
 
+Settle the content, structure and order of the whole document and of each section before the wording, then write each sentence from that content in the composition of [native Japanese](#native-japanese-composition). The delivery checks compare author openers, open connectives, passives and copular and past endings with native economists' rates.
+
 Run retrieval sequentially. Papers use 「，．」, conversational answers 「、。」; slides follow the selected originals.
 
 ## 3. Expression rules
@@ -56,6 +58,42 @@ Run retrieval sequentially. Papers use 「，．」, conversational answers 「�
 | 値や推定についての`動かす` | `変える`または`変わる`を使う。 |
 
 For the magnitude of an empirical result, give the signed estimate and its standard error in the table. In prose, state the direction of the point estimate and explain the magnitude in the outcome’s terms.
+
+### Native Japanese composition
+
+Japanese research prose written from an English draft has a measurable shape. The baseline in `quality/native_baseline.json` counts it in 51,045 sentences of 174 Japanese economics documents written in である style, and the delivery checks compare a finished document with it.
+
+| Feature | Native economists | Readings written from English |
+|---|---|---|
+| Sentences that open with the authors as subject | 0.01% | 23% |
+| Sentences that open with a connective the lexicon leaves open | 9% | 0.3% |
+| Sentences that end in the passive | 7.9% | 0.3% |
+| Sentences that end in である, となる or に当たる | 13% | 6% |
+| Sentences that end in the past form | 12% | 20% |
+
+#### Content first, wording second
+
+Settle the content before the wording, for the whole document and again for each section: the question each section answers, the claims in their order, the relation of each claim to the one before it, and the numbers with their sources. Freeze that content. Then write each sentence in Japanese from the content, with the English draft out of view. A change of content reopens the first step, and a change of wording stays in the second.
+
+#### Composition
+
+- Call the paper itself 本稿 or 本論文. Name the authors once in a paragraph, and open at most one sentence in ten with 著者は.
+- Say what the authors did by making the object the topic or by the passive: 「データは…から作られた」「推定値は…と比べられる」. The subject can stay unwritten when the previous sentence supplies it.
+- Join sentences with the connectives that the lexicon leaves open: したがって, そのため, このため, ここで, 例えば, すなわち, つまり, ところが, これに対して, まず, 次に, そこで. The lexicon regulates `また`, `さらに`, `なお`, `ただし`, `しかし`, `一方` and `同時に`, and the count leaves them out.
+- State definitions, classifications and states of affairs with である: 「比較の対象は，終電を据え置いた路線である」. Write what the authors did and observed in the past form, and mechanisms, definitions and the content of an exhibit in the present form.
+- Keep a sentence within 90 characters and join at most four noun phrases with の. Put a computation in an equation block.
+
+#### Calques to avoid
+
+| Written form | Source in English | Write instead |
+|---|---|---|
+| `記録を追う` | follow, track | 調べる，確かめる，把握できる |
+| 〜と結びつける | link, connect | 対応させる，突き合わせる，並べて測る |
+| ゼロに近づく | approach zero | 推定値と標準誤差を述べる |
+| 論点は…である | The issue is | 行為者を主語にして述べる |
+| 〜は…ことである | the point is that | 動詞で言い切る |
+
+New calques go to the lexicon with advice and a pair of fixtures. Measure the cost of a candidate first: `python3 harness/native_baseline.py build` rebuilds the baseline from the exemplar library, and `python3 harness/regulated_prose.py --hits` lists every place in the repository that a new rule would stop.
 
 ## 4. Form
 

@@ -26,6 +26,16 @@ PNG_NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]*\.png\Z')
 EXHIBITS = {'table', 'figure'}
 NON_PROSE = EXHIBITS | {'equation'}
 VERDICT_SUBTYPES = ('novelty', 'variation', 'design')
+# A record that carries publication_status follows the second content standard: the verdict gives the gap in a named
+# prior study, the design that closes it, the consequence for what is known and the publication status.
+STATUS_SUBTYPES = ('gap', 'design', 'consequence', 'status')
+PUBLICATION_STATUS = ('published', 'working_paper', 'rejected')
+STATUS_CAP = 5
+STANDARD_TYPES = {'economic_value': ('mechanism', 'question'), 'case_selection': ('mechanism', 'data')}
+CITED_STUDY = re.compile(r'[（(][12][0-9]{3}[）)]|[12][0-9]{3}年')
+TENSE_RESULT = re.compile(r'(?:上がる|下がる|高まる|低下する|減る|増える|縮まる|縮む|上昇する|減少する|増加する'
+                          r'|高い|低い|大きい|小さい|多い|少ない|変わる|広がる)$')
+TENSE_ACTION = re.compile(r'(?:用いる|使う|集計する|推定する|比べる|作成する|構成する|求める|数える|追跡する|照合する|連結する|取得する)$')
 SOURCE = re.compile(
     r'(?:§[ \t]*[A-Z0-9]|(?:section|table|fig(?:ure)?\.?|appendix)\s+[A-Z0-9]|(?:第\s*)?[0-9一二三四五六七八九十]+\s*節'
     r'|(?:表|図|付録)\s*[A-Z0-9一二三四五六七八九十])', re.I)
@@ -510,12 +520,16 @@ def validate_framework(record):
         raise ValueError('Record the required slots: ' + ', '.join(missing))
     empirical = record['research_type'] == 'empirical'
     main_slots = {spec['id'] for group in layout['groups'][2:4] for spec in group['slots']}
+    status = record.get('publication_status')
+    if status is not None and status not in PUBLICATION_STATUS:
+        raise ValueError('publication_status: choose ' + ', '.join(PUBLICATION_STATUS))
 
     ids, ordered = set(), []
     for slot, spec in specs.items():
         claims = slots[slot]
-        if not isinstance(claims, list) or not 1 <= len(claims) <= spec['cap']:
-            raise ValueError(f'{slot}: expected 1 to {spec["cap"]} claims')
+        cap = STATUS_CAP if status and slot == 'publication_verdict' else spec['cap']
+        if not isinstance(claims, list) or not 1 <= len(claims) <= cap:
+            raise ValueError(f'{slot}: expected 1 to {cap} claims')
         for claim in claims:
             if not isinstance(claim, dict):
                 raise ValueError(f'{slot}: use a claim object')
@@ -571,6 +585,10 @@ def validate_framework(record):
                 check_units(key, measurement_texts, claim.get('units', []), cell_units)
             ordered.append((slot, claim))
     require_framework_claims(slots, layout)
+    if status and empirical:
+        for slot, kinds in STANDARD_TYPES.items():
+            if missing := set(kinds) - {claim['type'] for claim in slots[slot]}:
+                raise ValueError(f'{slot}: record required types: {", ".join(sorted(missing))}')
     if empirical:
         results = slots[layout['main_slot']]
         if sum(claim['type'] == 'figure' for claim in results) > 1:
@@ -588,7 +606,7 @@ def validate_framework(record):
         if 'topics' in spec and [claim['topic'] for claim in slots[slot]] != spec['topics']:
             raise ValueError(f'{slot}: write one economics claim and one policy claim in that order')
     check_identification(record, slots.get('identification', []))
-    check_verdict(ordered, language, layout['main_slot'])
+    check_verdict(ordered, language, layout['main_slot'], status=status, record=record)
     check_restatements(((claim['id'], claim['text']) for _, claim in ordered
                         if claim['type'] not in EXHIBITS | {'equation'}), language)
     validate_slot_rendering(record)
@@ -695,11 +713,54 @@ def check_restatements(prose, language):
             raise ValueError(f'{other}: restatement of {key}')
 
 
-def check_verdict(ordered, language, main_slot, rendered=None):
+def check_tense(key, kind, text, language):
+    """What the authors observed and did is written in the past form; the check applies to the finished sentence."""
+    if language != 'ja':
+        return
+    body = re.sub(r'（[^（）]*）$', '', text.rstrip('．。'))
+    quantified = NUMBER.search(re.sub(r'(?:表|図)\s*[0-9A-Z]+(?:[-.][0-9]+)?', '', text))
+    if kind == 'estimate' and quantified and TENSE_RESULT.search(body):
+        raise ValueError(f'{key}: write the observed estimate in the past form')
+    if kind in ('data', 'sample') and re.match(r'著者', text) and quantified and TENSE_ACTION.search(body):
+        raise ValueError(f'{key}: write what the authors did with this sample in the past form')
+
+
+def group_name(record, group, language):
+    """The group heading; the publication group names the verdict by the paper's publication status."""
+    by_status = group.get('names_by_status', {})
+    return by_status.get(record.get('publication_status'), group['names'])[language]
+
+
+def check_status_verdict(ordered, verdicts, wording, main_slot, record):
+    """The publication verdict of the second content standard: gap, design, consequence and status."""
+    subtypes = [claim['subtype'] for claim in verdicts]
+    if (any(subtype not in STATUS_SUBTYPES for subtype in subtypes)
+            or set(subtypes) != set(STATUS_SUBTYPES) or subtypes != sorted(subtypes, key=STATUS_SUBTYPES.index)):
+        raise ValueError('publication_verdict: give gap, design, consequence and status claims in that order')
+    shown = {number for slot, claim in ordered if slot in {'results', main_slot} for number in claim['numbers']}
+    for claim in verdicts:
+        text = wording(claim)
+        if not text:
+            continue
+        if exhibit_references(text) or shown & set(numbers(text)):
+            raise ValueError(f'{claim["id"]}: the publication verdict repeats a result or an exhibit')
+        if claim['subtype'] == 'gap' and not CITED_STUDY.search(text):
+            raise ValueError(f'{claim["id"]}: the gap names a prior study with its year')
+        if claim['subtype'] in ('design', 'consequence') and any(not re.fullmatch(r'[12][0-9]{3}', n) for n in numbers(text)):
+            raise ValueError(f'{claim["id"]}: state the {claim["subtype"]} without an estimate')
+        if claim['subtype'] == 'status':
+            venue = re.split(r'\s*(?:[,，（(0-9]|No\.|Vol\.)', str(record['bibliography'].get('venue', '')))[0].strip() if record else ''
+            if venue and venue not in text:
+                raise ValueError(f'{claim["id"]}: the status names the venue {venue}')
+
+
+def check_verdict(ordered, language, main_slot, rendered=None, status=None, record=None):
     def wording(claim):
         return claim['text'] if rendered is None else rendered.get(claim['id'], '')
 
     verdicts = [claim for slot, claim in ordered if slot == 'publication_verdict']
+    if status:
+        return check_status_verdict(ordered, verdicts, wording, main_slot, record)
     subtypes = [claim['subtype'] for claim in verdicts]
     if (any(subtype not in VERDICT_SUBTYPES for subtype in subtypes)
             or len(set(subtypes)) < 2 or subtypes != sorted(subtypes, key=VERDICT_SUBTYPES.index)):
@@ -745,9 +806,36 @@ def writer_prompt(record, ordered):
         if language == 'ja' else 'Write in English. Vary sentence endings and express the relation between consecutive claims.'
     )
     if framework_record(record):
-        questions = [f"{slot['id']}: {slot['prompt'][language]}"
+        status = record.get('publication_status')
+        questions = [f"{slot['id']}: {(slot.get('prompt_status') if status and slot.get('prompt_status') else slot['prompt'])[language]}"
                      for group in framework_layout(record)['groups'] for slot in group['slots']]
+        verdict_instruction = (
+            'Give each verdict subtype its own sentence in gap, design, consequence, status order. '
+            'The gap names the prior study with its year and the question it left open. The design says why this '
+            'paper’s variation or data answer that question credibly. The consequence states what economists or '
+            'policy makers can now conclude, in words free of any estimate. The status names the venue and gives '
+            'the reason for the publication status. '
+            if status else
+            'Give each verdict subtype its own sentence in novelty, variation, design order. '
+            'Explain what became learnable, what variation the literature lacked, or how the design settled the question. ')
+        stage_instruction = (
+            'TWO STAGES. The record fixes the content: its claims, their order, their sources, numbers and exhibits. '
+            'Add no claim, drop no claim and move no claim. A claim’s text states content and its wording is open: '
+            'write each sentence afresh under the expression rules. '
+            'Write what the authors did and observed (the data, the sample, the estimation and each estimate) '
+            'in the past form, as in 集計した and 上がった. Write definitions, models, mechanisms, what an exhibit shows '
+            'and policy implications in the present form. Keep each sentence within 90 characters and join at most four '
+            'noun phrases with の. Open no sentence with a label such as 論点は or 理由は and end none with ことである. '
+            'Compose as a Japanese economist does, not by translating an English sentence: open at most one sentence '
+            'in ten with 著者は. Make the object the topic or use the passive (…が比べられる, …が推定される) for what the '
+            'authors did, and call the paper itself 本稿 or 本論文. Open about one sentence in thirty with a connective '
+            'that the lexicon leaves open (したがって, そのため, ここで, 例えば, すなわち, ところが, これに対して, まず, 次に). '
+            'State definitions, classifications and states of affairs with である, in about one sentence in twelve. '
+            'Never write 追う for following a record; choose 調べる, 確かめる or 把握できる. '
+            'Vary the subjects of consecutive sentences. '
+            if status and language == 'ja' else '')
         return (
+            stage_instruction +
             'Write Japanese or English explanatory prose for the research questions below. '
             'Write a complete sentence with an explicit subject. Explain why the observations support '
             'the economic relation. A sentence can combine consecutive claims in the same slot. '
@@ -757,8 +845,7 @@ def writer_prompt(record, ordered):
             'in record order. Keep at most two numbers per sentence or item and three per paragraph in sections 3 and 4. '
             'Use the record’s tables '
             'for the other quantities. Keep the cited facts, units, signs and inline notation. '
-            'Give each verdict subtype its own sentence in novelty, variation, design order. '
-            'Explain what became learnable, what variation the literature lacked, or how the design settled the question. '
+            + verdict_instruction +
             'Copy identification, reasons, critical verdicts and display equations exactly with their own '
             'markers. Tables, figures and symbol rows are rendered from the record. '
             'Return only marked sentences and equations. Use the corresponding exemplar sections for style. '
@@ -966,7 +1053,7 @@ def render_framework(record, ordered, accepted, output_format):
     slides = []
 
     for index, group in enumerate(layout['groups'], 1):
-        heading = f'{index}. {group["names"][language]}'
+        heading = f'{index}. {group_name(record, group, language)}'
         blocks.append('## ' + heading)
         for spec in group['slots']:
             label = spec.get('label', {}).get(language)
@@ -1077,6 +1164,8 @@ def check_framework(record, ordered, draft, output_format):
                         check_main_exhibits(','.join(keys), allowed, text)
                     check_framework_text(','.join(keys), slot, claim['type'], text, language, policy,
                                          empirical=empirical)
+                    if record.get('publication_status'):
+                        check_tense(','.join(keys), claim['type'], text, language)
                 except ValueError as exc:
                     rejected.append({'code': 'claim_content', 'id': ','.join(keys), 'text': text, 'reason': str(exc)})
                     used.update(keys)
@@ -1090,7 +1179,8 @@ def check_framework(record, ordered, draft, output_format):
             position = positions[keys[-1]]
     rejected.extend({'code': 'untraced_sentence', 'text': text} for text, _ in draft_claims(draft[start:]))
     try:
-        check_verdict(ordered, language, framework_layout(record)['main_slot'], accepted)
+        check_verdict(ordered, language, framework_layout(record)['main_slot'], accepted,
+                      status=record.get('publication_status'), record=record)
         check_restatements(((key, text) for key, text in accepted.items()
                             if claims[key][1]['type'] != 'equation'), language)
     except ValueError as exc:

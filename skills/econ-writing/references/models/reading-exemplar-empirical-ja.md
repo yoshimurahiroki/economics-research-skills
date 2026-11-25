@@ -12,7 +12,7 @@ Gordon B. Dahl and Matthew Knepper (2026), “Why Is Workplace Sexual Harassment
 
 ### （ア-a）経済学の論点と政策の論点
 
-被害者は，申告で得られる便益と，報復で失職したときの損失を比べて，申告するかを決める．失業給付の水準はこの損失の大きさを変えるため，差別禁止法の執行にも影響する．
+被害者は，申告で得られる便益と，報復で失職したときの損失を比べて，申告するかを決める．したがって，失業給付の水準は，この損失の大きさを変えることで，差別禁止法の執行にも影響する．
 
 ### （ア-b）背後にある経済学と探究の価値
 
@@ -92,6 +92,6 @@ $$
 
 ## 5. なぜトップジャーナルに載ったか
 
-著者は公的機関の審査結果を使い，職を失う負担が申告する案件の選び方をどう変えるかを測った．ノースカロライナ州の給付改正は，失職時に受け取る所得が変わった州と，給付を保った近隣州を比べる機会を作った．郡ごとの再就職の見通しと州ごとの失業給付を使うことで，失職する費用が変わる経路をそれぞれ調べられる．
+Folke and Rickne（2022）は職場のハラスメントが転職と所得に与える影響を示したが，申告の選択は分析の外にあった．ノースカロライナ州の給付改正は，失職時に受け取る所得が変わった州と，給付を保った近隣州を比べる機会を作り，行政記録は申告された案件の処理結果まで把握できる．失職後の生活保障が弱まるほど，被害者は救済を得やすい深刻な案件に申告を絞るため，申告件数には，被害が起きた頻度と，被害者が申告を選んだ頻度の両方が反映される．本論文はAmerican Economic Reviewに載り，申告の選択を行政記録で測った点が，その掲載を支える貢献に当たる．
 
 <!-- In every genre, give a Japanese prose sentence its reason, size or condition in one clause or move parallel items into a bullet list when the sentence has a numeral count of zero and either has at most 20 characters and ends in a predicate or has at most 40 characters and uses a labelled copula. -->

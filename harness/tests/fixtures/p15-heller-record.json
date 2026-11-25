@@ -4,7 +4,16 @@
   "research_type": "empirical",
   "language": "ja",
   "title": "シカゴの警察記録で銃撃被害を予測し、予防に役立てる",
-  "bibliography": {"authors": ["Sara B. Heller", "Benjamin Jakubowski", "Zubin Jelveh", "Max Kapustin"], "year": 2026, "venue": "The Review of Economics and Statistics"},
+  "bibliography": {
+    "authors": [
+      "Sara B. Heller",
+      "Benjamin Jakubowski",
+      "Zubin Jelveh",
+      "Max Kapustin"
+    ],
+    "year": 2026,
+    "venue": "The Review of Economics and Statistics"
+  },
   "slots": {
     "question": [
       {
@@ -28,7 +37,7 @@
       {
         "id": "allocation-gain",
         "type": "mechanism",
-        "text": "支援費が等しいときは、支援で減る被害の期待値が大きい人から枠を配分すると、同じ予算で防げる被害が最大になる。",
+        "text": "このため，支援費が等しいときは、支援で減る被害の期待値が大きい人から枠を配分すると、同じ予算で防げる被害が最大になる。",
         "source": "§I・§V",
         "numbers": []
       }

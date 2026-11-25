@@ -642,10 +642,12 @@
             },
             {
               "names": {"ja": "なぜトップジャーナルに載ったか", "en": "Why a top journal?"},
+              "names_by_status": {"working_paper": {"ja": "トップジャーナルに載りそうか", "en": "Would it reach a top journal?"}, "rejected": {"ja": "なぜトップジャーナルに載らなかったか", "en": "Why it missed a top journal"}},
               "slots": [
                 {
                   "id": "publication_verdict",
                   "prompt": {"ja": "どの測定が初めて可能になり、既存研究に欠けたデータや変動をどの設計で生かして問いに答えたか。掲載の判定を支える事実を述べる。", "en": "What was first measured, which missing data or variation did the design exploit, and how does that settle the question?"},
+                  "prompt_status": {"ja": "先行研究のどの問いが未解決だったか。名指しした先行研究と，その限界を述べる（gap）。この論文の変動やデータが，その問いをどう信頼できる形で解くか（design）。結論から，経済学者や政策担当者が新しく言えることは何か（consequence）。掲載先と，その状況に対する判定の理由（status）。", "en": "Which question did a named prior study leave open (gap)? How do the paper’s variation or data answer it credibly (design)? What can economists or policy makers now conclude (consequence)? Where was it published or where would it fit, and why (status)?"},
                   "cap": 3, "types": ["verdict"]
                 }
               ]
@@ -793,10 +795,12 @@
             },
             {
               "names": {"ja": "なぜトップジャーナルに載ったか", "en": "Why a top journal?"},
+              "names_by_status": {"working_paper": {"ja": "トップジャーナルに載りそうか", "en": "Would it reach a top journal?"}, "rejected": {"ja": "なぜトップジャーナルに載らなかったか", "en": "Why it missed a top journal"}},
               "slots": [
                 {
                   "id": "publication_verdict",
                   "prompt": {"ja": "なぜトップジャーナルに載ったか。何が新しく分かり，どのモデル化がそれを可能にしたか。結果はどの環境で成り立つか。", "en": "What is the new insight, which modeling choice delivers it, and in what settings does the mechanism apply?"},
+                  "prompt_status": {"ja": "先行研究のどの問いが未解決だったか。名指しした先行研究と，その限界を述べる（gap）。この論文の変動やデータが，その問いをどう信頼できる形で解くか（design）。結論から，経済学者や政策担当者が新しく言えることは何か（consequence）。掲載先と，その状況に対する判定の理由（status）。", "en": "Which question did a named prior study leave open (gap)? How do the paper’s variation or data answer it credibly (design)? What can economists or policy makers now conclude (consequence)? Where was it published or where would it fit, and why (status)?"},
                   "cap": 3, "types": ["verdict"]
                 }
               ]
@@ -914,10 +918,12 @@
             },
             {
               "names": {"ja": "なぜトップジャーナルに載ったか", "en": "Why a top journal?"},
+              "names_by_status": {"working_paper": {"ja": "トップジャーナルに載りそうか", "en": "Would it reach a top journal?"}, "rejected": {"ja": "なぜトップジャーナルに載らなかったか", "en": "Why it missed a top journal"}},
               "slots": [
                 {
                   "id": "publication_verdict",
                   "prompt": {"ja": "なぜトップジャーナルに載ったか。どの範囲の問題を解いたか。既存の手法と何が違い，何が実装を容易にしたか。", "en": "How broadly does the problem arise, what can the new method measure directly, and what data and computation make it feasible?"},
+                  "prompt_status": {"ja": "先行研究のどの問いが未解決だったか。名指しした先行研究と，その限界を述べる（gap）。この論文の変動やデータが，その問いをどう信頼できる形で解くか（design）。結論から，経済学者や政策担当者が新しく言えることは何か（consequence）。掲載先と，その状況に対する判定の理由（status）。", "en": "Which question did a named prior study leave open (gap)? How do the paper’s variation or data answer it credibly (design)? What can economists or policy makers now conclude (consequence)? Where was it published or where would it fit, and why (status)?"},
                   "cap": 3, "types": ["verdict"]
                 }
               ]

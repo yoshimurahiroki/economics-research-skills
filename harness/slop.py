@@ -715,6 +715,7 @@ def ending_form(sentence):
     return '〜' + ''.join(token.surface() for token in tail if token.part_of_speech()[0] != '動詞' or token is last)
 
 
+LABELLED = re.compile(r'^[^：]{1,14}：')
 POLITE_END = re.compile(r'(?:です|でした|ます|ました|ません|ませんでした|でしょう|ましょう)$')
 READ_CALQUE = re.compile(
     r'(?:か|かどうか)を読(?:む|み取る|み直す|んだ|みます|みました)'
@@ -1088,6 +1089,61 @@ def opening_share(source, share=OPENING_SHARE, size=OPENING_SECTION, *, list_exe
     return found
 
 
+ENDING_SENTENCES = 20
+COPULA_SHARE = 0.08
+PAST_SHARE = 0.08
+POLITE_END = re.compile(r'(?:です|ます|でした|ました|ません|でしょう)$')
+COPULAR_END = re.compile(r'(?:である|であった|となる|となった|にある|に当たる|に当たった)$')
+PAST_END = re.compile(r'(?:た|だった)$')
+
+
+def ending_balance(source, size=ENDING_SENTENCES, *, list_exempt=None):
+    """Flag a research document in である style that has too few copular or past-form sentence endings."""
+    sentences = [sentence for _, _, sentence in prose_sentences(source, list_exempt=list_exempt)]
+    if (len(sentences) < size or sum(bool(POLITE_END.search(s)) for s in sentences) / len(sentences) >= 0.15
+            or sum(bool(LABELLED.match(s)) for s in sentences) / len(sentences) >= 0.3):
+        return []
+    found = []
+    for name, pattern, share in (('ja-ending-copula', COPULAR_END, COPULA_SHARE), ('ja-ending-past', PAST_END, PAST_SHARE)):
+        count = sum(bool(pattern.search(s)) for s in sentences)
+        if count / len(sentences) < share:
+            found.append(row(name, 1, f'{len(sentences)}文中{count}文（{count / len(sentences):.0%}）が該当。'))
+    return found
+
+
+GENRE_DOCUMENT = re.compile(r'(?m)^\s*(?:<!--|%)\s+ers-(?:reading(?:-exemplar)?|structure)\s+\{')
+AUTHOR_OPENING = re.compile(r'^著者(?:ら)?は')
+CONNECTIVE_OPENING = re.compile(
+    r'^(?:したがって|ここで|例えば|たとえば|以上|まず|そこで|すなわち|特に|とくに|そのため|つまり|このため|その結果|次に'
+    r'|ところが|他方|逆に|このように|こうして|これに対して|これに対し|最後に|そして|ほかに|いずれも)[，、]?')
+PASSIVE_END = re.compile(r'(?:れる|られる|れた|られた|れて|られて|れない)$')
+# Shares in 51,000 sentences of Japanese economists' plain-style prose (quality/native_baseline.json): an opening of
+# the authors as subject 0.01%, an opening connective 9% (the connectives that the lexicon leaves open), a passive
+# ending 6.4%. The limits sit at a fraction of those rates.
+AUTHOR_OPENING_MAX = 0.10
+CONNECTIVE_OPENING_MIN = 0.03
+PASSIVE_END_MIN = 0.02
+
+
+def native_style(source, size=ENDING_SENTENCES, *, list_exempt=None):
+    """Flag the English-shaped composition of a Japanese research document against native economists' prose."""
+    sentences = [sentence for _, _, sentence in prose_sentences(source, list_exempt=list_exempt)]
+    if (len(sentences) < size or sum(bool(POLITE_END.search(s)) for s in sentences) / len(sentences) >= 0.15
+            or sum(bool(LABELLED.match(s)) for s in sentences) / len(sentences) >= 0.3):
+        return []
+    total, found = len(sentences), []
+    authors = sum(bool(AUTHOR_OPENING.search(s)) for s in sentences)
+    if authors / total > AUTHOR_OPENING_MAX:
+        found.append(row('ja-author-subject', 1, f'{total}文中{authors}文（{authors / total:.0%}）が「著者は」で始まる。'))
+    connectives = sum(bool(CONNECTIVE_OPENING.search(s)) for s in sentences)
+    if connectives / total < CONNECTIVE_OPENING_MIN:
+        found.append(row('ja-connective-share', 1, f'{total}文中{connectives}文（{connectives / total:.0%}）が接続語で始まる。'))
+    passives = sum(bool(PASSIVE_END.search(s)) for s in sentences)
+    if passives / total < PASSIVE_END_MIN:
+        found.append(row('ja-passive-share', 1, f'{total}文中{passives}文（{passives / total:.0%}）が受け身で終わる。'))
+    return found
+
+
 def da_endings(source):
     """Flag the sentence-final copula in Japanese research prose."""
     visible = masked_prose(source, {'allowlist': [], 'sourced_block_quotes': True})
@@ -1108,6 +1164,9 @@ def ja_rhythm(source, *, list_exempt=None, slide_lists=False, thin_source=None):
              + opening_share(source, list_exempt=list_exempt))
     if not slide_lists:
         found.extend(bullet_rhythm(source, exempt=list_exempt))
+    if not slide_lists and GENRE_DOCUMENT.search(source):
+        # Composition shares describe a research document of a registered genre, not generated reports or dashboards.
+        found.extend(ending_balance(source, list_exempt=list_exempt) + native_style(source, list_exempt=list_exempt))
     advice = dictionary()['japanese_prose']['advice']
     return [dict(hit, advice=advice[hit['rule']]) if hit['rule'] in advice else hit for hit in found]
 

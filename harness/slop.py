@@ -1311,6 +1311,14 @@ def prose_problems(source, policy=None):
             for left, right in [match_span(rule, match)]]
 
 
+def reply_overlap(text, other, *, minimum=12, threshold=.8):
+    def grams(value):
+        normalized = re.sub(r'[^\w]', '', value.casefold())
+        return {normalized[i:i + 3] for i in range(len(normalized) - 2)}
+    active = grams(text)
+    return len(active) >= minimum and len(active & grams(other)) / len(active) >= threshold
+
+
 def reply_structure(source, prompt):
     visible = fenced_prose(source)
     prose = [(i, line.strip()) for i, line in enumerate(visible.splitlines(), 1)
@@ -1326,19 +1334,13 @@ def reply_structure(source, prompt):
         lead = prose[index - 1][0]
     last = ' '.join(line for number, line in prose if number >= lead)
     previous = ' '.join(line for number, line in prose if number < lead)
-    def grams(text):
-        normalized = re.sub(r'[^\w]', '', text.casefold())
-        return {normalized[i:i + 3] for i in range(len(normalized) - 2)}
-    def overlap(text, other):
-        active = grams(text)
-        return len(active) >= 12 and len(active & grams(other)) / len(active) >= .8
     problems = []
     if re.match(r'ご質問は|質問の趣旨は|you (?:asked|are asking)\b|the question is whether\b', first, re.I) or (
             not re.search(r'\d|採用|増え|減る|を選ぶ|recommend|adopt|fell|rose', first, re.I)
-            and overlap(first, prompt[:250])):
+            and reply_overlap(first, prompt[:250])):
         problems.append(('reply-restatement', first_number, first))
     if re.match(r'まとめると|要するに|結論をまとめると|in summary\b|to sum up\b', last, re.I) or (
-            previous and overlap(last, previous)
+            previous and reply_overlap(last, previous)
             and set(re.findall(r'\d+(?:\.\d+)?', last)) <= set(re.findall(r'\d+(?:\.\d+)?', previous))):
         problems.append(('reply-recap', lead, last))
     return [row(rule, number, passage) for rule, number, passage in problems]
@@ -2848,6 +2850,413 @@ def academic_structure(view, policy=None, *, genre=None, required_headings=(), s
     return {'candidates': candidates, 'excluded': excluded, 'metrics': metrics, 'genre': selected}
 
 
+# Contextual Japanese advice is deliberately separate from the repair/flag
+# dictionary: an editorial observation is not an adjudication of a claim.
+JA_COMMA = re.compile(r'[、，]')
+JA_SUMMARY = re.compile(r'^(?:まとめると|総じて|要するに|結論をまとめると|以上をまとめると)[、，\s]*')
+JA_INTRO = re.compile(r'^(?:本(?:記事|報告|稿|文|資料|論文|節)|ここ)では[、，\s]*')
+JA_NEGATIVE = re.compile(r'(?:では|じゃ|ものでは|ことでは)(?:ない|ありません)[。．]?$')
+JA_SCIENCE_NEGATION = re.compile(r'識別|仮定|条件|帰無|仮説|棄却|反証|因果|内生|外生|有意|推定対象|'
+                                 r'均衡|反実仮想|制約|比較|対照群|処置群|代替説明|独立|非交絡|平行トレンド')
+JA_TOPIC = re.compile(r'([一-龠々ァ-ヶー]{2,}|[A-Za-z][A-Za-z0-9_]{1,})は(?!じ|ず)')
+JA_COMMON_TOPIC = re.compile(r'^(?:場合|対象|効果|結果|理由|方法|内容|目的|必要|今回|本文|以下|'
+                             r'推定値|標準誤差|係数|賃金|所得|雇用率|雇用|消費|価格|企業|家計|'
+                             r'研究|分析|調査|統計|政府|市場|政策|標本|データ|補助金|需要|供給|'
+                             r'処置群|対照群|確率|均衡|回帰|識別|比較|モデル|[A-Za-z_0-9]+)$')
+JA_TECH_NOUN = re.compile(r'係数|標準誤差|信頼区間|処置群|対照群|操作変数|説明変数|被説明変数|'
+                           r'固定効果|限界効果|推定量|推定値|潜在結果|平行トレンド|帰無仮説|'
+                           r'均衡|識別|弾力性|確率|共変量|変数|パラメータ|ATT|LATE|ITT|ATE')
+JA_CONDITION = re.compile(r'(?:なら|ならば|場合|とき|時|ため|ので|から|により|に応じ|によって|'
+                           r'条件|仮定|限り|たら|れば|一方|ただし|しかし|および|及び|または|'
+                           r'また、|ならびに|並びに|例えば|たとえば|すなわち)')
+JA_DECLARATION = re.compile(r'(ポイント|理由|観点|方法|要点|項目|論点|貢献|仮定|比較対象)(?:は|が|を)'
+                             r'[、，\s]*([0-9０-９]+|[一二三四五六七八九十])(?:つ|点|個|項目)')
+JA_RESIDUE = re.compile(r'(?:箇条書き|Markdown|マークダウン|JSON|指定の(?:形式|文体)|'
+                         r'ですます調|である調|[0-9０-９]+字以内)(?:で|に|を守って)'
+                         r'[^。．]{0,20}(?:回答|出力|生成|記述|執筆|書|まとめ)|'
+                         r'(?:ここでは|今回は)[^。．]{0,25}(?:詳述|説明|解説)しない')
+JA_ACTOR = re.compile(r'([一-龠々ァ-ヶー]{2,15})(?:は|が)(?![、，])')
+JA_DEFINITION = r'(?:を(?:ここでは|以下)?定義|と定義|を指す|をいう|とは|と呼ぶ|とする)'
+
+
+@lru_cache(maxsize=1)
+def japanese_usage_module():
+    path = next(path for path in (HERE / 'japanese_check.py', HERE / 'TOOL_japanese_check.py') if path.is_file())
+    spec = importlib.util.spec_from_file_location('ers_japanese_usage', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def academic_japanese(view, policy=None, *, genre=None, profile=None, required_headings=(),
+                     sentence_ids=None, selection=None, project=None):
+    """Review argument, pragmatics and usage with R1 source coordinates.
+
+    Positions address original text; every proposed change remains a consultation.
+    Counts are observations, not quality points or a permission to remove claims.
+    """
+    policy = dictionary() if policy is None else policy
+    settings = policy.get('japanese_prose', {}).get('academic_review', {})
+    rules = settings.get('rules', {})
+    selected = structural_genre(view, genre, selection)
+    if not rules or not JA_CHAR.search(view.source):
+        return dict(candidates=[], excluded=[], metrics={}, genre=selected)
+    canonical = selected['genre']
+    slides = canonical in ('seminar', 'short_talk', 'reading_deck', 'research_meeting') or bool(
+        SLIDE_SOURCE.search(view.source)) or genre in ('slide', 'slides')
+    referee = canonical in ('referee_report', 'referee_correspondence') or genre in ('referee-response', 'referee_response')
+    titles = structural_headings(canonical, required_headings, selection)
+    source, ids = view.source, sentence_ids or {}
+    blocks = structural_blocks(view)
+    hidden = [r for r in view.protected_ranges if r['reason'] in STRUCTURE_HIDDEN] + details_ranges(view)
+    hidden_spans = local_checks_module().merge_intervals([(r['start'], r['end']) for r in hidden])
+    ends = [b for _, b in hidden_spans]
+    protected = [r for r in view.protected_ranges if r['reason'] not in ('tex_markup',)]
+    protected_terms = [] if project is None else [e for e in project.get('entries', ()) if e.get('term')]
+    candidates, excluded, seen_keys, units = [], [], set(), []
+    thresholds = settings.get('thresholds', {})
+    comma_limit = thresholds.get('comma_count', 3)
+    density_limit = thresholds.get('negative_count', 3)
+    usage = japanese_usage_module()
+
+    def overlaps(a, b):
+        i = bisect_right(ends, a)
+        return i < len(hidden_spans) and hidden_spans[i][0] < b
+
+    def span(block, a, b):
+        return view.normalized_span(block['display_mapping'][a][0], block['display_mapping'][b-1][1])
+
+    def emit(rid, a, b, *, unit=None, exclusion=None, reason=None, **extra):
+        if rid not in rules or a >= b:
+            return
+        key = (rid, a, b, exclusion)
+        if key in seen_keys:
+            return
+        seen_keys.add(key)
+        location = view.location(a, b)
+        sa, sb = (a, b) if unit is None else (unit['start'], unit['end'])
+        details = dict(rule_id=rid, category=rules[rid]['category'], **location,
+                       sentence_id=ids.get((sa, sb), ids.get(sa, f'sentence:{sa}:{sb}')),
+                       reason=exclusion or reason or rules[rid]['advice'], advice=rules[rid]['advice'],
+                       text=source[a:b], original_text=view.raw[location['raw_start']:location['raw_end']],
+                       decision='consult', applied=False, suggested_edit=None, **extra)
+        if exclusion:
+            excluded.append(details)
+        else:
+            candidates.append(dict(details, action='review'))
+
+    def at(rid, u, a=0, b=None, *, exclusion=None, **extra):
+        b = len(u['text']) if b is None else b
+        if a >= b:
+            return
+        x, y = span(u['block'], u['offset'] + a, u['offset'] + b)
+        emit(rid, x, y, unit=u, exclusion=exclusion, **extra)
+
+    def evidence(u, a=0, b=None):
+        b = len(u['text']) if b is None else b
+        return view.location(*span(u['block'], u['offset'] + a, u['offset'] + b))
+
+    def context_rule(u):
+        block = u['block']
+        if block['kind'] == 'list':
+            if slides or canonical in STRUCTURE_LIST_GENRES:
+                return 'structured-list'
+            if ASSUMPTION_SECTION.search(block['section']) or ASSUMPTION_ITEM.match(source[block['start']:block['end']]):
+                return 'assumption-or-definition-list'
+        return None
+
+    # Preserve token boundaries when protected material remains in display.
+    # Inspect the raw source as well for facts omitted from the display view.
+    for bi, block in enumerate(blocks):
+        if block['kind'] not in STRUCTURE_PROSE | {'heading'}:
+            continue
+        text = ''.join(' ' if c != '\n' and overlaps(*view.normalized_span(a, b)) else c
+                       for c, (a, b) in zip(block['display'], block['display_mapping']))
+        if not JA_CHAR.search(text):
+            continue
+        if block['kind'] == 'heading':
+            if slides and not re.match(r'^\s*#\s', source[block['start']:block['end']]):
+                for comma in JA_COMMA.finditer(text):
+                    a, b = span(block, *comma.span())
+                    if re.search(r'\d[，、]\d', text[max(0, comma.start()-1):comma.end()+1]):
+                        continue
+                    why = ('required-heading' if structure_title(text) in titles else
+                           'condition-or-question' if JA_CONDITION.search(text) or re.search(r'[？?]', text) else None)
+                    emit('ja-slide-heading-comma', a, b, exclusion=why)
+            continue
+        for a, b, sentence, _ in sentence_spans(text):
+            if not JA_CHAR.search(sentence):
+                continue
+            start, end = span(block, a, b)
+            units.append(dict(text=sentence, offset=a, start=start, end=end, block=block, bi=bi,
+                              raw=source[start:end]))
+        # The spelling checker owns grammatical form and brackets. Its offsets
+        # are relative to the original normalized block (not projected text).
+        raw_block = source[block['start']:block['end']]
+        masked = mask_spans(raw_block, [(max(0, a-block['start']), min(len(raw_block), b-block['start']))
+                                      for a, b in hidden_spans if a < block['end'] and b > block['start']])
+        for hit in usage.academic_usage(masked, profile=profile, genre=canonical or genre):
+            a, b = block['start']+hit['start'], block['start']+hit['end']
+            if overlaps(a, b):
+                continue
+            owner = next((u for u in reversed(units) if u['start'] <= a < u['end']), None)
+            extra = {k: v for k, v in hit.items() if k not in ('rule_id', 'start', 'end', 'reason', 'excluded', 'category')}
+            named = any(e.get('kind') in PROTECTED_TERMS and any(
+                block['start']+m.start() < b and a < block['start']+m.end()
+                for m in re.finditer(re.escape(e['term']), raw_block)) for e in protected_terms)
+            emit(hit['rule_id'], a, b, unit=owner, reason=hit['reason'],
+                 exclusion='project-research-term' if named else hit['reason'] if hit.get('excluded') else None, **extra)
+        # Include text split by emphasis while preserving formatting. The raw
+        # checker remains authoritative about literal spelling and whitespace.
+        if text != raw_block and not overlaps(block['start'], block['end']):
+            for hit in usage.academic_usage(text, profile=profile, genre=canonical or genre):
+                if hit['rule_id'] not in ('ja-auxiliary-form','ja-formal-noun') or hit.get('excluded'):
+                    continue
+                a, b = span(block,hit['start'],hit['end'])
+                if any(e.get('kind') in PROTECTED_TERMS and e['term'] in raw_block for e in protected_terms):
+                    continue
+                owner = next((u for u in reversed(units) if u['start'] <= a < u['end']), None)
+                extra = {k: v for k,v in hit.items() if k not in ('rule_id','start','end','reason','excluded','category')}
+                emit(hit['rule_id'],a,b,unit=owner,reason=hit['reason'],**extra)
+
+    # Beamer renders frame titles even though R1 treats their commands as
+    # metadata. Only simple titles are scanned, never nested TeX/quoted content.
+    if slides and view.kind == 'tex':
+        for m in re.finditer(r'\\(?:frametitle|begin\{frame\}(?:\[[^\]\n]*\])?)\s*\{([^{}\n]*)\}', source):
+            if any(r['reason'] in ('code', 'fence', 'tex_comment', 'math', 'dollars', 'quote')
+                   and r['start'] <= m.start() < r['end'] for r in protected):
+                continue
+            title = m[1]
+            for comma in JA_COMMA.finditer(title):
+                a = m.start(1)+comma.start()
+                if not JA_CHAR.search(title) or re.search(r'\d[、，]\d', title[max(0,comma.start()-1):comma.end()+1]):
+                    continue
+                why = ('required-heading' if structure_title(title) in titles else
+                       'condition-or-question' if JA_CONDITION.search(title) or re.search(r'[？?]', title) else None)
+                if not re.search(r'[\\$「」『』]', title):
+                    emit('ja-slide-heading-comma', a, a+1, exclusion=why)
+
+    def words(text):
+        # Reuse the tokenization used by the existing rhythm/style detectors.
+        return list(style_tokens('ja', text))
+
+    def nouns(tokens):
+        return [(lemma, a, b) for lemma, _, tag, a, b in tokens if tag == 'n' and len(lemma) >= 2]
+
+    def fact_tokens(text):
+        return set(re.findall(r'[−+\-]?\d[\d,.．]*(?:[%％]|pp|円|人|年|件|点)?|'
+                              r'\$[^$\n]+\$|\\\([^\n]*?\\\)|\\cite\w*\{[^{}]+\}|\[@[^\]]+\]|[「『][^」』]+[」』]|[（(][^）)\n]*(?:19|20)\d{2}[^）)\n]*[）)]|'
+                              r'(?:(?:ない|なかった|ず|ません|除外|条件|なら|場合|限り|仮定))', text))
+
+    def signature(text):
+        return re.sub(r'[\W_]', '', JA_INTRO.sub('', JA_SUMMARY.sub('', text)))
+
+    def repeated(text, other):
+        left, right = signature(text), signature(other)
+        if not left or not right:
+            return False
+        if left in right:
+            return True
+        return reply_overlap(left, right, minimum=8, threshold=.85)
+
+    negative, paragraph_negatives, paragraph_units = [], Counter(), Counter()
+    # Index exact previous occurrences and definition evidence by visible
+    # sentence, not hidden source. No dictionary entry is automatically added.
+    indexed_words, seen_topics = {}, set()
+    visible_prior = []
+    last_block_index = -1
+    definition_text = [(u['text'], u) for u in units]
+    for i, u in enumerate(units):
+        text, raw, bi = u['text'], u['raw'], u['bi']
+        previous = units[i-1] if i else None
+        following = units[i+1] if i+1 < len(units) else None
+        prior = previous if previous and previous['bi'] == bi else None
+        question = previous and bool(re.search(r'[？?]|(?:か|でしょうか)[。．]$', previous['text']))
+        list_reason = context_rule(u)
+        paragraph_units[bi] += 1
+        words_here = words(text)
+        if bi != last_block_index:
+            visible_prior.extend(b['display'] for b in blocks[last_block_index+1:bi] if b['kind']=='heading')
+            last_block_index = bi
+
+        marker = JA_SUMMARY.match(text)
+        final_recap = (i > 0 and units[-1]['bi'] == bi and previous['bi'] != bi
+                       and any(repeated(text, v['text']) for v in units[max(0,i-12):i]))
+        if marker or final_recap:
+            tail = [v for v in units[i:] if v['bi'] == bi]
+            old = units[max(0,i-12):i]
+            before = ' '.join(source[b['start']:b['end']] for b in {v['bi']:v['block'] for v in old if v['bi']!=bi}.values())
+            before += ' '.join(v['raw'] for v in old if v['bi']==bi)
+            same = bool(old) and all(any(repeated(v['text'], w['text']) for w in old) for v in tail)
+            new = fact_tokens(source[u['block']['start']:u['block']['end']]) - fact_tokens(before)
+            why = None if same and not new else 'new-claim-condition-or-no-confirmed-repetition'
+            at('ja-summary-restatement', u, exclusion=why, repeated_sentences=len(tail) if same else 0,
+               preceding=[evidence(w) for w in old if any(repeated(v['text'],w['text']) for v in tail)],
+               new_fact_tokens=sorted(new))
+        if JA_INTRO.match(text):
+            next_units = units[i+1:i+5]
+            same = [v for v in next_units if repeated(text, v['text'])
+                    and fact_tokens(raw) <= fact_tokens(v['raw'])]
+            why = ('research-purpose-or-roadmap' if canonical == 'paper' or re.search(r'第[0-9０-９一二三四五六]+節|章|研究質問', text)
+                   else 'new-introduction-or-no-confirmed-repetition' if not same else None)
+            at('ja-meta-intro', u, exclusion=why, following=[evidence(v) for v in same])
+        if m := JA_DECLARATION.search(text):
+            count = int(m[2].translate(str.maketrans('０１２３４５６７８９','0123456789'))) if m[2].isdigit() else '一二三四五六七八九十'.index(m[2])+1
+            subsequent = []
+            for other in blocks[bi+1:]:
+                if other['kind'] != 'list':
+                    break
+                subsequent.append(other)
+            enum_positions = [view.location(b['start'],b['end']) for b in subsequent]
+            if not enum_positions:
+                for v in units[i:min(i+5,len(units))]:
+                    if v['bi'] != bi:
+                        break
+                    enum_positions.extend(evidence(v,*ordinal.span()) for ordinal in
+                                          re.finditer(r'第[一二三四五六七八九十0-9０-９]+(?:に|点|は)', v['text'])
+                                          if v is not u or ordinal.start() > m.end())
+            why = ('research-count' if m[1] in ('貢献','仮定','論点','比較対象') else
+                   'no-following-enumeration' if not enum_positions else None)
+            at('ja-count-declaration', u, *m.span(), exclusion=why, declared_count=count,
+               actual_count=len(enum_positions), count_matches=count == len(enum_positions),
+               list_positions=enum_positions)
+        for m in JA_RESIDUE.finditer(text):
+            why = ('research-scope' if re.search(r'詳述|説明|解説', m[0]) and canonical == 'paper' else
+                   'referee-context' if referee else None)
+            at('ja-instruction-residue', u, *m.span(), exclusion=why)
+        if re.match(r'^もちろん[、，]', text) and len(text) <= thresholds.get('short_mochiron',30):
+            at('ja-short-mochiron', u, exclusion='question-or-referee-response' if question or referee else None)
+        if re.search(r'のは[、，][^。．]{1,50}[、，][^。．]{1,30}[。．]?$', text) and not re.search(r'(?:である|です|した|する|なる|ない)[。．]$',text):
+            at('ja-cleft-list', u, exclusion='question-comparison-or-list' if question or list_reason or slides
+               or re.search(r'比較|仮定|識別|条件',text) else None)
+        if JA_NEGATIVE.search(text) and following and following['bi'] == bi and not JA_NEGATIVE.search(following['text']):
+            why = ('scientific-negation-or-refutation' if referee or JA_SCIENCE_NEGATION.search(text+' '+following['text']) else
+                   'not-confirmed-contrast' if not re.search(r'(?:だ|である|です|になる|であった|だった)[。．]?$',following['text']) else None)
+            emit('ja-negative-parallelism', u['start'], following['end'], unit=u, exclusion=why,
+                 negated=evidence(u), contrasted=evidence(following))
+            if not why:
+                negative.append(u)
+                paragraph_negatives[bi] += 1
+
+        commas = [m for m in JA_COMMA.finditer(text) if not re.search(r'\d[、，]\d', text[max(0,m.start()-1):m.end()+1])]
+        positions = [evidence(u,*m.span()) for m in commas]
+        if len(commas) >= comma_limit:
+            # A sequence of coefficient or covariate names is not excess punctuation.
+            enum = len(commas) >= 3 and len([p for p in JA_COMMA.split(text) if re.search(r'[をはがに].*(?:し|た|る|て|ます)',p)]) < 2
+            at('ja-comma-load', u, exclusion='enumeration-or-structured-list' if enum or list_reason else None,
+               comma_count=len(commas), comma_positions=positions)
+        for m in commas:
+            left, right = text[:m.start()], text[m.end():]
+            topic = re.fullmatch(r'\s*[一-龠々ァ-ヶー]{1,10}(?:の[一-龠々ァ-ヶー]{1,8})?[はがを]',left)
+            slide_pause = (slides and u['block']['kind']=='list' and len(text)<=thresholds.get('slide_chars',60)
+                           and re.fullmatch(r'[ぁ-ん一-龠々ァ-ヶー]{2,10}(?:に|く|へ)', left))
+            if not topic and not slide_pause:
+                continue
+            why = ('condition-or-separate-subject' if JA_CONDITION.search(text) or JA_ACTOR.search(right)
+                   or len(commas)>1 or re.search(r'とは[、，]|(?:を|は|が)[、，]\s*[^、，]{1,14}[、，]',text) else None)
+            rid = 'ja-slide-comma' if slides and u['block']['kind']=='list' and len(text)<=thresholds.get('slide_chars',60) else 'ja-pause-comma'
+            if rid == 'ja-pause-comma' and list_reason:
+                why = why or list_reason
+            at(rid, u, *m.span(), exclusion=why, comma_positions=positions, topic=left.strip())
+
+        if len(text)<=30 and commas and len(commas)==1 and re.match(r'^[ぁ-ん一-龠々ァ-ヶー]{2,10}(?:に|な|く|へ)[、，]',text):
+            tail = text[commas[0].end():].rstrip('。．')
+            if tail and (tail_words := words(tail)) and tail_words[-1][2] == 'n':
+                at('ja-copy-noun',u,exclusion='slide-or-contextual-list' if slides or list_reason else None)
+        if len(text)<=30 and len(commas)>=2 and not re.search(r'[をはが]',text):
+            clauses_ = JA_COMMA.split(text.rstrip('。．'))
+            if all(any(t[2]=='v' for t in words(p)) for p in clauses_):
+                why = list_reason or ('prior-agent-or-object' if prior and re.search(r'[をはが]',prior['text']) else None)
+                at('ja-bare-verb-chain',u,exclusion=why)
+
+        # Noun repetitions: track concrete occurrences and possible antecedents
+        # in this and the directly preceding sentence, never replace with it.
+        ns = nouns(words_here)
+        previous_ns = indexed_words.get(i-1,[]) if prior else []
+        occurrences = {}
+        for word,a,b in ns:
+            occurrences.setdefault(word,[]).append((u,a,b))
+        for word,a,b in previous_ns:
+            if word in occurrences:
+                occurrences[word].insert(0,(prior,a,b))
+        for word, refs in occurrences.items():
+            if len(refs)<2:
+                continue
+            technical = (bool(JA_TECH_NOUN.search(word)) or any(e['term']==word for e in protected_terms)
+                         or bool(re.search(r'処置群|対照群', text) and re.search(r'平均|合計|分散|比率|割合|件数|人数', word)
+                                 and '処置群' in text and '対照群' in text)
+                         or bool('名目'+word in text and '実質'+word in text))
+            antecedents = sorted({n for n,_,_ in previous_ns + ns})
+            at('ja-noun-repetition',u,refs[-1][1],refs[-1][2],
+               exclusion='necessary-technical-term' if technical else None,
+               noun=word, occurrences=[evidence(v,a,b) for v,a,b in refs],
+               antecedent_candidates=antecedents, unique_antecedent=len(antecedents)==1,
+               pronoun_allowed=False)
+        indexed_words[i] = ns
+        if commas:
+            first = text[:commas[0].start()]
+            after = text[commas[0].end():]
+            new_actor = JA_ACTOR.search(after)
+            if (new_actor and not JA_ACTOR.search(first) and not JA_SUMMARY.match(text) and not JA_INTRO.match(text)
+                    and re.search(r'(?:し|して|き|いて|り|って|て|で|なら|れば|たら|と)$', first)):
+                antecedents = JA_ACTOR.findall(prior['text']) if prior else []
+                same_actor = bool(antecedents) and set(antecedents)=={new_actor[1]}
+                at('ja-actor-switch',u,exclusion='same-explicit-actor-or-structured-list' if list_reason or same_actor else None,
+                   preceding_actor_candidates=antecedents,
+                   following_actor=new_actor[1], preceding_clause=evidence(u,0,commas[0].start()),
+                   following_clause=evidence(u,commas[0].end(),len(text)))
+        for m in JA_TOPIC.finditer(text):
+            word = m[1]
+            prefix = text[:m.start()]
+            if word in seen_topics or word in prefix or any(word in t for t in visible_prior) or prefix.endswith(('この','その','あの')):
+                continue
+            definition = next((evidence(v) for s,v in definition_text if re.search(re.escape(word)+JA_DEFINITION,s)
+                               or re.search(JA_DEFINITION+r'[^。．]{0,8}'+re.escape(word),s)),None)
+            entry = next((e for e in protected_terms if e['term']==word),None)
+            if entry and entry.get('definition_text'):
+                index = source.find(entry['definition_text'])
+                if index>=0:
+                    definition = view.location(index,index+len(entry['definition_text']))
+            why = ('standard-or-technical-term' if JA_COMMON_TOPIC.fullmatch(word) or JA_TECH_NOUN.search(word)
+                   or entry and entry.get('kind') in ('variable','estimand','institution') and entry.get('action')!='definition'
+                   else 'defined-before-use' if definition and definition['start']<=u['start'] else None)
+            at('ja-first-topic',u,*m.span(1),exclusion=why,term=word,definition_position=definition,
+               definition_ref=entry.get('definition_ref') if entry else None)
+        seen_topics.update(word for word,_,_ in ns)
+        visible_prior.append(text)
+        echo = re.search(r'([一-龠々ァ-ヶー]{2,})は[、，]?(.*?)(?:である|です|だ)[。．]?$',text)
+        if echo and echo[2].endswith(echo[1]):
+            word = echo[1]
+            why = ('definition-or-technical-comparison' if JA_TECH_NOUN.search(word) or re.search(r'定義|比較|対照|同一|とは',text) else None)
+            at('ja-topic-predicate-repeat',u,exclusion=why,term=word,
+               topic_position=evidence(u,*echo.span(1)),
+               predicate_position=evidence(u,echo.end(2)-len(word),echo.end(2)))
+
+    denominator = len(units)
+    if len(negative)>=density_limit:
+        emit('ja-negative-density',negative[0]['start'],negative[-1]['end'],unit=negative[0],
+             negative_count=len(negative),denominator=denominator,
+             negative_positions=[evidence(u) for u in negative])
+    counts = Counter(h['rule_id'] for h in candidates)
+    skipped = Counter(h['rule_id'] for h in excluded)
+    metrics = {rid:dict(count=counts[rid],excluded_count=skipped[rid],denominator=denominator,
+                        unit='Japanese-sentences') for rid in rules}
+    if 'ja-negative-density' in metrics:
+        metrics['ja-negative-density'].update(count=len(negative), candidate_count=counts['ja-negative-density'],
+        threshold=density_limit, share=len(negative)/denominator if denominator else 0,
+        paragraphs=[dict(start=blocks[bi]['start'],count=paragraph_negatives[bi],denominator=n)
+                    for bi,n in paragraph_units.items() if paragraph_negatives[bi]])
+    if 'ja-comma-load' in metrics:
+        metrics['ja-comma-load'].update(threshold=comma_limit)
+    for rid, kind in (('ja-slide-comma','list'),('ja-slide-heading-comma','heading')):
+        if rid in metrics:
+            metrics[rid].update(denominator=sum(b['kind']==kind for b in blocks), unit=kind+'-blocks', applicable=slides)
+    # Keep comma-load candidates ordered by observed count, then source position.
+    candidates.sort(key=lambda h:(h['rule_id'],-h.get('comma_count',0),h['start'],h['end']))
+    excluded.sort(key=lambda h:(h['start'],h['end'],h['rule_id']))
+    return dict(candidates=candidates,excluded=excluded,metrics=metrics,genre=selected)
+
+
 REVIEW_FORMAT_VERSION = '1.0'
 
 
@@ -2992,6 +3401,13 @@ def review_report(raw, path, project, *, genre=None, profile=None, field=None, p
             details.update(suggested_edit=None, edit_blocked_reason='overlaps protected research terminology')
         candidate(hit['rule_id'], hit['action'], hit['start'], hit['end'], 'academic-structure', **details)
 
+    japanese = academic_japanese(view, policy, genre=genre, profile=profile,
+                                required_headings=required_headings, sentence_ids=sentence_ids,
+                                selection=selection, project=project)
+    for hit in japanese['candidates']:
+        details = {k: v for k, v in hit.items() if k not in ('rule_id', 'action', 'start', 'end', 'text', 'original_text')}
+        candidate(hit['rule_id'], hit['action'], hit['start'], hit['end'], 'academic-japanese', **details)
+
     hits = sorted(candidates.values(), key=lambda hit: (hit['start'], hit['end'], hit['rule_id'], hit['action']))
 
     def positioned(rows):
@@ -3004,17 +3420,18 @@ def review_report(raw, path, project, *, genre=None, profile=None, field=None, p
             'raw_offset_basis': 'raw-source-unicode', 'rule_version': policy['version'], 'rule_sha256': rule_hash,
             'lexicon': {key: project[key] for key in ('version', 'sha256', 'base_sha256', 'project_sha256',
                                                      'source', 'diagnostics')},
-            'metrics': {**view.metrics, 'structural': structure['metrics']}, 'candidate_count': len(hits),
+            'metrics': {**view.metrics, 'structural': structure['metrics'], 'japanese': japanese['metrics']}, 'candidate_count': len(hits),
             'counts': dict(sorted(Counter(hit['action'] for hit in hits).items())), 'candidates': hits,
             'excluded': {'whitelist': sorted(skipped.values(), key=lambda hit: (hit['start'], hit['rule_id'])),
                          'lexical_context': positioned(lexical_context_exclusions),
                          'project': positioned(project_report['excluded']),
                          'protected_terms': positioned(project_report['protected_terms']),
-                         'protected_ranges': view.protected_ranges, 'structural': structure['excluded']},
+                         'protected_ranges': view.protected_ranges, 'structural': structure['excluded'], 'japanese': japanese['excluded']},
             'diagnostics': project_report['diagnostics'],
             'checks': {'executed': ['source-view', 'lexical-rules', 'contextual-rules', 'project-lexicon']
                                     + (['academic-lexical-context'] if any(r.get('academic_context') for r in policy['rules']) else [])
-                                    + (['academic-structure'] if structure['metrics'] else []),
+                                    + (['academic-structure'] if structure['metrics'] else [])
+                                    + (['academic-japanese'] if japanese['metrics'] else []),
                        'not_run': ['automatic-repair', 'legacy-rhythm', 'revision-meaning', 'source-verification',
                                    'scientific-validity', 'code-analysis']}}
 

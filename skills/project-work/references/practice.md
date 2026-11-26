@@ -189,6 +189,48 @@ Set `ERS_CURATION_WRITER` in private operations to the writer command. For Codex
 
 Read the curator's proposal and register its claims and sources before rewriting. Use the [claim record](../../econ-writing/references/explain.md) for reading materials and the existing evidence contract for results and drafts. Develop the revision in draft and run `python3 harness/research_curation.py check --root PROJECT_PATH` on the candidate current version before adoption. Keep the passing record beside the document. For a replacement, set the earlier source to superseded and record its ID on the new source. Curation moves the earlier file into `archive/` and leaves a pointer at its original path.
 
+### Audit literature exploration across studies
+
+Add a `literature_audit` array to the existing `curation.json` for the research inquiries to compare. Each entry names one distinct `research_id`, its `exploration` record, and the original-source record paths in `source_records`. For example, add this field to the project's existing configuration (synthetic labor and industrial-organization projects):
+
+```json
+{
+  "literature_audit": [
+    {
+      "research_id": "wage-floor",
+      "exploration": "work/wage-floor/exploration.md",
+      "source_records": ["data/wage-floor/source_record.json"]
+    },
+    {
+      "research_id": "merger-entry",
+      "exploration": "work/merger-entry/exploration.md",
+      "contract": "work/lit/merger/contract.json",
+      "landscape": "work/lit/merger/landscape.json",
+      "source_records": ["data/merger/working-papers/source_record.json",
+                         "data/merger/journals/source_record.json"],
+      "search_events": ["work/lit/merger/search_events.jsonl"],
+      "fetch_events": ["work/lit/merger/fetch_events.jsonl"],
+      "watch_dir": "work/lit/merger/watch"
+    }
+  ]
+}
+```
+
+Resolve configuration paths relative to the project root. When `contract` is omitted, follow the exploration record's `文献探索` link. Omit `landscape`, `search_events`, `fetch_events` and `watch_dir` to use the corresponding ledger locations adjacent to the contract, or adjacent to the exploration record when no contract is linked. Supply the actual path lists when logs are stored in separate locations. Register the original-source records even when the same research has preprint and journal versions. An omitted original-source record list leaves those metrics unobserved. Do not discover additional research projects from unregistered files.
+
+Run `python3 harness/research_curation.py audit --root PROJECT_PATH` to regenerate the audit alone. The curation refresh also regenerates the audit for registered projects, including its progress indication in the project context, while retaining the materials-index procedure. Projects that do not register a literature audit keep the existing curation workflow. Read these report tables at the project root:
+
+| File | Unit and interpretation |
+|---|---|
+| `literature-audit.tsv` | One row per research ID, most recent observed event first. Issue coverage comes from the evidence contract, checked against the existing exploration's leaf IDs when available; a settled issue requires the determining original evidence. Completed rounds exclude round 0; `search_rounds` counts distinct later rounds with actual search attempts. `unique_studies` uses the canonical paper ID of available bodies; `unique_documents` distinguishes those editions by ID and raw hash, excluding unavailable and missing bodies. Media/language distribution uses those editions, with unknown metadata marked. `read_documents` and `adopted_documents` use corpus reading and adoption states; `read_failures` counts editions with an unavailable body. Source acquisition failures are counted from source-purpose events, while watch failures and watch new/updated counts use distinct L7 states. The `daily_costs` object summarizes each day's recorded and reported costs; the daily table also gives attempts and missing metrics. |
+| `manual_vs_record.tsv` | For each reported metric, compare `reported` and `computed`; numeric `difference` is reported minus computed except for unobserved or partial machine metrics. Inspect `reason`. Preserve generic exploration rounds and stopping reasons separately from the literature contract. |
+| `invalid_events.tsv` | Invalid log location and explanation, including a line number for JSONL events. When the search ledger is complete, a fetch that specifies an unrecognized search `event_id` is isolated. Valid observations remain available for partial aggregation. A blank metric is unobserved; consult `missing_metrics` even for populated partial metrics. An empty successful search or zero-new watch result does not imply an absent log or vice versa. |
+| `literature-daily.tsv` | Day in JST, search and acquisition/other fetch attempt records (exclude planned-only events), failures and event `costs` by unit. `reported_costs` holds manually recorded day costs separately, and `missing_costs` counts events without a known cost. Consult `missing_metrics` for incomplete streams. Do not add researcher minutes and monetary costs or currencies together. |
+| `literature-rules.tsv` | The rule-evidence history and findings on unsupported threshold changes. Retain earlier versions, compare prior trials and use recorded decisions rather than the audit to adopt a changed rule. |
+| `literature-feedback.tsv` | Optional assessment from the existing exploration record, associated with run, time, cost and stopping reason; retain the text as supplied. |
+
+Use the report in the weekly research meeting to choose the next consequential investigations. An increase from four to six editions of the same four studies does not add two independent estimates; a search with no hits differs from a failed request; a new official release is a search lead until its evidence is inspected and adopted. Compare the denominator of settled issues and the decision each issue affects before drawing conclusions from coverage or cost. When reconciling a discrepancy, add the evidence or the reason to the existing exploration or task record without editing earlier search, acquisition or watch events. The [exploration procedure](exploration.md#evidence-for-changing-an-exploration-rule) governs the feedback and rule-evidence entries.
+
 ### Repository growth and reviewed records
 
 For each area in the simplification queue, B records proposals in TSV with columns `id path kind requirement reason tests lines user_request`. B identifies the requirement that each file meets and the existing checks that establish it. C applies the approved rows and records the observed change and the retained checks. Review any proposed removal of a user-requested rule or check before C applies it.

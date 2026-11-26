@@ -1277,6 +1277,375 @@ def doleac(directory, *, as_of=None, sheet_metadata=None, file_metadata=None, ol
     return record
 
 
+
+INGEST_FORMATS = {'pdf': {'.pdf'}, 'html': {'.html', '.htm'}, 'text': {'.txt', '.md'},
+                  'xml': {'.xml'}, 'jats': {'.xml', '.jats'}, 'vtt': {'.vtt'}}
+INGEST_OPTIONS = {'id', 'path', 'format', 'version', 'paper_id', 'metadata', 'extraction_options',
+                  'source_type', 'acquisition', 'visibility', 'rights', 'source_url', 'expected_sha256', 'subtitle'}
+
+
+def intake_path(value, root, label, *, base=None):
+    """Keep the named path and all components inside the authorized root."""
+    if not isinstance(value, (str, Path)) or not str(value) or re.search(r'[\x00-\x1f\x7f\\]', str(value)):
+        raise ValueError(f'invalid {label} path')
+    path = Path(value)
+    path = path if path.is_absolute() else (base or Path.cwd()) / path
+    if '..' in path.parts:
+        raise ValueError(f'{label} path contains parent traversal')
+    if not path.is_relative_to(root):
+        raise ValueError(f'{label} path is outside the authorized directory')
+    relative = path.relative_to(root)
+    for i in range(len(relative.parts) + 1):
+        if root.joinpath(*relative.parts[:i]).is_symlink():
+            raise ValueError(f'{label} path crosses a symbolic link')
+    return path
+
+
+def intake_overlap(a, b):
+    return a.is_relative_to(b) or b.is_relative_to(a)
+
+
+def read_intake(path):
+    if not path.is_file():
+        raise ValueError('input must be a regular file')
+    with path.open('rb') as handle:
+        data = handle.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise ValueError('input exceeds source size limit')
+    return data
+
+
+def check_intake_output(directory):
+    if directory.exists() and not directory.is_dir():
+        raise ValueError('output must be a directory')
+    # The existing corpus writer owns source_record.json and content-addressed pages.
+    # Do not permit their existing children to redirect reads or writes.
+    for item in directory.rglob('*'):
+        if item.is_symlink():
+            raise ValueError('output contains a symbolic link')
+        if not item.is_dir() and not item.is_file():
+            raise ValueError('output contains a nonregular file')
+    for name in ('pages', 'originals'):
+        if (directory / name).exists() and not (directory / name).is_dir():
+            raise ValueError('output storage location must be a directory')
+
+
+def intake_string(row, key):
+    value = row.get(key)
+    if (not isinstance(value, str) or not value.strip()
+            or any(ord(char) < 32 or ord(char) == 127 for char in value)):
+        raise ValueError(f'{key} must be a nonempty string without control characters')
+    return value
+
+
+def subtitle_language(value):
+    if (not isinstance(value, str) or not re.fullmatch(r'[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*', value)
+            or value.lower() in {'all', 'und'}):
+        raise ValueError('subtitle language must be a specific language tag')
+    return value
+
+
+def select_subtitle(subtitle, path=None):
+    """Choose a supplied track; do not request captions or media from the web."""
+    if not isinstance(subtitle, dict):
+        raise ValueError('VTT requires subtitle metadata')
+    original = subtitle_language(subtitle.get('original_language'))
+    requested = subtitle_language(subtitle['requested_language']) if 'requested_language' in subtitle else None
+    common = {'original_language': original, 'video_url': validate_url(subtitle.get('video_url'))}
+    if requested:
+        common['requested_language'] = requested
+    if 'tracks' in subtitle:
+        if path is not None or set(subtitle) - {'original_language', 'requested_language', 'video_url', 'tracks'}:
+            raise ValueError('specify either one subtitle path or a track list')
+        tracks = subtitle['tracks']
+        if not isinstance(tracks, list) or not tracks:
+            raise ValueError('no subtitle tracks supplied')
+    else:
+        if set(subtitle) - {'original_language', 'requested_language', 'video_url', 'language',
+                            'track_type', 'subtitle_version', 'selection_reason'}:
+            raise ValueError('unknown subtitle metadata')
+        tracks = [{'path': path, **{key: subtitle.get(key) for key in ('language', 'track_type', 'subtitle_version')}}]
+    ranked = []
+    for i, track in enumerate(tracks):
+        if not isinstance(track, dict) or set(track) != {'path', 'language', 'track_type', 'subtitle_version'}:
+            raise ValueError('subtitle track requires path, language, track_type and subtitle_version')
+        lang = subtitle_language(track['language'])
+        kind = track['track_type']
+        if kind not in ('manual', 'auto', 'translated'):
+            raise ValueError('unknown subtitle track type')
+        path = intake_string(track, 'path')
+        version = intake_string(track, 'subtitle_version')
+        same_language = lang.lower().split('-')[0] == original.lower().split('-')[0]
+        if kind != 'translated' and not same_language:
+            raise ValueError('non-original subtitle must be identified as translated')
+        if requested and lang.lower() != requested.lower():
+            continue
+        priority = (0 if lang.lower() == original.lower() else 1 if same_language else 2,
+                    {'manual': 0, 'auto': 1, 'translated': 2}[kind], i)
+        ranked.append((priority, path, {'language': lang, 'track_type': kind, 'subtitle_version': version}))
+    if not ranked:
+        raise ValueError('requested subtitle language is unavailable')
+    _, selected, fields = min(ranked)
+    reason = ('requested_language' if requested else 'original_manual' if fields['track_type'] == 'manual'
+              else 'original_auto' if fields['track_type'] == 'auto' else 'translated_fallback')
+    if 'tracks' not in subtitle and 'selection_reason' in subtitle:
+        reason = intake_string(subtitle, 'selection_reason')
+    return selected, {**common, **fields, 'selection_reason': reason}
+
+
+def intake_document(row, inbox, search, as_of=None):
+    if not isinstance(row, dict) or set(row) - INGEST_OPTIONS:
+        raise ValueError('invalid manifest document fields')
+    fields = {name: intake_string(row, name) for name in
+              ('id', 'format', 'version', 'source_type', 'acquisition', 'visibility', 'rights')}
+    if fields['id'] in ('.', '..') or re.search(r'[/\\]', fields['id']):
+        raise ValueError('document ID cannot be a path')
+    kind = fields['format']
+    if kind not in INGEST_FORMATS:
+        raise ValueError('unknown local source format')
+    if fields['acquisition'] not in ('owned', 'browser', 'provider') or fields['visibility'] not in ('public', 'private'):
+        raise ValueError('invalid acquisition or visibility')
+    source_url = validate_url(row.get('source_url'))
+    metadata = row.get('metadata', {})
+    if (not isinstance(metadata, dict) or {'ingest', 'subtitle'} & metadata.keys()
+            or ('url' in metadata and validate_url(metadata['url']) != source_url)):
+        raise ValueError('conflicting or invalid source metadata')
+    json.dumps(metadata, allow_nan=False)
+    if 'doi' in metadata:
+        normalize_doi(intake_string(metadata, 'doi'))
+    if ('version' in metadata and metadata['version'] != fields['version']
+            or metadata.get('content_type') is not None and not isinstance(metadata['content_type'], str)):
+        raise ValueError('conflicting version or invalid content type')
+    search.publication_details(metadata, as_of)
+    path_value = row.get('path')
+    subtitle = None
+    if kind == 'vtt':
+        path_value, subtitle = select_subtitle(row.get('subtitle'), path_value)
+    elif 'subtitle' in row:
+        raise ValueError('subtitle metadata requires the VTT format')
+    path = intake_path(path_value, inbox, 'document', base=inbox)
+    if path.suffix.lower() not in INGEST_FORMATS[kind]:
+        raise ValueError('source extension does not match the declared format')
+    raw = read_intake(path)
+    digest = hashlib.sha256(raw).hexdigest()
+    if 'expected_sha256' in row and row['expected_sha256'] != digest:
+        raise ValueError('original hash differs from expected_sha256')
+    fields['source_url'] = source_url
+    ingest = {k: fields[k] for k in ('source_type', 'acquisition', 'visibility', 'rights', 'source_url')}
+    ingest['input_name'] = path.name
+    if 'paper_id' in row:
+        ingest['paper_identity_explicit'] = True
+    doc = {k: fields[k] for k in ('id', 'format', 'version')}
+    doc.update(path=str(path), metadata={**metadata, 'url': source_url, 'ingest': ingest})
+    if 'paper_id' in row:
+        doc['paper_id'] = intake_string(row, 'paper_id')
+    elif 'doi' in metadata:
+        doc['paper_id'] = normalize_doi(intake_string(metadata, 'doi'))
+        ingest['paper_identity_explicit'] = True
+    if subtitle:
+        doc['metadata']['subtitle'] = subtitle
+    if 'extraction_options' in row:
+        search.extraction_options(row['extraction_options'])
+        doc['extraction_options'] = row['extraction_options']
+    return doc, raw, digest
+
+
+def check_intake_copy(path, raw, label):
+    if path.is_symlink() or (path.exists() and (not path.is_file() or read_intake(path) != raw)):
+        raise ValueError(f'{label} name or content hash collision')
+
+
+def reuse_source_path(value, record_path, root):
+    if not isinstance(value, str) or re.search(r'[\x00-\x1f\x7f\\]', value):
+        raise ValueError('invalid reuse source path')
+    path = record_path.parent / value
+    if not path.is_relative_to(root):
+        raise ValueError('reuse source path is outside the authorized directory')
+    current = root
+    for part in path.relative_to(root).parts:
+        if part == '..':
+            current = current.parent
+        else:
+            current = current / part
+        if not current.is_relative_to(root) or current.is_symlink():
+            raise ValueError('reuse source path crosses the root or a symbolic link')
+    return current
+
+
+def reusable_intake_documents(search, record_path, root, *, output, archive):
+    """Check every original and extracted-page path before the corpus may open it."""
+    if not record_path.is_file():
+        raise ValueError('reuse record must be a regular file')
+    # A corpus record contains many derived bodies; the per-original limit does
+    # not limit their aggregate.
+    raw = record_path.read_bytes()
+    stored = json.loads(raw)
+    if not isinstance(stored, dict) or stored.get('kind') != 'local_corpus' or not isinstance(stored.get('documents'), list):
+        raise ValueError('reuse requires an existing corpus source record')
+    if any(not isinstance(row, dict) or not {'id', 'format', 'path', 'raw_sha256', 'pages'} <= row.keys()
+           or not isinstance(row['pages'], list) for row in stored['documents']):
+        raise ValueError('invalid reuse document record')
+    def check_paths(value):
+        if isinstance(value, list):
+            for item in value:
+                check_paths(item)
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                if (key == 'path' and {'id', 'format', 'raw_sha256'} <= value.keys()
+                        or key == 'text_path' and 'text_sha256' in value) and item is not None:
+                    # Stored paths may contain relative parent components. Inspect each
+                    # component before stepping through it, never after resolving links.
+                    resolved = reuse_source_path(item, record_path, root)
+                    if (resolved in (output / 'source_record.json', output / 'ingest_receipts.json')
+                            or archive is not None and resolved.is_relative_to(archive)):
+                        raise ValueError('reuse source overlaps writable intake storage')
+                    if resolved.exists() and not resolved.is_file():
+                        raise ValueError('reuse source must be a regular file')
+                elif isinstance(item, (dict, list)):
+                    check_paths(item)
+    check_paths(stored['documents'])
+    record, _ = search.verified_corpus_record(record_path, hashlib.sha256(raw).hexdigest())
+    for document in record['documents']:
+        if document.get('path') is not None:
+            original = intake_path(document['path'], root, 'reuse original')
+            if hashlib.sha256(read_intake(original)).hexdigest() != document['raw_sha256']:
+                raise ValueError('reuse original source hash changed')
+    return record
+
+
+def intake_identity_compatible(new, old):
+    a, b = new['metadata'], old.get('metadata', {})
+    left, right = a['ingest'], b.get('ingest', {})
+    if (new['format'] != old['format'] or a.get('subtitle') and any(
+            a['subtitle'].get(k) != b.get('subtitle', {}).get(k)
+            for k in ('original_language', 'language', 'track_type', 'video_url', 'subtitle_version'))
+            or any(k in right and left[k] != right[k] for k in ('source_type', 'visibility'))):
+        return False
+    if a.get('doi') and b.get('doi') and normalize_doi(a['doi']) != normalize_doi(b['doi']):
+        return False
+    if 'paper_id' in new and (right.get('paper_identity_explicit') or b.get('doi')
+                              or old.get('paper_id') not in (None, old['id'])):
+        return new['paper_id'] == old.get('paper_id')
+    return True
+
+
+def ingest_corpus(owner, search, *, manifest, research_root, inbox, output, reuse=None, archive=None,
+                  query=None, limit=None, as_of=None):
+    """Convert a bounded local manifest into the existing corpus, never moving inputs."""
+    root = Path(research_root).resolve(strict=True)
+    if not root.is_dir():
+        raise ValueError('research root must be a directory')
+    inbox = intake_path(inbox, root, 'inbox')
+    output = intake_path(output, root, 'output')
+    manifest = intake_path(manifest, root, 'manifest')
+    archive = intake_path(archive, root, 'archive') if archive is not None else None
+    reuse = intake_path(reuse, root, 'reuse record') if reuse is not None else None
+    if not inbox.is_dir() or intake_overlap(inbox, output) or manifest.is_relative_to(output):
+        raise ValueError('inbox and output must be distinct non-overlapping directories')
+    if archive is not None and (intake_overlap(archive, inbox) or intake_overlap(archive, output)
+                                or manifest.is_relative_to(archive) or reuse and reuse.is_relative_to(archive)):
+        raise ValueError('archive must not overlap the input, output or reuse record')
+    check_intake_output(output)
+    for name in ('source_record.json', 'ingest_receipts.json'):
+        if (output / name).exists() and not (output / name).is_file():
+            raise ValueError('corpus record and intake receipt destinations must be regular files')
+    if archive:
+        check_intake_output(archive)
+    if (output / 'source_record.json').exists() and reuse != output / 'source_record.json':
+        raise ValueError('existing output corpus requires explicit --reuse of its record')
+    manifest_raw = read_intake(manifest)
+    spec = json.loads(manifest_raw)
+    if not isinstance(spec, dict) or set(spec) - {'query', 'limit', 'documents'} or 'documents' not in spec:
+        raise ValueError('manifest requires documents, query and optional limit')
+    rows = spec['documents']
+    if isinstance(rows, dict):
+        rows = [rows]
+    query = spec.get('query') if query is None else query
+    limit = spec.get('limit', 20) if limit is None else limit
+    if (not isinstance(rows, list) or not 1 <= len(rows) <= 500 or not isinstance(query, str)
+            or not query.strip() or type(limit) is not int or not 1 <= limit <= 1000):
+        raise ValueError('manifest requires query, 1..500 documents and limit 1..1000')
+    prior = (reusable_intake_documents(search, reuse, root, output=output, archive=archive)
+             if reuse is not None else {'documents': []})
+    docs = [{k: old[k] for k in ('id', 'path', 'format')} for old in prior['documents']]
+    known = {doc['id']: doc for doc in prior['documents']}
+    receipts = []
+    aliases = {}
+    for row in rows:
+        ident = row.get('id') if isinstance(row, dict) else None
+        receipt = {'document_id': ident if isinstance(ident, str) else None}
+        try:
+            doc, raw, digest = intake_document(row, inbox, search, as_of)
+            receipt.update(raw_sha256=digest, **doc['metadata']['ingest'], version=doc['version'])
+            old_id = known.get(doc['id']) or aliases.get(doc['id'])
+            if old_id and (old_id['raw_sha256'] != digest or old_id.get('version') != doc['version']):
+                raise ValueError('document ID collision: different original or edition')
+            matching = [old for old in known.values() if old.get('raw_sha256') == digest]
+            for old in matching:
+                if read_intake(Path(old['path'])) != raw:
+                    raise ValueError('original hash collision: different bytes')
+                if not intake_identity_compatible(doc, old):
+                    raise ValueError('original hash has conflicting source identity')
+            duplicate = old_id or next((old for old in matching if old.get('version') == doc['version']), None)
+            if old_id and not duplicate:
+                raise ValueError('document ID collides with a different source')
+            source = Path(doc['path'])
+            target = output / 'originals' / (digest + source.suffix.lower())
+            dest = archive / source.name if archive else None
+            if dest is not None:
+                check_intake_copy(dest, raw, 'archive')
+            if duplicate is None:
+                if len(docs) >= 500:
+                    raise ValueError('corpus document limit exceeded')
+                check_intake_copy(target, raw, 'original')
+                if not target.exists():
+                    atomic_write(target, raw)
+            if dest is not None:
+                if not dest.exists():
+                    atomic_write(dest, raw)
+                receipt['archive_path'] = str(dest)
+            if duplicate is None:
+                doc['path'] = str(target)
+                docs.append(doc)
+                known[doc['id']] = {**doc, 'raw_sha256': digest}
+                receipt.update(status='imported', raw_path=str(target))
+            else:
+                aliases[doc['id']] = duplicate
+                receipt.update(status='duplicate', existing_document_id=duplicate['id'], raw_path=duplicate['path'])
+        except (ValueError, OSError, RuntimeError, TypeError) as exc:
+            receipt.update(status='rejected', reason=str(exc))
+        receipts.append(receipt)
+    intake = {'manifest_sha256': hashlib.sha256(manifest_raw).hexdigest(), 'receipts': receipts,
+              'status': 'partial' if any(r['status'] == 'rejected' for r in receipts) else 'ok'}
+    if docs and any(r['status'] != 'rejected' for r in receipts):
+        try:
+            result = search.corpus(owner, {'documents': docs, 'query': query, 'limit': limit},
+                                   output, reuse, as_of=as_of)
+        except (ValueError, OSError, RuntimeError, TypeError, KeyError) as exc:
+            # The existing corpus validates annotations and extraction identity as a
+            # whole. Do not claim a committed document when that operation failed.
+            for receipt in receipts:
+                if receipt['status'] != 'rejected':
+                    receipt.update(status='rejected', reason='corpus import failed: ' + str(exc))
+            intake['status'] = 'partial'
+            result = {'status': 'partial', 'returned': 0}
+        else:
+            indexed = {doc['id']: doc for doc in result['documents']}
+            for receipt in receipts:
+                if receipt['status'] != 'rejected':
+                    doc = indexed[receipt.get('existing_document_id', receipt['document_id'])]
+                    receipt.update(body_status=doc['body_status'], document_validity=doc['document_validity'])
+            result['ingest'] = intake
+            result['status'] = intake['status']
+            save_record(output, result)
+    else:
+        result = {'status': 'partial', 'returned': 0}
+    saved_intake = record_paths(intake, output, relative=True)
+    atomic_write(output / 'ingest_receipts.json',
+                 (json.dumps(saved_intake, ensure_ascii=False, indent=2, allow_nan=False) + '\n').encode('utf-8'))
+    return result
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1320,6 +1689,10 @@ def main(argv=None):
     corpus_input = corp.add_mutually_exclusive_group(required=True)
     corpus_input.add_argument("--spec", type=Path)
     corpus_input.add_argument("--record", type=Path)
+    corpus_input.add_argument("--manifest", type=Path, help="Explicit local source intake manifest")
+    corp.add_argument("--research-root", type=Path)
+    corp.add_argument("--inbox", type=Path)
+    corp.add_argument("--archive", type=Path, help="Optional directory for copies of accepted originals")
     corp.add_argument("--reuse", type=Path)
     corp.add_argument("--query")
     corp.add_argument("--limit", type=int)
@@ -1365,6 +1738,23 @@ def main(argv=None):
     if getattr(args, "visibility", "public") != "public" and args.command != "fetch":
         parser.exit(2, "error: nonpublic search input cannot be sent externally\n")
     try:
+        if args.command == 'corpus':
+            if args.manifest is None and any((args.research_root, args.inbox, args.archive)):
+                raise ValueError('intake options require --manifest')
+            if args.manifest is not None:
+                if args.research_root is None or args.inbox is None:
+                    raise ValueError('--manifest requires --research-root and --inbox')
+                if any((args.select, args.priority, args.metadata, args.bibliography)):
+                    raise ValueError('select and bibliography refresh run against the resulting corpus record')
+                import research_search
+                result = ingest_corpus(sys.modules[__name__], research_search, manifest=args.manifest,
+                                       research_root=args.research_root, inbox=args.inbox, output=args.output,
+                                       reuse=args.reuse, archive=args.archive, query=args.query,
+                                       limit=args.limit, as_of=args.as_of)
+                print(json.dumps({'record': str((args.output / 'source_record.json').resolve()) if 'documents' in result else None,
+                                  'receipts': str((args.output / 'ingest_receipts.json').resolve()),
+                                  'returned': result['returned'], 'status': result['status']}, ensure_ascii=False))
+                return 1 if result['status'] == 'partial' else 0
         if args.command in {'view', 'passage'}:
             import research_search
             if args.command == 'view':

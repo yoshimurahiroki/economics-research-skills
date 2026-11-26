@@ -1208,11 +1208,11 @@ def _verify_writing_reviews(state, *, observe=None):
         require(not any((row.get('review') or {}).get('result', {}).get('diagnosis_sha256')
                         for row in state['paragraphs'].values()), 'writing review history absent')
         return
-    require(isinstance(history, dict) and set(history) == {'diagnoses', 'proposals'}
+    require(isinstance(history, dict) and {'diagnoses', 'proposals'} <= set(history) <= {'diagnoses', 'proposals', 'events'}
             and all(isinstance(rows, list) for rows in history.values()), 'writing review history differs')
     annotations = state.get('sentence_annotations')
-    require(annotations is not None, 'writing diagnosis requires the original unit history')
-    versions = {row['sha256']: row['revision'] for row in annotations['history']}
+    require(annotations is not None or not (history['diagnoses'] or history['proposals']), 'writing diagnosis requires the original unit history')
+    versions = {row['sha256']: row['revision'] for row in (annotations or {}).get('history', [])}
     diagnoses = {}
     for record in history['diagnoses']:
         ident = _validate_diagnosis(record)
@@ -1269,6 +1269,398 @@ def _verify_writing_reviews(state, *, observe=None):
 
 
 
+# Version-specific review events extend the W4 diagnosis/proposal history.  The
+# run owns the ledger; status is a projection, never an editable comment field.
+READER_TYPES = tuple(range(1, 9))
+READER_INSTRUCTION = (
+    'Read only the supplied public units in order, using the declared prior knowledge. '
+    'Return packet_sha256 and findings (an empty list is valid). Each finding contains '
+    'unit_id, generation, quote, type (1–8), reader_problem, suggested_edit. '
+    'Types: 1 ambiguous referent; 2 renamed or invented term; 3 undefined borrowed term; '
+    '4 denial of an unstated claim; 5 paragraph restatement; 6 claim scope; '
+    '7 claim/example mismatch; 8 unnecessary information. '
+    'Keep necessary identification, replication and uncertainty information. '
+    'If facts are missing ask the author to supply them; do not invent evidence.'
+)
+REVIEW_ACTIONS = ('respond', 'propose', 'review-ready', 'accept', 'reject', 'reopen', 'migrate')
+
+
+def _review_events(state):
+    return state.get('writing_review', {}).get('events', [])
+
+
+def _design_review_hash(snapshot, ident):
+    blueprint, spec = snapshot['blueprint'], snapshot['specifications'][ident]
+    return content_hash(_projection(blueprint, spec, ident) if 'requirements' in blueprint else {
+        'specification': {k: v for k, v in spec.items() if k != 'blueprint_version'},
+        'paragraph': next(row for row in blueprint['paragraphs'] if row['paragraph_id'] == ident)})
+
+
+def _review_targets(state, kind, ident):
+    """Return immutable historical targets, including the current target if active."""
+    if kind == 'unit':
+        for version in state.get('sentence_annotations', {}).get('history', []):
+            unit = version['value']['units'].get(ident)
+            if unit and unit['tombstone'] is None:
+                yield ({'kind': kind, 'id': ident, 'generation': unit['generation'],
+                        'sha256': sha(unit['text'])}, unit['text'])
+    elif kind in ('requirement', 'design'):
+        for generation, snapshot in enumerate(_design_versions(state), 1):
+            if kind == 'requirement':
+                contract = snapshot['blueprint'].get('requirements')
+                if not contract:
+                    continue
+                row = next((r for r in contract['value'].get('requirements', []) if r['item_id'] == ident), None)
+                if row is not None:
+                    yield ({'kind': kind, 'id': ident, 'generation': contract['revision'],
+                            'sha256': content_hash(row)}, row['text'])
+            else:
+                spec = snapshot['specifications'].get(ident)
+                if spec is not None:
+                    yield ({'kind': kind, 'id': ident, 'generation': generation,
+                            'sha256': _design_review_hash(snapshot, ident)}, spec)
+    else:
+        raise ParagraphError('unknown review target kind')
+
+
+def _current_review_target(state, kind, ident):
+    if kind == 'unit':
+        annotations = state.get('sentence_annotations')
+        unit = _sentence_io().current(annotations)['units'].get(ident) if annotations else None
+        if not unit or unit['tombstone'] is not None:
+            return None
+        return {'kind': kind, 'id': ident, 'generation': unit['generation'], 'sha256': sha(unit['text'])}
+    if kind == 'requirement':
+        contract = state['blueprint'].get('requirements')
+        row = next((r for r in (contract or {}).get('value', {}).get('requirements', [])
+                    if r['item_id'] == ident), None)
+        return ({'kind': kind, 'id': ident, 'generation': contract['revision'],
+                 'sha256': content_hash(row)} if row else None)
+    if kind == 'design':
+        row = state['paragraphs'].get(ident)
+        return ({'kind': kind, 'id': ident, 'generation': len(_design_versions(state)),
+                 'sha256': _design_review_hash(_current_design(state), ident)} if row else None)
+    raise ParagraphError('unknown review target kind')
+
+
+def _target_value(state, target):
+    _fields(target, ('kind', 'id', 'generation', 'sha256'), 'review target')
+    require(set(target) == {'kind', 'id', 'generation', 'sha256'} and
+            _text(target['id']) and type(target['generation']) is int, 'review target fields differ')
+    values = [value for known, value in _review_targets(state, target['kind'], target['id']) if known == target]
+    require(bool(values) and all(value == values[0] for value in values), 'review target version absent or ambiguous')
+    return values[0]
+
+
+def _comment_projection(events, comment_id):
+    rows = [event for event in events if event.get('comment_id') == comment_id
+            and event['event'] in ('comment', *REVIEW_ACTIONS)]
+    require(rows and rows[0]['event'] == 'comment', 'comment ID absent')
+    opening = rows[0]
+    result = {k: copy.deepcopy(opening[k]) for k in ('comment_id', 'reviewer_id', 'target', 'original', 'diagnostic_id', 'research_review')}
+    result.update(status='open', proposal=None, learning_consent=False, needs_review=False, accepted_sha256=None)
+    for row in rows[1:]:
+        action = row['event']
+        if action == 'propose':
+            result['proposal'] = copy.deepcopy(row['proposal'])
+            result['status'] = 'open'
+            result['learning_consent'] = False
+            result['accepted_sha256'] = None
+        elif action == 'migrate':
+            result.update(target=copy.deepcopy(row['target']), status='reopened', proposal=None,
+                          learning_consent=False, needs_review=True, accepted_sha256=None)
+        elif action == 'review-ready':
+            result.update(status='review-ready', needs_review=False)
+        elif action in ('accept', 'reject'):
+            result.update(status={'accept': 'accepted', 'reject': 'rejected'}[action],
+                          learning_consent=row['learning_consent'], accepted_sha256=row['sha256'] if action == 'accept' else None)
+        elif action == 'reopen':
+            result.update(status='reopened', learning_consent=False, needs_review=True, accepted_sha256=None)
+    result['latest_sha256'] = rows[-1]['sha256']
+    return result
+
+
+def _seal_review_event(events, body):
+    value = {'sequence': len(events) + 1, 'previous_sha256': events[-1]['sha256'] if events else None, **body}
+    return {**value, 'sha256': content_hash(value)}
+
+
+def _check_comment_action(state, events, event):
+    status = _comment_projection(events, event['comment_id'])
+    action = event['event']
+    require(event['expected_sha256'] == status['latest_sha256'], 'comment changed since the recorded generation')
+    _texts(event, ('actor_id', 'reason', 'authority'), 'comment response')
+    if action in ('accept', 'reject', 'migrate', 'reopen'):
+        require(event['actor_id'] == state['author_id'], 'author authority required for review decision')
+    if action in ('propose', 'review-ready'):
+        require(event['actor_id'] in (status['reviewer_id'], state['author_id']), 'comment actor is not assigned')
+        require(status['status'] not in ('accepted', 'rejected'), 'reopen the comment before another proposal or review')
+    if action == 'review-ready':
+        require(event['actor_id'] == status['reviewer_id'], 'review-ready requires the comment reviewer')
+    if action == 'propose':
+        proposal = event['proposal']
+        require(isinstance(proposal, dict) and (isinstance(proposal.get('replacement'), str) or _text(proposal.get('plan'))),
+                'repair proposal requires text or a plan')
+    if action == 'migrate':
+        _target_value(state, event['target'])
+        require(event['target'] != status['target'], 'migration requires a different target version')
+    if event.get('target_at_action') is not None:
+        _target_value(state, event['target_at_action'])
+    if action in ('accept', 'reject', 'review-ready', 'propose'):
+        require(event.get('target_at_action') == status['target'], 'comment action refers to another target generation')
+    if action in ('accept', 'reject'):
+        require(not status['needs_review'] and status['status'] in ('open', 'review-ready'),
+                'comment needs renewed review before decision')
+    require(type(event['learning_consent']) is bool and
+            (not event['learning_consent'] or action == 'accept'), 'learning consent requires explicit acceptance')
+    return status
+
+
+def _public_reader_units(state, revision, selected=None):
+    units = _sentence_io()
+    annotations = state['sentence_annotations']
+    value = units.current(annotations, revision)
+    require(value['pending_intent'] is None, 'reader requires finalized units')
+    selected = None if selected is None else set(selected)
+    rows = []
+    parents = units._parents(value)
+    for pid in value['paragraph_ids']:
+        for span in units.compose(annotations, pid, revision)['spans']:
+            uid = span['unit_id']
+            unit = value['units'][uid]
+            if selected is not None and uid not in selected:
+                continue
+            attrs = unit['attributes']
+            if unit['kind'] in ('raw', 'code') or attrs.get('private') or attrs.get('visibility') == 'private' or attrs.get('public') is False:
+                continue
+            # Parent privacy also covers its children. Containers supply their own
+            # text only (not duplicated child text).
+            parent = parents.get(uid)
+            while parent in value['units']:
+                ancestor = value['units'][parent]
+                a = ancestor['attributes']
+                if ancestor['kind'] in ('raw', 'code') or a.get('private') or a.get('visibility') == 'private' or a.get('public') is False:
+                    break
+                parent = parents.get(parent)
+            if parent in value['units']:
+                continue
+            raw = unit['text']
+            if not raw.strip():
+                continue
+            # Strip hidden source syntax with the common R1 protection records.
+            view = _prose_io().source_view(raw, (value.get('import_record') or {}).get('path', 'manuscript.md'))
+            hidden = [(r['raw_start'], r['raw_end']) for r in view.protected_ranges
+                      if r.get('reason') in ('html_comment', 'tex_comment', 'tex_hidden', 'header',
+                                           'claim_marker', 'quarto', 'shortcode', 'link_metadata', 'reference_definition')
+                      or r.get('category') in ('comment', 'frontmatter')]
+            # HTML comments are never part of a public reader's text, including
+            # malformed/unclosed comments.
+            hidden.extend((m.start(), m.end()) for m in re.finditer(r'<!--.*?(?:-->|\Z)', raw, re.S))
+            if hidden:
+                parts = []
+                cursor = 0
+                for left, right in sorted(hidden):
+                    if left > cursor:
+                        parts.append(raw[cursor:left])
+                    cursor = max(cursor, right)
+                raw = ''.join(parts) + raw[cursor:]
+            if raw.strip():
+                rows.append({'unit_id': uid, 'generation': unit['generation'], 'paragraph_id': pid,
+                             'kind': unit['kind'], 'text': raw})
+    require(rows, 'public reader manuscript is empty')
+    return rows
+
+
+def _validate_reader_packet(state, packet):
+    require(isinstance(packet, dict) and set(packet) == {'prior_knowledge', 'units', 'annotation_revision',
+            'public_unit_ids', 'manuscript_sha256', 'sha256'}, 'reader packet fields differ')
+    require(_text(packet['prior_knowledge']), 'reader prior knowledge required')
+    require(packet['sha256'] == content_hash({k: v for k, v in packet.items() if k != 'sha256'}),
+            'reader packet checksum differs')
+    rows = _public_reader_units(state, packet['annotation_revision'], packet['public_unit_ids'])
+    require(packet['public_unit_ids'] is None or (isinstance(packet['public_unit_ids'], list) and
+            len(packet['public_unit_ids']) == len(rows) and set(packet['public_unit_ids']) == {r['unit_id'] for r in rows}),
+            'reader packet public selection differs')
+    require(packet['units'] == rows and packet['manuscript_sha256'] == content_hash(rows),
+            'reader packet differs from frozen public units')
+
+
+def _validate_reader_findings(packet, findings):
+    require(isinstance(findings, list), 'reader findings must be a list (empty is valid)')
+    rows = {row['unit_id']: row for row in packet['units']}
+    for finding in findings:
+        require(isinstance(finding, dict) and set(finding) == {'unit_id', 'generation', 'quote', 'type',
+                'reader_problem', 'suggested_edit'}, 'reader finding fields differ')
+        _texts(finding, ('unit_id', 'quote', 'reader_problem', 'suggested_edit'), 'reader finding')
+        row = rows.get(finding['unit_id'])
+        require(row is not None and row['generation'] == finding['generation'] and
+                finding['quote'] in row['text'], 'reader quote or generation differs from frozen public text')
+        require(type(finding['type']) is int and finding['type'] in READER_TYPES, 'reader finding type differs')
+    require(len({content_hash(row) for row in findings}) == len(findings), 'duplicate reader finding')
+
+
+def _review_evidence(state, evidence):
+    """Anchor a reason to existing text or an admitted source; retain its exact version."""
+    require(isinstance(evidence, list) and evidence, 'decision requires existing evidence')
+    result = []
+    for ref in evidence:
+        _texts(ref, ('quote',), 'review evidence')
+        if 'unit_id' in ref:
+            matches = [t for t, text in _review_targets(state, 'unit', ref['unit_id'])
+                       if t['generation'] == ref.get('generation') and ref['quote'] in text]
+            require(matches, 'review evidence quote or unit version absent')
+            result.append({**ref, 'sha256': matches[-1]['sha256']})
+        else:
+            source = state['sources'].get(ref.get('source_id'))
+            require(source is not None and ref['quote'] in source['text'], 'review evidence source quote absent')
+            result.append({**ref, 'sha256': source['sha256'], 'source_text': source['text']})
+    return result
+
+
+def _verify_review_evidence(state, refs):
+    require(isinstance(refs, list) and refs, 'review evidence absent')
+    for ref in refs:
+        if 'unit_id' in ref:
+            require(any(t['generation'] == ref['generation'] and t['sha256'] == ref['sha256'] and ref['quote'] in text
+                        for t, text in _review_targets(state, 'unit', ref['unit_id'])), 'review unit evidence altered')
+        else:
+            require(sha(ref['source_text']) == ref['sha256'] and ref['quote'] in ref['source_text'],
+                    'review source evidence altered')
+
+
+def _verify_editing_packet(state, packet):
+    require(packet['sha256'] == content_hash({k: v for k, v in packet.items() if k != 'sha256'}),
+            'editor packet checksum differs')
+    annotations = state['sentence_annotations']
+    rev = next((r['revision'] for r in annotations['history'] if
+                r['sha256'] == packet['annotation_sha256']), None)
+    require(rev is not None and packet['design_sha256'] == packet['design']['sha256'] and
+            packet['design'] in _design_versions(state), 'editor packet design or sentence version absent')
+    ids = packet['paragraph_ids']
+    paragraphs = {pid: _sentence_io().compose(annotations, pid, rev)['text'] for pid in ids}
+    require(packet['paragraphs'] == paragraphs and packet['text'] == '\n\n'.join(paragraphs.values()) and
+            packet['manuscript_sha256'] == sha(packet['text']) and packet['spans'] == _unit_span_map(annotations, ids, rev),
+            'editor packet manuscript differs from frozen units')
+    for source in packet['sources'].values():
+        require(source['sha256'] == sha(source['text']), 'editor packet evidence differs')
+    report = packet['prose_report']
+    # The scanner owns raw/normalized offsets, dictionary provenance and
+    # contextual exclusions. Keep their original results with unit references.
+    require(report['input_sha256'] == packet['manuscript_sha256'], 'editor packet scan input differs')
+    expected = []
+    for candidate in report['candidates']:
+        target = _target(packet['text'], candidate['raw_start'], candidate['raw_end'])
+        require(target['quote'] == candidate['original_text'], 'editor candidate span differs')
+        expected.append({'candidate_id': candidate['candidate_id'], 'span': target,
+                         'unit_refs': _target_units(packet, target), 'decision': 'pending',
+                         'reason': candidate['reason']})
+    require(packet['unit_candidates'] == expected, 'editor candidate correspondence differs')
+
+
+def _verify_review_events(state, *, observe=None):
+    previous = []
+    for row in _review_events(state):
+        body = {k: v for k, v in row.items() if k not in ('sequence', 'previous_sha256', 'sha256')}
+        require(row == _seal_review_event(previous, body), 'writing review event checksum or sequence differs')
+        require(_text(row.get('recorded_at')), 'writing review event time missing')
+        event = row['event']
+        if event == 'editing-packet':
+            _verify_editing_packet(state, row['packet'])
+        elif event == 'comment':
+            _texts(row, ('comment_id', 'reviewer_id', 'original', 'diagnostic_id'), 'comment')
+            require(not any(r.get('comment_id') == row['comment_id'] for r in previous), 'duplicate comment ID')
+            _target_value(state, row['target'])
+            if row['target_at_open'] is not None:
+                _target_value(state, row['target_at_open'])
+            diagnosis_rows = [d for record in state.get('writing_review', {}).get('diagnoses', [])
+                              for d in record['candidates'] if d['diagnosis_id'] == row['diagnostic_id']]
+            diagnosis_rows.extend(d for item in previous if item['event'] == 'editing-packet'
+                                  for d in item['packet']['unit_candidates'] if d['candidate_id'] == row['diagnostic_id'])
+            for diagnosis in diagnosis_rows:
+                require(row['target']['kind'] == 'unit' and any(
+                    ref['unit_id'] == row['target']['id'] and ref['generation'] == row['target']['generation']
+                    for ref in diagnosis['unit_refs']), 'comment diagnostic target generation differs')
+            if row['research_review'] is not None:
+                _texts(row['research_review'], ('review_sha256', 'finding_id'), 'research review reference')
+        elif event in REVIEW_ACTIONS:
+            _check_comment_action(state, previous, row)
+            if row.get('evidence'):
+                _verify_review_evidence(state, row['evidence'])
+        elif event == 'reader-review':
+            _validate_reader_packet(state, row['packet'])
+            _validate_reader_findings(row['packet'], row['findings'])
+            if row['execution'] is not None:
+                execution = row['execution']
+                task, _ = _record_parts(execution)
+                require(task == _task('writing:reader-review', row['packet'], {'instruction': READER_INSTRUCTION}),
+                        'reader host received nonpublic context')
+                returned = validate_execution_record(execution, execution_kind=row['execution_kind'],
+                                                     author_id=state['author_id'], observe=observe)
+                require(returned == {'packet_sha256': row['packet']['sha256'], 'findings': row['findings']} and
+                        execution['worker_id'] == row['reviewer_id'], 'reader response differs from observation')
+            else:
+                require(row['execution_kind'] == 'single-agent-sequential', 'independent reader has no host observation')
+        elif event == 'reader-decision':
+            reader = next((r for r in previous if r['sha256'] == row['review_sha256'] and r['event'] == 'reader-review'), None)
+            require(reader is not None and type(row['index']) is int and 0 <= row['index'] < len(reader['findings'])
+                    and row['actor_id'] == state['author_id'] and row['decision'] in ('accept', 'reject', 'research-review'),
+                    'reader decision refers to absent observation or author')
+            _verify_review_evidence(state, row['evidence'])
+            visible = {(r['unit_id'], r['generation']): r['text'] for r in reader['packet']['units']}
+            require(all('unit_id' not in ref or ref['quote'] in visible.get((ref['unit_id'], ref['generation']), '')
+                        for ref in row['evidence']), 'reader evidence was not public')
+            require(not any(r['event'] == 'reader-decision' and r['review_sha256'] == row['review_sha256'] and
+                            r['index'] == row['index'] for r in previous), 'duplicate reader disposition')
+        elif event == 'revision':
+            status = _comment_projection(previous, row['comment_id'])
+            require(status['status'] == 'accepted' and status['accepted_sha256'] == row['acceptance_sha256'] and
+                    status['latest_sha256'] == row['comment_head_sha256'],
+                    'revision lacks accepted comment generation')
+            require(any(r['event'] == 'editing-packet' and r['packet']['sha256'] == row['packet_sha256']
+                        for r in previous), 'revision editorial input absent')
+            _target_value(state, row['before'])
+            if row['after'] is not None:
+                _target_value(state, row['after'])
+            require(row['diff']['inputs'] == {'old': row['before']['sha256'], 'new': sha(row['proposed_text'])},
+                    'revision comparison body differs')
+            if row['status'] == 'applied':
+                if row['after'] is None:
+                    annotation = next((v for v in state['sentence_annotations']['history']
+                                       if v['sha256'] == row['annotation_sha256']), None)
+                    require(not row['proposed_text'] and annotation is not None and
+                            annotation['value']['units'][row['before']['id']]['tombstone'] is not None,
+                            'deleted unit retirement version differs')
+                else:
+                    require(row['after']['generation'] == row['before']['generation'] + 1 and
+                            row['after']['sha256'] == sha(row['proposed_text']), 'revision generation differs')
+            else:
+                require(row['status'] == 'research-reassessment-required' and row['before'] == row['after'],
+                        'unapproved scientific edit changed the unit')
+        elif event == 'dictionary-candidate':
+            status = _comment_projection(previous, row['comment_id'])
+            require(status['status'] == 'accepted' and status['learning_consent'] and
+                    status['accepted_sha256'] == row['approval_sha256'], 'dictionary candidate approval absent')
+            _target_value(state, row['target'])
+            require(any(r['event'] == 'editing-packet' and r['packet']['sha256'] == row['packet_sha256']
+                        for r in previous), 'dictionary context packet absent')
+        elif event == 'recheck':
+            revision = next((r for r in previous if r['sha256'] == row['revision_sha256'] and r['event'] == 'revision'), None)
+            require(revision is not None and revision['status'] == 'applied' and row['target'] == revision['after'],
+                    'recheck has no applied revision')
+            if row['target'] is not None:
+                _target_value(state, row['target'])
+            _target_value(state, row['baseline'])
+            require(row['diff']['inputs'] == {'old': row['baseline']['sha256'],
+                        'new': row['target']['sha256'] if row['target'] else sha('')},
+                    'recheck comparison differs from the recorded generations')
+            require(row['design_sha256'] == revision['design_sha256'] and row['binding'] == revision['binding'],
+                    'recheck design/evidence version differs')
+            _verify_review_evidence(state, row['evidence'])
+        else:
+            raise ParagraphError('unknown writing review event')
+        previous.append(row)
+
+
 _UNSET = object()
 
 
@@ -1306,6 +1698,9 @@ def _verify_writing_state(state, *, observe=None):
     else:
         require(state.get('composition_mode', 'legacy') == 'legacy', 'sentence annotation history missing')
     _verify_writing_reviews(state, observe=observe)
+    _verify_review_events(state, observe=observe)
+    require([e['review_sha256'] for e in state['events'] if e['kind'] == 'writing-review-event'] ==
+            [e['sha256'] for e in _review_events(state)], 'review events differ from run history')
     if 'requirements' in state['blueprint'] or state.get('design_history') or state.get('document_id'):
         designs = _design_versions(state)
     else:
@@ -1468,7 +1863,7 @@ class ParagraphRun:
         if not history or history[-1] != snapshot:
             history.append(snapshot)
 
-    def _binding(self, pid):
+    def _binding(self, pid, *, review_version=False):
         row = self.state['paragraphs'][pid]
         source_ids = self._source_ids(pid)
         binding = {'paragraph_id': pid, 'spec_sha256': row['spec_sha256'],
@@ -1484,6 +1879,12 @@ class ParagraphRun:
                            requirement_ids=self._bp(pid).get('requirement_ids', []),
                            scope_ids=self._bp(pid).get('scope_ids', []),
                            proposition_ids=row['spec']['proposition_order'])
+        if review_version:
+            annotations = self.state.get('sentence_annotations')
+            binding.update(design_snapshot_sha256=_current_design(self.state)['sha256'],
+                           annotation_sha256=_sentence_io().state_hash(annotations) if annotations else None,
+                           unit_generations={r['unit_id']: r['generation'] for r in self.compose_units(pid)['spans']}
+                           if annotations else {})
         return binding
 
     def _binding_matches(self, pid, binding):
@@ -1824,6 +2225,506 @@ class ParagraphRun:
         record = {**body, 'sha256': content_hash(body)}
         _validate_proposals(record, diagnosis)
         return self._record_writing_review('proposals', record, diagnosis['input']['paragraph_ids'])
+
+    def _append_review_event(self, event, **details):
+        self._active()
+        history = self.state.get('writing_review', {'diagnoses': [], 'proposals': []})
+        events = history.get('events', [])
+        record = _seal_review_event(events, {'event': event, 'recorded_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), **copy.deepcopy(details)})
+        old_state = copy.deepcopy(self.state)
+        try:
+            self.state['writing_review'] = {**history, 'events': events + [record]}
+            _verify_review_events(self.state)
+            self._event('writing-review-event', [], review_sha256=record['sha256'], review_event=event)
+        except Exception:
+            self.state = old_state
+            raise
+        return copy.deepcopy(record)
+
+    def review_target(self, kind, ident, generation=None):
+        if generation is None:
+            result = _current_review_target(self.state, kind, ident)
+            require(result is not None, 'current review target absent')
+            return result
+        matches = [target for target, _ in _review_targets(self.state, kind, ident)
+                   if target['generation'] == generation]
+        require(matches and all(row == matches[0] for row in matches), 'target generation absent or ambiguous')
+        return copy.deepcopy(matches[0])
+
+    def record_comment(self, target, *, comment_id, reviewer_id, original, diagnostic_id, research_review=None):
+        """Freeze comments on a sentence, requirement or paragraph design, never edit the original."""
+        _target_value(self.state, target)
+        if research_review is not None:
+            _texts(research_review, ('review_sha256', 'finding_id'), 'research evidence review reference')
+        # A W4 diagnostic ID is linked to its original unit generation. External
+        # review IDs may instead refer to a human review or research review round.
+        for record in self.state.get('writing_review', {}).get('diagnoses', []):
+            for diagnostic in record['candidates']:
+                if diagnostic['diagnosis_id'] == diagnostic_id:
+                    require(target['kind'] == 'unit' and any(
+                        ref['unit_id'] == target['id'] and ref['generation'] == target['generation']
+                        for ref in diagnostic['unit_refs']), 'diagnostic belongs to another target generation')
+        return self._append_review_event('comment', comment_id=comment_id, reviewer_id=reviewer_id,
+                                         target=target, original=original, diagnostic_id=diagnostic_id,
+                                         target_at_open=_current_review_target(self.state, target['kind'], target['id']),
+                                         research_review=research_review)
+
+    def comment_status(self, comment_id):
+        result = _comment_projection(_review_events(self.state), comment_id)
+        target = result['target']
+        current = _current_review_target(self.state, target['kind'], target['id'])
+        result['current'] = current == target
+        if current is None:
+            result['status'] = 'orphan'
+        elif result['status'] in ('accepted', 'rejected', 'review-ready'):
+            changed = (current != target if target['kind'] == 'unit' else
+                       any(t['generation'] > target['generation'] and t['sha256'] != target['sha256']
+                           for t, _ in _review_targets(self.state, target['kind'], target['id'])))
+            if changed:
+                result['status'] = 'reopened'
+        events = _review_events(self.state)
+        revision = next((r for r in reversed(events) if r['event'] == 'revision'
+                         and r['comment_id'] == comment_id and r['acceptance_sha256'] == result['accepted_sha256']), None)
+        if revision and revision['status'] == 'research-reassessment-required':
+            result['status'] = 'reopened'
+        elif revision and revision['after'] == current:
+            rechecked = any(r['event'] == 'recheck' and r['revision_sha256'] == revision['sha256']
+                            and r['design_sha256'] == _current_design(self.state)['sha256'] for r in events)
+            result['status'] = 'accepted' if rechecked else 'reopened'
+        return result
+
+    def review_comment(self, comment_id, action, *, actor_id, expected_sha256, reason, authority,
+                       proposal=None, target=None, evidence=None, learning_consent=False):
+        require(action in REVIEW_ACTIONS, 'unknown comment action')
+        current = self.comment_status(comment_id)
+        if action in ('accept', 'reject', 'review-ready', 'propose'):
+            require(current['current'], 'comment target is stale; migrate and re-review')
+        if action == 'migrate':
+            require(target == _current_review_target(self.state, target['kind'], target['id']),
+                    'migration must name an active target generation')
+        return self._append_review_event(action, comment_id=comment_id, actor_id=actor_id,
+            expected_sha256=expected_sha256, reason=reason, authority=authority, proposal=proposal,
+            target=target, target_at_action=_current_review_target(self.state, current['target']['kind'], current['target']['id']),
+            evidence=_review_evidence(self.state, evidence) if evidence is not None else None,
+            learning_consent=learning_consent)
+
+    def editing_packet(self, *, project=None, genre=None, field=None):
+        """Private version-fixed handoff to an editor, distinct from the public reader packet."""
+        snapshot = _review_input(self, list(self.state['paragraphs']))
+        slop = _prose_io()
+        resolved = project if isinstance(project, dict) else slop.resolve(project or Path.cwd())
+        brief = self.state['blueprint'].get('requirements')
+        path = (_sentence_io().current(self.state['sentence_annotations']).get('import_record') or {}).get('path', 'manuscript.md')
+        report = slop.review_report(snapshot['text'], path, resolved, genre=genre, field=field,
+                                    profile=self.state['rules']['profile'] if isinstance(self.state['rules']['profile'], str) else None,
+                                    policy=_review_policy(self))
+        unit_candidates = []
+        for candidate in report['candidates']:
+            target = _target(snapshot['text'], candidate['raw_start'], candidate['raw_end'])
+            unit_candidates.append({'candidate_id': candidate['candidate_id'], 'span': target,
+                                    'unit_refs': _target_units(snapshot, target), 'decision': 'pending',
+                                    'reason': candidate['reason']})
+        body = {**snapshot, 'reader': self.state['blueprint']['reader'],
+                'purpose': self.state['blueprint']['purpose'], 'authority': self.state['authority'],
+                'requirements': copy.deepcopy(brief), 'design': _current_design(self.state),
+                'design_sha256': _current_design(self.state)['sha256'],
+                'review_bindings': {pid: self._binding(pid, review_version=True) for pid in snapshot['paragraph_ids']},
+                'manuscript_sha256': sha(snapshot['text']), 'sources': copy.deepcopy(self.state['sources']),
+                'prose_report': report, 'unit_candidates': unit_candidates, 'genre': genre, 'field': field, 'path': path,
+                'lexicon_project_root': str(resolved.get('root', Path.cwd())),
+                'lexicon_source': resolved.get('source')}
+        packet = {**body, 'sha256': content_hash(body)}
+        if not any(r['event'] == 'editing-packet' and r['packet'] == packet for r in _review_events(self.state)):
+            self._append_review_event('editing-packet', packet=packet)
+        return packet
+
+    def _check_editing_packet(self, packet):
+        require(any(r['event'] == 'editing-packet' and r['packet'] == packet for r in _review_events(self.state)),
+                'editing packet not frozen in review history')
+        _verify_editing_packet(self.state, packet)
+        current = _review_input(self, list(self.state['paragraphs']))
+        require(all(packet.get(key) == val for key, val in current.items()) and
+                packet['design_sha256'] == _current_design(self.state)['sha256'] and
+                packet['sources'] == self.state['sources'] and packet['manuscript_sha256'] == sha(current['text']),
+                'editing packet is stale; renew diagnosis and comparison')
+        require(packet['prose_report']['input_sha256'] == sha(current['text']) and
+                packet['prose_report']['rule_sha256'] == content_hash(_review_policy(self)),
+                'editing packet expression result differs')
+        root = packet['lexicon_project_root']
+        require(_prose_io().resolve(root, packet['lexicon_source'])['sha256'] ==
+                packet['prose_report']['lexicon']['sha256'], 'editing packet dictionary changed')
+
+    def apply_revision(self, comment_id, *, expected_sha256, packet, reason, authority,
+                       restore_generation=None, automatic=False):
+        """Apply an accepted edit through the existing unit transition, or return it for research review."""
+        self._active()
+        require(_text(reason) and _text(authority), 'revision reason and authority required')
+        self._check_editing_packet(packet)
+        comment = _comment_projection(_review_events(self.state), comment_id)
+        require(comment['latest_sha256'] == expected_sha256 and comment['status'] == 'accepted',
+                'revision requires the current accepted comment event')
+        target = comment['target']
+        require(target['kind'] == 'unit', 'requirement or design changes use the adopted design update')
+        uid = target['id']
+        before = self.review_target('unit', uid)
+        annotations = self.state['sentence_annotations']
+        value = _sentence_io().current(annotations)
+        unit = value['units'][uid]
+        require(unit['kind'] not in ('code', 'raw') and not value['order'].get(uid), 'revision requires one visible leaf unit')
+        pid, _ = _sentence_io()._placement(value, uid)
+        require(pid in self.state['editable_ids'], 'revision outside author edit scope')
+        prior_revisions = [r for r in _review_events(self.state) if r['event'] == 'revision'
+                           and r['comment_id'] == comment_id and r['status'] == 'applied']
+        if restore_generation is None:
+            require(before == target and not prior_revisions, 'accepted proposal no longer targets the current sentence')
+            replacement = (comment['proposal'] or {}).get('replacement')
+            require(isinstance(replacement, str), 'accepted comment has no sentence replacement')
+        else:
+            require(prior_revisions and prior_revisions[-1]['after'] == before,
+                    'restoration must follow the recorded revision of the same unit')
+            restoration = self.review_target('unit', uid, restore_generation)
+            require(restoration['generation'] < before['generation'] and any(
+                r['before'] == restoration and r['design_sha256'] == packet['design_sha256'] and
+                self._binding_matches(pid, r['binding']) for r in prior_revisions),
+                'restoration requires a recorded baseline under the current adopted design')
+            replacement = _target_value(self.state, restoration)
+        automatic_count = sum(r['event'] == 'revision' and r.get('automatic') and
+                              r.get('status') == 'applied' and r['before']['id'] == uid
+                              for r in _review_events(self.state))
+        require(not automatic or automatic_count < 2 or restore_generation is not None,
+                'automatic style repair limit reached; retain unresolved diagnoses')
+        require(replacement != unit['text'], 'revision has no text change')
+        import revision_diff
+        import claim_record
+        old, new = unit['text'], replacement
+        new_unit = {**unit, 'text': new, 'generation': unit['generation'] + 1}
+        def registered(row):
+            return [{**{k: row[k] for k in ('unit_id', 'kind', 'text', 'generation', 'claim_ids', 'replaces')},
+                     'start': 0, 'end': len(row['text']), 'paragraph_id': pid}]
+        diff = revision_diff.compare_revisions(old, new, old_path=packet['path'], new_path=packet['path'],
+                    old_units=registered(unit), new_units=registered(new_unit) if new else [])
+        meaning = claim_record.review_revision_meaning(diff, old_annotations={uid: unit}, new_annotations={uid: new_unit} if new else {},
+                    brief=self.state['blueprint'].get('requirements', {}).get('value'))
+        # A change in adopted quantities, citation, population, polarity, actors,
+        # identification or evidentiary certainty is a candidate for economic
+        # reassessment rather than an automatic copyedit.
+        substantive = [row for row in diff['candidates']
+                       if row['kind'] in ('quantity', 'registered') or
+                       (row['kind'] == 'protected' and ('citation' in row['subkind'] or row['severity'] == 'block'))]
+        substantive.extend(row for row in meaning['candidates'] if row['subkind'] not in
+                           ('wording', 'function', 'argument_position', 'unspecified_mechanism', 'actor_ambiguous', 'argument_link'))
+        blocked = bool(substantive or meaning['contradictions'] or
+                       (not new and (unit['claim_ids'] or unit['source_refs']))) and restore_generation is None
+        basis_diff = None
+        if restore_generation is not None:
+            basis_diff = revision_diff.compare_revisions(replacement, new)
+        old_state = copy.deepcopy(self.state)
+        checkpoint = self._checkpoint_path
+        self._checkpoint_path = None
+        try:
+            if not blocked:
+                intent = unit.get('intent')
+                if not new:
+                    self.apply_unit_change({'op': 'retire', 'unit_ids': [uid], 'reason': reason,
+                                            'authority': authority}, expected_sha256=_sentence_io().state_hash(annotations))
+                elif unit['kind'] == 'sentence' and (self.state['composition_mode'] == 'detailed' or (intent and 'intent' in intent)):
+                    old_intent = (intent or {}).get('intent', {})
+                    versions = [v['value']['pending_intent'] for v in annotations['history']]
+                    version = max((v['intent']['intent_version'] for v in versions if v and
+                                   v['intent']['unit_id'] == uid), default=0)
+                    declaration = {k: v for k, v in old_intent.items()
+                                   if k not in ('unit_id', 'origin', 'binding', 'intent_version')}
+                    declaration.update(reader_gain=declaration.get('reader_gain') or reason,
+                                       claim_ids=unit['claim_ids'], source_refs=unit['source_refs'],
+                                       depends_on=declaration.get('depends_on', []), intent_version=version + 1)
+                    parent = _sentence_io()._parents(value)[uid]
+                    sealed = self.freeze_sentence_intent(pid, uid, declaration,
+                                expected_sha256=_sentence_io().state_hash(annotations), parent_id=parent)
+                    self.accept_sentence(uid, new, intent_sha256=sealed['value']['pending_intent']['sha256'],
+                        expected_sha256=sealed['sha256'], attributes=unit['attributes'], reason=reason, authority=authority)
+                else:
+                    self.apply_unit_change({'op': 'update', 'unit_id': uid, 'patch': {'text': new, 'intent': intent},
+                                            'reason': reason, 'authority': authority},
+                                           expected_sha256=_sentence_io().state_hash(annotations))
+                if automatic and restore_generation is None:
+                    self.state['paragraphs'][pid]['repair_count'] += 1
+            else:
+                self.invalidate('argument-change', [pid], reason='The accepted candidate changes a scientific claim; return to research review.')
+            after = _current_review_target(self.state, 'unit', uid)
+            event = self._append_review_event('revision', comment_id=comment_id, acceptance_sha256=comment['accepted_sha256'],
+                comment_head_sha256=expected_sha256,
+                before=before, after=after, paragraph_id=pid, proposed_text=new, diff=diff, meaning=meaning,
+                research_candidates=substantive, packet_sha256=packet['sha256'],
+                design_sha256=packet['design_sha256'], requirement_sha256=(packet['requirements'] or {}).get('sha256'),
+                binding=packet['bindings'][pid], annotation_sha256=_sentence_io().state_hash(self.state['sentence_annotations']),
+                original_intent=unit.get('intent'), original_tags=unit.get('annotation'),
+                reason=reason, authority=authority, automatic=automatic, restore_generation=restore_generation,
+                baseline_diff=basis_diff, status='research-reassessment-required' if blocked else 'applied')
+            if checkpoint is not None:
+                self.save(checkpoint)
+            return event
+        except Exception:
+            self.state = old_state
+            raise
+        finally:
+            self._checkpoint_path = checkpoint
+
+    def record_recheck(self, revision_sha256, *, reviewer_id, reason, evidence):
+        revision = next((r for r in _review_events(self.state) if r['sha256'] == revision_sha256
+                         and r['event'] == 'revision'), None)
+        require(revision is not None and revision['status'] == 'applied', 'recheck requires applied revision')
+        require(revision['after'] == _current_review_target(self.state, 'unit', revision['before']['id']),
+                'revision is no longer the current generation')
+        require(revision['design_sha256'] == _current_design(self.state)['sha256'] and
+                self._binding_matches(revision['paragraph_id'], revision['binding']),
+                'adopted design or evidence changed; review against the new contract')
+        _texts({'reviewer_id': reviewer_id, 'reason': reason}, ('reviewer_id', 'reason'), 'recheck')
+        refs = _review_evidence(self.state, evidence)
+        if revision['after'] is not None:
+            require(any(ref.get('unit_id') == revision['after']['id'] and ref.get('generation') == revision['after']['generation']
+                        for ref in refs), 'recheck needs the current edited unit as evidence')
+        else:
+            current = {r['unit_id']: r['generation'] for r in self.compose_units(revision['paragraph_id'])['spans']}
+            require(any(current.get(ref.get('unit_id')) == ref.get('generation') and 'unit_id' in ref
+                        for ref in refs), 'deletion recheck requires the remaining paragraph as evidence')
+        import revision_diff
+        import claim_record
+        baseline = (self.review_target('unit', revision['before']['id'], revision['restore_generation'])
+                    if revision['restore_generation'] is not None else revision['before'])
+        original = _target_value(self.state, baseline)
+        current_text = _target_value(self.state, revision['after']) if revision['after'] else ''
+        editing = next(r['packet'] for r in _review_events(self.state) if r['event'] == 'editing-packet'
+                       and r['packet']['sha256'] == revision['packet_sha256'])
+        kind = editing['units'][baseline['id']]['kind']
+        def registered(target, text):
+            return [{'unit_id': target['id'], 'generation': target['generation'], 'kind': kind,
+                     'start': 0, 'end': len(text)}] if target and text else []
+        recheck_diff = revision_diff.compare_revisions(original, current_text, old_path=editing['path'],
+            new_path=editing['path'], old_units=registered(baseline, original),
+            new_units=registered(revision['after'], current_text))
+        recheck_meaning = claim_record.review_revision_meaning(recheck_diff)
+        return self._append_review_event('recheck', revision_sha256=revision_sha256, target=revision['after'],
+            baseline=baseline, diff=recheck_diff, meaning=recheck_meaning,
+            reviewer_id=reviewer_id, reason=reason, evidence=refs,
+            design_sha256=_current_design(self.state)['sha256'], binding=self.contract_binding(revision['paragraph_id']))
+
+    def revision_status(self):
+        events = _review_events(self.state)
+        revisions = [r for r in events if r['event'] == 'revision']
+        rechecked = {r['revision_sha256'] for r in events if r['event'] == 'recheck'}
+        comments = [self.comment_status(r['comment_id']) for r in events if r['event'] == 'comment']
+        candidates = {}
+        for event in events:
+            if event['event'] == 'editing-packet':
+                candidates.update({d['candidate_id']: d for d in event['packet']['unit_candidates']})
+        for record in self.state.get('writing_review', {}).get('diagnoses', []):
+            candidates.update({d['diagnosis_id']: d for d in record['candidates']})
+        dispositions = {}
+        for ident, candidate in candidates.items():
+            attached = [c for c in comments if c['diagnostic_id'] == ident]
+            reasons = [r['reason'] for r in events if r['event'] in ('accept', 'reject', 'respond', 'reopen')
+                       and r['comment_id'] in {c['comment_id'] for c in attached}]
+            dispositions[ident] = {'candidate': candidate, 'comments': attached,
+                'reasons': reasons or [candidate['reason']], 'resolved': bool(attached) and
+                all(c['status'] in ('accepted', 'rejected') for c in attached)}
+        return {'candidate_dispositions': dispositions, 'revisions': [{**r, 'rechecked': r['sha256'] in rechecked and
+                               _current_review_target(self.state, r['before']['kind'], r['before']['id']) == r['after'] and
+                               r['design_sha256'] == _current_design(self.state)['sha256']} for r in revisions],
+                'remaining_comments': [c for c in comments if c['status'] not in ('accepted', 'rejected')],
+                'remaining_reader_findings': [r for r in self.reader_review_status() if r['status'] not in ('accepted', 'rejected')],
+                'remaining_diagnosis_ids': [d['diagnosis_id'] for ledger in self.state.get('writing_review', {}).get('diagnoses', [])
+                    for d in ledger['candidates'] if not any(c['diagnostic_id'] == d['diagnosis_id'] and
+                     c['status'] in ('accepted', 'rejected') for c in comments)]}
+
+    def reader_packet(self, *, prior_knowledge, public_unit_ids=None):
+        require('sentence_annotations' in self.state, 'reader requires versioned sentence annotations')
+        require(_text(prior_knowledge), 'reader knowledge baseline missing')
+        revision = self.state['sentence_annotations']['history'][-1]['revision']
+        selection = list(public_unit_ids) if public_unit_ids is not None else None
+        if selection is not None:
+            require(len(selection) == len(set(selection)), 'duplicate public unit ID')
+        rows = _public_reader_units(self.state, revision, selection)
+        require(selection is None or set(selection) == {row['unit_id'] for row in rows},
+                'public selection includes an unavailable or private unit')
+        body = {'prior_knowledge': prior_knowledge, 'units': rows, 'annotation_revision': revision,
+                'public_unit_ids': selection, 'manuscript_sha256': content_hash(rows)}
+        return {**body, 'sha256': content_hash(body)}
+
+    def _reader_review(self, packet, findings, *, reviewer_id, execution_kind, execution=None):
+        _validate_reader_packet(self.state, packet)
+        require(packet == self.reader_packet(prior_knowledge=packet['prior_knowledge'],
+                                           public_unit_ids=packet['public_unit_ids']), 'reader packet is stale')
+        _validate_reader_findings(packet, findings)
+        require(_text(reviewer_id), 'reader identity missing')
+        prior = [r for r in _review_events(self.state) if r['event'] == 'reader-review']
+        if prior:
+            require(all(r['reviewer_id'] != reviewer_id for r in prior), 'repeat trial requires a new reader')
+        return self._append_review_event('reader-review', packet=packet, findings=findings,
+            reviewer_id=reviewer_id, execution_kind=execution_kind, execution=execution)
+
+    def record_reader_review(self, packet, findings, *, reviewer_id):
+        return self._reader_review(packet, findings, reviewer_id=reviewer_id, execution_kind='single-agent-sequential')
+
+    def read_independently(self, host, observe, *, prior_knowledge, public_unit_ids=None, independent=False):
+        packet = self.reader_packet(prior_knowledge=prior_knowledge, public_unit_ids=public_unit_ids)
+        task = _task('writing:reader-review', packet, {'instruction': READER_INSTRUCTION})
+        execution_kind = 'independent-subagent' if independent else 'single-agent-sequential'
+        returned, record = invoke_host(host, task, observe, execution_kind=execution_kind, author_id=self.state['author_id'])
+        require(set(returned) == {'packet_sha256', 'findings'} and returned['packet_sha256'] == packet['sha256'],
+                'reader returned another packet')
+        return self._reader_review(packet, returned['findings'], reviewer_id=record['worker_id'],
+                                   execution_kind=execution_kind, execution=record)
+
+    def decide_reader_finding(self, review_sha256, index, *, decision, reason, evidence, actor_id, authority):
+        events = _review_events(self.state)
+        review = next((r for r in events if r['event'] == 'reader-review' and r['sha256'] == review_sha256), None)
+        require(review is not None and type(index) is int and 0 <= index < len(review['findings']),
+                'reader finding absent')
+        require(decision in ('accept', 'reject', 'research-review') and actor_id == self.state['author_id'] and
+                _text(reason) and _text(authority), 'reader decision needs author, authority and reason')
+        require(not any(r['event'] == 'reader-decision' and r['review_sha256'] == review_sha256 and r['index'] == index
+                        for r in events), 'reader finding already decided')
+        finding = review['findings'][index]
+        target = self.review_target('unit', finding['unit_id'], finding['generation'])
+        require(target == self.review_target('unit', finding['unit_id']), 'reader finding target changed; migrate or re-read')
+        refs = _review_evidence(self.state, evidence)
+        visible = {(r['unit_id'], r['generation']): r['text'] for r in review['packet']['units']}
+        require(all('unit_id' not in ref or ref['quote'] in visible.get((ref['unit_id'], ref['generation']), '')
+                    for ref in refs), 'reader reason must cite the public version or admitted source evidence')
+        # The reader's proposed text is not evidence and does not authorize an edit;
+        # use existing comments for approval, proposals and actual revision.
+        checkpoint, old_state = self._checkpoint_path, copy.deepcopy(self.state)
+        self._checkpoint_path = None
+        try:
+            if decision == 'research-review':
+                unit = next(r for r in review['packet']['units'] if r['unit_id'] == finding['unit_id'])
+                self.invalidate('argument-change', [unit['paragraph_id']], reason=reason)
+            event = self._append_review_event('reader-decision', review_sha256=review_sha256, index=index,
+                        decision=decision, reason=reason, evidence=refs, actor_id=actor_id, authority=authority)
+            if checkpoint is not None:
+                self.save(checkpoint)
+            return event
+        except Exception:
+            self.state = old_state
+            raise
+        finally:
+            self._checkpoint_path = checkpoint
+
+    def reader_review_status(self):
+        events = _review_events(self.state)
+        decisions = {(r['review_sha256'], r['index']): r for r in events if r['event'] == 'reader-decision'}
+        result = []
+        for review in (r for r in events if r['event'] == 'reader-review'):
+            for index, finding in enumerate(review['findings']):
+                decision = decisions.get((review['sha256'], index))
+                target = _current_review_target(self.state, 'unit', finding['unit_id'])
+                status = {'accept': 'accepted', 'reject': 'rejected', 'research-review': 'research-review'}.get(
+                    decision['decision'], 'open') if decision else 'open'
+                if target is None:
+                    status = 'orphan'
+                elif target['generation'] != finding['generation']:
+                    status = 'reopened'
+                result.append({'review_sha256': review['sha256'], 'index': index,
+                               'finding': copy.deepcopy(finding), 'decision': copy.deepcopy(decision), 'status': status})
+        return result
+
+    def reader_recheck_status(self):
+        reviews = [r for r in _review_events(self.state) if r['event'] == 'reader-review']
+        if len(reviews) != 1:
+            return {'due': False, 'rounds': len(reviews), 'changed_sentence_ids': [],
+                    'changed_paragraph_ids': [], 'structure_changed': False}
+        prior = reviews[0]['packet']
+        current = self.reader_packet(prior_knowledge=prior['prior_knowledge'])
+        if prior['public_unit_ids'] is not None:
+            selected = set(prior['public_unit_ids'])
+            current['units'] = [r for r in current['units'] if r['unit_id'] in selected]
+        old = {r['unit_id']: r for r in prior['units']}
+        new = {r['unit_id']: r for r in current['units']}
+        touched = {uid for uid in set(old) | set(new) if old.get(uid) != new.get(uid)}
+        changed = {uid for uid in touched if (old.get(uid) or new.get(uid))['kind'] == 'sentence'}
+        old_structure = [(r['paragraph_id'], r['unit_id']) for r in prior['units']]
+        new_structure = [(r['paragraph_id'], r['unit_id']) for r in current['units']]
+        moved = {uid for uid in set(old) & set(new) if old[uid]['paragraph_id'] != new[uid]['paragraph_id']}
+        old_paragraphs = list(dict.fromkeys(pid for pid, _ in old_structure))
+        new_paragraphs = list(dict.fromkeys(pid for pid, _ in new_structure))
+        structure_changed = bool(moved or old_paragraphs != new_paragraphs or
+                                 [uid for _, uid in old_structure if uid in new] !=
+                                 [uid for _, uid in new_structure if uid in old])
+        paragraphs = {r['paragraph_id'] for uid in touched for r in (old.get(uid), new.get(uid)) if r}
+        return {'due': len(changed) >= 4 or structure_changed, 'rounds': len(reviews),
+                'changed_sentence_ids': sorted(changed), 'changed_paragraph_ids': sorted(paragraphs),
+                'structure_changed': structure_changed, 'previous_reader_id': reviews[0]['reviewer_id']}
+
+    def second_reader_due(self):
+        return self.reader_recheck_status()['due']
+
+    def _approved_learning(self, comment_id):
+        events = _review_events(self.state)
+        comment = _comment_projection(events, comment_id)
+        brief = self.state['blueprint'].get('requirements', {}).get('value', {})
+        author = self.state['author_id']
+        require(brief.get('credited_author') == author and comment['status'] == 'accepted'
+                and comment['learning_consent'], 'learning requires explicit acceptance of own-author correction')
+        return comment
+
+    def approved_example(self, comment_id, *, db, before_form, after_form, reason, field, genre, lang, excluded_examples, protected_literals=()):
+        comment = self._approved_learning(comment_id)
+        event = next((r for r in reversed(_review_events(self.state)) if r['event'] == 'revision'
+                      and r['comment_id'] == comment_id and r['status'] == 'applied'
+                      and r['acceptance_sha256'] == comment['accepted_sha256'] and r['restore_generation'] is None), None)
+        require(event is not None and event['after'] == _current_review_target(self.state, 'unit', event['before']['id']) and
+                any(r['sha256'] == event['sha256'] and r['rechecked'] for r in self.revision_status()['revisions']),
+                'learning requires applied and rechecked current correction')
+        before = _target_value(self.state, event['before'])
+        after = _target_value(self.state, event['after']) if event['after'] else ''
+        path = Path(__file__).resolve().parents[1] / 'skills/econ-writing/scripts/exemplars.py'
+        spec = importlib.util.spec_from_file_location('paragraph_exemplars', path)
+        library = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(library)
+        return library.register_approved_example(db, {
+            'old_text': before, 'new_text': after, 'before_form': before_form, 'after_form': after_form,
+            'reason': reason, 'field': field, 'genre': genre, 'lang': lang,
+            'excluded_examples': excluded_examples, 'protected_literals': list(protected_literals), 'unit_id': event['before']['id'],
+            'generation': event['before']['generation'], 'span': _target(before, 0, len(before))},
+            approval={'author_id': self.state['author_id'], 'actor_id': self.state['author_id'],
+                      'decision': 'accepted', 'comment_id': comment_id, 'event_sha256': comment['accepted_sha256'],
+                      'ownership': 'own', 'learning_consent': True})
+
+    def dictionary_candidate(self, comment_id, entry, *, approved, consent, project=None, genre=None, field=None):
+        comment = self._approved_learning(comment_id)
+        slop = _prose_io()
+        proposal = slop.propose_lexicon_entry({'decision': 'adopted', 'entry': entry,
+            'evidence': comment['accepted_sha256']}, approved=approved, consent=consent)
+        target = comment['target']
+        require(target['kind'] == 'unit', 'dictionary proposal requires an original sentence')
+        original = _target_value(self.state, target)
+        locations = [_target(original, start, end) for start, end in slop._term_matches(proposal, original)]
+        require(locations, 'dictionary proposal does not match the approved original sentence')
+        resolved = project if isinstance(project, dict) else slop.resolve(project or Path.cwd())
+        packet = self.editing_packet(project=resolved, genre=genre, field=field)
+        # Ask the existing dictionary owner to check the candidate in its actual
+        # context, without writing it to the project dictionary or applying edits.
+        view = slop.source_view(packet['text'], packet['path'])
+        prospective = {**resolved, 'entries': [{**proposal, 'dictionary_source': 'approved-comment:' + comment_id,
+                                                'entry_number': 1, 'line': None}]}
+        check = slop.project_candidates(view.source, _review_policy(self), prospective,
+                    spans=view.protected_spans, genre=genre, field=field, view=view)
+        def bind(rows):
+            result = []
+            for row in rows:
+                if 'start' in row and 'end' in row:
+                    location = view.location(row['start'], row['end'])
+                    span = _target(packet['text'], location['raw_start'], location['raw_end'])
+                    row = {**row, 'span': span, 'unit_refs': _target_units(packet, span)}
+                result.append(row)
+            return result
+        analysis = {**proposal, 'target': target, 'original_spans': locations,
+                    'dictionary': packet['prose_report']['lexicon'],
+                    'context_check': {'candidates': bind(check['candidates']), 'excluded': bind(check['excluded']),
+                                      'diagnostics': check['diagnostics']}}
+        self._append_review_event('dictionary-candidate', comment_id=comment_id,
+            approval_sha256=comment['accepted_sha256'], target=target, packet_sha256=packet['sha256'], proposal=analysis)
+        return analysis
 
     def sentence_unit_bindings(self):
         """Return the W1 placement contract by active unit ID without modifying sealed intents."""
@@ -2479,6 +3380,7 @@ class ParagraphRun:
             row = self.state['paragraphs'][pid]
             row['history'].append({'kind': kind, 'reason': reason, 'text': row['text'], 'text_sha256': row['text_sha256'],
                                    'spec_sha256': row['spec_sha256'], 'writer': row['writer'], 'review': row['review'],
+                                   'generation': row['generation'], 'repair_count': row['repair_count'],
                                    'binding': copy.deepcopy(row.get('binding'))})
             row['review'] = None
             row['assignment'] = None
@@ -2542,7 +3444,7 @@ class ParagraphRun:
                 'proposition assigned to multiple paragraph owners')
         if content_hash(spec) == self.state['paragraphs'][pid]['spec_sha256']:
             return []
-        if 'requirements' in self.state['blueprint'] or self.state.get('document_id'):
+        if 'requirements' in self.state['blueprint'] or self.state.get('document_id') or _review_events(self.state):
             self._archive_design()
         ids = self.invalidate('specification-change', [pid], reason='Paragraph contract changed.')
         self.state['paragraphs'][pid].update({'spec': copy.deepcopy(spec), 'spec_sha256': content_hash(spec), 'status': 'source-ready'})
@@ -2805,7 +3707,7 @@ class ParagraphRun:
                 for key in ('design_history', 'manuscript_versions', 'metadata_versions'):
                     history = prior['state'].get(key, [])
                     require(self.state.get(key, [])[:len(history)] == history, 'immutable history overwritten: ' + key)
-                for key in ('diagnoses', 'proposals'):
+                for key in ('diagnoses', 'proposals', 'events'):
                     reviews = prior['state'].get('writing_review', {}).get(key, [])
                     require(self.state.get('writing_review', {}).get(key, [])[:len(reviews)] == reviews,
                             'immutable writing review history overwritten: ' + key)

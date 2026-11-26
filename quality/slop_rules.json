@@ -1,5 +1,111 @@
 {
   "japanese_prose": {
+    "academic_review": {
+      "thresholds": {
+        "comma_count": 3,
+        "negative_count": 3,
+        "short_mochiron": 30,
+        "slide_chars": 60
+      },
+      "rules": {
+        "ja-summary-restatement": {
+          "category": "argument",
+          "advice": "周辺の記述と照らし、新しい推定値・条件・根拠を含まない総括だけを見直す。"
+        },
+        "ja-meta-intro": {
+          "category": "argument",
+          "advice": "同内容の予告は削除を検討し、研究目的・構成案内・比較対象は残す。"
+        },
+        "ja-count-declaration": {
+          "category": "argument",
+          "advice": "宣言数と後続の列挙数を照合する。貢献や識別仮定の数は保持し、不一致を内容の創作で埋めない。"
+        },
+        "ja-instruction-residue": {
+          "category": "pragmatics",
+          "advice": "執筆指令が本文に残っていないか確認する。実際の方法・範囲・除外理由は保持する。"
+        },
+        "ja-short-mochiron": {
+          "category": "pragmatics",
+          "advice": "当然視に代わる根拠を確認する。実際の問いや査読への応答は残す。"
+        },
+        "ja-cleft-list": {
+          "category": "grammar",
+          "advice": "分裂文の説明対象と述語を確認する。研究質問への回答や意図した列挙を保持する。"
+        },
+        "ja-negative-parallelism": {
+          "category": "argument",
+          "advice": "二文の対比関係を確認する。否定事実・識別仮定・反証を削らない。"
+        },
+        "ja-negative-density": {
+          "category": "argument",
+          "advice": "修辞的な否定対比の頻度を観察する。品質点や削除の根拠にしない。"
+        },
+        "ja-pause-comma": {
+          "category": "grammar",
+          "advice": "短い主題・主語・目的語直後の間だけの読点か確認する。係り受け・列挙・条件は保つ。"
+        },
+        "ja-slide-comma": {
+          "category": "grammar",
+          "advice": "短いスライド箇条の読点を確認する。数量・対照・条件を保持する。"
+        },
+        "ja-slide-heading-comma": {
+          "category": "grammar",
+          "advice": "スライド見出しの読点を見直す。指定見出し、数値、引用、研究質問の条件は保持する。"
+        },
+        "ja-copy-noun": {
+          "category": "pragmatics",
+          "advice": "体言止めの対象と述語を確かめる。広告の引用や発表用見出しを保持する。"
+        },
+        "ja-bare-verb-chain": {
+          "category": "grammar",
+          "advice": "動作主体と対象が文脈から回復できるか確認する。手順としての列挙は保持する。"
+        },
+        "ja-comma-load": {
+          "category": "grammar",
+          "advice": "読点の位置と数を示す。共変量列挙・式・識別条件の区切りは残す。"
+        },
+        "ja-noun-repetition": {
+          "category": "grammar",
+          "advice": "名詞の反復と指示先を確かめる。複数の候補があれば省略しない。"
+        },
+        "ja-actor-switch": {
+          "category": "grammar",
+          "advice": "前後の経済主体・識別条件を照らし、主体が切り替わるか判断する。"
+        },
+        "ja-first-topic": {
+          "category": "pragmatics",
+          "advice": "固有の制度名・用語の初出と定義位置を照合する。標準用語や定義済み変数は維持する。"
+        },
+        "ja-topic-predicate-repeat": {
+          "category": "grammar",
+          "advice": "主題末語と名詞述語が同語反復か確認する。定義式や比較は残す。"
+        },
+        "ja-auxiliary-form": {
+          "category": "orthography",
+          "advice": "補助動詞の表記を確認する。資料を見る等の実質用法は保つ。"
+        },
+        "ja-formal-noun": {
+          "category": "orthography",
+          "advice": "形式用法に限りひらがなを検討する。実質名詞・正式名称は保持する。"
+        },
+        "ja-orthography": {
+          "category": "orthography",
+          "advice": "原文の局所表記と表示用空白を尊重する。一括正規化しない。"
+        },
+        "ja-parenthesis": {
+          "category": "grammar",
+          "advice": "重複や前置き作業を確認する。条件・統計・引用・版と作業順を残す。"
+        },
+        "ja-register-mix": {
+          "category": "pragmatics",
+          "advice": "文種・読者に合わせて文語と口語を確認する。"
+        },
+        "ja-potential-verb": {
+          "category": "grammar",
+          "advice": "可能動詞の表現を確認する。理論・制度の実現可能性を変更しない。"
+        }
+      }
+    },
     "interpretation_calque": "と読(?:む|め(?:る|た|ば|ます|ました)|んだ|み(?:ます|ました)|ま(?:ない|ず))",
     "literal_reading": "読み仮名|読みがな|ふりがな|振り仮名|音読み|訓読み|発音|文字|漢字|書いて|と声に出して",
     "example_column": "修正を要する例",

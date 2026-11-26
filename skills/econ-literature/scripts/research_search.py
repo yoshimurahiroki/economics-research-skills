@@ -15,6 +15,7 @@ import sys
 import unicodedata
 from collections import Counter
 from datetime import date
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, urlencode, urljoin, urldefrag
@@ -385,6 +386,8 @@ def _verified_page_span(document, page, start, end, *, default_bounds=False, req
         raise ValueError('selected page is outside the document')
     row = document['pages'][page-1]
     if require_evidence and not page_evidence_allowed(document.get('extraction', {}), row):
+        if document.get('format') == 'vtt':
+            raise ValueError('subtitle cue requires original-recording review before adoption')
         raise ValueError('source page requires extraction or original-image review before adoption')
     path = Path(row['text_path'])
     if not path.is_absolute():
@@ -413,11 +416,13 @@ def verified_passage(document, page, start=None, end=None, *, require_evidence=T
     _verify_original(document)
     _, span = _verified_page_span(document, page, start, end, default_bounds=True, require_evidence=require_evidence)
     result = {'document_id': document['id'], 'version': document.get('version'), 'raw_sha256': document['raw_sha256'], **span}
-    if not require_evidence and 'extraction' in document:
+    if (not require_evidence or document.get('format') == 'vtt') and 'extraction' in document:
         row = document['pages'][page-1]
         result.update(extractor_version=document['extractor_version'], document_validity=document['document_validity'],
                       quality=row.get('quality'), evidence_allowed=page_evidence_allowed(document['extraction'], row),
                       locators=[loc for loc in row.get('locators', []) if loc['start'] < span['end'] and loc['end'] > span['start']])
+    if document.get('format') == 'vtt':
+        result['subtitle'] = document['extraction']['metadata']['subtitle']
     return result
 
 
@@ -798,7 +803,7 @@ def extraction_options(options=None):
     result = {'charset': None, 'ocr_language': 'eng', 'max_pages': MAX_PDF_PAGES,
               'timeout': 60, 'short_verification': None, 'image_checks': []}
     if options is not None:
-        if not isinstance(options, dict) or set(options) - result.keys():
+        if not isinstance(options, dict) or set(options) - result.keys() - {'video_checks'}:
             raise ValueError('unknown extraction option')
         result.update(options)
     if (result['charset'] is not None and not isinstance(result['charset'], str)
@@ -813,12 +818,13 @@ def extraction_options(options=None):
             or not isinstance(short['locator'], dict) or set(short['locator']) != {'page', 'start', 'end'}
             or any(type(v) is not int for v in short['locator'].values())):
         raise ValueError('short verification requires actor, reason, locator and original/page hashes')
-    checks = result['image_checks']
-    if not isinstance(checks, list) or any(not isinstance(c, dict) or set(c) != {
-            'page', 'raw_sha256', 'text_sha256', 'actor', 'basis'} or type(c['page']) is not int or c['page'] < 1
-            or any(not isinstance(c[k], str) or not c[k].strip() for k in ('raw_sha256', 'text_sha256', 'actor', 'basis'))
-            for c in checks) or len({c['page'] for c in checks}) != len(checks):
-        raise ValueError('image checks require distinct pages, original and page hashes, actor and basis')
+    for key in ('image_checks', 'video_checks'):
+        checks = result.get(key, [])
+        if not isinstance(checks, list) or any(not isinstance(c, dict) or set(c) != {
+                'page', 'raw_sha256', 'text_sha256', 'actor', 'basis'} or type(c['page']) is not int or c['page'] < 1
+                or any(not isinstance(c[k], str) or not c[k].strip() for k in ('raw_sha256', 'text_sha256', 'actor', 'basis'))
+                for c in checks) or len({c['page'] for c in checks}) != len(checks):
+            raise ValueError(f'{key.replace("_", " ")} require distinct pages, original and page hashes, actor and basis')
     return result
 
 
@@ -951,10 +957,126 @@ def pdf_pages(raw, options):
     return pages, receipts, meta
 
 
+def subtitle_metadata(value):
+    """Validate the declared track and recording identity without accessing the network."""
+    required = {'original_language', 'language', 'track_type', 'selection_reason', 'video_url', 'subtitle_version'}
+    if (not isinstance(value, dict) or not required <= value.keys()
+            or value.keys() - required - {'requested_language'}
+            or any(not isinstance(value[k], str) or not value[k].strip() for k in required)
+            or value['track_type'] not in {'manual', 'auto', 'translated'}):
+        raise ValueError('subtitle requires original language, track language/type, selection reason, recording URL and version')
+    for key in ('original_language', 'language', 'requested_language'):
+        lang = value.get(key)
+        if key == 'requested_language' and lang is None:
+            continue
+        if not isinstance(lang, str) or not re.fullmatch(r'[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*', lang):
+            raise ValueError('subtitle language must be an explicit language tag')
+    return {**value, 'video_url': validate_url(value['video_url'])}
+
+
+def subtitle_identity(value):
+    return tuple(value.get(k) for k in ('original_language', 'language', 'track_type', 'video_url', 'subtitle_version'))
+
+
+def vtt_timestamp(value):
+    match = re.fullmatch(r'(?:(\d{2,}):)?([0-5]\d):([0-5]\d)\.(\d{3})', value, re.ASCII)
+    if not match:
+        raise ValueError('invalid WebVTT timestamp')
+    hours, minutes, seconds, milliseconds = (int(x or '0') for x in match.groups())
+    return ((hours * 60 + minutes) * 60 + seconds) * 1000 + milliseconds
+
+
+def vtt_pages(text, subtitle, raw_hash, options):
+    """Keep each cue's half-open time range and text offsets, including overlapping cues."""
+    lines = text.split('\n')
+    if (not re.fullmatch(r'WEBVTT(?:[ \t]+[^\n]*)?', lines[0]) or '-->' in lines[0]
+            or not any(not line.strip() for line in lines) or '\x00' in text):
+        raise ValueError('invalid WebVTT header')
+    header_end = next(i for i, line in enumerate(lines) if not line.strip())
+    if any('-->' in line for line in lines[:header_end]):
+        raise ValueError('WebVTT header requires a blank line before cues')
+    # HLS segment timestamps need a separate recording timeline mapping.
+    if any('X-TIMESTAMP-MAP' in line.upper() for line in lines[:header_end]):
+        raise ValueError('WebVTT timestamp map requires a recording timeline')
+    cue_blocks = re.split(r'\n[ \t]*\n(?:[ \t]*\n)*', '\n'.join(lines[header_end + 1:]).strip('\n'))
+    requires_review = (subtitle['track_type'] != 'manual'
+                       or subtitle['language'].casefold() != subtitle['original_language'].casefold())
+    checks = {c['page']: c for c in options.get('video_checks', [])}
+    pages, last_start = [], -1
+    for block in cue_blocks:
+        cue = block.split('\n')
+        if not block.strip() or re.match(r'^NOTE(?:[ \t]|$)', cue[0]):
+            continue
+        if cue[0] in {'STYLE', 'REGION'} and not pages and '-->' not in block:
+            continue
+        timing_index = 0 if '-->' in cue[0] else 1
+        if len(cue) <= timing_index + 1:
+            raise ValueError('WebVTT cue requires a time range and text')
+        timing = re.fullmatch(r'([^ \t]+)[ \t]+-->[ \t]+([^ \t]+)(?:[ \t]+[^\n]*)?', cue[timing_index])
+        if not timing or '-->' in cue[timing_index].partition('-->')[2]:
+            raise ValueError('invalid WebVTT cue time range')
+        start_ms, end_ms = map(vtt_timestamp, timing.groups())
+        if start_ms < last_start or end_ms <= start_ms:
+            raise ValueError('WebVTT cue times must be ordered with positive duration')
+        last_start = start_ms
+        payload = '\n'.join(cue[timing_index + 1:])
+        if '-->' in payload:
+            raise ValueError('invalid WebVTT cue text')
+        # Strip the defined cue markup rather than arbitrary angle-bracketed
+        # strings, which may be economic equations; decode escaped characters.
+        payload = unescape(re.sub(
+            r'</?(?:b|i|u|ruby|rt|c(?:\.[^>\s]+)*|v(?:[ \t]+[^>]+)?|lang(?:[ \t]+[^>]+)?)>'
+            r'|<(?:\d{2,}:)?[0-5]\d:[0-5]\d\.\d{3}>', '', payload))
+        if not payload.strip():
+            raise ValueError('WebVTT cue has no text')
+        locator = {'kind': 'timestamp', 'start': 0, 'end': len(payload), 'start_ms': start_ms, 'end_ms': end_ms}
+        if timing_index:
+            locator['cue_id'] = cue[0]
+        page = page_text(len(pages) + 1, payload, 'vtt', locators=[locator], needs_review=requires_review)
+        check = checks.get(page['page'])
+        if (requires_review and check and check['raw_sha256'] == raw_hash
+                and check['text_sha256'] == page['text_sha256']):
+            page['quality'].update(needs_review=False, video_check=check)
+        page['quality'].update(language=subtitle['language'], track_type=subtitle['track_type'])
+        pages.append(page)
+    if not pages:
+        raise ValueError('WebVTT contains no cues')
+    return pages
+
+
+def extract_vtt(raw, subtitle, options):
+    subtitle = subtitle_metadata(subtitle)
+    raw_hash = hashlib.sha256(raw).hexdigest()
+    pages, receipts, issues = [], [], []
+    decoding = {'codec': 'utf-8-sig' if raw.startswith(codecs.BOM_UTF8) else 'utf-8',
+                'origin': 'webvtt', 'declarations': [], 'error_count': 0, 'issues': [],
+                'encoding': 'utf-8', 'newline': 'LF'}
+    try:
+        text = lf(raw.decode('utf-8-sig'))
+    except UnicodeDecodeError:
+        issues.append('invalid_vtt_encoding')
+        decoding['issues'] = issues.copy()
+        decoding['error_count'] = raw.decode('utf-8-sig', errors='replace').count('\ufffd')
+    else:
+        try:
+            pages = vtt_pages(text, subtitle, raw_hash, options)
+        except ValueError as exc:
+            issues.append('invalid_vtt')
+            receipts.append({'processor': 'vtt', 'status': 'error', 'reason': str(exc)})
+    if issues and not receipts:
+        receipts.append({'processor': 'vtt', 'status': 'error', 'reason': issues[0]})
+    validity = 'error' if not pages else 'needs_review' if any(p['quality']['needs_review'] for p in pages) else 'valid'
+    return {'kind': 'vtt', 'raw_sha256': raw_hash, 'extractor_version': EXTRACTOR_VERSION,
+            'document_validity': validity, 'issues': issues, 'decoding': decoding, 'metadata': {'subtitle': subtitle},
+            'verified_short': False, 'short_verification': None, 'receipts': receipts, 'options': options,
+            'pages': pages, 'evidence_allowed': any(not p['quality']['needs_review'] for p in pages), 'complete': bool(pages),
+            'text': '\n\n'.join(p['text'] for p in pages)}
+
+
 def source_kind(raw, kind, content_type):
     if kind != 'auto':
-        if kind not in {'text', 'html', 'pdf', 'xml', 'jats'}:
-            raise ValueError('format must be text, html, pdf, xml or jats')
+        if kind not in {'text', 'html', 'pdf', 'xml', 'jats', 'vtt'}:
+            raise ValueError('format must be text, html, pdf, xml, jats or vtt')
         return kind
     media = (content_type or '').split(';')[0].lower().strip()
     prefix = raw.removeprefix(codecs.BOM_UTF8).lstrip()[:200].lower()
@@ -969,12 +1091,14 @@ def source_kind(raw, kind, content_type):
     return 'html'
 
 
-def extract_source(raw, kind, *, source_url=None, content_type=None, expected_doi=None, options=None):
+def extract_source(raw, kind, *, source_url=None, content_type=None, expected_doi=None, options=None, subtitle=None):
     """Extract a versioned derived body without altering the original bytes."""
     if not isinstance(raw, bytes) or len(raw) > MAX_BYTES:
         raise ValueError('original must be bytes within the source size limit')
     opts = extraction_options(options)
     kind = source_kind(raw, kind, content_type)
+    if kind == 'vtt':
+        return extract_vtt(raw, subtitle, opts)
     raw_hash = hashlib.sha256(raw).hexdigest()
     pages, receipts, decoding, metadata, issues = [], [], None, {}, []
     diagnostic_text = ''
@@ -1248,6 +1372,15 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
         options = extraction_options(doc.get('extraction_options', previous.get('extraction_options') if previous else None))
         context = {'source_url': metadata.get('url'), 'content_type': metadata.get('content_type'),
                    'expected_doi': metadata.get('doi')}
+        if doc['format'] == 'vtt':
+            metadata['subtitle'] = subtitle_metadata(metadata.get('subtitle'))
+            context['subtitle'] = metadata['subtitle']
+            prior_subtitle = previous.get('extraction_context', {}).get('subtitle', {}) if previous else {}
+            if previous and subtitle_identity(prior_subtitle) != subtitle_identity(context['subtitle']):
+                # A review of one recording/track cannot be inherited by another.
+                if 'extraction_options' not in doc:
+                    options.pop('video_checks', None)
+                same_original = False
         key = (doc['format'], raw_hash, json.dumps(options, sort_keys=True), json.dumps(context, sort_keys=True))
         reused = key in old_extractions
         if missing:
@@ -1302,8 +1435,10 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
             if research_selection['status'] == 'adopted' and not available and not missing:
                 raise ValueError('adopted source requires an original page cleared for evidence')
         observations = copy.deepcopy(previous.get('reading_observations', []) if previous else [])
+        cue_identity = list(subtitle_identity(context['subtitle'])) if doc['format'] == 'vtt' else None
         for observation in observations:
             observation['current'] = (observation['raw_sha256'] == raw_hash and observation.get('version') == version
+                and observation.get('subtitle_identity') == cue_identity
                 and all(current_observation(e, page_rows, extraction) for e in observation['evidence']))
         supplied = doc.get('reading_observations', [])
         if not isinstance(supplied, list):
@@ -1329,6 +1464,8 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
                 locator.update(source_id=source['source_id'], text_sha256=source['text_sha256'], quote=quote,
                                quote_sha256=hashlib.sha256(quote.encode('utf-8')).hexdigest())
             saved = {**observation, 'evidence': evidence, 'raw_sha256': raw_hash, 'version': version, 'current': True}
+            if cue_identity is not None:
+                saved['subtitle_identity'] = cue_identity
             if saved not in observations:
                 observations.append(saved)
         # Reused records retain generated evidence; reconstruct the single authored form.
@@ -1444,6 +1581,8 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
             authored['evidence'] = [{k: e[k] for k in ('page', 'start', 'end')} for e in claim['evidence']]
             identity = {'document_id': ident, 'paper_id': paper_id, 'version': version, 'raw_sha256': raw_hash,
                         'authored': authored, 'page_hashes': [e['text_sha256'] for e in claim['evidence']]}
+            if cue_identity is not None:
+                identity['subtitle_identity'] = cue_identity
             claim['proposition_sha256'] = hashlib.sha256(json.dumps(identity, ensure_ascii=False, sort_keys=True,
                 separators=(',', ':'), allow_nan=False).encode()).hexdigest()
             propositions.append({'document_id': ident, 'paper_id': paper_id, 'version': version,
@@ -1729,6 +1868,8 @@ def corpus_view(path, expected_sha256, *, limit=20, document_ids=None, as_of=Non
                      'publication': publication_details(metadata, as_of), 'page_count': len(doc['pages']),
                      'proposition_count': len(doc['propositions']), 'research_selection': doc.get('research_selection'),
                      'reading_observation_count': sum(bool(row.get('current')) for row in doc.get('reading_observations', []))})
+        if doc['format'] == 'vtt':
+            rows[-1]['subtitle'] = doc['extraction']['metadata']['subtitle']
     return {'record_sha256': digest, 'corpus_sha256': record['corpus_sha256'], 'documents': rows,
             'document_count': len(docs), 'returned': len(rows),
             'search_priority': compact_priority(priority) if priority else None}
@@ -1825,6 +1966,8 @@ def load_corpus_record(path, expected_sha256, *, proposition_ids=None, as_of=Non
         identity = {'document_id': ident, 'paper_id': doc.get('paper_id', ident), 'version': doc.get('version'),
                     'raw_sha256': doc['raw_sha256'], 'authored': authored,
                     'page_hashes': [e['text_sha256'] for e in claim['evidence']]}
+        if doc['format'] == 'vtt':
+            identity['subtitle_identity'] = list(subtitle_identity(doc['extraction']['metadata']['subtitle']))
         prop_hash = hashlib.sha256(json.dumps(identity, ensure_ascii=False, sort_keys=True,
             separators=(',', ':'), allow_nan=False).encode()).hexdigest()
         if not legacy and claim.get('proposition_sha256') != prop_hash:

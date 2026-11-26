@@ -52,9 +52,38 @@ For a priority change, enter scores for impact, potential variation in the answe
 
 For a linked literature inquiry, reconcile the planned routes and actual results, the completed retrievers, the source states and the unresolved IDs before recording a round's observation. Record the planned and completed round counts, cost and deadline separately from whether the evidence settles each issue. If an issue splits, update the linked inquiry rows to the new leaves. Require the determining original passage for a settled leaf; a candidate or an unavailable source remains unresolved. Access problems, budget limits and requests to monitor are recorded as such; they do not mark the claim settled. The existing tree-update and data iteration rules continue to determine the next operation and decision.
 
+### Compare exploration records with the ledgers
+
+For a research project registered for [literature audit](practice.md#audit-literature-exploration-across-studies), append the optional `## 文献探索の監査記録` section from the [exploration record](../templates/exploration-record.md). Put a single fenced JSON object there. This section holds the researcher's observations and judgments; the linked contract, search and acquisition events, original-source records and watch runs remain the sources for machine counts.
+
+- `reported`: record previously reported metric values before consulting the machine counts. For example, record `{"rounds": 2, "issues": 3, "settled_issues": 2, "unique_studies": 4, "unique_documents": 5, "stop_reason": "cost_exceeds_value"}` when the researcher's hand count uses these definitions: completed literature rounds after round 0, issues and settled issues in the evidence contract, distinct `paper_id` values and available document editions in the original-source records, and the contract's stop category. Keep the number of rounds in the existing general exploration table separately; a round comparing estimators is not a literature search round. Omit missing hand counts or use null, rather than entering a zero or deriving the hand count again from the logs.
+- `daily_costs`: record each measured hand-recorded cost with `time` (ISO timestamp with timezone), nonnegative `amount`, `unit` and `run_id`. A cost already recorded on an event as `"cost": {"amount": 100, "unit": "JPY"}` goes into the event-cost total; the audit displays hand-recorded totals in `reported_costs` separately. Use separate units for researcher minutes, monetary cost in JPY and monetary cost in USD. Preserve the actual amount and unit; the report groups by date in JST and unit. A feedback entry's cost is retained with that entry, rather than being counted again in the event total.
+- `feedback`: after a run, offer the researcher an opportunity to give an assessment. Record the supplied text verbatim in `text`, with `time`, `run_id`, `cost` (amount and unit, null if unknown), `stop_reason` and `proposal`. Keep both favorable and unfavorable assessments. For an unanswered request omit the entry; a proposal about search depth does not revise a rule or change a completed run.
+
+When a reported number disagrees with a computed one, inspect the affected IDs and original records. The audit reports both values and the comparison reason; the numeric difference is the reported value minus the computed value when both are observed under the same definition. For example, a working paper and its journal edition are two document editions of one study; source duplicates are not independent evidence of a treatment effect. If a log is missing or damaged, preserve the old hand count and the valid observations until additional evidence explains the discrepancy. A partial machine count does not justify computing the discrepancy against the full reported total.
+
 ## 7. Stopping criteria
 
 Choose `判断が確定` when the decision is settled, `残りの不確実性で判断は変わらない` when the decision stays the same throughout the remaining range of answers, `追加調査の価値が費用を下回る` when further investigation costs more than it is worth, or `期限に到達` when the deadline arrives. Record the decision and open issues. Use `なし` when none remain.
+
+### Evidence for changing an exploration rule
+
+The operative priority and stopping rules are sections 4 and 7 above. The [literature round procedure](../../econ-literature/references/literature-methods.md#initial-map-and-successive-rounds) owns the scope and comparison of known proportions. Use the following identifiers when recording their evidence: `literature.priority` for the impact and uncertainty ordering, `literature.stop` for the search-value decision, and `literature.known_proportion` for the configurable 0.70 reference proportion. The latter compares identical scope and frozen start sets; a high known proportion does not establish that an identification assumption is valid or that further evidence has no value.
+
+Keep `rule_evidence` in the optional audit section of the exploration record:
+
+| Field | Record |
+|---|---|
+| `rule_id`, `version`, `previous_version` | Rule identifier, consecutive positive integer version starting at 1 for that rule, prior adopted version (null when none). Retain the old entries, including proposals and rejections. |
+| `threshold` | Numeric proposed or adopted value, using the rule's measurement definition; the known proportion is between 0 and 1. |
+| `source` | The original paper's `document_id`, `version` and positive integer `page`; adoption requires that exact edition and a recorded page in the existing corpus. If a method-theory paper belongs to another corpus, also give its project-relative `record` path to that corpus's existing `source_record.json`. This avoids counting the method paper among the research inquiry's substantive evidence. |
+| `trial_refs`, `run_ids` | Existing experience records or task outputs (project-relative paths), and distinct evaluated run IDs. |
+| `trial_conditions`, `comparison_result` | Question, search scope and measurement definitions held comparable, costs, unresolved consequential issues, and the actual comparative result including failed trials. |
+| `decision`, `decision_ref` | `proposed`, `rejected` or `adopted`; link to the recorded review or adoption decision (project-relative file path, required for adoption). |
+
+Compare multiple runs before adopting a new threshold. For a labor-policy review, compare the cost of retriever effort and the number of consequential identification gaps found at two different known-proportion thresholds, holding question, search language, eligible population and round-start sets comparable. Check that the earlier stop does not omit corrections to the estimand or institutional eligibility. Require evidence and a recorded adoption decision for a change; a user's suggestion alone does not suffice. Append the evidence under a new version, link the prior adopted version, and keep the rejected trials and old version.
+
+Use `thresholds` to declare the values actually used in the recorded investigation, keyed by `rule_id`. The audit compares them with the latest supported adoption; without adoption, the known-proportion reference stays at 0.70. The audit diagnoses recorded changes and does not set thresholds, rewrite the rules, or change old decisions. Pass an adopted change to the existing procedure and its next application, and retain the old recorded value for earlier runs.
 
 ## 8. Handoff to a routine
 

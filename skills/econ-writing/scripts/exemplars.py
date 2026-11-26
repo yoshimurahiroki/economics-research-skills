@@ -21,6 +21,8 @@ The library lives outside the repository (``$ERS_EXEMPLARS`` or the user data di
   transitions --lang ja|en [--position N] [--previous-ending TEXT]
                                    previous ending -> next opening, with original sentence IDs
   layout DOC_ID [--page N]          slide layout JSON and the saved 150 dpi PNG paths
+  find/borrow --lang LANG --field FIELD --genre GENRE [--author-id ID]
+                                   also retrieve approved private correction forms, not their original facts
 
 PDF support: pip install -r requirements-exemplars.txt. SQLite must support FTS5/trigram.
 PDFs require selectable text; use --ocr-language jpn+eng with Tesseract language data for scans.
@@ -41,6 +43,7 @@ import shutil
 import sqlite3
 import statistics
 import tempfile
+import unicodedata
 from collections import Counter
 from functools import lru_cache
 from itertools import pairwise
@@ -101,6 +104,11 @@ def connect(path):
             id text primary key, doc text, unit_seq integer, position integer, lang text,
             text text, opening text, ending text, length integer, previous_id text, next_id text,
             tokens text, tokenizer text, unique(doc, unit_seq, position));
+        create table if not exists approved_examples(
+            id text primary key, author_id text not null, lang text not null,
+            field text not null, genre text not null, approval text not null, example text not null,
+            form text not null, form_sha256 text not null);
+        create index if not exists approved_example_scope on approved_examples(lang, field, genre, author_id);
         create table if not exists exemplar_meta(key text primary key, value text);''')
     if 'genre' not in {row[1] for row in db.execute('pragma table_info(docs)')}:
         db.execute("alter table docs add column genre text not null default ''")
@@ -135,6 +143,216 @@ def connect(path):
                 store_sentences(db, doc, seq, lang, kind, text)
             db.execute("insert into exemplar_meta values('sentence_index','v1')")
     return db
+
+
+_FORM_SLOT = re.compile(r'\{[\w-]+\}')
+# Economic abbreviations denote concepts, not the institution or person in a source.
+_ECON_TERMS = {'ATE', 'ATT', 'ITT', 'LATE', 'DiD', 'RDD', 'IV', 'OLS', 'GMM', 'FE', 'SE', 'GDP'}
+_EN_STARTS = {'Use', 'Do', 'We', 'Report', 'Replace', 'State', 'Estimate', 'Identify', 'Distinguish', 'Describe',
+              'Preserve', 'Retain', 'Avoid', 'Omit', 'Add', 'Specify', 'Keep', 'Show', 'Compare',
+              'Express', 'Remove', 'Clarify', 'Explain', 'Correct', 'Rewrite', 'Rephrase', 'Prefer', 'Define',
+              'Effect', 'Treatment', 'Control', 'Results', 'Standard', 'Policy', 'Before', 'After',
+              'Evidence', 'Estimand', 'Estimation', 'Identification', 'Inference', 'Uncertainty',
+              'Comparison', 'Coefficient', 'Coefficients', 'Sample', 'Data'}
+
+
+def _example_text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _normalized_example(text):
+    return unicodedata.normalize('NFKC', text)
+
+
+@lru_cache(maxsize=1)
+def _example_english_tagger():
+    try:
+        import nltk
+        for root in Path(__file__).resolve().parents:
+            cache = root / '.cache/nltk_data'
+            if cache.is_dir():
+                nltk.data.path.insert(0, str(cache))
+                break
+        return nltk.PerceptronTagger()
+    except (ImportError, LookupError) as exc:
+        raise ValueError('private example registration requires the English name check (make lexicon-deps)') from exc
+
+
+def _example_names(text, lang):
+    """Find recognizable names conservatively; authors supply additional protected literals."""
+    text = _normalized_example(text)
+    # Slots identify grammatical roles, not literal source values.
+    text = _FORM_SLOT.sub('placeholder' if lang == 'en' else '対象', text)
+    names = set()
+    if lang == 'ja' or re.search(r'[ぁ-ヿ一-龯]', text):
+        tokenizer = japanese_tokenizer()
+        if tokenizer is None:
+            raise ValueError('private Japanese example registration requires SudachiPy')
+        names.update(m.surface() for m in tokenizer.tokenize(text)
+                     if m.part_of_speech()[1] in ('固有名詞', '数詞') and m.surface() not in _ECON_TERMS)
+    words = list(re.finditer(r"[A-Za-z]+(?:['’-][A-Za-z]+)*", text))
+    if not words:
+        return names
+    tagger = _example_english_tagger()
+    tokens = [m[0] for m in words]
+    tagged = tagger.tag(tokens)
+    for i, (match, (word, pos)) in enumerate(zip(words, tagged)):
+        prefix = text[words[i - 1].end() if i else 0:match.start()]
+        first = (not i and not prefix.strip()) or bool(re.search(r'[.!?。．！？]\s*$', prefix))
+        if word in _ECON_TERMS or (first and word in _EN_STARTS):
+            continue
+        if (first and word[0].isupper() and not word.isupper() and pos.startswith('NNP')
+                and not tagger.tagdict.get(word, '').startswith('NNP')):
+            # The sentence-initial capital in an imperative is not evidence of a name.
+            lowered = [*tokens[:i], word.lower(), *tokens[i + 1:]]
+            if tagger.tag(lowered)[i][1] in ('VB', 'VBP'):
+                continue
+        if pos == 'CD' or (word[0].isupper() and (pos.startswith('NNP') or not first)):
+            names.add(word)
+    return names
+
+
+def _contains_protected(text, literal):
+    text, literal = (_normalized_example(value).casefold() for value in (text, literal))
+    if literal.isascii() and literal[0].isalnum() and literal[-1].isalnum():
+        return re.search(r'(?<![a-z0-9])' + re.escape(literal) + r'(?![a-z0-9])', text) is not None
+    return literal in text
+
+
+def _form_only(example):
+    fields = ('before_form', 'after_form', 'reason', 'excluded_examples')
+    return {key: example[key] for key in fields}
+
+
+def _encode_example(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+
+
+def _example_sha256(value):
+    return hashlib.sha256(_encode_example(value).encode()).hexdigest()
+
+
+def _verbatim_sentence(value, lang):
+    normalized = _normalized_example(value).strip().casefold()
+    if not re.search(r'[.!?。．！？][」』”"）)]*$', normalized):
+        return None
+    # Short stock phrases (rather than whole factual sentences) can be reused verbatim.
+    if (lang == 'ja' and len(normalized) >= 15) or len(re.findall(r'[a-z]+', normalized)) >= 4:
+        return normalized
+    return None
+
+
+def _validate_approved_example(example, approval):
+    if (not isinstance(approval, dict) or approval.get('ownership') != 'own'
+            or approval.get('decision') != 'accepted' or approval.get('learning_consent') is not True
+            or not _example_text(approval.get('author_id')) or approval.get('actor_id') != approval['author_id']
+            or not _example_text(approval.get('comment_id'))
+            or not re.fullmatch('[0-9a-f]{64}', str(approval.get('event_sha256', '')))):
+        raise ValueError('accepted own-author correction and explicit learning consent required')
+    required = ('old_text', 'before_form', 'reason', 'field', 'genre', 'unit_id')
+    if (not isinstance(example, dict) or any(not _example_text(example.get(key)) for key in required)
+            or example.get('lang') not in ('ja', 'en')
+            or type(example.get('generation')) is not int or example['generation'] < 1
+            or not isinstance(example.get('new_text'), str) or not isinstance(example.get('after_form'), str)
+            or example['old_text'] == example['new_text']
+            or bool(example['new_text'].strip()) != bool(example['after_form'].strip())
+            or example['before_form'] == example['after_form']):
+        raise ValueError('versioned before/after correction, forms, scope and generalization reason required')
+    span = example.get('span')
+    if (not isinstance(span, dict) or type(span.get('start')) is not int or type(span.get('end')) is not int
+            or not (0 <= span['start'] < span['end'] <= len(example['old_text']))
+            or span.get('quote') != example['old_text'][span['start']:span['end']]):
+        raise ValueError('example source span does not match the frozen original')
+    excluded = example.get('excluded_examples')
+    protected = example.get('protected_literals', [])
+    if (not isinstance(excluded, list) or not excluded or not all(_example_text(x) for x in excluded)
+            or not isinstance(protected, list) or not all(_example_text(x) for x in protected)):
+        raise ValueError('generalized exclusion examples and valid protected literals required')
+    lang = example['lang']
+    # Also check source names case-insensitively, including variants not tagged as names in a short form.
+    protected = set(protected) | _example_names(example['old_text'], lang) | _example_names(example['new_text'], lang)
+    originals = [sentence for key in ('old_text', 'new_text')
+                 if (sentence := _verbatim_sentence(example[key], lang))]
+    for value in (example['before_form'], example['after_form'], example['reason'], *excluded):
+        normalized = _normalized_example(value)
+        if (any(ch.isdigit() for ch in normalized) or re.search(r'https?://|\bdoi:|\S+@\S+', normalized, re.I)
+                or _example_names(normalized, lang)
+                or any(_example_names(slot.group()[1:-1], lang) for slot in _FORM_SLOT.finditer(normalized))
+                or any(_contains_protected(normalized, name) for name in protected)):
+            raise ValueError('reusable correction form contains a quantity, proper name or protected literal')
+        if any(original in normalized.casefold() for original in originals):
+            raise ValueError('abstract the original factual sentence into a wording form before reuse')
+
+
+def _private_example_database(db):
+    path = db.execute('pragma database_list').fetchone()[2]
+    if not path:
+        raise ValueError('approved examples require a persistent private project library')
+    project_library_path(path)
+
+
+def register_approved_example(db, example, *, approval):
+    """Register an author-owned, accepted ParagraphRun learning event, not an unapproved draft.
+
+    The event owner supplies approval only after checking the original version, accepted correction
+    and consent. Raw old/new text and provenance remain private; compose retrieves form fields only.
+    Empty new text (deletion) is a valid example with an empty after_form.
+    """
+    _private_example_database(db)
+    _validate_approved_example(example, approval)
+    identifier = _example_sha256([approval, example])
+    form = _form_only(example)
+    with db:
+        db.execute('insert or ignore into approved_examples values(?,?,?,?,?,?,?,?,?)',
+                   (identifier, approval['author_id'], example['lang'], example['field'], example['genre'],
+                    _encode_example(approval), _encode_example(example), _encode_example(form), _example_sha256(form)))
+    return identifier
+
+
+def find_approved_examples(db, *, lang, field, genre, limit=3, author_id=None):
+    """Return only generalized forms of approved corrections in the selected domain and genre."""
+    _private_example_database(db)
+    if (lang not in ('ja', 'en') or not _example_text(field) or not _example_text(genre)
+            or type(limit) is not int or limit < 1):
+        raise ValueError('language, field, genre and positive example limit required')
+    where = 'lang=? and field=? and genre=?'
+    params = [lang, field, genre]
+    if author_id is not None:
+        if not _example_text(author_id):
+            raise ValueError('author ID must be nonempty text')
+        where += ' and author_id=?'
+        params.append(author_id)
+    elif db.execute('select count(distinct author_id) from approved_examples where ' + where, params).fetchone()[0] > 1:
+        # Continue ordinary exemplar search without mixing authors' learned examples.
+        return []
+    # Keep the original content out of the compose packet, including provenance and private quotes.
+    seen, forms = set(), []
+    for encoded, checksum in db.execute('select form, form_sha256 from approved_examples where ' + where +
+                                         ' order by rowid desc', params):
+        form = json.loads(encoded)
+        if (not isinstance(form, dict) or set(form) != {'before_form', 'after_form', 'reason', 'excluded_examples'}
+                or _example_sha256(form) != checksum):
+            raise ValueError('approved wording form record differs from its registered checksum')
+        key = _encode_example(form)
+        if key not in seen:
+            forms.append(form)
+            seen.add(key)
+        if len(forms) >= limit:
+            break
+    return forms
+
+
+def _approved_for_request(args, db, budget):
+    if not getattr(args, 'field', None) or not args.genre or getattr(args, 'doc', None):
+        return [], 0
+    forms, used = [], 0
+    for form in find_approved_examples(db, lang=args.lang, field=args.field, genre=args.genre,
+                                       author_id=getattr(args, 'author_id', None), limit=args.limit):
+        size = len(json.dumps(form, ensure_ascii=False))
+        if used + size <= budget:
+            forms.append(form)
+            used += size
+    return forms, used
 
 
 def cjk_share(text):
@@ -647,9 +865,13 @@ def names(db):
 
 
 def cmd_find(args, db):
+    forms, form_size = _approved_for_request(args, db, args.max_chars)
+    for form in forms:
+        print('--- [approved private correction: wording form only]')
+        print(json.dumps(form, ensure_ascii=False))
     rows, label, used, shown, total = candidates(args, db), names(db), set(), 0, 0
     for doc, seq, function, section, page, text in rows:
-        if doc in used or shown >= args.limit or total + len(text) > args.max_chars:
+        if doc in used or shown >= args.limit or total + len(text) + form_size > args.max_chars:
             continue
         used.add(doc)
         shown += 1
@@ -840,7 +1062,8 @@ def relation_candidates(rows, relation):
 
 def cmd_borrow(args, db):
     """Retrieve wording at the unit currently being written or revised."""
-    results, budget = [], args.max_chars
+    forms, form_size = _approved_for_request(args, db, args.max_chars)
+    results, budget = [], args.max_chars - form_size
     titles = names(db)
     relation = getattr(args, 'relation', None)
     for query in args.query or ([' '.join(relation)] if relation else ['']):
@@ -887,7 +1110,10 @@ def cmd_borrow(args, db):
                 matches.append(match)
                 budget -= size
         results.append({'query': query, 'matches': matches})
-    print(json.dumps({'level': args.level, 'queries': results}, ensure_ascii=False, indent=2))
+    result = {'level': args.level, 'queries': results}
+    if getattr(args, 'field', None) and args.genre and not getattr(args, 'doc', None):
+        result['approved_examples'] = forms
+    print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
 def cmd_transitions(args, db):
@@ -979,6 +1205,9 @@ def main(argv=None):
         p.add_argument('--function', choices=tuple(FUNCTIONS))
         p.add_argument('--kind', choices=('prose', 'slide'))
         p.add_argument('--genre')
+        if name in ('find', 'borrow'):
+            p.add_argument('--field', help='research domain for approved wording forms; use with --genre')
+            p.add_argument('--author-id', help='restrict approved wording forms to the current author')
         p.add_argument('--query', action='append' if name == 'borrow' else 'store')
         p.add_argument('--doc')
         p.add_argument('--limit', type=int, default=1 if name == 'borrow' else 3)
@@ -995,6 +1224,8 @@ def main(argv=None):
         if name == 'transitions':
             p.add_argument('--previous-ending')
     args = parser.parse_args(argv)
+    if getattr(args, 'field', None) and not args.genre:
+        parser.error('--field requires --genre for private correction examples')
     for name in ('limit', 'max_chars', 'sample', 'top', 'position', 'ngram', 'page'):
         value = getattr(args, name, None)
         if value is not None and value < 1:

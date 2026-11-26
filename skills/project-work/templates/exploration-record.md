@@ -101,3 +101,50 @@
 
 [探索契約](lit/minimum-wage/contract.json)
 -->
+
+<!-- 文献探索の監査を登録する場合の任意の記録例（合成データ）。必要な欄だけを使い、研究ID、run、原典、経験・task・採択記録の参照先を実際の値に置き換えてコメントを外す。手集計・評価原文・費用・規則の旧版は上書きしない。原典への参照は版と頁を指定する。 -->
+<!--
+## 文献探索の監査記録
+
+```json
+{
+  "reported": {
+    "rounds": 2,
+    "issues": 3,
+    "settled_issues": 2,
+    "unique_studies": 4,
+    "unique_documents": 5,
+    "stop_reason": "cost_exceeds_value"
+  },
+  "daily_costs": [
+    {"time": "2026-11-26T10:00:00+09:00", "amount": 40, "unit": "min", "run_id": "wage-review-01"}
+  ],
+  "feedback": [
+    {
+      "text": "推定値と政策の適用対象を比べられた。標準誤差の原典確認にはもう一周必要だった。",
+      "time": "2026-11-26T10:20:00+09:00",
+      "run_id": "wage-review-01",
+      "cost": {"amount": 40, "unit": "min"},
+      "stop_reason": "cost_exceeds_value",
+      "proposal": "既知割合による周の評価を見直す"
+    }
+  ],
+  "thresholds": {"literature.known_proportion": 0.7},
+  "rule_evidence": [
+    {
+      "rule_id": "literature.known_proportion",
+      "version": 1,
+      "previous_version": null,
+      "threshold": 0.8,
+      "source": {"document_id": "D-search-study", "version": "journal", "page": 12, "record": "data/search-method/source_record.json"},
+      "trial_refs": ["work/tasks/wage-review-01.md", "work/tasks/wage-review-02.md"],
+      "run_ids": ["wage-review-01", "wage-review-02"],
+      "trial_conditions": "対象制度、推定対象、原言語、周開始の既知集合をそろえ、0.70と0.80を比較した。",
+      "comparison_result": "0.80まで探索すると追加の原典1版を取得できたが、識別仮定に関する新たな根拠は得られなかった。",
+      "decision": "proposed",
+      "decision_ref": "work/tasks/wage-review-threshold.md"
+    }
+  ]
+}
+```
+-->

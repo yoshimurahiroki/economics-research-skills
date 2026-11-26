@@ -2642,11 +2642,255 @@
       },
       "required": ["diagnosis_sha256", "proposals", "sha256"]
     },
+    "ReviewTarget": {
+      "type": "object",
+      "properties": {
+        "kind": {"enum": ["unit", "requirement", "design"]},
+        "id": {"type": "string", "minLength": 1},
+        "generation": {"type": "integer", "minimum": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "required": ["kind", "id", "generation", "sha256"],
+      "additionalProperties": false
+    },
+    "ReaderUnit": {
+      "type": "object",
+      "properties": {
+        "unit_id": {"type": "string", "minLength": 1},
+        "generation": {"type": "integer", "minimum": 1},
+        "paragraph_id": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["sentence", "heading", "display-math", "table", "figure", "quote", "list", "footnote"]},
+        "text": {"type": "string", "minLength": 1}
+      },
+      "required": ["unit_id", "generation", "paragraph_id", "kind", "text"],
+      "additionalProperties": false
+    },
+    "ReaderPacket": {
+      "type": "object",
+      "properties": {
+        "prior_knowledge": {"type": "string", "minLength": 1},
+        "units": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ReaderUnit"}},
+        "annotation_revision": {"type": "integer", "minimum": 1},
+        "public_unit_ids": {"oneOf": [{"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}, {"type": "null"}]},
+        "manuscript_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "required": ["prior_knowledge", "units", "annotation_revision", "public_unit_ids", "manuscript_sha256", "sha256"],
+      "additionalProperties": false
+    },
+    "ReaderFinding": {
+      "type": "object",
+      "properties": {
+        "unit_id": {"type": "string", "minLength": 1},
+        "generation": {"type": "integer", "minimum": 1},
+        "quote": {"type": "string", "minLength": 1},
+        "type": {"type": "integer", "minimum": 1, "maximum": 8},
+        "reader_problem": {"type": "string", "minLength": 1},
+        "suggested_edit": {"type": "string", "minLength": 1}
+      },
+      "required": ["unit_id", "generation", "quote", "type", "reader_problem", "suggested_edit"],
+      "additionalProperties": false
+    },
+    "ReviewEvidence": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "unit_id": {"type": "string", "minLength": 1},
+            "generation": {"type": "integer", "minimum": 1},
+            "quote": {"type": "string", "minLength": 1},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+          },
+          "required": ["unit_id", "generation", "quote", "sha256"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "source_id": {"type": "string", "minLength": 1},
+            "quote": {"type": "string", "minLength": 1},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "source_text": {"type": "string", "minLength": 1}
+          },
+          "required": ["source_id", "quote", "sha256", "source_text"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "WritingReviewEvent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "sequence": {"type": "integer", "minimum": 1},
+            "recorded_at": {"type": "string", "minLength": 1},
+            "previous_sha256": {"oneOf": [{"type": "string", "pattern": "^[0-9a-f]{64}$"}, {"type": "null"}]},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "event": {"const": "editing-packet"},
+            "packet": {"type": "object", "required": ["sha256", "annotation_sha256", "design_sha256", "manuscript_sha256", "unit_candidates", "prose_report"]}
+          },
+          "required": ["sequence", "recorded_at", "previous_sha256", "sha256", "event", "packet"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sequence": {"type": "integer", "minimum": 1},
+            "recorded_at": {"type": "string", "minLength": 1},
+            "previous_sha256": {"oneOf": [{"type": "string", "pattern": "^[0-9a-f]{64}$"}, {"type": "null"}]},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "event": {"const": "dictionary-candidate"},
+            "comment_id": {"type": "string", "minLength": 1},
+            "approval_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "packet_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "target": {"$ref": "#/$defs/ReviewTarget"},
+            "proposal": {"type": "object"}
+          },
+          "required": ["sequence", "recorded_at", "previous_sha256", "sha256", "event", "comment_id", "approval_sha256", "packet_sha256", "target", "proposal"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sequence": {"type": "integer", "minimum": 1},
+            "recorded_at": {"type": "string", "minLength": 1},
+            "previous_sha256": {"oneOf": [{"type": "string", "pattern": "^[0-9a-f]{64}$"}, {"type": "null"}]},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "event": {"enum": ["comment"]},
+            "comment_id": {"type": "string", "minLength": 1},
+            "reviewer_id": {"type": "string", "minLength": 1},
+            "original": {"type": "string", "minLength": 1},
+            "diagnostic_id": {"type": "string", "minLength": 1},
+            "target": {"$ref": "#/$defs/ReviewTarget"},
+            "research_review": {"type": ["object", "null"]},
+            "target_at_open": {"oneOf": [{"$ref": "#/$defs/ReviewTarget"}, {"type": "null"}]}
+          },
+          "required": ["sequence", "recorded_at", "previous_sha256", "sha256", "event", "comment_id", "reviewer_id", "original", "diagnostic_id", "target", "research_review", "target_at_open"],
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sequence": {"type": "integer", "minimum": 1},
+            "recorded_at": {"type": "string", "minLength": 1},
+            "previous_sha256": {"oneOf": [{"type": "string", "pattern": "^[0-9a-f]{64}$"}, {"type": "null"}]},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "event": {"enum": ["respond", "propose", "review-ready", "accept", "reject", "reopen", "migrate"]},
+            "comment_id": {"type": "string", "minLength": 1},
+            "actor_id": {"type": "string", "minLength": 1},
+            "expected_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "reason": {"type": "string", "minLength": 1},
+            "authority": {"type": "string", "minLength": 1},
+            "learning_consent": {"type": "boolean"},
+            "target": {"oneOf": [{"$ref": "#/$defs/ReviewTarget"}, {"type": "null"}]},
+            "proposal": {"type": ["object", "null"]},
+            "evidence": {"type": ["array", "null"], "items": {"$ref": "#/$defs/ReviewEvidence"}},
+            "target_at_action": {"oneOf": [{"$ref": "#/$defs/ReviewTarget"}, {"type": "null"}]}
+          },
+          "required": ["sequence", "recorded_at", "previous_sha256", "sha256", "event", "comment_id", "actor_id", "expected_sha256", "reason", "authority", "learning_consent", "target", "proposal", "evidence", "target_at_action"],
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sequence": {"type": "integer", "minimum": 1},
+            "recorded_at": {"type": "string", "minLength": 1},
+            "previous_sha256": {"oneOf": [{"type": "string", "pattern": "^[0-9a-f]{64}$"}, {"type": "null"}]},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "event": {"enum": ["reader-review"]},
+            "packet": {"$ref": "#/$defs/ReaderPacket"},
+            "findings": {"type": "array", "items": {"$ref": "#/$defs/ReaderFinding"}},
+            "reviewer_id": {"type": "string", "minLength": 1},
+            "execution_kind": {"enum": ["single-agent-sequential", "independent-subagent"]},
+            "execution": {"type": ["object", "null"]}
+          },
+          "required": ["sequence", "recorded_at", "previous_sha256", "sha256", "event", "packet", "findings", "reviewer_id", "execution_kind", "execution"],
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sequence": {"type": "integer", "minimum": 1},
+            "recorded_at": {"type": "string", "minLength": 1},
+            "previous_sha256": {"oneOf": [{"type": "string", "pattern": "^[0-9a-f]{64}$"}, {"type": "null"}]},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "event": {"enum": ["reader-decision"]},
+            "review_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "index": {"type": "integer", "minimum": 0},
+            "decision": {"enum": ["accept", "reject", "research-review"]},
+            "actor_id": {"type": "string", "minLength": 1},
+            "reason": {"type": "string", "minLength": 1},
+            "authority": {"type": "string", "minLength": 1},
+            "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ReviewEvidence"}}
+          },
+          "required": ["sequence", "recorded_at", "previous_sha256", "sha256", "event", "review_sha256", "index", "decision", "actor_id", "reason", "authority", "evidence"],
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sequence": {"type": "integer", "minimum": 1},
+            "recorded_at": {"type": "string", "minLength": 1},
+            "previous_sha256": {"oneOf": [{"type": "string", "pattern": "^[0-9a-f]{64}$"}, {"type": "null"}]},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "event": {"enum": ["revision"]},
+            "comment_id": {"type": "string", "minLength": 1},
+            "acceptance_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "before": {"$ref": "#/$defs/ReviewTarget"},
+            "after": {"oneOf": [{"$ref": "#/$defs/ReviewTarget"}, {"type": "null"}]},
+            "proposed_text": {"type": "string"},
+            "diff": {"type": "object"},
+            "meaning": {"type": "object"},
+            "packet_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "design_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "requirement_sha256": {"oneOf": [{"type": "string", "pattern": "^[0-9a-f]{64}$"}, {"type": "null"}]},
+            "annotation_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "reason": {"type": "string", "minLength": 1},
+            "authority": {"type": "string", "minLength": 1},
+            "automatic": {"type": "boolean"},
+            "restore_generation": {"type": ["integer", "null"]},
+            "status": {"enum": ["applied", "research-reassessment-required"]},
+            "comment_head_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "paragraph_id": {"type": "string", "minLength": 1},
+            "binding": {"type": "object"},
+            "research_candidates": {"type": "array"},
+            "baseline_diff": {"type": ["object", "null"]},
+            "original_intent": {"type": ["object", "null"]},
+            "original_tags": {"type": ["object", "null"]}
+          },
+          "required": ["sequence", "recorded_at", "previous_sha256", "sha256", "event", "comment_id", "acceptance_sha256", "before", "after", "proposed_text", "diff", "meaning", "packet_sha256", "design_sha256", "requirement_sha256", "annotation_sha256", "reason", "authority", "automatic", "restore_generation", "status", "comment_head_sha256", "paragraph_id", "binding", "research_candidates", "baseline_diff", "original_intent", "original_tags"],
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sequence": {"type": "integer", "minimum": 1},
+            "recorded_at": {"type": "string", "minLength": 1},
+            "previous_sha256": {"oneOf": [{"type": "string", "pattern": "^[0-9a-f]{64}$"}, {"type": "null"}]},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "event": {"enum": ["recheck"]},
+            "revision_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "target": {"oneOf": [{"$ref": "#/$defs/ReviewTarget"}, {"type": "null"}]},
+            "reason": {"type": "string", "minLength": 1},
+            "reviewer_id": {"type": "string", "minLength": 1},
+            "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ReviewEvidence"}},
+            "design_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "baseline": {"$ref": "#/$defs/ReviewTarget"},
+            "diff": {"type": "object"},
+            "meaning": {"type": "object"},
+            "binding": {"type": "object"}
+          },
+          "required": ["sequence", "recorded_at", "previous_sha256", "sha256", "event", "revision_sha256", "target", "reason", "reviewer_id", "evidence", "design_sha256", "baseline", "diff", "meaning", "binding"],
+          "additionalProperties": true
+        }
+      ]
+    },
     "WritingReviewHistory": {
       "type": "object",
       "properties": {
         "diagnoses": {"type": "array", "items": {"$ref": "#/$defs/WritingDiagnosis"}},
-        "proposals": {"type": "array", "items": {"$ref": "#/$defs/WritingProposals"}}
+        "proposals": {"type": "array", "items": {"$ref": "#/$defs/WritingProposals"}},
+        "events": {"type": "array", "items": {"$ref": "#/$defs/WritingReviewEvent"}}
       },
       "required": ["diagnoses", "proposals"],
       "additionalProperties": false

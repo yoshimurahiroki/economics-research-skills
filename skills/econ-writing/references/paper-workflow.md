@@ -59,6 +59,15 @@ Ordering rules: institutions before the comparisons that use them; variable cons
 
 Write each section from its plan lines and the checklist below.
 
+When the author has registered approved editing examples in the private
+project exemplar library, retrieve their forms for the current section's
+language, research field and genre before writing. Supply `--field FIELD
+--genre GENRE` to `exemplars.py find` or `borrow`; add
+`--author-id AUTHOR` to select the current researcher in a library used
+by several authors. Use the generalized form
+and its reason and exclusions; recover all facts, names, magnitudes and
+interpretations from the current worksheet and saved results.
+
 **Title.** Name the economic object and the relationship the paper establishes. A setting, population or design belongs in the title when it defines the claim.
 
 **Abstract.** Use the abstract projection in the [genre registry](../../../registry/genre_structures.json). Open with the method, model or motivation as the study calls for. State the answer and its magnitude from the storyline.
@@ -124,10 +133,153 @@ requires a new scientific conclusion, return to the claim and its evidence
 before proposing that conclusion. Do not strengthen a causal or welfare
 claim by dropping its identifying evidence or conditions.
 
+### Versioned editorial revision
+
+In the detailed writing and revision path, use the same `ParagraphRun`
+that owns the sentence, requirement and design versions. The local review
+of an ordinary short passage continues through the paragraph procedure.
+Use the versioned path for a registered manuscript and requested editorial
+decisions, particularly when several reviewers or revision rounds share it.
+
+1. **Freeze the editor's inputs.** After term consultation and the diagnosis
+   in [G3a](paragraph-workflow.md#g3a-diagnose-the-detailed-manuscript-before-proposing-repairs),
+   call `run.editing_packet` for the current body and unit IDs and
+   generations. Give the editor the reader, purpose, genre, authority,
+   requirement and paragraph-design versions, original manuscript hash,
+   adopted claim and evidence references, sentence intentions and tags.
+   The editor returns candidates for author decisions. Keep the original
+   diagnosis ID and source span with each proposal. Use `slop.review_report`
+   for the current lexical candidates, including consulted terms and
+   excluded matches, and the existing exemplar retrieval for expression.
+2. **Compare the candidate with the original and adopted content.** Use
+   `revision_diff.compare_revisions` and the existing semantic and
+   evidence checks for the whole difference, including a sentence moved
+   between paragraphs and changes within captions. Relate old and new
+   positions to unit IDs. Present the changes in estimates, signs,
+   denominators, units, treatment and comparison groups, periods,
+   quantifiers, causal and certainty language, negation, citations and
+   actors. For example, changing "the effect in the treated districts is
+   2.6 percentage points" to "the outcome rises 2.6 percent in all
+   districts" requires a scientific check; changing a comma to a
+   semicolon without a change of meaning is editorial. Report the
+   difference, its reason and the affected claim before adoption.
+3. **Apply, reject or restore.** Record the author decision for each
+   candidate, with its diagnostic ID, target version, reason, authority
+   and supporting evidence. Apply the accepted comment and fixed packet
+   through `run.apply_revision`, preserving the intention,
+   tags, claim and source bindings for an editorial correction. Recompose
+   and review the affected passages and invalidate their dependent
+   outputs. If the difference changes the research design, estimand,
+   evidence or intended proposition, first return through the
+   [research review](../../econ-review/references/review.md) and adopt
+   the revised specification. For restoration, specify the historical
+   version with `restore_generation`; the operation copies the designated
+   historical content into a new version and records which difference
+   it reverses and why. The original target, diagnostics, decisions and
+   every subsequent generation remain in the history. A retained
+   candidate also has a recorded reason.
+4. **Recheck the new version.** Compare with the adopted baseline after
+   application or restoration and re-review the claim, unit, requirement
+   and design bindings. Use `run.record_recheck` to record the checked
+   diagnosis IDs and the continuing findings at the resulting version.
+   Consult `run.revision_status` for the state of re-review. The initial automated
+   wording-repair budget is one repair and one further repair following
+   re-review. At its end record the remaining candidates, their reasons,
+   and the author decisions. A demonstrated quantitative or scientific
+   error goes to economic review rather than being retained merely
+   because the wording-repair budget was reached.
+
+The diagnosis, option, adoption and re-review are separate events in the
+run's history; an edit or regenerated draft alone does not resolve a
+finding. Use the paragraph checkpoint for these transitions, including
+restoration. A competing generation requires a new decision against the
+current target.
+
+### Comments on sentences, requirements and design
+
+Use `run.record_comment` to record comments against the actual historical target, including
+`comment_id`, `reviewer_id`, target kind, ID, generation and hash,
+original comment, aspect and diagnostic ID. A comment about an
+identification restriction names the corresponding requirement or
+design paragraph: a change to the title is not a response to that
+comment. For a scientific finding cite the review round from
+`research_evidence.review_round`; keep the substantive evidence
+assessment there.
+
+Preserve the original comment and its posted version. Use
+`run.review_comment` to append the author response (`respond`), proposed
+edit (`propose`), readiness for review (`review-ready`), decisions
+(`accept`, `reject`), and subsequent review or migration
+(`reopen`, `migrate`) with their reasons and authority to the same ledger,
+without editing the original. The author makes acceptance, rejection and
+migration decisions; a reviewer records the new review.
+`run.comment_status` derives the state from the events and the target versions:
+
+| Status | Interpretation |
+| --- | --- |
+| open | A recorded finding awaits a response or a confirmed resolution. |
+| review-ready | The response or revised target is ready for the requested review. |
+| accepted | The author accepts the version-bound resolution. |
+| rejected | The author declines the change with a recorded reason. |
+| reopened | A prior resolution needs review against the changed target, or the reviewer explicitly reopens it. |
+| orphan | The target was retired or replaced; select its successor and review the response against that version. |
+
+A version change alone cannot establish acceptance. When a unit splits
+or a requirement or design item is renumbered, record the successor
+explicitly and re-review it. Keep the old target and the original
+comment, including comments that have no surviving target. Validate
+the target version at each action and use the existing run's atomic
+save and version checks; the record is never repaired by editing the
+JSON directly.
+
+### Reader trial
+
+After the first word and argument revision, use the optional [reader
+trial](../../econ-review/references/oversight.md#reader-trial-of-a-fixed-manuscript)
+for an explicitly requested independent editorial reading. Generate
+the fixed public packet separately from the editor's private editing
+packet. Read the returned observations against the fixed quotations,
+record their adoption or rejection and evidence, and revise through
+the versioned path above. A second fresh reader is the initial default
+after changes to four or more sentences or to the paragraph structure.
+
+### Learn from approved editing decisions
+
+For an author-owned manuscript, register a generalized example only from
+an accepted correction with the author's explicit consent to learning.
+The private project exemplar library retains the approved old and new
+sentence (including deletion), the reason for the generalization,
+language, field, genre, and excluded examples with the versioned
+approval reference. Use `run.approved_example` to register the accepted,
+versioned example with consent through `exemplars.register_approved_example`.
+Use `find_approved_examples` for retrieval; the latter
+supplies forms for composition, not old research findings. For example,
+generalize a change from an abstract noun phrase to a sentence with an
+economic actor and choice as placeholders such as `{actor}`, `{choice}`
+and `{estimate}`. Abstract study-specific
+values, proper names and outcomes from the reused form, its reason and
+exclusions. Comments from third-party manuscripts or decisions that
+the author has not accepted are ineligible.
+
+Distinguish a one-off wording choice from a reusable terminology rule.
+Keep the dictionary version and hash, source rule, meaning, field,
+contextual matches, consultation result and exemptions with the
+original unit ID, generation and source span. A candidate rule includes
+the generalized term and preferred wording, the sense in which it
+applies, the accepted comment as evidence, and contexts where it must
+not apply. For example, a rule about the econometric term instrument
+applies to the variable used for identification, not a policy instrument
+or a survey instrument. Test the candidate against the current
+manuscript and its excluded examples. Obtain explicit author approval
+and consent before using `run.dictionary_candidate`, which submits the
+candidate to `slop.propose_lexicon_entry`; use the existing project dictionary owner
+for addition and conflict resolution. A comment, even an accepted one,
+does not silently change the lexicon.
+
 ## W6. Submission and referee response
 
 - **Submission:** apply the journal's current instructions on length, anonymity, abstract, references, exhibits and supplements; keep the document class; build and inspect the output.
-- **Referee comments:** retrieved all comments together; locate each comment's question and premise in the manuscript, equations, exhibits and results; repair shared premises once, at their source; update dependent passages, then abstract, introduction and conclusion. The response states for each comment the answer, the change made, the evidence or reasoning, and the exact location ([claim coverage and re-review](result-artifacts.md#claims-coverage-and-requested-re-review)).
+- **Referee comments:** retrieve all comments together; locate each comment's question and premise in the manuscript, equations, exhibits and results; repair shared premises once, at their source; update dependent passages, then abstract, introduction and conclusion. For a versioned run, use the comment ledger above to retain the original and identify each resolution's target version. The response states for each comment the answer, the change made, the evidence or reasoning, and the exact location ([claim coverage and re-review](result-artifacts.md#claims-coverage-and-requested-re-review)).
 
 ## W7. Render and report
 

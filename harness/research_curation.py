@@ -2,6 +2,10 @@
 """Project and check research materials from their canonical sources."""
 
 import argparse
+import csv
+import hashlib
+import io
+import math
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -21,7 +25,9 @@ import research_artifacts
 import research_evidence
 import slop
 import state
-from research_task import board_purpose, board_sections, board_title, markdown_table
+from research_task import (board_purpose, board_section, board_sections, board_title,
+                           load_literature_contract, markdown_sections, markdown_table,
+                           validate_exploration)
 
 PACKAGE = Path(__file__).resolve().parents[1]
 CONFIG = 'curation.json'
@@ -315,7 +321,565 @@ def current(docs):
             and not doc.path.startswith('archive/')]
 
 
-def context(root, summary, docs, decisions, results):
+# Literature audit is a projection of the existing records, not a second source ledger.
+AUDIT_TABLES = {
+    'studies': ('literature-audit.tsv', ('research_id', 'last_event', 'issues', 'settled_issues', 'issue_coverage',
+        'rounds', 'search_rounds', 'unique_studies', 'unique_documents', 'read_documents', 'adopted_documents',
+        'venues', 'languages', 'stop_reason', 'search_failures', 'fetch_failures', 'read_failures',
+        'watch_new', 'watch_updated', 'watch_failures', 'daily_costs', 'exploration_rounds', 'exploration_stop_reason', 'missing_metrics')),
+    'manual_vs_record': ('manual_vs_record.tsv', ('research_id', 'metric', 'reported', 'computed', 'difference', 'reason')),
+    'invalid_events': ('invalid_events.tsv', ('research_id', 'path', 'line', 'reason')),
+    'daily': ('literature-daily.tsv', ('research_id', 'date', 'search_attempts', 'fetch_attempts',
+        'search_failures', 'fetch_failures', 'costs', 'missing_costs', 'reported_costs', 'missing_metrics')),
+    'rules': ('literature-rules.tsv', ('research_id', 'rule_id', 'version', 'previous_version', 'threshold',
+        'source', 'trial_refs', 'run_ids', 'trial_conditions', 'comparison_result', 'decision', 'decision_ref', 'reason')),
+    'feedback': ('literature-feedback.tsv', ('research_id', 'text', 'time', 'run_id', 'cost', 'stop_reason', 'proposal')),
+}
+AUDIT_DEFAULTS = {'literature.known_proportion': .7}
+AUDIT_HEADING = '文献探索の監査記録'
+
+
+def audit_time(value):
+    if not isinstance(value, str) or 'T' not in value:
+        raise ValueError('timestamp requires ISO datetime with timezone')
+    parsed = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    if parsed.tzinfo is None:
+        raise ValueError('timestamp requires timezone')
+    return parsed.astimezone(board.JST)
+
+
+def audit_number(value):
+    return type(value) is int or type(value) is float and math.isfinite(value)
+
+
+def audit_json(raw):
+    def reject(value):
+        raise ValueError(f'nonfinite JSON number: {value}')
+    def finite(value):
+        number = float(value)
+        if not math.isfinite(number):
+            reject(value)
+        return number
+    return json.loads(raw, parse_constant=reject, parse_float=finite)
+
+
+def audit_read(path):
+    return audit_json(path.read_bytes())
+
+
+def audit_text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def audit_cost(value):
+    if (not isinstance(value, dict) or not audit_number(value.get('amount'))
+            or value['amount'] < 0 or not audit_text(value.get('unit'))):
+        raise ValueError('cost requires nonnegative amount and unit')
+    return value['unit'], Decimal(str(value['amount']))
+
+
+def audit_cell(value):
+    if isinstance(value, Decimal):
+        return str(value)
+    if isinstance(value, (dict, list)):
+        return json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False,
+                          default=str, separators=(',', ':'))
+    return '' if value is None else value
+
+
+def audit_table(rows, columns):
+    handle = io.StringIO(newline='')
+    writer = csv.DictWriter(handle, fieldnames=columns, delimiter='\t', lineterminator='\n')
+    writer.writeheader()
+    for row in rows:
+        writer.writerow({key: audit_cell(row.get(key)) for key in columns})
+    return handle.getvalue()
+
+
+def audit_exploration(body, invalid):
+    # Strip comments outside code fences only: feedback is the user's literal text.
+    visible = re.sub(r'(?ms)(^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?^ {0,3}\2[ \t]*$)|<!--.*?-->',
+                     lambda match: match[1] or '', body)
+    lines, headings = markdown_sections(visible)
+
+    def section(name, parse, default=None):
+        try:
+            if any(h['level'] == 2 and h['title'] == name for h in headings):
+                return parse(board_section(lines, headings, name))
+        except (ValueError, IndexError) as exc:
+            invalid(name + ': ' + str(exc))
+        return default
+
+    def link(part):
+        match = re.fullmatch(r'\[探索契約\]\(([^\s()]+\.json)\)', ''.join(part).strip())
+        if not match or Path(match[1]).is_absolute():
+            raise ValueError('invalid relative literature contract link')
+        return match[1]
+
+    def metadata(part):
+        match = re.fullmatch(r'\s*```json\s*\n(.*?)\n```\s*', ''.join(part), re.S)
+        if not match:
+            raise ValueError('audit metadata requires one fenced JSON object')
+        record = audit_json(match[1])
+        if not isinstance(record, dict):
+            raise ValueError('audit metadata requires an object')
+        return record
+
+    return (section('文献探索', link), section(AUDIT_HEADING, metadata, {}),
+            section('実行と更新', lambda part: len(markdown_table(part, ('回',), '実行と更新'))),
+            section('止める条件', lambda part: markdown_table(part, ('理由',), '止める条件')[0]['理由']))
+
+
+def audit_link(root, base, name):
+    if not audit_text(name) or Path(name).is_absolute():
+        raise ValueError('linked record requires a relative path')
+    return local(root, Path(os.path.normpath(base / name)).relative_to(root).as_posix())
+
+
+def audit_jsonl(path, validate, invalid, seen):
+    """A malformed row must not conceal its later neighbors."""
+    rows, complete = [], True
+    try:
+        with path.open('rb') as stream:
+            for line, raw in enumerate(stream, 1):
+                try:
+                    row = validate(audit_json(raw))
+                    ident = row.get('event_id') if 'fetch_id' not in row else row['fetch_id']
+                    if ident in seen:
+                        raise ValueError(f'duplicate identifier: {ident}')
+                    seen.add(ident)
+                    rows.append(dict(row, _audit_path=path, _audit_line=line))
+                except (ValueError, TypeError, KeyError, AttributeError, OverflowError) as exc:
+                    invalid(path, line, str(exc))
+                    complete = False
+    except OSError as exc:
+        if path.exists():
+            invalid(path, None, str(exc))
+        return None, False
+    return rows, complete
+
+
+def audit_fetch_event(row):
+    if (not isinstance(row, dict) or not audit_text(row.get('fetch_id'))
+            or row.get('status') not in ('ok', 'error', 'candidate')
+            or not audit_text(row.get('purpose')) or not audit_text(row.get('source_id'))
+            or type(row.get('attempt')) is not int or row['attempt'] < 0
+            or row['status'] == 'ok' and (not re.fullmatch(r'[0-9a-f]{64}', str(row.get('raw_sha256')))
+                                         or not re.fullmatch(r'[0-9a-f]{64}', str(row.get('body_sha256'))))):
+        raise ValueError('invalid fetch event identifier, purpose or status')
+    audit_time(row.get('retrieved_at'))
+    return row
+
+
+def audit_rule_source(root, source, documents):
+    # The rule's methodological source need not enter the economic evidence counts.
+    candidates = documents
+    if source.get('record'):
+        candidates = audit_read(local(root, source['record'], exists=True))['documents']
+    page = source.get('page')
+    if isinstance(page, str) and re.fullmatch(r'[1-9][0-9]*', page):
+        page = int(page)
+    if type(page) is not int or page < 1:
+        raise ValueError('adoption requires a positive original page number')
+    matched = [doc for doc in candidates if doc.get('id') == source['document_id']
+               and doc.get('version') == source['version'] and doc.get('body_status') == 'available'
+               and (not source.get('raw_sha256') or source['raw_sha256'] == doc.get('raw_sha256'))]
+    hashes = {doc['raw_sha256'] for doc in matched}
+    if (len(hashes) != 1 or not all(re.fullmatch(r'[0-9a-f]{64}', str(h)) for h in hashes)
+            or not any(any(p.get('page') == page for p in doc.get('pages', []))
+                                    for doc in matched)):
+        raise ValueError('adoption requires a registered, unambiguous original edition and page')
+
+
+def audit_rules(root, metadata, invalid, path, documents):
+    rows, active, versions = [], dict(AUDIT_DEFAULTS), {}
+    history = metadata.get('rule_evidence', [])
+    if not isinstance(history, list):
+        invalid(path, None, 'rule_evidence requires an array')
+        history = []
+    for row in history:
+        try:
+            if not isinstance(row, dict):
+                raise ValueError('rule evidence requires an object')
+            rule, version = row.get('rule_id'), row.get('version')
+            if not audit_text(rule) or type(version) is not int or version < 1:
+                raise ValueError('rule evidence requires rule_id and positive version')
+            key = (rule, version)
+            if key in versions:
+                raise ValueError('duplicate rule version')
+            if version > 1 and (rule, version - 1) not in versions:
+                raise ValueError('earlier rule version is missing')
+            versions[key] = row
+            if row.get('decision') not in ('proposed', 'rejected', 'adopted'):
+                raise ValueError('rule decision requires proposed, rejected or adopted')
+            prior = active.get(rule)
+            prev_version = next((other['version'] for other in reversed(rows)
+                                 if other.get('rule_id') == rule and other.get('decision') == 'adopted'
+                                 and not other.get('reason')), None)
+            if (row.get('previous_version') != prev_version or prev_version is not None and version <= prev_version):
+                raise ValueError('previous adopted rule version must be retained and referenced')
+            threshold = row.get('threshold')
+            if not audit_number(threshold) or rule == 'literature.known_proportion' and not 0 <= threshold <= 1:
+                raise ValueError('invalid rule threshold')
+            source = row.get('source')
+            if (not isinstance(source, dict) or not all(audit_text(source.get(k)) for k in ('document_id', 'version'))
+                    or not (audit_text(source.get('page')) or type(source.get('page')) is int and source['page'] > 0)):
+                raise ValueError('original paper edition and page required')
+            refs, runs = row.get('trial_refs'), row.get('run_ids')
+            if not isinstance(refs, list) or not refs or not isinstance(runs, list) or not runs or not all(
+                    audit_text(v) for v in refs + runs):
+                raise ValueError('existing trial references and run IDs required')
+            for ref in refs:
+                local(root, ref, exists=True)
+            if not all(audit_text(row.get(k)) for k in ('trial_conditions', 'comparison_result')):
+                raise ValueError('trial conditions and comparison result required')
+            if row['decision'] == 'adopted':
+                audit_rule_source(root, source, documents)
+                if threshold != prior and len(set(runs)) < 2:
+                    raise ValueError('threshold change requires comparison of multiple runs')
+                local(root, row.get('decision_ref'), exists=True)
+                active[rule] = threshold
+            rows.append({**row, 'reason': ''})
+        except (ValueError, TypeError, OSError, KeyError, AttributeError, IndexError) as exc:
+            rows.append({**(row if isinstance(row, dict) else {}), 'reason': str(exc)})
+    thresholds = metadata.get('thresholds', {})
+    if not isinstance(thresholds, dict):
+        invalid(path, None, 'thresholds requires an object')
+        thresholds = {}
+    for rule, threshold in thresholds.items():
+        if not audit_number(threshold) or rule not in active or threshold != active[rule]:
+            rows.append({'rule_id': rule, 'threshold': threshold, 'decision': 'unsubstantiated',
+                         'reason': 'active threshold differs from the last evidenced adoption'})
+    return rows
+
+
+def audit_one(root, spec, output, landscape):
+    ident = spec['research_id']
+    row = dict.fromkeys(AUDIT_TABLES['studies'][1])
+    row['research_id'] = ident
+    missing, times, stream_status = set(), [], {}
+    daily = defaultdict(lambda: {'search_attempts': 0, 'fetch_attempts': 0, 'search_failures': 0,
+        'fetch_failures': 0, 'costs': defaultdict(Decimal), 'missing_costs': 0, 'reported_costs': defaultdict(Decimal)})
+
+    def invalid(path, line, reason):
+        output['invalid_events'].append({'research_id': ident, 'path': path.relative_to(root).as_posix(),
+                                         'line': line, 'reason': reason})
+
+    def load(path, transform):
+        if path is None or not path.is_file():
+            return None
+        try:
+            return transform(path)
+        except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, OverflowError) as exc:
+            invalid(path, None, str(exc))
+            return None
+
+    def nullable(values, complete):
+        if not complete:
+            missing.update(values)
+        row.update(values)
+
+    exploration = local(root, spec['exploration'])
+    hand = load(exploration, lambda p: audit_exploration(p.read_text(encoding='utf-8'),
+                lambda reason: invalid(p, None, reason)))
+    link, metadata, row['exploration_rounds'], row['exploration_stop_reason'] = hand or (None, {}, None, None)
+    contract_path = local(root, spec['contract']) if 'contract' in spec else None
+    if link:
+        try:
+            linked = audit_link(root, exploration.parent, link)
+            if contract_path is None:
+                contract_path = linked
+            elif contract_path != linked:
+                invalid(exploration, None, 'configured contract differs from the exploration link')
+        except ValueError as exc:
+            invalid(exploration, None, str(exc))
+    topic = contract_path.parent if contract_path else exploration.parent
+
+    def path_for(key, default):
+        return local(root, spec[key]) if key in spec else local(root, (topic / default).relative_to(root).as_posix())
+
+    def paths_for(key, default):
+        paths = spec.get(key)
+        if paths is None:
+            return [path_for(key, default)] if default else []
+        if not isinstance(paths, list) or not all(map(audit_text, paths)) or len(set(paths)) != len(paths):
+            raise ValueError(f'{key} requires distinct relative paths')
+        return [local(root, name) for name in paths]
+
+    def exploration_leaves(path):
+        tree, _, _, updates = validate_exploration(path.read_text(encoding='utf-8'))
+        issues = {item['論点ID']: item for item in tree}
+        issues.update({item['論点']['論点ID']: item['論点'] for item in updates if '論点' in item})
+        return issues.keys() - {item['親ID'] for item in issues.values()}
+
+    leaves = load(exploration, exploration_leaves) if contract_path is not None else None
+
+    def load_contract(p):
+        data = audit_read(p)
+        audit_link(root, p.parent, data['questions_file'])
+        return data, load_literature_contract(p, leaf_ids=leaves)
+
+    contract = load(contract_path, load_contract)
+    if contract is not None:
+        data, check = contract
+        n, settled = len(check['settled_issue_ids']) + len(check['unresolved_issue_ids']), len(check['settled_issue_ids'])
+        row.update(issues=n, settled_issues=settled, issue_coverage=settled / n if n else None,
+                   rounds=sum(number > 0 for number in check['closed_rounds']),
+                   stop_reason=data['stop']['reason'] if check['stopped'] else 'not_stopped')
+        if leaves is None:
+            missing.update(('issues', 'settled_issues', 'issue_coverage'))
+
+    def observe(event, kind, time_key, failure):
+        timestamp = audit_time(event[time_key])
+        times.append(timestamp)
+        day = daily[timestamp.date().isoformat()]
+        day[kind + '_attempts'] += 1
+        day[kind + '_failures'] += failure
+        try:
+            unit, amount = audit_cost(event.get('cost'))
+            day['costs'][unit] += amount
+        except ValueError as exc:
+            day['missing_costs'] += 1
+            if 'cost' in event and event['cost'] is not None:
+                invalid(event['_audit_path'], event['_audit_line'], str(exc))
+
+    search_ids = set()
+    # The L2 owner already distinguishes planned but unexecuted routes from real attempts.
+    for kind, validator, key, filename, time_key in (
+            ('search', landscape.validate_search_event, 'search_events', 'search_events.jsonl', 'time'),
+            ('fetch', audit_fetch_event, 'fetch_events', 'fetch_events.jsonl', 'retrieved_at')):
+        seen, events, complete, observed = set(), [], True, False
+        for path in paths_for(key, filename):
+            def checked(event):
+                result = validator(event)
+                audit_time(result[time_key])
+                if kind == 'search' and contract and result['task_id'] != contract[0]['task_id']:
+                    raise ValueError('search event belongs to another research task')
+                if kind == 'fetch' and result.get('event_id') is not None:
+                    if not audit_text(result['event_id']):
+                        raise ValueError('invalid originating search event ID')
+                    if stream_status.get('search', (False, False))[1] and result['event_id'] not in search_ids:
+                        raise ValueError('originating search event absent from the complete research ledger')
+                return result
+            records, sound = audit_jsonl(path, checked, invalid, seen)
+            complete &= sound
+            if records is not None:
+                observed = True
+                events.extend(records)
+        if kind == 'search':
+            search_ids = {event['event_id'] for event in events}
+        stream_status[kind] = (observed and (complete or bool(events)), complete and observed)
+        if observed and (complete or events):
+            actual = [event for event in events if event['status'] != ('not_searched' if kind == 'search' else 'candidate')]
+            failures = [event for event in actual if event['status'] == 'error']
+            metrics = {kind + '_failures': len([e for e in failures if kind == 'search' or e['purpose'] == 'source'])}
+            if kind == 'search':
+                metrics['search_rounds'] = len({e['round'] for e in actual if e['round'] > 0})
+            nullable(metrics, complete)
+            for event in actual:
+                observe(event, kind, time_key, event['status'] == 'error')
+
+    projected = load(path_for('landscape', 'landscape.json'), audit_read)
+    map_versions = {}
+    if projected is not None:
+        try:
+            if contract and projected['task_id'] != contract[0]['task_id']:
+                raise ValueError('landscape belongs to another research task')
+            venues = {v['venue_id']: v['name'] for v in projected['venues']}
+            for study in projected['studies']:
+                for version in study['versions']:
+                    if version.get('document_id') and version.get('raw_sha256'):
+                        map_versions[version['document_id'], version['raw_sha256']] = (
+                            venues[version['venue_id']], version['language'])
+        except (ValueError, TypeError, KeyError) as exc:
+            invalid(path_for('landscape', 'landscape.json'), None, str(exc))
+            map_versions = {}
+
+    docs, complete, observed = {}, True, False
+    for path in paths_for('source_records', None):
+        record = load(path, lambda p: landscape.rows(audit_read(p)['documents'], 'documents'))
+        if record is None:
+            complete = False
+            continue
+        observed = True
+        for doc in record:
+            try:
+                if not all(audit_text(doc.get(k)) for k in ('id', 'paper_id')):
+                    raise ValueError('document requires document and paper IDs')
+                if doc.get('body_status') not in ('available', 'unavailable', 'missing'):
+                    raise ValueError('unknown corpus body status')
+                digest = doc.get('raw_sha256')
+                if doc['body_status'] == 'missing':
+                    if digest is not None:
+                        raise ValueError('missing body must not claim an original hash')
+                    continue
+                landscape.search_digest(digest, 'raw_sha256')
+                key = (doc['id'], digest)
+                if key in docs and docs[key]['paper_id'] != doc['paper_id']:
+                    raise ValueError('edition belongs to conflicting studies')
+                if not isinstance(doc.get('metadata'), dict):
+                    raise ValueError('document metadata requires an object')
+                status = landscape.document_status(doc)
+                # Reused corpus rows may contain later reading observations.
+                if key not in docs or ('candidate', 'acquired', 'read', 'adopted').index(status) > (
+                        'candidate', 'acquired', 'read', 'adopted').index(landscape.document_status(docs[key])):
+                    docs[key] = doc
+            except (ValueError, TypeError, KeyError, AttributeError) as exc:
+                invalid(path, None, str(exc))
+                complete = False
+    if observed and (complete or docs):
+        venues, languages = Counter(), Counter()
+        acquired = {key: doc for key, doc in docs.items() if doc['body_status'] == 'available'}
+        states = Counter(landscape.document_status(doc) for doc in docs.values())
+        for key, doc in acquired.items():
+            meta = doc.get('metadata') or {}
+            venue, language = map_versions.get(key, (meta.get('venue') or meta.get('journal') or meta.get('container_title') or meta.get('series') or meta.get('publisher'),
+                                                     meta.get('language')))
+            venues[venue if audit_text(venue) else 'unknown'] += 1
+            languages[language if audit_text(language) else 'unknown'] += 1
+        nullable({'unique_documents': len(acquired), 'unique_studies': len({doc['paper_id'] for doc in acquired.values()}),
+            'read_documents': states['read'] + states['adopted'], 'adopted_documents': states['adopted'],
+            'read_failures': sum(doc['body_status'] == 'unavailable' for doc in docs.values()),
+            'venues': dict(venues), 'languages': dict(languages)}, complete)
+        missing.update(name for name, counts in (('venues', venues), ('languages', languages)) if counts['unknown'])
+
+    watch_dir = path_for('watch_dir', 'watch')
+    watch = {}
+    complete = True
+    for path in sorted(watch_dir.glob('*.json')):
+        def watch_run(p):
+            local(root, p.relative_to(root).as_posix(), exists=True)
+            run = audit_read(p)
+            if not audit_text(run.get('run_id')):
+                raise ValueError('watch run requires run_id')
+            audit_time(run['checked_at'])
+            if contract and run['task_id'] != contract[0]['task_id']:
+                raise ValueError('watch run belongs to another research task')
+            saved = run.get('result_hash')
+            if saved != hashlib.sha256(json.dumps({k: v for k, v in run.items() if k != 'result_hash'},
+                    ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False).encode()).hexdigest():
+                raise ValueError('watch run hash mismatch')
+            for source in landscape.rows(run.get('sources'), 'watch sources'):
+                if not isinstance(source.get('status'), str) or any(type(source.get(k)) is not int or
+                        source[k] < 0 for k in ('new_count', 'updated_count')):
+                    raise ValueError('invalid watch source counters')
+            return run
+        run = load(path, watch_run)
+        if run is None:
+            complete = False
+        elif run['run_id'] in watch:
+            invalid(path, None, 'duplicate watch run')
+            complete = False
+        else:
+            watch[run['run_id']] = run
+    if watch:
+        sources = [source for run in watch.values() for source in run['sources']]
+        times.extend(audit_time(run['checked_at']) for run in watch.values())
+        valid = [s for s in sources if s['status'] in ('zero', 'new', 'updated', 'new_and_updated')]
+        nullable({'watch_failures': sum(s['status'] == 'failed' for s in sources)}, complete)
+        nullable({'watch_new': sum(s['new_count'] for s in valid) if valid else None,
+                  'watch_updated': sum(s['updated_count'] for s in valid) if valid else None},
+                 complete and len(valid) == len(sources))
+
+    costs = metadata.get('daily_costs', [])
+    if not isinstance(costs, list):
+        invalid(exploration, None, 'daily_costs requires an array')
+        costs = []
+    for value in costs:
+        try:
+            day = audit_time(value['time']).date().isoformat()
+            unit, amount = audit_cost(value)
+            if not audit_text(value.get('run_id')):
+                raise ValueError('daily cost requires run_id')
+            daily[day]['reported_costs'][unit] += amount
+        except (ValueError, TypeError, KeyError) as exc:
+            invalid(exploration, None, str(exc))
+    daily_costs = {}
+    for day, values in sorted(daily.items()):
+        day_missing = []
+        for kind, (observed, complete) in stream_status.items():
+            for key in (kind + '_attempts', kind + '_failures'):
+                if not observed:
+                    values[key] = None
+                if not complete:
+                    day_missing.append(key)
+        if day_missing or values['missing_costs']:
+            day_missing.append('costs')
+            missing.add('daily_costs')
+        output['daily'].append({'research_id': ident, 'date': day, **values, 'missing_metrics': day_missing})
+        daily_costs[day] = {key: values[key] for key in ('costs', 'reported_costs', 'missing_costs')}
+    row['daily_costs'] = daily_costs if daily_costs or all(complete for _, complete in stream_status.values()) else None
+    row['last_event'] = max(times).isoformat() if times else None
+    row['missing_metrics'] = sorted(missing | {k for k, v in row.items() if v is None and k != 'missing_metrics'})
+    output['studies'].append(row)
+
+    reported = metadata.get('reported', {})
+    if not isinstance(reported, dict):
+        invalid(exploration, None, 'reported requires an object')
+        reported = {}
+    for metric, value in reported.items():
+        computed = row.get(metric)
+        numeric = audit_number(value) and audit_number(computed)
+        same = (numeric or type(value) is type(computed)) and value == computed
+        reason = ('missing or incomplete machine record' if metric in row['missing_metrics'] else
+                  'unknown metric' if metric not in row else 'missing reported value' if value is None else
+                  'match' if same else 'count or definition differs')
+        output['manual_vs_record'].append({'research_id': ident, 'metric': metric, 'reported': value,
+            'computed': computed, 'difference': value - computed if numeric and metric not in row['missing_metrics'] else None,
+            'reason': reason})
+    for metric, computed in (('exploration_rounds', row['rounds']), ('exploration_stop_reason', row['stop_reason'])):
+        if row[metric] is not None:
+            output['manual_vs_record'].append({'research_id': ident, 'metric': metric, 'reported': row[metric],
+                'computed': computed, 'difference': None, 'reason': 'general exploration and literature contract use different definitions'})
+    output['rules'].extend({'research_id': ident, **item} for item in audit_rules(root, metadata, invalid, exploration, docs.values()))
+    feedback = metadata.get('feedback', [])
+    if not isinstance(feedback, list):
+        invalid(exploration, None, 'feedback requires an array')
+        feedback = []
+    for item in feedback:
+        try:
+            if not isinstance(item, dict) or not all(audit_text(item.get(k)) for k in ('text', 'run_id', 'stop_reason', 'proposal')):
+                raise ValueError('feedback requires original text, run, stop and proposal')
+            audit_time(item.get('time'))
+            if item.get('cost') is not None:
+                audit_cost(item['cost'])
+            output['feedback'].append({'research_id': ident, **item})
+        except (ValueError, TypeError) as exc:
+            invalid(exploration, None, str(exc))
+
+
+def literature_audit(root, config):
+    root = Path(root).resolve()
+    output = {key: [] for key in AUDIT_TABLES}
+    if 'literature_audit' not in config:
+        return output
+    specs = config['literature_audit']
+    if not isinstance(specs, list) or any(not isinstance(spec, dict) or not audit_text(spec.get('research_id'))
+                                         or not audit_text(spec.get('exploration')) for spec in specs):
+        raise ValueError('literature_audit requires explicit research_id and exploration paths')
+    if len({spec['research_id'] for spec in specs}) != len(specs):
+        raise ValueError('duplicate audit research_id')
+    sys.path.insert(0, str(PACKAGE / 'skills/econ-literature/scripts'))
+    try:
+        import landscape
+    finally:
+        sys.path.pop(0)
+    for spec in specs:
+        audit_one(root, spec, output, landscape)
+    output['studies'].sort(key=lambda r: (r['last_event'] is not None, r['last_event'] or '', r['research_id']), reverse=True)
+    for key, (name, columns) in AUDIT_TABLES.items():
+        publish(root, name, audit_table(output[key], columns))
+    return output
+
+
+def audit_summary(output):
+    return (len(output['studies']), sum(bool(row['missing_metrics']) for row in output['studies']),
+            len(output['invalid_events']), sum(row['reason'] not in ('match',
+                'general exploration and literature contract use different definitions') for row in output['manual_vs_record']),
+            sum(bool(row['reason']) for row in output['rules']))
+
+
+def context(root, summary, docs, decisions, results, audit=None):
     title, purpose, question, answer, issues = summary
 
     def display_result(match):
@@ -332,6 +896,9 @@ def context(root, summary, docs, decisions, results):
               if decisions[key]['status'] == 'current'][:12]
     lines += ['## 開いている論点', *['- ' + item for item in issues[:10]], '## 資料',
               '- [研究資料の一覧](MATERIALS.md)・[決定](decisions.md)']
+    if audit is not None:
+        n, missing, invalid, differences, rules = audit_summary(audit)
+        lines.append(f'- [文献探索の監査](literature-audit.tsv)：研究 {n}件、欠測 {missing}件、不正記録 {invalid}件、手記録の差 {differences}件、規則根拠の所見 {rules}件')
     links = [f'- [{key}]({row["path"]})' for key, row in sorted(results.items())]
     links += [f'- [{doc.header["id"]}]({doc.path}) {doc.title}' for doc in current(docs)]
     room = CONTEXT_LIMIT - len(lines)
@@ -479,6 +1046,10 @@ def maintenance_rows(saved):
     rows = []
     if saved.get('pending'):
         rows.append(('CURATE', '待ち', '研究資料を整理する'))
+    if 'literature_audit' in saved:
+        n, missing, invalid, differences, rules = saved['literature_audit']
+        rows.append(('LIT-AUDIT', '待ち' if missing or invalid or differences or rules else '完了',
+                     f'文献探索 {n}件、欠測 {missing}件、不正記録 {invalid}件、手記録の差 {differences}件、規則根拠の所見 {rules}件'))
     for area, count, limit in saved.get('growth', []):
         rows.append((f'SIZE {area}', '待ち', f'{limit}行から{count}行に増加。Bが削減案を提出し、Cが承認済みの案を実行する。'))
     return rows
@@ -521,6 +1092,11 @@ def refresh(root, *, schedule=False, run_pending=False, force=False, now=None):
         feedback = memo(root)
         head = state.revision(root)
         pending = observed(root, saved, decisions, results, feedback, started, head, schedule)
+        audit = literature_audit(root, config) if 'literature_audit' in config else None
+        if audit is not None:
+            saved['literature_audit'] = audit_summary(audit)
+        else:
+            saved.pop('literature_audit', None)
         if schedule:
             saved['growth'] = growth(root)
         if state.content_hash(saved) != before:
@@ -530,7 +1106,7 @@ def refresh(root, *, schedule=False, run_pending=False, force=False, now=None):
             docs = list(materials(root, config))
         problems = inspect(root, docs, decisions, results)
         summary = project_summary(root, config)
-        context(root, summary, [doc for doc in docs if doc.path not in problems], decisions, results)
+        context(root, summary, [doc for doc in docs if doc.path not in problems], decisions, results, audit)
         log = decision_table(decisions)
         publish(root, 'decisions.md', '# 決定\n\n' + log)
         if (root / board.RECORDS).is_file():
@@ -613,12 +1189,18 @@ def check(root, *, queue=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation', choices=('check', 'curate'))
+    parser.add_argument('operation', choices=('check', 'curate', 'audit'))
     parser.add_argument('--root', type=Path, default=Path.cwd())
     args = parser.parse_args()
     root = args.root.resolve()
     try:
-        if args.operation == 'curate':
+        if args.operation == 'audit':
+            config = read(root / CONFIG)
+            if config is None or 'literature_audit' not in config:
+                raise ValueError('Set literature_audit in curation.json')
+            result = literature_audit(root, config)
+            print(f'Literature audit: {len(result["studies"])} research records | {root / "literature-audit.tsv"}')
+        elif args.operation == 'curate':
             refresh(root, force=True)
             print(f'Curator report: {root / REPORT}')
         else:

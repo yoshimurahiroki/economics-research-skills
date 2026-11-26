@@ -8,9 +8,77 @@ The source connector saves raw responses, retrieval URLs, timestamps and SHA-256
 
 `research_sources.py citations --doi DOI --per-page 20 --pages 2 --output DIR` retrieves the DOI in OpenAlex. It outputs every referenced work ID in the root response, retrieves a bounded prefix of those IDs in batches, and retrieves bounded pages of works that cite the root. Resolved metadata and each response retain their origin; unmatched references remain in the backward list with a null resolution. The result records an error and partial status for a failed direction or page. Forward records are checked against their returned reference lists. The command retrieves public metadata. Open linked documents or use external accounts through their own authorized operations.
 
-`research_sources.py corpus --spec SPEC.json --output DIR` analyzes local sources. The spec has `query`, `documents`, `limit` and optional `selection`. A document requires `id`, `path` and `format` (`text`, `html`, `pdf`, `xml` or `jats`); metadata, stable `paper_id`, source `version`, `extraction_options`, propositions, relations and uses are optional. DOI normalization supplies a paper identity when none was adopted; a document ID suffices. A paper can retain several explicitly named editions. Use metadata for bibliographic evidence. Read the original content for substantive evidence.
+`research_sources.py corpus --spec SPEC.json --output DIR` analyzes local sources. The spec has `query`, `documents`, `limit` and optional `selection`. A document requires `id`, `path` and `format` (`text`, `html`, `pdf`, `xml`, `jats` or `vtt`); metadata, stable `paper_id`, source `version`, `extraction_options`, propositions, relations and uses are optional. DOI normalization supplies a paper identity when none was adopted; a document ID suffices. A paper can retain several explicitly named editions. Use metadata for bibliographic evidence. Read the original content for substantive evidence.
 
-Every run hashes current raw bytes. Each extracted page retains a source ID, content hash and verified text-file reference. Locations use one-based pages and zero-based Unicode `[start,end)` offsets in extracted text; original raw hashes identify the acquired bytes. Non-PDF documents use a single derived page (not a printed page number). `--reuse PRIOR_SOURCE_RECORD.json` reuses verified complete extraction records by reference for the same format, raw hash, extraction options, source context and extractor version. Retain referenced page files with the source record. Changed bytes or settings trigger extraction; a changed derived page requires explicit propositions, relations and uses. A v1 extraction with identical verified page hashes can retain the annotations. The v2 record keeps the former extractor version, original hash, page hashes, source IDs, paths, available locator indexes and prior annotations in `extraction_history` when the extraction changes. The historical annotations are archival, not active evidence. Source edition `version` and derived `extractor_version` are distinct; `extraction_sha256` identifies the derived result. Reading observations remain current only for the same verified text ranges and source edition.
+Every run hashes current raw bytes. Each extracted page retains a source ID, content hash and verified text-file reference. Locations use one-based pages and zero-based Unicode `[start,end)` offsets in extracted text; original raw hashes identify the acquired bytes. Non-PDF documents use a single derived page (not a printed page number), except VTT, which uses one derived page per cue. `--reuse PRIOR_SOURCE_RECORD.json` reuses verified complete extraction records by reference for the same format, raw hash, extraction options, source context and extractor version. Retain referenced page files with the source record. Changed bytes or settings trigger extraction; a changed derived page requires explicit propositions, relations and uses. A v1 extraction with identical verified page hashes can retain the annotations. The v2 record keeps the former extractor version, original hash, page hashes, source IDs, paths, available locator indexes and prior annotations in `extraction_history` when the extraction changes. The historical annotations are archival, not active evidence. Source edition `version` and derived `extractor_version` are distinct; `extraction_sha256` identifies the derived result. Reading observations remain current only for the same verified text ranges and source edition.
+
+### Intake of held originals and lecture transcripts
+
+Use the existing corpus owner for local originals held by the researcher, saved through the authorized browser, or supplied by the publisher. If ordinary acquisition fails, record the L3 failure; save a permitted copy through the browser's normal download/export function and identify its actual URL and edition. If access cannot be obtained, keep the unavailable state. The intake operation does not retrieve URLs, authenticate to publishers or download videos.
+
+```sh
+research_sources.py corpus --manifest RESEARCH/intake.json --research-root RESEARCH \
+  --inbox RESEARCH/inbox --output RESEARCH/corpus
+```
+
+The manifest is a JSON object with a nonempty `query`, optional `limit` (default 20), and `documents`. Use a single document object or a one-element list for one file; use a list to specify every intended file for a batch. Relative document paths refer to the declared inbox. For example, a researcher may have saved a working paper as follows:
+
+```json
+{
+  "query": "minimum wage employment identification",
+  "documents": [
+    {
+      "id": "employment-wp-2025",
+      "paper_id": "employment-study",
+      "path": "employment-2025.pdf",
+      "format": "pdf",
+      "version": "2025 working paper",
+      "source_type": "working_paper",
+      "acquisition": "browser",
+      "visibility": "private",
+      "rights": "Authorized personal research copy; no redistribution",
+      "source_url": "https://example.edu/papers/employment-2025.pdf",
+      "metadata": {"title": "Minimum wage and employment"}
+    }
+  ]
+}
+```
+
+Each input supplies an explicit document ID, original edition, format, source type, acquisition (`owned`, `browser`, `provider`), rights basis, visibility (`private` or `public`) and source URL; optional `expected_sha256` checks an independently recorded digest. Keep the rights basis and URL in source metadata. Do not infer redistribution permission from a successful download. Use the existing `extraction_options` for that original; use a stable `paper_id` to relate versions of a study. Record the actual provenance, rather than treating an author's working paper as the formally published article.
+
+The research root contains the inbox, manifest, optional prior record, output and optional archive. Declare distinct input and output areas. The importer resolves paths and checks their boundaries before reading or writing; an escaping link, invalid path or overlapping input/output is rejected. Keep private source records and originals out of public release; the intake visibility field does not publish any files. Originals are retained by digest in the corpus; the inbox is neither moved nor deleted. An optional `--archive RESEARCH/archive` copies accepted inputs into a separately declared location; existing incompatible filenames are rejected, not overwritten.
+
+Use `--reuse PRIOR_SOURCE_RECORD.json` to extend an existing local corpus. An existing output corpus requires explicit `--reuse` of its record. A matching digest and edition refers to the previously recorded document; a new edition needs its own document ID. A conflicting name, identity, or supplied hash is rejected. The original bytes must agree before a digest is treated as a duplicate. Inspect the ingest receipts for each input: imported, duplicate with an existing document ID, or rejected with a reason. The receipt is saved as `ingest_receipts.json` and included in the resulting corpus record as `ingest`. A partial batch returns exit code 1 and retains its accepted sources and rejected receipts; correct the rejected entries without replacing the originals. Acquisition into the corpus is not a claim that extraction succeeded or that the body was read. Use the existing `body_status`, `document_validity`, page and reading-observation records to make that distinction.
+
+#### Supplied subtitle tracks
+
+For a recorded lecture or conference presentation, specify `format: "vtt"`. Supply the provider's or researcher's lawfully obtained WEBVTT file, not the video or a transcript reconstructed from a search result. A manifest document may provide subtitle metadata for a single track, or provide a track list in `subtitle`. For example, retain the recording URL and actual language of the speaker in a policy-evaluation seminar:
+
+```json
+{
+  "id": "policy-seminar-2026-en",
+  "paper_id": "policy-seminar-2026",
+  "format": "vtt",
+  "version": "seminar recording 2026-02-03",
+  "source_type": "lecture",
+  "acquisition": "provider",
+  "visibility": "private",
+  "rights": "Transcript supplied for research",
+  "source_url": "https://example.edu/seminars/policy",
+  "subtitle": {
+    "original_language": "en",
+    "video_url": "https://example.edu/seminars/policy",
+    "tracks": [
+      {"path": "policy-en.vtt", "language": "en", "track_type": "manual", "subtitle_version": "2026-02-03"},
+      {"path": "policy-auto.vtt", "language": "en", "track_type": "auto", "subtitle_version": "2026-02-03"}
+    ]
+  }
+}
+```
+
+Only the chosen track is read from the inbox; all supplied track descriptors participate in selection. The supplied tracks are selected by explicit `requested_language` when provided; otherwise prefer the speaker's original-language manual track, then the original-language automatic track. Distinguish translated subtitles from the original language. Retain the selection reason and language, `track_type` (`manual`, `auto`, `translated`), recording URL and subtitle version. If no suitable track was provided, retain the rejection reason; do not fabricate subtitles.
+
+A VTT page denotes a cue instead of a printed page number. Its locator has `kind: timestamp`, millisecond `start_ms` and `end_ms`, and exact Unicode offsets in the cue. Retain the raw VTT hash and the derived page hashes. Use the timestamp from the retained locator when quoting the speaker (e.g. 00:02:15.000–00:02:19.200); a malformed cue is not evidence. An automatic or translated cue is reviewable text, not source evidence. For example, a generated transcript may omit the minus sign on an estimated employment effect or mistranscribe its standard error. Compare that cue directly with the recording (speech and displayed estimate, equation or table) before attaching it to a proposition. A `video_checks` entry in `extraction_options` has `page`, `raw_sha256`, `text_sha256`, `actor` and `basis`, following the existing page-review contract. A check for stale bytes or a different cue does not clear review. A changed recording or track invalidates inherited checks. The original-language manual track still requires actual reading and scientific interpretation.
 
 ### Original text extraction and quality
 

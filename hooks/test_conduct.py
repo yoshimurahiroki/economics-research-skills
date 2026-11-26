@@ -267,6 +267,11 @@ def main():
     assert conduct.lint_brief(quoted) == [], conduct.lint_brief(quoted)
     assert any(p.get('line') == 2 for p in conduct.lint_brief(quoted.replace('出典：ユーザー（2026-11-20）', '')))
     assert 'HYPOTHESIS_TEST' in codes(conduct.lint_brief(brief.replace('判定条件', '条件')))
+    inputs_name, inputs_body = sections[4]
+    source_items = brief.replace(f'## {inputs_name}\n{inputs_body}',
+                                 f'## {inputs_name}\n作業は次の2種の入力を読む．\n\n- `data/literatures/` の論文\n'
+                                 '- Google Drive にある，オピオイドと医療の責任を扱う論文\n\n')
+    assert 'ja-list-item' not in str(conduct.lint_brief(source_items)), conduct.lint_brief(source_items)
     project = str(root)
     conduct.open_scope(project, '検査を全部点検して最適化しろ。')
     assert conduct.scope_read()[project]['request'] == '検査を全部点検して最適化しろ。'

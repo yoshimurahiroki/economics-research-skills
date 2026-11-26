@@ -609,7 +609,7 @@ def lint_report(text, cwd, since=0.0, *, state=None, repository=None, runs=None)
 def lint_brief(text):
     found = sections(text)
     lang, body, problems = structure(found, BRIEF)
-    goal, mode, issues, _, _, _, operation, done, returned = BRIEF[lang]
+    goal, mode, issues, _, inputs, _, operation, done, returned = BRIEF[lang]
     if not re.search(r'^\s*>\s*\S[^\n]*\n(?:\s*>[^\n]*\n)*(?:[ \t]*\n)?\s*(?:出典|Source)[:：]\s*\S',
                      body.get(goal, '') + '\n', re.M):
         problems.append({'code': 'GOAL_QUOTE', 'expected': 'the user request in a block quote followed by the source line in the matching brief language'})
@@ -634,7 +634,7 @@ def lint_brief(text):
             problems.append({'code': 'LIST_REQUIRED', 'section': name})
     if 'REPORT.md' not in body.get(returned, ''):
         problems.append({'code': 'RETURN_FORM'})
-    return problems + prose_problems(text, list_sections=(mode, issues, operation, done), dated_list_section=BRIEF[lang][3])
+    return problems + prose_problems(text, list_sections=(mode, issues, inputs, operation, done), dated_list_section=BRIEF[lang][3])
 
 
 def record(problems, cwd):

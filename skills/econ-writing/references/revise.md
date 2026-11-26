@@ -93,3 +93,80 @@ In addition, keep the user-specified heading, section and summary/page unchanged
 Use the sender, author role, recipient role and authority from the W1 brief, including their provenance. Check a known name and title against the specified addressee and actual decision or assigned task. If these differ, show the old/new salutation and task or actor, link to the authorized record and ask about the discrepancy. Do not replace a person or institution by guessing its name. Respect the exact source or quote when reproducing a third-party statement.
 
 When editing Japanese correspondence with a known recipient, choose the honorific according to the direction of the act: 尊敬語 for the recipient's act (“先生がご覧になる”), 謙譲語 for the sender's act directed to the recipient (“私は先生の結果を拝見する”). Do not apply honorifics to the wrong actor or double them. If the relationship is unknown, retain the original form of address and ask before changing its register. A correction such as “資料を拝見してください” to “資料をご覧ください” preserves the request if the recipient is the actor. Neither a softer deadline nor a new promise, apology, agreement, offer or guarantee follows from such a correction. A change in honorific marking alone is a style candidate; a changed actor, decision or request is separately an authority or meaning candidate. Retain the existing closing, gratitude, concern, request force and deadline rather than inventing them.
+
+## Explicit integrated finish review and replay (R19–R20)
+
+Use the existing finish owner for an explicitly requested manuscript review. Ordinary answers and the existing worksheet `Revision evidence` checks retain their original routes. The review does not rewrite either manuscript, accept a comment or add a term to a dictionary.
+
+### Run the review
+
+From the project root, invoke the existing hook with a UTF-8 JSON request. With `--request work/revision-input.json`, the same request is read from the named file; otherwise supply JSON on standard input.
+
+```sh
+python3 hooks/check.py revise-check --root . --output work/revision-review.json < work/revision-input.json
+```
+
+Example request for an IV manuscript, using the original and draft files and an already adopted result contract (the file contains the existing fixed/result bindings used by `revision_matches`):
+
+```json
+{
+  "original": "work/iv-original.md",
+  "draft": "work/iv-revised.md",
+  "contract": "work/adopted-results.json",
+  "genre": "paper",
+  "profile": "specialist",
+  "sources": {"estimate": "data/iv-table.md"},
+  "options": {
+    "source_metadata": {
+      "estimate": {
+        "version": "table-1-v2",
+        "origin": "research-record",
+        "role": "evidence",
+        "retrieved_at": "2026-11-26",
+        "locator": {"kind": "table-cell", "value": "2SLS, employment"}
+      }
+    }
+  },
+  "timeout": 90,
+  "max_attempts": 2
+}
+```
+
+- `original`, `draft` and each source may be a path or an object with `path` and optional byte `sha256`. The project’s data/work roots and explicitly authorized manuscript `libraries` use the existing read-only review path check. JSON contracts and their referenced results must belong to the project. Hidden files and settings paths are not article inputs. A private writing state is read only via the existing ParagraphRun or explicit R5 registration.
+- Supply `evidence_contract` (an existing research-evidence JSON object or path) to use the adopted source, result, claim and corpus bindings. With ordinary source files, supply the original source information as `options.source_metadata`; the comparison then uses the existing evidence owner. A matching value by itself is a candidate, not confirmation of an estimand. Without source metadata the source-only observation uses the R5 transient diagnostic and is partial; without any source reference the evidence check is skipped, not asserted to have passed.
+- Use `options.old_units` and `options.new_units` for existing versioned units/claim IDs and raw spans, and the existing R4 `old_annotations`, `new_annotations`, `adopted_claims`, `aliases`, `brief`, `decision_refs` and source `target_context` when available. Do not infer an author-approved annotation from the sentence text. The template selection and required headings can be passed under `options`. Both lint calls use the same genre, profile, vocabulary and field.
+- A request with `{"original":{"body":"…"},"draft":{"body":"…"},"preserve":false}` uses no persistent manuscript copy or review sidecar. A body can also have a `name` such as `review.tex` to select the parser. Inline source bodies participate in the transient observation; a file-backed evidence contract is required for version-pinned source/result comparison. The returned JSON contains private excerpts; handle it as private research material. Nonretained inputs cannot produce a replayable sidecar.
+- `paragraph_state` selects the existing validated and current ParagraphRun checkpoint. Its integrated manuscript or exact W6 rendered output must match the draft for release. The current output spans provide the versioned unit IDs; supply `original_unit_revision` to read an older W6 unit version. Alternatively, `registration: {"task_id":"paper-review","registration_id":"…"}` selects an active R5 registration in the existing task store (optionally `store` under `.agents/state/`). Its fixed original, draft and sources are the input defaults; for an in-place edit or previous-body registration, read the pinned original snapshot rather than the edited path; the registration supplies the deadline and run limit. A separately supplied path must match the registered bytes. For a manuscript outside the default roots, explicitly authorize its containing library. Use the existing R5 `revision check` with actual task receipt keys, not the integrated report as a fabricated verification result.
+- Use `--fail-on block` (default) for registered contradictions, `--fail-on review` for all review candidates, or `--fail-on none` for diagnostic-only execution. Use `--format text` for a short human-readable index; the JSON sidecar retains the complete data. Exit 0 means the requested machine execution/threshold was met, 1 indicates a failed threshold, and 2 indicates invalid input, error, partial required coverage or failed replay. Never equate exit 0 with scientific acceptance.
+
+The complete JSON receipt is `ers-revision-review-v1`. It records run, attempt, document/revision, input byte hashes, rule/dependency hashes, detector result and status (`executed`, `partial`, `skipped`, `timeout`, `error`), coverage, indexed candidates and adjudication. The shared time budget includes successive detectors. Partial execution preserves observations already returned by independent detectors and identifies dependent detectors that were not run. The original/draft rule counts use the same conditions; null means the relevant side was not checked. The counts are not a measure of writing quality.
+
+For an already used worksheet finish, add the explicit option:
+
+```sh
+python3 hooks/check.py finish work/topic.md --session SESSION \
+  --revise-check work/revision-input.json \
+  --revision-output work/revision-review.json < work/iv-revised.md
+```
+
+The finish body after its existing prose processing must equal the reviewed draft (except terminal line endings). Correct the stored draft and rerun if the finish body differs. A legacy saved result mismatch still blocks finish. When both checks refer to identical bytes and the same legacy contract, use the same comparison result. For reproducible inputs, the ordinary finish receipt references the private review sidecar (by default next to the answer, or the specified `--revision-output`); changing its input or applicable dependency invalidates that finish receipt. A failed explicit finish returns its detailed report without replacing the old answer or sidecar. A finish with no explicit option does not initiate review.
+
+### Use the report and adjudicate
+
+Read `candidate_index` in order: causal/claim relations, quantities, scope/population, and expression/structure. The index names the detector, native candidate ID, report ID, old/new source locations, sentence numbers and available claim IDs. `high_importance_changes` is a short list, while `changes` and the difference detector's full `hunks` and `unified_diff` cover the entire manuscript, including protected blocks. Open the candidate's `detail_path` to inspect the original result and the associated hunk IDs. A numerical change to an adopted result is distinct from a machine suggestion about a conditional phrase. A source match, an inferred meaning risk, a confirmed contradiction and a reviewed author decision have different warrants.
+
+Use the same candidate ID in W19's existing versioned review comment, attached to the appropriate unit, requirement or design generation. A current rejection of a draft expression candidate is projected as `adjudication.kept_candidates` with the native ID, rule, place, reason, evidence and comment decision hash. Identify the specialist meaning when retaining a term (e.g., LATE for compliers rather than ATE for all units). Keep the decision specific to the current review; changing the target generation or reopening its comment removes its current disposition. Use W16/W19 for acceptance, rejection, corrections, cancellation and recheck; there is no additional R6 decision operation or general whitelist insertion. The integrated report indicates scientific approval separately; mechanical completion never supplies it.
+
+In the existing [work report](../../../runtime/REPORT.md), put the compact index, execution coverage, quantity/source findings and remaining author questions in the work/result rows, and cite the private JSON sidecar path and report/version hash in the evidence and saved state rows. Do not put private sentence intent, comment history or the full diff into the public draft. The W6 release workflow can use `hooks/check.py`'s `revision_receipt_provider(root, report)` callable with `ParagraphRun.packet` or `export_record`. It projects the existing four-field receipt only when the report is current, the version digest matches the run's adopted revision input and the actual draft matches the integrated manuscript. It does not replace W6's author checklist.
+
+### Iterate and verify
+
+For each further review, set `previous` to the preceding review sidecar. The run is preserved and attempt advances; repeating the same draft bytes does not consume another revision iteration. A changed origin is a different review series. Only the explicitly supplied expiry or maximum revision count (or the existing registration's terms) applies. The report's `next_operation` is `check`, `revise`, `verify` or `author-review`. An expired or exhausted review is a handoff, not an accepted paper. Reopen a research decision upstream if a changed estimate, scope or identifying assumption requires it.
+
+Replay a file-backed receipt without changing the manuscript or its prior report:
+
+```sh
+python3 hooks/check.py revise-check --root . --replay work/revision-review.json
+```
+
+The review checks its checksum, input hashes, selected dictionary fingerprints and detector implementation dependencies, and the current ParagraphRun binding if present. It reports stale inputs/dependencies separately from changed detector results. When current, replay uses the same saved inputs and compares deterministic fields, excluding elapsed time. A mismatch names JSON paths; a missing input, stale source, partial execution or differing result does not establish preserved meaning. Keep the previous immutable version and report when the next version is reviewed.

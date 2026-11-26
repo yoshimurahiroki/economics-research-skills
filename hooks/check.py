@@ -445,6 +445,806 @@ def revision_response(event, result, revision):
     return result
 
 
+# Explicit revision review is a projection of the existing detectors, not a
+# second manuscript, difference or author-decision store.
+REVISION_REVIEW_FORMAT = 'ers-revision-review-v1'
+REVISION_CHECKS = ('lint-original', 'lint-draft', 'difference', 'meaning', 'evidence')
+REVISION_ROOT = Path(__file__).resolve().parent.parent
+
+
+def revision_modules():
+    directory = str(REVISION_ROOT / 'harness')
+    if directory not in sys.path:
+        sys.path.insert(0, directory)
+    import slop
+    return slop
+
+
+def revision_json(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False)
+
+
+def revision_hash(value):
+    return sha(revision_json(value))
+
+
+def revision_path(root, name, *, prose=False, libraries=(), output=False):
+    slop = revision_modules()
+    if prose and not output:
+        return slop.review_input_path(name, root, libraries)
+    # The R1 text reader owns manuscript admission. JSON/result refs use the
+    # same work/data boundary, including the lexical and real path.
+    path = root / name
+    from pathlib import PureWindowsPath
+    if PureWindowsPath(str(name)).drive and os.name != 'nt':
+        raise ValueError('foreign revision path')
+    target = path.resolve(strict=not output)
+    forbidden = {'private-config', 'config', 'credentials', 'credential', 'secrets', 'secret',
+                 'passwords', 'password', 'tokens', 'token', 'id_rsa', 'id_ed25519',
+                 'api-key', 'api_key', 'settings', 'auth', 'authentication'}
+    for base in ([root / 'work'] if output else [root / 'work', root / 'data']):
+        if base.resolve() != base or not path.is_relative_to(base) or not target.is_relative_to(base):
+            continue
+        parts = path.relative_to(base).parts + target.relative_to(base).parts
+        if any(part.startswith('.') or Path(part).stem.lower() in forbidden for part in parts):
+            break
+        if (output and target.suffix == '.json' and not path.is_symlink() and target.parent.is_dir()
+                or not output and target.is_file()):
+            return target
+    raise ValueError('revision path outside authorized work/data or hidden/settings path')
+
+
+def revision_read(root, value, *, libraries=()):
+    slop = revision_modules()
+    spec = {'path': value} if isinstance(value, str) else value
+    if not isinstance(spec, dict) or ('path' in spec) == ('body' in spec):
+        raise ValueError('give a path or a UTF-8 body')
+    if 'path' in spec:
+        path = revision_path(root, spec['path'], prose=True, libraries=libraries)
+        raw = slop.local_checks_module().regular_bytes(path)
+        name = str(path)
+        ref = {'path': str(path), 'sha256': hashlib.sha256(raw).hexdigest()}
+    else:
+        if not isinstance(spec['body'], str):
+            raise ValueError('inline manuscript must be text')
+        raw = spec['body'].encode('utf-8')
+        name = spec.get('name', 'stdin.md')
+        if Path(name).name != name or Path(name).suffix.lower() not in slop.PROSE:
+            raise ValueError('invalid inline manuscript name')
+        ref = {'name': name, 'sha256': hashlib.sha256(raw).hexdigest(), 'inline': True}
+    if len(raw) > slop.local_checks_module().MAX_BYTES or b'\x00' in raw:
+        raise ValueError('revision input exceeds text limit or contains NUL')
+    if spec.get('sha256', ref['sha256']) != ref['sha256']:
+        raise ValueError('revision input hash differs')
+    return raw.decode('utf-8'), name, ref
+
+
+def revision_dependency_files(check):
+    # These are the owners actually used by each unit, not the whole policy
+    # manifest or an unrelated reader profile. Selector values are bound below.
+    common = ('harness/slop.py', 'harness/local_checks.py', 'quality/slop_rules.json',
+              'quality/lexicon_whitelist.json')
+    lint = common + ('harness/japanese_check.py', 'harness/genre_structures.py',
+                     'registry/genre_structures.json')
+    diff = common + ('harness/revision_diff.py', 'harness/research_artifacts.py',
+                     'harness/regulated_prose.py', 'harness/claim_record.py', 'harness/japanese_check.py')
+    files = (('harness/paragraph.py', 'harness/sentence_annotation.py',
+              'harness/genre_structures.py', 'registry/genre_structures.json', 'harness/state.py')
+             if check == 'paragraph' else lint if check.startswith('lint-') else diff if check == 'difference'
+             else ('harness/claim_record.py', 'harness/sentence_annotation.py') if check == 'meaning'
+             else ('harness/research_evidence.py', 'harness/research_artifacts.py',
+                   'harness/paragraph.py', 'harness/state.py', 'harness/codex_hooks.py',
+                   'harness/research_search.py', 'harness/claim_record.py'))
+    return ('hooks/check.py', *files)
+
+
+def revision_dependencies(check, root, options, project=None):
+    rows = {name: hashlib.sha256((REVISION_ROOT / name).read_bytes()).hexdigest()
+            for name in revision_dependency_files(check) if (REVISION_ROOT / name).is_file()}
+    if check.startswith('lint-'):
+        project = project or revision_modules().resolve(root, options.get('lexicon'))
+        rows['project-lexicon'] = project['sha256']
+    rows['selection'] = revision_hash({key: options.get(key) for key in
+                                      ('genre', 'profile', 'field', 'required_headings', 'selection')})
+    rows['hand-rules-only'] = os.environ.get('ERS_SLOP_HAND_ONLY') == '1'
+    return rows
+
+
+def revision_contract_refs(root, value, refs):
+    """Pin the existing evidence contract's file references without reading unrelated paths."""
+    if isinstance(value, list):
+        for row in value:
+            revision_contract_refs(root, row, refs)
+    elif isinstance(value, dict):
+        if 'path' in value and 'sha256' in value:
+            path = revision_path(root, value['path'])
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if digest != value['sha256']:
+                raise ValueError('revision evidence reference hash differs')
+            refs[str(path)] = digest
+        for row in value.values():
+            revision_contract_refs(root, row, refs)
+
+
+def revision_registration(root, request):
+    if not request.get('registration'):
+        return None, None
+    revision_modules()
+    import state as owner
+    import codex_hooks
+    selection = request['registration']
+    store = Path(selection.get('store', '.agents/state/team.json'))
+    if store.parts[:2] != ('.agents', 'state'):
+        raise ValueError('select an existing revision task state store')
+    path = root / owner.relative(root, store.as_posix())
+    task = codex_hooks._read_state_store(path)['tasks'][selection['task_id']]
+    registered = owner._active_revisions(task, selection['registration_id'])
+    if len(registered) != 1:
+        raise ValueError('select a unique active revision registration')
+    registration = registered[0]
+    status = owner.revision_status(root, task, registration_id=registration['registration_id'])
+    if status.get('status') in ('no-op', 'ambiguous', 'error') or any(
+            reason in status.get('stale', []) for reason in ('original-changed', 'sources-changed', 'draft-unavailable')):
+        raise ValueError('registered revision input differs or is unavailable')
+    return registration, status
+
+
+def revision_run_record(root, request):
+    """Read the already owned, validated ParagraphRun; do not resume or mutate it."""
+    registered, _ = revision_registration(root, request)
+    if registered:
+        if request.get('paragraph_state') not in (None, registered['paragraph_state']):
+            raise ValueError('selected paragraph state differs from registration')
+        import state as owner
+        return owner._revision_run(root, registered)
+    if not request.get('paragraph_state'):
+        return None
+    revision_modules()
+    from paragraph import ParagraphRun
+    path = root / request['paragraph_state']
+    resolved = path.resolve(strict=True)
+    if (not resolved.is_relative_to(root) or path.is_symlink()
+            or not (resolved.is_relative_to(root / 'work')
+                    or resolved.is_relative_to(root / '.agents/state'))):
+        raise ValueError('paragraph state outside project')
+    if resolved.is_relative_to(root / 'work'):
+        revision_path(root, str(path))
+    return ParagraphRun.load(resolved, resume=False)
+
+
+def revision_units_from_run(run, body, path, *, revision=None):
+    """Read W6's existing output spans; never infer alignment from matching phrases."""
+    if 'sentence_annotations' not in run.state:
+        return None
+    from genre_structures import render_units
+    from sentence_annotation import current
+    rows, source_format = run._record_rows(revision, public=True)
+    format_name = {'.tex': 'latex', '.qmd': 'quarto'}.get(Path(path).suffix.lower(), 'markdown')
+    rendered = render_units(rows, format_name, source_format=source_format)
+    if rendered['text'] != body:
+        return None
+    units = {r['unit_id']: r for r in rows}
+    annotation = current(run.state['sentence_annotations'], revision)
+    spans = []
+    for span in rendered['spans']:
+        row = units[span['unit_id']]
+        if row['kind'] not in ('sentence', 'heading') or span['end'] <= span['start']:
+            continue
+        if any(r['parent_id'] == row['unit_id'] for r in rows):
+            continue
+        # R4 can only read intent for an unchanged, exact unit text.
+        text = body[span['start']:span['end']]
+        if text != row['text'] or text != annotation['units'][row['unit_id']]['text']:
+            continue
+        spans.append({**{k: row[k] for k in ('unit_id', 'generation', 'kind', 'paragraph_id')},
+                      'claim_ids': row.get('claim_ids', []), 'start': span['start'], 'end': span['end'],
+                      'text': text, 'level': row.get('attributes', {}).get('level')})
+    return {'units': spans, 'annotations': annotation, 'format': format_name,
+            'revision': revision or len(run.state['sentence_annotations']['history']),
+            'body_sha256': sha(body)}
+
+
+def revision_detector(check, payload):
+    """One invocation per detector unit, inside a subprocess with a shared deadline."""
+    slop = revision_modules()
+    root, options = Path(payload['root']), payload['options']
+    old, new = payload['old'], payload['new']
+    if check.startswith('lint-'):
+        side = 'old' if check == 'lint-original' else 'new'
+        project = slop.resolve(root, options.get('lexicon'))
+        return slop.review_report(payload[side], payload[side + '_path'], project,
+                                  **{k: options[k] for k in ('genre', 'profile', 'field',
+                                     'required_headings', 'selection') if k in options})
+    if check == 'difference':
+        from revision_diff import compare_revisions
+        return compare_revisions(old, new, old_path=payload['old_path'], new_path=payload['new_path'],
+                                 contract=payload.get('contract'),
+                                 **{k: options[k] for k in ('genre', 'profile', 'old_units', 'new_units',
+                                     'required_ids', 'summary', 'intended_conversion', 'old_citations',
+                                     'new_citations', 'anonymized') if k in options})
+    if check == 'meaning':
+        from claim_record import review_revision_meaning
+        return review_revision_meaning(payload['difference'], **{k: options[k] for k in
+            ('old_annotations', 'new_annotations', 'adopted_claims', 'aliases', 'brief', 'decision_refs')
+            if k in options})
+    if check == 'evidence':
+        if payload.get('evidence_contract') is not None:
+            from research_evidence import compare_revision_evidence
+            return compare_revision_evidence(payload['evidence_contract'], root, payload['draft_ref'],
+                                             payload['difference'], **{k: options[k] for k in
+                ('source_metadata', 'target_context', 'expected_manifest_sha256') if k in options})
+        # R5's nonpersistent source-only diagnostic reuses the established
+        # quantities reader. A raw occurrence is not an adopted source binding.
+        from state import _transient_revision
+        return _transient_revision(root, {}, {'mode': 'compose', 'sources': []}, None,
+                                   draft_body=new, source_bodies=payload['source_bodies'])
+    raise ValueError('unknown revision detector')
+
+
+def revision_execute(check, payload, remaining):
+    import subprocess
+    started = time.monotonic()
+    try:
+        run = subprocess.run([sys.executable, str(Path(__file__).resolve()), '_revision-detector', check],
+                             input=revision_json(payload).encode('utf-8'), capture_output=True,
+                             timeout=max(0.001, remaining), check=False)
+        if run.returncode:
+            return 'error', None, 'detector-failed', time.monotonic() - started
+        result = json.loads(run.stdout.decode('utf-8'))
+        status = 'executed'
+        if (check.startswith('lint-') and any(row.get('severity') == 'error'
+                for row in result['diagnostics'] + result['lexicon']['diagnostics'])):
+            status = 'partial'
+        if check == 'evidence' and payload.get('evidence_contract') is None:
+            status = 'partial'
+        return status, result, None if status == 'executed' else 'incomplete-detector-coverage', time.monotonic() - started
+    except subprocess.TimeoutExpired:
+        return 'timeout', None, 'total-deadline', time.monotonic() - started
+    except (OSError, ValueError, TypeError, KeyError):
+        return 'error', None, 'detector-output-unavailable', time.monotonic() - started
+
+
+def revision_locations(value):
+    rows = value if isinstance(value, list) else [value]
+    return [row for row in rows if isinstance(row, dict)]
+
+
+def revision_overlap(place, hunk):
+    from revision_diff import intersects
+    return intersects(place, hunk)
+
+
+def revision_index(report):
+    """Index native findings with version-bound refs and all related R3 hunks."""
+    from revision_diff import intersects
+    checks = report['checks']
+    diff = checks['difference'].get('result') or {}
+    pairs, hunks = diff.get('correspondence', []), diff.get('hunks', [])
+    rows = []
+    for check, entry in checks.items():
+        result = entry.get('result') or {}
+        findings = result.get('findings', []) if check == 'evidence' else result.get('candidates', [])
+        for n, candidate in enumerate(findings):
+            native = candidate.get('candidate_id') or candidate.get('id') or candidate.get('finding_id') or str(n)
+            # Use the native expression ID verbatim so W19 can refer to it.
+            ref = native if candidate.get('candidate_id') else revision_hash([report['version_sha256'], check, native])
+            kind = candidate.get('kind', 'expression')
+            rule = candidate.get('rule_id') or candidate.get('subkind') or kind
+            severity = ('block' if candidate.get('severity') == 'block' or candidate.get('status') == 'contradiction'
+                        else 'candidate_info' if (candidate.get('severity') == 'info' and kind != 'expression'
+                            or check == 'evidence' and candidate.get('status') == 'candidate'
+                            and not any(q.get('finding_id') == native for q in result.get('unresolved', [])))
+                        else 'review')
+            locations = {side: revision_locations(candidate.get(side)) for side in ('old', 'new')}
+            if check.startswith('lint-'):
+                locations['old' if check == 'lint-original' else 'new'] = [candidate]
+            for side in locations:
+                locations[side] = [{**p, 'raw_start': p.get('raw_start', p.get('start')),
+                                    'raw_end': p.get('raw_end', p.get('end'))} for p in locations[side]
+                                   if type(p.get('raw_start', p.get('start'))) is int
+                                   and type(p.get('raw_end', p.get('end'))) is int]
+            for side in locations:
+                for place in locations[side]:
+                    if 'line' not in place:
+                        covering = next((u for pair in pairs for u in pair[side] if u['raw_start'] <= place['raw_start'] < u['raw_end']), None)
+                        if covering:
+                            place['line'] = covering['line']
+            related = {h['id'] for h in hunks for side in locations for place in locations[side]
+                       if intersects(place, h[side])}
+            related.update(candidate.get('hunk_ids', []))
+            units = {side: [u for pair in pairs for u in pair[side] if any(
+                u['raw_start'] < p['raw_end'] and p['raw_start'] < u['raw_end'] for p in locations[side])]
+                     for side in locations}
+            ids = {side: sorted({i for u in units[side] for i in u.get('claim_ids', [])}) for side in locations}
+            priority = (0 if kind == 'claim' and not re.search('population|condition|quantif', rule)
+                        or re.search('causal|certainty|polarity|actor', rule) else
+                        1 if kind in ('quantity', 'registered', 'number') and rule not in ('population', 'period')
+                        or 'quantity' in rule else
+                        2 if re.search('population|period|condition|quantif|scope', rule) else 3)
+            rows.append({'candidate_id': ref, 'detector_id': native, 'report_id': report['report_id'],
+                         'version_sha256': report['version_sha256'], 'check': check,
+                         'detail_path': f'$.checks.{check}.result.{"findings" if check == "evidence" else "candidates"}[{n}]',
+                         'classification': severity, 'kind': kind, 'rule': rule, 'priority': priority,
+                         'reason': candidate.get('reason') or candidate.get('basis') or candidate.get('status', kind),
+                         'locations': {s: [{k: p[k] for k in ('line', 'end_line', 'raw_start', 'raw_end') if k in p}
+                                           for p in locations[s]] for s in locations},
+                         'sentences': {s: [{'number': u['index']+1, 'ids': u.get('ids', []), 'generation': u.get('generation')} for u in units[s]]
+                                       for s in locations}, 'claim_ids': ids,
+                         'hunk_ids': [h['id'] for h in hunks if h['id'] in related],
+                         'text': candidate.get('text') if check.startswith('lint-') else None})
+    return sorted(rows, key=lambda r: (r['priority'], r['classification'] != 'block', r['check'], r['detector_id']))
+
+
+def revision_adjudication(run, report):
+    """Read W19 comments under their own version checks; never record a new decision."""
+    if run is None:
+        return {'comments': [], 'kept_candidates': [], 'meaning_approval': 'not-established'}
+    status = run.revision_status()
+    events = run.state.get('writing_review', {}).get('events', [])
+    # The existing projection includes diagnostics and external candidate refs.
+    comments = [run.comment_status(e['comment_id']) for e in events if e['event'] == 'comment']
+    by_id = {row['candidate_id']: row for row in report['candidate_index']}
+    # Unchanged raw bytes can produce the same native lint ID on both sides.
+    # W19's retained-expression decision refers to the current draft.
+    by_id.update({row['candidate_id']: row for row in report['candidate_index']
+                  if row['check'] == 'lint-draft'})
+    attached = [c for c in comments if c['diagnostic_id'] in by_id]
+    kept = []
+    for c in attached:
+        row = by_id[c['diagnostic_id']]
+        units = row.get('sentences', {}).get('new', [])
+        known = [u for u in units if u['ids']]
+        bound = not known or any(c['target']['id'] in u['ids'] and
+                                 u.get('generation') in (None, c['target']['generation']) for u in known)
+        if c['status'] == 'rejected' and c['current'] and bound and row['check'] == 'lint-draft':
+            decisions = [e for e in events if e.get('comment_id') == c['comment_id'] and e['event'] == 'reject']
+            if decisions and decisions[-1]['sha256'] == c['latest_sha256']:
+                e = decisions[-1]
+                kept.append({'candidate_id': row['candidate_id'], 'text': row['text'], 'rule': row['rule'],
+                             'locations': row['locations'], 'reason': e['reason'], 'evidence': e.get('evidence'),
+                             'comment_id': c['comment_id'], 'decision_sha256': e['sha256'], 'target': c['target']})
+    return {'comments': attached, 'writing_review': status, 'kept_candidates': kept,
+            'meaning_approval': 'not-established'}
+
+
+def revision_counts(checks):
+    from collections import Counter
+    counts = []
+    for check in ('lint-original', 'lint-draft'):
+        result = checks[check].get('result')
+        counts.append(Counter(c['rule_id'] for c in result['candidates']) if result is not None else None)
+    keys = set().union(*(c for c in counts if c is not None))
+    return {k: {'before': counts[0][k] if counts[0] is not None else None,
+                'after': counts[1][k] if counts[1] is not None else None} for k in sorted(keys)}
+
+
+def revise_check(root, request, *, body=None, replay_budget=None):
+    """Read-only explicit finish detector; result includes private manuscript spans."""
+    started = time.monotonic()
+    root = Path(root).resolve(strict=True)
+    if not isinstance(request, dict):
+        raise ValueError('revision request must be an object')
+    options = dict(request.get('options', {}))
+    for key in ('genre', 'profile', 'field', 'lexicon'):
+        if key in request:
+            options[key] = request[key]
+    options.setdefault('genre', 'paper')
+    options.setdefault('profile', 'specialist')
+    libraries = tuple((root / p).absolute() for p in request.get('libraries', []))
+    if any(not p.is_dir() for p in libraries):
+        raise ValueError('revision library missing')
+    registration, registration_status = revision_registration(root, request)
+    snapshot = None
+    if registration:
+        if registration['mode'] != 'rewrite':
+            raise ValueError('two-manuscript review requires a registered rewrite')
+        if (registration['original'] is None or registration['original'] == registration['draft']) and 'original' not in request:
+            import base64
+            import state as owner
+            pinned = owner._revision_run(root, registration).manuscript_snapshot(registration['identity']['revision'])
+            raw = base64.b64decode(pinned['value']['original_bytes'])
+            old_path = registration['original'] or 'previous.md'
+            snapshot = {'snapshot_sha256': pinned['sha256'], 'name': old_path,
+                        'sha256': hashlib.sha256(raw).hexdigest()}
+            old, old_ref = raw.decode('utf-8'), snapshot
+        request = {**request, **({'original': request.get('original', registration['original'])} if not snapshot else {}),
+                   'draft': request.get('draft', registration['draft']),
+                   'sources': request.get('sources', {p: {'path': p, 'sha256': h}
+                                                     for p, h in registration['sources'].items()})}
+    if snapshot is None:
+        old, old_path, old_ref = revision_read(root, request['original'], libraries=libraries)
+    new, new_path, new_ref = revision_read(root, request.get('draft', {'body': body}), libraries=libraries)
+    if registration and (old_ref['sha256'] != registration['original_hashes']['bytes_sha256']
+                         or new_ref['sha256'] != registration_status['draft_hashes']['bytes_sha256']):
+        raise ValueError('selected input differs from registered original or draft')
+    if body is not None and new.rstrip('\r\n') != body:
+        raise ValueError('review draft differs from finish body')
+    timeout = request.get('timeout', 90)
+    if type(timeout) not in (int, float) or not 0 < timeout < float('inf'):
+        raise ValueError('positive total timeout required')
+    deadline = request.get('deadline') or (registration['deadline'] if registration else None)
+    if deadline is not None:
+        from datetime import datetime, timezone
+        limit = datetime.fromisoformat(deadline)
+        if limit.tzinfo is None:
+            raise ValueError('revision deadline requires timezone')
+        if registration:
+            limit = min(limit, datetime.fromisoformat(registration['deadline']))
+            deadline = limit.isoformat()
+        timeout = min(timeout, max(0, (limit - datetime.now(timezone.utc)).total_seconds()))
+    if replay_budget is not None:
+        timeout = replay_budget
+    max_attempts = request.get('max_attempts', registration['max_runs'] if registration else None)
+    if max_attempts is not None and (type(max_attempts) is not int or max_attempts < 1):
+        raise ValueError('positive maximum revision count required')
+    if registration:
+        max_attempts = min(max_attempts or registration['max_runs'], registration['max_runs'])
+    sources, source_bodies = {}, []
+    for key, spec in request.get('sources', {}).items():
+        text, _, ref = revision_read(root, spec, libraries=libraries)
+        if ref['sha256'] in (old_ref['sha256'], new_ref['sha256']):
+            raise ValueError('manuscript cannot be its own independent evidence')
+        sources[key] = ref
+        source_bodies.append(text)
+    if registration and {str(Path(ref['path']).relative_to(root)): ref['sha256']
+                         for ref in sources.values() if 'path' in ref} != registration['sources']:
+        raise ValueError('selected sources differ from registration')
+    contract = request.get('contract')
+    evidence = request.get('evidence_contract')
+    extra_refs = {}
+    for label, value in [('contract', contract), ('evidence_contract', evidence)]:
+        if isinstance(value, str):
+            path = revision_path(root, value)
+            raw = path.read_bytes()
+            extra_refs[str(path)] = hashlib.sha256(raw).hexdigest()
+            value = json.loads(raw)
+            if label == 'contract':
+                contract = value
+            else:
+                evidence = value
+        if value is not None:
+            if not isinstance(value, dict):
+                raise ValueError('revision contract must be an object')
+            revision_contract_refs(root, value, extra_refs)
+    if evidence is None and sources and options.get('source_metadata') and all('path' in r for r in sources.values()) and 'path' in old_ref and 'path' in new_ref:
+        evidence = {'manuscript': old_ref, 'sources': sources}
+    if evidence is not None:
+        if 'path' not in new_ref or 'path' not in old_ref:
+            raise ValueError('registered source/result comparison requires file-backed manuscripts')
+        if evidence.get('manuscript', {}).get('sha256') != old_ref['sha256']:
+            raise ValueError('evidence contract original differs')
+        # Evidence references are project-relative under the owner's contract.
+        def relative_refs(value):
+            if isinstance(value, list):
+                return [relative_refs(v) for v in value]
+            if isinstance(value, dict):
+                return {k: str(Path(v).relative_to(root)) if k == 'path' and 'sha256' in value
+                        and Path(v).is_absolute() else relative_refs(v) for k, v in value.items()}
+            return value
+        evidence = relative_refs(evidence)
+        revision_contract_refs(root, evidence, extra_refs)
+        draft_ref = {**new_ref, 'path': str(Path(new_ref['path']).relative_to(root))}
+    else:
+        draft_ref = None
+    run = revision_run_record(root, request)
+    identity, output_binding = None, None
+    if run:
+        if run.state.get('manuscript_versions'):
+            identity = run.document_identity()
+        manuscript = run.state.get('manuscript')
+        projected = revision_units_from_run(run, new, new_path) if manuscript else None
+        if manuscript and sha(manuscript['text']) != new_ref['sha256'] and projected is None:
+            raise ValueError('draft differs from current ParagraphRun manuscript or W6 output')
+        if not manuscript and not registration and (identity is None or identity['hashes']['bytes_sha256'] != new_ref['sha256']):
+            raise ValueError('draft differs from registered manuscript version')
+        if manuscript:
+            output_binding = {'body_sha256': sha(manuscript['text']), 'output_sha256': new_ref['sha256'],
+                              'unit_revision': projected['revision'] if projected else None,
+                              'format': projected['format'] if projected else 'integrated'}
+        if projected and 'new_units' not in options:
+            options['new_units'] = projected['units']
+            options.setdefault('new_annotations', projected['annotations'])
+        if manuscript and 'old_units' not in options:
+            historical = revision_units_from_run(run, old, old_path, revision=request.get('original_unit_revision'))
+            if historical:
+                options['old_units'] = historical['units']
+                options.setdefault('old_annotations', historical['annotations'])
+    previous = request.get('previous')
+    prior = None
+    if previous:
+        path = revision_path(root, previous)
+        raw = path.read_bytes()
+        prior = json.loads(raw)
+        extra_refs[str(path)] = hashlib.sha256(raw).hexdigest()
+    inputs = {'original': old_ref, 'draft': new_ref, 'sources': sources, 'references': extra_refs,
+              'contract_sha256': revision_hash(contract), 'evidence_contract_sha256': revision_hash(evidence),
+              'options_sha256': revision_hash(options),
+              'paragraph_input_sha256': run.revision_input_sha256() if run else None,
+              'paragraph_output': output_binding,
+              'paragraph_review_sha256': revision_hash(run.revision_status()) if run else None}
+    project = revision_modules().resolve(root, options.get('lexicon'))
+    required_checks = [c for c in REVISION_CHECKS if c != 'evidence' or evidence is not None or sources]
+    dependencies = {c: revision_dependencies(c, root, options, project) for c in required_checks}
+    if run:
+        dependencies['paragraph'] = revision_dependencies('paragraph', root, options)
+    version = revision_hash([{k: v for k, v in inputs.items() if k != 'paragraph_review_sha256'}, dependencies])
+    preserve = (request.get('preserve', True) and ('path' in old_ref or snapshot)
+                and all('path' in r for r in (new_ref, *sources.values())))
+    # Persist only a reproducible request; never write inline manuscript bodies.
+    replay_request = ({**request, **({'original': old_ref} if snapshot is None else {}),
+                       'draft': new_ref, 'sources': sources} if preserve else None)
+    if prior and (revision_validate(prior) or
+                  prior['inputs']['original']['sha256'] != old_ref['sha256']):
+        raise ValueError('previous review belongs to another original')
+    run_id = identity['run_id'] if identity else run.state['run_id'] if run else (
+        prior['run_id'] if prior else request.get('run_id', revision_hash([str(root), old_ref])[:24]))
+    if prior and prior['run_id'] != run_id:
+        raise ValueError('previous review belongs to another run')
+    attempt = prior['attempt'] + 1 if prior else 1
+    iterations = (prior['iterations'] + int(prior['inputs']['draft']['sha256'] != new_ref['sha256'])
+                  if prior else 0)
+    report = {'format': REVISION_REVIEW_FORMAT, 'format_version': 1, 'visibility': 'private',
+              'run_id': run_id, 'attempt': attempt, 'iterations': iterations, 'max_attempts': max_attempts,
+              'document': identity, 'inputs': inputs, 'tool_dependencies': dependencies,
+              'version_sha256': version, 'report_id': revision_hash([run_id, attempt, version, inputs['paragraph_review_sha256']]),
+              'request': replay_request, 'preserved': bool(preserve), 'timeout': request.get('timeout', 90),
+              'deadline': deadline, 'budget_seconds': timeout, 'registration': registration_status,
+              'options': {k: options[k] for k in ('genre', 'profile')}, 'checks': {}}
+    payload = {'root': str(root), 'old': old, 'new': new, 'old_path': old_path, 'new_path': new_path,
+               'options': options, 'contract': contract, 'evidence_contract': evidence,
+               'draft_ref': draft_ref, 'source_bodies': source_bodies}
+    for check in REVISION_CHECKS:
+        required = check in required_checks
+        remaining = timeout - (time.monotonic() - started)
+        if not required:
+            state, result, reason, elapsed = 'skipped', None, 'no-source-references', 0
+        elif remaining <= 0:
+            state, result, reason, elapsed = 'timeout', None, 'total-deadline', 0
+        elif check in ('meaning', 'evidence') and not payload.get('difference'):
+            state, result, reason, elapsed = 'skipped', None, 'difference-not-executed', 0
+        else:
+            state, result, reason, elapsed = revision_execute(check, payload, remaining)
+        report['checks'][check] = {'status': state, 'required': required, 'reason': reason, 'elapsed': elapsed}
+        if result is not None:
+            report['checks'][check]['result'] = result
+        if check == 'difference' and state == 'executed':
+            payload['difference'] = result
+    report['candidate_index'] = revision_index(report)
+    report['candidate_counts'] = {k: sum(r['classification'] == k for r in report['candidate_index'])
+                                  for k in ('candidate_info', 'review', 'block')}
+    report['rule_counts'] = revision_counts(report['checks'])
+    report['coverage'] = {k: v['status'] for k, v in report['checks'].items()}
+    report['adjudication'] = revision_adjudication(run, report)
+    diff = report['checks']['difference'].get('result', {})
+    meaning = report['checks']['meaning'].get('result', {})
+    ev = report['checks']['evidence'].get('result', {})
+    if ev.get('source_manifest'):
+        try:
+            derived_refs = {}
+            revision_contract_refs(root, ev['source_manifest'], derived_refs)
+            report['inputs']['derived_references'] = derived_refs
+        except (OSError, ValueError):
+            report['checks']['evidence'].update(status='error', reason='source-reference-changed')
+            report['coverage']['evidence'] = 'error'
+    report['contradictions'] = {'meaning': meaning.get('contradictions', []), 'evidence': ev.get('gate_inputs', [])}
+    registered = diff.get('artifacts', {}).get('registered')
+    report['legacy_pass'] = registered['legacy_pass'] if registered else None
+    report['execution_status'] = ('executed' if all(v['status'] == 'executed' or not v['required']
+                                                   for v in report['checks'].values()) else 'partial')
+    report['machine_pass'] = (report['execution_status'] == 'executed' and not report['candidate_counts']['block']
+                              and not any(report['contradictions'].values()) and report['legacy_pass'] is not False)
+    report['scientific_approval'] = False
+    exhausted = (max_attempts is not None and iterations >= max_attempts
+                 or registration is not None and registration['runs'] >= registration['max_runs'])
+    expired = deadline is not None and time.monotonic() - started >= timeout
+    report['deadline_reached'] = expired
+    report['iteration_limit_reached'] = exhausted
+    report['next_operation'] = ('author-review' if exhausted or expired else 'check' if report['execution_status'] != 'executed'
+                                else 'revise' if not report['machine_pass'] else 'author-review'
+                                if (report['candidate_index'] or meaning.get('unresolved') or
+                                    any(m.get('status') != 'preserved' for pair in meaning.get('comparisons', [])
+                                        for m in pair.get('meaning', {}).values())) else 'verify')
+    report['high_importance_changes'] = [r for r in report['candidate_index'] if r['priority'] < 3][:10]
+    report['changes'] = [{'hunk_id': h['id'], 'report_id': report['report_id'],
+                          'old': h['old']['line_range'], 'new': h['new']['line_range'],
+                          'excerpt': [h[s]['text'][:60] for s in ('old', 'new')],
+                          'claim_ids': sorted({cid for pair in diff.get('correspondence', []) for side in ('old', 'new')
+                                               for unit in pair[side] if revision_overlap(unit, h[side])
+                                               for cid in unit.get('claim_ids', [])})}
+                         for h in diff.get('hunks', [])]
+    report['questions'] = meaning.get('unresolved', []) + ev.get('unresolved', [])
+    report['report_sha256'] = revision_hash(report)
+    if report['preserved']:
+        stale = revision_current(root, report)
+        if stale:
+            del report['report_sha256']
+            report.update(input_changes=stale, machine_pass=False, execution_status='partial', next_operation='check')
+            report['report_sha256'] = revision_hash(report)
+    return report
+
+
+def revision_json_read(root, path):
+    return json.loads(revision_path(root, path).read_text(encoding='utf-8'))
+
+
+def revision_sidecar_path(root, path, report):
+    if not report['preserved']:
+        raise ValueError('nonretained or inline inputs cannot be saved as a review sidecar')
+    path = revision_path(root, path, output=True)
+    inputs = report['inputs']
+    used = [inputs['original'], inputs['draft'], *inputs['sources'].values()]
+    state_path = (report['request'] or {}).get('paragraph_state')
+    if report['request'].get('registration'):
+        registration, _ = revision_registration(root, report['request'])
+        state_path = registration['paragraph_state']
+    if (str(path) in inputs['references'] or str(path) in inputs.get('derived_references', {})
+            or any(r.get('path') == str(path) for r in used)
+            or state_path and (root / state_path).resolve() == path):
+        raise ValueError('review sidecar cannot replace its input')
+    return path
+
+
+def revision_save(root, path, report):
+    path = revision_sidecar_path(root, path, report)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        temp = Path(stream.name)
+        stream.write((revision_json(report) + '\n').encode('utf-8'))
+    try:
+        os.replace(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
+    return str(path)
+
+
+def revision_json_differences(old, new, path='$'):
+    if type(old) is not type(new):
+        return [path]
+    if isinstance(old, dict):
+        return [p for k in sorted(old.keys() | new.keys()) for p in
+                ([f'{path}.{k}'] if k not in old or k not in new else
+                 revision_json_differences(old[k], new[k], f'{path}.{k}'))]
+    if isinstance(old, list):
+        return [path] if len(old) != len(new) else [p for i, (a, b) in enumerate(zip(old, new))
+               for p in revision_json_differences(a, b, f'{path}[{i}]')]
+    return [] if old == new else [path]
+
+
+def revision_validate(report):
+    """Validate the versioned result contract before reading any saved paths."""
+    try:
+        if (report['format'] != REVISION_REVIEW_FORMAT or type(report['format_version']) is not int
+                or report['format_version'] != 1
+                or report['report_sha256'] != revision_hash({k: v for k, v in report.items() if k != 'report_sha256'})):
+            return ['$.report_sha256']
+        if set(report['checks']) != set(REVISION_CHECKS) or type(report['preserved']) is not bool:
+            return ['$.checks']
+        for name, row in report['checks'].items():
+            if (row['status'] not in ('executed', 'partial', 'skipped', 'timeout', 'error')
+                    or type(row['required']) is not bool or row['status'] != report['coverage'][name]
+                    or (row['status'] == 'executed' and not isinstance(row.get('result'), dict))):
+                return ['$.checks.' + name]
+        classes = ('candidate_info', 'review', 'block')
+        if any(r['classification'] not in classes or r['report_id'] != report['report_id']
+               or r['version_sha256'] != report['version_sha256'] or r['check'] not in REVISION_CHECKS
+               for r in report['candidate_index']):
+            return ['$.candidate_index']
+        if report['candidate_counts'] != {k: sum(r['classification'] == k for r in report['candidate_index'])
+                                           for k in classes}:
+            return ['$.candidate_counts']
+        executed = (not report.get('input_changes') and
+                    all(row['status'] == 'executed' or not row['required'] for row in report['checks'].values()))
+        passed = bool(executed and not report['candidate_counts']['block'] and
+                      not any(report['contradictions'].values()) and report['legacy_pass'] is not False)
+        if (report['execution_status'] != ('executed' if executed else 'partial')
+                or type(report['machine_pass']) is not bool or report['machine_pass'] != passed
+                or report['legacy_pass'] is not None and type(report['legacy_pass']) is not bool
+                or report['scientific_approval'] is not False):
+            return ['$.machine_pass']
+        return []
+    except (KeyError, ValueError, TypeError, AttributeError):
+        return ['$.format']
+
+
+def revision_current(root, report):
+    """Report stale inputs and specific detector dependencies, not Git HEAD."""
+    if invalid := revision_validate(report):
+        return invalid
+    if not report.get('preserved') or not report.get('request'):
+        return ['$.request']
+    request = report['request']
+    options = {**request.get('options', {}), **{k: request[k] for k in ('genre', 'profile', 'field', 'lexicon') if k in request}}
+    options.setdefault('genre', 'paper')
+    options.setdefault('profile', 'specialist')
+    refs = report['inputs']
+    paths = {**refs['references'], **refs.get('derived_references', {}), **{r['path']: r['sha256'] for r in
+             (refs['original'], refs['draft'], *refs['sources'].values()) if 'path' in r}}
+    stale = []
+    libraries = tuple((Path(root) / p).absolute() for p in request.get('libraries', []))
+    for path, digest in paths.items():
+        try:
+            target = revision_path(Path(root), path, prose=Path(path).suffix in revision_modules().PROSE, libraries=libraries)
+            if hashlib.sha256(target.read_bytes()).hexdigest() == digest:
+                continue
+        except (ValueError, OSError):
+            pass
+        stale.append('$.inputs:' + path)
+    for key, saved in report['tool_dependencies'].items():
+        stale.extend(revision_json_differences(saved, revision_dependencies(key, Path(root), options),
+                                              '$.tool_dependencies.' + key))
+    try:
+        run = revision_run_record(Path(root), request)
+        if refs['original'].get('snapshot_sha256'):
+            registered, _ = revision_registration(Path(root), request)
+            if not registered or registered['identity']['revision_sha256'] != refs['original']['snapshot_sha256']:
+                stale.append('$.inputs.original.snapshot_sha256')
+        if run and (run.revision_input_sha256() != refs['paragraph_input_sha256'] or
+                    revision_hash(run.revision_status()) != refs['paragraph_review_sha256'] or
+                    (report['document'] and run.document_identity() != report['document'])):
+            stale.append('$.inputs.paragraph-version')
+    except (OSError, ValueError, TypeError):
+        stale.append('$.inputs.paragraph-version')
+    return stale
+
+
+def revision_replay(root, report):
+    stale = revision_current(Path(root).resolve(), report)
+    if stale:
+        return {'status': 'stale', 'differences': stale, 'reason': 'input-or-dependency-version-changed'}
+    try:
+        replay = revise_check(root, report['request'], replay_budget=report['budget_seconds'])
+    except (OSError, ValueError, TypeError, KeyError):
+        return {'status': 'error', 'differences': [], 'reason': 'saved-input-unavailable'}
+    def comparable(value):
+        return {**{k: value[k] for k in ('inputs', 'coverage', 'candidate_counts', 'rule_counts',
+                                         'adjudication', 'contradictions', 'machine_pass', 'candidate_index',
+                                         'changes', 'high_importance_changes', 'questions', 'version_sha256',
+                                         'attempt', 'iterations', 'next_operation')},
+                'checks': {k: {f: v for f, v in row.items() if f != 'elapsed'}
+                           for k, row in value['checks'].items()}}
+    differences = revision_json_differences(comparable(report), comparable(replay))
+    failures = {k: {'status': row['status'], 'reason': row['reason']} for k, row in replay['checks'].items()
+                if row['required'] and row['status'] != 'executed'}
+    return {'status': 'different' if differences else 'matched', 'differences': differences,
+            'reason': 'replay-incomplete' if failures else 'detector-result-differs' if differences else None,
+            'failures': failures, 'scientific_approval': False}
+
+
+def revision_receipt_provider(root, report):
+    """W6's existing four-field contract, bound to the exact current run/version."""
+    def provider(digest):
+        current = not revision_current(Path(root).resolve(), report)
+        run = revision_run_record(Path(root).resolve(), report.get('request') or {}) if current else None
+        binding = report['inputs'].get('paragraph_output')
+        current = bool(current and run and run.state.get('manuscript') and binding and
+                       sha(run.state['manuscript']['text']) == binding['body_sha256'] and
+                       report['inputs']['draft']['sha256'] == binding['output_sha256'])
+        return {'kind': 'revision-review', 'format_version': 1, 'input_sha256': digest,
+                'passed': bool(current and report['machine_pass'] and
+                               report['inputs']['paragraph_input_sha256'] == digest)}
+    return provider
+
+
+def revision_render(report):
+    lines = [f"Revision review {report['report_id']} / attempt {report['attempt']}",
+             f"Execution: {report['execution_status']}; meaning approval: {report['adjudication']['meaning_approval']}",
+             f"Coverage: {', '.join(f'{k}={v}' for k, v in report['coverage'].items())}"]
+    for row in report['candidate_index']:
+        location = ' / '.join(f"{side}:{','.join(str(p.get('line', '?')) for p in places)}"
+                              for side, places in row['locations'].items() if places)
+        lines.append(f"{row['classification']} | {row['rule']} | {location} | "
+                     f"{row['candidate_id']} | {row['detail_path']}")
+    lines.append(f"Changes: {len(report['changes'])} hunks; next: {report['next_operation']}")
+    return '\n'.join(lines)
+
+
+def revision_review_exit(report, fail_on='block'):
+    if report['execution_status'] != 'executed':
+        return 2
+    if fail_on == 'none':
+        return 0
+    return int(not report['machine_pass'] or fail_on == 'review' and bool(report['candidate_counts']['review']))
+
+
 def sections(text):
     found, current = {}, None
     for line in text.splitlines():
@@ -803,6 +1603,10 @@ def register_finish(args, format_name=None):
         stdin = Path(os.path.realpath('/proc/self/fd/0'))
         if not stdin.is_file():
             stdin = worksheet.with_name(worksheet.stem + '-draft.md')
+    if getattr(args, 'revise_check', None):
+        argv.extend(['--revise-check', str(args.revise_check)])
+    if getattr(args, 'revision_output', None):
+        argv.extend(['--revision-output', str(args.revision_output)])
     if args.inspect:
         argv.append('--inspect')
     if args.body:
@@ -1168,7 +1972,10 @@ def closing_problems(header):
     return [key for key, value in CLOSED_WORKSHEET.items() if label_value(header, key) != value]
 
 
-def finish(worksheet, body, session, inspect=False, *, include_body=False, max_words=None, claim_path=None, claim_format=None):
+def finish(worksheet, body, session, inspect=False, *, include_body=False, max_words=None, claim_path=None, claim_format=None,
+           revision_request=None, revision_output=None):
+    if revision_output is not None and revision_request is None:
+        raise ValueError('revision output requires an explicit revision review')
     if max_words is not None and max_words < 1:
         raise ValueError('Give --max-words a positive limit.')
     worksheet = Path(worksheet).resolve()
@@ -1247,6 +2054,20 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
                                'draft_after_deletion': body, **inspection})
         raise FinishError({**repair('PROSE_REPAIR', worksheet, session, passages=passages, inspect=inspect),
                            'draft_after_deletion': body, **inspection})
+    revision_report, revision_sidecar = None, None
+    if revision_request is not None:
+        root = worksheet.parent.parent
+        revision_report = revise_check(root, revision_request, body=body)
+        if revision_output is None and revision_report['preserved']:
+            revision_output = answer.with_name(answer.name + '.revision-review.json')
+        if revision_output is not None:
+            revision_sidecar = str(revision_sidecar_path(root, revision_output, revision_report))
+        if not revision_report['machine_pass']:
+            # The failed report is returned without replacing a previously
+            # verified finish sidecar or the published answer.
+            raise FinishError({**repair('REVISION_MISMATCH' if revision_report['legacy_pass'] is False
+                                        else 'REVISION_REVIEW_INCOMPLETE', worksheet, session),
+                               'revision_review': revision_report, 'revision_sidecar': revision_sidecar})
     for row in conduct.records(worksheet.read_text(encoding='utf-8'), 'Revision evidence'):
         root = worksheet.parent.parent
         try:
@@ -1256,11 +2077,20 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
             original = (root / row['original']).read_text(encoding='utf-8')
             contract = json.loads((root / row['contract']).read_text(encoding='utf-8'))
             artifacts = conduct.load_component('research_artifacts')
-            if not artifacts.revision_matches(original, body, contract):
+            # Explicit review already checked the exact same contract and bytes.
+            shared = (revision_report and revision_report['legacy_pass'] is not None
+                      and revision_report['inputs']['contract_sha256'] == revision_hash(contract)
+                      and revision_report['inputs']['original']['sha256'] == sha(original)
+                      and revision_report['inputs']['draft']['sha256'] == sha(body))
+            matches = revision_report['legacy_pass'] if shared else artifacts.revision_matches(original, body, contract)
+            if not matches:
                 raise ValueError('The revision changed a saved result, quotation or equation.')
         except (OSError, ValueError, KeyError, TypeError) as exc:
             raise FinishError(repair('REVISION_MISMATCH', worksheet, session, [str(exc)])) from exc
     record = {'stage': 'finished', 'decision_sha256': sha(decision), 'answer_sha256': sha(body)}
+    if revision_report is not None and revision_sidecar:
+        record['revision_review'] = {'path': revision_sidecar, 'sha256': revision_report['report_sha256'],
+                                     'version_sha256': revision_report['version_sha256']}
     if claim_path is not None:
         record['claim_trace'] = trace['trace']
     structures, structure_details = finish_structures(body, answer, receipt, reports, worksheet, session, state)
@@ -1280,6 +2110,11 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
                worksheet: closing.encode()}
     if edit_target:
         updates[edit_target] = body.encode()
+    if revision_sidecar:
+        sidecar = Path(revision_sidecar)
+        if sidecar in updates:
+            raise ValueError('review sidecar overlaps finish output')
+        updates[sidecar] = (revision_json(revision_report) + '\n').encode('utf-8')
     previous = {path: path.read_bytes() if path.exists() else None for path in updates}
     staged, written = {}, []
     try:
@@ -1317,6 +2152,7 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
     return {'status': 'finished', 'worksheet': str(worksheet), 'answer_path': str(answer),
             'receipt_path': str(receipt), **record, **inspection,
             **({'revision': revision} if revision else {}),
+            **({'revision_review': revision_report, 'revision_sidecar': revision_sidecar} if revision_report else {}),
             **({'body': body} if include_body else {}),
             **({'structure_details': structure_details} if structure_details else {}),
             'action': 'Return the complete saved body.'}
@@ -1332,6 +2168,12 @@ def answer_problem(worksheet):
             return 'STALE_DECISION'
         if not answer.is_file() or state.get('answer_sha256') != sha(body_text(answer.read_bytes().decode('utf-8'))):
             return 'STALE_ANSWER'
+        if linked := state.get('revision_review'):
+            root = worksheet.parent.parent.resolve()
+            review = revision_json_read(root, linked['path'])
+            if (review['report_sha256'] != linked['sha256'] or not review['machine_pass']
+                    or revision_current(root, review)):
+                return 'STALE_REVISION_REVIEW'
         for structure in state.get('structures', []):
             path = Path(structure['path'])
             if not path.is_file() or structure['body_sha256'] != sha(body_text(path.read_bytes().decode('utf-8'))):
@@ -1717,6 +2559,14 @@ def handle_event(event, payload, revision):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) == 3 and sys.argv[1] == '_revision-detector':
+        try:
+            value = revision_detector(sys.argv[2], json.loads(sys.stdin.buffer.read().decode('utf-8')))
+            sys.stdout.buffer.write(revision_json(value).encode('utf-8'))
+        except Exception:
+            # No private text from a failing detector on stderr.
+            sys.exit(2)
+        sys.exit(0)
     class Parser(argparse.ArgumentParser):
         def error(self, message):
             print(json.dumps(repair('INPUT_ERROR', missing=[message])))
@@ -1744,6 +2594,8 @@ if __name__ == '__main__':
         if name in ('finish', 'publish-reading'):
             child.add_argument('--claim-record', type=Path, required=name == 'publish-reading')
             child.add_argument('--format', choices=('markdown', 'beamer', 'quarto'))
+            child.add_argument('--revise-check', type=Path, help='Explicit revision request JSON')
+            child.add_argument('--revision-output', type=Path, help='Private review JSON sidecar in work/')
         if name in render_draft:
             child.add_argument('draft', type=Path)
         if name == 'publish-brief':
@@ -1756,6 +2608,13 @@ if __name__ == '__main__':
     revision.add_argument('--session', required=True)
     revision.add_argument('--root', type=Path, default=Path.cwd())
     revision.add_argument('--store', help='Existing root-relative task state store')
+    review = sub.add_parser('revise-check', help='Review two manuscripts without editing them')
+    review.add_argument('--root', type=Path, default=Path.cwd())
+    review.add_argument('--request', type=Path, help='Request JSON file; omit to read UTF-8 JSON stdin')
+    review.add_argument('--output', type=Path, help='Private JSON sidecar (file-backed inputs only)')
+    review.add_argument('--replay', type=Path, help='Replay saved review sidecar')
+    review.add_argument('--format', choices=('json', 'text'), default='json')
+    review.add_argument('--fail-on', choices=('block', 'review', 'none'), default='block')
     for name in ('SessionStart', 'UserPromptSubmit', 'PreToolUse', 'SubagentStop', 'Stop'):
         sub.add_parser(name)
     args = parser.parse_args()
@@ -1765,7 +2624,10 @@ if __name__ == '__main__':
             register_finish(args, render_draft[args.command][1] if args.command in render_draft else None)
         if args.command in ('finish', 'publish-reading'):
             result = finish(args.worksheet, sys.stdin.buffer.read().decode('utf-8'), args.session, args.inspect,
-                            include_body=publish or args.body, claim_path=args.claim_record, claim_format=args.format)
+                            include_body=publish or args.body, claim_path=args.claim_record, claim_format=args.format,
+                            revision_request=revision_json_read(Path(args.worksheet).resolve().parent.parent,
+                                                               args.revise_check) if args.revise_check else None,
+                            revision_output=args.revision_output)
         elif args.command in render_draft:
             draft = json.loads(args.draft.read_text(encoding='utf-8'))
             body = render_draft[args.command][0](draft)
@@ -1775,6 +2637,28 @@ if __name__ == '__main__':
         elif args.command == 'bind-worksheet':
             result = bind_worksheet(args.worksheet, args.session, create=args.create,
                                     generation=args.generation, store=args.store)
+        elif args.command == 'revise-check':
+            try:
+                root = args.root.resolve(strict=True)
+                if args.replay:
+                    if args.request or args.output:
+                        raise ValueError('replay takes only a saved review')
+                    result = revision_replay(root, revision_json_read(root, args.replay))
+                    code = 0 if result['status'] == 'matched' else 2
+                else:
+                    request = (revision_json_read(root, args.request) if args.request
+                               else json.loads(sys.stdin.buffer.read().decode('utf-8')))
+                    result = revise_check(root, request)
+                    if args.output:
+                        revision_save(root, args.output, result)
+                    code = revision_review_exit(result, args.fail_on)
+            except (OSError, ValueError, TypeError, KeyError, AttributeError):
+                result, code = {'format': REVISION_REVIEW_FORMAT, 'status': 'error',
+                                'reason': 'invalid-or-unavailable-revision-input'}, 2
+            display = (revision_render(result) if args.format == 'text' and 'candidate_index' in result
+                       else revision_json(result))
+            sys.stdout.buffer.write((display + '\n').encode('utf-8'))
+            sys.exit(code)
         elif args.command == 'revision':
             try:
                 request = json.loads(sys.stdin.buffer.read().decode('utf-8'))

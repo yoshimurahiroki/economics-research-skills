@@ -3009,6 +3009,169 @@
       "required": ["kind", "format_version", "input_sha256", "passed"],
       "additionalProperties": false
     },
+    "WritingCheckpoint": {
+      "description": "Schema-1 private checkpoint. Schema 0 with the same layout is accepted only by record check/migrate; migration preserves the original file. Content hashes and cross-record references are verified by ParagraphRun.",
+      "type": "object",
+      "properties": {
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "state": {
+          "type": "object",
+          "properties": {
+            "schema_version": {"const": 1},
+            "source_origin": {"const": "own"},
+            "run_id": {"type": "string", "minLength": 1},
+            "request": {"type": "string", "minLength": 1},
+            "request_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "rules_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "blueprint": {"$ref": "#/$defs/GlobalWritingBlueprint"},
+            "paragraphs": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "paragraph_id": {"type": "string", "minLength": 1},
+                  "spec": {"$ref": "#/$defs/ParagraphSpecification"},
+                  "spec_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                  "text": {"type": ["string", "null"]},
+                  "text_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"}
+                },
+                "required": ["paragraph_id", "spec", "spec_sha256", "text", "text_sha256"]
+              }
+            },
+            "sources": {"$ref": "#/$defs/ParagraphPacketCommon/properties/sources"},
+            "design_history": {"type": "array", "items": {"$ref": "#/$defs/DesignSnapshot"}},
+            "manuscript_versions": {"type": "array", "items": {"$ref": "#/$defs/ManuscriptVersion"}},
+            "metadata_versions": {"type": "array", "items": {"$ref": "#/$defs/MetadataVersion"}},
+            "sentence_annotations": {"$ref": "#/$defs/SentenceAnnotations"},
+            "writing_review": {"$ref": "#/$defs/WritingReviewHistory"},
+            "final_checks": {"type": "array", "items": {"$ref": "#/$defs/FinalCheckRecord"}},
+            "final_check_config": {"$ref": "#/$defs/FinalCheckConfig"}
+          },
+          "required": ["schema_version", "run_id", "request", "request_sha256", "authority", "author_id",
+                       "operation", "blueprint", "sources", "rules", "rules_sha256", "execution_kind",
+                       "original_paragraphs", "editable_ids", "paragraphs", "sections", "argument_review",
+                       "manuscript", "events", "lifecycle", "publication_status"]
+        }
+      },
+      "required": ["sha256", "state"],
+      "additionalProperties": false
+    },
+    "WritingBundleUnit": {
+      "description": "Shareable unit projection. Private intentions, source bodies, and review history are excluded.",
+      "type": "object",
+      "properties": {
+        "unit_id": {"type": "string", "minLength": 1},
+        "generation": {"type": "integer", "minimum": 1},
+        "kind": {"enum": ["sentence", "heading", "display-math", "table", "figure", "code", "quote", "list", "footnote", "raw"]},
+        "paragraph_id": {"type": "string", "minLength": 1},
+        "parent_id": {"type": ["string", "null"]},
+        "text": {"type": "string"},
+        "separator": {"type": "string", "pattern": "^\\s*$"},
+        "source_span": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "properties": {
+                "start": {"type": "integer", "minimum": 0},
+                "end": {"type": "integer", "minimum": 0},
+                "byte_start": {"type": "integer", "minimum": 0},
+                "byte_end": {"type": "integer", "minimum": 0}
+              },
+              "required": ["start", "end", "byte_start", "byte_end"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "attributes": {
+          "type": "object",
+          "properties": {
+            "label": {"type": "string", "minLength": 1},
+            "level": {"type": "integer", "minimum": 1, "maximum": 6},
+            "ordered": {"type": "boolean"},
+            "inline": {"type": "boolean"},
+            "footnote_refs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+            "exhibit_id": {"type": "string", "minLength": 1},
+            "saved_result_id": {"type": "string", "minLength": 1},
+            "body": {"type": "string", "minLength": 1}
+          },
+          "additionalProperties": false
+        },
+        "source_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "properties": {
+              "source_id": {"type": "string", "minLength": 1},
+              "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+            },
+            "required": ["source_id", "source_sha256"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["unit_id", "generation", "kind", "paragraph_id", "parent_id", "text", "separator",
+                   "source_span", "attributes", "source_refs"],
+      "additionalProperties": false
+    },
+    "WritingBundleRecord": {
+      "description": "Version-1 selected writing projection, never an author checkpoint. reproduction.verify checks inventory and paragraph.validate_writing_bundle_record resolves all included IDs and renders the body.",
+      "type": "object",
+      "properties": {
+        "schema_version": {"const": 1},
+        "source_origin": {"const": "shared"},
+        "document_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,200}$"},
+        "revision": {"type": "integer", "minimum": 1},
+        "revision_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "unit_revision": {"type": "integer", "minimum": 1},
+        "unit_revision_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "author_id": {"type": "string", "minLength": 1},
+        "authority": {"type": "string", "minLength": 1},
+        "reuse": {"enum": ["review-only", "cited-reference"]},
+        "format": {"enum": ["markdown", "quarto", "latex"]},
+        "body_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "paragraph_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "sources": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
+        "units": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/WritingBundleUnit"}},
+        "reviewer_responses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "comment_id": {"type": "string", "minLength": 1},
+              "unit_id": {"type": "string", "minLength": 1},
+              "generation": {"type": "integer", "minimum": 1},
+              "reason": {"type": "string", "minLength": 1}
+            },
+            "required": ["comment_id", "unit_id", "generation", "reason"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["schema_version", "source_origin", "document_id", "revision", "revision_sha256",
+                   "unit_revision", "unit_revision_sha256", "author_id", "authority", "reuse", "format",
+                   "body_sha256", "paragraph_ids", "sources", "units", "reviewer_responses"],
+      "additionalProperties": false
+    },
+    "WritingBundleReceipt": {
+      "description": "Separate local provenance record bound to the unchanged received inventory. It cannot be promoted to an own-author example.",
+      "type": "object",
+      "properties": {
+        "source_origin": {"const": "received"},
+        "document_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,200}$"},
+        "revision": {"type": "integer", "minimum": 1},
+        "revision_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "author_id": {"type": "string", "minLength": 1},
+        "authority": {"type": "string", "minLength": 1},
+        "reuse": {"enum": ["review-only", "cited-reference"]},
+        "inventory_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "verification": {"const": "verified"}
+      },
+      "required": ["source_origin", "document_id", "revision", "revision_sha256", "author_id",
+                   "authority", "reuse", "inventory_sha256", "verification"],
+      "additionalProperties": false
+    },
     "RecordFinding": {
       "type": "object",
       "description": "Machine-readable writing-record integrity finding. Null unit coordinates denote a finding for the entire record.",

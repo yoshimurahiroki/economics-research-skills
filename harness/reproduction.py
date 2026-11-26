@@ -12,6 +12,9 @@ reports selected runtime closures and resource bounds; `restore` creates an isol
 Python environment from pinned inputs and recorded versions; `reproduce` replays
 into a temporary project or a new persistent `--output` directory. `--python`
 selects the restored interpreter and `--workers` bounds common thread settings.
+For coauthor review, `writing-build` selects a registered manuscript revision
+and an explicit paragraph and source scope. `verify` checks writing bundles
+with the same inventory; `restore --root` receives a verified copy under work/.
 """
 import argparse
 import csv
@@ -33,6 +36,12 @@ import state
 
 HELPERS = ('research.py', 'state.py', 'local_checks.py', 'reproduction.py')
 LEARNING_HELPERS = ('experience.py', 'native_check.py', 'requirements_check.py', 'policy_assets.py', 'argument.py')
+WRITING_MAX_FILES = 1024
+WRITING_MAX_TOTAL = 200 * 1024 * 1024
+WRITING_MAX_FILE = state.gate.MAX_BYTES
+WRITING_FORMATS = {'markdown': 'md', 'quarto': 'qmd', 'latex': 'tex'}
+WRITING_ATTACHMENT_KINDS = {'source', 'figure', 'table', 'appendix'}
+WRITING_RECEIVED = 'work/writing-received'
 
 
 def require(condition, message):
@@ -166,12 +175,289 @@ def package_inventory(root):
 def verify(package):
     package = package.absolute()
     require(package.is_dir() and not any(p.is_symlink() for p in (package, *package.parents)), 'Invalid package directory')
-    record = json.loads(read(package, 'inventory.json'))
+    record = state.gate.parse_json(read(package, 'inventory.json'))
+    require(isinstance(record, dict), 'Invalid package inventory')
+    if record.get('kind') == 'writing':
+        paths, directories = _writing_preflight(package)
+        require(set(record) == {'kind', 'schema_version', 'files', 'executables'}
+                and type(record['schema_version']) is int and record['schema_version'] == 1
+                and isinstance(record['files'], dict) and record['executables'] == [],
+                'Invalid writing bundle inventory')
+        require(set(record['files']) | {'inventory.json'} == paths and
+                all(state.gate.hexhash(value) for value in record['files'].values()),
+                'Writing bundle inventory paths or hashes differ')
+    else:
+        require('kind' not in record and not os.path.lexists(package / 'writing.json'),
+                'Unsupported package kind or missing writing inventory kind')
     actual = package_inventory(package)
     require(actual['files'] == record['files'], 'Package inventory differs from current files')
     if 'executables' in record:
         require(actual['executables'] == record['executables'], 'Package executable bits differ from inventory')
+    if record.get('kind') == 'writing':
+        _verify_writing_manifest(package, record, directories)
     return record
+
+
+def _writing_root(value):
+    path = Path(value).absolute()
+    require(path.is_dir() and not any(p.is_symlink() for p in (path, *path.parents)),
+            'Invalid writing project root')
+    return path.resolve(strict=True)
+
+
+def _writing_file(path):
+    info = path.lstat()
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, 'Writing bundle requires regular, unlinked files')
+    require(info.st_size <= WRITING_MAX_FILE, 'Writing bundle file exceeds byte limit')
+    return info
+
+
+def _writing_preflight(package):
+    """Inspect entry types, names and declared sizes before any inventory hash."""
+    paths, directories, total = set(), set(), 0
+    for directory, dirs, files in os.walk(package, followlinks=False):
+        for name in dirs:
+            path = Path(directory) / name
+            rel = path.relative_to(package).as_posix()
+            require(stat.S_ISDIR(path.lstat().st_mode) and rel == 'attachments',
+                    'Unexpected writing bundle directory or link')
+            directories.add(rel)
+        for name in files:
+            path = Path(directory) / name
+            rel = state.gate.safe_relative(path.relative_to(package).as_posix())
+            info = _writing_file(path)
+            require(not info.st_mode & (stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH),
+                    'Executable writing bundle file is not allowed')
+            paths.add(rel)
+            total += info.st_size
+            require(len(paths) <= WRITING_MAX_FILES and total <= WRITING_MAX_TOTAL,
+                    'Writing bundle entry or byte limit exceeded')
+    return paths, directories
+
+
+def _attachment_path(ident):
+    require(isinstance(ident, str) and re.fullmatch(r'[A-Za-z0-9_-]{1,120}(?:\.[A-Za-z0-9]{1,12})?', ident),
+            'Invalid writing attachment ID')
+    return 'attachments/' + ident
+
+
+def _attachment_rows(rows, sources, *, packaged):
+    require(isinstance(rows, list) and len(rows) <= WRITING_MAX_FILES - 4,
+            'Invalid or excessive writing attachment selection')
+    seen, paths = set(), set()
+    for row in rows:
+        require(isinstance(row, dict) and set(row) == {'id', 'kind', 'source_id', 'path', 'sha256'},
+                'Writing attachment fields differ')
+        path = _attachment_path(row['id'])
+        key = row['id'].casefold()
+        require(key not in seen, 'Duplicate writing attachment ID')
+        seen.add(key)
+        require(isinstance(row['kind'], str) and row['kind'] in WRITING_ATTACHMENT_KINDS
+                and isinstance(row['source_id'], str) and row['source_id'] in sources
+                and state.gate.hexhash(row['sha256']), 'Unapproved writing attachment or source')
+        selected = state.gate.safe_relative(row['path'])
+        require(selected not in paths, 'Duplicate writing attachment path')
+        paths.add(selected)
+        if packaged:
+            require(selected == path, 'Writing attachment path differs from its ID')
+        else:
+            parts = selected.split('/')
+            folded = [part.casefold() for part in parts]
+            require(len(parts) >= 2 and parts[0] in ('work', 'data')
+                    and not any(part.startswith('.') or part.endswith('.lock') for part in folded)
+                    and not set(folded[1:]) & {'writing', 'writing-received', 'private-config', 'secrets'}
+                    and folded[-1] != 'paragraph-state.json'
+                    and not (folded[0] == 'work' and folded[1] == 'ops'),
+                    'Writing attachment is outside admitted data/work paths')
+        yield row, path
+
+
+def _check_attachment_contents(snapshot):
+    """Do not publish a renamed full writing checkpoint or a received bundle record."""
+    if not snapshot[:min(4096, snapshot.size)].lstrip().startswith(b'{'):
+        return
+    try:
+        value = state.gate.parse_json(snapshot[:snapshot.size])
+    except ValueError:
+        return
+    if isinstance(value, dict):
+        run = value.get('state')
+        require(not (isinstance(run, dict) and {'paragraphs', 'blueprint', 'sources'} <= set(run)
+                     or {'paragraphs', 'blueprint', 'sources'} <= set(value)
+                     or value.get('source_origin') in ('shared', 'received')),
+                'Writing checkpoints and bundle records are not admitted attachments')
+
+
+def _writing_manifest(package):
+    record = state.gate.parse_json(read(package, 'writing.json'))
+    require(isinstance(record, dict) and isinstance(record.get('format'), str)
+            and record['format'] in WRITING_FORMATS, 'Invalid writing manuscript format')
+    manuscript = 'manuscript.' + WRITING_FORMATS[record['format']]
+    return record, manuscript
+
+
+def _verify_writing_manifest(package, inventory, directories):
+    import paragraph
+    record, manuscript = _writing_manifest(package)
+    body = read(package, manuscript).decode('utf-8')
+    paragraph.validate_writing_bundle_record(record, body)
+    attachments = state.gate.parse_json(read(package, 'attachments.json'))
+    expected = {'writing.json', manuscript, 'attachments.json'}
+    for row, path in _attachment_rows(attachments, record['sources'], packaged=True):
+        require(inventory['files'].get(path) == row['sha256'], 'Writing attachment hash differs')
+        snapshot = state.gate.file_snapshot(package / path)
+        require(snapshot.sha256 == row['sha256'], 'Writing attachment changed during verification')
+        _check_attachment_contents(snapshot)
+        expected.add(path)
+    require(set(inventory['files']) == expected and directories == ({'attachments'} if attachments else set()),
+            'Writing bundle contains undeclared files or directories')
+
+
+def build_writing_bundle(root, config, target):
+    """Build an approved single-revision review bundle, never a full checkpoint."""
+    import paragraph
+    root, target = _writing_root(root), Path(target).absolute()
+    require(target.parent.is_dir() and not any(p.is_symlink() for p in (target, *target.parents))
+            and not target.exists(), 'Invalid or existing writing bundle destination')
+    fields = {
+        'document_id', 'revision', 'unit_revision', 'paragraph_ids', 'allow_sources',
+        'author_id', 'authority', 'reuse', 'attachments'}
+    require(isinstance(config, dict) and fields <= set(config) <= fields | {'reviewer_comment_ids'},
+            'Writing bundle selection fields differ')
+    if 'reviewer_comment_ids' in config:
+        comments = config['reviewer_comment_ids']
+        require(isinstance(comments, list) and all(isinstance(comment, str) for comment in comments),
+                'Select reviewer comments as an explicit ID list')
+    docid = config['document_id']
+    require(isinstance(docid, str) and re.fullmatch(r'[A-Za-z0-9_-]{1,200}', docid),
+            'Invalid writing document ID')
+    index = paragraph._private_path(root, paragraph.WRITING_INDEX)
+    with paragraph._index_lock(index):
+        entry, run = paragraph._registered_document(root, docid)
+        require(type(config['revision']) is int and 0 < config['revision'] <= entry['revision'],
+                'Writing bundle revision is not registered')
+        record, body = run.writing_bundle_record(**{key: value for key, value in config.items()
+                                                   if key not in ('document_id', 'attachments')})
+        paragraph.validate_writing_bundle_record(record, body)
+        require(record['document_id'] == docid and record['revision'] == config['revision'],
+                'Writing bundle revision selection differs')
+        attachments, snapshots = [], {}
+        total = 0
+        for row, path in _attachment_rows(config['attachments'], record['sources'], packaged=False):
+            source = root / state.relative(root, row['path'])
+            info = _writing_file(source)
+            require(not info.st_mode & (stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH),
+                    'Executable source is not a writing attachment')
+            total += info.st_size
+            require(total <= WRITING_MAX_TOTAL, 'Writing bundle byte limit exceeded')
+            snapshot = state.gate.file_snapshot(source)
+            require(snapshot.sha256 == row['sha256'] and snapshot.size == info.st_size,
+                    'Writing attachment changed or is not the approved version')
+            _check_attachment_contents(snapshot)
+            snapshots[path] = snapshot
+            attachments.append({**row, 'path': path})
+        payload = {'writing.json': dump(record), 'attachments.json': dump(attachments),
+                   'manuscript.' + WRITING_FORMATS[record['format']]: body.encode('utf-8')}
+        require(all(len(raw) <= WRITING_MAX_FILE for raw in payload.values())
+                and total + sum(map(len, payload.values())) <= WRITING_MAX_TOTAL,
+                'Writing bundle byte limit exceeded')
+        staging = Path(tempfile.mkdtemp(prefix='.' + target.name + '-', dir=target.parent))
+        try:
+            for name, raw in payload.items():
+                (staging / name).write_bytes(raw)
+            for name, snapshot in snapshots.items():
+                path = staging / name
+                path.parent.mkdir(exist_ok=True)
+                with path.open('xb') as handle:
+                    state.gate.write_content(handle, snapshot)
+            _writing_preflight(staging)
+            inventory = {'kind': 'writing', 'schema_version': 1, **package_inventory(staging)}
+            (staging / 'inventory.json').write_bytes(dump(inventory))
+            verify(staging)
+            require(all(state.gate.file_snapshot(snapshot.path).sha256 == snapshot.sha256
+                        for snapshot in snapshots.values()), 'Writing attachment changed during copy')
+            state.gate.atomic_publish(staging, target)
+        finally:
+            if staging.exists():
+                shutil.rmtree(staging)
+    return {'package': str(target), 'kind': 'writing', 'document_id': docid,
+            'revision': record['revision'], 'files': len(inventory['files']) + 1}
+
+
+def _received_receipt(package):
+    inventory_raw = read(package, 'inventory.json')
+    inventory = verify(package)
+    require(inventory.get('kind') == 'writing' and state.gate.parse_json(inventory_raw) == inventory,
+            'Received input is not a stable writing bundle')
+    record, _ = _writing_manifest(package)
+    receipt = {key: record[key] for key in ('document_id', 'revision', 'revision_sha256',
+                                            'author_id', 'authority', 'reuse')}
+    receipt.update(source_origin='received', inventory_sha256=state.gate.sha(inventory_raw),
+                   verification='verified')
+    return receipt, inventory, inventory_raw
+
+
+def verify_received_writing_bundle(path):
+    """Check the local provenance as well as the unchanged received inventory."""
+    path = _writing_root(path)
+    require({p.name for p in path.iterdir()} == {'bundle', 'receipt.json'},
+            'Received writing record layout differs')
+    _writing_file(path / 'receipt.json')
+    receipt = state.gate.parse_json(read(path, 'receipt.json'))
+    actual, _, _ = _received_receipt(path / 'bundle')
+    require(receipt == actual, 'Received writing provenance differs')
+    return receipt
+
+
+def restore_writing_bundle(package, root):
+    """Stage, verify and receive a bundle without modifying the original record."""
+    import paragraph
+    root, package = _writing_root(root), Path(package).absolute()
+    require(not any(p.name.casefold() == 'writing-received' and p.parent.name.casefold() == 'work'
+                    for p in (package, *package.parents)),
+            'A local received writing record is not a new sharing authorization')
+    receipt, inventory, inventory_raw = _received_receipt(package)
+    docid = receipt['document_id']
+    require(isinstance(docid, str) and re.fullmatch(r'[A-Za-z0-9_-]{1,200}', docid),
+            'Invalid received document ID')
+    index = paragraph._private_path(root, paragraph.WRITING_INDEX)
+    target = paragraph._private_path(root, f'{WRITING_RECEIVED}/{docid}')
+    with paragraph._index_lock(index):
+        require(not any(row['document_id'].casefold() == docid.casefold() for row in paragraph.list_documents(root)),
+                'Received document ID collides with a registered document')
+        own_dir = index.parent
+        require(not any(path.name.casefold() == docid.casefold() for path in own_dir.iterdir()),
+                'Received document ID collides with a local writing record')
+        target.parent.mkdir(parents=True, exist_ok=True)
+        require(not any(path.name.casefold() == docid.casefold() for path in target.parent.iterdir()),
+                'Received document ID already exists')
+        staging = Path(tempfile.mkdtemp(prefix='.' + docid + '-', dir=target.parent))
+        try:
+            bundle = staging / 'bundle'
+            bundle.mkdir()
+            (bundle / 'inventory.json').write_bytes(inventory_raw)
+            total = len(inventory_raw)
+            for name, digest in inventory['files'].items():
+                source = package / state.relative(package, name)
+                info = _writing_file(source)
+                total += info.st_size
+                require(total <= WRITING_MAX_TOTAL, 'Received writing bundle byte limit exceeded')
+                snapshot = state.gate.file_snapshot(source)
+                require(snapshot.sha256 == digest and snapshot.size == info.st_size,
+                        'Writing bundle changed during receipt')
+                dest = bundle / name
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with dest.open('xb') as handle:
+                    state.gate.write_content(handle, snapshot)
+            (staging / 'receipt.json').write_bytes(dump(receipt))
+            require(verify_received_writing_bundle(staging) == receipt, 'Received writing record verification differs')
+            require(verify(package) == inventory and read(package, 'inventory.json') == inventory_raw,
+                    'Writing bundle changed during receipt')
+            state.gate.atomic_publish(staging, target)
+        finally:
+            if staging.exists():
+                shutil.rmtree(staging)
+    return {'path': str(target), **receipt}
 
 
 def with_interpreter(stage, executable, recorded=None):
@@ -621,7 +907,8 @@ def available_resources(device, requested_workers, memory_per_worker_mb, minimum
 
 def environment(package, device='cpu', workers=1, memory_per_worker_mb=0, minimum_memory_mb=0, python=None,
                 *, inspect_available=True):
-    package = package.absolute(); verify(package)
+    package = package.absolute()
+    require(verify(package).get('kind') != 'writing', 'Writing bundles have no executable research environment')
     root = package/'project'; manifest = json.loads(read(root, 'manifest.json'))
     metadata = json.loads(read(package, 'metadata.json'))
     resources = available_resources(device, workers, memory_per_worker_mb, minimum_memory_mb)
@@ -680,7 +967,11 @@ def environment(package, device='cpu', workers=1, memory_per_worker_mb=0, minimu
             'python_git_sources': [git_sources[name] for name in sorted(git_sources)]}
 
 
-def restore(package, target, python):
+def restore(package, target=None, python=None, *, root=None):
+    if root is not None:
+        require(target is None and python is None, 'Writing receipt requires only a project root')
+        return restore_writing_bundle(package, root)
+    require(target is not None and python is not None, 'Environment restore requires output and Python')
     package = package.absolute(); target = target.absolute()
     require(target.parent.is_dir() and not any(p.is_symlink() for p in (target, *target.parents)), 'Invalid environment destination')
     require(not target.exists(), 'Environment destination already exists')
@@ -807,6 +1098,10 @@ def main():
     b.add_argument('--store', default='.agents/state/team.json')
     b.add_argument('--config', required=True)
     b.add_argument('target', type=Path)
+    writing_build = sub.add_parser('writing-build', help='Build a selectively disclosed writing bundle')
+    writing_build.add_argument('--root', type=Path, required=True)
+    writing_build.add_argument('--config', required=True)
+    writing_build.add_argument('target', type=Path)
     v = sub.add_parser('verify'); v.add_argument('package', type=Path)
     r = sub.add_parser('reproduce'); r.add_argument('package', type=Path); r.add_argument('--output', type=Path)
     r.add_argument('--python', type=Path); r.add_argument('--device', choices=('cpu', 'gpu'), default='cpu')
@@ -817,7 +1112,8 @@ def main():
     e.add_argument('--memory-per-worker-mb', type=int, default=0); e.add_argument('--minimum-memory-mb', type=int, default=0)
     e.add_argument('--python', type=Path)
     restore_parser = sub.add_parser('restore'); restore_parser.add_argument('package', type=Path)
-    restore_parser.add_argument('--python', type=Path, required=True); restore_parser.add_argument('--output', type=Path, required=True)
+    restore_parser.add_argument('--python', type=Path); restore_parser.add_argument('--output', type=Path)
+    restore_parser.add_argument('--root', type=Path, help='Receive a writing bundle into project work/')
     args = parser.parse_args()
     if args.command == 'compare':
         try:
@@ -833,6 +1129,12 @@ def main():
         config = json.loads(state.gate.regular_bytes(config_path if config_path.is_absolute() else root / state.relative(root, args.config)))
         with state.locked(root / '.agents/state/.research-runner.json'):
             result = build(root, args.store, config, args.target)
+    elif args.command == 'writing-build':
+        root = _writing_root(args.root)
+        config_path = Path(args.config)
+        config = state.gate.parse_json(state.gate.regular_bytes(
+            config_path if config_path.is_absolute() else root / state.relative(root, args.config)))
+        result = build_writing_bundle(root, config, args.target)
     else:
         if args.command == 'verify':
             result = verify(args.package)
@@ -842,7 +1144,7 @@ def main():
         elif args.command == 'environment':
             result = environment(args.package, args.device, args.workers, args.memory_per_worker_mb, args.minimum_memory_mb, args.python)
         else:
-            result = restore(args.package, args.output, args.python)
+            result = restore(args.package, args.output, args.python, root=args.root)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 

@@ -320,7 +320,8 @@ def state_path(session):
 
 def load_state(session):
     try:
-        return json.loads(state_path(session).read_text(encoding='utf-8'))
+        value = json.loads(state_path(session).read_text(encoding='utf-8'))
+        return value if isinstance(value, dict) else {'start': 0.0, 'blocks': 0}
     except Exception:
         return {'start': 0.0, 'blocks': 0}
 
@@ -332,6 +333,116 @@ def save_state(session, state):
         path.write_text(json.dumps(state), encoding='utf-8')
     except Exception:
         pass
+
+
+REVISION_REQUEST = re.compile(
+    r'^\s*(?:\{#econ\}\s*)?[/$]?econ-writing(?:[: ]+)revise(?=\s|$)', re.I)
+
+
+def revision_prompt_payload(payload):
+    """Map an explicit native-host prompt to the structured registration request.
+
+    For example: econ-writing revise "work/paper draft.md" followed by a
+    revision: {"task_id":"paper-review","draft":"work/paper draft.md"} line.
+    A record mentioned outside that operation does not initiate registration.
+    """
+    prompt = payload.get('prompt')
+    match = REVISION_REQUEST.match(prompt) if isinstance(prompt, str) else None
+    if not match or 'revision' in payload:
+        return payload
+    records = list(conduct.records(prompt, 'revision'))
+    if not records:
+        return payload
+    if len(records) != 1 or not records[0]:
+        return {**payload, 'revision': {'action': 'invalid'}}
+    options = dict(records[0])
+    command_target = prompt[match.end():].split('\n', 1)[0].strip()
+    action = options.setdefault('action', 'end' if command_target == 'end' else 'start')
+    if command_target == 'end':
+        if action != 'end':
+            return {**payload, 'revision': {'action': 'invalid'}}
+    elif command_target:
+        if command_target[0] in ('"', "'", '`'):
+            end = command_target.find(command_target[0], 1)
+            if end < 0 or command_target[end + 1:].strip():
+                return {**payload, 'revision': {'action': 'invalid'}}
+            command_target = command_target[1:end]
+        if action != 'start' or options.get('original', command_target) != command_target:
+            return {**payload, 'revision': {'action': 'invalid'}}
+        options['original'] = command_target
+    return {**payload, 'revision': options}
+
+
+def revision_hook(event, root, state, payload, *, store=None):
+    """Use the existing task binding; never make a revision check a global gate."""
+    if event not in {'UserPromptSubmit', 'Stop', 'PreToolUse', 'Finish', 'Revision'}:
+        return {}
+    request = payload.get('revision')
+    explicit = isinstance(request, dict) or (event == 'UserPromptSubmit' and REVISION_REQUEST.match(
+        str(payload.get('prompt') or '')))
+    registered = state.get('revision_task_id') or state.get('revision_registrations')
+    if not (explicit or registered or state.get('state_binding') or state.get('active_task')):
+        return {}
+    try:
+        root = Path(root).resolve()
+        module = conduct.load_component('codex_hooks')
+        report = module.revision_event(event, root, state, payload, store=store)
+        if not isinstance(report, dict) or report.get('status') == 'no-op':
+            return {}
+        if report.get('status') == 'error' and not (explicit or registered):
+            return {}
+        return report
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, ImportError, RuntimeError, StopIteration):
+        # Never echo an exception from a private manuscript, source or payload.
+        return {'status': 'error', 'reason': 'revision-hook-failed'} if explicit or registered else {}
+
+
+def revision_previous_body(state, cwd, payload):
+    """For an explicit revise, reuse the preceding verified answer, not a new snapshot."""
+    request = payload.get('revision')
+    prompt = str(payload.get('prompt') or '')
+    match = REVISION_REQUEST.match(prompt)
+    explicit = (request.get('action') == 'start' if isinstance(request, dict)
+                else match and not prompt[match.end():].split('\n', 1)[0].strip())
+    if (not explicit or payload.get('previous_body') is not None
+            or isinstance(request, dict) and any(request.get(key) is not None
+                     for key in ('original', 'previous_body', 'sources', 'source_bodies', 'document_id'))
+            or state.get('project') != str(Path(cwd).resolve()) or not state.get('worksheet')):
+        return payload
+    try:
+        worksheet = Path(state['worksheet']).resolve()
+        root = Path(cwd).resolve()
+        if not worksheet.is_relative_to(root):
+            return payload
+        answer, receipt = answer_paths(worksheet)
+        if any(not path.resolve().is_relative_to(root) for path in (answer, receipt)) or answer_problem(worksheet):
+            return payload
+        body = answer.read_bytes().decode('utf-8')
+        if isinstance(request, dict):
+            return {**payload, 'revision': {**request, 'previous_body': body}}
+        return {**payload, 'previous_body': body}
+    except (OSError, ValueError, TypeError):
+        return payload
+
+
+def revision_response(event, result, revision):
+    """Append an advisory observation without replacing prior hook decisions."""
+    if not revision:
+        return result
+    message = 'Revision check: ' + json.dumps(revision, ensure_ascii=False)
+    result = {**result, 'revision': revision}
+    if event == 'UserPromptSubmit':
+        output = result.setdefault('hookSpecificOutput', {'hookEventName': event})
+        output['additionalContext'] = '\n'.join(filter(None, (output.get('additionalContext'), message)))
+    elif event == 'Stop':
+        result['systemMessage'] = '\n'.join(filter(None, (result.get('systemMessage'), message)))
+    elif event == 'PreToolUse' and revision.get('status') in {'mismatch', 'unverified', 'ambiguous'}:
+        # Only a related, explicit submission yields these statuses. An exact
+        # match never grants posting permission or overrides an existing denial.
+        output = result.setdefault('hookSpecificOutput', {'hookEventName': event})
+        if output.get('permissionDecision') != 'deny':
+            output.update(permissionDecision='deny', permissionDecisionReason=message)
+    return result
 
 
 def sections(text):
@@ -1201,8 +1312,11 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
         if edit_target:
             claim_record.record_reading(edit_target, body)
     bind_worksheet(worksheet, session)
+    state = load_state(session)
+    revision = revision_hook('Finish', Path(state.get('project', worksheet.parent.parent)), state, {})
     return {'status': 'finished', 'worksheet': str(worksheet), 'answer_path': str(answer),
             'receipt_path': str(receipt), **record, **inspection,
+            **({'revision': revision} if revision else {}),
             **({'body': body} if include_body else {}),
             **({'structure_details': structure_details} if structure_details else {}),
             'action': 'Return the complete saved body.'}
@@ -1367,9 +1481,18 @@ def outlet_accept(delivery, session, state, message):
 def main(event):
     conduct.REUSE = {}
     try:
-        payload = json.load(sys.stdin)
-    except Exception:
+        raw = getattr(sys.stdin, 'buffer', sys.stdin).read()
+        payload = json.loads(raw.decode('utf-8-sig') if isinstance(raw, bytes) else raw)
+        if not isinstance(payload, dict):
+            payload = {}
+    except (OSError, ValueError, UnicodeError):
         payload = {}
+    revision = {}
+    result = handle_event(event, payload, revision)
+    return revision_response(event, result, revision)
+
+
+def handle_event(event, payload, revision):
     session = payload.get('session_id') or 'default'
     cwd = payload.get('cwd') or os.getcwd()
     state = load_state(session)
@@ -1384,6 +1507,7 @@ def main(event):
         except OSError:
             pass
     if event == 'UserPromptSubmit':
+        payload = revision_previous_body(state, cwd, revision_prompt_payload(payload))
         prompt = str(payload.get('prompt') or '')
         depth = depth_requested(prompt)
         if not role and depth:
@@ -1422,8 +1546,17 @@ def main(event):
         requested = payload.get('continues_task')
         continuation = bool(re.match(r'^(?:(?:continue|resume|pause|as agreed|same branch)\b|'
                                      r'続けて|続行|再開|中断|ここで止めて|引き続き|同じ枝)', prompt.strip(), re.I))
+        revision_request = payload.get('revision')
+        revise_match = REVISION_REQUEST.match(prompt)
+        revision_continuation = (
+            state.get('revision_task_id') and state.get('project') == str(Path(cwd).resolve()) and
+            (isinstance(revision_request, dict) and revision_request.get('action') in {'end', 'status'}
+             and revision_request.get('task_id', state['revision_task_id']) == state['revision_task_id']
+             or revise_match and prompt[revise_match.end():].strip() == 'end'))
         if isinstance(requested, str) and (requested in tasks or requested == last):
             key = requested
+        elif last and revision_continuation:
+            key = last
         elif last and state.get('scope') == role and (continuation or
                 state.get('waiting_for_target') and state.get('project') == str(Path(cwd).resolve())):
             key = last
@@ -1469,7 +1602,11 @@ def main(event):
         state['progress_files'] = conduct.progress_snapshot(prompt, cwd)
         conduct.open_scope(state['project'], prompt, pause=state['pause'], question=state['question_prompt'])
         state['turn_start'] = time.time()
+        revision.update(revision_hook(event, cwd, state, payload))
         save_state(session, state)
+    elif event == 'PreToolUse' or event == 'Stop' and not state.get('pause'):
+        # Stop returns the observation alongside the existing finish/report decision.
+        revision.update(revision_hook(event, cwd, state, payload))
     role = role or state.get('scope', 'research')
     if event in ('SessionStart', 'UserPromptSubmit'):
         context = context_fragments(role, cwd, session, state, event, payload)
@@ -1615,6 +1752,10 @@ if __name__ == '__main__':
         if name != 'bind-worksheet':
             child.add_argument('--inspect', action='store_true')
             child.add_argument('--body', action='store_true', help='Include the saved body in the finish response')
+    revision = sub.add_parser('revision', help='Operate on an explicitly registered revision in the existing task store (UTF-8 JSON stdin)')
+    revision.add_argument('--session', required=True)
+    revision.add_argument('--root', type=Path, default=Path.cwd())
+    revision.add_argument('--store', help='Existing root-relative task state store')
     for name in ('SessionStart', 'UserPromptSubmit', 'PreToolUse', 'SubagentStop', 'Stop'):
         sub.add_parser(name)
     args = parser.parse_args()
@@ -1634,6 +1775,20 @@ if __name__ == '__main__':
         elif args.command == 'bind-worksheet':
             result = bind_worksheet(args.worksheet, args.session, create=args.create,
                                     generation=args.generation, store=args.store)
+        elif args.command == 'revision':
+            try:
+                request = json.loads(sys.stdin.buffer.read().decode('utf-8'))
+                if not isinstance(request, dict):
+                    raise ValueError('expected an object')
+            except (OSError, ValueError, UnicodeError):
+                result = {'status': 'error', 'reason': 'revision-input-invalid'}
+            else:
+                state = load_state(args.session)
+                before = dict(state)
+                result = revision_hook('Revision', args.root, state, {'revision': request}, store=args.store)
+                if state != before:
+                    save_state(args.session, state)
+                result = result or {'status': 'no-op'}
         else:
             result = main(args.command)
         if publish:
@@ -1641,9 +1796,9 @@ if __name__ == '__main__':
             if args.inspect:
                 print(json.dumps(result, ensure_ascii=False), file=sys.stderr)
         else:
-            print(json.dumps(result, ensure_ascii=False))
+            sys.stdout.buffer.write((json.dumps(result, ensure_ascii=False) + '\n').encode('utf-8'))
     except (OSError, ValueError, TypeError, InvalidOperation) as exc:
         result = exc.result if isinstance(exc, FinishError) else repair(
             'INPUT_ERROR', getattr(args, 'worksheet', None), getattr(args, 'session', 'default'), [str(exc)])
-        print(json.dumps(result, ensure_ascii=False))
+        sys.stdout.buffer.write((json.dumps(result, ensure_ascii=False) + '\n').encode('utf-8'))
         sys.exit(1)

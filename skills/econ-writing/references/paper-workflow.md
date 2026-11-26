@@ -276,6 +276,48 @@ candidate to `slop.propose_lexicon_entry`; use the existing project dictionary o
 for addition and conflict resolution. A comment, even an accepted one,
 does not silently change the lexicon.
 
+### Example of a sentence function and its evidence binding
+
+In an IV paper, distinguish the identifying conditions from the estimate
+those conditions support. In this synthetic example, the estimate sentence
+follows the identifying assumption and reports the local treatment effect
+for compliers. Its function is `estimate`, its relation to the preceding
+sentence is `inference`, and its technique is `bound_interpretation`.
+The sentence is core because the stated population is part of the result.
+The saved statistic is a probability difference, not a percentage change.
+
+<!-- W7-EXAMPLE: annotation -->
+```json
+{
+  "paragraph_id": "p1",
+  "text": "The IV estimate is −0.12 for compliers in 2018–2020.",
+  "predecessor_text": "Assume the instrument is independent of potential outcomes and monotone in treatment.",
+  "relation": "inference",
+  "roles": ["estimate"],
+  "importance": "core",
+  "requirements": ["estimate"],
+  "claims": ["n1"],
+  "sources": ["s1"],
+  "techniques": ["bound_interpretation"],
+  "estimate": {
+    "result_id": "synthetic-iv",
+    "target": "compliers",
+    "unit": "probability",
+    "statistic_id": "iv.coef",
+    "value": -0.12
+  }
+}
+```
+
+These are the labels and bindings to establish against the actual units.
+Resolve the sentence and its predecessor to their unit IDs; add the current
+paragraph design hash, requirement revision hash and reviewed unit generation.
+Submit the classification through the existing `annotate` unit change
+operation with the current annotation state hash. The record validator
+checks the closed relation and role vocabularies, placement, version,
+requirement and claim IDs, source version and saved statistic together.
+Use the same requirements and evidence for all subsequent wording changes.
+
 ## W6. Submission and referee response
 
 - **Submission:** apply the journal's current instructions on length, anonymity, abstract, references, exhibits and supplements; keep the document class; build and inspect the output.
@@ -294,6 +336,31 @@ presence of a word or symbol.
 ```python
 checklist = run.final_checklist(genre="paper", research_type="causal",
                                 language="en")
+```
+
+The English causal-paper checklist for the synthetic IV example includes
+the following registered checks. Use the estimate check for the coefficient
+and its clustered standard error, the citation check for the underlying
+evidence, the argument check for the paper's answer and the identification
+check for the local population and restrictions. The English prose check
+requires the English writing profile. For a Japanese policy memo, choose
+the memo genre and Japanese language instead; review the policy comparison,
+incidence and Japanese prose rather than transplanting the paper's style.
+
+<!-- W7-EXAMPLE: checklist -->
+```json
+{
+  "genre": "paper",
+  "research_type": "causal",
+  "language": "en",
+  "check_ids": [
+    "common:estimates",
+    "common:citations",
+    "genre:paper:argument",
+    "research:causal:identification",
+    "language:en:prose"
+  ]
+}
 ```
 
 Pass the chosen template as `selection` where the brief binds one. The
@@ -341,12 +408,18 @@ Run the read-only record check before regenerating a versioned manuscript.
 It reports structured findings (path, unit ID, generation, rule ID,
 severity and format version). Exit 0 denotes an intact record, 1 denotes
 an inconsistency and 2 denotes an input or invocation error. It does not
-replace scientific review.
+replace scientific review. The following commands use the registered
+synthetic IV manuscript and a separate historical same-layout schema-0
+checkpoint as inputs. Save the transformed old checkpoint to a new path.
 
+<!-- W7-CLI: records -->
 ```sh
-python3 harness/paragraph.py record check --state work/writing/paragraph-state.json
-python3 harness/paragraph.py record export --state work/writing/paragraph-state.json \
+python3 harness/paragraph.py record check --state work/writing/synthetic-iv/paragraph-state.json
+python3 harness/paragraph.py record export --state work/writing/synthetic-iv/paragraph-state.json \
   --format quarto --mode preview --output work/paper.qmd --report work/paper-checks.json
+python3 harness/paragraph.py record check --state work/legacy.json
+python3 harness/paragraph.py record migrate --state work/legacy.json --output work/migrated.json
+python3 harness/paragraph.py record check --state work/migrated.json
 ```
 
 Select `markdown`, `quarto`, `latex` or ordered `jsonl`. The default
@@ -377,8 +450,101 @@ delivery.
 
 For a supported schema-0 writing record, use `record migrate --state OLD
 --output NEW` to create a validated copy in the current format. Preserve
-the original record and its raw manuscript hash; never repair an
-incompatible or damaged record by silently editing the saved JSON.
+the original record and its raw manuscript hash. The migration output
+reports `original_sha256` and `output_sha256`; retain those hashes
+with the migration evidence. Never repair an incompatible or damaged
+record by silently editing the saved JSON.
+
+### Share a selected manuscript for coauthor or referee review
+
+Obtain the original author's authority to share the selected body,
+writing-record projection and evidence references with the intended
+reader. Select the registered `document_id` and manuscript `revision`
+as well as the matching `unit_revision`: manuscript registrations and
+unit history have separate revision sequences. List the authorized
+paragraph IDs and source IDs. Review the displayed manuscript for
+confidential facts before selecting it. The sharing procedure checks the
+selected revision, removes private editorial attributes from the public
+projection and excludes source metadata that has not been approved; it
+does not infer a right to disclose a draft or the data described in it.
+
+For the synthetic IV manuscript with document ID `synthetic-iv` and
+credited author Researcher A, save the following configuration to
+`work/shared-config.json`. The example selects both paragraphs and permits
+references to the saved estimate and standard error without including
+source originals or other files.
+
+<!-- W7-EXAMPLE: bundle-config -->
+```json
+{
+  "document_id": "synthetic-iv",
+  "revision": 1,
+  "unit_revision": 1,
+  "paragraph_ids": ["p1", "p2"],
+  "allow_sources": ["s1", "s2"],
+  "author_id": "Researcher A",
+  "authority": "Author approved these paragraphs and source references for joint review.",
+  "reuse": "review-only",
+  "attachments": []
+}
+```
+
+For an additional approved table, figure, appendix or source original,
+use an attachment entry with `id`, `kind` (`table`, `figure`,
+`appendix` or `source`), its permitted `source_id`, repository-relative
+`path` under `work/` or `data/`, and file `sha256`. Include a source
+original only with specific authorization to distribute that exact file.
+Inspect each attachment for underlying confidential data and confirm the
+selected hash. Private referee comments, nonpublic data and unpublished
+source texts without distribution permission must stay out of the bundle.
+Do not share the checkpoint, internal review history, requirements text
+or private notes as attachments.
+If the author authorizes specific accepted referee responses, add the
+optional `reviewer_comment_ids` list. Each selected comment must have a
+current accepted response and target an included public unit. Only the
+approved response's ID, unit generation and accepted reason are shared,
+not the original private referee message or the internal decision ledger.
+
+The writing bundle contains the selected public manuscript
+(`manuscript.md`, `.qmd` or `.tex`), the limited unit record in
+`writing.json`, the attachment manifest `attachments.json`, and
+`inventory.json` with file paths and SHA-256 hashes. The attachment files
+use bundle-relative names rather than their original project paths.
+The record has document and unit revision identities, selected paragraph
+and unit IDs and approved source hashes. It is not a complete run
+checkpoint and cannot be used to resume or replace the original run.
+
+From the sender's project root, build into an unused target and verify
+the files. The last command demonstrates receipt into a separate
+initialized project root (`work/receiver` in the example).
+
+<!-- W7-CLI: bundle -->
+```sh
+python3 harness/reproduction.py writing-build --root . --config work/shared-config.json work/share
+python3 harness/reproduction.py verify work/share
+python3 harness/reproduction.py restore work/share --root work/receiver
+```
+
+Transfer only the verified bundle after the author's approval. Receipt
+verifies the inventory and record again and checks the staged copy before
+creating `work/writing-received/synthetic-iv/` in the recipient's
+project. It refuses paths or links outside the permitted structure,
+excess file counts or sizes, and collisions with existing manuscript
+identities or received records. The received directory retains the
+unchanged bundle under `bundle/` and a local `receipt.json` with
+`source_origin=received`, original author, recorded authority, reuse
+permission and the inventory hash. Inspect this receipt alongside the
+manuscript before writing review comments tied to its document revision
+and unit IDs. A failed check leaves prior manuscripts unchanged.
+
+Choose `review-only` to permit the reader's editorial assessment, or
+`cited-reference` to permit additionally cited reuse. In the latter case,
+record the specific adopted passage or evidence, its original author and
+source version in the new project before reuse; the permission does not
+itself adopt the source as evidence. Received material is never a personal
+correction example. The own-author acceptance, recheck and explicit
+learning consent conditions in the approved-example procedure continue
+to apply even when a received draft has useful expressions.
 
 ## W7. Render and report
 

@@ -28,6 +28,57 @@ Consult each destination's project instructions before syncing. Preserve its ins
 
 ## Publish the plugin
 
+### Writing-record compatibility
+
+Record format versions are independent of the plugin release version.
+The paragraph schema defines the persisted writing contracts; a writing bundle
+is a selected projection of a registered manuscript version, not a resumable
+paragraph checkpoint. The reproduction inventory continues to describe the
+files and their hashes in either kind of reproduction package.
+
+| Record family | Version | Read and validate | Resume or transform |
+| --- | --- | --- | --- |
+| Paragraph checkpoint | 0 | `paragraph.py record check` validates the historical same-layout checkpoint with a migration warning. | Migrate into a new version-1 file before resuming or exporting. |
+| Paragraph checkpoint | 1 | Read current and historical version-1 records that satisfy their existing contracts. | Resume under the existing state checks; regenerate selected unit and manuscript output with `record export`. |
+| Writing bundle | 1 | `reproduction.py verify` checks the manifest, inventory, selected body and record. | Receive through `restore --root ROOT` into a separate working record. Do not load the projection as a checkpoint. |
+| Unknown or inconsistent format | Any | Reject an unsupported version or report failed validation. | Do not coerce the record by editing its version or checksum. |
+
+For a version change, record the changed fields, compatibility with old
+readers and writers, necessary transformations and tests in this release
+procedure. A backward-compatible feature addition uses a minor plugin
+release; a correction that preserves the existing record contract uses a
+patch release. A change to a persisted contract requiring readers to transform
+old records uses a new record format version and a major plugin release.
+Describe the supported migration direction and recovery instructions before
+publishing an incompatible format. Retain the old reader or migration path
+for the expressly supported versions.
+
+On migration, retain the original file bytes, its SHA-256 and the embedded
+manuscript versions. Run `record check` on the original, then
+`record migrate --state OLD --output NEW` with a new output path. The
+migration result binds the old and new files by `original_sha256` and
+`output_sha256`; validate the new file and compare the preserved original
+hash before using it. Never repair a corrupt checkpoint by changing its
+saved checksum. See the
+[paper workflow](../../skills/econ-writing/references/paper-workflow.md#regenerate-manuscript-and-record)
+for the operation and the [paragraph schema](../../harness/paragraph.schema.json)
+for the `WritingCheckpoint` (current schema), `WritingBundleRecord`,
+`WritingBundleUnit` and `WritingBundleReceipt` definitions.
+
+#### Writing-record format history
+
+| Format | Change | Compatibility |
+| --- | --- | --- |
+| Paragraph 0 → 1 | Current checkpoint envelope and its explicit same-layout legacy conversion. | Migration to a distinct copy; original bytes and manuscript history remain intact. |
+| Paragraph 1 (W1–W6) | Versioned requirements, designs, manuscript and unit history, editorial review and final check evidence; projected Markdown, Quarto, LaTeX and JSONL output. | Existing version-1 records remain valid when additions are absent and their applicable contracts hold. |
+| Writing bundle 1 (W7) | Select a registered document revision, authorized paragraph projection and permitted evidence references and attachments; receive with distinct origin and reuse permissions. | New record family; no change to the existing reproduction inventory and no conversion of received text to a private author checkpoint. |
+
+Before distribution, run the writing-record compatibility test in
+`harness/tests/test_writing_record_compatibility.py` along with the existing
+writing tests. It exercises the published workflow examples and the legacy
+read and migration path. Build the plugin with the same canonical registry
+and generated policy inventory used by those checks.
+
 ### Build a local package
 
 1. Use the requested source commit and its registered source files. From that Git repository run `python scripts/export_project.py --generate-entries`, then `python scripts/export_project.py --check`, then `python scripts/export_project.py --format plugin --output /tmp/ers-release-new`. Omit `--output` to use a fresh directory under the system temporary directory.

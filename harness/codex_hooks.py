@@ -6,10 +6,12 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import stat
 import sys
 import uuid
 from contextlib import contextmanager
+from datetime import datetime, timezone
 from functools import lru_cache
 
 if __name__ == '__main__':
@@ -418,6 +420,254 @@ def _bound_state(directory, root, *, check_sources=True):
                               == row.get('content_sha256') for row in refs)),
                  'bound instruction sources or versions require reconciliation')
     return module, data, task, state_root
+
+
+# Only an explicitly selected operation can initiate revision registration.
+_REVISION_REQUEST = re.compile(
+    r'^\s*(?:\{#econ\}\s*)?(?:[/$])?econ-writing(?:[: ]+)revise(?=\s|$)', re.I)
+_REVISION_FIELDS = {
+    'start': {'original', 'previous_body', 'sources', 'draft', 'document_id', 'preserve',
+              'max_runs', 'max_stops', 'ttl_seconds', 'submission_target', 'submission_kind',
+              'draft_body', 'source_bodies'},
+    'status': {'registration_id', 'document_id', 'run_id', 'original', 'since', 'draft_sha256'},
+    'end': {'registration_id'},
+    'check': {'registration_id', 'receipt_keys'},
+    'freeze': {'registration_id', 'submission_kind', 'destination', 'output_report'},
+    'submit': {'registration_id', 'submission_target', 'payload'},
+}
+
+
+def _revision_request(event, task, payload):
+    """Select an explicit request, not a path mentioned incidentally in prose."""
+    options = payload.get('revision')
+    if event in {'Stop', 'Finish'}:
+        return {'action': 'status'}
+    if event == 'PreToolUse':
+        if not isinstance(options, dict) or options.get('action') != 'submit':
+            return None
+    elif event == 'UserPromptSubmit':
+        prompt = payload.get('prompt', '')
+        match = _REVISION_REQUEST.match(prompt) if isinstance(prompt, str) else None
+        if options is None:
+            if not match:
+                return None
+            # Keep quoted/space-containing paths intact. Do not discover a path
+            # anywhere in the surrounding request or infer a source from prose.
+            rest = prompt[match.end():].splitlines()[0].strip() if prompt[match.end():].strip() else ''
+            if rest == 'end':
+                return {'action': 'end'}
+            options = {'action': 'start'}
+            if rest:
+                if rest[0] in ('"', "'", '`'):
+                    end = rest.find(rest[0], 1)
+                    if end < 0 or rest[end + 1:].strip():
+                        raise ValueError('invalid target')
+                    rest = rest[1:end]
+                options['original'] = rest
+            elif task.get('edit_target'):
+                options['original'] = task['edit_target']
+            elif isinstance(payload.get('previous_body'), str):
+                options['previous_body'] = payload['previous_body']
+        elif not isinstance(options, dict) or options.get('action') not in {'start', 'end', 'status'}:
+            raise ValueError('invalid registration request')
+    elif event != 'Revision':
+        return None
+    if not isinstance(options, dict) or options.get('action') not in _REVISION_FIELDS:
+        raise ValueError('invalid revision action')
+    action = options['action']
+    if set(options) - _REVISION_FIELDS[action] - {'action', 'task_id'}:
+        raise ValueError('invalid revision fields')
+    result = dict(options)
+    if action == 'start' and not any(result.get(key) is not None for key in
+                                     ('original', 'previous_body', 'sources', 'source_bodies', 'document_id')):
+        if task.get('edit_target'):
+            result['original'] = task['edit_target']
+        elif isinstance(payload.get('previous_body'), str):
+            result['previous_body'] = payload['previous_body']
+    return result
+
+
+def _revision_task(task):
+    return (isinstance(task, dict) and isinstance(task.get('task_id'), str)
+            and isinstance(task.get('scope'), (list, tuple))
+            and isinstance(task.get('check_receipts'), dict))
+
+
+def _submission_bytes(root, module, payload):
+    """Use actual tool input, never an independently asserted submission body.
+
+    Structured tool bodies and literal gh body flags are supported. Shell
+    substitutions, compound commands and unknown payload forms are unverified.
+    """
+    actual = payload.get('tool_input')
+    if not isinstance(actual, dict):
+        return None
+    fields = [key for key in ('body', 'text', 'content', 'body_file') if key in actual]
+    if len(fields) == 1 and isinstance(actual[fields[0]], str):
+        key, value = fields[0], actual[fields[0]]
+    elif not fields:
+        command = actual.get('command', actual.get('cmd'))
+        if not isinstance(command, str) or any(token in command for token in ('$', '`', '\n', '\r', '*', '?', '~')):
+            return None
+        try:
+            lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
+            lexer.whitespace_split = True
+            lexer.commenters = '#'
+            argv = list(lexer)
+        except ValueError:
+            return None
+        if (argv[:3] not in (['gh', 'pr', 'create'], ['gh', 'pr', 'comment'],
+                             ['gh', 'issue', 'create'], ['gh', 'issue', 'comment'],
+                             ['gh', 'pr', 'edit'], ['gh', 'issue', 'edit'])
+                or any(arg and all(c in '();<>|&' for c in arg) for arg in argv)):
+            return None
+        flags = {'--body': 'body', '-b': 'body', '--body-file': 'body_file', '-F': 'body_file'}
+        bodies = []
+        for i, arg in enumerate(argv):
+            flag, eq, value = arg.partition('=')
+            if flag in flags:
+                if not eq and i + 1 == len(argv):
+                    return None
+                bodies.append((flags[flag], value if eq else argv[i + 1]))
+        if len(bodies) != 1:
+            return None
+        key, value = bodies[0]
+    else:
+        return None
+    if key != 'body_file':
+        return value.encode('utf-8')
+    try:
+        workdir = Path(actual.get('workdir', actual.get('cwd', root)))
+        workdir = (root / workdir).resolve() if not workdir.is_absolute() else workdir.resolve()
+        if not workdir.is_relative_to(root):
+            return None
+        path = Path(value)
+        path = path if path.is_absolute() else workdir / path
+        return gate.regular_bytes(root / module.relative(root, str(path.relative_to(root))))
+    except (OSError, ValueError, TypeError):
+        return None
+
+
+def _revision_dispatch(module, root, task, event, options, payload, at):
+    action = options['action']
+    args = {key: value for key, value in options.items() if key in _REVISION_FIELDS[action]}
+    if action == 'start':
+        result = module.register_revision(root, task, now=at, **args)
+    elif action == 'status':
+        result = module.revision_status(root, task, stop=event == 'Stop', now=at, **args)
+    elif action == 'end':
+        result = module.end_revision(task, **args)
+    elif action == 'check':
+        result = module.record_revision_check(root, task, now=at, **args)
+    elif action == 'freeze':
+        result = module.freeze_revision(root, task, now=at, **args)
+    else:
+        if event == 'PreToolUse':
+            args['payload'] = _submission_bytes(root, module, payload)
+        result = module.compare_revision_payload(root, task, now=at, **args)
+    return {} if result.get('status') == 'no-op' else result
+
+
+def revision_event(event, root, task, payload, *, store=None, now=None):
+    result = _revision_event(event, root, task, payload, store=store, now=now)
+    if result.get('status') in {'error', 'skip', 'not_writable'}:
+        result.setdefault('at', now.isoformat() if isinstance(now, datetime) else
+                          now if isinstance(now, str) else datetime.now(timezone.utc).isoformat())
+    return result
+
+
+def _revision_event(event, root, task, payload, *, store=None, now=None):
+    """Route revision-only events through the existing task/state owner.
+
+    When given a host session rather than the durable task itself, bind only an
+    explicitly selected existing task in its current state store. Non-revision
+    callbacks must not create stores, copies, registrations, or permissions.
+    """
+    try:
+        options = _revision_request(event, task, payload)
+        if options is None:
+            return {}
+        action = options['action']
+        if action != 'start' and _revision_task(task) and store is None and not task.get('revision_registrations'):
+            return {}
+        if (action != 'start' and not _revision_task(task) and not any(
+                (options.get('task_id'), task.get('revision_task_id'), task.get('state_binding'),
+                 task.get('task_id'), task.get('active_task')))):
+            return {}
+        root = Path(root).resolve(strict=True)
+        module = sibling(base / 'state.py')
+        if _revision_task(task):
+            if options.get('task_id', task['task_id']) != task['task_id']:
+                return {'status': 'error', 'reason': 'task-mismatch'}
+            if store is None:
+                if action != 'start' and not task.get('revision_registrations'):
+                    return {}
+                return _revision_dispatch(module, root, task, event, options, payload, now)
+        # The legacy host has a session task ID, not a durable task contract.
+        # An explicitly bound task ID is retained in that same session record.
+        # Never infer a different research task or locate a store via search.
+        bound = task.get('state_binding') or {}
+        previous_root = task.get('revision_root') or task.get('project')
+        same_root = previous_root is None or Path(previous_root).resolve() == root
+        if not same_root and not (action == 'start' and options.get('task_id')):
+            return {}
+        task_id = (options.get('task_id') or task.get('revision_task_id') or
+                   bound.get('task_id') or task.get('task_id') or task.get('active_task'))
+        if not isinstance(task_id, str) or not task_id:
+            return {}
+        if task.get('revision_task_id') not in (None, task_id) and action != 'start':
+            return {}
+        if bound and (bound.get('task_id') != task_id or
+                      Path(bound.get('state_root', root)).resolve() != root):
+            return {'status': 'error', 'reason': 'task-mismatch'}
+        location = Path(store or (task.get('revision_store') if same_root else None)
+                        or bound.get('state_file') or '.agents/state/team.json')
+        location = location.relative_to(root) if location.is_absolute() else location
+        if location.parts[:2] != ('.agents', 'state'):
+            return {'status': 'error', 'reason': 'state-location'}
+        path = root / module.relative(root, str(location), exists=False)
+        if not path.is_file():
+            return {} if action != 'start' else {'status': 'skip', 'reason': 'task-not-bound'}
+        try:
+            data = _read_state_store(path)
+        except (OSError, ValueError, TypeError):
+            if action != 'start' and not (task.get('revision_task_id') or task.get('state_binding')
+                                          or options.get('task_id')):
+                return {}
+            raise
+        current = data.get('tasks', {}).get(task_id)
+        if not _revision_task(current):
+            return {} if action != 'start' else {'status': 'skip', 'reason': 'task-not-bound'}
+        if action != 'start' and not current.get('revision_registrations'):
+            return {}
+        if action == 'start' and options.get('preserve') is False:
+            return _revision_dispatch(module, root, current, event, options, payload, now)
+        mutates = action in {'start', 'end', 'check', 'freeze'} or event == 'Stop'
+        if mutates:
+            try:
+                with module.locked(path):
+                    data = _read_state_store(path)
+                    current = data['tasks'][task_id]
+                    gate.require(_revision_task(current), 'task contract changed')
+                    before = module.content_hash(current)
+                    result = _revision_dispatch(module, root, current, event, options, payload, now)
+                    if before != module.content_hash(current):
+                        module.save(path, data)
+            except OSError:
+                if action == 'start':
+                    result = _revision_dispatch(module, root, current, event,
+                                                {**options, 'preserve': False}, payload, now)
+                    return {**result, 'status': 'not_writable', 'verifiable': False}
+                return {'status': 'error', 'reason': 'state-not-writable'}
+        else:
+            result = _revision_dispatch(module, root, current, event, options, payload, now)
+        if result.get('status') == 'registered' and not _revision_task(task):
+            task.update(revision_task_id=task_id, revision_store=location.as_posix(), revision_root=str(root))
+        return result
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, ImportError, RuntimeError):
+        # A hook notice is an operational result, not a report of manuscript
+        # content or exception details. A failed comparison is never verified.
+        return {'status': 'error', 'reason': 'revision-check-unavailable'}
 
 
 def focus_saved_research(module, task, *, view='selected', offset=0, limit=100):

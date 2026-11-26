@@ -621,6 +621,656 @@ def check_covered(root, task, check, targets=None, independent=None, receipts=No
 def missing_checks(root, task):
     return [check for check in task['required_checks'] if not check_covered(root, task, check)]
 
+# Academic revision registration is an opt-in extension to the existing task.
+# The registration contains references and hashes only; ParagraphRun owns raw versions.
+REVISION_CHECKS = {
+    'rewrite': ('revision:claims', 'revision:quantities', 'revision:meaning', 'revision:evidence'),
+    'compose': ('revision:evidence',),
+}
+_MANUSCRIPT_SUFFIXES = {'.md', '.markdown', '.txt', '.qmd', '.tex', '.latex'}
+
+
+@lru_cache(maxsize=None)
+def _revision_module(name):
+    # Sibling modules import their trusted harness dependencies by name.
+    if str(_base) not in sys.path:
+        sys.path.insert(0, str(_base))
+    spec = importlib.util.spec_from_file_location('state_revision_' + name, _base / (name + '.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _revision_time(value=None):
+    if value is None:
+        return datetime.now(timezone.utc)
+    value = datetime.fromisoformat(value) if isinstance(value, str) else value
+    if not isinstance(value, datetime) or value.tzinfo is None:
+        raise ValueError('Revision time must include a timezone')
+    return value.astimezone(timezone.utc)
+
+
+def _revision_path(root, path, *, exists=True):
+    target = Path(path)
+    if target.is_absolute():
+        target = target.relative_to(root)
+    return relative(root, target.as_posix(), exists=exists)
+
+
+def _revision_task_id(task):
+    return task.get('task_id') or task.get('active_task')
+
+
+def _revision_scope(task, target):
+    scope = task.get('scope')
+    if not target:
+        return False
+    if target.startswith('message://'):
+        return target in requested_targets(task) if 'required_outputs' in task else False
+    return (isinstance(scope, list) and in_scope(target, scope)
+            and not target.startswith(('.agents/', 'work/writing/')))
+
+
+def _revision_documents(root):
+    p = _revision_module('paragraph')
+    return p.list_documents(root) if (root / p.WRITING_INDEX).exists() else []
+
+
+def resolve_revision_target(root, task, *, original=None, previous_body=None, sources=(), draft=None,
+                            document_id=None, source_bodies=()):
+    """Resolve an original and the source material independently; never select by matching text alone."""
+    root = Path(root).resolve(strict=True)
+    p = _revision_module('paragraph')
+    if isinstance(sources, (str, Path)):
+        raise ValueError('Revision sources must be a collection of paths')
+    if not isinstance(source_bodies, (list, tuple)) or any(
+            not isinstance(body, str) or not body.strip() for body in source_bodies):
+        raise ValueError('Transient source bodies must be nonempty UTF-8 text')
+    source_paths = sorted({_revision_path(root, path) for path in sources})
+    source_refs = {path: digest(root / path) for path in source_paths}
+    if any(path.startswith(('.agents/', 'work/writing/')) for path in source_refs):
+        raise ValueError('Source material cannot be a private operational record')
+    if 'read_dependencies' in task or 'consumed_inputs' in task:
+        admitted = {**task.get('consumed_inputs', {}), **task.get('read_dependencies', {})}
+        if any(admitted.get(path) != version for path, version in source_refs.items()):
+            return {'status': 'missing', 'reason': 'source-not-current-adopted-input'}
+    documents = _revision_documents(root)
+    if original is None and previous_body is None and not (source_refs or source_bodies) and task.get('edit_target'):
+        original = task['edit_target']
+    if original is not None:
+        original = _revision_path(root, original)
+        if original in source_refs or original.startswith(('.agents/', 'work/writing/')):
+            raise ValueError('Original manuscript cannot be a material or private operational record')
+    if draft is not None and not str(draft).startswith('message://'):
+        draft = _revision_path(root, draft, exists=False)
+    if document_id is not None:
+        selected = [row for row in documents if row['document_id'] == document_id]
+        if selected and p.open_document(root, document_id).state.get('task_id') != _revision_task_id(task):
+            return {'status': 'missing', 'reason': 'document-task-mismatch'}
+        if selected and original is not None and selected[0]['relative_path'] != original:
+            return {'status': 'ambiguous', 'candidates': [original, selected[0]['relative_path']]}
+        if original is None and previous_body is None and selected:
+            original = selected[0]['relative_path']
+    if original is None and previous_body is None and not (source_refs or source_bodies):
+        candidates = set()
+        for row in documents:
+            run = p.open_document(root, row['document_id'])
+            if run.state.get('task_id') == _revision_task_id(task) and (document_id is None or row['document_id'] == document_id):
+                candidates.add(row['relative_path'])
+        if not candidates:
+            declared = set(task.get('inputs', {})) | set(task.get('outputs', {}))
+            for scope in task.get('scope', []) if isinstance(task.get('scope'), list) else []:
+                path = root / scope
+                if path.is_file():
+                    declared.add(scope)
+                elif path.is_dir():
+                    declared.update(str(x.relative_to(root)) for x in path.glob('*') if x.is_file())
+            if not declared:
+                declared.update(str(x.relative_to(root)) for x in root.glob('*') if x.is_file())
+            ignored = (set(task.get('read_dependencies', {})) |
+                       (set(requested_targets(task)) - set(task.get('inputs', {})) if 'required_outputs' in task else set()) |
+                       {r['relative_path'] for r in documents})
+            candidates.update(path for path in declared if path not in ignored and Path(path).suffix.lower() in _MANUSCRIPT_SUFFIXES
+                              and not re.search(r'(?i)^(agents|codex|readme|instructions?|notes?|excerpts?|sources?)([._-]|$)',
+                                                Path(path).name)
+                              and not path.startswith(('work/writing/', '.agents/')) and (root / path).is_file())
+        if len(candidates) != 1:
+            return {'status': 'ambiguous' if candidates else 'missing', 'candidates': sorted(candidates)}
+        original = _revision_path(root, next(iter(candidates)))
+    if original is not None:
+        original_raw = (root / original).read_bytes()
+        by_path = next((row for row in documents if row['relative_path'] == original), None)
+        if by_path and document_id not in (None, by_path['document_id']):
+            return {'status': 'ambiguous', 'candidates': [by_path['document_id'], document_id]}
+        if by_path and p.open_document(root, by_path['document_id']).state.get('task_id') != _revision_task_id(task):
+            return {'status': 'missing', 'reason': 'document-task-mismatch'}
+        document_id = document_id or (by_path or {}).get('document_id')
+    elif previous_body is not None:
+        original_raw = previous_body.encode('utf-8') if isinstance(previous_body, str) else previous_body
+    else:
+        original_raw = None
+    if original_raw is None and not (source_refs or source_bodies):
+        return {'status': 'missing', 'candidates': []}
+    mode = 'rewrite' if original_raw is not None else 'compose'
+    if draft is None:
+        declared = [r['target'] for r in task.get('required_outputs', [])
+                    if r['kind'] == 'message' or (r['kind'] == 'file' and Path(r['target']).suffix.lower() in _MANUSCRIPT_SUFFIXES)]
+        if task.get('edit_target'):
+            draft = _revision_path(root, task['edit_target'], exists=False)
+        elif len(declared) == 1:
+            draft = declared[0]
+        elif len(declared) > 1:
+            return {'status': 'ambiguous', 'candidates': sorted(set(declared))}
+    draft = str(draft or original or 'message://final')
+    if draft in source_refs:
+        raise ValueError('Draft cannot overwrite a source-material file')
+    if not _revision_scope(task, draft):
+        return {'status': 'missing', 'reason': 'draft-outside-task-scope', 'candidates': []}
+    hashes = p.manuscript_hashes(original_raw) if original_raw is not None else None
+    return {'status': 'resolved', 'mode': mode, 'original': original, 'draft': draft,
+            'document_id': document_id, 'sources': source_refs, 'original_hashes': hashes}
+
+
+def _revision_raw(root, task, target):
+    if target.startswith('message://'):
+        value = task.get('outputs', {}).get(target, {}).get('value')
+        if not isinstance(value, str):
+            raise ValueError('Revision draft message not recorded')
+        return value.encode('utf-8')
+    return (root / _revision_path(root, target)).read_bytes()
+
+
+def _transient_revision(root, task, resolved, previous_body, *, draft_body=None, source_bodies=()):
+    """Return diagnostic observations without storing a receipt or a draft."""
+    try:
+        draft = (_revision_raw(root, task, resolved['draft']) if draft_body is None
+                 else draft_body.encode('utf-8'))
+        p = _revision_module('paragraph')
+        hashes = p.manuscript_hashes(draft)
+        if resolved['mode'] == 'rewrite':
+            original = ((root / resolved['original']).read_bytes() if resolved['original'] else
+                        previous_body.encode('utf-8') if isinstance(previous_body, str) else previous_body)
+            diff = _revision_module('revision_diff').compare_revisions(
+                original, draft, old_path=resolved['original'] or 'previous.md', new_path=resolved['draft'])
+            meaning = _revision_module('claim_record').review_revision_meaning(diff)
+            return {'draft_hashes': hashes, 'candidate_count': len(diff['candidates']),
+                    'claim_candidate_count': len(meaning['candidates']), 'checks': 'diagnostic-only'}
+        # Match observable quantities against admitted source bytes. Equal numbers alone
+        # do not establish an estimand, attribution or scientific approval.
+        artifacts = _revision_module('research_artifacts')
+        def quantities(raw):
+            return [(row.get('kind'), row.get('canonical_value'), row.get('canonical_unit'))
+                    for row in artifacts.revision_quantities(raw.decode('utf-8-sig'))]
+        admitted = {quantity for path in resolved['sources'] for quantity in quantities((root / path).read_bytes())}
+        admitted.update(quantity for body in source_bodies for quantity in quantities(body.encode('utf-8')))
+        observed = quantities(draft)
+        matches = sum(q in admitted for q in observed)
+        return {'draft_hashes': hashes, 'source_count': len(resolved['sources']) + len(source_bodies),
+                'quantity_count': len(observed), 'quantity_source_match_count': matches,
+                'quantity_without_source_match_count': len(observed) - matches,
+                'checks': 'evidence-review-required'}
+    except (OSError, ValueError, TypeError, ImportError, KeyError):
+        return {'checks': 'unavailable'}
+
+
+def _snapshot_run(root, task, resolved, previous_body, run_id):
+    """Create an unreviewed snapshot-only ParagraphRun if the author has no writing run yet.
+
+    Its atomic argument records the supplied text, not a newly inferred scientific claim.
+    Existing writing rules and raw source texts are retained; this does not approve the text.
+    """
+    p = _revision_module('paragraph')
+    sources = {'material:' + path: {'text': (root / path).read_bytes().decode('utf-8-sig'),
+                                   'role': 'source'} for path in resolved['sources']}
+    original = None
+    if resolved['mode'] == 'rewrite':
+        raw = ((root / resolved['original']).read_bytes() if resolved['original'] else
+               previous_body.encode('utf-8') if isinstance(previous_body, str) else previous_body)
+        original = raw.decode('utf-8-sig')
+        sources['original'] = {'text': original, 'role': 'original'}
+    sources = p.normalize_sources(sources)
+    sid = 'original' if original is not None else next(iter(sources))
+    body = sources[sid]['text']
+    source_ref = {'source_id': sid, 'source_sha256': sources[sid]['sha256'],
+                  'start': 0, 'end': len(body), 'quote': body}
+    question = 'What text was explicitly supplied for revision?'
+    node = dict(node_id='original-input', parent_id=None, child_ids=[], claim=body,
+                question=question, next_questions=[], logical_role='evidence', inference_form='atomic',
+                abstraction_level=0, scope={}, source_refs=[source_ref], section_id='input',
+                paragraph_ids=['input'], reasoning='Preserve the supplied text; no scientific review.',
+                order=dict(basis='inference', position=1, rationale='Preserve the registration input.'))
+    graph = dict(schema_version=1, version='registration', central_question=question, central_answer=body,
+                 root_ids=[node['node_id']], nodes=[node], groups=[], dependencies=[],
+                 source_ids=list(sources), source_manifest={k: v['sha256'] for k,v in sources.items()})
+    scope = dict(included=[], excluded=[], content_change_authority='Explicit revision request only.')
+    blueprint = dict(schema_version=1, version='registration', purpose='Register supplied manuscript',
+                     reader='Author', central_question=question, central_answer=body,
+                     contribution='Retain the supplied text.', completion_conditions=['Preserve the input version.'],
+                     argument_structure=graph, sections=[dict(section_id='input', role='input', claim=body)],
+                     paragraphs=[dict(paragraph_id='input', section_id='input', central_proposition=body,
+                                      role='evidence', depends_on=[], source_ids=list(sources), scope=scope)],
+                     definitions={}, quantities={}, conditions={}, writing_rules=[], prohibited_rules=[])
+    policy = p._argument_io().policy
+    spec = dict(paragraph_id='input', section_id='input', blueprint_version='registration',
+                role=dict(purpose='Register supplied text', contribution_to_global_argument='Preserve input'),
+                central_proposition=dict(claim=body, logical_status='unreviewed input'),
+                required_content=[dict(proposition_id=node['node_id'], exact_content=body, source_id=sid,
+                                       evidence_type='registered input', required_reasoning='Retain source text',
+                                       source_location=dict(start=0, end=len(body), quote=body))],
+                logical_structure=dict(opening='', development='', mechanism='', implication=''),
+                relationships=dict(preceding_paragraph=None, inherited_information='', following_paragraph=None,
+                                   information_to_pass_forward=''),
+                terminology=dict(adopted_definitions={}, fixed_quantities={}, required_terms=[]), scope=scope,
+                writing=dict(language='ja' if re.search('[ぁ-んァ-ン一-龯]', body) else 'en',
+                             profile='academic', paragraph_rules=[], prohibited_functions=[],
+                             instruction_packet=policy.PRIMARY_EXPRESSION_RULE + ' ' + policy.PRIMARY_STYLE_RULE,
+                             source_references=list(sources)),
+                completion=dict(mandatory_claims=[node['node_id']], evidence_correspondence='',
+                                logical_coherence='', prose_compliance=''))
+    spec.update(p._argument_io().paragraph_argument(graph, node['node_id']))
+    plugin = _base.parent
+    texts = {key: (plugin / path).read_text(encoding='utf-8') for key, path in {
+        'CORE': 'AGENTS.md', 'PROSE': 'runtime/WRITING.md', 'econ-writing': 'skills/econ-writing/SKILL.md',
+        'prose-guide': 'quality/prose_rules.md'}.items()}
+    rules = dict(policy_id=content_hash(texts), texts=texts,
+                 dictionary=json.loads((plugin / 'quality/slop_rules.json').read_text(encoding='utf-8')),
+                 profile='academic')
+    return p.ParagraphRun.create(run_id=run_id, request='Register explicit manuscript revision.',
+                                 authority=str(task.get('authority') or 'Explicit revision registration'),
+                                 author_id=str(task.get('owner') or 'author'),
+                                 operation='econ-writing:' + ('revise' if original is not None else 'compose'),
+                                 blueprint=blueprint, specifications=[spec], sources=sources, rules=rules,
+                                 original_paragraphs={'input': original} if original is not None else None)
+
+
+def register_revision(root, task, *, original=None, previous_body=None, sources=(), draft=None,
+                      document_id=None, run=None, preserve=True, max_runs=3, max_stops=2,
+                      ttl_seconds=1800, now=None, submission_target=None, submission_kind=None,
+                      draft_body=None, source_bodies=()):
+    from datetime import timedelta
+    import uuid
+    root = Path(root).resolve(strict=True)
+    if not _revision_task_id(task):
+        return {'status': 'missing', 'reason': 'task-required'}
+    if (any(type(v) is not int or v <= 0 for v in (max_runs, max_stops, ttl_seconds))
+            or type(preserve) is not bool):
+        raise ValueError('Revision budgets must be positive integers')
+    if (draft_body is not None and not isinstance(draft_body, str)
+            or preserve and (draft_body is not None or source_bodies)):
+        raise ValueError('Inline draft and material bodies require transient revision mode')
+    if submission_target is not None and (submission_target not in task.get('external_targets', []) or
+                                          not isinstance(submission_kind, str) or not submission_kind.strip()):
+        raise ValueError('Submission must retain an existing explicit external target and kind')
+    try:
+        resolved = resolve_revision_target(root, task, original=original, previous_body=previous_body,
+                                           sources=sources, draft=draft, document_id=document_id,
+                                           source_bodies=source_bodies)
+    except (OSError, UnicodeError):
+        return {'status': 'error', 'reason': 'revision-input-unavailable'}
+    if resolved['status'] != 'resolved':
+        return resolved
+    required = list(REVISION_CHECKS[resolved['mode']])
+    for check in task.get('required_checks', []):
+        targets = task.get('check_targets', {}).get(check)
+        if (targets is None or resolved['draft'] in targets) and check not in required:
+            required.append(check)
+    temporary = {'mode': resolved['mode'], 'required_checks': required, 'verifiable': False}
+    if not preserve:
+        return {'status': 'not_recorded', **temporary,
+                'diagnostics': _transient_revision(root, task, resolved, previous_body,
+                                                   draft_body=draft_body, source_bodies=source_bodies)}
+    active = [r for r in task.get('revision_registrations', {}).values()
+              if r['status'] == 'active' and r['draft'] == resolved['draft']]
+    if active:
+        if (len(active) == 1
+                and all(active[0].get(k) == resolved[k] for k in ('original', 'original_hashes', 'sources', 'mode'))
+                and active[0]['root'] == str(root) and active[0]['task_id'] == _revision_task_id(task)
+                and resolved['document_id'] in (None, active[0]['document_id'])
+                and (run is None or run.state['run_id'] == active[0]['run_id'])
+                and active[0]['submission_target'] == submission_target and active[0]['submission_kind'] == submission_kind
+                and active[0]['max_runs'] == max_runs and active[0]['max_stops'] == max_stops
+                and (_revision_time(active[0]['deadline']) - _revision_time(active[0]['started'])).total_seconds() == ttl_seconds):
+            return {'status': 'registered', 'registration_id': active[0]['registration_id'],
+                    'mode': active[0]['mode'], 'required_checks': active[0]['required_checks'],
+                    'identity': active[0]['identity'], 'verifiable': True}
+        return {'status': 'ambiguous', 'candidates': [r['registration_id'] for r in active]}
+    p = _revision_module('paragraph')
+    ident = uuid.uuid4().hex
+    docid = resolved['document_id'] or (run.state.get('document_id') if run is not None else None)
+    try:
+        entry = next((r for r in _revision_documents(root) if r['document_id'] == docid), None)
+        if entry:
+            run = p.open_document(root, docid)
+        elif run is None and (task.get('writing_state') or {}).get('path'):
+            bound_path = _revision_path(root, task['writing_state']['path'])
+            if digest(root / bound_path) != task['writing_state'].get('sha256'):
+                return {'status': 'error', 'reason': 'writing-state-binding-stale'}
+            run = p.ParagraphRun.load(root / bound_path, resume=False)
+        if run is None:
+            run = _snapshot_run(root, task, resolved, previous_body, ident)
+        docid = docid or run.state.get('document_id') or content_hash([_revision_task_id(task), run.state['run_id'], run.state['request_sha256']])
+        if run.state.get('document_id') and (run.state['document_id'] != docid or run.state.get('task_id') != _revision_task_id(task)):
+            return {'status': 'ambiguous', 'candidates': [docid]}
+        path = p._document_path(root, docid)
+        identity = None
+        if resolved['mode'] == 'rewrite':
+            if resolved['original']:
+                entry = p.register_document(root, resolved['original'], run, task_id=_revision_task_id(task),
+                                            document_id=docid, expected=entry,
+                                            summary='Register the supplied original version',
+                                            reason='Explicit revision registration.')
+                run = p.open_document(root, docid)
+                identity = run.document_identity(entry['revision'])
+            else:
+                raw = previous_body.encode('utf-8') if isinstance(previous_body, str) else previous_body
+                run._checkpoint_path = None
+                identity = run.record_manuscript(raw, task_id=_revision_task_id(task), document_id=docid,
+                    parent_sha256=run.document_identity()['revision_sha256'] if run.state.get('document_id') else None,
+                    summary='Register explicitly supplied prior text', reason='Explicit revision registration.')
+                run.save(path)
+            if identity['hashes'] != resolved['original_hashes']:
+                return {'status': 'error', 'reason': 'original-changed-during-registration'}
+        else:
+            if path.exists() and run._loaded_path != path:
+                return {'status': 'ambiguous', 'candidates': [docid]}
+            run.save(path)
+        started = _revision_time(now)
+        record = {**resolved, 'status': 'active', 'root': str(root), 'task_id': _revision_task_id(task),
+                  'document_id': docid, 'run_id': run.state['run_id'], 'registration_id': ident,
+                  'paragraph_state': path.relative_to(root).as_posix(), 'identity': identity,
+                  'required_checks': required, 'started': started.isoformat(),
+                  'deadline': (started + timedelta(seconds=ttl_seconds)).isoformat(),
+                  'max_runs': max_runs, 'max_stops': max_stops, 'runs': 0, 'stops': 0,
+                  'checks': {}, 'submission_target': submission_target, 'submission_kind': submission_kind}
+        task.setdefault('revision_registrations', {})[ident] = record
+        return {'status': 'registered', 'registration_id': ident, 'mode': record['mode'],
+                'required_checks': required, 'identity': identity, 'document_id': docid, 'verifiable': True}
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        return {'status': 'not_writable', **temporary, 'reason': 'revision-record-unavailable',
+                'diagnostics': _transient_revision(root, task, resolved, previous_body)}
+
+
+def _active_revisions(task, registration_id=None):
+    rows = task.get('revision_registrations', {})
+    return [r for key, r in rows.items() if r.get('status') == 'active' and
+            (registration_id is None or key == registration_id)]
+
+
+def _revision_receipt_matches(root, task, registration, key, hashes, *, now=None):
+    receipt = task.get('check_receipts', {}).get(key)
+    if not receipt or not receipt_current(root, task, receipt, allow_failed=True):
+        return False
+    if not (_revision_time(registration['started']) <= _revision_time(receipt['at']) <=
+            min(_revision_time(registration['deadline']), _revision_time(now))):
+        return False
+    target = registration['draft']
+    output = receipt.get('versions', {}).get('outputs', {}).get(target, {})
+    expected = (content_hash(_revision_raw(root, task, target).decode('utf-8'))
+                if target.startswith('message://') else hashes['bytes_sha256'])
+    return output.get('version') == expected and output.get('kind') == ('message' if target.startswith('message://') else 'file')
+
+
+def _revision_latest_receipt(root, task, registration, check, hashes, *, now=None):
+    selected = []
+    for key, row in task.get('check_receipts', {}).items():
+        if row.get('operation') == check and _revision_receipt_matches(root, task, registration, key, hashes, now=now):
+            selected.append((row.get('sequence', 0), _revision_time(row['at']), key))
+    return max(selected)[-1] if selected else None
+
+
+def _revision_run(root, registration):
+    p = _revision_module('paragraph')
+    run = p.ParagraphRun.load(root / relative(root, registration['paragraph_state']), resume=False)
+    if (run.state['run_id'] != registration['run_id'] or
+            run.state.get('document_id') not in (None, registration['document_id']) or
+            run.state.get('task_id') not in (None, registration['task_id'])):
+        raise ValueError('Revision run differs')
+    identity = registration['identity']
+    if identity and run.document_identity(identity['revision']) != identity:
+        raise ValueError('Original revision version differs')
+    return run
+
+
+def revision_status(root, task, *, registration_id=None, document_id=None, run_id=None,
+                    original=None, since=None, draft_sha256=None, stop=False, now=None):
+    active = _active_revisions(task, registration_id)
+    if active:
+        root = Path(root).resolve(strict=True)
+        if original is not None:
+            original = _revision_path(root, original, exists=False)
+        active = [r for r in active if (document_id is None or document_id == r['document_id'])
+                  and (run_id is None or run_id == r['run_id'])
+                  and (original is None or original == r['original'])
+                  and (since is None or _revision_time(r['started']) >= _revision_time(since))]
+        if draft_sha256 is not None:
+            matched = []
+            for r in active:
+                try:
+                    hashes = _revision_module('paragraph').manuscript_hashes(_revision_raw(root, task, r['draft']))
+                    if draft_sha256 in (hashes['bytes_sha256'], hashes['body_sha256']):
+                        matched.append(r)
+                except (OSError, ValueError):
+                    continue
+            active = matched
+    if not active:
+        return {'status': 'no-op'}
+    if len(active) != 1:
+        return {'status': 'ambiguous', 'candidates': [r['registration_id'] for r in active]}
+    r = active[0]
+    root = Path(root).resolve(strict=True)
+    result = {'registration_id': r['registration_id'], 'document_id': r['document_id'],
+              'mode': r['mode'], 'required_checks': r['required_checks'], 'missing': [], 'stale': [],
+              'failed': [], 'check_ids': [], 'runs': r['runs'], 'stops': r['stops'],
+              'deadline': r['deadline'], 'resume': {'task_id': r['task_id'], 'registration_id': r['registration_id'],
+                                                    'document_id': r['document_id']}, 'scientific_approval': False}
+    try:
+        if str(root) != r['root'] or _revision_task_id(task) != r['task_id'] or not _revision_scope(task, r['draft']):
+            raise ValueError('Revision task/root/scope differs')
+        run = _revision_run(root, r)
+        if (r['original'] and r['original'] != r['draft'] and
+                changed(root, {r['original']: r['original_hashes']['bytes_sha256']})):
+            result['stale'].append('original-changed')
+        if changed(root, r['sources']):
+            result['stale'].append('sources-changed')
+        try:
+            hashes = _revision_module('paragraph').manuscript_hashes(_revision_raw(root, task, r['draft']))
+        except (OSError, ValueError):
+            hashes = None
+            result['stale'].append('draft-unavailable')
+        result['draft_hashes'] = hashes
+        for check in r['required_checks']:
+            link = r['checks'].get(check)
+            if not link:
+                result['missing'].append(check)
+            elif (hashes is None or link['hashes'] != hashes or link['input_sha256'] != run.revision_input_sha256()
+                  or content_hash(task.get('check_receipts', {}).get(link['receipt_key'])) != link['receipt_sha256']
+                  or not _revision_receipt_matches(root, task, r, link['receipt_key'], hashes, now=now)
+                  or _revision_latest_receipt(root, task, r, check, hashes, now=now) != link['receipt_key']):
+                result['stale'].append(check)
+            elif task['check_receipts'][link['receipt_key']]['result'] != 'passed':
+                result['failed'].append(check)
+            else:
+                result['check_ids'].append(link['receipt_key'])
+        if result['stale']:
+            status = 'stale'
+        elif result['failed']:
+            status = 'failed'
+        elif result['missing']:
+            status = 'unchecked'
+        else:
+            status = 'passed'
+        if status != 'passed':
+            if _revision_time(now) >= _revision_time(r['deadline']):
+                status = 'expired'
+            elif r['runs'] >= r['max_runs'] or r['stops'] >= r['max_stops']:
+                status = 'exhausted'
+            elif stop:
+                r['stops'] += 1
+                result['stops'] = r['stops']
+        return {**result, 'status': status}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {**result, 'status': 'error', 'reason': 'revision-check-unavailable'}
+
+
+def record_revision_check(root, task, registration_id, *, receipt_keys, now=None):
+    """Associate existing task receipts, never create verification verdicts."""
+    active = _active_revisions(task, registration_id)
+    if not active:
+        return {'status': 'no-op'}
+    r = active[0]
+    result = revision_status(root, task, registration_id=registration_id, now=now)
+    if result['status'] in ('expired', 'error') or (
+            r['runs'] >= r['max_runs'] or _revision_time(now) >= _revision_time(r['deadline'])):
+        return result
+    if any(reason in result['stale'] for reason in ('original-changed', 'sources-changed', 'draft-unavailable')):
+        return result
+    root = Path(root).resolve(strict=True)
+    r['runs'] += 1
+    try:
+        if not isinstance(receipt_keys, (list, tuple)) or len(set(receipt_keys)) != len(receipt_keys):
+            raise ValueError('Select distinct existing receipt IDs')
+        hashes = result['draft_hashes']
+        run = _revision_run(root, r)
+        selected = {}
+        for key in receipt_keys:
+            receipt = task.get('check_receipts', {}).get(key, {})
+            check = receipt.get('operation')
+            if check not in r['required_checks'] or check in selected or not _revision_receipt_matches(root, task, r, key, hashes, now=now) or (
+                    _revision_latest_receipt(root, task, r, check, hashes, now=now) != key):
+                raise ValueError('Receipt differs from the selected current draft or check set')
+            selected[check] = {'receipt_key': key, 'receipt_sha256': content_hash(receipt), 'hashes': hashes,
+                               'input_sha256': run.revision_input_sha256()}
+        r['checks'].update(selected)
+    except (ValueError, OSError, KeyError, TypeError):
+        return {'status': 'error', 'reason': 'receipt-link-unavailable', 'registration_id': registration_id}
+    return revision_status(root, task, registration_id=registration_id, now=now)
+
+
+def end_revision(task, registration_id=None):
+    active = _active_revisions(task, registration_id)
+    if len(active) != 1:
+        return {'status': 'ambiguous', 'candidates': [r['registration_id'] for r in active]} if active else {'status': 'no-op'}
+    record = active[0]
+    record.update(status='ended', ended=now())
+    return {'status': 'ended', 'registration_id': record['registration_id']}
+
+
+def freeze_revision(root, task, registration_id, *, submission_kind, destination, output_report=None, now=None):
+    """Freeze checked bytes and the existing writing version, without granting release authority."""
+    report = revision_status(root, task, registration_id=registration_id, now=now)
+    if report['status'] != 'passed':
+        return report
+    r = _active_revisions(task, registration_id)[0]
+    root = Path(root).resolve(strict=True)
+    p = _revision_module('paragraph')
+    try:
+        if not isinstance(submission_kind, str) or not submission_kind.strip() or (
+                r['submission_kind'] is not None and submission_kind != r['submission_kind']):
+            raise ValueError('Submission kind differs')
+        target = _revision_path(root, destination, exists=False)
+        if not _revision_scope(task, target) or target in {r['original'], r['draft'], *r['sources']}:
+            raise ValueError('Frozen copy must be a distinct in-scope artifact')
+        manifest_path = target + '.manifest.json'
+        if not _revision_scope(task, manifest_path) or (root / target).exists() or (root / manifest_path).exists():
+            raise ValueError('Frozen output destination differs or already exists')
+        raw = _revision_raw(root, task, r['draft'])
+        hashes = p.manuscript_hashes(raw)
+        if hashes != report['draft_hashes']:
+            raise ValueError('Checked manuscript changed')
+        run = _revision_run(root, r)
+        if output_report is not None:
+            if not isinstance(output_report, dict) or output_report.get('output_sha256') != hashes['bytes_sha256']:
+                raise ValueError('Writing output report differs from checked bytes')
+            exported = run.export_record(output_report['format'], revision=output_report['revision'])
+            if exported['report']['output_sha256'] != output_report['output_sha256'] or exported['report']['body_sha256'] != output_report['body_sha256']:
+                raise ValueError('W6 export is not the checked output')
+        prior = run.document_identity() if run.state.get('document_id') else None
+        # An already bound writing-state digest is part of existing task receipts.
+        # Do not invalidate those receipts by silently advancing that bound state.
+        if (task.get('writing_state') or {}).get('path') == r['paragraph_state']:
+            if prior is None or prior['hashes'] != hashes:
+                return {'status': 'stale', 'reason': 'bind-current-writing-version-before-freeze',
+                        'registration_id': registration_id}
+            identity = prior
+        else:
+            run._checkpoint_path = None
+            identity = run.record_manuscript(raw, task_id=r['task_id'], document_id=r['document_id'],
+                                           parent_sha256=prior['revision_sha256'] if prior else None,
+                                           summary='Freeze the checked submission version',
+                                           reason='Current draft matches the registered task receipts.')
+            run.save(root / r['paragraph_state'])
+            if not r['draft'].startswith('message://'):
+                entry = next((row for row in _revision_documents(root) if row['document_id'] == r['document_id']), None)
+                p.register_document(root, r['draft'], run, task_id=r['task_id'], document_id=r['document_id'],
+                                    expected=entry, summary='Freeze the checked submission version',
+                                    reason='Current draft matches the registered task receipts.')
+        manifest = {'kind': 'revision-submission-copy', 'submission_kind': submission_kind,
+                    'registration_id': registration_id, 'document_id': r['document_id'],
+                    'run_id': r['run_id'], 'revision': identity['revision'],
+                    'revision_sha256': identity['revision_sha256'], 'manuscript_sha256': identity['manuscript_sha256'],
+                    'sha256': hashes['bytes_sha256'], 'check_ids': report['check_ids'],
+                    'required_check_ids': report['required_checks'],
+                    'original_revision_sha256': (r['identity'] or {}).get('revision_sha256'),
+                    'scientific_approval': False, 'submission_authorized': False}
+        if output_report is not None:
+            manifest['writing_output'] = {k: output_report[k] for k in ('format', 'revision', 'body_sha256', 'output_sha256')}
+        body_path, sidecar = root / target, root / manifest_path
+        p._atomic_save(body_path, raw, exclusive=True)
+        try:
+            p._atomic_save(sidecar, p.canonical(manifest), exclusive=True)
+        except (OSError, ValueError):
+            body_path.unlink(missing_ok=True)
+            raise
+        try:
+            body_path.chmod(0o400)
+            sidecar.chmod(0o400)
+        except (OSError, ValueError):
+            for path in (sidecar, body_path):
+                try:
+                    path.chmod(0o600)
+                    path.unlink(missing_ok=True)
+                except OSError:
+                    pass
+            raise
+        r['frozen'] = {'path': target, 'manifest': manifest_path, 'manifest_sha256': digest(sidecar),
+                       'sha256': manifest['sha256'], 'identity': identity}
+        return {'status': 'frozen', 'path': target, 'manifest_path': manifest_path, **manifest}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {'status': 'error', 'reason': 'freeze-unavailable', 'registration_id': registration_id}
+
+
+def compare_revision_payload(root, task, *, submission_target, payload, registration_id=None, now=None):
+    """Compare only a registered external target, and never perform the external action."""
+    active = [r for r in _active_revisions(task, registration_id) if r.get('submission_target') == submission_target
+              and submission_target is not None]
+    if not active:
+        return {'status': 'no-op'}
+    if len(active) != 1:
+        return {'status': 'ambiguous', 'candidates': [r['registration_id'] for r in active]}
+    r = active[0]
+    root = Path(root).resolve(strict=True)
+    try:
+        if submission_target not in task.get('external_targets', []) or not r.get('frozen'):
+            return {'status': 'unverified', 'reason': 'no-current-frozen-submission'}
+        status = revision_status(root, task, registration_id=r['registration_id'], now=now)
+        frozen = r['frozen']
+        if status['status'] != 'passed' or changed(root, {frozen['path']: frozen['sha256'],
+                                                         frozen['manifest']: frozen['manifest_sha256']}):
+            return {'status': 'unverified', 'reason': 'frozen-submission-stale'}
+        run = _revision_run(root, r)
+        manifest = json.loads((root / frozen['manifest']).read_text(encoding='utf-8'))
+        if (run.document_identity() != frozen['identity'] or manifest.get('check_ids') != status['check_ids']
+                or manifest.get('revision_sha256') != frozen['identity']['revision_sha256']
+                or manifest.get('sha256') != frozen['sha256']):
+            return {'status': 'unverified', 'reason': 'frozen-version-or-receipt-stale'}
+        raw = payload.encode('utf-8') if isinstance(payload, str) else payload
+        if not isinstance(raw, bytes):
+            return {'status': 'unverified', 'reason': 'payload-unavailable'}
+        return {'status': 'matched' if hashlib.sha256(raw).hexdigest() == frozen['sha256'] else 'mismatch',
+                'registration_id': r['registration_id'], 'submission_authorized': False}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {'status': 'error', 'reason': 'payload-comparison-unavailable'}
+
 def dependency_key(row):
     return json.dumps([row['producer_id'], row['output_id']], separators=(',', ':'))
 

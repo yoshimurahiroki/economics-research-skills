@@ -25,6 +25,8 @@ from functools import lru_cache
 import zlib
 
 SCHEMA_VERSION = 1
+WRITING_BUNDLE_VERSION = 1
+WRITING_REUSE = ('review-only', 'cited-reference')
 OPERATIONS = tuple('econ-writing:' + mode for mode in ('compose', 'revise', 'translate', 'explain', 'convert'))
 STATES = ('specified', 'source-ready', 'assigned', 'drafted', 'locally-reviewed', 'integrated', 'globally-reviewed')
 EXECUTION_KINDS = ('independent-subagent', 'single-agent-sequential')
@@ -1761,6 +1763,81 @@ def _public_unit_text(row, source_format):
     return ''.join(parts) + raw[cursor:]
 
 
+def validate_writing_bundle_record(record, body):
+    """Validate a public, non-resumable writing projection and its rendered body."""
+    fields = {'schema_version', 'source_origin', 'document_id', 'revision', 'revision_sha256',
+              'unit_revision', 'unit_revision_sha256', 'author_id', 'authority', 'reuse', 'format',
+              'body_sha256', 'paragraph_ids', 'sources', 'units', 'reviewer_responses'}
+    require(isinstance(record, dict) and set(record) == fields, 'writing bundle record fields differ')
+    require(type(record['schema_version']) is int and record['schema_version'] == WRITING_BUNDLE_VERSION
+            and record['source_origin'] == 'shared', 'unsupported writing bundle version or origin')
+    _texts(record, ('document_id', 'author_id', 'authority'), 'writing bundle')
+    require(re.fullmatch(r'[A-Za-z0-9_-]{1,200}', record['document_id']) and
+            all(type(record[k]) is int and record[k] > 0 for k in ('revision', 'unit_revision')),
+            'invalid writing bundle identity or revision')
+    hash_ok = _state_io().gate.hexhash
+    require(all(hash_ok(record[k]) for k in ('revision_sha256', 'unit_revision_sha256', 'body_sha256')),
+            'invalid writing bundle hashes')
+    require(record['reuse'] in WRITING_REUSE and record['format'] in ('markdown', 'quarto', 'latex'),
+            'unsupported writing format or reuse permission')
+    require(isinstance(body, str) and body.strip() and sha(body) == record['body_sha256'],
+            'shared manuscript body hash differs')
+    ids = _unique_texts(record['paragraph_ids'], 'shared paragraph IDs')
+    sources = record['sources']
+    require(isinstance(sources, dict) and all(_text(k) and hash_ok(v) for k, v in sources.items()),
+            'invalid approved source manifest')
+    unit_fields = {'unit_id', 'generation', 'kind', 'paragraph_id', 'parent_id', 'text',
+                   'separator', 'source_span', 'attributes', 'source_refs'}
+    units = record['units']
+    by_id = _rows_by_id(units, 'unit_id', 'shared units')
+    depth, seen, active_paragraphs = {}, {}, []
+    for unit in units:
+        require(set(unit) == unit_fields, 'shared unit contains unsupported or private fields')
+        uid, pid, parent = unit['unit_id'], unit['paragraph_id'], unit['parent_id']
+        require(_text(pid) and pid in ids and type(unit['generation']) is int and unit['generation'] > 0
+                and unit['kind'] in _sentence_io().KINDS and isinstance(unit['text'], str)
+                and isinstance(unit['separator'], str), 'invalid shared unit identity or body')
+        require(not unit['separator'].strip(), 'shared unit separator contains non-whitespace text')
+        if not active_paragraphs or active_paragraphs[-1] != pid:
+            require(pid not in active_paragraphs, 'shared paragraph order is not contiguous')
+            active_paragraphs.append(pid)
+        if parent is not None:
+            require(_text(parent) and parent in seen and seen[parent] == pid,
+                    'shared unit parent is missing or out of scope')
+        seen[uid] = pid
+        depth[uid] = 1 if parent is None else depth[parent] + 1
+        require(depth[uid] <= 64, 'shared unit nesting exceeds limit')
+        span = unit['source_span']
+        require(span is None or (isinstance(span, dict) and set(span) == {'start', 'end', 'byte_start', 'byte_end'}
+                and all(type(v) is int and v >= 0 for v in span.values())
+                and span['start'] <= span['end'] and span['byte_start'] <= span['byte_end']),
+                'invalid shared original span')
+        attrs = unit['attributes']
+        require(isinstance(attrs, dict) and set(attrs) <= {'label', 'level', 'ordered', 'inline',
+                'footnote_refs', 'exhibit_id', 'saved_result_id', 'body'}, 'unsupported shared unit attribute')
+        for k, v in attrs.items():
+            require((type(v) is bool if k in ('ordered', 'inline') else
+                     type(v) is int and 1 <= v <= 6 if k == 'level' else
+                     isinstance(v, list) and all(_text(x) for x in v) if k == 'footnote_refs' else
+                     _text(v)), 'invalid shared unit attribute: ' + k)
+        require('body' not in attrs or (unit['kind'] == 'display-math' and not unit['text'] and span is None),
+                'a shared formula body must be displayed')
+        require(_public_unit_text(unit, record['format']) == unit['text'], 'shared unit contains private notes')
+        refs = _rows_by_id(unit['source_refs'], 'source_id', 'shared source references')
+        require(all(set(ref) == {'source_id', 'source_sha256'} and sid in sources
+                    and ref['source_sha256'] == sources[sid] for sid, ref in refs.items()),
+                'shared record references an unapproved source or source version')
+    require(active_paragraphs == record['paragraph_ids'] and ids, 'shared unit paragraph coverage differs')
+    for response in _rows_by_id(record['reviewer_responses'], 'comment_id', 'shared reviewer responses').values():
+        require(set(response) == {'comment_id', 'unit_id', 'generation', 'reason'} and
+                _text(response['reason']) and response['unit_id'] in by_id and
+                type(response['generation']) is int and response['generation'] == by_id[response['unit_id']]['generation'],
+                'shared reviewer response target differs')
+    rendered = _genre_io().render_units(units, record['format'], source_format=record['format'])
+    require(rendered['text'] == body, 'shared record and manuscript body differ')
+    return True
+
+
 def _check_record_references(run):
     """Resolve current cross-record IDs, without treating historical staleness as corruption."""
     state = run.state
@@ -1835,6 +1912,8 @@ def _check_record_references(run):
 
 
 def _verify_writing_state(state, *, observe=None):
+    require(state.get('source_origin', 'own') == 'own',
+            'received writing projections are not own-author checkpoints')
     _verify_final_checks(state)
     annotations = state.get('sentence_annotations')
     if annotations is not None:
@@ -2830,6 +2909,8 @@ class ParagraphRun:
         return self.reader_recheck_status()['due']
 
     def _approved_learning(self, comment_id):
+        require(self.state.get('source_origin', 'own') == 'own',
+                'received writing records cannot become personal correction examples')
         events = _review_events(self.state)
         comment = _comment_projection(events, comment_id)
         brief = self.state['blueprint'].get('requirements', {}).get('value', {})
@@ -4158,6 +4239,110 @@ class ParagraphRun:
             result['reviewer'] = ''.join(canonical(r).decode() + '\n' for r in approved)
         return result
 
+    def writing_bundle_record(self, *, revision, unit_revision, paragraph_ids, allow_sources,
+                              author_id, authority, reuse, reviewer_comment_ids=()):
+        """Project an expressly approved, registered manuscript revision for peer review.
+
+        The projection is not a resumable checkpoint: no original source bodies,
+        private intentions, requests, design bodies or review histories travel.
+        File selection, inventory and restoration belong to reproduction.py.
+        """
+        _verify_writing_state(self.state)
+        require(type(revision) is int and revision > 0 and type(unit_revision) is int and unit_revision > 0,
+                'select both manuscript and unit revisions explicitly')
+        require(_text(authority) and reuse in WRITING_REUSE, 'explicit sharing authority and reuse permission required')
+        selected = _unique_texts(paragraph_ids, 'shared paragraph IDs')
+        permitted = _unique_texts(allow_sources, 'approved source IDs')
+        require(selected, 'explicit manuscript paragraph scope required')
+        snapshot = self.manuscript_snapshot(revision)
+        registered = snapshot['value']
+        design = next(d for d in _design_versions(self.state) if d['sha256'] == registered['design_snapshot_sha256'])
+        brief = design['blueprint'].get('requirements', {}).get('value', {})
+        require(author_id == brief.get('credited_author', self.state['author_id']),
+                'sharing author differs from the registered credited author')
+        specs = design['specifications']
+        require(selected <= set(specs), 'paragraph outside registered manuscript scope')
+        original_rows, fmt = self._record_rows(unit_revision, public=False)
+        original = _genre_io().render_units(original_rows, fmt, source_format=fmt)['text']
+        require(manuscript_hashes(original.encode())['body_sha256'] == registered['manuscript_sha256'],
+                'selected unit revision differs from the registered manuscript revision')
+        annotations = self.state.get('sentence_annotations')
+        unit_hash = (annotations['history'][unit_revision - 1]['sha256'] if annotations
+                     else content_hash(original_rows))
+        source_catalog = registered['sources']
+        in_scope = set(brief.get('experience_source_ids', []))
+        for para in design['blueprint']['paragraphs']:
+            pid = para['paragraph_id']
+            if pid in selected:
+                in_scope.update(para['source_ids'])
+                in_scope.update(item['source_id'] for item in specs[pid]['required_content'])
+                in_scope.update(specs[pid]['writing']['source_references'])
+        require(permitted <= set(source_catalog) & in_scope,
+                'approved source is absent or outside the selected manuscript scope')
+        require(all(not _private_attributes(source_catalog[sid]) and
+                    not _private_attributes(self.state['sources'].get(sid, {})) for sid in permitted),
+                'a private source cannot be included in a writing bundle')
+        sources = {sid: source_catalog[sid]['sha256'] for sid in allow_sources}
+        exported = self.export_record(fmt, revision=unit_revision, paragraph_ids=paragraph_ids)
+        public_rows, _ = self._record_rows(unit_revision, paragraph_ids, public=True)
+        raw_by_id = {row['unit_id']: row for row in original_rows}
+        units = []
+        for row in public_rows:
+            raw = raw_by_id[row['unit_id']]
+            # A selected historical source must still match the exact source version
+            # referenced by that unit. Other sources and their locations are omitted.
+            referenced = {}
+            for ref in raw['source_refs']:
+                sid = ref if isinstance(ref, str) else ref['source_id']
+                if sid in sources:
+                    if isinstance(ref, dict):
+                        require(ref.get('source_sha256', sources[sid]) == sources[sid],
+                                'unit references another approved source version')
+                    referenced[sid] = sources[sid]
+            public = {key: row[key] for key in ('unit_id', 'generation', 'kind', 'paragraph_id',
+                       'parent_id', 'text', 'separator')}
+            public['source_span'] = row.get('source_span')
+            attrs = row['attributes']
+            # Only rendering attributes and approved exhibit/result identifiers.
+            public['attributes'] = {k: attrs[k] for k in ('label', 'level', 'ordered', 'inline', 'footnote_refs')
+                                    if k in attrs and attrs[k] is not None}
+            if row['kind'] == 'display-math' and not row['text'] and not row.get('source_span'):
+                public['attributes']['body'] = attrs['body']
+            for key, source_key, id_key in (('exhibit_id', 'display_item', 'id'),
+                                           ('saved_result_id', 'research_result', 'result_id')):
+                if attrs.get(key) and any(source_catalog[sid].get(source_key, {}).get(id_key) == attrs[key]
+                                        for sid in sources):
+                    public['attributes'][key] = attrs[key]
+            public['source_refs'] = [{'source_id': sid, 'source_sha256': digest} for sid, digest in referenced.items()]
+            units.append(public)
+        ids = list(dict.fromkeys(row['paragraph_id'] for row in units))
+        require(set(ids) == selected, 'selected paragraph has no shareable body')
+        responses = []
+        if reviewer_comment_ids:
+            _unique_texts(list(reviewer_comment_ids), 'approved reviewer response IDs')
+            # Reuse W6's accepted-comment export rather than exposing W5 history.
+            review_export = self.export_record(fmt, revision=unit_revision, paragraph_ids=paragraph_ids,
+                                               reviewer_comment_ids=reviewer_comment_ids)
+            for line in review_export['reviewer'].splitlines():
+                response = json.loads(line)
+                target = response['target']
+                require(target['kind'] == 'unit' and any(
+                    row['unit_id'] == target['id'] and row['generation'] == target['generation']
+                    and sha(row['text']) == target['sha256'] for row in units),
+                    'reviewer response target is absent from the selected public unit revision')
+                responses.append({'comment_id': response['comment_id'], 'unit_id': target['id'],
+                                  'generation': target['generation'], 'reason': response['reason']})
+        body = exported['text']
+        record = {'schema_version': WRITING_BUNDLE_VERSION, 'source_origin': 'shared',
+                  'document_id': registered['document_id'], 'revision': revision,
+                  'revision_sha256': snapshot['sha256'], 'unit_revision': unit_revision,
+                  'unit_revision_sha256': unit_hash, 'author_id': author_id, 'authority': authority,
+                  'reuse': reuse, 'format': fmt, 'body_sha256': sha(body),
+                  'paragraph_ids': ids, 'sources': sources, 'units': units,
+                  'reviewer_responses': responses}
+        validate_writing_bundle_record(record, body)
+        return record, body
+
     def packet(self, *, target='message://final', text=None, compact=None, revision_receipt_provider=None):
         require(self.state['manuscript'] is not None, 'global integration missing')
         if 'sentence_annotations' in self.state:
@@ -4226,10 +4411,24 @@ class ParagraphRun:
     def load(cls, path, *, resume=True):
         path = Path(path).absolute()
         require(path.is_file() and not path.is_symlink(), 'state file missing or symlink')
-        value = json.loads(path.read_text(encoding='utf-8'))
-        require(isinstance(value, dict) and value.get('sha256') == content_hash(value.get('state')), 'state checksum differs')
+        value = _state_io().gate.parse_json(path.read_bytes())
+        run = cls._from_checkpoint(value)
+        state = run.state
+        run._checkpoint_path = path if resume else None
+        run._checkpoint_sha256 = value['sha256']
+        run._loaded_path = path
+        if resume:
+            run._event('resumed', state['paragraphs'], instruction_context=instruction_packet(state['request'], state['rules'], event='task-resume'))
+        return run
+
+    @classmethod
+    def _from_checkpoint(cls, value):
+        """Validate checkpoint content without resumption or temporary writes."""
+        require(isinstance(value, dict) and set(value) == {'state', 'sha256'}
+                and isinstance(value['state'], dict) and value['sha256'] == content_hash(value['state']),
+                'state envelope or checksum differs')
         state = value['state']
-        require(state.get('schema_version') == SCHEMA_VERSION, 'state schema differs')
+        require(type(state.get('schema_version')) is int and state['schema_version'] == SCHEMA_VERSION, 'state schema differs')
         require(state['request_sha256'] == sha(state['request']), 'restored original request differs')
         require(state['rules_sha256'] == validate_rules(state['rules']), 'restored rules differ')
         require(state['blueprint']['sha256'] == validate_blueprint(state['blueprint']), 'restored blueprint differs')
@@ -4243,13 +4442,7 @@ class ParagraphRun:
             if row.get('review'):
                 validate_execution_record(row['review']['record'], execution_kind=state['execution_kind'])
         _verify_writing_state(state)
-        run = cls(state)
-        run._checkpoint_path = path if resume else None
-        run._checkpoint_sha256 = value['sha256']
-        run._loaded_path = path
-        if resume:
-            run._event('resumed', state['paragraphs'], instruction_context=instruction_packet(state['request'], state['rules'], event='task-resume'))
-        return run
+        return cls(state)
 
 
 # Index contains references only. ParagraphRun owns the manuscript and version history.
@@ -4360,6 +4553,10 @@ def register_document(root, manuscript_path, run, *, task_id, document_id=None, 
         previous = records.get(docid)
         require(by_path is None or by_path['document_id'] == docid, 'manuscript path belongs to another document')
         path = _document_path(root, docid)
+        received = root / 'work/writing-received'
+        require(not received.is_symlink() and (not received.exists() or
+                (received.is_dir() and not any(p.name.casefold() == docid.casefold() for p in received.iterdir()))),
+                'document ID belongs to a received writing record')
         require(not (root / relative).is_relative_to(index.parent), 'manuscript path is a private writing record')
         raw = (root / relative).read_bytes()
         if path.exists():
@@ -4713,19 +4910,21 @@ def _record_finding(path, version, rule_id, message, *, severity='error', unit_i
             'severity': severity, 'format_version': version, 'message': message}
 
 
-def check_record(path):
+def check_record(path, *, raw=None):
     """Read the original checkpoint and return machine-readable integrity findings."""
     version = None
     findings = []
     path = Path(path)
     try:
-        require(path.is_file() and not path.is_symlink(), 'record input missing or symlink')
-        raw = path.read_bytes()
+        if raw is None:
+            require(path.is_file() and not path.is_symlink(), 'record input missing or symlink')
+            raw = path.read_bytes()
     except (OSError, ValueError) as exc:
         findings.append(_record_finding(path, version, 'input', str(exc)))
         return {'valid': False, 'format_version': version, 'findings': findings, 'exit_code': 2}
     try:
-        value = json.loads(raw)
+        value = _state_io().gate.parse_json(raw)
+        require(isinstance(value, dict) and set(value) == {'state', 'sha256'}, 'state envelope differs')
         state = value['state']
         version = state.get('schema_version')
         version = version if type(version) is int else None
@@ -4736,14 +4935,10 @@ def check_record(path):
         if version == 0:
             findings.append(_record_finding(path, version, 'historical-schema', 'legacy record requires migration',
                                             severity='warning'))
-            # Validate the same-layout historical envelope without rewriting it.
-            with tempfile.TemporaryDirectory() as directory:
-                converted = Path(directory) / 'record.json'
-                state['schema_version'] = SCHEMA_VERSION
-                _atomic_save(converted, canonical({'state': state, 'sha256': content_hash(state)}))
-                run = ParagraphRun.load(converted, resume=False)
-        else:
-            run = ParagraphRun.load(path, resume=False)
+            # Validate the same-layout historical envelope in memory.
+            state['schema_version'] = SCHEMA_VERSION
+            value = {'state': state, 'sha256': content_hash(state)}
+        run = ParagraphRun._from_checkpoint(value)
         for row in _check_record_references(run):
             findings.append(_record_finding(path, version, **row))
         rows, source_format = run._record_rows(public=False, allow_incomplete=True)
@@ -4785,13 +4980,19 @@ def _record_command(args):
         if args.action == 'check':
             result = check_record(args.state)
         elif args.action == 'migrate':
-            result = check_record(args.state)
-            require(result['valid'] and result['format_version'] == 0, 'migration requires a valid historical schema-0 record')
+            require(args.state.is_file() and not args.state.is_symlink(), 'record input missing or symlink')
             raw = args.state.read_bytes()
-            state = json.loads(raw)['state']
+            result = check_record(args.state, raw=raw)
+            require(result['valid'] and result['format_version'] == 0, 'migration requires a valid historical schema-0 record')
+            state = _state_io().gate.parse_json(raw)['state']
             state['schema_version'] = SCHEMA_VERSION
             migrated = canonical({'state': state, 'sha256': content_hash(state)})
-            _record_outputs(args.state, [(args.output, migrated)])
+            output = args.output.absolute()
+            require(output.resolve() != args.state.resolve() and not os.path.lexists(output),
+                    'migration output must be a new path distinct from the original')
+            require(not any(p.is_symlink() for p in output.parents), 'migration output has a symlink parent')
+            require(args.state.read_bytes() == raw, 'original record changed during migration')
+            _atomic_save(output, migrated, exclusive=True)
             result = {'valid': True, 'format_version': SCHEMA_VERSION, 'original_sha256': sha(raw),
                       'output_sha256': sha(migrated), 'findings': [], 'exit_code': 0}
         else:

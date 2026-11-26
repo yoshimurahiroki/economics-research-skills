@@ -280,14 +280,256 @@ def command_check(args):
                       'models_block': current}))
 
 
+# The academic comparison is separate from rule adoption and uses the same
+# inspectors as review. Nothing here calls update or rewrites a corpus.
+def _ratio(numerator, denominator):
+    return numerator / denominator if denominator else None
+
+
+def _candidate_locations(report):
+    result = defaultdict(list)
+    for hit in report['candidates']:
+        result[hit['rule_id']].append([hit['raw_start'], hit['raw_end']])
+    return dict(result)
+
+
+def _comparison_summary(documents):
+    result = {}
+    observed_rules = {rid for row in documents for key in [row['labels'], *row['detectors'].values()] for rid in key}
+    for method in ('regex', 'old', 'new'):
+        rule_counts = {rid: Counter() for rid in sorted(observed_rules)}
+        mistakes = []
+        for row in documents:
+            hits = row['detectors'][method]
+            for rid, locations in hits.items():
+                rule_counts[rid]['candidates'] += len(locations)
+            for rid, expected in row['labels'].items():
+                locations = hits.get(rid, [])
+                present = bool(locations)
+                cell = ('tp' if expected else 'fp') if present else ('fn' if expected else 'tn')
+                rule_counts[rid][cell] += 1
+                if cell in ('fp', 'fn'):
+                    mistakes.append(dict(id=row['id'], rule_id=rid, error=cell, locations=locations))
+        rule_counts = {rid: dict(counts) for rid, counts in rule_counts.items()}
+        for counts in rule_counts.values():
+            counts.setdefault('candidates', 0)
+            total = sum(counts.get(k, 0) for k in ('tp', 'fp', 'fn', 'tn'))
+            if total:
+                counts.update({k: counts.get(k, 0) for k in ('tp', 'fp', 'fn', 'tn')})
+                counts['labeled_documents'] = total
+                counts['precision'] = _ratio(counts['tp'], counts['tp'] + counts['fp'])
+                counts['recall'] = _ratio(counts['tp'], counts['tp'] + counts['fn'])
+        totals = Counter()
+        for counts in rule_counts.values():
+            for key in ('candidates', 'tp', 'fp', 'fn', 'tn', 'labeled_documents'):
+                totals[key] += counts.get(key, 0)
+        scores = None if not totals['labeled_documents'] else {
+            'labeled_document_rules': totals['labeled_documents'],
+            **{k: totals[k] for k in ('tp', 'fp', 'fn', 'tn')},
+            'precision': _ratio(totals['tp'], totals['tp'] + totals['fp']),
+            'recall': _ratio(totals['tp'], totals['tp'] + totals['fn']),
+        }
+        chars = sum(row['denominator']['visible_chars'] for row in documents)
+        result[method] = dict(documents=len(documents), visible_chars=chars,
+                              candidates=totals['candidates'], candidates_per_1000_chars=_ratio(1000 * totals['candidates'], chars),
+                              per_rule=rule_counts, labeled_scores=scores, mistakes=mistakes)
+    return result
+
+
+def revision_observations(original, revised):
+    from revision_diff import compare_revisions
+    from claim_record import review_revision_meaning
+    comparison = compare_revisions(original['text'], revised['text'], genre=revised['genre'],
+                                   old_path=original.get('path', 'draft.md'), new_path=revised.get('path', 'draft.md'))
+    meaning = review_revision_meaning(comparison)
+
+    def compact(hit):
+        # Keep candidate IDs, categories and coordinates; don't copy private wording.
+        def location(value):
+            if isinstance(value, list):
+                return [location(item) for item in value]
+            if isinstance(value, dict):
+                return {k: value[k] for k in ('raw_start', 'raw_end', 'line', 'column') if k in value}
+            return None
+        return {**{k: hit[k] for k in ('id', 'kind', 'subkind', 'severity', 'basis', 'fields') if k in hit},
+                **{side: location(hit.get(side)) for side in ('old', 'new')}}
+
+    artifacts = comparison['artifacts']
+    quantities = artifacts['quantities']['candidates']
+    protections = artifacts['protected']['candidates']
+    claims = meaning['candidates']
+    return dict(original=original['id'], revised=revised['id'], inputs=comparison['inputs'],
+                relation='matched-generation' if revised['variant'] == 'blacklist' else 'revision',
+                changed=bool(comparison['hunks']), hunks=len(comparison['hunks']),
+                quantity_candidates=[compact(h) for h in quantities],
+                citation_and_protection_candidates=[compact(h) for h in protections],
+                claim_candidates=[compact(h) for h in claims],
+                structure_candidates=[compact(h) for h in comparison['candidates'] if h['kind'] == 'structure'],
+                meaning_checks=[{'old_ids': pair['old_ids'], 'new_ids': pair['new_ids'],
+                                 'dimensions': {key: value['status'] for key, value in pair['meaning'].items()}}
+                                for pair in meaning['comparisons']],
+                unresolved=len(meaning['unresolved']),
+                assessment='human judgment required')
+
+
+def benchmark(corpus, old_policy, new_policy, *, project=None):
+    """Compare one fixed set under supplied policy snapshots and simple regexes."""
+    import native_baseline as baseline
+    if project is None:
+        with tempfile.TemporaryDirectory() as root:
+            return benchmark(corpus, old_policy, new_policy, project=slop.resolve(root))
+    records = baseline.validate_corpus(corpus)
+    patterns = corpus.get('regex', {})
+    if not isinstance(patterns, dict) or not patterns or any(not isinstance(p, str) or not p for p in patterns.values()):
+        raise ValueError('declare nonempty simple regex patterns by rule ID')
+    regex = {rid: re.compile(pattern, re.I) for rid, pattern in patterns.items()}
+    policies = {'old': slop.delivery_policy(old_policy), 'new': slop.delivery_policy(new_policy)}
+    rules = set(regex)
+    for policy in policies.values():
+        rules.update(rule['id'] for rule in policy['rules'])
+        rules.update(policy.get('japanese_prose', {}).get('academic_review', {}).get('rules', {}))
+    documents, groups, revisions = [], defaultdict(list), []
+    originals = {row['group']: row for row in records if row.get('variant') == 'raw'}
+    for row in records:
+        if not set(row.get('labels', {})) <= rules:
+            raise ValueError(f"{row['id']}: label references an unknown rule")
+        text, path, genre = row['text'], row.get('path', 'draft.md'), row['genre']
+        # Denominator is measured once under the current shared display parser;
+        # the naive regex intentionally scans raw text without context/exemptions.
+        reports = {name: slop.review_report(text, path, project, genre=genre, policy=policy)
+                   for name, policy in policies.items()}
+        for report in reports.values():
+            if any(hit.get('severity') == 'error' for hit in report['diagnostics'] + report['lexicon']['diagnostics']):
+                raise ValueError(f"{row['id']}: review could not complete")
+        matches = {rid: [list(m.span()) for m in pattern.finditer(text)] for rid, pattern in regex.items()}
+        detectors = {'regex': {rid: loc for rid, loc in matches.items() if loc},
+                     **{key: _candidate_locations(report) for key, report in reports.items()}}
+        variant = row.get('variant', 'standalone')
+        generation = row.get('generation')
+        if generation and generation.get('method') == 'model':
+            generation = {k: v for k, v in generation.items() if k not in ('prompt', 'task')} | {
+                'prompt_sha256': baseline.digest(generation['prompt']), 'task_sha256': baseline.digest(generation['task'])}
+        doc = dict(id=row['id'], source_kind=row['source_kind'], split=row['split'], source=row['source'],
+                   topic=row['topic'], genre=genre, style=row['style'], variant=variant, group=row.get('group'),
+                   input_sha256=baseline.digest(text), generation=generation,
+                   denominator={'documents': 1, 'visible_chars': reports['new']['metrics']['visible_chars']},
+                   decoration={k: reports['new']['metrics'][k] for k in ('bold', 'list_lines')},
+                   detectors=detectors, labels=row.get('labels', {}), label_reviewer=row.get('label_reviewer'),
+                   annotations={axis: row.get('annotations', {}).get(axis) for axis in baseline.ANNOTATIONS})
+        documents.append(doc)
+        groups[(row['source_kind'], row['split'], variant)].append(doc)
+        if variant in ('blacklist', 'old', 'new'):
+            revisions.append(revision_observations(originals[row['group']], row))
+    # The counts and annotations are separate, and never pooled across origin or split.
+    summary = [dict(source_kind=kind, split=split, variant=variant, detectors=_comparison_summary(rows),
+                    annotations={axis: dict(Counter((row['annotations'][axis] or {}).get('status', 'not-reviewed')
+                                                    for row in rows)) for axis in baseline.ANNOTATIONS})
+               for (kind, split, variant), rows in sorted(groups.items())]
+    engines = ('native_baseline.py', 'slopmine.py', 'slop.py', 'local_checks.py', 'revision_diff.py',
+               'claim_record.py', 'research_artifacts.py', 'japanese_check.py', 'genre_structures.py',
+               '../registry/genre_structures.json')
+    return dict(format_version=1, visibility='private', corpus_version=corpus['version'],
+                corpus_sha256=baseline.json_digest(corpus), regex_sha256=baseline.json_digest(patterns),
+                policies={name: dict(version=policy['version'], sha256=baseline.json_digest(policy))
+                          for name, policy in (('old', old_policy), ('new', new_policy))},
+                engine_sha256={name: hashlib.sha256((Path(__file__).parent / name).read_bytes()).hexdigest()
+                               for name in engines},
+                lexicon={key: project[key] for key in ('version', 'sha256', 'base_sha256', 'project_sha256')},
+                native_reference=baseline.saved_statistics(), documents=documents, summary=summary,
+                revisions=revisions, limits=[
+                    'Old and new policy snapshots run with the same current engine; not a historical executable replay.',
+                    'Regex scans raw source; denominator is a single current visible-character count for all methods.',
+                    'Labels are document-rule presence, not exhaustive occurrence or span labels. Unlabeled rules are not scored.',
+                    'A detector without an implemented rule predicts no candidate; zero-denominator scores are null.',
+                    'Counts and decoration are observations, not quality scores. No claim of semantic equivalence follows from zero candidates.',
+                    'Human and constructed documents, train and heldout, and generation arms remain separate.',
+                    'Human data must be permissioned; this comparison does not verify the permission or source itself.',
+                    'Only supplied UTF-8 documents and supported source-view formats are compared; OCR, scientific validity and reader comprehension are not machine-validated.',
+                    'Publication guard detects exact normalized hashes of selected units, not paraphrases or arbitrary substrings.',
+                ])
+
+
+def ai_corpus_reference(policy):
+    """Explicitly reuse the existing miner, without admitting heldout rows or applying candidates."""
+    docs = ai_documents()
+    counts = Counter(split for _, _, split, _ in docs)
+    train = [row for row in docs if row[2] == 'train']
+    candidates = {lang: mine_language(lang, train, policy, kinds) for lang, kinds in ENABLED.items()}
+    return {'documents_by_split': dict(counts), 'candidate_counts': {k: len(v) for k, v in candidates.items()},
+            'candidate_ids': {k: [rule['id'] for rule in v] for k, v in candidates.items()},
+            'training_only': True, 'applied': False, 'source_kind': 'constructed', 'comparable_to_benchmark': False}
+
+
+def _load_json(path):
+    return json.loads(Path(path).read_text(encoding='utf-8'))
+
+
+def _save_benchmark(path, result):
+    target = Path(path).resolve()
+    if target.is_relative_to(ROOT.resolve()):
+        raise ValueError('benchmark outputs belong outside the ERS repository (in work/)')
+    with target.open('x', encoding='utf-8') as stream:
+        json.dump(result, stream, ensure_ascii=False, indent=2, sort_keys=True)
+        stream.write('\n')
+
+
+def command_benchmark(args):
+    import shlex
+    policy = _load_json(args.current_policy)
+    report = benchmark(_load_json(args.corpus), _load_json(args.baseline_policy), policy)
+    report['reproduce'] = shlex.join([sys.executable, *sys.argv])
+    report['reproduction_note'] = 'Run from the same directory using the saved inputs, with a fresh --output path.'
+    report['input_paths'] = {'corpus': str(Path(args.corpus).resolve()),
+                             'old': str(Path(args.baseline_policy).resolve()), 'new': str(Path(args.current_policy).resolve())}
+    if args.ai_reference:
+        report['ai_reference'] = ai_corpus_reference(policy)
+    _save_benchmark(args.output, report)
+    print(json.dumps({'documents': len(report['documents']), 'revisions': len(report['revisions']), 'output': args.output}))
+
+
+def command_benchmark_plan(args):
+    from native_baseline import comparison_plan
+    _save_benchmark(args.output, comparison_plan(**_load_json(args.config)))
+
+
+def command_holdout_hashes(args):
+    from native_baseline import holdout_hashes
+    _save_benchmark(args.output, holdout_hashes(_load_json(args.corpus)))
+
+
+def command_guard(args):
+    from native_baseline import publication_overlaps
+    hits = publication_overlaps(_load_json(args.hashes), args.paths)
+    print(json.dumps({'overlaps': hits}, ensure_ascii=False))
+    if hits:
+        sys.exit(1)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True)
     update = sub.add_parser('update')
     update.add_argument('--no-apply', action='store_true', help='mine candidates without writing the policy or state')
     sub.add_parser('check')
+    evaluate = sub.add_parser('benchmark', help='compare saved academic documents without changing rules')
+    evaluate.add_argument('corpus')
+    evaluate.add_argument('--baseline-policy', required=True)
+    evaluate.add_argument('--current-policy', default=str(RULES))
+    evaluate.add_argument('--output', required=True)
+    evaluate.add_argument('--ai-reference', action='store_true')
+    plan = sub.add_parser('benchmark-plan', help='prepare matched generation inputs (no model call)')
+    plan.add_argument('config')
+    plan.add_argument('--output', required=True)
+    hashes = sub.add_parser('holdout-hashes', help='export only normalized heldout hashes')
+    hashes.add_argument('corpus')
+    hashes.add_argument('--output', required=True)
+    guard = sub.add_parser('guard', help='compare public candidates against heldout hashes')
+    guard.add_argument('hashes')
+    guard.add_argument('paths', nargs='+')
     args = parser.parse_args()
-    {'update': command_update, 'check': command_check}[args.command](args)
+    commands = {'update': command_update, 'check': command_check, 'benchmark': command_benchmark,
+                'benchmark-plan': command_benchmark_plan, 'holdout-hashes': command_holdout_hashes, 'guard': command_guard}
+    commands[args.command](args)
 
 
 if __name__ == '__main__':

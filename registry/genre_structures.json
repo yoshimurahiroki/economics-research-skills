@@ -1,6 +1,68 @@
 {
   "schema": "ers-genre-structures-v1",
   "protected_checks": ["quantity_main_placement", "scalar_trace_binding", "unrecorded_quantity_display", "scientific_conditions", "result_trace", "source_references", "quantity_preservation", "missing_slots", "slot_dependency", "unknown_slot", "unbound_slot", "invalid_exhibit_ids", "unknown_exhibits", "quantity_placement_role"],
+  "submission_checks": {
+    "common": [
+      ["structure", "Check balanced containers, comments and native code boundaries.", "machine", "structure", ["body"], true],
+      ["references", "Check that each internal figure, table, equation and appendix reference resolves to one label.", "machine", "reference", ["body"], true],
+      ["footnotes", "Check footnote definitions, references and nesting.", "machine", "footnote", ["body"], true],
+      ["equations", "Check display mathematics and equation delimiters without editing the expression.", "machine", "display-math", ["body"], true],
+      ["estimates", "Compare the estimand, units, comparison, sample, period and precision with the saved results.", "human", "estimate", ["body", "sources", "design"], false],
+      ["citations", "Verify each citation key, claim and source version against its admitted evidence.", "human", "reference", ["body", "sources"], false],
+      ["appendix", "Check that proofs, definitions and additional exhibits in the appendix are connected to their uses in the text.", "human", "appendix", ["body", "design"], false],
+      ["exhibits", "Compare displayed table and figure values, units and captions with adopted results and exhibits.", "human", "table", ["body", "sources"], false],
+      ["terms", "Check whether economic terms have a consistent definition and appropriate language.", "human", "all", ["body", "rules"], true],
+      ["coherence", "Check each paragraph's proposition, connections, conditions and reader's question.", "human", "all", ["body", "design"], true]
+    ],
+    "genre": {
+      "paper": [
+        ["argument", "Compare abstract, introduction, results and conclusion with the adopted research question and answer.", "human", "all", ["body", "design", "sources"], true]
+      ],
+      "memo": [
+        ["policy", "Check the policy comparison, incidence, decision maker and action.", "human", "all", ["body", "design", "sources"], true]
+      ],
+      "referee_report": [
+        ["review", "Tie each criticism and recommendation to the paper's design, result or evidence.", "human", "all", ["body", "sources", "design"], true]
+      ],
+      "referee_correspondence": [
+        ["response", "Match each response to its review comment and authorized revision.", "human", "all", ["body", "design"], true]
+      ],
+      "institution_note": [
+        ["institution", "Verify dates, eligibility, authority and applicability of institutional rules.", "human", "all", ["body", "sources"], true]
+      ]
+    },
+    "research": {
+      "theory": [
+        ["proof", "Check actors, choice sets, equilibrium definition, proposition assumptions and decisive proof step.", "human", "all", ["body", "design", "sources"], true]
+      ],
+      "empirical": [
+        ["identification", "Check identifying variation, restrictions, comparison population and precision.", "human", "all", ["body", "design", "sources"], true]
+      ],
+      "causal": [
+        ["identification", "Check identifying variation, restrictions, comparison population and precision.", "human", "all", ["body", "design", "sources"], true]
+      ],
+      "structural": [
+        ["counterfactual", "Trace identifying moments to primitives, equilibrium, baseline, counterfactual and welfare weights.", "human", "all", ["body", "design", "sources"], true]
+      ],
+      "econometrics": [
+        ["guarantees", "Check estimand, estimator, assumptions and finite-sample or asymptotic guarantees.", "human", "all", ["body", "design", "sources"], true]
+      ],
+      "policy": [
+        ["incidence", "Compare the policy intervention, alternative, affected groups, costs and welfare benchmark.", "human", "all", ["body", "design", "sources"], true]
+      ]
+    },
+    "language": {
+      "ja": [
+        ["prose", "Check particles, predicate choice, connective logic, terminology and style against the adopted Japanese profile.", "human", "all", ["body", "rules"], true]
+      ],
+      "en": [
+        ["prose", "Check tense, terminology, articles, subject-verb agreement and scope against the adopted English profile.", "human", "all", ["body", "rules"], true]
+      ]
+    },
+    "outlet": [
+      ["instructions", "Compare the versioned submission instructions, length, anonymity, references, exhibits and supplements.", "human", "metadata", ["metadata", "body"], true]
+    ]
+  },
   "stances": {
     "description": {"definition": "State observed estimates, comparisons or facts with their scope.", "authority": "Evidence and source", "patterns": ["(?im)(?:^|[.!?]\\s+)(?:We (?:estimate[d]?|find|found|observe[d]?)\\b|The (?:estimated coefficient|estimate|standard error|data) (?:is|are|was|were|shows?|indicates?)\\b)", "(?:^|。\\s*)(?:推定値は|標準誤差は|推定した結果|観測値は)"]},
     "recommendation": {"definition": "Recommend an action conditional on the estimated effect and decision criterion; a referee recommends rather than decides.", "authority": "Advisor or referee", "patterns": ["(?im)(?:^|[.!?]\\s+)(?:As (?:a |the )?referee,\\s*)?(?:We|I) (?:recommend|suggest)\\b", "(?:^|。\\s*)(?:査読者として[^。]{0,40}(?:勧告|推奨)する|[^。]{0,50}(?:を勧告する|を推奨する|を提言する))"]},

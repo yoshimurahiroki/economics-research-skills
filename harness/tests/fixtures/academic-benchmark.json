@@ -1,0 +1,379 @@
+{
+  "version": "academic-benchmark-1",
+  "regex": {
+    "ja-academic-metaphor-verb": "効く|効い",
+    "ja-academic-ornament": "解像度|閉包|台帳",
+    "ja-academic-translated-term": "回帰|版",
+    "ja-pause-comma": "は[、，]",
+    "ja-slide-comma": "[、，]",
+    "ja-ornament": "画期的",
+    "ja-academic-premise-collapse": "崩れた"
+  },
+  "records": [
+    {
+      "id": "empirical-raw",
+      "topic": "empirical",
+      "genre": "paper",
+      "style": "paper",
+      "source_kind": "constructed",
+      "source": {
+        "citation": "R9 original synthetic economics example",
+        "version": "1"
+      },
+      "split": "heldout",
+      "generation": {
+        "method": "manual",
+        "author": "R9 fixture author"
+      },
+      "text": "推定値は、処置群で雇用率が2.6ポイント上昇したことを示す。標準誤差は0.8ポイントである（Example, 2024）。画期的な結果である。",
+      "labels": {
+        "ja-pause-comma": true,
+        "ja-ornament": true
+      },
+      "label_reviewer": "fixture-label-author",
+      "group": "did",
+      "variant": "raw"
+    },
+    {
+      "id": "empirical-new",
+      "topic": "empirical",
+      "genre": "paper",
+      "style": "paper",
+      "source_kind": "constructed",
+      "source": {
+        "citation": "R9 original synthetic economics example",
+        "version": "1"
+      },
+      "split": "heldout",
+      "generation": {
+        "method": "manual",
+        "author": "R9 fixture author"
+      },
+      "text": "推定値は処置群で雇用率が2.6ポイント上昇したことを示す。標準誤差は0.8ポイントである（Example, 2024）。",
+      "labels": {
+        "ja-pause-comma": false,
+        "ja-ornament": false
+      },
+      "label_reviewer": "fixture-label-author",
+      "group": "did",
+      "variant": "new",
+      "annotations": {
+        "meaning": {
+          "status": "preserved",
+          "reviewer": "fixture-reader",
+          "evidence": "Same group, estimate, standard error and citation."
+        },
+        "necessity": {
+          "status": "necessary",
+          "reviewer": "fixture-reader",
+          "evidence": "Remove unsupported evaluation."
+        },
+        "sufficiency": {
+          "status": "sufficient",
+          "reviewer": "fixture-reader",
+          "evidence": "Remove the evaluation without adding a claim."
+        },
+        "sentence_readability": {
+          "status": "improved",
+          "reviewer": "fixture-reader",
+          "evidence": "Subject and predicate are adjacent."
+        },
+        "document_readability": {
+          "status": "improved",
+          "reviewer": "fixture-reader",
+          "evidence": "Two sentences state the estimate and precision."
+        }
+      }
+    },
+    {
+      "id": "empirical-old",
+      "topic": "empirical",
+      "genre": "paper",
+      "style": "paper",
+      "source_kind": "constructed",
+      "source": {
+        "citation": "R9 original synthetic economics example",
+        "version": "1"
+      },
+      "split": "heldout",
+      "generation": {
+        "method": "manual",
+        "author": "R9 fixture author"
+      },
+      "text": "対照群で雇用率が2.6%上昇した。標準誤差は0.8%である（Example, 2025）。",
+      "labels": {
+        "ja-pause-comma": false,
+        "ja-ornament": false
+      },
+      "label_reviewer": "fixture-label-author",
+      "group": "did",
+      "variant": "old",
+      "annotations": {
+        "meaning": {
+          "status": "changed",
+          "reviewer": "fixture-reader",
+          "evidence": "Comparison group, unit and source year differ."
+        },
+        "sufficiency": {
+          "status": "insufficient",
+          "reviewer": "fixture-reader",
+          "evidence": "The effect and source changed."
+        },
+        "sentence_readability": {
+          "status": "improved",
+          "reviewer": "fixture-reader",
+          "evidence": "Direct sentences."
+        },
+        "document_readability": {
+          "status": "worse",
+          "reviewer": "fixture-reader",
+          "evidence": "The reported estimand is different."
+        }
+      }
+    },
+    {
+      "id": "theory-vague",
+      "topic": "theory",
+      "genre": "paper",
+      "style": "paper",
+      "source_kind": "constructed",
+      "source": {
+        "citation": "R9 original synthetic economics example",
+        "version": "1"
+      },
+      "split": "heldout",
+      "generation": {
+        "method": "manual",
+        "author": "R9 fixture author"
+      },
+      "text": "利子率が効く。",
+      "labels": {
+        "ja-academic-metaphor-verb": true
+      },
+      "label_reviewer": "fixture-label-author"
+    },
+    {
+      "id": "theory-specific",
+      "topic": "theory",
+      "genre": "paper",
+      "style": "paper",
+      "source_kind": "constructed",
+      "source": {
+        "citation": "R9 original synthetic economics example",
+        "version": "1"
+      },
+      "split": "heldout",
+      "generation": {
+        "method": "manual",
+        "author": "R9 fixture author"
+      },
+      "text": "投資額に利子率が効く。",
+      "labels": {
+        "ja-academic-metaphor-verb": false
+      },
+      "label_reviewer": "fixture-label-author"
+    },
+    {
+      "id": "referee-vague",
+      "topic": "referee",
+      "genre": "referee_report",
+      "style": "explanatory",
+      "source_kind": "constructed",
+      "source": {
+        "citation": "R9 original synthetic economics example",
+        "version": "1"
+      },
+      "split": "heldout",
+      "generation": {
+        "method": "manual",
+        "author": "R9 fixture author"
+      },
+      "text": "操作変数の識別条件が崩れた。",
+      "labels": {
+        "ja-academic-premise-collapse": true
+      },
+      "label_reviewer": "fixture-label-author"
+    },
+    {
+      "id": "referee-specific",
+      "topic": "referee",
+      "genre": "referee_report",
+      "style": "explanatory",
+      "source_kind": "constructed",
+      "source": {
+        "citation": "R9 original synthetic economics example",
+        "version": "1"
+      },
+      "split": "heldout",
+      "generation": {
+        "method": "manual",
+        "author": "R9 fixture author"
+      },
+      "text": "豪雨で工場の基盤が崩れたため、企業の修繕支出を調べてください。",
+      "labels": {
+        "ja-academic-premise-collapse": false
+      },
+      "label_reviewer": "fixture-label-author"
+    },
+    {
+      "id": "reading-vague",
+      "topic": "reading",
+      "genre": "reading_notes",
+      "style": "explanatory",
+      "source_kind": "constructed",
+      "source": {
+        "citation": "R9 original synthetic economics example",
+        "version": "1"
+      },
+      "split": "heldout",
+      "generation": {
+        "method": "manual",
+        "author": "R9 fixture author"
+      },
+      "text": "産業分析の解像度を高めた。",
+      "labels": {
+        "ja-academic-ornament": true
+      },
+      "label_reviewer": "fixture-label-author"
+    },
+    {
+      "id": "reading-physical",
+      "topic": "reading",
+      "genre": "reading_notes",
+      "style": "explanatory",
+      "source_kind": "constructed",
+      "source": {
+        "citation": "R9 original synthetic economics example",
+        "version": "1"
+      },
+      "split": "heldout",
+      "generation": {
+        "method": "manual",
+        "author": "R9 fixture author"
+      },
+      "text": "衛星データの解像度は30 mである。",
+      "labels": {
+        "ja-academic-ornament": false
+      },
+      "label_reviewer": "fixture-label-author"
+    },
+    {
+      "id": "policy",
+      "topic": "policy",
+      "genre": "memo",
+      "style": "correspondence",
+      "source_kind": "constructed",
+      "source": {
+        "citation": "R9 original synthetic economics example",
+        "version": "1"
+      },
+      "split": "heldout",
+      "generation": {
+        "method": "manual",
+        "author": "R9 fixture author"
+      },
+      "text": "保育給付を受けた家計の就業率を4自治体で比較しました。"
+    },
+    {
+      "id": "seminar-positive",
+      "topic": "seminar",
+      "genre": "seminar",
+      "style": "explanatory",
+      "source_kind": "constructed",
+      "source": {
+        "citation": "R9 original synthetic economics example",
+        "version": "1"
+      },
+      "split": "heldout",
+      "generation": {
+        "method": "manual",
+        "author": "R9 fixture author"
+      },
+      "text": "- 賃金は、上昇した",
+      "labels": {
+        "ja-slide-comma": true
+      },
+      "label_reviewer": "fixture-label-author"
+    },
+    {
+      "id": "seminar-negative",
+      "topic": "seminar",
+      "genre": "seminar",
+      "style": "explanatory",
+      "source_kind": "constructed",
+      "source": {
+        "citation": "R9 original synthetic economics example",
+        "version": "1"
+      },
+      "split": "heldout",
+      "generation": {
+        "method": "manual",
+        "author": "R9 fixture author"
+      },
+      "text": "- 排除制約が成立する場合、LATEを識別する",
+      "labels": {
+        "ja-slide-comma": false
+      },
+      "label_reviewer": "fixture-label-author"
+    },
+    {
+      "id": "reproduction-calque",
+      "topic": "reproduction",
+      "genre": "replication_readme",
+      "style": "correspondence",
+      "source_kind": "constructed",
+      "source": {
+        "citation": "R9 original synthetic economics example",
+        "version": "1"
+      },
+      "split": "heldout",
+      "generation": {
+        "method": "manual",
+        "author": "R9 fixture author"
+      },
+      "text": "再現コードの変更後に回帰が発生した。",
+      "labels": {
+        "ja-academic-translated-term": true
+      },
+      "label_reviewer": "fixture-label-author"
+    },
+    {
+      "id": "reproduction-technical",
+      "topic": "reproduction",
+      "genre": "replication_readme",
+      "style": "correspondence",
+      "source_kind": "constructed",
+      "source": {
+        "citation": "R9 original synthetic economics example",
+        "version": "1"
+      },
+      "split": "heldout",
+      "generation": {
+        "method": "manual",
+        "author": "R9 fixture author"
+      },
+      "text": "賃金の回帰を推定し、企業単位で標準誤差を計算した。",
+      "labels": {
+        "ja-academic-translated-term": false
+      },
+      "label_reviewer": "fixture-label-author"
+    },
+    {
+      "id": "correspondence",
+      "topic": "correspondence",
+      "genre": "coauthor_request",
+      "style": "correspondence",
+      "source_kind": "constructed",
+      "source": {
+        "citation": "R9 original synthetic economics example",
+        "version": "1"
+      },
+      "split": "train",
+      "generation": {
+        "method": "manual",
+        "author": "R9 fixture author"
+      },
+      "text": "第2表の標本定義と行政統計の改訂版を確認してください。"
+    }
+  ]
+}

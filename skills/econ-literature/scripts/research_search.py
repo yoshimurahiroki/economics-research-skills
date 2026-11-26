@@ -2019,3 +2019,360 @@ def load_corpus_record(path, expected_sha256, *, proposition_ids=None, as_of=Non
             'propositions': selected, 'design_sources': design_sources,
             'design_propositions': design_propositions, 'source_use': source_use,
             'search_priority': compact_priority(priority) if priority else None}
+
+
+# Evidence report helpers: candidates are never reading observations or adopted quotes.
+def _quote_key(text):
+    """NFC and collapsed whitespace, with original character intervals per output character."""
+    clusters = []
+    for i, char in enumerate(text):
+        if char.isspace() and clusters and clusters[-1][0].isspace():
+            prior, start, _ = clusters[-1]
+            clusters[-1] = (prior + char, start, i + 1)
+        elif clusters and not char.isspace() and not clusters[-1][0].isspace() and (
+                unicodedata.combining(char) or unicodedata.normalize('NFC', clusters[-1][0] + char) !=
+                unicodedata.normalize('NFC', clusters[-1][0]) + unicodedata.normalize('NFC', char)):
+            prior, start, _ = clusters[-1]
+            clusters[-1] = (prior + char, start, i + 1)
+        else:
+            clusters.append((char, i, i + 1))
+    normalized, offsets = [], []
+    for cluster, start, end in clusters:
+        value = ' ' if cluster.isspace() else unicodedata.normalize('NFC', cluster)
+        normalized.append(value)
+        offsets.extend([(start, end)] * len(value))
+    return ''.join(normalized), offsets
+
+
+def _writing_owner():
+    # Both repository and .agents installations place harness beside skills.
+    harness = Path(__file__).resolve().parents[3] / 'harness'
+    if harness.is_dir() and str(harness) not in sys.path:
+        sys.path.insert(0, str(harness))
+    import claim_record
+    return claim_record
+
+
+# The raw boundary pattern supplements the writing owner's quantity parser: spaces
+# after mathematical signs, superscripts and literal math punctuation must survive.
+_SIGNED = r'[+\-−–﹣＋－]?\s*(?:\d+(?:[,.]\d+)*|[.,]\d+)(?:[eE][+\-−]?\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)?'
+_RAW_QUANTITY = re.compile(r'(?<![\w.])' + _SIGNED +
+    r'(?:\s*(?:[–—~〜～−-]|\bto\b)\s*' + _SIGNED + r')?'
+    r'(?:[ \t]*(?:percentage points?\b|percent\b|pp\b|bps?\b|[%％‰]|ポイント|円|人|ドル|万円|USD\b|JPY\b))?', re.I)
+_MATH_RANGE = re.compile(r'(?<!\$)\$\$[^$]+\$\$|(?<!\$)\$[^$\n]+\$|\\\([^\n]+?\\\)|\\\[[\s\S]+?\\\]')
+
+
+def check_quote_boundary(text, start, end):
+    """Reject an excerpt that cuts through a signed quantity, range, unit or delimited equation."""
+    _writing_owner()
+    import research_artifacts
+    # For original text, raw rather than rendered Markdown boundaries are decisive.
+    spans = [(m.start() + len(m[0]) - len(m[0].lstrip()), m.end())
+             for pattern in (_RAW_QUANTITY, _MATH_RANGE, research_artifacts.QUANTITY)
+             for m in pattern.finditer(text)]
+    for quantity in research_artifacts.revision_quantities(text):
+        a, b = quantity['raw_start'], quantity['raw_end']
+        # Equality is often a table-cell separator rather than part of the value.
+        equals = re.match(r'=\s*', text[a:b])
+        spans.append((a + (equals.end() if equals else 0), b))
+    if any(a < start < b or a < end < b for a, b in spans):
+        raise ValueError('quote cuts through a signed quantity, unit, range or equation')
+    if (start and unicodedata.combining(text[start]) or end < len(text) and unicodedata.combining(text[end])):
+        raise ValueError('quote cuts through a combined character')
+
+
+def quote_candidates(document, page, transcription):
+    """Locate all possible spans; do not select a repeated match automatically."""
+    if not isinstance(transcription, str) or not transcription.strip():
+        raise ValueError('a nonempty transcription is required')
+    whole = verified_passage(document, page)
+    text = whole['quote']
+    key, offsets = _quote_key(text)
+    target = _quote_key(transcription)[0].strip()
+    found, pos = [], 0
+    while (at := key.find(target, pos)) != -1:
+        pos = at + 1
+        start, end = offsets[at][0], offsets[at + len(target)-1][1]
+        if _quote_key(text[start:end])[0].strip() != target:
+            continue
+        try:
+            check_quote_boundary(text, start, end)
+        except ValueError:
+            continue
+        span = verified_passage(document, page, start, end)
+        if span not in found:
+            found.append(span)
+    return {'normalization': 'NFC + collapsed whitespace (candidate only)', 'candidates': found}
+
+
+def _report_text(row, key):
+    if not isinstance(row, dict) or not isinstance(row.get(key), str) or not row[key].strip():
+        raise ValueError(f'{key} requires nonempty text')
+    return row[key]
+
+
+def _report_rows(value, label):
+    if not isinstance(value, list) or any(not isinstance(row, dict) for row in value):
+        raise ValueError(f'{label} requires an array of objects')
+    return value
+
+
+def _report_index(value, key):
+    result = {}
+    for row in _report_rows(value, key):
+        ident = _report_text(row, key)
+        if ident in result:
+            raise ValueError(f'duplicate {key}: {ident}')
+        result[ident] = row
+    return result
+
+
+def _language(row):
+    language = _report_text(row, 'language')
+    if not re.fullmatch(r'[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*', language):
+        raise ValueError('language must be a language tag')
+    direction = row.get('direction', 'rtl' if language.split('-')[0].lower() in
+                        {'ar', 'fa', 'he', 'ur', 'ps', 'yi', 'dv', 'ku'} else 'ltr')
+    if direction not in ('ltr', 'rtl'):
+        raise ValueError('direction must be ltr or rtl')
+    return {'language': language, 'direction': direction}
+
+
+def _contained(fragment, span):
+    return (fragment['page'] == span['page'] and span['start'] <= fragment['start'] < fragment['end'] <= span['end']
+            and fragment['text_sha256'] == span['text_sha256'])
+
+
+def verified_readings(document):
+    """Recheck current observations without promoting an inspection to adoption."""
+    result = []
+    for row in document.get('reading_observations', []):
+        if not row.get('current'):
+            continue
+        if row['raw_sha256'] != document['raw_sha256'] or row.get('version') != document.get('version'):
+            raise ValueError('current reading observation differs from corpus edition')
+        if document.get('format') == 'vtt' and row.get('subtitle_identity') != list(subtitle_identity(document['extraction']['metadata']['subtitle'])):
+            raise ValueError('reading observation differs from subtitle identity')
+        for evidence in row['evidence']:
+            span = verified_passage(document, evidence['page'], evidence['start'], evidence['end'])
+            _check_saved_quote(evidence, span, 'reading')
+        result.append(row)
+    return result
+
+
+def evidence_extracts(path, expected_sha256, specification):
+    """Project issue/claim extracts from verified corpus propositions, never from copied quotations."""
+    record, digest = verified_corpus_record(path, expected_sha256)
+    docs = {d['id']: d for d in record['documents']}
+    extracts = _report_index(specification, 'extract_id')
+    claim_ids = list(dict.fromkeys(_report_text(row, 'claim_id') for row in extracts.values()))
+    loaded = load_corpus_record(path, expected_sha256, proposition_ids=claim_ids)['propositions'] if claim_ids else []
+    claims = {row['document_id'] + ':' + row['id']: row for row in loaded}
+    result, passages = [], {}
+    for row in extracts.values():
+        issue, claim_id = _report_text(row, 'issue_id'), row['claim_id']
+        claim = claims.get(claim_id)
+        if claim is None:
+            raise ValueError('extract claim_id must use the full corpus proposition ID')
+        doc = docs[claim['document_id']]
+        fragments, omissions = [], []
+        if 'annotation' in row and not isinstance(row['annotation'], str):
+            raise ValueError('researcher annotation requires text')
+        for locator in _report_rows(row.get('fragments'), 'fragments'):
+            passage_id = _report_text(locator, 'passage_id')
+            if (locator.get('document_id') != doc['id'] or 'version' not in locator
+                    or locator['version'] != doc.get('version') or locator.get('raw_sha256') != doc['raw_sha256']):
+                raise ValueError('fragment must identify the original document and edition')
+            if any(type(locator.get(k)) is not int for k in ('page', 'start', 'end')):
+                raise ValueError('fragment requires explicit page, start and end')
+            span = verified_passage(doc, locator['page'], locator['start'], locator['end'])
+            if any(locator[k] != span[k] for k in ('quote', 'quote_sha256', 'text_sha256', 'source_id') if k in locator):
+                raise ValueError('supplied fragment quote or hash differs from original')
+            if not any(_contained(span, evidence) for evidence in claim['evidence']):
+                raise ValueError('fragment falls outside the cited proposition evidence')
+            page_text = doc['pages'][span['page']-1]['text']
+            check_quote_boundary(page_text, span['start'], span['end'])
+            if fragments:
+                prev = fragments[-1]
+                if (span['page'], span['start']) < (prev['page'], prev['end']):
+                    raise ValueError('fragments must be in original order without overlap')
+                if (prev['page'], prev['end']) != (span['page'], span['start']):
+                    omissions.append({'after': prev['passage_id'], 'before': passage_id,
+                                      'from': [prev['page'], prev['end']], 'to': [span['page'], span['start']], 'marker': '…'})
+            context = []
+            for start, end in ((max(0, span['start']-120), span['start']),
+                               (span['end'], min(len(page_text), span['end']+120))):
+                if start < end:
+                    context.append(verified_passage(doc, span['page'], start, end))
+            value = {**span, 'passage_id': passage_id, 'study_id': doc.get('paper_id', doc['id']),
+                     **_language(locator), 'context': context,
+                     'page_path': doc['pages'][span['page']-1]['text_path'],
+                     'locators': [loc for loc in doc['pages'][span['page']-1].get('locators', [])
+                                  if loc['start'] < span['end'] and loc['end'] > span['start']]}
+            for key in ('section', 'table', 'equation', 'figure'):
+                registered = claim.get('location', {}).get(key)
+                if key in locator:
+                    label = _report_text(locator, key)
+                    if registered is not None and registered != label:
+                        raise ValueError('fragment exhibit label differs from registered proposition')
+                    value[key] = label
+                elif registered is not None:
+                    value[key] = registered
+            if passage_id in passages and passages[passage_id] != value:
+                raise ValueError('passage ID refers to different original ranges or metadata')
+            passages[passage_id] = value
+            fragments.append(value)
+        if not fragments:
+            raise ValueError('extract must have at least one original fragment')
+        if omissions:
+            _report_text(row, 'omission_judgment')
+        translations = []
+        for translation in _report_rows(row.get('translations', []), 'translations'):
+            original_id = _report_text(translation, 'original_passage_id')
+            if original_id not in {p['passage_id'] for p in fragments}:
+                raise ValueError('translation must reference an original fragment of this extract')
+            translations.append({'original_passage_id': original_id, 'translator': _report_text(translation, 'translator'),
+                                 'text': _report_text(translation, 'text'), **_language(translation),
+                                 'status': 'translation-not-authenticated-by-original-match'})
+        metadata = doc.get('metadata', {})
+        quote = fragments[0]['quote']
+        for previous, current in zip(fragments, fragments[1:]):
+            quote += ('' if (previous['page'], previous['end']) == (current['page'], current['start']) else ' […] ') + current['quote']
+        result.append({'extract_id': row['extract_id'], 'issue_id': issue, 'claim_id': claim_id,
+                       'claim': claim['claim'], 'attribution': claim['attribution'], 'proposition_sha256': claim['proposition_sha256'],
+                       'study_id': doc.get('paper_id', doc['id']), 'document_id': doc['id'], 'version': doc.get('version'),
+                       'raw_sha256': doc['raw_sha256'], 'original_path': doc['path'],
+                       'bibliography': {key: metadata.get(key) for key in ('title', 'authors', 'year', 'doi', 'url', 'retrieval_url')},
+                       'selection': doc.get('research_selection'), 'fragments': fragments, 'omissions': omissions,
+                       'quote': quote, 'translations': translations, 'annotation': row.get('annotation', ''),
+                       'omission_judgment': row.get('omission_judgment'), 'status': 'source-location-only'})
+    return {'record_sha256': digest, 'corpus_sha256': record['corpus_sha256'], 'extracts': result}
+
+
+DIGEST_SECTIONS = {'undergraduate': ('intuition', 'choice'), 'graduate': ('model', 'identification'),
+                   'reviewer': ('estimand', 'assumptions', 'falsification', 'unresolved')}
+EXERCISE_KINDS = {'comparative_statics', 'identification', 'external_validity'}
+
+
+def literature_digest(record, extracts, specification):
+    """Validate authored explanations against one pool of adopted, inspected evidence.
+
+    Scientific and translation validity remain researcher judgments. No prose is
+    invented by the projection; the writing workflow supplies the sentences.
+    """
+    owner = _writing_owner()
+    import research_artifacts
+    docs = {row['id']: row for row in record['documents']}
+    if (not isinstance(specification, dict) or not isinstance(specification.get('levels'), dict)
+            or set(specification['levels']) != set(DIGEST_SECTIONS)):
+        raise ValueError('digest requires undergraduate, graduate and reviewer levels')
+    selected = specification.get('study_ids')
+    if (not isinstance(selected, list) or not selected or any(not isinstance(s, str) or not s for s in selected)
+            or len(set(selected)) != len(selected)):
+        raise ValueError('digest requires distinct study_ids')
+    pool = {}
+    for extract in extracts['extracts']:
+        doc = docs[extract['document_id']]
+        if (extract['study_id'] not in selected or (doc.get('research_selection') or {}).get('status') != 'adopted'):
+            continue
+        readings = [e for obs in verified_readings(doc) for e in obs['evidence']]
+        for fragment in extract['fragments']:
+            if (fragment['document_id'] != doc['id'] or fragment['version'] != doc.get('version')
+                    or fragment['raw_sha256'] != doc['raw_sha256']):
+                raise ValueError('digest fragment differs from its source edition')
+            verified = verified_passage(doc, fragment['page'], fragment['start'], fragment['end'])
+            _check_saved_quote(fragment, verified, 'digest')
+            if any(_contained(fragment, e) for e in readings):
+                pool.setdefault(extract['claim_id'], {})[fragment['passage_id']] = (extract, fragment)
+    if set(selected) != {ex['study_id'] for claim in pool.values() for ex, _ in claim.values()}:
+        raise ValueError('digest studies require adopted, currently inspected passages')
+    seen, exercise_kinds = set(), set()
+
+    def numeric_keys(text):
+        return Counter((q.get('kind'), q.get('canonical_value'), q.get('canonical_unit'), q.get('bound'))
+                       for q in research_artifacts.revision_quantities(text))
+
+    def sentences(rows, studies):
+        result = []
+        for row in _report_rows(rows, 'sentences'):
+            sid, claim_id, text = (_report_text(row, key) for key in ('sentence_id', 'claim_id', 'text'))
+            if sid in seen:
+                raise ValueError('duplicate digest sentence_id: ' + sid)
+            seen.add(sid)
+            parts = list(owner.draft_claims(text))
+            if len(parts) != 1 or not parts[0][1]:
+                raise ValueError(f'{sid}: each marked row must contain one complete sentence or equation')
+            kind = row.get('inference_kind')
+            if kind not in ('author_claim', 'researcher_inference'):
+                raise ValueError(f'{sid}: distinguish author_claim from researcher_inference')
+            refs = row.get('passage_ids')
+            claim = pool.get(claim_id, {})
+            if (not isinstance(refs, list) or not refs or any(not isinstance(p, str) or p not in claim for p in refs)
+                    or len(set(refs)) != len(refs)):
+                raise ValueError(f'{sid}: passage_ids must reference adopted, read evidence for the claim and edition')
+            evidence = [claim[p] for p in refs]
+            original_claim = evidence[0][0]['claim']
+            if kind == 'author_claim' and evidence[0][0]['attribution']['role'] != 'author':
+                raise ValueError(f'{sid}: researcher-attributed claim cannot be presented as an author claim')
+            if 'intent_id' in row:
+                _report_text(row, 'intent_id')
+            if 'requirement_ids' in row and (not isinstance(row['requirement_ids'], list) or
+                    any(not isinstance(r, str) or not r.strip() for r in row['requirement_ids']) or
+                    len(set(row['requirement_ids'])) != len(row['requirement_ids'])):
+                raise ValueError(f'{sid}: requirement IDs must be distinct existing record references')
+            original = '\n'.join(p['quote'] for _, p in evidence)
+            # Reuse the established claim-record numerical and inline-notation checks.
+            # Simpler explanations may omit a quantity, but cannot add or change one.
+            if (Counter(owner.numbers(text)) - Counter(owner.numbers(original_claim)) or
+                    numeric_keys(text) - numeric_keys(original_claim) or
+                    owner.units_in(text) - owner.units_in(original_claim) or
+                    any(formula not in _MATH_RANGE.findall(original_claim) for formula in _MATH_RANGE.findall(text)) or
+                    any(formula not in owner.INLINE.findall(original_claim) for formula in owner.INLINE.findall(text))):
+                raise ValueError(f'{sid}: sentence changes the registered claim quantity, unit or notation')
+            if kind == 'author_claim' and (numeric_keys(text) - numeric_keys(original) or
+                                          Counter(owner.numbers(text)) - Counter(owner.numbers(original))):
+                raise ValueError(f'{sid}: author quantity differs from cited original')
+            if owner.DISPLAY.fullmatch(text) and text not in original_claim:
+                raise ValueError(f'{sid}: display equation differs from registered claim')
+            studies.update(ex['study_id'] for ex, _ in evidence)
+            result.append({'sentence_id': sid, 'claim_id': claim_id, 'passage_ids': refs, 'text': text,
+                           'inference_kind': kind, 'proposition_sha256': evidence[0][0]['proposition_sha256'],
+                           'locators': [{key: p[key] for key in ('passage_id', 'document_id', 'study_id', 'version',
+                                                                'raw_sha256', 'page', 'start', 'end', 'quote_sha256')}
+                                        for _, p in evidence],
+                           **{key: row[key] for key in ('intent_id', 'requirement_ids') if key in row}})
+        if not result:
+            raise ValueError('every explanation section and exercise answer requires evidence-marked sentences')
+        return result
+
+    levels = {}
+    for level, required in DIGEST_SECTIONS.items():
+        row = specification['levels'][level]
+        if not isinstance(row, dict) or not isinstance(row.get('sections'), dict):
+            raise ValueError('each level requires sections')
+        sections = row['sections']
+        if not set(required) <= sections.keys() or set(sections) - set(required) - {'summary', 'terms', 'people_places', 'issue_answers'}:
+            raise ValueError(f'{level}: required sections: {", ".join(required)}')
+        studies = set()
+        checked = {key: sentences(value, studies) for key, value in sections.items()}
+        exercises = []
+        for exercise in _report_rows(row.get('exercises'), 'exercises'):
+            topic = exercise.get('kind')
+            if topic not in EXERCISE_KINDS:
+                raise ValueError('exercise kind must be comparative_statics, identification or external_validity')
+            exercise_kinds.add(topic)
+            exercises.append({'kind': topic, 'question': _report_text(exercise, 'question'),
+                              'answer': sentences(exercise.get('answer'), studies)})
+        if not 2 <= len(exercises) <= 3:
+            raise ValueError(f'{level}: provide two or three exercises with answers')
+        if studies != set(selected):
+            raise ValueError(f'{level}: every selected study must be represented')
+        for key in ('reader_id', 'genre_id', 'brief_id'):
+            if key in row:
+                _report_text(row, key)
+        levels[level] = {'sections': checked, 'exercises': exercises,
+                         **{key: row[key] for key in ('reader_id', 'genre_id', 'brief_id') if key in row}}
+    if exercise_kinds != EXERCISE_KINDS:
+        raise ValueError('exercises must cover comparative statics, identification and external validity')
+    return {'study_ids': selected, 'record_sha256': extracts['record_sha256'], 'levels': levels,
+            'status': 'source-location-and-registered-quantity-checked; scientific judgment by researcher'}

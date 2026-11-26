@@ -1664,7 +1664,178 @@ def _verify_review_events(state, *, observe=None):
 _UNSET = object()
 
 
+FINAL_DECISIONS = ('pass', 'confirmed', 'not-applicable', 'false-positive', 'retained',
+                   'resolved', 'fail', 'unresolved')
+RECEIPT_KIND = 'revision-review'
+
+
+def _genre_io():
+    if str(Path(__file__).parent) not in os.sys.path:
+        os.sys.path.insert(0, str(Path(__file__).parent))
+    import genre_structures
+    return genre_structures
+
+
+def _verify_final_checks(state):
+    rows = state.get('final_checks', [])
+    require(isinstance(rows, list), 'final check history must be a list')
+    for row in rows:
+        _texts(row, ('check_id', 'binding_sha256', 'body_sha256', 'evidence', 'sha256'), 'final check')
+        require(row['sha256'] == content_hash({k: v for k, v in row.items() if k != 'sha256'}),
+                'final check receipt checksum differs')
+        _check_dispositions(row['candidates'], row['dispositions'])
+        versions = row['candidate_versions']
+        require(isinstance(versions, list) and [v['unit_id'] for v in versions] == row['candidates']
+                and all(type(v['generation']) is int and v['generation'] >= 1 and
+                        re.fullmatch('[0-9a-f]{64}', v['text_sha256']) for v in versions),
+                'final check candidate versions differ')
+    config = state.get('final_check_config')
+    if config is not None:
+        require(isinstance(config, dict) and set(config) == {
+            'genre', 'research_type', 'language', 'outlet', 'task', 'selection'}, 'final checklist configuration differs')
+        require(all(_text(config[k]) for k in ('genre', 'research_type', 'language')),
+                'final checklist genre, research type or language missing')
+    require(not rows or config is not None, 'final check configuration missing')
+    require([e['check_sha256'] for e in state.get('events', []) if e['kind'] == 'final-check-confirmed'] ==
+            [row['sha256'] for row in rows], 'final check history differs from run events')
+
+
+def _check_dispositions(candidates, dispositions):
+    expected = _unique_texts(candidates, 'final checklist candidates')
+    require(isinstance(dispositions, list), 'final checklist dispositions missing')
+    by_id = _rows_by_id(dispositions, 'candidate_id', 'final checklist dispositions')
+    require(set(by_id) == expected, 'final checklist candidate coverage differs')
+    for row in dispositions:
+        _texts(row, ('decision', 'reason'), 'candidate disposition')
+        require(row['decision'] in FINAL_DECISIONS, 'candidate disposition decision differs')
+
+
+def _verify_revision_receipt(receipt, digest):
+    require(isinstance(receipt, dict) and set(receipt) == {
+        'kind', 'format_version', 'input_sha256', 'passed'}, 'revision receipt fields differ')
+    require(receipt['kind'] == RECEIPT_KIND and type(receipt['format_version']) is int
+            and receipt['format_version'] == 1 and type(receipt['passed']) is bool,
+            'revision receipt type or format differs')
+    require(receipt['input_sha256'] == digest, 'revision receipt input version differs')
+    require(receipt['passed'], 'revision receipt failed')
+
+
+def _source_format(value):
+    path = (value.get('import_record') or {}).get('path', 'manuscript.md')
+    return {'.tex': 'latex', '.latex': 'latex', '.qmd': 'quarto'}.get(Path(path).suffix.lower(), 'markdown')
+
+
+def _private_attributes(attrs):
+    return (attrs.get('private') or attrs.get('public') is False or
+            attrs.get('visibility') == 'private' or attrs.get('author_note'))
+
+
+def _public_unit_text(row, source_format):
+    raw = row['text']
+    if row['kind'] == 'code':
+        return raw
+    # Comments are editorial notes unless they carry the existing public genre
+    # structure marker. Preserve math, footnotes, raw macros and code syntax.
+    view = _prose_io().source_view(raw, 'manuscript.tex' if source_format == 'latex' else 'manuscript.md')
+    cuts = []
+    for part in view.protected_ranges:
+        if part.get('category') not in ('comment', 'frontmatter') and part.get('reason') not in (
+                'html_comment', 'tex_comment', 'header'):
+            continue
+        start, end = part['raw_start'], part['raw_end']
+        excerpt = raw[start:end]
+        if re.match(r'\s*(?:<!--|%)\s*ers-(?:structure|slot|move)\s', excerpt):
+            continue
+        cuts.append((start, end))
+    code_ranges = [(r['raw_start'], r['raw_end']) for r in view.protected_ranges
+                   if r.get('category') == 'code' or r.get('reason') == 'backticks']
+    cuts.extend((m.start(), m.end()) for m in re.finditer(r'<!--.*?(?:-->|\Z)', raw, re.S)
+                if not re.match(r'<!--\s*ers-(?:structure|slot|move)\s', m.group())
+                and not any(a <= m.start() < b for a, b in code_ranges))
+    cuts = [(a, b) for a, b in cuts if not any(left <= a and b <= right for left, right in code_ranges)]
+    cursor, parts = 0, []
+    for left, right in sorted(cuts):
+        if left > cursor:
+            parts.append(raw[cursor:left])
+        cursor = max(cursor, right)
+    return ''.join(parts) + raw[cursor:]
+
+
+def _check_record_references(run):
+    """Resolve current cross-record IDs, without treating historical staleness as corruption."""
+    state = run.state
+    ids = [p['paragraph_id'] for p in state['blueprint']['paragraphs']]
+    require(set(ids) == set(state['paragraphs']), 'record paragraph coverage differs')
+    for pid, row in state['paragraphs'].items():
+        require(row['paragraph_id'] == pid and row['spec']['paragraph_id'] == pid,
+                'record specification paragraph ID differs: ' + pid)
+        validate_specification(row['spec'], state['blueprint'], state['sources'])
+    annotations = state.get('sentence_annotations')
+    if not annotations:
+        return []
+    units = _sentence_io()
+    value = units.current(annotations)
+    findings = []
+    designs = _design_versions(state)
+    if value['pending_intent']:
+        pending = value['pending_intent']
+        parent = pending['parent_id']
+        while parent in value['units']:
+            parent = units._parents(value)[parent]
+        try:
+            run._check_unit_references(parent, pending['intent'])
+        except (ValueError, KeyError, TypeError) as exc:
+            findings.append({'rule_id': 'pending-intent-reference', 'unit_id': pending['intent']['unit_id'],
+                             'generation': None, 'message': str(exc), 'severity': 'error'})
+    for pid in value['paragraph_ids']:
+        for span in units.compose(annotations, pid)['spans']:
+            uid = span['unit_id']
+            unit = value['units'][uid]
+            try:
+                run._check_unit_references(pid, unit)
+                a = unit.get('annotation')
+                if a:
+                    require(set(a['depends_on']) <= set(value['units']) and
+                            (not a.get('predecessor_id') or a['predecessor_id'] in value['units']),
+                            'annotation references an unknown unit')
+                    if 'paragraph_ref' in a:
+                        ref = a['paragraph_ref']
+                        require(any(ref['blueprint_sha256'] == d['blueprint']['sha256'] and
+                                    ref['paragraph_id'] in d['specifications'] for d in designs),
+                                'annotation references an unknown paragraph design/version')
+                    for ref in a.get('requirements_refs', []):
+                        require(any(ref['requirements_sha256'] == (d['blueprint'].get('requirements') or {}).get('sha256')
+                                    and ref['requirement_id'] in {r['item_id'] for r in
+                                    (d['blueprint'].get('requirements') or {}).get('value', {}).get('requirements', [])}
+                                    for d in designs), 'annotation references an unknown requirement/version')
+                    require(set(a.get('argument_node_ids', [])) <= {n['node_id'] for d in designs
+                            for n in d['blueprint']['argument_structure']['nodes']},
+                            'annotation references an unknown argument node')
+                    run._check_unit_references(pid, {'source_refs': a['source_refs']})
+                    binding = run.contract_binding(pid)
+                    if units._annotation_current(value, unit, binding):
+                        units.validate_annotation_context(value, state['blueprint'], state['sources'],
+                                                          unit_ids=[uid], bindings={pid: binding})
+                    else:
+                        findings.append({'rule_id': 'annotation-stale', 'unit_id': uid,
+                                         'generation': unit['generation'], 'severity': 'warning',
+                                         'message': 'Existing annotation needs review against the current unit and design.'})
+                attrs = unit['attributes']
+                for field, key, id_key in (('saved_result_id', 'research_result', 'result_id'),
+                                           ('exhibit_id', 'display_item', 'id')):
+                    ident = attrs.get(field)
+                    # Imported labels are not necessarily saved-gallery IDs.
+                    if ident and (field == 'saved_result_id' or unit.get('source_span') is None):
+                        require(any(state['sources'][sid].get(key, {}).get(id_key) == ident
+                                    for sid in run._source_ids(pid)), 'unknown ' + field + ': ' + ident)
+            except (ValueError, KeyError, TypeError, AttributeError) as exc:
+                findings.append({'rule_id': 'unit-reference', 'unit_id': uid,
+                                 'generation': unit['generation'], 'message': str(exc), 'severity': 'error'})
+    return findings
+
+
 def _verify_writing_state(state, *, observe=None):
+    _verify_final_checks(state)
     annotations = state.get('sentence_annotations')
     if annotations is not None:
         require(state.get('composition_mode') in ('detailed', 'import'), 'sentence composition mode differs')
@@ -3674,7 +3845,320 @@ class ParagraphRun:
                 'request_sha256': value['request_sha256'], 'parent_sha256': value['parent_sha256'],
                 'design_sha256': value['design_sha256'], 'design_snapshot_sha256': value['design_snapshot_sha256']}
 
-    def packet(self, *, target='message://final', text=None, compact=None):
+    def _record_rows(self, revision=None, paragraph_ids=None, *, public=True, allow_incomplete=False):
+        annotations = self.state.get('sentence_annotations')
+        if annotations is None:
+            require(revision in (None, 1), 'legacy paragraph record has no unit revision')
+            ids = [p['paragraph_id'] for p in self.state['blueprint']['paragraphs']]
+            value = None
+        else:
+            value = _sentence_io().current(annotations, revision)
+            require(allow_incomplete or value['pending_intent'] is None, 'record output requires finalized units')
+            ids = value['paragraph_ids']
+        selected = set(ids if paragraph_ids is None else paragraph_ids)
+        require(selected <= set(ids) and selected, 'record paragraph selection differs')
+        rows = []
+        source_format = _source_format(value or {})
+        def walk(parent, pid, parent_id=None):
+            for uid in value['order'].get(parent, []):
+                unit = copy.deepcopy(value['units'][uid])
+                if public and _private_attributes(unit['attributes']):
+                    continue
+                if public:
+                    if unit.get('source_span'):
+                        unit['source_span'] = {k: unit['source_span'][k] for k in
+                                               ('start', 'end', 'byte_start', 'byte_end')}
+                    original = unit['text']
+                    unit['text'] = _public_unit_text(unit, source_format)
+                    if original.strip() and not unit['text'].strip() and not value['order'].get(uid):
+                        continue
+                    unit['source_refs'] = [
+                        ref if isinstance(ref, str) else {k: ref[k] for k in
+                            ('source_id', 'source_sha256', 'start', 'end') if k in ref}
+                        for ref in unit['source_refs']
+                        if not _private_attributes(self.state['sources'].get(
+                            ref if isinstance(ref, str) else ref['source_id'], {}))]
+                unit.update(paragraph_id=pid, parent_id=parent_id)
+                rows.append(unit)
+                walk(uid, pid, uid)
+        for pid in ids:
+            if pid not in selected:
+                continue
+            if value is not None:
+                walk(pid, pid)
+            else:
+                row = self.state['paragraphs'][pid]
+                if allow_incomplete and row['text'] is None:
+                    continue
+                require(isinstance(row['text'], str), 'paragraph has no text: ' + pid)
+                unit = dict(unit_id=pid, paragraph_id=pid, parent_id=None, kind='sentence',
+                            text=row['text'], separator='', attributes={}, source_refs=[],
+                            generation=max(1, row['generation']), source_span=None, intent=None)
+                if public:
+                    unit['text'] = _public_unit_text(unit, source_format)
+                rows.append(unit)
+        require(allow_incomplete or rows, 'record selection has no manuscript units')
+        return rows, source_format
+
+    def _check_config(self, genre=None, research_type=None, language=None, *, outlet=None, task=None, selection=None):
+        prior = self.state.get('final_check_config', {})
+        brief = (self.state['blueprint'].get('requirements') or {}).get('value', {})
+        genre = genre or brief.get('genre') or prior.get('genre') or 'paper'
+        adopted_ref = brief.get('template_ref')
+        selection = selection or prior.get('selection')
+        if adopted_ref and adopted_ref.get('source') == 'builtin' and (
+                selection is None or selection.get('template_ref') != adopted_ref):
+            choices = [research_type] if research_type else list(dict.fromkeys(
+                [prior.get('research_type'), 'general', 'empirical', 'theory', 'econometrics']))
+            for kind in filter(None, choices):
+                try:
+                    candidate = _genre_io().resolve_template(genre, kind)
+                except ValueError:
+                    continue
+                if candidate['template_ref'] == adopted_ref:
+                    selection = candidate
+                    break
+        research_type = research_type or (selection or {}).get('research_type') or prior.get('research_type') or 'general'
+        language = language or prior.get('language') or next(iter(self.state['paragraphs'].values()))['spec']['writing']['language']
+        constraints = check_outlet(self.state['blueprint']['requirements'])['constraints'] if brief else []
+        if outlet is None:
+            outlet = prior.get('outlet') or brief.get('outlet') or ('constraints' if constraints else None)
+        if constraints or isinstance(outlet, dict):
+            if isinstance(outlet, list):
+                outlet = {'id': 'constraints', 'checks': [{'id': 'item-' + str(i), 'description': description}
+                           for i, description in enumerate(outlet, 1)]}
+            elif isinstance(outlet, str):
+                outlet = {'id': outlet, 'checks': []}
+            if isinstance(outlet, dict):
+                outlet = copy.deepcopy(outlet)
+                checks = [c for c in outlet.get('checks', []) if not c['id'].startswith('adopted-requirement-')]
+                checks.extend({'id': 'adopted-requirement-' + sha(c)[:12], 'description': c}
+                              for c in constraints)
+                outlet['checks'] = checks
+        if task is None:
+            task = prior.get('task')
+        if adopted_ref:
+            require(selection is not None and selection.get('template_ref') == adopted_ref,
+                    'final checks require the adopted template version')
+        return dict(genre=genre, research_type=research_type, language=language, outlet=outlet,
+                    task=task, selection=selection)
+
+    @staticmethod
+    def _check_candidates(selector, rows):
+        patterns = {
+            'reference': r'\\(?:cite\w*|ref|eqref|autoref)\b|@(?:[\w][\w:.-]*)|\b(?:Table|Figure|Appendix|Equation)\s+\w+|図\s*\d|表\s*\d',
+            'estimate': r'\d|estimate|estimand|standard error|推定|標準誤差|識別',
+            'appendix': r'appendix|supplement|付録|補論',
+            'footnote': r'\[\^|\\footnote',
+            'metadata': r'(?!)',
+        }
+        return [row for row in rows if selector in ('all', 'structure')
+                or selector == row['kind'] or selector == 'table' and row['kind'] == 'figure'
+                or selector in patterns and re.search(patterns[selector], row['text'], re.I)]
+
+    def final_checklist(self, genre=None, research_type=None, language=None, *, outlet=None, task=None, selection=None):
+        """Recompute all candidates; confirmations never override machine results."""
+        config = self._check_config(genre, research_type, language, outlet=outlet, task=task, selection=selection)
+        rows, source_format = self._record_rows(public=True)
+        rendered = _genre_io().render_units(rows, source_format, source_format=source_format)
+        body = rendered['text']
+        body_sha256 = sha(body)
+        findings = _genre_io().inspect_output(body, source_format)
+        original_rows, _ = self._record_rows(public=False)
+        original = _genre_io().render_units(original_rows, source_format, source_format=source_format)
+        if original['text'] != body:
+            findings.extend(_genre_io().inspect_output(original['text'], source_format))
+        # Maintain the original genre placement/coverage verdict for marked documents.
+        if _genre_io().MARKER.search(body):
+            structure = _genre_io().inspect_structure(body, selection=config['selection'])
+            if structure and not structure['pass']:
+                findings.extend({'code': 'genre-structure', 'category': 'structure', 'detail': error}
+                                for error in structure.get('errors', []))
+                if structure.get('orphan_exhibits') or structure.get('unassigned_frames'):
+                    findings.append({'code': 'genre-placements', 'category': 'structure'})
+        checks = _genre_io().compose_checklist(**config)
+        history = self.state.get('final_checks', [])
+        metadata = (self.state.get('metadata_versions') or [{}])[-1].get('value', {})
+        items = []
+        for check in checks:
+            selected = self._check_candidates(check['selector'], rows)
+            pids = sorted({r['paragraph_id'] for r in selected})
+            candidates = [{'candidate_id': r['unit_id'], 'unit_id': r['unit_id'], 'generation': r['generation'],
+                           'paragraph_id': r['paragraph_id'], 'text': r['text']} for r in selected]
+            # Individual dependency projections keep an author-order edit from
+            # reopening estimates while an affected paragraph/source does reopen them.
+            binding = {'check': check, 'candidates': candidates}
+            if check['source'].startswith('template:') and config['selection']:
+                binding['template_ref'] = config['selection']['template_ref']
+            if 'body' in check['dependencies']:
+                binding['body'] = (body_sha256 if check['selector'] in ('all', 'structure', 'metadata')
+                                   else [(r['unit_id'], r['generation'], r['text'], r['separator']) for r in selected])
+            if 'sources' in check['dependencies']:
+                binding['sources'] = {sid: self.state['sources'][sid]['sha256'] for sid in
+                                      sorted({sid for pid in pids for sid in self._source_ids(pid)})}
+            if 'design' in check['dependencies']:
+                binding['design'] = {pid: self._binding(pid).get('local_design_sha256',
+                                      self.state['paragraphs'][pid]['spec_sha256']) for pid in pids}
+            if 'metadata' in check['dependencies']:
+                binding['metadata'] = metadata
+            if 'rules' in check['dependencies']:
+                binding['rules'] = self.state['rules_sha256']
+            relevant = {'body': {'text-regeneration', 'integration-edit'},
+                        'design': {'specification-change', 'dependency-change', 'argument-change'},
+                        'sources': {'source-change'}, 'rules': {'rules-change'}}
+            kinds = set().union(*(relevant.get(dep, set()) for dep in check['dependencies']))
+            binding['invalidations'] = [e['sequence'] for e in self.state['events']
+                                        if e['kind'] == 'invalidated' and e['change_kind'] in kinds
+                                        and set(e['paragraph_ids']) & set(pids)]
+            digest = content_hash(binding)
+            saved = next((item for item in reversed(history) if item['check_id'] == check['check_id']), None)
+            errors = []
+            if check['mode'] == 'machine':
+                errors = [f for f in findings if f.get('category', 'structure') == check['selector']]
+                status = 'fail' if errors else 'pass'
+            elif saved and saved['binding_sha256'] == digest and saved['candidates'] == [r['candidate_id'] for r in candidates]:
+                status = 'fail' if any(d['decision'] in ('fail', 'unresolved') for d in saved['dispositions']) else 'pass'
+            elif not candidates and not check['required']:
+                status = 'not-applicable'
+            else:
+                status = 'stale' if saved else 'pending'
+            items.append({**check, 'candidates': candidates, 'candidate_count': len(candidates),
+                          'binding_sha256': digest, 'status': status, 'findings': errors,
+                          'confirmation': copy.deepcopy(saved)})
+        # Readiness is not a substitute for the existing integration gate.
+        remaining = [r['check_id'] for r in items if (r['required'] or r['candidate_count'])
+                     and r['status'] not in ('pass', 'not-applicable')]
+        return {'configuration': config, 'body_sha256': body_sha256, 'items': items, 'remaining': remaining,
+                'passed': not remaining and not findings, 'findings': findings}
+
+    def confirm_final_check(self, check_id, *, checklist, dispositions, evidence):
+        """Append coverage of exactly the observed candidates and their current binding."""
+        self._active()
+        require(_text(evidence), 'final check evidence missing (including zero candidates)')
+        current = self.final_checklist(**checklist['configuration'])
+        require(current == checklist, 'final checklist changed since inspection')
+        item = next((r for r in current['items'] if r['check_id'] == check_id), None)
+        require(item is not None and item['mode'] == 'human', 'only human final checks may be confirmed')
+        ids = [r['candidate_id'] for r in item['candidates']]
+        _check_dispositions(ids, dispositions)
+        record = {'check_id': check_id, 'binding_sha256': item['binding_sha256'],
+                  'body_sha256': current['body_sha256'], 'candidates': ids,
+                  'candidate_versions': [{'unit_id': r['unit_id'], 'generation': r['generation'],
+                                          'text_sha256': sha(r['text'])} for r in item['candidates']],
+                  'dispositions': copy.deepcopy(dispositions),
+                  'evidence': evidence, 'configuration': copy.deepcopy(current['configuration'])}
+        record['sha256'] = content_hash(record)
+        self.state['final_check_config'] = copy.deepcopy(current['configuration'])
+        self.state.setdefault('final_checks', []).append(record)
+        self._event('final-check-confirmed', [], check_id=check_id, check_sha256=record['sha256'])
+        return copy.deepcopy(record)
+
+    def revision_input_sha256(self):
+        """R6 provider input is tied to the manuscript and its adopted contracts."""
+        return content_hash({'body': self.state.get('manuscript', {}).get('sha256') if self.state.get('manuscript') else None,
+                             'design': _current_design(self.state)['sha256'], 'rules': self.state['rules_sha256'],
+                             'metadata': (self.state.get('metadata_versions') or [{}])[-1].get('sha256'),
+                             'sources': {k: v['sha256'] for k, v in self.state['sources'].items()},
+                             'units': _sentence_io().state_hash(self.state['sentence_annotations'])
+                             if 'sentence_annotations' in self.state else None})
+
+    def export_record(self, format_name, *, revision=None, paragraph_ids=None, mode='preview',
+                      include_private=False, reviewer_comment_ids=(), revision_receipt_provider=None):
+        require(mode in ('preview', 'release'), 'record export mode differs')
+        require(format_name in ('markdown', 'quarto', 'latex', 'jsonl'), 'record export format differs')
+        _verify_writing_state(self.state)
+        reference_findings = _check_record_references(self)
+        require(not any(r['severity'] == 'error' for r in reference_findings), 'record contains invalid current references')
+        public_rows, source_format = self._record_rows(revision, paragraph_ids, public=True)
+        output = _genre_io().render_units(public_rows, source_format if format_name == 'jsonl' else format_name,
+                                          source_format=source_format)
+        # Check source before transformation, then the produced syntax.
+        source = _genre_io().render_units(public_rows, source_format, source_format=source_format)
+        original_rows, _ = self._record_rows(revision, paragraph_ids, public=False)
+        original = _genre_io().render_units(original_rows, source_format, source_format=source_format)
+        issues = _genre_io().inspect_output(original['text'], source_format)
+        issues += _genre_io().inspect_output(source['text'], source_format)
+        issues += _genre_io().inspect_output(output['text'], source_format if format_name == 'jsonl' else format_name)
+        excerpt_findings = []
+        if paragraph_ids is not None and issues:
+            full_rows, _ = self._record_rows(revision, public=True)
+            full = _genre_io().render_units(full_rows, source_format, source_format=source_format)
+            if not _genre_io().inspect_output(full['text'], source_format):
+                excerpt_codes = {'missing-label', 'missing-footnote', 'unreferenced-footnote'}
+                excerpt_findings = [i for i in issues if i['code'] in excerpt_codes]
+                issues = [i for i in issues if i['code'] not in excerpt_codes]
+        require(not issues, 'record output structure differs: ' + json.dumps(issues, ensure_ascii=False))
+        spans = output['spans']
+        if format_name == 'jsonl':
+            parts, spans, chars, bytes_ = [], [], 0, 0
+            for row in public_rows:
+                public = {key: row.get(key) for key in ('unit_id', 'generation', 'kind', 'paragraph_id', 'parent_id',
+                           'text', 'separator', 'source_span', 'source_refs', 'claim_ids')}
+                public['attributes'] = {key: row['attributes'][key] for key in
+                    ('label', 'level', 'exhibit_id', 'saved_result_id', 'ordered', 'inline', 'footnote_refs')
+                    if key in row['attributes']}
+                line = canonical(public).decode() + '\n'
+                spans.append({'unit_id': row['unit_id'], 'generation': row['generation'], 'start': chars,
+                              'end': chars + len(line), 'byte_start': bytes_, 'byte_end': bytes_ + len(line.encode()),
+                              'source_span': row.get('source_span')})
+                parts.append(line)
+                chars += len(line)
+                bytes_ += len(line.encode())
+            output['text'] = ''.join(parts)
+        current_revision = len(self.state.get('sentence_annotations', {}).get('history', [])) or 1
+        checklist = self.final_checklist()
+        remaining = list(checklist['remaining'])
+        if revision not in (None, current_revision) or paragraph_ids is not None:
+            remaining.append('selected-version-needs-review')
+        publication = None
+        if mode == 'release':
+            require(not reference_findings, 'release requires review of stale unit annotations')
+            require(revision in (None, current_revision) and paragraph_ids is None, 'release requires the current whole manuscript')
+            require(checklist['passed'], 'release final checklist failed or pending')
+            packet = self.packet(revision_receipt_provider=revision_receipt_provider)
+            publication = validate_packet(packet, self.state['manuscript']['text'])
+            require(publication['valid'], 'publication packet failed: ' + '; '.join(publication['issues']))
+        report = {'body_sha256': sha(source['text']), 'output_sha256': sha(output['text']), 'format': format_name,
+                  'revision': revision or current_revision, 'mode': mode, 'remaining': remaining,
+                  'spans': spans, 'references': output['references'], 'publication': publication,
+                  'excerpt_findings': excerpt_findings}
+        # Private checklist evidence and candidate text never go to the public sidecar.
+        report['reference_findings'] = [{k: v for k, v in f.items() if k != 'message'} for f in reference_findings]
+        report['checklist'] = [{'check_id': r['check_id'], 'mode': r['mode'], 'status': r['status'],
+                                'candidate_count': r['candidate_count']} for r in checklist['items']]
+        result = {'text': output['text'], 'spans': spans, 'references': output['references'], 'report': report}
+        if include_private:
+            import csv
+            import io
+            rows, _ = self._record_rows(revision, paragraph_ids, public=False)
+            stream = io.StringIO()
+            writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
+            writer.writerow(['unit_id', 'generation', 'paragraph_id', 'text', 'intent', 'evidence', 'dispositions'])
+            comments = [self.comment_status(e['comment_id']) for e in _review_events(self.state) if e['event'] == 'comment']
+            diagnostics = [d for record in self.state.get('writing_review', {}).get('diagnoses', [])
+                           for d in record['candidates']]
+            for row in rows:
+                decisions = [c for c in comments if c['target']['id'] == row['unit_id']]
+                decisions += [d for d in diagnostics if any(ref['unit_id'] == row['unit_id']
+                              for ref in d['unit_refs'])]
+                decisions += [c for c in self.state.get('final_checks', []) if row['unit_id'] in c['candidates']]
+                writer.writerow([row['unit_id'], row['generation'], row['paragraph_id'], row['text'],
+                                 canonical(row.get('intent')).decode(), canonical(row.get('source_refs', [])).decode(),
+                                 canonical(decisions).decode()])
+            result['private'] = stream.getvalue()
+        if reviewer_comment_ids:
+            _unique_texts(list(reviewer_comment_ids), 'approved reviewer comment IDs')
+            approved = []
+            for cid in reviewer_comment_ids:
+                status = self.comment_status(cid)
+                require(status['status'] == 'accepted', 'reviewer response requires a current accepted comment')
+                acceptance = next(e for e in _review_events(self.state) if e['sha256'] == status['accepted_sha256'])
+                approved.append({'comment_id': cid, 'target': _current_review_target(
+                    self.state, status['target']['kind'], status['target']['id']), 'reason': acceptance['reason']})
+            result['reviewer'] = ''.join(canonical(r).decode() + '\n' for r in approved)
+        return result
+
+    def packet(self, *, target='message://final', text=None, compact=None, revision_receipt_provider=None):
         require(self.state['manuscript'] is not None, 'global integration missing')
         if 'sentence_annotations' in self.state:
             require(_sentence_io().current(self.state['sentence_annotations'])['pending_intent'] is None,
@@ -3686,6 +4170,14 @@ class ParagraphRun:
         result['target'] = target
         result['candidate_sha256'] = sha(manuscript)
         result['publication_status'] = 'integrated'
+        if 'final_check_config' in self.state:
+            checklist = self.final_checklist()
+            require(checklist['passed'], 'final checklist failed or pending')
+        if revision_receipt_provider is not None:
+            digest = self.revision_input_sha256()
+            receipt = revision_receipt_provider(digest)
+            _verify_revision_receipt(receipt, digest)
+            result['revision_receipt'] = copy.deepcopy(receipt)
         result['packet_sha256'] = content_hash(result)
         if compact is True or (compact is None and len(canonical(result)) > 8 * 1024 * 1024):
             return compact_packet(result)
@@ -3704,7 +4196,7 @@ class ParagraphRun:
                 expected = self._checkpoint_sha256 if self._loaded_path == path else None
                 require(prior['sha256'] == value['sha256'] or prior['sha256'] == expected,
                         'state changed since load; refuse stale overwrite')
-                for key in ('design_history', 'manuscript_versions', 'metadata_versions'):
+                for key in ('design_history', 'manuscript_versions', 'metadata_versions', 'final_checks'):
                     history = prior['state'].get(key, [])
                     require(self.state.get(key, [])[:len(history)] == history, 'immutable history overwritten: ' + key)
                 for key in ('diagnoses', 'proposals', 'events'):
@@ -3968,6 +4460,10 @@ def validate_packet(packet, candidate_text=None, text_artifacts=None, *, observe
         sources = normalize_sources(packet['sources'])
         require(blueprint['sha256'] == validate_blueprint(blueprint, sources), 'packet blueprint differs')
         _verify_writing_state(packet, observe=observe)
+        if 'final_check_config' in packet:
+            require(ParagraphRun(packet).final_checklist()['passed'], 'packet final checklist failed or pending')
+        if 'revision_receipt' in packet:
+            _verify_revision_receipt(packet['revision_receipt'], ParagraphRun(packet).revision_input_sha256())
         ids = [p['paragraph_id'] for p in blueprint['paragraphs']]
         require(set(ids) == set(packet['paragraphs']), 'packet paragraph coverage differs')
         execution_kind = packet['execution_kind']
@@ -4212,6 +4708,117 @@ def execute_operation(run, operation, host, observe, *, paragraph_id=None, secti
     return run.state['manuscript'] or run.integrate_manuscript(host, observe)
 
 
+def _record_finding(path, version, rule_id, message, *, severity='error', unit_id=None, generation=None):
+    return {'path': str(path), 'unit_id': unit_id, 'generation': generation, 'rule_id': rule_id,
+            'severity': severity, 'format_version': version, 'message': message}
+
+
+def check_record(path):
+    """Read the original checkpoint and return machine-readable integrity findings."""
+    version = None
+    findings = []
+    path = Path(path)
+    try:
+        require(path.is_file() and not path.is_symlink(), 'record input missing or symlink')
+        raw = path.read_bytes()
+    except (OSError, ValueError) as exc:
+        findings.append(_record_finding(path, version, 'input', str(exc)))
+        return {'valid': False, 'format_version': version, 'findings': findings, 'exit_code': 2}
+    try:
+        value = json.loads(raw)
+        state = value['state']
+        version = state.get('schema_version')
+        version = version if type(version) is int else None
+        require(value['sha256'] == content_hash(state), 'state checksum differs')
+        if type(version) is not int or version not in (0, SCHEMA_VERSION):
+            findings.append(_record_finding(path, version, 'unsupported-schema', 'unsupported record schema'))
+            return {'valid': False, 'format_version': version, 'findings': findings, 'exit_code': 2}
+        if version == 0:
+            findings.append(_record_finding(path, version, 'historical-schema', 'legacy record requires migration',
+                                            severity='warning'))
+            # Validate the same-layout historical envelope without rewriting it.
+            with tempfile.TemporaryDirectory() as directory:
+                converted = Path(directory) / 'record.json'
+                state['schema_version'] = SCHEMA_VERSION
+                _atomic_save(converted, canonical({'state': state, 'sha256': content_hash(state)}))
+                run = ParagraphRun.load(converted, resume=False)
+        else:
+            run = ParagraphRun.load(path, resume=False)
+        for row in _check_record_references(run):
+            findings.append(_record_finding(path, version, **row))
+        rows, source_format = run._record_rows(public=False, allow_incomplete=True)
+        rendered = _genre_io().render_units(rows, source_format, source_format=source_format) if rows else {'text': '', 'spans': []}
+        for issue in _genre_io().inspect_output(rendered['text'], source_format):
+            span = next((r for r in reversed(rendered['spans']) if r['start'] <= issue.get('start', -1) < r['end']), {})
+            findings.append(_record_finding(path, version, issue['code'], json.dumps(issue, ensure_ascii=False),
+                                            unit_id=span.get('unit_id'), generation=span.get('generation')))
+    except (ValueError, TypeError, KeyError, AttributeError, OSError, ImportError) as exc:
+        findings.append(_record_finding(path, version, 'record-integrity', str(exc)))
+    valid = not any(row['severity'] == 'error' for row in findings)
+    return {'valid': valid, 'format_version': version, 'findings': findings, 'exit_code': 0 if valid else 1}
+
+
+def _record_outputs(state_path, outputs):
+    """Prepare all bytes first; on a failed replacement restore prior files."""
+    paths = [Path(path).absolute() for path, _ in outputs]
+    require(len({p.resolve() for p in paths}) == len(paths) and
+            all(p.resolve() != Path(state_path).resolve() for p in paths), 'record output paths must be distinct from input')
+    for p in paths:
+        require(not p.is_symlink() and (not p.exists() or p.is_file()), 'record output target is not a regular file: ' + str(p))
+    prior = {p: p.read_bytes() if p.exists() else None for p in paths}
+    written = []
+    try:
+        for p, (_, raw) in zip(paths, outputs):
+            _atomic_save(p, raw)
+            written.append(p)
+    except (OSError, ValueError):
+        for p in reversed(written):
+            if prior[p] is None:
+                p.unlink()
+            else:
+                _atomic_save(p, prior[p])
+        raise
+
+
+def _record_command(args):
+    try:
+        if args.action == 'check':
+            result = check_record(args.state)
+        elif args.action == 'migrate':
+            result = check_record(args.state)
+            require(result['valid'] and result['format_version'] == 0, 'migration requires a valid historical schema-0 record')
+            raw = args.state.read_bytes()
+            state = json.loads(raw)['state']
+            state['schema_version'] = SCHEMA_VERSION
+            migrated = canonical({'state': state, 'sha256': content_hash(state)})
+            _record_outputs(args.state, [(args.output, migrated)])
+            result = {'valid': True, 'format_version': SCHEMA_VERSION, 'original_sha256': sha(raw),
+                      'output_sha256': sha(migrated), 'findings': [], 'exit_code': 0}
+        else:
+            run = ParagraphRun.load(args.state, resume=False)
+            exported = run.export_record(args.format, revision=args.revision, paragraph_ids=args.paragraph_id,
+                                         mode=args.mode, include_private=bool(args.private_output),
+                                         reviewer_comment_ids=args.reviewer_comment_id)
+            require(bool(args.reviewer_output) == bool(args.reviewer_comment_id),
+                    'reviewer output requires explicitly authorized comment IDs and destination')
+            report = args.report or args.output.with_name(args.output.name + '.report.json')
+            outputs = [(report, canonical(exported['report']))]
+            if args.private_output:
+                outputs.append((args.private_output, exported['private'].encode()))
+            if args.reviewer_output:
+                outputs.append((args.reviewer_output, exported['reviewer'].encode()))
+            outputs.append((args.output, exported['text'].encode()))
+            _record_outputs(args.state, outputs)
+            result = {'valid': True, 'format_version': SCHEMA_VERSION, 'findings': [], 'exit_code': 0,
+                      'output_sha256': exported['report']['output_sha256'], 'report': str(report)}
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, ImportError) as exc:
+        code = 2 if isinstance(exc, OSError) else 1
+        result = {'valid': False, 'format_version': SCHEMA_VERSION, 'exit_code': code,
+                  'findings': [_record_finding(args.state, SCHEMA_VERSION, 'record-' + args.action, str(exc))]}
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return result['exit_code']
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True)
@@ -4263,7 +4870,25 @@ def main(argv=None):
     core = sub.add_parser('core-view')
     core.add_argument('--state', type=Path, required=True)
     core.add_argument('--paragraph-id', action='append')
+    record = sub.add_parser('record', help='Check, export or migrate a writing checkpoint without resuming')
+    actions = record.add_subparsers(dest='action', required=True)
+    for action in ('check', 'export', 'migrate'):
+        command = actions.add_parser(action)
+        command.add_argument('--state', type=Path, required=True)
+        if action != 'check':
+            command.add_argument('--output', type=Path, required=True)
+        if action == 'export':
+            command.add_argument('--format', choices=('markdown', 'quarto', 'latex', 'jsonl'), required=True)
+            command.add_argument('--revision', type=int)
+            command.add_argument('--paragraph-id', action='append')
+            command.add_argument('--mode', choices=('preview', 'release'), default='preview')
+            command.add_argument('--report', type=Path)
+            command.add_argument('--private-output', type=Path)
+            command.add_argument('--reviewer-output', type=Path)
+            command.add_argument('--reviewer-comment-id', action='append', default=[])
     args = parser.parse_args(argv)
+    if args.command == 'record':
+        return _record_command(args)
     if args.command == 'core-view':
         run = ParagraphRun.load(args.state, resume=False)
         print(json.dumps(run.core_reading_view(args.paragraph_id), ensure_ascii=False, indent=2))

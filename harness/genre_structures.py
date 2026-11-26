@@ -3,6 +3,7 @@ import argparse
 from collections import Counter, defaultdict
 from copy import deepcopy
 from datetime import date
+from difflib import SequenceMatcher
 from functools import lru_cache
 import hashlib
 import importlib.util
@@ -1427,7 +1428,8 @@ def inspect_replication_readme(body, *, config=None, stages=(), records=None, me
             "pass": not errors, "errors": errors, "information": information, "slots": actual}
 
 
-def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction=None, draft=False, selection=None):
+def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction=None, draft=False, selection=None,
+                      output_format=None):
     """Return findings for a marked source and the outline bound to that body."""
     body = body.rstrip("\r\n")
     source = visible_source(body)
@@ -1450,6 +1452,10 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
             return {"body_sha256": hashlib.sha256(body.encode()).hexdigest(), "pass": valid,
                     "errors": [] if valid else [{"code": "scalar_trace_binding"}],
                     "placement_catalog": placement_catalog(root, rows, reproduction=reproduction)}
+        if output_format is not None:
+            findings = inspect_output(body, output_format)
+            return {"body_sha256": hashlib.sha256(body.encode()).hexdigest(), "pass": not findings,
+                    "errors": findings}
         return None
     if len(documents) != 1:
         raise ValueError("Use one genre marker per manuscript")
@@ -1476,6 +1482,8 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
     slots = [(pos, data) for pos, kind, data in markers if kind == "slot"]
     raw_moves = [(pos, data) for pos, kind, data in markers if kind == "move"]
     errors, information, outline, unassigned = [], [], [], []
+    if output_format is not None or format_name in OUTPUT_FORMATS:
+        errors.extend(inspect_output(body, output_format or format_name))
     if template_error:
         errors.append({"code": template_error})
     if genre == "replication_readme" and not draft:
@@ -1693,6 +1701,742 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
         result["placement_catalog"] = placement_catalog(
             root, displayed_rows, gallery=gallery, reproduction=reproduction or metadata.get("reproduction"))
     return result
+
+
+
+CHECK_DEPENDENCIES = {"body", "sources", "design", "metadata", "rules"}
+CHECK_SELECTORS = {"all", "heading", "table", "reference", "footnote", "display-math",
+                   "estimate", "appendix", "structure", "metadata"}
+
+
+def compose_checklist(genre, research_type, language, *, outlet=None, task=None, selection=None):
+    """Compose source-qualified, non-overridable publication checks.
+
+    A named outlet or task can supply checks in the form
+    {id, checks: [{id, description, required?, dependencies?, selector?}]}.
+    A string selects an identity, and a list supplies textual constraints.
+    Extra local checks are human assessments; machine predicates are owned here.
+    """
+    genre = canonical_genre(genre)
+    if genre not in registry()["genres"] or language not in {"en", "ja"}:
+        raise ValueError("Unknown submission genre or language")
+    if not isinstance(research_type, str) or not research_type:
+        raise ValueError("Submission research type is missing")
+    policy = registry()["submission_checks"]
+    result = []
+
+    def append(prefix, name, description, mode, selector, dependencies, required):
+        if (not isinstance(name, str) or not ID.fullmatch(name) or
+                not isinstance(description, str) or not description.strip() or "\x00" in description or
+                mode not in {"human", "machine"} or selector not in CHECK_SELECTORS or
+                not isinstance(dependencies, list) or not dependencies or
+                not all(isinstance(d, str) and d in CHECK_DEPENDENCIES for d in dependencies) or
+                len(set(dependencies)) != len(dependencies) or type(required) is not bool):
+            raise ValueError("Invalid submission check definition: " + str(name))
+        ident = prefix + ":" + name
+        if any(row["check_id"] == ident for row in result):
+            raise ValueError("Duplicate submission check ID: " + ident)
+        result.append({"check_id": ident, "description": description, "source": prefix,
+                       "required": required, "mode": mode, "dependencies": list(dependencies),
+                       "selector": selector})
+
+    def registered(prefix, rows):
+        for name, description, mode, selector, dependencies, required in rows:
+            append(prefix, name, description, mode, selector, dependencies, required)
+
+    registered("common", policy["common"])
+    registered("genre:" + genre, policy["genre"].get(genre, []))
+    registered("research:" + research_type, policy["research"].get(research_type, []))
+    registered("language:" + language, policy["language"][language])
+    # Existing template/genre-required rules remain in the list. Semantic
+    # rules are checked against their adopted evidence; structural rules also
+    # remain subject to the original inspect_structure publication gate.
+    for rule in registry().get("writing_genres", {}).get(genre, {}).get("required_checks", []):
+        append("genre:" + genre, rule, "Verify the registered genre rule " + rule + ".",
+               "human", "all", ["body", "design", "sources"], True)
+    if selection is not None:
+        entry = _selection_entry(selection, genre, research_type)
+        prefix = "template:" + selection["template_ref"]["id"]
+        for slot in entry["required_slots"]:
+            append(prefix, "slot-" + slot, "Check the required argument slot " + slot + ".",
+                   "human", "all", ["body", "design"], True)
+        for check in entry["template_checks"]:
+            append(prefix, "rule-" + check, "Verify the selected template rule " + check + ".",
+                   "human", "all", ["body", "design"], True)
+
+    def external(kind, contract):
+        if contract is None or contract == []:
+            return
+        if isinstance(contract, str) and contract.strip():
+            label, extra = contract, []
+        elif isinstance(contract, list):
+            label, extra = "constraints", [{"id": "item-" + str(i), "description": text}
+                                            for i, text in enumerate(contract, 1)]
+        elif isinstance(contract, dict) and set(contract) <= {"id", "checks"}:
+            label, extra = contract.get("id"), contract.get("checks", [])
+        else:
+            raise ValueError("Invalid " + kind + " submission contract")
+        if not isinstance(label, str) or not label.strip() or not isinstance(extra, list):
+            raise ValueError("Invalid " + kind + " submission contract identity")
+        # Human-readable names may be free text; their ID is deterministic and
+        # cannot collide with a different named source.
+        name = label if ID.fullmatch(label) else hashlib.sha256(label.encode()).hexdigest()[:16]
+        prefix = kind + ":" + name
+        if kind == "outlet":
+            registered(prefix, policy["outlet"])
+        for row in extra:
+            if not isinstance(row, dict) or set(row) - {"id", "description", "required", "dependencies", "selector"}:
+                raise ValueError("Custom submission checks cannot replace machine checks")
+            append(prefix, row.get("id"), row.get("description"), "human", row.get("selector", "all"),
+                   row.get("dependencies", ["body", "design"] if kind == "task" else ["body", "metadata"]),
+                   row.get("required", True))
+
+    external("outlet", outlet)
+    external("task", task)
+    return result
+
+
+OUTPUT_FORMATS = {"md": "markdown", "markdown": "markdown", "qmd": "quarto", "quarto": "quarto",
+                  "tex": "latex", "latex": "latex", "ecta": "latex", "beamer": "latex"}
+CROSS_REF = r"(?:fig|tbl|eq|sec|thm|lem|prop|cor|def|exm|cnj|alg|lst)-[\w:.-]+"
+MD_LABEL = re.compile(r"\{#([\w:.-]+)(?:\s+[^{}]*)?\}")
+FOOTNOTE_REF = re.compile(r"(?<!\\)\[\^([^\]\n]+)\](?!:)")
+FOOTNOTE_DEF = re.compile(r"(?m)^ {0,3}\[\^([^\]\n]+)\]:")
+CITATION_KEY = re.compile(r"(?<![\w@])@([\w][\w:./+-]*)")
+TEX_CITATION = re.compile(r"\\(?:cite\w*|parencite|textcite|autocite)\*?(?:\[[^\]]*\])*\{([^{}]+)\}")
+
+
+def _format(value):
+    if value not in OUTPUT_FORMATS:
+        raise ValueError("Unknown writing output format: " + str(value))
+    return OUTPUT_FORMATS[value]
+
+
+def _mask(raw, start, end):
+    raw[start:end] = [char if char in "\r\n" else " " for char in raw[start:end]]
+
+
+def inspect_output(body, format_name):
+    """Check source syntax before rendering or replacing an artifact.
+
+    Offsets are Unicode character positions in the exact input. Code and
+    comments are masked before scanning structure; their own closing markers
+    are validated, and Quarto cell labels are admitted as defined labels.
+    """
+    format_name = _format(format_name)
+    if not isinstance(body, str):
+        raise ValueError("Writing output is not text")
+    findings, masked, labels, refs = [], list(body), defaultdict(list), []
+
+    def found(code, category, start, end, **extra):
+        findings.append({"code": code, "category": category, "start": start, "end": end, **extra})
+
+    # Front matter belongs to the metadata contract. TeX preambles contain
+    # macro definitions and placeholder labels, not document labels.
+    if format_name != "latex":
+        metadata = re.match(r"\A---[ \t]*\r?\n[\s\S]*?\r?\n(?:---|\.\.\.)[ \t]*(?:\r?\n|\Z)", body)
+        if metadata:
+            _mask(masked, *metadata.span())
+    else:
+        start_doc = re.search(r"\\begin\{document\}", body)
+        if start_doc:
+            _mask(masked, 0, start_doc.start())
+
+    fence = None
+    line_start = 0
+    for line in body.splitlines(keepends=True):
+        match = re.match(r" {0,3}(`{3,}|~{3,})(.*?)(?:\r?\n|\Z)", line)
+        if format_name != "latex" and fence:
+            # Cell-option labels are declarations, not values printed by code.
+            cell_label = re.match(r"\s*#\|\s*label:\s*([^\s]+)", line)
+            if cell_label and format_name == "quarto":
+                labels[cell_label[1]].append(line_start + cell_label.start(1))
+            _mask(masked, line_start, line_start + len(line))
+            if match and match[1][0] == fence[0][0] and len(match[1]) >= len(fence[0]) and not match[2].strip():
+                fence = None
+        elif format_name != "latex" and match:
+            fence = (match[1], line_start)
+            _mask(masked, line_start, line_start + len(line))
+        line_start += len(line)
+    if fence:
+        found("code-boundary", "structure", fence[1], len(body))
+
+    # Verbatim is opaque even when its content resembles TeX, including
+    # math, labels, braces and percent signs.
+    verbatim = re.compile(r"(?<!\\)\\begin\{(verbatim\*?|Verbatim|lstlisting|minted)\}")
+    cursor = 0
+    while match := verbatim.search("".join(masked), cursor):
+        close = re.search(r"(?m)^[ \t]*\\end\{" + re.escape(match[1]) + r"\}[ \t]*(?=\r?$)",
+                          "".join(masked)[match.end():])
+        if not close:
+            found("code-boundary", "structure", match.start(), len(body), environment=match[1])
+            _mask(masked, match.start(), len(body))
+            break
+        end = match.end() + close.end()
+        _mask(masked, match.start(), end)
+        cursor = end
+
+    # Code spans mask examples in Markdown; inline TeX verb is also opaque.
+    code = r"(?<!`)(`+)(?=`|[^`])[^\n]*?\1(?!`)" if format_name != "latex" else r"\\verb\*?([^\sA-Za-z{}]).*?\1"
+    for match in re.finditer(code, "".join(masked)):
+        _mask(masked, *match.span())
+    # Comments may include examples of unbalanced syntax.
+    source = "".join(masked)
+    cursor = 0
+    while (start := source.find("<!--", cursor)) != -1:
+        end = source.find("-->", start + 4)
+        nested = source.find("<!--", start + 4)
+        if end == -1 or 0 <= nested < end:
+            found("unclosed-comment", "structure", start, len(body) if end == -1 else end + 3)
+        end = len(body) if end == -1 else end + 3
+        _mask(masked, start, end)
+        cursor = end
+    for match in re.finditer("-->", "".join(masked)):
+        found("comment-boundary", "structure", *match.span())
+    if format_name == "latex":
+        for match in re.finditer(r"(?<!\\)(?:\\\\)*%[^\n]*", "".join(masked)):
+            percent = body.index("%", match.start(), match.end())
+            # In numeric prose an unescaped percent silently discards the
+            # rest of the result sentence. TeX comments themselves are valid.
+            if percent > 0 and body[percent - 1].isdigit():
+                found("unescaped-percent", "structure", percent, match.end())
+            _mask(masked, percent, match.end())
+
+    source = "".join(masked)
+    stack = []
+    for match in re.finditer(r"(?<!\\)\\(begin|end)\{([^{}]+)\}", source):
+        if match[1] == "begin":
+            stack.append(match)
+        elif not stack or stack[-1][2] != match[2]:
+            found("environment-boundary", "structure", *match.span(), environment=match[2])
+        else:
+            stack.pop()
+    for match in stack:
+        found("environment-boundary", "structure", *match.span(), environment=match[2])
+
+    math_stack = []
+    for match in re.finditer(r"(?<!\\)(?:\\\[|\\\]|\\\(|\\\)|\$\$)", source):
+        token = match.group()
+        if token in (r"\[", r"\("):
+            if math_stack:
+                found("math-boundary", "display-math", *match.span())
+            math_stack.append(match)
+        elif token in (r"\]", r"\)"):
+            if not math_stack or math_stack[-1].group() != {r"\]": r"\[", r"\)": r"\("}[token]:
+                found("math-boundary", "display-math", *match.span())
+            else:
+                math_stack.pop()
+        elif math_stack and math_stack[-1].group() == token:
+            math_stack.pop()
+        else:
+            if math_stack:
+                found("math-boundary", "display-math", *match.span())
+            math_stack.append(match)
+    for match in math_stack:
+        found("math-boundary", "display-math", *match.span())
+
+    for match in re.finditer(r"(?<!\\)\\(?:label|hiddenlabel|hiddenfiglabel|hiddentablabel)\{([^{}]+)\}", source):
+        labels[match[1]].append(match.start())
+    if format_name != "latex":
+        for match in MD_LABEL.finditer(source):
+            labels[match[1]].append(match.start())
+        # Links to an implicit Markdown heading anchor also resolve.
+        implicit = set()
+        for match in re.finditer(r"(?m)^ {0,3}#{1,6}[ \t]+(.+?)[ \t]*#*[ \t]*$", source):
+            if not MD_LABEL.search(match[1]):
+                implicit.add(re.sub(r"[^\w-]+", "-", match[1].lower()).strip("-"))
+        for match in re.finditer(r"(?<!\w)@(" + CROSS_REF + r")", source):
+            refs.append((match[1].rstrip("."), *match.span()))
+        for match in re.finditer(r"\]\(#([^\s)]+)\)", source):
+            if match[1] not in implicit:
+                refs.append((match[1], *match.span()))
+    for match in re.finditer(r"(?<!\\)\\(?:eqref|ref|autoref|pageref|cref|Cref)\*?\{([^{}]+)\}", source):
+        refs.extend((label.strip(), *match.span()) for label in match[1].split(","))
+    for label, starts in labels.items():
+        for start in starts[1:]:
+            found("duplicate-label", "reference", start, start + len(label), label=label)
+    for label, start, end in refs:
+        if label not in labels:
+            found("missing-label", "reference", start, end, label=label)
+
+    definitions, note_refs = defaultdict(list), defaultdict(list)
+    if format_name != "latex":
+        for match in FOOTNOTE_DEF.finditer(source):
+            definitions[match[1]].append(match)
+        for match in FOOTNOTE_REF.finditer(source):
+            note_refs[match[1]].append(match)
+    # Separate TeX marks and definitions can be numbered, or paired by order.
+    unnumbered = {"footnotemark": 0, "footnotetext": 0}
+    for match in re.finditer(r"(?<!\\)\\(footnotemark|footnotetext)(?:\[([^\]]+)\])?", source):
+        command, label = match.groups()
+        if label is None:
+            unnumbered[command] += 1
+            label = "unnumbered:" + str(unnumbered[command])
+        (note_refs if command == "footnotemark" else definitions)[label].append(match)
+    for label, matches in definitions.items():
+        for match in matches[1:]:
+            found("duplicate-footnote", "footnote", *match.span(), label=label)
+    for label, matches in note_refs.items():
+        if label not in definitions:
+            found("missing-footnote", "footnote", *matches[0].span(), label=label)
+    for label, matches in definitions.items():
+        if label not in note_refs:
+            found("unreferenced-footnote", "footnote", *matches[0].span(), label=label)
+    for match in re.finditer(r"(?<!\\)\\footnote(?:text)?(?:\[[^\]]*\])?\{", source):
+        depth, end = 1, None
+        for brace in re.finditer(r"\\[{}]|[{}]", source[match.end():]):
+            if brace.group() == "{":
+                depth += 1
+            elif brace.group() == "}":
+                depth -= 1
+                if depth == 0:
+                    end = match.end() + brace.start()
+                    break
+        if end is None:
+            found("footnote-boundary", "footnote", match.start(), len(body))
+        elif re.search(r"(?<!\\)\\footnote(?:text|mark)?\b", source[match.end():end]):
+            found("nested-footnote", "footnote", match.start(), end + 1)
+    return sorted(findings, key=lambda row: (row["start"], row["code"], row["end"]))
+
+
+
+def _source_render(rows, source_format):
+    """Assemble exactly the owned text and trailing separators in tree order."""
+    children, roots, by_id = defaultdict(list), defaultdict(list), {}
+    for row in rows:
+        uid, pid = row["unit_id"], row["paragraph_id"]
+        if uid in by_id or not isinstance(row["text"], str) or not isinstance(row.get("separator", ""), str):
+            raise ValueError("Duplicate or malformed output unit: " + uid)
+        parent = row.get("parent_id")
+        if parent is not None and parent != pid:
+            if parent not in by_id or by_id[parent]["paragraph_id"] != pid:
+                raise ValueError("Output unit parent is absent or belongs to another paragraph: " + uid)
+            children[parent].append(uid)
+        else:
+            roots[pid].append(uid)
+        by_id[uid] = row
+    parts, spans = [], []
+    position = 0
+
+    def write(text):
+        nonlocal position
+        parts.append(text)
+        position += len(text)
+
+    def render(uid):
+        row = by_id[uid]
+        text, attributes = row["text"], row.get("attributes", {})
+        # Generated mathematical units may hold a bare expression instead
+        # of a complete authored block. Imported fragments are never wrapped.
+        if row["kind"] == "display-math" and not row.get("source_span") and not re.match(
+                r"\s*(?:\$\$|\\\[|\\begin\{)", text):
+            label = attributes.get("label")
+            text = text or attributes.get("body", "")
+            if source_format == "latex":
+                if label:
+                    text = "\\begin{equation}\n" + text + "\n" + _label_tex(label) + "\n\\end{equation}"
+                else:
+                    text = "\\[\n" + text + "\n\\]"
+            else:
+                text = "$$\n" + text + "\n$$" + (" {#" + label + "}" if label else "")
+        span = {"unit_id": uid, "paragraph_id": row["paragraph_id"], "generation": row["generation"],
+                "start": position, "source_span": deepcopy(row.get("source_span"))}
+        spans.append(span)
+        write(text)
+        for child in children[uid]:
+            render(child)
+        span["end"] = position
+        write(row.get("separator", ""))
+
+    for i, uids in enumerate(roots.values()):
+        if i:
+            write("\n\n")
+        for uid in uids:
+            render(uid)
+    return "".join(parts), spans
+
+
+def _label_tex(value):
+    return r"\label{" + value + "}"
+
+
+def _tex_inline(text, note_numbers):
+    """Escape prose rather than protected math, citations or native commands."""
+    tokens = re.compile(
+        r"(?P<math>(?<!\\)\$(?!\$)(?:\\.|[^$\n])*?(?<!\\)\$|\\\([^\n]*?\\\))"
+        r"|(?P<note>(?<!\\)\[\^[^\]\n]+\])"
+        r"|(?P<citation>\[(?:-?@[\w][\w:./+-]*(?:[^\]\n]*))\])"
+        r"|(?P<ref>(?<![\w@])@[\w][\w:./+-]*)"
+        r"|(?P<label>\{#[\w:.-]+(?:\s+[^{}]*)?\})"
+        r"|(?P<code>(?<!`)(?P<ticks>`+)[^\n]*?(?P=ticks)(?!`))"
+        r"|(?P<bold>\*\*[^*\n]+\*\*)"
+        r"|(?P<em>\*[^*\n]+\*)"
+        r"|(?P<link>\[[^\]\n]+\]\([^\n()]+\))"
+        r"|(?P<tex>\\[A-Za-z]+\*?(?:\[[^\]\n]*\])*(?:\{(?:[^{}\n]|\{[^{}\n]*\})*\})*|\\[^A-Za-z\n])"
+        r"|(?P<stat>\{\{stat:[A-Za-z][A-Za-z0-9_-]*\}\})"
+    )
+    parts, cursor = [], 0
+
+    def citation(keys):
+        return r"\cite{" + ",".join(keys) + "}"
+
+    for match in tokens.finditer(text):
+        parts.append(tex_text(text[cursor:match.start()]))
+        token, kind = match.group(), match.lastgroup
+        if kind == "note":
+            result = r"\footnotemark[" + str(note_numbers[token[2:-1]]) + "]"
+        elif kind in {"citation", "ref"}:
+            refs = [m.group(1).rstrip(".") for m in CITATION_KEY.finditer(token)]
+            if kind == "ref" and refs and re.fullmatch(CROSS_REF, refs[0]):
+                result = r"\ref{" + refs[0] + "}" + ("." if token.endswith(".") else "")
+            elif kind == "ref":
+                result = citation(refs) + ("." if token.endswith(".") else "")
+            elif refs and len(refs) == 1 and re.fullmatch(r"\[-?@[^\],; ]+\s*,\s*[^\]]+\]", token):
+                note = token.split(",", 1)[1].strip()[:-1]
+                result = r"\cite[" + tex_text(note) + "]{" + refs[0] + "}"
+            elif refs and re.fullmatch(r"\[\s*-?@[\w:./+-]+(?:\s*;\s*-?@[\w:./+-]+)*\s*\]", token):
+                result = citation(refs)
+            else:
+                # Preserve citation locators and prefixes rather than silently
+                # throwing away scholarly qualifiers that are not parsed.
+                result = tex_text(token)
+                for key in refs:
+                    result = result.replace("@" + tex_text(key), citation([key]))
+        elif kind == "label":
+            result = _label_tex(MD_LABEL.search(token)[1])
+        elif kind == "code":
+            n = len(token) - len(token.lstrip("`"))
+            result = r"\texttt{" + tex_text(token[n:-n]) + "}"
+        elif kind in {"bold", "em"}:
+            n = 2 if kind == "bold" else 1
+            result = (r"\textbf{" if kind == "bold" else r"\emph{") + tex_text(token[n:-n]) + "}"
+        elif kind == "link":
+            title, link = token[1:-1].split("](", 1)
+            result = r"\href{" + tex_text(link) + "}{" + tex_text(title) + "}"
+        else:
+            result = token
+        parts.append(result)
+        cursor = match.end()
+    parts.append(tex_text(text[cursor:]))
+    return "".join(parts)
+
+
+def _markdown_tex_edits(body):
+    """Source-coordinate edits for common academic Markdown/Quarto blocks."""
+    edits = []
+    note_numbers = {label: i for i, label in enumerate(dict.fromkeys(
+        [m[1] for m in FOOTNOTE_REF.finditer(body)] + [m[1] for m in FOOTNOTE_DEF.finditer(body)]), 1)}
+
+    def add(match, value):
+        if any(match.start() < end and start < match.end() for start, end, _ in edits):
+            return
+        edits.append((*match.span(), value))
+
+    def inline(value):
+        return _tex_inline(value, note_numbers)
+
+    # Recognize complete source blocks before inline replacement. Cross-format
+    # conversion never interprets a code sample as document structure.
+    fence_pattern = re.compile(r"(?ms)^ {0,3}(`{3,}|~{3,})[^\n]*\n(.*?)^ {0,3}\1[ \t]*(?=\r?$)")
+    for m in fence_pattern.finditer(body):
+        add(m, "\\begin{verbatim}\n" + m[2] + "\\end{verbatim}")
+    for m in re.finditer(r"<!--(.*?)-->", body, re.S):
+        comment = "\n".join("%" + line for line in m[1].splitlines() or [""])
+        add(m, comment)
+    for m in re.finditer(r"(?s)(?<!\\)\\begin\{([^{}]+)\}.*?\\end\{\1\}", body):
+        add(m, m.group())
+    math = re.compile(r"(?s)(?<!\\)(?:\$\$(.*?)\$\$|\\\[(.*?)\\\])"
+                      r"(?:[ \t\r\n]*\{#([\w:.-]+)\})?")
+    for m in math.finditer(body):
+        expression, label = m[1] if m[1] is not None else m[2], m[3]
+        if not label:
+            label_match = re.search(r"\\label\{([^{}]+)\}", expression)
+            label = label_match[1] if label_match else None
+        if label:
+            if not re.search(r"\\label\{[^{}]+\}", expression):
+                expression += _label_tex(label)
+            value = r"\begin{equation}" + expression + r"\end{equation}"
+        else:
+            value = r"\[" + expression + r"\]"
+        add(m, value)
+    for m in re.finditer(r"(?m)^ {0,3}(#{1,6})[ \t]+([^\n]+?)[ \t]*#*[ \t]*(?=\r?$)", body):
+        heading = m[2]
+        label = MD_LABEL.search(heading)
+        if label:
+            heading = heading[:label.start()].rstrip() + heading[label.end():]
+        command = ["section", "subsection", "subsubsection", "paragraph", "subparagraph", "subparagraph"][len(m[1]) - 1]
+        add(m, "\\" + command + "{" + inline(heading) + "}" + (_label_tex(label[1]) if label else ""))
+    for m in re.finditer(r"(?m)^ {0,3}!\[([^\]\n]*)\]\(([^\n()]+)\)(?:[ \t]*\{#([\w:.-]+)(?:\s+[^{}]*)?\})?", body):
+        label = _label_tex(m[3]) if m[3] else ""
+        add(m, "\\begin{figure}\n\\centering\n\\includegraphics{" + m[2] + "}\n\\caption{" +
+            inline(m[1]) + "}" + label + "\n\\end{figure}")
+    tables = re.compile(r"(?m)^(?:[ \t]*\|[^\n]*\|[ \t]*(?:\n|$)){2,}(?:\n?[ \t]*:[ \t]+[^\n]*)?")
+    for m in tables.finditer(body):
+        raw = m.group()
+        lines = [line for line in raw.splitlines() if line.lstrip().startswith("|")]
+        if len(lines) < 2:
+            continue
+        columns = [[value.strip() for value in re.split(r"(?<!\\)\|", line.strip()[1:-1])] for line in lines]
+        n = len(columns[0])
+        if n == 0 or any(len(row) != n for row in columns) or not all(re.fullmatch(r":?-{3,}:?", x) for x in columns[1]):
+            continue
+        caption = next((line.lstrip()[1:].strip() for line in raw.splitlines() if line.lstrip().startswith(":")), "")
+        label = MD_LABEL.search(caption)
+        if label:
+            caption = caption[:label.start()].rstrip() + caption[label.end():]
+        values = [" & ".join(map(inline, row)) + r" \\" for row in [columns[0], *columns[2:]]]
+        value = ("\\begin{table}\n\\centering\n" +
+                 (r"\caption{" + inline(caption) + "}\n" if caption else "") +
+                 (_label_tex(label[1]) + "\n" if label else "") +
+                 r"\begin{tabular}{" + "l" * n + "}\n" + values[0] + "\n\\hline\n" +
+                 "\n".join(values[1:]) + "\n\\end{tabular}\n\\end{table}")
+        add(m, value + ("\n" if raw.endswith("\n") else ""))
+    for m in re.finditer(r"(?m)^ {0,3}\[\^([^\]\n]+)\]:[ \t]*([^\n]*(?:\n[ \t]{4,}[^\n]*)*)", body):
+        add(m, r"\footnotetext[" + str(note_numbers[m[1]]) + "]{" + inline(m[2]) + "}")
+    for m in re.finditer(r"(?m)^(?:[ \t]*(?:[-+*]|\d+[.)])[ \t]+[^\n]+(?:\n|$))+", body):
+        items = list(re.finditer(r"(?m)^([ \t]*)([-+*]|\d+[.)])[ \t]+([^\n]*)", m.group()))
+        value, stack = [], []
+        for item in items:
+            indent = len(item[1].expandtabs(4))
+            env = "enumerate" if item[2][0].isdigit() else "itemize"
+            while stack and indent < stack[-1][0]:
+                value.append(r"\end{" + stack.pop()[1] + "}")
+            if stack and indent == stack[-1][0] and env != stack[-1][1]:
+                value.append(r"\end{" + stack.pop()[1] + "}")
+            if not stack or indent > stack[-1][0]:
+                stack.append((indent, env))
+                value.append(r"\begin{" + env + "}")
+            value.append(r"\item " + inline(item[3]))
+        while stack:
+            value.append(r"\end{" + stack.pop()[1] + "}")
+        add(m, "\n".join(value) + ("\n" if m.group().endswith("\n") else ""))
+    for m in re.finditer(r"(?m)^(?: {0,3}>[ \t]?[^\n]+(?:\n|$))+", body):
+        value = inline(re.sub(r"(?m)^ {0,3}>[ \t]?", "", m.group()))
+        add(m, "\\begin{quote}\n" + value.rstrip("\n") + "\n\\end{quote}" +
+            ("\n" if m.group().endswith("\n") else ""))
+    # Each unprotected source gap is transformed only once.
+    cursor = 0
+    additional = []
+    for start, end, _ in sorted(edits):
+        if start > cursor:
+            additional.append((cursor, start, inline(body[cursor:start])))
+        cursor = end
+    if cursor < len(body):
+        additional.append((cursor, len(body), inline(body[cursor:])))
+    return sorted(edits + additional)
+
+
+def _latex_markdown_edits(body):
+    """Convert unambiguous TeX constructs; keep native equations and raw TeX."""
+    edits, notes = [], []
+
+    def replace(start, end, value):
+        if any(start < right and left < end for left, right, _ in edits):
+            return False
+        edits.append((start, end, value))
+        return True
+
+    def add(m, value):
+        return replace(*m.span(), value)
+
+    for m in re.finditer(r"(?ms)\\begin\{(verbatim\*?|Verbatim|lstlisting|minted)\}(?:\[[^\]]*\])?[^\n]*\n(.*?)^[ \t]*\\end\{\1\}", body):
+        n = 1 + max([2, *map(len, re.findall(r"`+", m[2]))])
+        add(m, "`" * n + "\n" + m[2] + "`" * n)
+    for m in re.finditer(r"(?m)^(\s*)%(.*)", body):
+        # Keep the native comment text without admitting a closing delimiter.
+        add(m, m[1] + "<!--" + m[2].replace("-->", "-- >") + "-->")
+    for m in re.finditer(r"(?s)\\\[(.*?)\\\]", body):
+        add(m, "$$" + m[1] + "$$")
+    for m in re.finditer(r"(?m)^([ \t]*)\\(section|subsection|subsubsection|paragraph|subparagraph)\*?\{([^{}]*)\}(?:[ \t]*\\label\{([^{}]+)\})?", body):
+        level = ["section", "subsection", "subsubsection", "paragraph", "subparagraph"].index(m[2]) + 1
+        add(m, m[1] + "#" * level + " " + m[3] + (" {#" + m[4] + "}" if m[4] else ""))
+    for m in re.finditer(r"(?s)\\begin\{(itemize|enumerate|quote)\}(.*?)\\end\{\1\}", body):
+        value = m[2].strip("\n")
+        if m[1] == "quote":
+            value = "\n".join("> " + line for line in value.splitlines())
+        else:
+            item = "1. " if m[1] == "enumerate" else "- "
+            value = re.sub(r"(?m)^([ \t]*)\\item[ \t]*", lambda match: match[1] + item, value)
+        add(m, value)
+    # An existing math environment, including all its equation lines, is
+    # already a complete native formula. It must not be interpreted as prose.
+    for m in re.finditer(r"(?s)\\begin\{((?:equation|align|alignat|gather|multline|split|eqnarray)\*?)\}.*?\\end\{\1\}", body):
+        add(m, m.group())
+    # Preserve ordinary table captions, labels and displayed cells. Complex
+    # tabular arrangements remain native raw TeX instead of guessing a layout.
+    for m in re.finditer(r"(?s)\\begin\{table\*?\}(?:\[[^\]]*\])?(.*?)\\end\{table\*?\}", body):
+        contents = m[1]
+        tabular = re.search(r"(?s)\\begin\{tabular\}\{[^{}]*\}(.*?)\\end\{tabular\}", contents)
+        if not tabular or re.search(r"\\(?:multirow|multicolumn)\b", tabular[1]):
+            add(m, m.group())
+            continue
+        cells = re.sub(r"\\(?:hline|toprule|midrule|bottomrule)\b", "", tabular[1])
+        row_values = [[cell.strip() for cell in re.split(r"(?<!\\)&", row.strip())]
+                      for row in re.split(r"\\\\(?:\[[^\]]*\])?", cells) if row.strip()]
+        if not row_values or not all(len(row) == len(row_values[0]) for row in row_values) or any(
+                "|" in cell for row in row_values for cell in row):
+            add(m, m.group())
+            continue
+        markdown = ["| " + " | ".join(row_values[0]) + " |",
+                    "| " + " | ".join(["---"] * len(row_values[0])) + " |"]
+        markdown.extend("| " + " | ".join(row) + " |" for row in row_values[1:])
+        caption = re.search(r"\\caption\{([^{}]*)\}", contents)
+        label = re.search(r"\\label\{([^{}]*)\}", contents)
+        if caption or label:
+            markdown.extend(("", ": " + (caption[1] if caption else "") +
+                             (" {#" + label[1] + "}" if label else "")))
+        add(m, "\n".join(markdown))
+    for m in re.finditer(r"(?s)\\begin\{figure\*?\}(?:\[[^\]]*\])?(.*?)\\end\{figure\*?\}", body):
+        image = re.search(r"\\includegraphics(?:\[[^\]]*\])?\{([^{}]*)\}", m[1])
+        caption = re.search(r"\\caption\{([^{}]*)\}", m[1])
+        label = re.search(r"\\label\{([^{}]*)\}", m[1])
+        # Graphics options carry layout intent; keep the native form if present.
+        if image and caption and "[" not in image.group():
+            add(m, "![" + caption[1] + "](" + image[1] + ")" + (" {#" + label[1] + "}" if label else ""))
+        else:
+            add(m, m.group())
+    # Move native inline footnotes into Markdown's end-of-document definitions,
+    # retaining an additional output span linked to the same original note.
+    numbering = {"footnotemark": 0, "footnotetext": 0}
+    inline_number = 0
+    for m in re.finditer(r"(?<!\\)\\(footnotemark|footnotetext|footnote)(?![A-Za-z])(?:\[([^\]]+)\])?", body):
+        command, number = m.groups()
+        if command == "footnote":
+            inline_number += 1
+            label = "tex-inline-" + str(inline_number)
+        else:
+            if number is None:
+                numbering[command] += 1
+                number = str(numbering[command])
+            label = "tex-note-" + number
+        if command == "footnotemark":
+            add(m, "[^" + label + "]")
+            continue
+        if body[m.end():m.end() + 1] != "{":
+            continue
+        depth, end = 1, None
+        for brace in re.finditer(r"\\[{}]|[{}]", body[m.end() + 1:]):
+            if brace.group() == "{":
+                depth += 1
+            elif brace.group() == "}":
+                depth -= 1
+                if depth == 0:
+                    end = m.end() + 1 + brace.start()
+                    break
+        if end is not None and replace(m.start(), end + 1, "[^" + label + "]" if command == "footnote" else ""):
+            lines = body[m.end() + 1:end].splitlines() or [""]
+            text = "[^" + label + "]: " + "\n    ".join(lines)
+            notes.append((m.start(), end + 1, text))
+    for m in TEX_CITATION.finditer(body):
+        if "[" in m.group():
+            # Optional citation locators remain in valid native TeX
+            # rather than being lost on conversion.
+            continue
+        add(m, "[" + "; ".join("@" + key.strip() for key in m[1].split(",")) + "]")
+    for m in re.finditer(r"\\(?:eqref|ref|autoref)\{(" + CROSS_REF + r")\}", body):
+        add(m, "@" + m[1])
+    for m in re.finditer(r"\\\((.*?)\\\)", body):
+        add(m, "$" + m[1] + "$")
+    return sorted(edits), notes
+
+
+def _apply_output_edits(body, spans, edits):
+    """Keep original offsets and map transformed constructs to their output ranges."""
+    parts, changes, cursor, position = [], [], 0, 0
+    for start, end, text in edits:
+        if not cursor <= start < end <= len(body):
+            raise ValueError("Overlapping output edits")
+        parts.extend([body[cursor:start], text])
+        position += start - cursor
+        if text != body[start:end]:
+            # Align the preserved text and markup within this replacement.
+            # A replacement around a label, equation or table may span several
+            # authored units; the aligned ranges retain their distinct positions.
+            original = body[start:end]
+            alignment = SequenceMatcher(None, original, text, autojunk=False).get_opcodes() if (
+                len(original) + len(text) <= 12000) else [("replace", 0, len(original), 0, len(text))]
+            changes.append((start, end, position, position + len(text), alignment))
+        position += len(text)
+        cursor = end
+    parts.append(body[cursor:])
+    output = "".join(parts)
+
+    def offset(value, *, right):
+        delta = 0
+        for start, end, left, finish, alignment in changes:
+            if value <= start:
+                break
+            if start < value < end:
+                local = value - start
+                options = []
+                for tag, a, b, c, d in alignment:
+                    if a <= local <= b:
+                        if tag == "equal":
+                            options.append(c + local - a)
+                        elif local == a and local == b:
+                            options.extend((c, d))
+                        elif local == a:
+                            options.append(c)
+                        elif local == b:
+                            options.append(d)
+                        else:
+                            options.extend((c, d))
+                return left + (max(options) if right else min(options))
+            delta = finish - end
+        return value + delta
+
+    # A single replacement can cross original unit boundaries (e.g. the
+    # equation and its attached label). In this case both units point into
+    # the converted construct, in addition to their separate original spans.
+    for span in spans:
+        start, end = span["start"], span["end"]
+        span["original_start"], span["original_end"] = start, end
+        span["start"], span["end"] = offset(start, right=False), offset(end, right=True)
+        if any(start < e and s < end for s, e, _, _, _ in changes):
+            span["conversion"] = "converted-block"
+        span["byte_start"] = len(output[:span["start"]].encode("utf-8"))
+        span["byte_end"] = len(output[:span["end"]].encode("utf-8"))
+    return output, spans
+
+
+def render_units(rows, format_name, *, source_format=None):
+    """Render the selected ordered unit tree. All reference IDs are preserved."""
+    format_name = _format(format_name)
+    if source_format is None:
+        source_format = "latex" if any(re.search(r"(?m)^\s*\\(?:documentclass|section|subsection)\b", row["text"])
+                                        for row in rows) else "markdown"
+    source_format = _format(source_format)
+    body, spans = _source_render(rows, source_format)
+    edits, notes = [], []
+    if format_name == "latex" and source_format != "latex":
+        edits = _markdown_tex_edits(body)
+    elif format_name != "latex" and source_format == "latex":
+        edits, notes = _latex_markdown_edits(body)
+    output, spans = _apply_output_edits(body, spans, edits)
+    for original_start, original_end, note in notes:
+        output += "\n\n"
+        start, byte_start = len(output), len(output.encode("utf-8"))
+        output += note
+        end, byte_end = len(output), len(output.encode("utf-8"))
+        for span in spans:
+            if span["original_start"] < original_end and original_start < span["original_end"]:
+                span.setdefault("attached_spans", []).append({"start": start, "end": end,
+                    "byte_start": byte_start, "byte_end": byte_end,
+                    "original_start": original_start, "original_end": original_end})
+    references = []
+    for row in rows:
+        attrs = row.get("attributes", {})
+        text = row["text"]
+        citation_keys = [m[1].rstrip(".") for m in CITATION_KEY.finditer(text)
+                         if not re.fullmatch(CROSS_REF, m[1].rstrip("."))]
+        citation_keys.extend(key.strip() for m in TEX_CITATION.finditer(text) for key in m[1].split(","))
+        values = {"unit_id": row["unit_id"], "generation": row["generation"],
+                  "source_refs": deepcopy(row.get("source_refs", [])),
+                  "citation_keys": list(dict.fromkeys(citation_keys)),
+                  "exhibit_id": attrs.get("exhibit_id"), "saved_result_id": attrs.get("saved_result_id")}
+        if any(values[k] for k in ("source_refs", "citation_keys", "exhibit_id", "saved_result_id")):
+            references.append(values)
+    return {"text": output, "spans": spans, "references": references, "format": format_name}
 
 
 def main(argv=None):

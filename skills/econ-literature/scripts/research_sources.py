@@ -1646,6 +1646,378 @@ def ingest_corpus(owner, search, *, manifest, research_root, inbox, output, reus
     return result
 
 
+def project_literature_search(record, events, fetches):
+    """One ledger projection for appendix, ranked candidates and handoff.
+
+    Hits count response rows; subsequent counts use distinct candidate editions
+    within each medium/language. A failed attempt can precede a successful one.
+    """
+    import landscape
+    import research_search as search
+    docs = {doc['id']: doc for doc in record['documents']}
+
+    def label(*values, default='unspecified'):
+        return next((v for v in values if isinstance(v, str) and v.strip()), default)
+
+    doc_rows = {}
+    for ident, doc in docs.items():
+        metadata = doc.get('metadata', {})
+        if doc.get('raw_sha256'):
+            search._verify_original(doc)
+        readings = search.verified_readings(doc)
+        selection = doc.get('research_selection') or {}
+        doc_rows[ident] = {'document_id': ident, 'study_id': doc.get('paper_id', ident),
+                           'edition_id': metadata.get('edition_id') or ident, 'version': doc.get('version'),
+                           'doi': normalize_doi(metadata['doi']) if metadata.get('doi') else None,
+                           'edition_explicit': bool(metadata.get('edition_id')),
+                           'raw_sha256': doc.get('raw_sha256'), 'title': metadata.get('title') or ident,
+                           'url': metadata.get('retrieval_url') or metadata.get('url'),
+                           'medium': label(metadata.get('venue_id'), metadata.get('journal'), metadata.get('container_title')),
+                           'language': label(metadata.get('language'), default='und'), 'body_status': doc['body_status'],
+                           'fetched': bool(doc.get('raw_sha256')), 'read': bool(readings),
+                           'reading_observations': readings, 'selection': selection.get('status', 'pending'),
+                           'selection_reason': selection.get('reason'), 'adopted': bool(readings) and selection.get('status') == 'adopted'}
+    events = landscape.validate_search_events(events, lineage=True)
+    fetches = list(search._report_index(fetches, 'fetch_id').values())
+    for fetch in fetches:
+        search._report_text(fetch, 'status')
+        for key in ('event_id', 'edition_id', 'study_id', 'candidate_id', 'source_id'):
+            if fetch.get(key) is not None:
+                search._report_text(fetch, key)
+        for key in ('raw_sha256', 'body_sha256'):
+            if fetch.get(key) is not None and (not isinstance(fetch[key], str) or not re.fullmatch(r'[0-9a-f]{64}', fetch[key])):
+                raise ValueError(f'fetch {key} must be a SHA-256 digest')
+    event_ids = {e['event_id'] for e in events}
+    linked = [f for f in fetches if f.get('event_id') in event_ids]
+    unlinked = [f for f in fetches if f.get('event_id') not in event_ids]
+    projection = landscape.project_search_events(events, fetches=linked)
+    aliases = {(r['task_id'], r['study_id'], r['edition_id']): (r['resolved_study_id'], r['resolved_edition_id'])
+               for r in projection['identity_aliases']}
+    histories = {(r['event_id'], r['hit_index']): r for r in projection['histories']}
+
+    def failed(attempt):
+        return attempt['status'] in ('error', 'failed', 'failure', 'unavailable', 'unreachable', 'network_error') or (
+            type(attempt.get('http_status')) is int and (attempt['http_status'] == 0 or attempt['http_status'] >= 400))
+
+    def source_attempts(attempts):
+        return [a for a in attempts if a.get('purpose', 'source') == 'source' and a.get('edition_match') != 'different']
+
+    def doc_match(study, edition, attempts):
+        matches = [row for row in doc_rows.values() if edition and edition in (row['edition_id'], row['document_id'])
+                   and (not study or row['study_id'] == study)]
+        if not matches and edition and edition.startswith('doi:'):
+            # L2's default provisional DOI identity and L3/L5's default paper_id
+            # refer to the same identifier, but a DOI shared by two stored
+            # versions cannot select an edition merely by study membership.
+            doi = edition.removeprefix('doi:')
+            matching_doi = [row for row in doc_rows.values() if row['doi'] == doi and (not study or row['study_id'] == study)]
+            if len(matching_doi) == 1 and not matching_doi[0]['edition_explicit']:
+                matches = matching_doi
+        # A byte match may resolve a candidate without an edition ID, but must
+        # not replace a known edition by another edition of the same study.
+        if not matches:
+            hashes = {a.get('body_sha256') or a.get('raw_sha256') for a in source_attempts(attempts)
+                      if a['status'] == 'ok'} - {None}
+            matches = [row for row in doc_rows.values() if row['raw_sha256'] in hashes
+                       and (not study or row['study_id'] == study) and (not edition or row['edition_id'] == edition)]
+        if len(matches) > 1:
+            raise ValueError('ambiguous corpus edition in report')
+        return matches[0] if matches else None
+
+    def candidate(study, edition, candidate_id, attempts, *, medium, language, hit, identity, **fields):
+        doc = doc_match(study, edition, attempts)
+        original = source_attempts(attempts)
+        fetched = any(a['status'] == 'ok' for a in original) or bool(doc and doc['fetched'])
+        read = bool(doc and doc['read'])
+        adopted = bool(doc and doc['adopted'])
+        failed_fetch = any(failed(a) for a in original)
+        excluded = fields.pop('excluded_reason', None) or (doc['selection_reason'] if doc and doc['selection'] == 'excluded' else None)
+        if doc:
+            identity = ['edition', doc['study_id'], doc['edition_id']]
+        return {'identity': identity, 'study_id': study or (doc['study_id'] if doc else None),
+                'edition_id': edition or (doc['edition_id'] if doc else None), 'candidate_id': candidate_id,
+                'document_id': doc['document_id'] if doc else None, 'version': doc['version'] if doc else None,
+                'raw_sha256': doc['raw_sha256'] if doc else None, 'medium': medium, 'language': language,
+                'body_status': doc['body_status'] if doc else 'unknown',
+                'hit': hit, 'fetched': fetched, 'read': read, 'adopted': adopted, 'failed': failed_fetch,
+                'index_fetched': any(a['status'] == 'ok' and a.get('purpose') == 'index' for a in attempts),
+                'selection': doc['selection'] if doc else 'pending', 'selection_reason': doc['selection_reason'] if doc else None,
+                'excluded_reason': excluded, 'state': 'adopted' if adopted else 'read' if read else 'fetched' if fetched else
+                    'failed' if failed_fetch else 'not_fetched', 'attempts': attempts, **fields}
+
+    candidates = []
+    for event in events:
+        for i, hit in enumerate(event['hits']):
+            study, edition = hit.get('study_id'), hit.get('edition_id')
+            study, edition = aliases.get((event['task_id'], study, edition), (study, edition))
+            history = histories[event['event_id'], i]
+            ident = ['edition', study, edition] if edition else ['candidate', hit['candidate_id']] if hit.get('candidate_id') else ['hit', event['event_id'], i]
+            candidates.append(candidate(study, edition, hit.get('candidate_id'), history['attempts'],
+                medium=label(hit.get('venue_id'), hit.get('medium'), hit.get('journal'), hit.get('container_title'), event.get('provider'), event['route_id']),
+                language=label(hit.get('language'), event['language'], default='und'), hit=True, identity=ident,
+                event_id=event['event_id'], hit_index=i, issue_id=event['issue_id'], title=hit.get('title'), url=hit.get('url'),
+                excluded_reason=hit.get('excluded_reason'), search_hit=hit))
+    # Retain every unmatched fetch, including search-external intake. Index
+    # lookups are reported as attempts but do not imply full-text acquisition.
+    outstanding = [*projection['unmatched_fetches'], *unlinked]
+    groups = {}
+    for row in outstanding:
+        study, edition = row.get('study_id'), row.get('edition_id')
+        ident = ('edition', study, edition) if edition else ('candidate', row['candidate_id']) if row.get('candidate_id') else ('fetch', row.get('source_id') or row['fetch_id'])
+        groups.setdefault(ident, []).append(row)
+    for ident, attempts in groups.items():
+        last = attempts[-1]
+        doc = doc_match(last.get('study_id'), last.get('edition_id'), attempts)
+        candidates.append(candidate(last.get('study_id'), last.get('edition_id'), last.get('candidate_id'), attempts,
+            medium=label(last.get('venue_id'), doc['medium'] if doc else last.get('provider'), default='search-external'),
+            language=label(last.get('language'), doc['language'] if doc else None, default='und'), hit=False, identity=list(ident),
+            event_id=last.get('event_id'), hit_index=None, issue_id=last.get('issue_id'), title=doc['title'] if doc else None,
+            url=last.get('resolved_url') or last.get('url')))
+    matched = {row['document_id'] for row in candidates}
+    for doc in doc_rows.values():
+        if doc['document_id'] not in matched:
+            candidates.append(candidate(doc['study_id'], doc['edition_id'], None, [], medium=doc['medium'],
+                language=doc['language'], hit=False, identity=['edition', doc['study_id'], doc['edition_id']],
+                event_id=None, hit_index=None, issue_id=None, title=doc['title'], url=doc['url']))
+    # A later successful attempt affects the same edition in every matching
+    # hit. Preserve per-hit history and indicate the edition-wide state.
+    overall = {}
+    for row in candidates:
+        key = tuple(row['identity'])
+        flags = overall.setdefault(key, set())
+        flags.update(flag for flag in ('fetched', 'read', 'adopted', 'failed', 'index_fetched') if row[flag])
+    groups = {}
+    for row in candidates:
+        key = tuple(row['identity'])
+        row['edition_status'] = sorted(overall[key])
+        groups.setdefault((row['medium'], row['language']), []).append(row)
+    counts = []
+    for (medium, language), rows in sorted(groups.items()):
+        group_flags = {}
+        for row in rows:
+            group_flags.setdefault(tuple(row['identity']), set()).update(
+                flag for flag in ('fetched', 'read', 'adopted', 'failed', 'index_fetched') if row[flag])
+        identities = set(group_flags)
+        counts.append({'medium': medium, 'language': language, 'hit': sum(r['hit'] for r in rows),
+                       'unique_studies': len({r['study_id'] for r in rows if r['study_id']}),
+                       'unknown_study_candidates': len({tuple(r['identity']) for r in rows if not r['study_id']}),
+                       'candidates': len(identities),
+                       **{flag: sum(flag in group_flags[key] for key in identities) for flag in ('fetched', 'read', 'adopted', 'failed', 'index_fetched')},
+                       'not_fetched': sum('fetched' not in group_flags[key] for key in identities)})
+    ranking = []
+    for i, row in enumerate((record.get('search_priority') or {}).get('ranked_studies', record.get('ranked_documents', [])), 1):
+        doc = doc_rows.get(row.get('document_id'), {})
+        ranking.append({'rank': i, 'paper_id': doc.get('study_id'), 'title': doc.get('title'),
+                        'version': doc.get('version'), **row})
+    return {'queries': [{**{k: e.get(k) for k in ('event_id', 'task_id', 'issue_id', 'hypothesis_id', 'route_id', 'provider',
+                                                 'round', 'query', 'actor', 'time', 'language', 'status', 'error', 'response_hash',
+                                                 'response_path', 'responses', 'derived_from')},
+                         'hit_count': len(e['hits']), 'candidate_ids': [r.get('candidate_id') or r.get('edition_id') or f"{e['event_id']}:{i}"
+                                                                         for i, r in enumerate(e['hits'])]}
+                        for e in events],
+            'candidates': candidates, 'fetches': fetches, 'unmatched_fetches': outstanding, 'medium_language_counts': counts,
+            'documents': list(doc_rows.values()), 'identity_conflicts': projection['identity_conflicts'],
+            'ranking': ranking}
+
+
+def _md_cell(value):
+    """Treat sources and user annotations as data rather than Markdown syntax."""
+    value = str(value if value is not None else '').replace('\n', ' ').replace('\r', ' ')
+    return ''.join('\\' + char if char in r'\`*_{}[]<>#+!|~' else char for char in value)
+
+
+def _md_table(fields, rows):
+    return '\n'.join(['| ' + ' | '.join(fields) + ' |', '| ' + ' | '.join('---' for _ in fields) + ' |',
+                      *('| ' + ' | '.join(_md_cell(row.get(k)) for k in fields) + ' |' for row in rows)])
+
+
+def _verbatim(text):
+    fence = '`' * max(3, 1 + max((len(m[0]) for m in re.finditer(r'`+', text)), default=0))
+    return f'{fence}text\n{text}\n{fence}'
+
+
+def _localized_verbatim(text, language, direction):
+    # Pandoc/Quarto fenced divs carry language and bidi direction; the fenced
+    # body keeps literal source characters and does not interpret their markup.
+    return f'::: {{lang="{language}" dir="{direction}"}}\n\n{_verbatim(text)}\n\n:::'
+
+
+def _locator_text(p):
+    base = f"{p['document_id']} ({p.get('version')}) p. {p['page']} [{p['start']},{p['end']})"
+    return base + ''.join(f"; {k}: {p[k]}" for k in ('section', 'table', 'equation', 'figure') if k in p)
+
+
+def render_extracts(extracts, output):
+    lines = ['# Evidence extracts', 'Original, translation and researcher annotation are separate.']
+    for row in extracts['extracts']:
+        lines.extend(['## ' + _md_cell(row['issue_id'] + ' / ' + row['claim_id']),
+                      'Study: ' + _md_cell(row['study_id']) + '; edition: ' + _md_cell(row['version']),
+                      'Selection: ' + _md_cell((row['selection'] or {}).get('status', 'pending')),
+                      'Bibliography: ' + _md_cell(row['bibliography']),
+                      'Original file: ' + _md_cell(os.path.relpath(row['original_path'], output)),
+                      'Original SHA-256: ' + row['raw_sha256']])
+        for fragment in row['fragments']:
+            lines.extend(['### ' + _md_cell(fragment['passage_id']), _md_cell(_locator_text(fragment)),
+                          'Original (' + _md_cell(fragment['language'] + ', ' + fragment['direction']) + ')',
+                          _localized_verbatim(fragment['quote'], fragment['language'], fragment['direction']), 'Quote SHA-256: ' + fragment['quote_sha256'],
+                          'Page SHA-256: ' + fragment['text_sha256'],
+                          'Page text: ' + _md_cell(os.path.relpath(fragment['page_path'], output))])
+            for context in fragment['context']:
+                lines.extend(['Context (not quoted): ' + _md_cell(_locator_text(context)), _verbatim(context['quote'])])
+            for t in row['translations']:
+                if t['original_passage_id'] == fragment['passage_id']:
+                    lines.extend(['Translation (not authenticated; ' + _md_cell(t['language'] + ', ' + t['direction'] + ', ' + t['translator']) + ')',
+                                  _localized_verbatim(t['text'], t['language'], t['direction'])])
+        lines.extend(['Combined original (omissions marked):', _verbatim(row['quote'])])
+        for omission in row['omissions']:
+            lines.append('Omission: ' + _md_cell(str(omission)))
+        if row['omissions']:
+            lines.append('Researcher omission judgment: ' + _md_cell(row['omission_judgment']))
+        lines.append('Researcher annotation: ' + _md_cell(row['annotation']))
+    return '\n\n'.join(lines) + '\n'
+
+
+def render_digest(digest):
+    lines = ['# Literature digest', 'Study IDs: ' + _md_cell(', '.join(digest['study_ids'])), _md_cell(digest['status'])]
+
+    def show(rows):
+        for row in rows:
+            lines.append(_md_cell(row['text']) + ' — ' + _md_cell(f"{row['sentence_id']}; {row['inference_kind']}; {row['claim_id']}; " +
+                '; '.join(p['passage_id'] + ': ' + _locator_text(p) for p in row['locators'])))
+
+    for level, value in digest['levels'].items():
+        lines.append('## ' + level)
+        for title, rows in value['sections'].items():
+            lines.append('### ' + title)
+            show(rows)
+        lines.append('### Exercises')
+        for exercise in value['exercises']:
+            lines.append('Question (' + exercise['kind'] + '): ' + _md_cell(exercise['question']))
+            show(exercise['answer'])
+    return '\n\n'.join(lines) + '\n'
+
+
+def render_search_appendix(projection):
+    query_fields = ('event_id', 'issue_id', 'route_id', 'provider', 'query', 'actor', 'time', 'status', 'hit_count', 'candidate_ids', 'error')
+    candidate_fields = ('event_id', 'hit_index', 'study_id', 'edition_id', 'candidate_id', 'document_id', 'medium', 'language',
+                        'title', 'url', 'state', 'body_status', 'edition_status', 'selection', 'excluded_reason', 'selection_reason')
+    fetch_fields = ('fetch_id', 'event_id', 'candidate_id', 'edition_id', 'purpose', 'retrieved_at', 'url', 'status', 'edition_match', 'reason', 'http_status')
+    count_fields = ('medium', 'language', 'hit', 'unique_studies', 'unknown_study_candidates', 'candidates', 'fetched', 'read', 'adopted', 'failed', 'not_fetched', 'index_fetched')
+    parts = ['# Search appendix', 'Hit = one returned row; other counts = distinct editions or unresolved candidates per medium × language. '
+             'Unique studies exclude unidentified candidates. Failed and fetched can overlap after retries; index acquisition is separate. '
+             'Counts use attempts and corpus evidence in each group; edition_status combines all groups.',
+             '## Queries (including zero and error)', _md_table(query_fields, projection['queries']),
+             '## All candidates (including search-external)', _md_table(candidate_fields, projection['candidates']),
+             '## Fetch attempts (including index and failures)', _md_table(fetch_fields, projection['fetches']),
+             '## Medium × language', _md_table(count_fields, projection['medium_language_counts'])]
+    return '\n\n'.join(parts) + '\n'
+
+
+def render_handoff(projection, extracts, spec):
+    priorities = spec.get('priority_document_ids')
+    docs = {doc['document_id']: doc for doc in projection['documents']}
+    if priorities is None:
+        priorities = list(dict.fromkeys(r['document_id'] for r in extracts['extracts']
+                                         if docs[r['document_id']]['adopted']))[:4]
+    if (not isinstance(priorities, list) or len(priorities) > 4 or
+            any(not isinstance(ident, str) or ident not in docs or not docs[ident]['fetched'] for ident in priorities)
+            or len(set(priorities)) != len(priorities)):
+        raise ValueError('priority_document_ids must identify up to four distinct acquired originals')
+    lines = ['# Literature handoff', 'Stop reason: ' + _md_cell(spec.get('stop_reason', 'not recorded')),
+             '## Priority original reading (in requested order)']
+    for number, ident in enumerate(priorities, 1):
+        doc = docs[ident]
+        locators = [_locator_text(p) for row in extracts['extracts'] if row['document_id'] == ident for p in row['fragments']]
+        lines.append(f'{number}. ' + _md_cell(f"{doc['title']} — {ident} ({doc['version']}); {doc['url']}; " + '; '.join(locators)))
+    lines.append('## Issue evidence and decisions')
+    for row in extracts['extracts']:
+        selection = row['selection'] or {}
+        lines.extend(['### ' + _md_cell(row['issue_id'] + ' / ' + row['claim_id']),
+                      _md_cell(row['study_id']) + ' — ' + _md_cell(row['claim']),
+                      'Selection: ' + _md_cell(selection.get('status')) + '; reason: ' + _md_cell(selection.get('reason')),
+                      'Decision note: ' + _md_cell(row['annotation']),
+                      'Source: ' + _md_cell(row['bibliography'].get('retrieval_url') or row['bibliography'].get('url')),
+                      *(_md_cell(_locator_text(p)) + ' — ' + _md_cell(p['passage_id']) for p in row['fragments'])])
+    lines.append('## Unretrieved candidates and alternative leads')
+    for row in projection['candidates']:
+        if 'fetched' in row['edition_status']:
+            continue
+        alternatives = [a for a in row['attempts'] if a.get('status') != 'ok']
+        lines.append(_md_cell(f"{row.get('issue_id')}: {row.get('edition_id') or row.get('candidate_id') or row['identity']}; "
+                             f"{row.get('url')}; {row.get('excluded_reason') or row['state']}; " +
+                             '; '.join(f"{a.get('url') or a.get('requested_url')}: {a.get('reason') or a.get('status')}" for a in alternatives)))
+    lines.append('## Search failures / empty results')
+    for row in projection['queries']:
+        if row['status'] != 'found':
+            lines.append(_md_cell(f"{row['event_id']}: {row['query']} / {row['status']} / {row.get('error') or ''}"))
+    for attempt in projection['fetches']:
+        if attempt['status'] == 'error':
+            lines.append(_md_cell(f"{attempt['fetch_id']}: {attempt.get('url') or attempt.get('requested_url')}; {attempt.get('reason')}"))
+    return '\n\n'.join(lines) + '\n'
+
+
+def literature_report(path, expected_sha256, spec, events, fetches, output):
+    """Validate the complete projection before writing any static report artifact."""
+    import research_search as search
+    record, digest = search.verified_corpus_record(path, expected_sha256)
+    if not isinstance(spec, dict) or set(spec) - {'extracts', 'digest', 'stop_reason', 'priority_document_ids'}:
+        raise ValueError('report spec requires extracts, optional digest, stop_reason and priority_document_ids')
+    if 'stop_reason' in spec:
+        search._report_text(spec, 'stop_reason')
+    extracts = search.evidence_extracts(path, digest, spec.get('extracts', []))
+    explanation = search.literature_digest(record, extracts, spec['digest']) if 'digest' in spec else None
+    projection = project_literature_search(record, events, fetches)
+    projection.update(record_sha256=digest, corpus_sha256=record['corpus_sha256'])
+    output = Path(output).resolve()
+    artifacts = {'evidence-extracts.json': extracts, 'search-appendix.json': projection,
+                 'evidence-extracts.md': render_extracts(extracts, output), 'search-appendix.md': render_search_appendix(projection),
+                 'literature-handoff.md': render_handoff(projection, extracts, spec),
+                 'ranked.md': '# Ranked literature\n\n' + _md_table(('rank', 'document_id', 'paper_id', 'title', 'version', 'body_status'), projection['ranking']) +
+                              '\n\n' + _md_table(('study_id', 'edition_id', 'candidate_id', 'title', 'state', 'excluded_reason'), projection['candidates']) + '\n'}
+    if explanation is not None:
+        artifacts.update({'literature-digest.json': explanation, 'literature-digest.md': render_digest(explanation)})
+    for filename, rows, fields in (
+        ('search-queries.csv', projection['queries'], ('event_id', 'task_id', 'issue_id', 'route_id', 'provider', 'query', 'actor', 'time', 'language', 'status', 'hit_count', 'candidate_ids', 'error')),
+        ('search-candidates.csv', projection['candidates'], ('event_id', 'hit_index', 'study_id', 'edition_id', 'candidate_id', 'document_id', 'medium', 'language', 'hit', 'title', 'url', 'state', 'edition_status', 'selection', 'selection_reason', 'excluded_reason', 'body_status', 'fetched', 'read', 'adopted', 'failed')),
+        ('search-counts.csv', projection['medium_language_counts'], ('medium', 'language', 'hit', 'unique_studies', 'unknown_study_candidates', 'candidates', 'fetched', 'read', 'adopted', 'failed', 'not_fetched', 'index_fetched')),
+        ('search-fetches.csv', projection['fetches'], ('fetch_id', 'event_id', 'candidate_id', 'edition_id', 'purpose', 'retrieved_at', 'url', 'status', 'edition_match', 'reason', 'http_status')),
+        ('evidence-extracts.csv', [{**{k: row[k] for k in ('issue_id', 'claim_id', 'study_id', 'extract_id', 'annotation')}, **p,
+                                  'translations': [t for t in row['translations'] if t['original_passage_id'] == p['passage_id']]}
+                                 for row in extracts['extracts'] for p in row['fragments']],
+         ('issue_id', 'claim_id', 'study_id', 'extract_id', 'passage_id', 'document_id', 'version', 'raw_sha256', 'page', 'start', 'end', 'quote', 'quote_sha256', 'language', 'direction', 'translations', 'annotation'))):
+        buffer = io.StringIO(newline='')
+        writer = csv.DictWriter(buffer, fieldnames=fields, extrasaction='ignore', lineterminator='\n')
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({k: json.dumps(v, ensure_ascii=False, sort_keys=True) if isinstance(v, (list, dict)) else v for k, v in row.items()})
+        artifacts[filename] = buffer.getvalue()
+    if explanation is not None:
+        buffer = io.StringIO(newline='')
+        writer = csv.writer(buffer, lineterminator='\n')
+        writer.writerow(('level', 'section', 'sentence_id', 'claim_id', 'inference_kind', 'passage_ids', 'text', 'locators'))
+        for level, row in explanation['levels'].items():
+            for name, sentences in [*row['sections'].items(), *((f"exercise:{e['kind']}", e['answer']) for e in row['exercises'])]:
+                for s in sentences:
+                    writer.writerow((level, name, s['sentence_id'], s['claim_id'], s['inference_kind'], json.dumps(s['passage_ids']), s['text'], json.dumps(s['locators'], ensure_ascii=False)))
+        artifacts['literature-digest.csv'] = buffer.getvalue()
+    protected = {Path(path).resolve()}
+    for doc in record['documents']:
+        if doc.get('path'):
+            protected.add(Path(doc['path']).resolve())
+        protected.update(Path(p['text_path']).resolve() for p in doc['pages'])
+    for f in fetches:
+        protected.update(Path(f[k]).resolve() for k in ('raw_path', 'body_path') if f.get(k))
+    if output == Path(path).resolve().parent or any((output / name).is_symlink() or (output / name).resolve() in protected for name in artifacts):
+        raise ValueError('report must not replace corpus originals, pages or ledger files')
+    # Serialize all before the first write. Repeated runs are byte stable.
+    encoded = {name: (value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + '\n').encode('utf-8')
+               for name, value in artifacts.items()}
+    for name, value in encoded.items():
+        atomic_write(output / name, value)
+    return {'status': 'ok', 'record_sha256': digest, 'files': sorted(artifacts),
+            'returned': len(extracts['extracts']), 'query_count': len(events), 'candidate_count': len(projection['candidates'])}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1726,7 +2098,16 @@ def main(argv=None):
     passage.add_argument('--start', type=int)
     passage.add_argument('--end', type=int)
     passage.add_argument('--max-chars', type=int, default=12000)
-    for command in (view, passage):
+    candidates = sub.add_parser('quote-candidates')
+    candidates.add_argument('--document', required=True)
+    candidates.add_argument('--page', required=True, type=int)
+    candidates.add_argument('--text', required=True)
+    report = sub.add_parser('report')
+    report.add_argument('--spec', type=Path, required=True)
+    report.add_argument('--event-dir', type=Path, help='L2 search ledger and, by default, L3 fetch ledger directory')
+    report.add_argument('--fetch-events', type=Path, action='append', default=[], help='Additional L3 fetch ledgers')
+    report.add_argument('--output', type=Path, required=True)
+    for command in (view, passage, candidates, report):
         command.add_argument('--record', type=Path, required=True)
         command.add_argument('--sha256', required=True)
     for command in (lit, multi, work, refs, ind, ser, doc, paged, cites, corp, plan, ranking, crime):
@@ -1755,11 +2136,34 @@ def main(argv=None):
                                   'receipts': str((args.output / 'ingest_receipts.json').resolve()),
                                   'returned': result['returned'], 'status': result['status']}, ensure_ascii=False))
                 return 1 if result['status'] == 'partial' else 0
-        if args.command in {'view', 'passage'}:
+        if args.command == 'report':
+            import landscape
+            if args.event_dir is not None and not args.event_dir.is_dir():
+                raise ValueError('event directory does not exist')
+            events = landscape.read_search_events(args.event_dir) if args.event_dir else []
+            paths = list(args.fetch_events)
+            if args.event_dir and (args.event_dir / FETCH_EVENTS).is_file():
+                paths.insert(0, args.event_dir / FETCH_EVENTS)
+            paths = list(dict.fromkeys(p.resolve() for p in paths))
+            if args.output.resolve() in {p.resolve().parent for p in [args.spec, *paths]} or (
+                    args.event_dir and args.output.resolve() == args.event_dir.resolve()):
+                raise ValueError('report output must be separate from its input ledgers and specification')
+            fetches = [row for p in paths for row in landscape.load_search_rows(p)]
+            specification = json.loads(args.spec.read_text(encoding='utf-8'))
+            result = literature_report(args.record, args.sha256, specification, events, fetches, args.output)
+            print(json.dumps(result, ensure_ascii=False))
+            return 0
+        if args.command in {'view', 'passage', 'quote-candidates'}:
             import research_search
             if args.command == 'view':
                 result = research_search.corpus_view(args.record, args.sha256, limit=args.limit,
                     document_ids=args.document, as_of=args.as_of)
+            elif args.command == 'quote-candidates':
+                record, digest = research_search.verified_corpus_record(args.record, args.sha256)
+                selected = [row for row in record['documents'] if row['id'] == args.document]
+                if len(selected) != 1:
+                    raise ValueError('selected document ID does not exist')
+                result = {'record_sha256': digest, **research_search.quote_candidates(selected[0], args.page, args.text)}
             else:
                 result = research_search.corpus_passage(args.record, args.sha256, args.document, args.page,
                     args.start, args.end, max_chars=args.max_chars)

@@ -1306,7 +1306,11 @@
         },
         "events": {
           "type": "array",
-          "minItems": 0
+          "minItems": 0,
+          "items": {
+            "if": {"type": "object", "properties": {"kind": {"const": "final-check-confirmed"}}, "required": ["kind"]},
+            "then": {"$ref": "#/$defs/FinalCheckEvent"}
+          }
         },
         "lifecycle": {
           "type": "string",
@@ -1410,6 +1414,12 @@
           ]
         },
         "writing_review": {"$ref": "#/$defs/WritingReviewHistory"},
+        "final_check_config": {"$ref": "#/$defs/FinalCheckConfig"},
+        "final_checks": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/FinalCheckRecord"}
+        },
+        "revision_receipt": {"$ref": "#/$defs/RevisionReceipt"},
         "sentence_annotations": {
           "$ref": "#/$defs/SentenceAnnotations"
         }
@@ -2894,6 +2904,124 @@
       },
       "required": ["diagnoses", "proposals"],
       "additionalProperties": false
+    },
+    "FinalCheckDisposition": {
+      "type": "object",
+      "properties": {
+        "candidate_id": {"type": "string", "minLength": 1},
+        "decision": {"enum": ["pass", "confirmed", "not-applicable", "false-positive", "retained", "resolved", "fail", "unresolved"]},
+        "reason": {"type": "string", "minLength": 1}
+      },
+      "required": ["candidate_id", "decision", "reason"]
+    },
+    "SubmissionCheckSource": {
+      "description": "Named outlet or task, a list of textual constraints, or a set of additional human checks with a source identity.",
+      "oneOf": [
+        {"type": "null"},
+        {"type": "string", "minLength": 1},
+        {"type": "array", "items": {"type": "string", "minLength": 1}},
+        {
+          "type": "object",
+          "properties": {
+            "id": {"type": "string", "minLength": 1},
+            "checks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {"type": "string", "minLength": 1},
+                  "description": {"type": "string", "minLength": 1},
+                  "required": {"type": "boolean"},
+                  "dependencies": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["body", "sources", "design", "metadata", "rules"]}},
+                  "selector": {"enum": ["all", "heading", "table", "reference", "footnote", "display-math", "estimate", "appendix", "structure", "metadata"]}
+                },
+                "required": ["id", "description"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["id"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "FinalCheckConfig": {
+      "type": "object",
+      "properties": {
+        "genre": {"type": "string", "minLength": 1},
+        "research_type": {"type": "string", "minLength": 1},
+        "language": {"enum": ["en", "ja"]},
+        "outlet": {"$ref": "#/$defs/SubmissionCheckSource"},
+        "task": {"$ref": "#/$defs/SubmissionCheckSource"},
+        "selection": {"type": ["null", "object"]}
+      },
+      "required": ["genre", "research_type", "language", "outlet", "task", "selection"],
+      "additionalProperties": false
+    },
+    "FinalCheckRecord": {
+      "type": "object",
+      "description": "Immutable human confirmation of all candidates at a bound manuscript version. An empty candidate set and empty dispositions record an explicit zero-candidate check.",
+      "properties": {
+        "check_id": {"type": "string", "minLength": 1},
+        "binding_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "body_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "configuration": {"$ref": "#/$defs/FinalCheckConfig"},
+        "candidates": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "candidate_versions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "unit_id": {"type": "string", "minLength": 1},
+              "generation": {"type": "integer", "minimum": 1},
+              "text_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+            },
+            "required": ["unit_id", "generation", "text_sha256"],
+            "additionalProperties": false
+          }
+        },
+        "dispositions": {"type": "array", "items": {"$ref": "#/$defs/FinalCheckDisposition"}},
+        "evidence": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "required": ["check_id", "binding_sha256", "body_sha256", "candidates", "candidate_versions", "dispositions", "evidence", "configuration", "sha256"]
+    },
+    "FinalCheckEvent": {
+      "type": "object",
+      "properties": {
+        "sequence": {"type": "integer", "minimum": 1},
+        "kind": {"const": "final-check-confirmed"},
+        "paragraph_ids": {"type": "array", "maxItems": 0},
+        "check_id": {"type": "string", "minLength": 1},
+        "check_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "required": ["sequence", "kind", "paragraph_ids", "check_id", "check_sha256"]
+    },
+    "RevisionReceipt": {
+      "type": "object",
+      "description": "Version-bound receipt supplied by the revision review provider, not an independent implementation of revision review.",
+      "properties": {
+        "kind": {"const": "revision-review"},
+        "format_version": {"const": 1},
+        "input_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "passed": {"type": "boolean"}
+      },
+      "required": ["kind", "format_version", "input_sha256", "passed"],
+      "additionalProperties": false
+    },
+    "RecordFinding": {
+      "type": "object",
+      "description": "Machine-readable writing-record integrity finding. Null unit coordinates denote a finding for the entire record.",
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "unit_id": {"type": ["string", "null"]},
+        "generation": {"type": ["integer", "null"], "minimum": 1},
+        "rule_id": {"type": "string", "minLength": 1},
+        "severity": {"enum": ["error", "warning"]},
+        "format_version": {"type": ["integer", "null"], "minimum": 0},
+        "message": {"type": "string"}
+      },
+      "required": ["path", "unit_id", "generation", "rule_id", "severity", "format_version"]
     },
     "AnnotationVocabularyEntry": {
       "type": "object",

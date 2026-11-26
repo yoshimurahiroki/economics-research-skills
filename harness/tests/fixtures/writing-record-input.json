@@ -1,0 +1,379 @@
+{
+  "run_id": "synthetic-iv-structural",
+  "request": "Report the IV estimate and its precision.",
+  "authority": "Write from saved results.",
+  "author_id": "editor",
+  "operation": "econ-writing:revise",
+  "blueprint": {
+    "schema_version": 1,
+    "version": "d1",
+    "purpose": "Explain the economic estimate.",
+    "reader": "Economists",
+    "central_question": "What does the reform estimate establish?",
+    "central_answer": "The reform lowered the outcome among compliers, with sampling uncertainty.",
+    "contribution": "Identify the local effect.",
+    "completion_conditions": ["Preserve the estimate, population and precision."],
+    "argument_structure": {
+      "schema_version": 1,
+      "version": "a1",
+      "central_question": "What does the reform estimate establish?",
+      "central_answer": "The reform lowered the outcome among compliers, with sampling uncertainty.",
+      "root_ids": ["root"],
+      "nodes": [
+        {
+          "node_id": "root",
+          "parent_id": null,
+          "child_ids": ["n1", "n2"],
+          "claim": "The reform lowered the outcome among compliers, with sampling uncertainty.",
+          "question": "What does the reform estimate establish?",
+          "next_questions": [{"question": "What does the reform estimate establish?", "answered_by": ["n1", "n2"]}],
+          "logical_role": "conclusion",
+          "inference_form": "inductive",
+          "abstraction_level": 0,
+          "scope": {},
+          "source_refs": [],
+          "section_id": "results",
+          "paragraph_ids": [],
+          "reasoning": "Compare estimate and standard error.",
+          "order": {"basis": "inference", "position": 3, "rationale": "Interpret both results"},
+          "integration": {
+            "member_ids": ["n1", "n2"],
+            "common_property": "IV results",
+            "meaning": "The reform lowered the outcome among compliers, with sampling uncertainty.",
+            "conclusion": "The reform lowered the outcome among compliers, with sampling uncertainty."
+          }
+        },
+        {
+          "node_id": "n1",
+          "parent_id": "root",
+          "child_ids": [],
+          "claim": "The IV estimate is −0.12 for compliers in 2018–2020.",
+          "question": "What does result 1 show?",
+          "next_questions": [],
+          "logical_role": "evidence",
+          "inference_form": "atomic",
+          "abstraction_level": 1,
+          "scope": {},
+          "source_refs": [
+            {
+              "source_id": "s1",
+              "source_sha256": "b0a91b3baf4dadab5d77e37e3b5f56f0388e1ec3345f39708744c7fc0c97525f",
+              "start": 0,
+              "end": 52,
+              "quote": "The IV estimate is −0.12 for compliers in 2018–2020."
+            }
+          ],
+          "section_id": "results",
+          "paragraph_ids": ["p1"],
+          "reasoning": "Report the saved result.",
+          "order": {"basis": "inference", "position": 1, "rationale": "Estimate then uncertainty"}
+        },
+        {
+          "node_id": "n2",
+          "parent_id": "root",
+          "child_ids": [],
+          "claim": "The clustered standard error is 0.04.",
+          "question": "What does result 2 show?",
+          "next_questions": [],
+          "logical_role": "evidence",
+          "inference_form": "atomic",
+          "abstraction_level": 1,
+          "scope": {},
+          "source_refs": [
+            {
+              "source_id": "s2",
+              "source_sha256": "5ef9406966a89e3fb4bf4248eb4996bb7ebe78f41d909eceeeb9985f57712595",
+              "start": 0,
+              "end": 37,
+              "quote": "The clustered standard error is 0.04."
+            }
+          ],
+          "section_id": "results",
+          "paragraph_ids": ["p2"],
+          "reasoning": "Report the saved result.",
+          "order": {"basis": "inference", "position": 2, "rationale": "Estimate then uncertainty"}
+        }
+      ],
+      "groups": [
+        {
+          "group_id": "results",
+          "parent_id": "root",
+          "member_ids": ["n1", "n2"],
+          "classification_basis": "IV results",
+          "logical_role": "evidence",
+          "inference_form": "inductive",
+          "order": {"basis": "inference", "rationale": "Estimate then precision", "ordered_ids": ["n1", "n2"]}
+        }
+      ],
+      "dependencies": [],
+      "source_ids": ["s1", "s2"],
+      "source_manifest": {
+        "s1": "b0a91b3baf4dadab5d77e37e3b5f56f0388e1ec3345f39708744c7fc0c97525f",
+        "s2": "5ef9406966a89e3fb4bf4248eb4996bb7ebe78f41d909eceeeb9985f57712595"
+      }
+    },
+    "sections": [
+      {
+        "section_id": "results",
+        "role": "estimate",
+        "claim": "The reform lowered the outcome among compliers, with sampling uncertainty."
+      }
+    ],
+    "paragraphs": [
+      {
+        "paragraph_id": "p1",
+        "section_id": "results",
+        "central_proposition": "The IV estimate is −0.12 for compliers in 2018–2020.",
+        "role": "evidence",
+        "depends_on": [],
+        "source_ids": ["s1"],
+        "scope": {"included": ["compliers"], "excluded": ["all residents"], "content_change_authority": "Preserve estimates."},
+        "requirement_ids": ["estimate"],
+        "scope_ids": ["late"],
+        "predecessor_relation": "State estimate",
+        "audience_fields": ["knowledge_baseline"],
+        "audience_explanation_reason": "Define compliers for policy readers."
+      },
+      {
+        "paragraph_id": "p2",
+        "section_id": "results",
+        "central_proposition": "The clustered standard error is 0.04.",
+        "role": "evidence",
+        "depends_on": [],
+        "source_ids": ["s2"],
+        "scope": {"included": ["compliers"], "excluded": [], "content_change_authority": "Preserve estimates."},
+        "requirement_ids": ["precision"],
+        "scope_ids": [],
+        "predecessor_relation": "Report standard error",
+        "audience_fields": []
+      }
+    ],
+    "definitions": {},
+    "quantities": {},
+    "conditions": {},
+    "writing_rules": [],
+    "prohibited_rules": [],
+    "scope_note_paragraph_ids": {"late": ["p1"]}
+  },
+  "specifications": [
+    {
+      "paragraph_id": "p1",
+      "section_id": "results",
+      "blueprint_version": "d1",
+      "role": {"purpose": "Report result", "contribution_to_global_argument": "Identify effect or precision"},
+      "central_proposition": {"claim": "The IV estimate is −0.12 for compliers in 2018–2020.", "logical_status": "saved result"},
+      "required_content": [
+        {
+          "proposition_id": "n1",
+          "exact_content": "The IV estimate is −0.12 for compliers in 2018–2020.",
+          "source_id": "s1",
+          "evidence_type": "estimate",
+          "required_reasoning": "Preserve estimate and scope",
+          "source_location": {"start": 0, "end": 52, "quote": "The IV estimate is −0.12 for compliers in 2018–2020."}
+        }
+      ],
+      "logical_structure": {"opening": "", "development": "", "mechanism": "", "implication": ""},
+      "relationships": {
+        "preceding_paragraph": null,
+        "inherited_information": "",
+        "following_paragraph": null,
+        "information_to_pass_forward": ""
+      },
+      "terminology": {"adopted_definitions": {}, "fixed_quantities": {}, "required_terms": []},
+      "scope": {"included": ["compliers"], "excluded": ["all residents"], "content_change_authority": "Preserve estimates."},
+      "writing": {
+        "language": "en",
+        "profile": "academic",
+        "paragraph_rules": [],
+        "prohibited_functions": [],
+        "instruction_packet": "1. Follow WRITING's source, expression and finish procedures for every user-visible element. 2. Read the adopted WRITING body from the policy prose resource; compose from the economic worksheet and saved results.",
+        "source_references": ["s1"]
+      },
+      "completion": {"mandatory_claims": ["n1"], "evidence_correspondence": "", "logical_coherence": "", "prose_compliance": ""},
+      "argument_node_id": "n1",
+      "parent_proposition": {"node_id": "root", "claim": "The reform lowered the outcome among compliers, with sampling uncertainty."},
+      "local_question": "What does result 1 show?",
+      "supporting_propositions": [],
+      "inference_form": "atomic",
+      "proposition_order": ["n1"],
+      "logical_completion": {
+        "central_claim": "The IV estimate is −0.12 for compliers in 2018–2020.",
+        "required_reasoning": "Report the saved result.",
+        "scope": {},
+        "source_refs": [
+          {
+            "source_id": "s1",
+            "source_sha256": "b0a91b3baf4dadab5d77e37e3b5f56f0388e1ec3345f39708744c7fc0c97525f",
+            "start": 0,
+            "end": 52,
+            "quote": "The IV estimate is −0.12 for compliers in 2018–2020."
+          }
+        ],
+        "global_question": "What does the reform estimate establish?",
+        "argument_sha256": "38ae84d7f47e84fc8c3d92906618edbb165f7cf76b723d6b0372b7440a1cecfd"
+      }
+    },
+    {
+      "paragraph_id": "p2",
+      "section_id": "results",
+      "blueprint_version": "d1",
+      "role": {"purpose": "Report result", "contribution_to_global_argument": "Identify effect or precision"},
+      "central_proposition": {"claim": "The clustered standard error is 0.04.", "logical_status": "saved result"},
+      "required_content": [
+        {
+          "proposition_id": "n2",
+          "exact_content": "The clustered standard error is 0.04.",
+          "source_id": "s2",
+          "evidence_type": "estimate",
+          "required_reasoning": "Preserve estimate and scope",
+          "source_location": {"start": 0, "end": 37, "quote": "The clustered standard error is 0.04."}
+        }
+      ],
+      "logical_structure": {"opening": "", "development": "", "mechanism": "", "implication": ""},
+      "relationships": {
+        "preceding_paragraph": null,
+        "inherited_information": "",
+        "following_paragraph": null,
+        "information_to_pass_forward": ""
+      },
+      "terminology": {"adopted_definitions": {}, "fixed_quantities": {}, "required_terms": []},
+      "scope": {"included": ["compliers"], "excluded": [], "content_change_authority": "Preserve estimates."},
+      "writing": {
+        "language": "en",
+        "profile": "academic",
+        "paragraph_rules": [],
+        "prohibited_functions": [],
+        "instruction_packet": "1. Follow WRITING's source, expression and finish procedures for every user-visible element. 2. Read the adopted WRITING body from the policy prose resource; compose from the economic worksheet and saved results.",
+        "source_references": ["s2"]
+      },
+      "completion": {"mandatory_claims": ["n2"], "evidence_correspondence": "", "logical_coherence": "", "prose_compliance": ""},
+      "argument_node_id": "n2",
+      "parent_proposition": {"node_id": "root", "claim": "The reform lowered the outcome among compliers, with sampling uncertainty."},
+      "local_question": "What does result 2 show?",
+      "supporting_propositions": [],
+      "inference_form": "atomic",
+      "proposition_order": ["n2"],
+      "logical_completion": {
+        "central_claim": "The clustered standard error is 0.04.",
+        "required_reasoning": "Report the saved result.",
+        "scope": {},
+        "source_refs": [
+          {
+            "source_id": "s2",
+            "source_sha256": "5ef9406966a89e3fb4bf4248eb4996bb7ebe78f41d909eceeeb9985f57712595",
+            "start": 0,
+            "end": 37,
+            "quote": "The clustered standard error is 0.04."
+          }
+        ],
+        "global_question": "What does the reform estimate establish?",
+        "argument_sha256": "38ae84d7f47e84fc8c3d92906618edbb165f7cf76b723d6b0372b7440a1cecfd"
+      }
+    }
+  ],
+  "sources": {
+    "s1": {
+      "text": "The IV estimate is −0.12 for compliers in 2018–2020.",
+      "sha256": "b0a91b3baf4dadab5d77e37e3b5f56f0388e1ec3345f39708744c7fc0c97525f",
+      "research_result": {
+        "result_id": "synthetic-iv",
+        "definitions": {"population": "compliers", "estimand": "LATE"},
+        "statistics": {"iv.coef": {"value": -0.12, "unit": "probability"}, "iv.cse": {"value": 0.04, "unit": "probability"}}
+      },
+      "display_item": {"id": "tbl-iv", "result_ids": ["synthetic-iv"]}
+    },
+    "s2": {
+      "text": "The clustered standard error is 0.04.",
+      "sha256": "5ef9406966a89e3fb4bf4248eb4996bb7ebe78f41d909eceeeb9985f57712595"
+    }
+  },
+  "rules": {
+    "policy_id": "test",
+    "texts": {
+      "CORE": "Read the adopted policy.",
+      "PROSE": "Read the adopted policy.",
+      "econ-writing": "Read the adopted policy.",
+      "prose-guide": "Read the adopted policy."
+    },
+    "dictionary": {"rules": [{"id": "test-rule"}]},
+    "profile": "academic"
+  },
+  "brief": {
+    "original_request": "Report the IV estimate and its precision.",
+    "authority": "Write from saved results.",
+    "purpose": "Explain the economic estimate.",
+    "reader": "Economists",
+    "audience_context": {
+      "venue": {"value": "Economics conference", "provenance": "explicit", "source_ref": "request"},
+      "channels": {"value": ["conference program", "working paper"], "provenance": "explicit", "source_ref": "request"},
+      "audience_range": {"value": ["researchers", "policy staff"], "provenance": "inferred", "source_ref": "venue"},
+      "knowledge_baseline": {"value": "econometrics", "provenance": "inferred", "source_ref": "reader"},
+      "relationship": {"value": null, "provenance": "unknown", "source_ref": null}
+    },
+    "credited_author": "Researcher A",
+    "authorized_voice": "Report only approved results.",
+    "writer_id": "editor",
+    "send_authority": "No submission authorized",
+    "experience_source_ids": [],
+    "scope_items": [
+      {
+        "scope_id": "late",
+        "estimand": "LATE",
+        "population": "compliers",
+        "period": "2018–2020",
+        "non_scope": ["all residents"],
+        "explanation_needed": true,
+        "explanation_reason": "The policy reader might mistake LATE for ATE."
+      }
+    ],
+    "evidence_constraints": ["The IV design identifies compliers only."],
+    "outlet_constraints": ["Maximum 10 pages"],
+    "private_notes": ["Unconfirmed robustness check"],
+    "requirements": [
+      {
+        "item_id": "estimate",
+        "text": "The IV estimate is −0.12 for compliers in 2018–2020.",
+        "kind": "content",
+        "provenance": "source",
+        "source_ref": "s1",
+        "reader_gain": "Understand the identified local treatment effect.",
+        "scope_ids": ["late"]
+      },
+      {
+        "item_id": "precision",
+        "text": "The clustered standard error is 0.04.",
+        "kind": "content",
+        "provenance": "source",
+        "source_ref": "s2",
+        "reader_gain": "Understand the sampling uncertainty."
+      },
+      {
+        "item_id": "page-limit",
+        "text": "Ten pages",
+        "kind": "noncontent",
+        "provenance": "user",
+        "source_ref": "request",
+        "reader_gain": "Meet the submission limit."
+      }
+    ]
+  },
+  "composition_mode": "import",
+  "original_paragraphs": {
+    "p1": "# Identification and estimates\n\nAssume the instrument is independent of potential outcomes and monotone in treatment. The IV estimate is −0.12 for compliers in 2018–2020. The instrument shifts eligibility.[^sample] The IV estimand follows [@angrist1996].\n\n$$\n\\beta_{IV}=\\frac{\\operatorname{Cov}(Y,Z)}{\\operatorname{Cov}(D,Z)}\n$$ {#eq-late}\n\nThe estimate and its uncertainty are displayed in @tbl-iv; @eq-late defines the estimand.\n\n| Estimand | Estimate | Standard error |\n| --- | ---: | ---: |\n| LATE | −0.12 | 0.04 |\n\n: Saved IV estimate {#tbl-iv}\n\n<!-- PRIVATE: NOT-FOR-RELEASE placebo calculation -->\n\n```r\ncoef <- -0.12 # exact saved result\n```\n\n[^sample]: Eligibility is determined before treatment.",
+    "p2": "## Structural interpretation\n\nThe clustered standard error is 0.04. Firms choose quantities to maximize profits.\n\n\\begin{equation}\n\\pi(q)=pq-C(q)\\label{eq:profit}\n\\end{equation}\n\nEquation \\eqref{eq:profit} defines the objective. The welfare counterfactual <!-- INLINE-PRIVATE-NOTE --> holds the cost function fixed."
+  },
+  "editable_ids": ["p1", "p2"],
+  "import_options": {
+    "path": "synthetic-paper.qmd",
+    "reports": [
+      {
+        "paragraph_id": "p1",
+        "text": "The IV estimate is −0.12 for compliers in 2018–2020.",
+        "origin": "author-stated",
+        "reporter": "Synthetic researcher",
+        "confidence": "stated",
+        "intent": {"reader_gain": "Report the local effect"}
+      }
+    ]
+  }
+}

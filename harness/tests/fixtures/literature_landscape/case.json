@@ -1,0 +1,57 @@
+{
+  "synthetic": true,
+  "query": "minimum wage and employment identification",
+  "issue_id": "I-wage-employment",
+  "documents": [
+    {
+      "id": "dp-2024", "study_id": "study-wage", "version": "working-paper-2024", "language": "en",
+      "medium": "university-dp", "title": "Synthetic discussion paper on wage floors", "selection": "adopted", "read": true,
+      "body": "The café\nworkers choose hours in response to a binding wage floor. Table 2: Employment ATT = −2.6 percentage points; standard error = 0.7 percentage points. The range is −4.0 to −1.2 percentage points. The elasticity is −2.6e−3 and variance is 10². The estimate applies to treated prefectures only. Parallel trends identify the local effect if untreated outcomes evolve together. The model uses \\(Y = βD + ε\\). The result does not establish a national effect. When the wage floor rises, firms reduce labor demand in the model.",
+      "claims": [
+        {"id": "effect", "claim": "Employment ATT = −2.6 percentage points.", "kind": "result", "table": "2", "quotes": ["Employment ATT = −2.6 percentage points; standard error = 0.7 percentage points."]},
+        {"id": "choice", "claim": "Workers choose hours in response to a binding wage floor.", "kind": "model", "quotes": ["The café\nworkers choose hours in response to a binding wage floor."]},
+        {"id": "ident", "claim": "Parallel trends identify the local effect if untreated outcomes evolve together.", "kind": "identification", "quotes": ["Parallel trends identify the local effect if untreated outcomes evolve together."]},
+        {"id": "scope", "claim": "The estimate applies to treated prefectures only.", "kind": "interpretation", "quotes": ["The estimate applies to treated prefectures only.", "The result does not establish a national effect."]},
+        {"id": "model", "claim": "The model uses \\(Y = βD + ε\\).", "kind": "model", "quotes": ["The model uses \\(Y = βD + ε\\)."]},
+        {"id": "comparative", "claim": "When the wage floor rises, firms reduce labor demand in the model.", "kind": "model", "quotes": ["When the wage floor rises, firms reduce labor demand in the model."]}
+      ]
+    },
+    {
+      "id": "journal-2025", "study_id": "study-wage", "version": "published-2025", "language": "en",
+      "medium": "journal", "title": "Synthetic published revision", "selection": "excluded", "read": true,
+      "body": "Employment ATT = +2.6 percentage points. The revised specification uses a different control group. The comparison no longer isolates treated prefectures under the adopted identifying assumption.",
+      "claims": [
+        {"id": "effect", "claim": "Employment ATT = +2.6 percentage points.", "kind": "result", "quotes": ["Employment ATT = +2.6 percentage points."]}
+      ]
+    },
+    {
+      "id": "stats-2024", "study_id": "study-statistics", "version": "notice-2024", "language": "ja",
+      "medium": "official-statistics", "title": "架空の公式統計注記", "selection": "adopted", "read": true,
+      "body": "地域別雇用統計の対象は処置都道府県である。全国への外挿には追加の仮定を要する。",
+      "claims": [
+        {"id": "population", "claim": "地域別雇用統計の対象は処置都道府県である。", "kind": "claim", "quotes": ["地域別雇用統計の対象は処置都道府県である。"]}
+      ]
+    },
+    {
+      "id": "index-only", "study_id": "study-missing", "version": "working-paper", "language": "en",
+      "medium": "university-dp", "title": "Synthetic unavailable wage study", "selection": "pending", "read": false,
+      "body": null,
+      "claims": [
+      ]
+    }
+  ],
+  "searches": [
+    {"event_id": "search-dp", "route_id": "institutional-repository", "query": "wage floor ATT", "language": "en", "status": "found", "hits": ["dp-2024", "dp-2024", "index-only"]},
+    {"event_id": "search-journal", "route_id": "bibliography", "query": "wage floor published version", "language": "en", "status": "found", "hits": ["journal-2025"]},
+    {"event_id": "search-stats", "route_id": "official-site", "query": "地域別雇用統計", "language": "ja", "status": "found", "hits": ["stats-2024"]},
+    {"event_id": "search-zero", "route_id": "official-site", "query": "national causal estimate", "language": "ja", "status": "zero", "hits": []},
+    {"event_id": "search-error", "route_id": "crossref", "query": "replication wage floor", "language": "en", "status": "error", "hits": [], "error": "synthetic timeout"}
+  ],
+  "fetches": [
+    {"fetch_id": "fetch-dp-first", "event_id": "search-dp", "edition_id": "dp-2024", "status": "error", "purpose": "source", "reason": "rate_limited", "http_status": 429},
+    {"fetch_id": "fetch-dp-second", "event_id": "search-dp", "edition_id": "dp-2024", "status": "ok", "purpose": "source", "http_status": 200},
+    {"fetch_id": "fetch-index", "event_id": "search-dp", "edition_id": "index-only", "status": "ok", "purpose": "index", "http_status": 200},
+    {"fetch_id": "fetch-missing", "event_id": "search-dp", "edition_id": "index-only", "status": "error", "purpose": "source", "reason": "access_denied", "http_status": 403},
+    {"fetch_id": "fetch-outside", "candidate_id": "unlisted-replication", "status": "error", "purpose": "source", "reason": "not_found", "http_status": 404, "url": "https://example.org/replication"}
+  ]
+}

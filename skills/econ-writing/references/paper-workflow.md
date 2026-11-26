@@ -281,6 +281,105 @@ does not silently change the lexicon.
 - **Submission:** apply the journal's current instructions on length, anonymity, abstract, references, exhibits and supplements; keep the document class; build and inspect the output.
 - **Referee comments:** retrieve all comments together; locate each comment's question and premise in the manuscript, equations, exhibits and results; repair shared premises once, at their source; update dependent passages, then abstract, introduction and conclusion. For a versioned run, use the comment ledger above to retain the original and identify each resolution's target version. The response states for each comment the answer, the change made, the evidence or reasoning, and the exact location ([claim coverage and re-review](result-artifacts.md#claims-coverage-and-requested-re-review)).
 
+### Final checks of a versioned manuscript
+
+Use the adopted genre, research type, language, outlet and task to generate
+the final checklist from the same run that owns the manuscript. For example,
+an IV paper requires the connection between its instrument, identifying
+conditions and complier estimand; a structural paper requires the connection
+between moments, primitives and the baseline and counterfactual equilibria.
+These are reviews of the economic argument, not deductions from the
+presence of a word or symbol.
+
+```python
+checklist = run.final_checklist(genre="paper", research_type="causal",
+                                language="en")
+```
+
+Pass the chosen template as `selection` where the brief binds one. The
+`outlet` and `task` arguments accept a name, a list of textual constraints,
+or an object with an `id` and `checks`. Each additional check has an
+`id`, `description` and optional `required`, `dependencies` and
+`selector`. For example, a journal's anonymity check can select metadata
+and depend on it, without invalidating the checks of the saved estimates
+when the author order changes. Additional checks are human assessments;
+they cannot replace machine predicates. Supply the outlet's actual
+instructions, not the name alone, when the instructions determine the check.
+
+Inspect each item by its stable `check_id` and source, required or conditional
+status, mode and current candidates. Machine items use the structural
+diagnostics; a human confirmation cannot override a failed machine check.
+For each human item, read every reported candidate at its current unit
+generation. Record one disposition with `candidate_id`, `decision` and
+`reason` for each, including false positives with their reasons. Call
+`run.confirm_final_check(check_id, checklist=checklist, dispositions=..., evidence=...)`
+with the observed checklist and the evidence of the review. For example,
+compare the coefficient and standard error with the saved IV estimate
+and its unit and population. An empty candidate set uses an empty
+disposition list and explicit evidence of the zero count. Save through
+the run's checkpoint. A changed body, dependent design or source, or
+outlet-relevant metadata calls for a new confirmation of the affected
+items; use the recalculated checklist rather than copying earlier
+confirmations. The prior confirmation stays in the history. The check
+retains the checked unit generations and text hashes; it remains failed if
+a disposition says `fail` or `unresolved`.
+
+The integrated publication packet retains its existing content and
+argument checks. Final check confirmations add version-bound evidence to
+that packet; they do not establish that an estimate is scientifically
+valid. A revision review provider supplied to
+`run.packet(revision_receipt_provider=provider)` receives
+`run.revision_input_sha256()` and returns a receipt with
+`kind="revision-review"`, `format_version=1`, `input_sha256` and the
+Boolean `passed`. The packet rejects a stale, failed or ill-formed
+receipt. The substantive revision comparison remains the owner of that
+provider's result.
+
+### Regenerate manuscript and record
+
+Run the read-only record check before regenerating a versioned manuscript.
+It reports structured findings (path, unit ID, generation, rule ID,
+severity and format version). Exit 0 denotes an intact record, 1 denotes
+an inconsistency and 2 denotes an input or invocation error. It does not
+replace scientific review.
+
+```sh
+python3 harness/paragraph.py record check --state work/writing/paragraph-state.json
+python3 harness/paragraph.py record export --state work/writing/paragraph-state.json \
+  --format quarto --mode preview --output work/paper.qmd --report work/paper-checks.json
+```
+
+Select `markdown`, `quarto`, `latex` or ordered `jsonl`. The default
+projection uses the current version; `--revision N` selects a recorded
+unit revision for inspection; repeat `--paragraph-id ID` for a subset.
+The export binds the displayed units and
+references to output spans and preserves saved exhibit values, formula
+bodies and labels, citations, footnotes and raw scholarly syntax. Use the
+saved results instead of recreating table cells from editorial prose.
+Preview leaves unmet checks in a separate report (by default,
+`<output>.report.json`). A structurally broken
+record or output cannot replace an earlier artifact. Use `--mode release`
+for the current integrated manuscript after the required final checks and
+the existing publication packet check have passed. Complete WRITING's
+finish procedure on the resulting public manuscript.
+
+Keep private author notes, intentions, editorial evidence and review
+history separate from the default public projection. When the author
+requests the researcher record, specify `--private-output PATH` for the
+unit-level TSV and keep
+it in private work storage. For a referee record, specify
+`--reviewer-output PATH` and the explicitly authorized accepted comments
+with repeated `--reviewer-comment-id ID`; the referee record is JSONL
+with the accepted target and approved change reason. The researcher's
+record is not a supplement to submit with the
+paper. Inspect the report's output spans and the rendered pages before
+delivery.
+
+For a supported schema-0 writing record, use `record migrate --state OLD
+--output NEW` to create a validated copy in the current format. Preserve
+the original record and its raw manuscript hash; never repair an
+incompatible or damaged record by silently editing the saved JSON.
+
 ## W7. Render and report
 
 Build with the templates (`make build-paper`, `make qmd-pdf QMD=...`), inspect the rendered pages, repair at the producer, and record the output path in worksheet section 7. Long manuscripts with versioned paragraph dependencies use the [paragraph procedure](paragraph-workflow.md).

@@ -1488,6 +1488,34 @@
     "project-exploration-record": {
       "deployment_path": ".agents/skills/project-work/templates/exploration-record.md",
       "export_alias": "EXPLORATION_RECORD.md"
+    },
+    "japanese-check-tool": {
+      "deployment_path": ".agents/harness/japanese_check.py",
+      "export_alias": "japanese_check.py"
+    },
+    "regulated-prose-tool": {
+      "deployment_path": ".agents/harness/regulated_prose.py",
+      "export_alias": "regulated_prose.py"
+    },
+    "lexicon-whitelist": {
+      "deployment_path": ".agents/quality/lexicon_whitelist.json",
+      "export_alias": "lexicon_whitelist.json"
+    },
+    "revision-diff": {
+      "deployment_path": ".agents/harness/revision_diff.py",
+      "export_alias": "revision_diff.py"
+    },
+    "sentence-annotation": {
+      "deployment_path": ".agents/harness/sentence_annotation.py",
+      "export_alias": "sentence_annotation.py"
+    },
+    "literature-landscape": {
+      "deployment_path": ".agents/skills/econ-literature/scripts/landscape.py",
+      "export_alias": "landscape.py"
+    },
+    "literature-watch": {
+      "deployment_path": ".agents/skills/econ-literature/scripts/literature_watch.py",
+      "export_alias": "literature_watch.py"
     }
   },
   "deployed": {

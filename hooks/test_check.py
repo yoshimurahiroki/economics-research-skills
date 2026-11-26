@@ -77,6 +77,68 @@ class HookTests(unittest.TestCase):
                 self.assertEqual(check.entry_route(row['request']), row['expected'].split(','))
         print(f'Route fixture: {len(rows)} requests', file=sys.stderr)
 
+    def test_academic_conditions_read_required_bodies(self):
+        root = Path(__file__).resolve().parents[1]
+        reader = check.route_registry()
+        routes = reader.load_routes(root)
+        cases = (
+            ('econ-literature:investigate', 'literature_landscape',
+             {'literature-landscape', 'source-discovery', 'project-exploration'},
+             'contract', {'literature-landscape'}),
+            ('econ-literature:investigate', 'literature_monitor',
+             {'literature-watch', 'literature-landscape', 'source-discovery'},
+             'contract', {'literature-watch', 'literature-landscape'}),
+            ('econ-writing:compose', 'versioned_manuscript',
+             {'sentence-annotation', 'paragraph-workflow', 'paper-workflow'},
+             'compose', {'sentence-annotation'}),
+            ('econ-writing:compose', 'paragraph_execution_requested',
+             {'sentence-annotation', 'paragraph-workflow'}, 'compose', {'sentence-annotation'}),
+            ('econ-writing:revise', 'manuscript_revision_check',
+             {'revision-diff', 'sentence-annotation', 'writing-revise', 'hook-wrapper', 'paper-workflow'},
+             'review', {'revision-diff'}),
+        )
+        # Selecting a condition must actually expose the required bodies in the
+        # existing staged read, not just list rules in the operation index.
+        for operation, condition, required, active_stage, active_resources in cases:
+            with self.subTest(operation=operation, condition=condition):
+                selection = reader.resolve_operation(routes, operation, conditions=(condition,))
+                self.assertEqual(selection['canonical_operation'], operation)
+                self.assertTrue(required <= selection['resource_sections'].keys(), required - selection['resource_sections'].keys())
+                exposed = set()
+                for stage in routes['reading_stages']:
+                    packet = reader.read_selected(routes, root, operation, stage=stage,
+                                                  conditions=(condition,), limit=1)
+                    resources = {source['resource_id'] for source in packet['sources']}
+                    exposed.update(resources)
+                    if stage == active_stage:
+                        self.assertTrue(active_resources <= resources, active_resources - resources)
+                self.assertTrue(required <= exposed, required - exposed)
+
+        # A short paragraph edit, a single-source lookup or a short result
+        # explanation need not adopt a persisted academic manuscript run.
+        academic = {'revision-diff', 'sentence-annotation', 'literature-landscape', 'literature-watch'}
+        for operation in ('econ-literature:investigate', 'econ-writing:compose', 'econ-writing:revise'):
+            with self.subTest(ordinary=operation):
+                selection = reader.resolve_operation(routes, operation)
+                self.assertFalse(academic & selection['resource_sections'].keys())
+
+    def test_revision_metadata_requires_explicit_operation(self):
+        metadata = 'revision: {"task_id":"did-review","draft":"work/revised paper.md"}'
+        explicit = {'prompt': 'econ-writing revise "work/original paper.md"\n' + metadata}
+        parsed = check.revision_prompt_payload(explicit)
+        self.assertEqual(parsed['revision'], {'action': 'start', 'task_id': 'did-review',
+                                             'original': 'work/original paper.md',
+                                             'draft': 'work/revised paper.md'})
+        ordinary = {'prompt': 'Explain the identifying assumption in the paper.\n' + metadata}
+        self.assertEqual(check.revision_prompt_payload(ordinary), ordinary)
+        mismatch = {'prompt': 'econ-writing revise "work/original paper.md"\n'
+                              'revision: {"original":"different paper.md"}'}
+        self.assertEqual(check.revision_prompt_payload(mismatch)['revision'], {'action': 'invalid'})
+        # Matching a verified submission does not itself confer permission.
+        prior = {'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny'}}
+        self.assertEqual(check.revision_response('PreToolUse', prior, {'status': 'matched'})['hookSpecificOutput'],
+                         prior['hookSpecificOutput'])
+
     def writing_signals(self, text, *, inspect=False):
         return scan({'answer.txt': text.encode('utf-8')}, DICTIONARY, inspect=inspect)
 

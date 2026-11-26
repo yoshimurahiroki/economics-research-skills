@@ -213,7 +213,9 @@
       "source_path": "harness/slop.py",
       "resource_kind": "support",
       "required_resources": [
-        "prose-check-rules"
+        "prose-check-rules",
+        "japanese-check-tool",
+        "lexicon-whitelist"
       ]
     },
     "local-checks": {
@@ -302,11 +304,23 @@
     },
     "paragraph-workflow": {
       "source_path": "skills/econ-writing/references/paragraph-workflow.md",
-      "resource_kind": "rule"
+      "resource_kind": "rule",
+      "required_resources": [
+        "paragraph-engine",
+        "sentence-annotation"
+      ]
     },
     "paragraph-engine": {
       "source_path": "harness/paragraph.py",
-      "resource_kind": "support"
+      "resource_kind": "support",
+      "required_resources": [
+        "sentence-annotation",
+        "revision-diff",
+        "paragraph-schema",
+        "argument-schema",
+        "claim-record-tool",
+        "regulated-prose-tool"
+      ]
     },
     "argument-engine": {
       "source_path": "harness/argument.py",
@@ -387,7 +401,10 @@
         "slop-tool",
         "formulation-validator",
         "outlet-tool",
-        "outlet-promotion"
+        "outlet-promotion",
+        "revision-diff",
+        "sentence-annotation",
+        "regulated-prose-tool"
       ]
     },
     "outlet-tool": {
@@ -738,7 +755,8 @@
       "required_resources": [
         "research-sources",
         "research-search",
-        "research-design"
+        "research-design",
+        "literature-search-tool"
       ]
     },
     "research-data": {
@@ -1209,7 +1227,14 @@
     },
     "literature-methods": {
       "source_path": "skills/econ-literature/references/literature-methods.md",
-      "resource_kind": "rule"
+      "resource_kind": "rule",
+      "required_resources": [
+        "literature-search-tool",
+        "literature-watch",
+        "source-discovery",
+        "paper-reading",
+        "search-priority"
+      ]
     },
     "search-priority": {
       "source_path": "skills/econ-literature/references/search-priority.md",
@@ -1238,7 +1263,11 @@
     },
     "writing-revise": {
       "source_path": "skills/econ-writing/references/revise.md",
-      "resource_kind": "rule"
+      "resource_kind": "rule",
+      "required_resources": [
+        "revision-diff",
+        "claim-record-tool"
+      ]
     },
     "writing-translate": {
       "source_path": "skills/econ-writing/references/translate.md",
@@ -1546,7 +1575,12 @@
     },
     "literature-search-tool": {
       "source_path": "skills/econ-literature/scripts/literature_search.py",
-      "resource_kind": "tool"
+      "resource_kind": "tool",
+      "required_resources": [
+        "literature-landscape",
+        "research-sources",
+        "research-search"
+      ]
     },
     "context-readme": {
       "source_path": "runtime/context/README.md",
@@ -2168,7 +2202,8 @@
         "exploration-decisions",
         "data-intake-project",
         "project-board",
-        "design-workflow"
+        "design-workflow",
+        "literature-landscape"
       ]
     },
     "exploration-tool": {
@@ -2282,7 +2317,8 @@
       "required_resources": [
         "project-exploration-record",
         "project-task-validator",
-        "review-procedure"
+        "review-procedure",
+        "literature-landscape"
       ]
     },
     "project-exploration-record": {
@@ -2291,6 +2327,56 @@
       "required_resources": [
         "publication-example-input-v1",
         "data-intake-project"
+      ]
+    },
+    "japanese-check-tool": {
+      "source_path": "harness/japanese_check.py",
+      "resource_kind": "support"
+    },
+    "regulated-prose-tool": {
+      "source_path": "harness/regulated_prose.py",
+      "resource_kind": "support",
+      "required_resources": [
+        "slop-tool",
+        "team-state-helper"
+      ]
+    },
+    "lexicon-whitelist": {
+      "source_path": "quality/lexicon_whitelist.json",
+      "resource_kind": "support"
+    },
+    "revision-diff": {
+      "source_path": "harness/revision_diff.py",
+      "resource_kind": "support",
+      "required_resources": [
+        "slop-tool",
+        "local-checks",
+        "claim-record-tool",
+        "research-artifacts",
+        "regulated-prose-tool"
+      ]
+    },
+    "sentence-annotation": {
+      "source_path": "harness/sentence_annotation.py",
+      "resource_kind": "support",
+      "required_resources": [
+        "local-checks"
+      ]
+    },
+    "literature-landscape": {
+      "source_path": "skills/econ-literature/scripts/landscape.py",
+      "resource_kind": "support",
+      "required_resources": [
+        "research-search"
+      ]
+    },
+    "literature-watch": {
+      "source_path": "skills/econ-literature/scripts/literature_watch.py",
+      "resource_kind": "support",
+      "required_resources": [
+        "literature-landscape",
+        "research-sources",
+        "equity-sources"
       ]
     }
   },
@@ -2587,6 +2673,15 @@
       },
       "execute-the-paragraph-architecture": {
         "whole_resource": true
+      },
+      "versioned-editorial-revision": {
+        "heading": "Versioned editorial revision"
+      },
+      "reader-trial": {
+        "heading": "Reader trial"
+      },
+      "final-manuscript-checks": {
+        "heading": "Final checks of a versioned manuscript"
       }
     },
     "review-methods": {
@@ -2927,6 +3022,21 @@
     "paragraph-workflow": {
       "all": {
         "whole_resource": true
+      },
+      "versioned-requirements": {
+        "heading": "G1a. Versioned writing requirements (W1)"
+      },
+      "versioned-sentences": {
+        "heading": "G2a. Versioned sentence composition and import (W2)"
+      },
+      "sentence-function": {
+        "heading": "G2b. Sentence function and essential passages"
+      },
+      "diagnose-before-repairs": {
+        "heading": "G3a. Diagnose the detailed manuscript before proposing repairs"
+      },
+      "manuscript-identity": {
+        "heading": "G5. Explicit manuscript identity and submission metadata"
       }
     },
     "paragraph-engine": {
@@ -3380,6 +3490,9 @@
       },
       "bind-a-reading-note-to-a-citation-key": {
         "heading": "Bind a reading note to a citation key"
+      },
+      "acquire-public-original": {
+        "heading": "Acquire a selected public original"
       }
     },
     "research-data": {
@@ -3730,6 +3843,21 @@
       },
       "source-and-data-discovery": {
         "whole_resource": true
+      },
+      "source-question": {
+        "heading": "L1. Source question"
+      },
+      "initial-map-and-successive-rounds": {
+        "heading": "Initial map and successive rounds"
+      },
+      "search-events-and-round-comparison": {
+        "heading": "Search events and round comparison"
+      },
+      "official-media-monitoring": {
+        "heading": "Official media monitoring"
+      },
+      "handoff": {
+        "heading": "L6. Hand-off"
       }
     },
     "search-priority": {
@@ -3770,6 +3898,18 @@
       },
       "revise": {
         "heading": "Revise"
+      },
+      "meaning-comparison": {
+        "heading": "Meaning comparison"
+      },
+      "evidence-and-unresolved-record": {
+        "heading": "Evidence and unresolved record"
+      },
+      "genre-specific-preservation": {
+        "heading": "Genre-specific preservation"
+      },
+      "integrated-finish-review": {
+        "heading": "Explicit integrated finish review and replay (R19–R20)"
       }
     },
     "writing-translate": {
@@ -4301,6 +4441,9 @@
       },
       "canonical-content-and-distribution": {
         "heading": "Canonical content and distribution"
+      },
+      "unknown-terms-and-local-institutions": {
+        "heading": "Unknown terms and local institutions"
       }
     },
     "data-source": {
@@ -4715,6 +4858,26 @@
       }
     },
     "project-exploration": {
+      "all": {
+        "whole_resource": true
+      }
+    },
+    "revision-diff": {
+      "all": {
+        "whole_resource": true
+      }
+    },
+    "sentence-annotation": {
+      "all": {
+        "whole_resource": true
+      }
+    },
+    "literature-landscape": {
+      "all": {
+        "whole_resource": true
+      }
+    },
+    "literature-watch": {
       "all": {
         "whole_resource": true
       }
@@ -8213,6 +8376,98 @@
     "project-exploration.all": {
       "resource_id": "project-exploration",
       "section_id": "all"
+    },
+    "revision-diff.all": {
+      "resource_id": "revision-diff",
+      "section_id": "all"
+    },
+    "sentence-annotation.all": {
+      "resource_id": "sentence-annotation",
+      "section_id": "all"
+    },
+    "literature-landscape.all": {
+      "resource_id": "literature-landscape",
+      "section_id": "all"
+    },
+    "literature-watch.all": {
+      "resource_id": "literature-watch",
+      "section_id": "all"
+    },
+    "writing-revise.meaning-comparison": {
+      "resource_id": "writing-revise",
+      "section_id": "meaning-comparison"
+    },
+    "writing-revise.evidence-and-unresolved-record": {
+      "resource_id": "writing-revise",
+      "section_id": "evidence-and-unresolved-record"
+    },
+    "writing-revise.genre-specific-preservation": {
+      "resource_id": "writing-revise",
+      "section_id": "genre-specific-preservation"
+    },
+    "writing-revise.integrated-finish-review": {
+      "resource_id": "writing-revise",
+      "section_id": "integrated-finish-review"
+    },
+    "paper-workflow.versioned-editorial-revision": {
+      "resource_id": "paper-workflow",
+      "section_id": "versioned-editorial-revision"
+    },
+    "paper-workflow.reader-trial": {
+      "resource_id": "paper-workflow",
+      "section_id": "reader-trial"
+    },
+    "paper-workflow.final-manuscript-checks": {
+      "resource_id": "paper-workflow",
+      "section_id": "final-manuscript-checks"
+    },
+    "paragraph-workflow.versioned-requirements": {
+      "resource_id": "paragraph-workflow",
+      "section_id": "versioned-requirements"
+    },
+    "paragraph-workflow.versioned-sentences": {
+      "resource_id": "paragraph-workflow",
+      "section_id": "versioned-sentences"
+    },
+    "paragraph-workflow.sentence-function": {
+      "resource_id": "paragraph-workflow",
+      "section_id": "sentence-function"
+    },
+    "paragraph-workflow.diagnose-before-repairs": {
+      "resource_id": "paragraph-workflow",
+      "section_id": "diagnose-before-repairs"
+    },
+    "paragraph-workflow.manuscript-identity": {
+      "resource_id": "paragraph-workflow",
+      "section_id": "manuscript-identity"
+    },
+    "source-discovery.acquire-public-original": {
+      "resource_id": "source-discovery",
+      "section_id": "acquire-public-original"
+    },
+    "knowledge-guide.unknown-terms-and-local-institutions": {
+      "resource_id": "knowledge-guide",
+      "section_id": "unknown-terms-and-local-institutions"
+    },
+    "literature-methods.source-question": {
+      "resource_id": "literature-methods",
+      "section_id": "source-question"
+    },
+    "literature-methods.initial-map-and-successive-rounds": {
+      "resource_id": "literature-methods",
+      "section_id": "initial-map-and-successive-rounds"
+    },
+    "literature-methods.search-events-and-round-comparison": {
+      "resource_id": "literature-methods",
+      "section_id": "search-events-and-round-comparison"
+    },
+    "literature-methods.official-media-monitoring": {
+      "resource_id": "literature-methods",
+      "section_id": "official-media-monitoring"
+    },
+    "literature-methods.handoff": {
+      "resource_id": "literature-methods",
+      "section_id": "handoff"
     }
   },
   "examples": {},
@@ -8427,7 +8682,8 @@
         "calculation-sequence"
       ],
       "knowledge-guide": [
-        "all"
+        "all",
+        "unknown-terms-and-local-institutions"
       ],
       "knowledge-verify": [
         "all"
@@ -8460,11 +8716,15 @@
         "source-scope",
         "select-a-field-and-retain-its-ranking",
         "read-a-bounded-saved-selection",
-        "discover-current-doleac-sources"
+        "discover-current-doleac-sources",
+        "acquire-public-original"
       ],
       "literature-methods": [
         "all",
-        "find-the-work-that-answers-the-comparison"
+        "find-the-work-that-answers-the-comparison",
+        "source-question",
+        "initial-map-and-successive-rounds",
+        "official-media-monitoring"
       ],
       "search-priority": [
         "all"
@@ -8589,6 +8849,16 @@
       ],
       "project-exploration": [
         "all"
+      ],
+      "literature-landscape": [
+        "all"
+      ],
+      "literature-watch": [
+        "all"
+      ],
+      "paragraph-workflow": [
+        "versioned-requirements",
+        "manuscript-identity"
       ]
     },
     "compose": {
@@ -8763,7 +9033,9 @@
         "implementations-and-primary-sources"
       ],
       "paragraph-workflow": [
-        "all"
+        "all",
+        "versioned-sentences",
+        "sentence-function"
       ],
       "meeting-materials": [
         "all"
@@ -8814,7 +9086,7 @@
         "all"
       ],
       "writing-revise": [
-        "all"
+        "revise"
       ],
       "writing-translate": [
         "all"
@@ -8943,6 +9215,9 @@
       "design-formulation": [
         "model",
         "evidence"
+      ],
+      "sentence-annotation": [
+        "all"
       ]
     },
     "review": {
@@ -9081,10 +9356,26 @@
       ],
       "literature-methods": [
         "establish-the-supporting-passages-and-versions",
-        "deliver-the-literatures-economic-relevance"
+        "deliver-the-literatures-economic-relevance",
+        "search-events-and-round-comparison"
       ],
       "review-procedure": [
         "all"
+      ],
+      "revision-diff": [
+        "all"
+      ],
+      "writing-revise": [
+        "meaning-comparison",
+        "evidence-and-unresolved-record",
+        "genre-specific-preservation"
+      ],
+      "paper-workflow": [
+        "versioned-editorial-revision",
+        "reader-trial"
+      ],
+      "paragraph-workflow": [
+        "diagnose-before-repairs"
       ]
     },
     "finalize": {
@@ -9122,6 +9413,18 @@
         "all"
       ],
       "package-notices": [
+        "all"
+      ],
+      "writing-revise": [
+        "integrated-finish-review"
+      ],
+      "paper-workflow": [
+        "final-manuscript-checks"
+      ],
+      "literature-methods": [
+        "handoff"
+      ],
+      "hook-wrapper": [
         "all"
       ]
     }

@@ -30,6 +30,10 @@ STEPS = {
     'export': ('{PY} scripts/export_project.py --check', 'tree', None),
     'hook-tests': (HOOK_TEST, 'tree', None),
     'conduct-tests': ('env -u ERS_HARNESS_ROLE {PY} -I hooks/test_conduct.py', 'tree', None),
+    # Academic discovery reaches the literature scripts, all manuscript/revision modules,
+    # shared dictionaries and cross-suite fixtures. Hash the full tree, not a closure
+    # that would omit the prose rules. The standalone promotion fixture remains separate.
+    'academic-tests': ("{PY} -m unittest discover -s harness/tests -p 'test_*.py'", 'tree', None),
     'explore': ('{PY} harness/research_task.py explore --check', 'tree', None),
     'board': ('{PY} harness/project_board.py check', 'tree', None),
     'regulated-prose': ('{PY} harness/regulated_prose.py --check', 'tree', None),

@@ -16,6 +16,9 @@ python3 skills/econ-knowledge/scripts/knowledge.py plan UNIT-ID --read --focus
 
 Record the retrieved unit IDs in the worksheet. Follow the [retrieval procedure](references/retrieval.md) to list fields and reuse saved units and their prerequisites.
 
+
+For an unknown local institution or term, first use [native terms and institutions](references/retrieval.md#unknown-terms-and-local-institutions). The literature inquiry owns unresolved external definitions and editions; return the native name, applicable jurisdiction, evidence locator and remaining uncertainty to the selecting economic task. A verified local unit needs no new literature map.
+
 <!-- BEGIN GENERATED MODES -->
 ## Registered operations
 

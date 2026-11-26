@@ -10,6 +10,9 @@ description: Strengthen economics claims, designs and interpretations; repair ev
 3. Lead with the strengthened judgment and its reason through [WRITING](../../runtime/WRITING.md). `assess` outputs the answer and proposed wording; `assess+repair` revises the authorized artifact.
 4. Explicit code review, debugging and simplification use [code](references/code.md).
 
+
+When assessing a manuscript, distinguish a contradiction with the adopted comparison, estimand or source edition from an editorial candidate. For requested detailed review use [diagnosis before repairs](../econ-writing/references/paragraph-workflow.md#g3a-diagnose-the-detailed-manuscript-before-proposing-repairs) and retain the reviewed input revision, finding and reason. An explicitly authorized old/new prose comparison uses econ-writing:revise with `manuscript_revision_check`, leaving the scientific judgment in this operation and recording the passage disposition separately from the diagnosis.
+
 <!-- BEGIN GENERATED MODES -->
 ## Registered operations
 

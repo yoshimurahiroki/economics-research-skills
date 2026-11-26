@@ -34,6 +34,7 @@ help:
 	@echo "Run these targets from the repository root."
 	@echo "Verification and delivery"
 	@echo "check: generated entries, hook tests, JSON parsing and slop calibration"
+	@echo "check also runs the academic literature, revision and manuscript unittest suite."
 	@echo "Isolated check: set CHECK_PIXI_MANIFEST to the existing pyproject.toml and CHECK_NLTK_DATA to a shared model cache."
 	@echo "Deno comes from the active Pixi environment. Set CHECK_DENO to select its executable."
 	@echo "export: regenerate and check the source distribution"
@@ -150,6 +151,7 @@ check:
 	  && { python3 harness/check_cache.py hit export || { $(PIXI_PYTHON) scripts/export_project.py --check && python3 harness/check_cache.py save export; }; } \
 	  && { python3 harness/check_cache.py hit hook-tests || { env -u ERS_HARNESS_ROLE $(PIXI_PYTHON) -I -c 'import sys,runpy; sys.path.insert(0,"."); runpy.run_path("hooks/test_check.py", run_name="__main__")' && python3 harness/check_cache.py save hook-tests; }; } \
 	  && { python3 harness/check_cache.py hit conduct-tests || { env -u ERS_HARNESS_ROLE $(PIXI_PYTHON) -I hooks/test_conduct.py && python3 harness/check_cache.py save conduct-tests; }; } \
+	  && { python3 harness/check_cache.py hit academic-tests || { $(PIXI_PYTHON) -m unittest discover -s harness/tests -p 'test_*.py' && python3 harness/check_cache.py save academic-tests; }; } \
 	  && { python3 harness/check_cache.py hit explore || { $(PIXI_PYTHON) harness/research_task.py explore --check && python3 harness/check_cache.py save explore; }; } \
 	  && { python3 harness/check_cache.py hit board || { $(PIXI_PYTHON) harness/project_board.py check && python3 harness/check_cache.py save board; }; } \
 	  && { python3 harness/check_cache.py hit json || { $(PIXI_PYTHON) -c 'import json; from pathlib import Path; [json.loads(path.read_text()) for directory in ("registry", "quality") for path in sorted(Path(directory).glob("*.json"))]' && python3 harness/check_cache.py save json; }; } \

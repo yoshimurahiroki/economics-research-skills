@@ -16,7 +16,10 @@
         "prose.revise-for-the-requested-language",
         "prose.finish-the-passage"
       ],
-      "default": true
+      "default": true,
+      "purpose_conditions": [
+        "literature_landscape"
+      ]
     },
     {
       "id": "econ-data:execute",
@@ -33,7 +36,8 @@
       ],
       "default": true,
       "purpose_conditions": [
-        "research_dashboard"
+        "research_dashboard",
+        "literature_landscape"
       ]
     },
     {
@@ -69,22 +73,30 @@
       "id": "econ-literature:investigate",
       "owner_skill": "econ-literature",
       "mode": "investigate",
-      "trigger": "Find and select source information that answers a research question or supplies evidence for a citation.",
+      "trigger": "Find and select source information that answers a research question or supplies evidence for a citation. For an unfamiliar field or several open issues use the landscape procedure; on explicit monitoring requests use the official-media procedure.",
       "required_rules": [
         "kernel.all",
         "econ-literature.all",
         "prose.select-the-economic-argument",
         "prose.connect-the-explanation",
         "prose.revise-for-the-requested-language",
-        "prose.finish-the-passage"
+        "prose.finish-the-passage",
+        "source-discovery.source-scope",
+        "source-discovery.acquire-public-original",
+        "paper-reading.all",
+        "search-priority.all"
       ],
-      "default": true
+      "default": true,
+      "purpose_conditions": [
+        "literature_landscape",
+        "literature_monitor"
+      ]
     },
     {
       "id": "econ-writing:compose",
       "owner_skill": "econ-writing",
       "mode": "compose",
-      "trigger": "Compose academic prose and research materials from the adopted sources.",
+      "trigger": "Compose academic prose and research materials from the adopted sources. For a manuscript with requested requirements, sentence intent and version history use the versioned manuscript procedure.",
       "required_rules": [
         "kernel.all",
         "econ-writing.compose",
@@ -95,13 +107,16 @@
         "prose.finish-the-passage"
       ],
       "uses_profile": true,
-      "default": true
+      "default": true,
+      "purpose_conditions": [
+        "versioned_manuscript"
+      ]
     },
     {
       "id": "econ-writing:revise",
       "owner_skill": "econ-writing",
       "mode": "revise",
-      "trigger": "Revise supplied prose for natural Japanese or spoken explanation. Use for requests to clarify meaning, remove translation artifacts, explain the point aloud or shorten the text.",
+      "trigger": "Revise supplied prose for natural Japanese or spoken explanation. Use for requests to clarify meaning, remove translation artifacts, explain the point aloud or shorten the text. Use this operation also for explicitly requested manuscript revision comparison and its integrated finish check.",
       "required_rules": [
         "kernel.all",
         "econ-writing.revise",
@@ -109,9 +124,16 @@
         "prose.select-the-economic-argument",
         "prose.connect-the-explanation",
         "prose.revise-for-the-requested-language",
-        "prose.finish-the-passage"
+        "prose.finish-the-passage",
+        "writing-revise.meaning-comparison",
+        "writing-revise.evidence-and-unresolved-record",
+        "writing-revise.genre-specific-preservation"
       ],
-      "uses_profile": true
+      "uses_profile": true,
+      "purpose_conditions": [
+        "versioned_manuscript",
+        "manuscript_revision_check"
+      ]
     },
     {
       "id": "econ-writing:translate",
@@ -268,7 +290,10 @@
         "prose.revise-for-the-requested-language",
         "prose.finish-the-passage"
       ],
-      "default": true
+      "default": true,
+      "purpose_conditions": [
+        "literature_landscape"
+      ]
     },
     {
       "id": "project-work:manage",
@@ -287,6 +312,9 @@
         "prose.connect-the-explanation",
         "prose.revise-for-the-requested-language",
         "prose.finish-the-passage"
+      ],
+      "purpose_conditions": [
+        "literature_landscape"
       ]
     },
     {
@@ -770,7 +798,10 @@
         "argument-engine.all",
         "paragraph-schema.all",
         "argument-schema.all",
-        "prose.select-the-economic-argument"
+        "prose.select-the-economic-argument",
+        "sentence-annotation.all",
+        "paragraph-workflow.versioned-sentences",
+        "paragraph-workflow.sentence-function"
       ],
       "applies_to": "*"
     },
@@ -962,7 +993,9 @@
     "research_source_discovery": {
       "required_rules": [
         "source-discovery.source-scope",
-        "source-discovery.select-a-field-and-retain-its-ranking"
+        "source-discovery.select-a-field-and-retain-its-ranking",
+        "source-discovery.acquire-public-original",
+        "literature-methods.source-question"
       ],
       "applies_to": "*"
     },
@@ -1108,7 +1141,9 @@
     "research_literature_search": {
       "required_rules": [
         "search-priority.all",
-        "literature-methods.public-source-acquisition"
+        "literature-methods.public-source-acquisition",
+        "source-discovery.acquire-public-original",
+        "literature-methods.source-question"
       ],
       "applies_to": "*"
     },
@@ -2919,7 +2954,8 @@
     "economic_exploration": {
       "description": "Explore distributions, groups and panels to discover puzzles. Cite saved findings when formulating competing economic hypotheses for the project board.",
       "required_rules": [
-        "econ-exploration.all"
+        "econ-exploration.all",
+        "literature-methods.source-question"
       ],
       "applies_to": [
         "econ-data:execute",
@@ -2983,9 +3019,101 @@
     "project_exploration": {
       "description": "Follow the exploration procedure for tasks with an open question or approach.",
       "required_rules": [
-        "project-exploration.all"
+        "project-exploration.all",
+        "literature-methods.source-question"
       ],
       "applies_to": "*"
+    },
+    "literature_landscape": {
+      "description": "Map an unfamiliar research area or several open literature issues, and reconcile the search log with the exploration record.",
+      "required_rules": [
+        "literature-methods.source-question",
+        "literature-methods.initial-map-and-successive-rounds",
+        "literature-methods.search-events-and-round-comparison",
+        "literature-methods.handoff",
+        "source-discovery.source-scope",
+        "source-discovery.acquire-public-original",
+        "search-priority.all",
+        "knowledge-guide.unknown-terms-and-local-institutions",
+        "project-exploration.all",
+        "project-task-validator.all",
+        "paper-reading.all",
+        "literature-landscape.all"
+      ],
+      "applies_to": [
+        "econ-literature:investigate",
+        "econ-design:design",
+        "econ-data:execute",
+        "project-work:contribute",
+        "project-work:manage"
+      ]
+    },
+    "literature_monitor": {
+      "description": "Update a requested official-media watch and reconcile its edition changes with the evidence and open issues.",
+      "required_rules": [
+        "literature-methods.source-question",
+        "literature-methods.initial-map-and-successive-rounds",
+        "literature-methods.search-events-and-round-comparison",
+        "literature-methods.handoff",
+        "source-discovery.source-scope",
+        "source-discovery.acquire-public-original",
+        "search-priority.all",
+        "knowledge-guide.unknown-terms-and-local-institutions",
+        "project-exploration.all",
+        "project-task-validator.all",
+        "paper-reading.all",
+        "literature-landscape.all",
+        "literature-methods.official-media-monitoring",
+        "literature-watch.all"
+      ],
+      "applies_to": [
+        "econ-literature:investigate"
+      ]
+    },
+    "versioned_manuscript": {
+      "description": "Compose or revise a manuscript when the request requires structured requirements, paragraph or sentence intent, or versioned author decisions and submission.",
+      "required_rules": [
+        "paragraph-workflow.manuscript-identity",
+        "paragraph-workflow.versioned-requirements",
+        "paragraph-workflow.versioned-sentences",
+        "paragraph-workflow.sentence-function",
+        "paragraph-workflow.diagnose-before-repairs",
+        "paper-workflow.all",
+        "paper-workflow.final-manuscript-checks",
+        "paragraph-engine.all",
+        "sentence-annotation.all",
+        "paragraph-schema.all",
+        "argument-schema.all"
+      ],
+      "applies_to": [
+        "econ-writing:compose",
+        "econ-writing:revise"
+      ]
+    },
+    "manuscript_revision_check": {
+      "description": "Compare explicit old and new manuscript editions, retain evidence-bound candidate decisions and run or replay the integrated revision check.",
+      "required_rules": [
+        "paragraph-workflow.manuscript-identity",
+        "paragraph-workflow.versioned-requirements",
+        "paragraph-workflow.versioned-sentences",
+        "paragraph-workflow.sentence-function",
+        "paragraph-workflow.diagnose-before-repairs",
+        "paper-workflow.all",
+        "paper-workflow.final-manuscript-checks",
+        "paragraph-engine.all",
+        "sentence-annotation.all",
+        "paragraph-schema.all",
+        "argument-schema.all",
+        "writing-revise.integrated-finish-review",
+        "writing-revise.meaning-comparison",
+        "writing-revise.evidence-and-unresolved-record",
+        "revision-diff.all",
+        "hook-wrapper.all",
+        "paper-workflow.versioned-editorial-revision"
+      ],
+      "applies_to": [
+        "econ-writing:revise"
+      ]
     }
   },
   "request_signals": {
@@ -2993,6 +3121,10 @@
     "paper_reading_exclusion": "推定結果.*説明文を書|分析結果を論文の結果節にまとめ"
   },
   "request_routes": [
+    ["(?=.*(?:未知の研究分野|未調査の研究分野|研究分野の全体像|unfamiliar (?:research )?(?:field|literature)))(?=.*(?:探索地図|文献地図|探索|landscape|map))", ["econ-literature:investigate", "literature_landscape"]],
+    ["(?=.*(?:文献|論文|公的資料|official publications|literature))(?=.*(?:新着と改版|新着・改版|定期追跡|monitor .*revisions|monitor new publications))", ["econ-literature:investigate", "literature_monitor"]],
+    ["(?=.*(?:原稿|manuscript))(?=.*(?:文意図|文の意図|sentence intent))(?=.*(?:作成|執筆|compose|draft))", ["econ-writing:compose", "versioned_manuscript"]],
+    ["(?=.*(?:原稿|manuscript))(?=.*(?:旧稿.*新稿|旧新|old and new|before and after))(?=.*(?:改稿検査|統合改稿|revision check|revision review))", ["econ-writing:revise", "manuscript_revision_check"]],
     ["査読|referee report", ["econ-writing:compose", "publish-referee"]],
     ["(?=.*(?:二(?:頁|ページ)|two.page))(?=.*(?:政策|policy))", ["econ-writing:compose", "publish-brief"]],
     ["(?=.*(?:和文|日本語|Japanese))(?=.*(?:序論|イントロ|introduction))(?=.*(?:効果差|effect gap))(?=.*(?:優先|priorit))", ["econ-writing:compose", "whole_paper_abstract_introduction_or_section_architecture", "publish-targeted-intro"]],

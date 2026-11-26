@@ -14,11 +14,16 @@ description: Compose, revise, translate, explain or format economics answers, pa
    For conversions, agree on the purpose and audience. Settle the adopted argument, claims and numbers in Markdown with definitions before their first use, then restructure the material for the target format. Follow [artifact writing](references/artifact-writing.md) to render slides and [paper workflow](references/paper-workflow.md) for papers and research pages.
 4. Complete WRITING's finish review and deliver the answer or rendered artifact.
 
+
+For long or explicitly versioned manuscripts, select `versioned_manuscript` or the existing `paragraph_execution_requested` condition. Follow [G1a](references/paragraph-workflow.md#g1a-versioned-writing-requirements-w1) and [G5](references/paragraph-workflow.md#g5-explicit-manuscript-identity-and-submission-metadata) to bind the author, reader, requirements, section design, result IDs and manuscript revision. For requested sentence-level records, use [G2a](references/paragraph-workflow.md#g2a-versioned-sentence-composition-and-import-w2): record intended function and evidence before generating text; imported manuscripts identify reported versus inferred intent. Use [G2b](references/paragraph-workflow.md#g2b-sentence-function-and-essential-passages) for the role of each sentence and non-prose block. Short passages retain the ordinary WRITING sequence.
+
+For editorial revision, freeze the diagnosis before accepting a candidate under [G3a](references/paragraph-workflow.md#g3a-diagnose-the-detailed-manuscript-before-proposing-repairs) and [W5](references/paper-workflow.md#w5-integrate-and-revise). Compare the original and edited quantities, scope, confidence intervals and claim strength, attributed claims and source editions through [meaning comparison](references/revise.md#meaning-comparison). Explicitly requested old/new manuscript checks activate `manuscript_revision_check` and use [the integrated review](references/revise.md#explicit-integrated-finish-review-and-replay-r19r20) with `hooks/check.py revise-check`. Record author dispositions, recheck the changed version and use [W6](references/paper-workflow.md#w6-submission-and-referee-response) for release, keeping private annotations out of the submission.
+
 <!-- BEGIN GENERATED MODES -->
 ## Registered operations
 
-- [compose](references/compose.md#compose): Compose academic prose and research materials from the adopted sources.
-- [revise](references/revise.md#revise): Revise supplied prose for natural Japanese or spoken explanation. Use for requests to clarify meaning, remove translation artifacts, explain the point aloud or shorten the text.
+- [compose](references/compose.md#compose): Compose academic prose and research materials from the adopted sources. For a manuscript with requested requirements, sentence intent and version history use the versioned manuscript procedure.
+- [revise](references/revise.md#revise): Revise supplied prose for natural Japanese or spoken explanation. Use for requests to clarify meaning, remove translation artifacts, explain the point aloud or shorten the text. Use this operation also for explicitly requested manuscript revision comparison and its integrated finish check.
 - [translate](references/translate.md#translate): Translate supplied prose into natural Japanese or English with source attribution under WRITING.
 - [convert](references/convert.md#convert): Convert adopted content into a paper, slides, research site or requested format.
 - [guidance](references/guidance.md#guidance): Explain a concrete writing decision and show the needed revision.

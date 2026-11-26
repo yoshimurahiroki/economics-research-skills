@@ -992,7 +992,7 @@ def candidate_acquisition(candidate, target, directory, context, ledger, *, skip
 
 
 def fetch(url, directory, extract=False, kind="auto", *, target=None, alternatives=None,
-          event_context=None, event_dir=None, visibility="public"):
+          event_context=None, event_dir=None, visibility="public", extraction_options=None):
     """Acquire an explicit original and, on failure, verified public same-edition alternatives."""
     directory = Path(directory)
     ledger = directory if event_dir is None else Path(event_dir)
@@ -1052,12 +1052,19 @@ def fetch(url, directory, extract=False, kind="auto", *, target=None, alternativ
     record.update(response=response, status="ok")
     save_record(directory, record)
     if extract:
-        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "econ-data" / "scripts"))
-        from equity_sources import extract_document
-        try:
-            record["document"] = extract_document(raw, kind=kind, source_url=response["retrieval_url"])
-        except ModuleNotFoundError as error:
-            raise RuntimeError(f"Document extraction needs {error.name}; install the existing econ-data equity requirements") from None
+        import research_search
+        document = research_search.extract_source(raw, kind, source_url=response["retrieval_url"],
+            content_type=response.get("content_type"), expected_doi=target.get("doi"), options=extraction_options)
+        research_search.retain_pages(sys.modules[__name__], directory, document["pages"], document["raw_sha256"])
+        document.update(sha256=document["raw_sha256"], source_url=response["retrieval_url"],
+                        title=document["metadata"].get("title"), published=document["metadata"].get("citation_publication_date"),
+                        author=document["metadata"].get("citation_author"),
+                        links=[{"url": loc["url"], "title": page["text"][loc["start"]:loc["end"]],
+                                "page": page["page"], "start": loc["start"], "end": loc["end"]}
+                               for page in document["pages"] for loc in page["locators"] if loc["kind"] == "link"])
+        record.update(document=document, acquisition_status="ok", extraction_status=document["document_validity"])
+        if document["document_validity"] not in {"valid", "short"}:
+            record["status"] = "partial"
         save_record(directory, record)
     return record
 
@@ -1299,7 +1306,8 @@ def main(argv=None):
     doc.add_argument("--event-dir", type=Path, help="Shared project fetch-events ledger")
     for field in ("event-id", "candidate-id", "study-id", "edition-id"):
         doc.add_argument("--" + field)
-    doc.add_argument("--kind", choices=("auto", "html", "pdf", "text"), default="auto")
+    doc.add_argument("--kind", choices=("auto", "html", "pdf", "text", "xml", "jats"), default="auto")
+    doc.add_argument("--extraction-options", type=Path, help="JSON charset, OCR and original-image review settings")
     paged = sub.add_parser("search-paged")
     paged.add_argument("--query", action="append", required=True)
     paged.add_argument("--per-page", type=int, default=20)
@@ -1515,7 +1523,9 @@ def main(argv=None):
             context = {field: value for field in ("event_id", "candidate_id", "study_id", "edition_id")
                        if (value := getattr(args, field)) is not None}
             result = fetch(args.url, args.output, args.extract, args.kind, target=target, alternatives=alternatives,
-                           event_context=context, event_dir=args.event_dir, visibility=args.visibility)
+                           event_context=context, event_dir=args.event_dir, visibility=args.visibility,
+                           extraction_options=json.loads(args.extraction_options.read_text(encoding="utf-8"))
+                           if args.extraction_options else None)
     except (ValueError, RuntimeError, OSError) as error:
         parser.exit(1, f"error: {error}\n")
     summary = {"record": str((args.output / 'source_record.json').resolve()),
@@ -1523,6 +1533,8 @@ def main(argv=None):
                       "status": result.get("status", "ok")}
     if args.command == 'search-plan':
         summary.update(result)
+    if result.get("extraction_status"):
+        summary["extraction_status"] = result["extraction_status"]
     if result.get('search_priority'):
         summary['search_priority'] = research_search.compact_priority(result['search_priority'])
     print(json.dumps(summary, ensure_ascii=False))

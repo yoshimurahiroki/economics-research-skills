@@ -8,6 +8,8 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+from functools import lru_cache
+from pathlib import Path
 
 KINDS = ('sentence', 'heading', 'display-math', 'table', 'figure', 'code',
          'quote', 'list', 'footnote', 'raw')
@@ -115,7 +117,7 @@ def _unit(row, *, new=False):
             'unit ID or kind differs')
     require(set(row) <= {'unit_id', 'kind', 'generation', 'text', 'separator', 'attributes',
                          'claim_ids', 'source_refs', 'intent', 'replaces', 'replaced_by',
-                         'tombstone', 'source_span', 'deviation'}, 'unknown unit field')
+                         'tombstone', 'source_span', 'deviation', 'annotation'}, 'unknown unit field')
     require(type(row.get('generation')) is int and row['generation'] >= 1
             and isinstance(row.get('text'), str) and isinstance(row.get('separator'), str)
             and isinstance(row.get('attributes'), dict), 'invalid unit generation or text')
@@ -126,6 +128,7 @@ def _unit(row, *, new=False):
     _ids(row.get('replaces'), 'replaces IDs')
     _ids(row.get('replaced_by'), 'replaced_by IDs')
     require(row['unit_id'] not in row['replaces'] + row['replaced_by'], 'self-replacement')
+    require(not new or 'annotation' not in row, 'classify units in a versioned annotate operation')
     intent = row.get('intent')
     if intent is not None:
         require(isinstance(intent, dict), 'invalid intent annotation')
@@ -193,8 +196,8 @@ def _parents(value):
 
 
 def _validate_value(value):
-    require(isinstance(value, dict) and set(value) ==
-            {'paragraph_ids', 'units', 'order', 'order_generation', 'pending_intent', 'import_record'},
+    fields = {'paragraph_ids', 'units', 'order', 'order_generation', 'pending_intent', 'import_record'}
+    require(isinstance(value, dict) and fields <= set(value) <= fields | {'vocabulary'},
             'annotation state fields differ')
     roots = set(_ids(value['paragraph_ids'], 'paragraph IDs'))
     units = value['units']
@@ -220,6 +223,11 @@ def _validate_value(value):
     for uid in units:
         visit(uid, set())
     parents = _parents(value)
+    vocabulary = value.get('vocabulary', {})
+    _validate_vocabulary(vocabulary)
+    for row in units.values():
+        if 'annotation' in row:
+            _validate_annotation(row, vocabulary)
     dependencies = {}
     for uid, unit in units.items():
         if unit['tombstone'] is None and unit['intent'] and 'intent' in unit['intent']:
@@ -309,6 +317,18 @@ def validate_state(state):
             pending, prior_pending = value['pending_intent'], old['pending_intent']
             _validate_change(row['operation'])
             op = row['operation'].get('op')
+            if op in ('annotate', 'register-vocabulary'):
+                expected = copy.deepcopy(old)
+                if op == 'annotate':
+                    _annotate(expected, row['operation'])
+                else:
+                    _register_vocabulary(expected, row['operation']['entries'])
+                require(value == expected, 'classification transition differs from operation')
+            else:
+                require(value.get('vocabulary') == old.get('vocabulary'), 'vocabulary changed without registration')
+                require(all(unit.get('annotation') == old['units'].get(uid, {}).get('annotation')
+                            for uid, unit in value['units'].items()),
+                        'classification changed without annotation operation')
             if pending is not None:
                 require(op == 'freeze-intent' and prior_pending is None and pending['revision'] == index
                         and pending['intent'] == row['operation']['intent']
@@ -365,10 +385,10 @@ def validate_state(state):
                     require(intent == old['pending_intent'] and value['pending_intent'] is None,
                             'prospective intent was not previously sealed')
         else:
-            require(row['operation'] == {'op': 'initialize'} and
+            require(row['operation'] == {'op': 'initialize'} and 'vocabulary' not in value and
                     value['order_generation'] == 1 and value['pending_intent'] is None and
                     all(u['generation'] == 1 and u['tombstone'] is None and not u['replaces'] and
-                        not u['replaced_by'] and not (u['intent'] and 'intent' in u['intent'])
+                        not u['replaced_by'] and 'annotation' not in u and not (u['intent'] and 'intent' in u['intent'])
                         for u in value['units'].values()), 'invalid first annotation revision')
             if value['import_record'] is not None:
                 validate_import(value)
@@ -447,8 +467,11 @@ def _invalidation(before, after, touched):
         dependents = set(touched)
         while True:
             expanded = dependents | {uid for uid, row in value['units'].items() if uid in parents
-                        and row['intent'] and 'intent' in row['intent']
-                        and set(row['intent']['intent']['depends_on']) & dependents}
+                        and ((row['intent'] and 'intent' in row['intent']
+                              and set(row['intent']['intent']['depends_on']) & dependents)
+                             or (row.get('annotation') and
+                                 (set(row['annotation']['depends_on']) |
+                                  {row['annotation'].get('predecessor_id')}) & dependents))}
             if expanded == dependents:
                 break
             dependents = expanded
@@ -486,6 +509,8 @@ def _deviation(value, sealed, text):
 def _validate_change(change):
     require(isinstance(change, dict), 'annotation change must be an object')
     required, optional = {
+        'annotate': (('unit_id', 'annotation'), ()),
+        'register-vocabulary': (('entries',), ()),
         'insert': (('unit', 'parent_id'), ('after_id',)),
         'update': (('unit_id', 'patch'), ('reason', 'authority')),
         'move': (('unit_id', 'parent_id'), ('after_id',)),
@@ -528,7 +553,14 @@ def apply_change(state, change, *, expected_sha256):
     revision = last['revision'] + 1
     require(pending is None or op in ('accept-sentence', 'cancel-intent'), 'pending intent must be consumed first')
     touched = set()
-    if op == 'insert':
+    if op == 'annotate':
+        _annotate(value, change)
+        touched.add(change['unit_id'])
+    elif op == 'register-vocabulary':
+        _register_vocabulary(value, change['entries'])
+        touched.update(uid for uid, row in units.items() if row['tombstone'] is None and 'annotation' in row
+                       and _annotation_current(before, row) and not _annotation_current(value, row))
+    elif op == 'insert':
         row = _add(value, change['unit'])
         uid, parent = row['unit_id'], change['parent_id']
         _place(value, uid, parent, _anchor(value, parent, change))
@@ -1277,3 +1309,427 @@ def validate_import(value):
     for row in replay:
         if row['kind'] == 'sentence':
             require(row['intent'] == units[row['unit_id']]['intent'], 'imported intent provenance differs')
+
+
+# W4: classification is a versioned judgment about a unit, not the scientific
+# validity of its claims. The existing paragraph schema owns the default words.
+_CLASSIFICATION_FIELDS = {'importance', 'label_status', 'reason', 'reviewed_version',
+                          'source_refs', 'depends_on'}
+_SENTENCE_FIELDS = {'relation', 'roles', 'techniques', 'predecessor_id', 'paragraph_ref',
+                    'requirements_refs', 'argument_node_ids'}
+_ELEMENT_FIELDS = {'kind', 'reader_gain', 'claim_ids'}
+_NECESSITIES = {'identification', 'population', 'uncertainty', 'institution', 'equilibrium'}
+_HASH = re.compile(r'[0-9a-f]{64}')
+
+
+@lru_cache(maxsize=1)
+def _default_vocabulary():
+    schema = json.loads(Path(__file__).with_name('paragraph.schema.json').read_text(encoding='utf-8'))
+    return schema['$defs']['AnnotationVocabulary']['x-entries']
+
+
+def _validate_vocabulary(entries):
+    require(isinstance(entries, dict), 'project vocabulary must be an object')
+    for key, entry in entries.items():
+        require(isinstance(key, str) and re.fullmatch(r'project:[A-Za-z0-9][A-Za-z0-9_.:-]*', key),
+                'project vocabulary requires a project namespace')
+        require(isinstance(entry, dict) and set(entry) ==
+                {'category', 'definition', 'origin_kind', 'source_ref', 'reviewed_version'},
+                'project word metadata differs')
+        require(entry['category'] in ('relation', 'role', 'technique') and
+                entry['origin_kind'] in ('ers', 'primary', 'secondary', 'project', 'private') and
+                all(_text(entry[k]) for k in ('definition', 'source_ref', 'reviewed_version')),
+                'project word lacks definition, origin, source or reviewed version')
+
+
+def _vocabulary(entries):
+    result = copy.deepcopy(_default_vocabulary())
+    for term, metadata in entries.items():
+        result[metadata['category']][term] = copy.deepcopy(metadata)
+    return result
+
+
+def vocabulary_snapshot(state=None, revision=None):
+    """The defaults and project entries for one immutable annotation revision."""
+    entries = {} if state is None else current(state, revision).get('vocabulary', {})
+    return _vocabulary(entries)
+
+
+def _register_vocabulary(value, entries):
+    _validate_vocabulary(entries)
+    require(bool(entries), 'empty vocabulary registration')
+    updated = copy.deepcopy(value.get('vocabulary', {}))
+    for term, entry in entries.items():
+        if term in updated:
+            require(entry['category'] == updated[term]['category'], 'project term category differs')
+            require(entry != updated[term] and entry['reviewed_version'] != updated[term]['reviewed_version'],
+                    'replacement project definition requires a new reviewed version')
+        updated[term] = copy.deepcopy(entry)
+    value['vocabulary'] = updated
+
+
+def _valid_hash(value):
+    return isinstance(value, str) and _HASH.fullmatch(value) is not None
+
+
+def _validate_annotation(row, entries):
+    a = row['annotation']
+    common = _CLASSIFICATION_FIELDS
+    sentence = row['kind'] == 'sentence'
+    required = common | (_SENTENCE_FIELDS if sentence else _ELEMENT_FIELDS)
+    allowed = required | {'necessity', 'context_sha256', 'binding'} | (
+        {'estimate'} if sentence else {'result_ref', 'exhibit_ref', 'paragraph_ref',
+                                      'requirements_refs', 'argument_node_ids'})
+    require(isinstance(a, dict) and required <= set(a) <= allowed, 'annotation fields differ')
+    require(a['importance'] in ('core', 'supporting') and a['label_status'] in
+            ('adopted', 'proposed', 'unknown') and _text(a['reason']) and
+            type(a['reviewed_version']) is int and 1 <= a['reviewed_version'] <= row['generation'] and
+            _valid_hash(a.get('context_sha256')), 'annotation type, status, importance or version differs')
+    _source_ids(a['source_refs'])
+    require(row['unit_id'] not in _ids(a['depends_on'], 'annotation dependencies'),
+            'annotation cannot depend on its own unit')
+    require(set(_ids(a.get('necessity', []), 'necessity tags')) <= _NECESSITIES,
+            'unknown indispensable economic condition')
+    if 'binding' in a:
+        require(isinstance(a['binding'], dict), 'invalid annotation contract binding')
+    if 'paragraph_ref' in a:
+        ref = a['paragraph_ref']
+        require(isinstance(ref, dict) and set(ref) == {'paragraph_id', 'blueprint_sha256'} and
+                _text(ref['paragraph_id']) and _valid_hash(ref['blueprint_sha256']), 'invalid paragraph reference')
+    if 'requirements_refs' in a:
+        reqs = a['requirements_refs']
+        require(isinstance(reqs, list) and all(isinstance(r, dict) and
+                set(r) == {'requirement_id', 'requirements_sha256'} and _text(r['requirement_id']) and
+                _valid_hash(r['requirements_sha256']) for r in reqs), 'invalid requirement references')
+        _ids([r['requirement_id'] for r in reqs], 'annotation requirement IDs')
+    _ids(a.get('argument_node_ids', []), 'annotation argument node IDs')
+    if sentence:
+        vocab = _vocabulary(entries)
+        relation = a['relation']
+        require((relation is None and a['label_status'] == 'unknown') or
+                (_text(relation) and relation in vocab['relation']), 'unknown closed relation')
+        roles = _ids(a['roles'], 'sentence roles')
+        require((roles or a['label_status'] == 'unknown') and set(roles) <= set(vocab['role']),
+                'unknown closed role or missing role')
+        _ids(a['techniques'], 'sentence techniques')
+        require(a['predecessor_id'] is None or (_text(a['predecessor_id']) and
+                a['predecessor_id'] != row['unit_id']), 'invalid predecessor reference')
+        if 'estimate' in roles or 'estimate' in a:
+            estimate = a.get('estimate')
+            require(isinstance(estimate, dict) and {'result_id', 'target', 'unit'} <= set(estimate) <=
+                    {'result_id', 'target', 'unit', 'statistic_id', 'value'} and
+                    all(_text(estimate[k]) for k in ('result_id', 'target', 'unit')) and
+                    ('statistic_id' not in estimate or _text(estimate['statistic_id'])),
+                    'estimate role requires a saved result, target and unit')
+    else:
+        require(a['kind'] == row['kind'] and _text(a['reader_gain']), 'element kind or reader gain differs')
+        _ids(a['claim_ids'], 'element claim IDs')
+        for field in ('result_ref', 'exhibit_ref'):
+            require(field not in a or _text(a[field]), 'invalid element ' + field)
+        if row['kind'] in ('table', 'figure'):
+            require(a.get('result_ref') or a.get('exhibit_ref'), 'display annotation requires adopted result or exhibit')
+
+
+def _ordered(value, pid):
+    ids = []
+    def walk(parent):
+        for uid in value['order'].get(parent, []):
+            ids.append(uid)
+            walk(uid)
+    walk(pid)
+    return ids
+
+
+def _placement(value, uid):
+    parents = _parents(value)
+    if uid not in parents:
+        return None, None
+    pid = uid
+    while pid in parents:
+        pid = parents[pid]
+    ordered = _ordered(value, pid)
+    predecessor = next((other for other in reversed(ordered[:ordered.index(uid)])
+                        if value['units'][other]['kind'] == 'sentence'), None)
+    return pid, predecessor
+
+
+def _context_fingerprint(value, row):
+    a = row['annotation']
+    uid = row['unit_id']
+    pid, predecessor = _placement(value, uid)
+    refs = set(a['depends_on']) | ({predecessor} if predecessor else set())
+    def substance(other):
+        return {k: v for k, v in value['units'].get(other, {}).items()
+                if k not in ('annotation', 'generation')}
+    vocabulary = _vocabulary(value.get('vocabulary', {}))
+    words = [('importance', a['importance'])]
+    if row['kind'] == 'sentence':
+        words += [('relation', a['relation'])] + [('role', x) for x in a['roles']] + [
+            ('technique', x) for x in a['techniques']]
+    return digest({'paragraph': pid, 'parent': _parents(value).get(uid), 'predecessor': predecessor,
+                   'related_units': {other: substance(other) for other in sorted(refs)},
+                   'vocabulary': [vocabulary[category].get(term) for category, term in words]})
+
+
+def _annotation_current(value, row, binding=None):
+    a = row.get('annotation')
+    if not a or row['tombstone'] is not None:
+        return False
+    pid, predecessor = _placement(value, row['unit_id'])
+    ref = a.get('paragraph_ref', {})
+    return (a['reviewed_version'] == row['generation'] and
+            a['context_sha256'] == _context_fingerprint(value, row) and
+            (not ref or ref['paragraph_id'] == pid) and
+            (row['kind'] != 'sentence' or a['predecessor_id'] ==
+             (None if a['relation'] == 'paragraph_start' else predecessor)) and
+            (binding is None or
+             (a.get('binding', binding) == binding and
+              ref.get('blueprint_sha256', binding['blueprint_sha256']) == binding['blueprint_sha256'] and
+              all(r['requirements_sha256'] == binding.get('requirement_sha256')
+                  for r in a.get('requirements_refs', [])))))
+
+
+def _annotate(value, change):
+    uid = change['unit_id']
+    old = _active(value, uid)
+    row = copy.deepcopy(old)
+    a = copy.deepcopy(change['annotation'])
+    require(isinstance(a, dict) and 'context_sha256' not in a, 'annotation context is computed from current units')
+    require(a.get('reviewed_version') == old['generation'] + 1, 'annotation reviewed generation differs')
+    row['generation'] += 1
+    row['annotation'] = a
+    # Check structural types before looking up any contextual fields.
+    a['context_sha256'] = '0' * 64
+    _validate_annotation(row, value.get('vocabulary', {}))
+    pid, predecessor = _placement(value, uid)
+    require('paragraph_ref' not in a or a['paragraph_ref']['paragraph_id'] == pid,
+            'annotation paragraph differs from unit placement')
+    require(all(dep in value['units'] and value['units'][dep]['tombstone'] is None
+                for dep in a['depends_on']), 'annotation dependency is not current')
+    for ref, attr in (('result_ref', 'saved_result_id'), ('exhibit_ref', 'exhibit_id')):
+        if a.get(ref) and row['attributes'].get(attr):
+            require(a[ref] == row['attributes'][attr], 'display annotation differs from unit ' + attr)
+    if row['kind'] == 'sentence':
+        require(a['predecessor_id'] == (None if a['relation'] == 'paragraph_start' else predecessor),
+                'annotation predecessor differs from current unit order')
+        require((a['relation'] == 'paragraph_start') == (predecessor is None) or a['relation'] is None,
+                'paragraph start relation differs from placement')
+    a['context_sha256'] = _context_fingerprint(value, row)
+    value['units'][uid] = row
+
+
+def validate_annotation_context(value, blueprint, sources, *, unit_ids=None, bindings=None,
+                                composition_context=None):
+    """Resolve references through the existing W1 design and adopted result/source owners."""
+    checked = []
+    paragraphs = {row['paragraph_id']: row for row in blueprint['paragraphs']}
+    graph = blueprint['argument_structure']
+    nodes = {row['node_id'] for row in graph['nodes']}
+    requirements = blueprint.get('requirements') or {}
+    req_ids = {row['item_id'] for row in requirements.get('value', {}).get('requirements', [])}
+    catalog = {**(composition_context or {}).get('sources', {}), **sources}
+    results = {s['research_result']['result_id']: (sid, s['research_result']) for sid, s in catalog.items()
+               if isinstance(s.get('research_result'), dict) and 'result_id' in s['research_result']}
+    exhibits = {s['display_item']['id']: (sid, s['display_item']) for sid, s in catalog.items()
+                if isinstance(s.get('display_item'), dict) and 'id' in s['display_item']}
+    for uid in value['units'] if unit_ids is None else unit_ids:
+        row = _active(value, uid) if unit_ids is not None else value['units'][uid]
+        a = row.get('annotation')
+        if not a or row['tombstone'] is not None:
+            continue
+        pid, _ = _placement(value, uid)
+        binding = (bindings or {}).get(pid, (bindings or {}).get(uid))
+        require(_annotation_current(value, row, binding), 'annotation references a stale unit/context version')
+        require(pid in paragraphs, 'annotation paragraph is not in adopted blueprint')
+        if 'paragraph_ref' in a:
+            require(a['paragraph_ref']['blueprint_sha256'] == blueprint['sha256'],
+                    'annotation blueprint version differs')
+        for ref in a.get('requirements_refs', []):
+            require(ref['requirements_sha256'] == requirements.get('sha256') and
+                    ref['requirement_id'] in req_ids and
+                    ref['requirement_id'] in paragraphs[pid].get('requirement_ids', []),
+                    'annotation references an unknown or unassigned requirement/version')
+        require(set(a.get('argument_node_ids', [])) <= nodes, 'unknown argument node reference')
+        if 'claim_ids' in a:
+            require(set(a['claim_ids']) <= set(row['claim_ids']) | nodes,
+                    'element references an unbound claim')
+        for ref in a['source_refs']:
+            sid = ref if isinstance(ref, str) else ref['source_id']
+            require(sid in catalog and (not binding or sid in binding['sources']),
+                    'annotation references an unbound source')
+            if isinstance(ref, dict):
+                source = catalog[sid]
+                require(ref.get('source_sha256', source['sha256']) == source['sha256'],
+                        'annotation source version differs')
+                if {'start', 'end', 'quote'} & set(ref):
+                    start, end = ref.get('start'), ref.get('end')
+                    require(type(start) is int and type(end) is int and 0 <= start < end <= len(source['text'])
+                            and ref.get('quote') == source['text'][start:end], 'annotation source quote differs')
+        estimate = a.get('estimate')
+        if estimate:
+            require(estimate['result_id'] in results, 'estimate references unknown saved result')
+            sid, result = results[estimate['result_id']]
+            require(not binding or sid in binding['sources'], 'estimate result source is not bound to paragraph')
+            targets = [result.get('definitions', {}).get(k) for k in ('population', 'estimand', 'sample')]
+            require(estimate['target'] in targets, 'estimate target differs from saved result')
+            matches = {key: stat for key, stat in result.get('statistics', {}).items()
+                       if stat.get('unit') == estimate['unit'] and
+                       ('statistic_id' not in estimate or key == estimate['statistic_id']) and
+                       ('value' not in estimate or estimate['value'] == stat.get('value'))}
+            require(len(matches) == 1, 'estimate unit, value or statistic absent or ambiguous in saved result')
+        if a.get('result_ref'):
+            require(a['result_ref'] in results, 'display references unknown saved result')
+            require(not binding or results[a['result_ref']][0] in binding['sources'],
+                    'display result source is not bound to paragraph')
+        if a.get('exhibit_ref'):
+            require(a['exhibit_ref'] in exhibits, 'display references unknown adopted exhibit')
+            sid, exhibit = exhibits[a['exhibit_ref']]
+            require(not binding or sid in binding['sources'], 'display source is not bound to paragraph')
+            if a.get('result_ref'):
+                require(a['result_ref'] in exhibit['result_ids'], 'display and saved result differ')
+        checked.append(uid)
+    return checked
+
+
+def _core_parts(value, pid, graph, spec, binding):
+    ids = _ordered(value, pid)
+    rows = value['units']
+    keep, reasons, diagnostics = set(), {}, []
+    def retain(uid, reason):
+        keep.add(uid)
+        reasons.setdefault(uid, []).append(reason)
+    def finding(code, uid, reason, **details):
+        diagnostics.append({'code': code, 'unit_id': uid, 'reason': reason, **details})
+    vocab = _vocabulary(value.get('vocabulary', {}))
+    current_ids, declared_core, supporting = set(), [], []
+    for uid in ids:
+        row = rows[uid]
+        a = row.get('annotation')
+        if not _annotation_current(value, row, binding):
+            retain(uid, 'classification absent or stale')
+            finding('stale-annotation' if a else 'unclassified-unit', uid, 'Classification requires review.')
+            continue
+        current_ids.add(uid)
+        if a['label_status'] != 'adopted':
+            retain(uid, 'classification not adopted')
+        if a['importance'] == 'core':
+            declared_core.append(uid)
+            retain(uid, 'declared core')
+        else:
+            supporting.append(uid)
+        if a.get('necessity'):
+            retain(uid, 'indispensable condition: ' + ', '.join(a['necessity']))
+        if row['kind'] == 'sentence':
+            if set(a['roles']) & {'assumption', 'identification', 'definition', 'estimate', 'evidence'}:
+                retain(uid, 'assumption, identification, definition, estimate or evidence')
+            if len(a['roles']) >= 3:
+                finding('multiple-roles', uid, 'Consider separating functions without losing their conditions.',
+                        roles=a['roles'])
+            unknown = [word for word in a['techniques'] if word not in vocab['technique']]
+            if unknown:
+                finding('unknown-technique', uid, 'Technique is open vocabulary; review or register its definition.',
+                        techniques=unknown)
+        if row['kind'] != 'sentence' and (a.get('result_ref') or a.get('exhibit_ref')):
+            retain(uid, 'saved result display')
+        intent = row.get('intent') or {}
+        intent = intent.get('intent', intent)
+        if any(intent.get(key) for key in ('conditions', 'scope', 'identification', 'certainty')):
+            retain(uid, 'intent records a scientific condition, scope, identification or certainty')
+    # Preserve unique proposition/source coverage and graph prerequisite nodes.
+    mandatory = set((spec or {}).get('completion', {}).get('mandatory_claims', []))
+    needed_nodes = {node['node_id'] for node in (graph or {}).get('nodes', [])
+                    if pid in node.get('paragraph_ids', [])}
+    graph_rows = {node['node_id']: node for node in (graph or {}).get('nodes', [])}
+    pending = list(needed_nodes)
+    while pending:
+        target = pending.pop()
+        node = graph_rows.get(target, {})
+        predecessors = set(node.get('child_ids', [])) | {d['from'] for d in (graph or {}).get('dependencies', [])
+            if d['to'] == target and d.get('effect') != 'reference' and
+            d['relation'].strip().casefold() not in {'related', 'alternative', 'alternative_under'}}
+        pending.extend(predecessors - needed_nodes)
+        needed_nodes.update(predecessors)
+    needed_sources = set()
+    for nid in needed_nodes:
+        node = graph_rows.get(nid, {})
+        references = node.get('source_refs', []) + node.get('causal_basis', []) + [
+            q['source_ref'] for q in node.get('quantities', [])]
+        needed_sources.update(ref['source_id'] for ref in references)
+    needed_sources.update(r.get('source_id') for r in (spec or {}).get('required_content', []))
+    for uid in ids:
+        row, a = rows[uid], rows[uid].get('annotation') or {}
+        if set(row['claim_ids'] + a.get('claim_ids', [])) & mandatory or (
+                set(a.get('argument_node_ids', []) + a.get('claim_ids', [])) & needed_nodes):
+            retain(uid, 'mandatory proposition or argument prerequisite')
+        if (set(_source_ids(row['source_refs'])) | set(_source_ids(a.get('source_refs', [])))) & needed_sources:
+            retain(uid, 'adopted evidence reference')
+    for requirement in sorted(mandatory):
+        if not any(requirement in rows[uid]['claim_ids'] +
+                   rows[uid].get('annotation', {}).get('claim_ids', []) for uid in ids):
+            finding('missing-prerequisite', None, 'Mandatory proposition is not mapped to a unit.',
+                    claim_id=requirement)
+    # A reading view must not remove the last trace of a claim or a source,
+    # even if the reviewer labelled it supporting and no graph was supplied.
+    def unit_refs(uid):
+        row = rows[uid]
+        a = row.get('annotation', {})
+        return ({('claim', x) for x in row['claim_ids'] + a.get('claim_ids', [])} |
+                {('source-reference', digest(ref)) for ref in row['source_refs'] + a.get('source_refs', [])} |
+                {('requirement', ref['requirement_id']) for ref in a.get('requirements_refs', [])})
+    referenced = set().union(*(unit_refs(uid) for uid in ids))
+    covered = set().union(*(unit_refs(uid) for uid in keep))
+    for uid in ids:
+        extra = unit_refs(uid) & (referenced - covered)
+        if uid not in keep and extra:
+            retain(uid, 'retains unique claim/source/requirement coverage')
+            covered.update(extra)
+    # A core's dependencies and any parent structure must survive compression.
+    parents = _parents(value)
+    pending = [uid for uid in ids if uid in keep]
+    while pending:
+        uid = pending.pop()
+        row = rows[uid]
+        intent = row.get('intent') or {}
+        intent = intent.get('intent', intent)
+        refs = set((row.get('annotation') or {}).get('depends_on', [])) | set(intent.get('depends_on', []))
+        if parents.get(uid) in rows:
+            refs.add(parents[uid])
+        if row['kind'] != 'sentence':
+            refs.update(value['order'].get(uid, []))
+        for dep in sorted(refs):
+            if dep not in rows or rows[dep]['tombstone'] is not None:
+                finding('missing-prerequisite', uid, 'Required dependent unit is absent.', dependency=dep)
+            elif dep in ids and dep not in keep:
+                retain(dep, 'needed by retained unit ' + uid)
+                pending.append(dep)
+            elif dep not in ids:
+                finding('external-prerequisite', uid, 'Retain referenced unit in its own paragraph.', dependency=dep)
+    if current_ids and not declared_core:
+        finding('no-core', None, 'No unit is classified as core; check the paragraph claim.')
+    if len(supporting) > len(declared_core):
+        finding('supporting-heavy', None, 'Review reader burden and necessity; ratio is not a pass/fail rule.',
+                core_count=len(declared_core), supporting_count=len(supporting))
+    for uid in supporting:
+        finding('supporting-necessity', uid, '; '.join(reasons.get(uid, ['Consider necessity to the reader.'])),
+                retained=uid in keep)
+    return ids, keep, reasons, diagnostics, len(declared_core), len(supporting)
+
+
+def core_view(state, paragraph_id, graph=None, spec=None, revision=None, *, binding=None):
+    """A conservative reading projection, never an edit or necessity verdict."""
+    value = current(state, revision)
+    require(paragraph_id in value['paragraph_ids'], 'core view paragraph absent')
+    ids, keep, reasons, diagnostics, core_count, supporting_count = _core_parts(
+        value, paragraph_id, graph, spec, binding)
+    def render(parent):
+        return ''.join(value['units'][uid]['text'] + render(uid) + value['units'][uid]['separator']
+                       for uid in value['order'].get(parent, []) if uid in keep)
+    return {'text': render(paragraph_id), 'retained_unit_ids': [uid for uid in ids if uid in keep],
+            'omitted_unit_ids': [uid for uid in ids if uid not in keep], 'retention_reasons': reasons,
+            'diagnostics': diagnostics, 'core_count': core_count, 'supporting_count': supporting_count,
+            'interpretation': 'reader-burden-candidate; scientific necessity requires owner judgment'}
+
+
+def function_diagnostics(state, paragraph_id, graph=None, spec=None, revision=None, *, binding=None):
+    """Classifications, dependency and reader-burden candidates, no automatic rewriting."""
+    return core_view(state, paragraph_id, graph, spec, revision, binding=binding)['diagnostics']

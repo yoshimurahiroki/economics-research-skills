@@ -62,6 +62,43 @@ Repair the producing source, transformation, calculation or inference, then its 
 
 For an authorized edit, match the current passage to the quotation before applying Repair. For a computation, preserve the original saved result or exit diagnostic before rerunning. Record the corrected outcome beside it in Consequence and state how the difference affects the judgment.
 
+### Versioned sentence review
+
+For the explicitly selected detailed manuscript path, retain the substantive
+research judgment under R2–R4 and separately use the paragraph procedure's
+[diagnostic review](../../econ-writing/references/paragraph-workflow.md#g3a-diagnose-the-detailed-manuscript-before-proposing-repairs).
+Review the completed sentence against its actual preceding proposition,
+frozen intent, argument and source commitments. Assess whether the declared
+primary function is primary; whether secondary roles can be assigned to
+another sentence; and whether the cited technique actually establishes a
+comparison, qualification, alternative mechanism or other intended gain.
+A classification that needs correction is different from an evident
+scientific error.
+
+The diagnostic return identifies the current unit generation, exact
+quotation, kind of finding, argument or requirement references and evidence.
+Identify an intent defect separately from a failure to realize that intent
+in the manuscript. When an estimate, assumption and interpretation share a
+sentence, consider a split only if the conditions of the estimate remain
+attached to it. Record the reason when the conjunction of clauses or a
+formula makes splitting unhelpful. Likewise, a core reading view retains
+an identification assumption, restricted population, precision measure,
+institutional source or equilibrium condition that a reader needs to
+establish the conclusion.
+
+Complete and freeze the diagnosis before returning candidate repairs. Use
+the diagnostic ID for each option, explain why the suggested option
+addresses that evidence and retain its source and claim commitments. The
+prose-review provider's span and protected-range information governs the
+proposed edit; a surface finding does not authorize a change in estimand,
+identification assumptions, causal certainty, numerical result or population.
+Revisions of scientific content follow the existing evidence and claim
+review procedure. In the detailed ParagraphRun local review, the host returns a LocalDiagnosis
+for writing:paragraph-review without repair, and the existing ParagraphRun
+then calls writing:paragraph-repair-options using the frozen ledger. The
+legacy LocalReview record containing a problem and repair together remains
+readable in the ordinary path.
+
 ## R5. Versions and decisions
 
 Hold the target, inputs and criteria fixed in a comparison. Attribute changes to their actual sample, measurement, method or evidence. Reuse derivations whose target, evidence and review objective match. A user-authorized change in review objective starts a new assessment under its stated criteria. Reopen the affected claim after a determining change. Requested independent or blinded work follows [oversight](oversight.md).

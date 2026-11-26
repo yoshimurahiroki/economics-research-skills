@@ -16,7 +16,7 @@ Select the mode within `investigate` when the existing research-discovery condit
 | --- | --- |
 | `targeted` | A single claim, citation, event date, definition or known source: reuse the determining passage and follow the existing L1–L6 sequence below. |
 | `landscape` | Catch up on an unfamiliar literature, compare competing explanations, or cover several research issues: first establish the evidence contract and initial map. |
-| `monitor` | The user asks to follow new publications or institutional revisions over time: establish the same contract and initial map, then record the requested update scope, frequency and period; on a subsequent update resume the affected issue IDs. |
+| `monitor` | The user asks to follow new publications or institutional revisions over time: establish the same contract and initial map, then record the requested update scope, frequency and period. Use [official media monitoring](#official-media-monitoring) on explicit request; resume the affected issue IDs when new evidence could change their answers. |
 
 An explanation of an already read paper uses its reading sheet; a local concept lookup uses [knowledge retrieval](../../econ-knowledge/references/retrieval.md). Neither requires opening a map. Targeted work fills the following existing block:
 
@@ -146,7 +146,7 @@ For each successive round:
 4. Reconcile planned and actual routes and every delegate's completion, including failures, before closing a round. Preserve the IDs of unread/unacquired material and the gap it leaves. For an access failure, retain the URL, reason, permitted alternative URLs attempted and issue IDs; distinguish a failed fetch from no results. Try an authorized open edition or user-held copy while retaining its distinct version. Do not assert the absent passage from the metadata. Record empty, failed and unsearched routes separately.
 5. Update the issue tree, passage coverage and the media/language/source-type counts. Record budget (planned and completed rounds, time/deadline and actual costs), unresolved issues and next route. At round 0 budget for at least one consequential follow-up when it has value; one to four rounds is an example, not a universal minimum/maximum. Reassess after each round against the economic decision, not candidate counts alone.
 
-Stop after synchronization when the evidence settles the issue(s), when remaining answers cannot change the decision, when the marginal value falls below the cost, when access prevents further useful authorized search, or when a deadline/budget is reached. State the actual reason, coverage and unresolved issues; an unreachable source, exhausted budget or zero-result search is not evidence fulfillment. For `monitor`, report the current round's coverage and preserve the next scheduled update separately from the current decision. Generate explanations after adoption, using only the determining passages for resolved claims.
+Stop after synchronization when the evidence settles the issue(s), when remaining answers cannot change the decision, when the marginal value falls below the cost, when access prevents further useful authorized search, or when a deadline/budget is reached. State the actual reason, coverage and unresolved issues; an unreachable source, exhausted budget or zero-result search is not evidence fulfillment. For `monitor`, report the current round's coverage and keep the requested next update separate from the current decision; recording a cadence does not create a scheduled job. Generate explanations after adoption, using only the determining passages for resolved claims.
 
 ### Search events and round comparison
 
@@ -250,6 +250,107 @@ For a manual reference or related-material link, use the same journal and preser
 ```
 
 Use `links --parent-study-id study-a --input references.json --index-event-id EVENT_ID --publication-date YYYY-MM-DD --output work/lit/<topic>` for a reference-list follow-up to a zero index response (`EVENT_ID` is that recorded zero). For other linked material omit the index-event argument and choose its typed relation, such as `policy`, `data`, `implementation` or `law`. The original locator belongs to the parent edition; it does not assert that the target was accessed.
+
+### Official media monitoring
+
+Use a watchlist to follow publications and institutional revisions for an existing research question. Reuse its `contract.json`, `questions.tsv` and projected `landscape.json`. A feed carries discovery metadata, not inspected original passages. Use a Python environment with the RSS/Atom parser (`feedparser`) specified in the existing [equity source requirements](../../econ-data/scripts/requirements-equity.txt); the watchlist reuses that parser. If the selected environment does not yet contain it, install the existing pin from that file (currently `python -m pip install feedparser==6.0.14`); the rest of the equity libraries are not required for monitoring.
+
+#### Select and register
+
+1. Select official field journals, discussion-paper and working-paper series, central bank publications, statistical releases and relevant researchers' publication pages by their ability to change the answer to an issue. For a known field without a map, establish the initial map using its principal publishers and institutions; for an unfamiliar field, run round 0 before selecting the monitoring sources.
+2. Identify the official URL and the map node(s) behind each proposed subscription. Retain the existing issue IDs, field, language and series. Obtain approval for the sources; an approval file contains only the selected public source pages, not all the URLs a search returned. An `author_id` refers to the map's `researcher_id`, not an unverified name or an index's identifier.
+3. Register the approved sources through `literature_watch.py`. Verify direct RSS/Atom feeds or the alternate feed metadata advertised by the official page. Fetch and parse the feed to verify its format. Retain the page and feed discovery evidence and acquisition receipts using the existing [public acquisition procedure](source-discovery.md). A plausible path such as `/rss.xml` is not evidence: do not guess feed URLs or register an aggregator as an official publisher. A redirect or a relative link is evaluated from the retrieved official page. An optional `feed_url` selects a feed actually advertised by that page. Without that selection, try the advertised feeds in document order and register the first verified feed; retain the discovered alternatives. To monitor another feed, approve a distinct series.
+
+Example approval file `watch-approved.json` (synthetic URLs and map IDs; use the actual projected map and approved official pages):
+
+```json
+[
+  {
+    "venue_id": "v-labor",
+    "official_url": "https://example.org/labor-discussion-papers",
+    "series": "Labor Discussion Papers",
+    "field": "labor",
+    "language": "en"
+  },
+  {
+    "author_id": "r-ito",
+    "official_url": "https://example.org/ito/publications",
+    "series": "Publications on employment policy",
+    "field": "labor",
+    "language": "ja"
+  }
+]
+```
+
+The `official_url` of a venue must match the venue URL in the projected map. For an author-only subscription supply their explicitly approved official URL. Either or both IDs may be supplied; use the issue links of the approved nodes. For distinct series or languages, identify each approved source separately.
+
+```sh
+python3 skills/econ-literature/scripts/literature_watch.py register work/lit/wage-policy \
+    --map work/lit/wage-policy/landscape.json \
+    --approved work/lit/wage-policy/watch-approved.json
+```
+
+The registration owner writes `watch.tsv` under the research directory. The following are its subscription fields (the final column contains JSON discovery evidence):
+
+```tsv
+source_id	task_id	venue_id	author_id	series	field	language	official_url	feed_url	issue_ids	status	checked_at	cursor	discovery
+```
+
+| Registration status | Meaning |
+| --- | --- |
+| `ready` | A verified RSS/Atom source is available for checking. |
+| `undiscovered` | The inspected page did not identify a usable feed; absence of an advertised feed is not proof that the publisher has no feed. |
+| `unsupported` | The retrieved source is not a supported feed or discovery page. |
+| `failed` | Acquisition or feed parsing failed. Retain the reason and attempt references; try again through explicit registration when useful. |
+| `paused` | Checking has been suspended by an explicit operation. |
+
+Registration is not the first literature check and does not establish that an article has been read. An unavailable feed does not preclude checking the official publication page through the ordinary L2/L3 route. Use the registered source ID to suspend or resume checks; resumption does not erase its prior success:
+
+```sh
+python3 skills/econ-literature/scripts/literature_watch.py pause work/lit/wage-policy SOURCE_ID
+python3 skills/econ-literature/scripts/literature_watch.py resume work/lit/wage-policy SOURCE_ID
+```
+
+#### Check new publications and revisions
+
+Run only for the requested update and supply its `as_of` calendar date explicitly. Do not create a periodic job. The date bounds the selection from today's retrieved feed, not a reconstruction of what the publisher's feed contained on that historical date. Keep actual `checked_at` and the requested date separate.
+
+```sh
+python3 skills/econ-literature/scripts/literature_watch.py check work/lit/wage-policy \
+    --map work/lit/wage-policy/landscape.json --as-of 2026-11-26
+# Explicitly reselect a wider date window, without erasing earlier reports.
+python3 skills/econ-literature/scripts/literature_watch.py check work/lit/wage-policy \
+    --map work/lit/wage-policy/landscape.json --as-of 2026-11-26 --days 30 --fresh --limit 20
+```
+
+The first successful check selects the preceding 14 days through `as_of` by default; on later successful checks compare the items with the previous successful observation. A newly observed item can have an older publication date, for example when a journal adds a previously issued article to its feed. An item already observed can change, for example when a discussion paper corrects its table of estimates or its institutional scope. Retain the feed's publication and revision dates separately, the item ID, original feed identifiers, DOI and declared edition when present, and its content hash. Do not treat a working paper and a journal version as the same verified edition from a shared title. `--fresh` reselects items within the specified date window without deleting the seen ledger or prior results.
+
+The check preserves every returned item, including exact repeats (marked `duplicate`, counted once) and records without DOI, GUID or link (identified by their content hash for repeat detection, not for edition matching). The same identity and edition with conflicting content in one response is recorded as an `identity_conflict`; retain the items, mark the source check failed, and keep its success cursor. Use its per-item status to distinguish the following observations:
+
+| Item status | Meaning |
+| --- | --- |
+| `new` | Newly observed item selected by the check, or an item selected again through the explicit fresh window. |
+| `updated` | A previously observed identity with changed metadata or content. |
+| `seen` | Same previously observed identity and content. Being seen is not a reading observation. |
+| `outside_window` | An item dated before the specified initial or fresh window. |
+| `undated` | Date metadata does not establish selection within the window. |
+| `future` | Date metadata is beyond the requested observation boundary. |
+
+Inspect the result for each registered source; `new`, `updated` and `new_and_updated` distinguish the selected observations, and `zero` means a successful check with no selected items. A zero does not mean the source has no publications. Use the returned count (zero for an empty feed, null when not retrieved), latest dated item and last publication date to distinguish an old latest item from an empty feed. A revision-only date does not establish a publication date. `failed`, `paused`, `undiscovered` and `unsupported` are not zeros. A failed attempt retains the last successful cursor and previously seen identities, so a later successful attempt compares against the same baseline. Keep dates nondecreasing; several checks on the same calendar date are separate runs.
+
+#### Report and return to the question
+
+The run writes `watch/<run_id>.json` (all sources and all returned items), `watch/<run_id>.md` (human-readable report), and `watch/<run_id>.leads.tsv` (candidate table). Preserve the result hash, unique run ID, preceding run ID, requested date, actual check time, acquisition receipts and each source's prior/success cursor. The run history is the success-state record; `watch.tsv` projects its cursor. A new check cannot overwrite the preceding result on the same day. Retrieve raw bytes and attempt history through the L3 owner, rather than treating the watchlist as a corpus.
+
+For the human-readable result, show the field, series, original title/date/URL, and a short quotation from the feed's original description or abstract where present. Label it as a feed quotation rather than a summary or a conclusion of the paper. Reports with more than the display limit refer to the all-item JSON for the remainder. Show a successful zero-result source's latest publication, if known; report failures and suspensions separately. For example, a synthetic run can yield:
+
+- Labor Discussion Papers: one new item dated 2026-11-25, one revised paper. "Wage Floors and Local Employment" (feed quotation: "We estimate the employment response using regional policy changes."). Inspect the exact new or revised edition before using the identification design or estimates.
+- Example Central Bank series: zero new or revised items, latest publication 2026-10-08.
+- Example Journal: check failed, previous successful cursor retained.
+
+The candidate table links studies, terms, authors and venues to the existing issue IDs. Keep the candidate kind, candidate identifier or observed label, `issue_id`, `evidence_count` and supporting item IDs. Use supplied author names, source titles and subject tags; lexical novelty is a search lead, not verified author or venue identity. A registered study or edition match helps find the existing reading sheet and evidence; it does not establish that the latest revision agrees with it. Count repeated mentions as re-search leads, not independent estimates or findings. For instance, a novel term used in two new labor papers may suggest a measurement change worth investigating for E3; a revised wage-floor paper may require rereading the determining estimate and standard error.
+
+Select follow-up by its expected contribution to the economic decision. Carry item/run references to the existing issue and search-event route, verify the study, author or venue with original evidence, acquire the exact edition using the public acquisition/corpus procedure, and proceed to L3–L4. Reopen a settled issue if the verified revision changes the supporting passage, identifying assumption or population. Do not automatically adopt an unread candidate, modify the map or add its publisher to the subscription list; consider a new subscription only through the approval and registration procedure above.
 
 ## L3. Read
 

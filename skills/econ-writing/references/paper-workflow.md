@@ -104,6 +104,26 @@ Record the question and saved result IDs for each figure or table. Select figure
 4. A changed estimate, source or definition reopens every passage and exhibit that uses it.
 5. Complete WRITING’s shared finish pass, using the Japanese passages already selected.
 
+For a manuscript with versioned sentences, use [G2b and G3a of the paragraph
+procedure](paragraph-workflow.md#g2b-sentence-function-and-essential-passages)
+to inspect the current unit annotations and the argument's reverse outline.
+Compare each title or heading with the designed proposition, core passages
+and necessary supporting evidence beneath it. The title compares against the
+paper's central question and answer. An inference result stated in the
+heading carries the same direction, population and scope as the result
+passage. A claim about the effect for compliers cannot become a claim about
+the effect for all households in the title.
+
+Freeze the diagnosis of a mismatch before considering wording. For headings,
+present two or three distinct options when the passage supports them: the
+specific result, the matched comparison or the question the section answers.
+State which information each alternative foregrounds and why the recommended
+one suits the selected genre, outlet and reader. The diagnosis and its
+alternative formulations have separate hashes. If the title or heading
+requires a new scientific conclusion, return to the claim and its evidence
+before proposing that conclusion. Do not strengthen a causal or welfare
+claim by dropping its identifying evidence or conditions.
+
 ## W6. Submission and referee response
 
 - **Submission:** apply the journal's current instructions on length, anonymity, abstract, references, exhibits and supplements; keep the document class; build and inspect the output.

@@ -3,25 +3,32 @@
 The caller supplies existing source I/O owners; this module creates no database.
 """
 import hashlib
+import codecs
 import copy
 import json
 import math
 import re
 import subprocess
+import tempfile
+import time
 import sys
 import unicodedata
 from collections import Counter
 from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, urlencode, urljoin, urldefrag
+from xml.parsers import expat
+from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from research_sources import read_record
+from research_sources import read_record, validate_url, MAX_BYTES
 
 DIMENSIONS = ('mechanism','estimand','identification','measurement','population')
 OPENALEX = 'https://api.openalex.org/works'
-EXTRACTOR_VERSION = 'canonical-page-text-v1'
+EXTRACTOR_VERSION = 'canonical-page-text-v2'
+MAX_PDF_PAGES = 200
+MAX_EXTRACTION_SECONDS = 120
 PUBLICATION_FIELDS = ('doi', 'journal', 'container_title', 'container_titles', 'series', 'publisher', 'type',
                       'year', 'publication_status', 'publication_dates', 'volume', 'issue', 'version')
 JOURNAL_POLICY = Path(__file__).resolve().parents[1] / 'references' / 'journal-priority.json'
@@ -373,10 +380,12 @@ def _verify_original(document):
         raise ValueError('selected original source hash changed: ' + document['id'])
 
 
-def _verified_page_span(document, page, start, end, *, default_bounds=False):
+def _verified_page_span(document, page, start, end, *, default_bounds=False, require_evidence=True):
     if type(page) is not int or not 1 <= page <= len(document['pages']):
         raise ValueError('selected page is outside the document')
     row = document['pages'][page-1]
+    if require_evidence and not page_evidence_allowed(document.get('extraction', {}), row):
+        raise ValueError('source page requires extraction or original-image review before adoption')
     path = Path(row['text_path'])
     if not path.is_absolute():
         raise ValueError('stored extracted page path must be absolute')
@@ -400,10 +409,16 @@ def _check_saved_quote(evidence, span, kind):
         raise ValueError(f'stored {kind} quote or hash differs from the selected source')
 
 
-def verified_passage(document, page, start=None, end=None):
+def verified_passage(document, page, start=None, end=None, *, require_evidence=True):
     _verify_original(document)
-    _, span = _verified_page_span(document, page, start, end, default_bounds=True)
-    return {'document_id': document['id'], 'version': document.get('version'), 'raw_sha256': document['raw_sha256'], **span}
+    _, span = _verified_page_span(document, page, start, end, default_bounds=True, require_evidence=require_evidence)
+    result = {'document_id': document['id'], 'version': document.get('version'), 'raw_sha256': document['raw_sha256'], **span}
+    if not require_evidence and 'extraction' in document:
+        row = document['pages'][page-1]
+        result.update(extractor_version=document['extractor_version'], document_validity=document['document_validity'],
+                      quality=row.get('quality'), evidence_allowed=page_evidence_allowed(document['extraction'], row),
+                      locators=[loc for loc in row.get('locators', []) if loc['start'] < span['end'] and loc['end'] > span['start']])
+    return result
 
 
 def search_paged(owner, queries, directory, per_page=20, pages=2, *, as_of=None, window=None, venue=None):
@@ -521,33 +536,616 @@ def citations(owner, doi, directory, per_page=20, pages=2):
     owner.save_record(directory,record);return record
 
 
-class VisibleHTML(HTMLParser):
-    def __init__(self):
-        super().__init__(convert_charrefs=True); self.parts=[]; self.hidden=0
-    def handle_starttag(self,tag,attrs):
-        if tag in {'script','style','noscript'}: self.hidden+=1
-        if not self.hidden and tag in {'p','div','section','article','h1','h2','h3','li','br'}: self.parts.append('\n\n')
-    def handle_endtag(self,tag):
-        if tag in {'script','style','noscript'} and self.hidden: self.hidden-=1
-        if not self.hidden and tag in {'p','div','section','article','h1','h2','h3','li'}: self.parts.append('\n\n')
-    def handle_data(self,data):
-        if not self.hidden:self.parts.append(data)
+def lf(text):
+    return text.replace('\r\n', '\n').replace('\r', '\n')
 
 
-def pages_from_bytes(raw,kind):
-    if kind=='pdf':
+def decode_source(raw, kind, content_type=None, charset=None):
+    """Prefer explicit declarations; a guessed or lossy decoding is reviewable, not evidence."""
+    declarations = []
+    for mark, codec in ((codecs.BOM_UTF32_LE, 'utf-32'), (codecs.BOM_UTF32_BE, 'utf-32'),
+                        (codecs.BOM_UTF8, 'utf-8-sig'), (codecs.BOM_UTF16_LE, 'utf-16'),
+                        (codecs.BOM_UTF16_BE, 'utf-16')):
+        if raw.startswith(mark):
+            declarations.append(('bom', codec))
+            break
+    if not declarations and kind in {'xml', 'jats'}:
+        for prefix, codec in ((b'\x00\x00\x00<', 'utf-32-be'), (b'<\x00\x00\x00', 'utf-32-le'),
+                              (b'\x00<\x00?', 'utf-16-be'), (b'<\x00?\x00', 'utf-16-le')):
+            if raw.startswith(prefix):
+                declarations.append(('xml_signature', codec))
+                break
+    if charset:
+        declarations.append(('specified', charset))
+    match = re.search(r'charset\s*=\s*["\']?([\w.-]+)', content_type or '', re.I)
+    if match:
+        declarations.append(('http', match[1]))
+    # A BOM permits reading declarations even in UTF-16/32 documents.
+    prefix = raw[:8192].decode(declarations[0][1] if declarations and declarations[0][0] in {'bom', 'xml_signature'}
+                               else 'ascii', errors='ignore')
+    if kind == 'html':
+        for tag in re.findall(r'<meta\b[^>]*>', prefix, re.I):
+            match = re.search(r'charset\s*=\s*["\']?([\w.-]+)', tag, re.I)
+            if match:
+                declarations.append(('html', match[1]))
+    elif kind in {'jats', 'xml'}:
+        match = re.match(r'\s*<\?xml[^>]*encoding\s*=\s*["\']([\w.-]+)', prefix, re.I)
+        if match:
+            declarations.append(('xml', match[1]))
+    issues, known = [], []
+    aliases = {'windows-31j': 'cp932', 'x-sjis': 'shift_jis', 'x-euc-jp': 'euc_jp'}
+    for origin, value in declarations:
+        value = aliases.get(value.lower(), value)
         try:
-            out=subprocess.run(['pdftotext','-layout','-enc','UTF-8','-','-'],input=raw,capture_output=True,check=True,timeout=60).stdout.decode('utf-8')
-        except (OSError,subprocess.SubprocessError,UnicodeError) as exc: raise ValueError(f'PDF extraction failed: {exc}') from None
-        pages=out.split('\f')
-        if pages and not pages[-1].strip():pages.pop()
-        return pages
-    try: content=raw.decode('utf-8')
-    except UnicodeDecodeError: raise ValueError('text and HTML inputs must be UTF-8') from None
-    if kind=='text':return [content]
-    if kind=='html':
-        parser=VisibleHTML();parser.feed(content);parser.close();return [''.join(parser.parts)]
-    raise ValueError('format must be text, html or pdf')
+            codec = codecs.lookup(value).name
+            # Only text codecs are eligible (not compression/escape transforms).
+            if (not getattr(codecs.lookup(value), '_is_text_encoding', False)
+                    or codec in {'unicode-escape', 'raw-unicode-escape', 'idna', 'punycode'}):
+                raise LookupError(value)
+            known.append((origin, codec))
+        except LookupError:
+            issues.append('unknown_charset:' + origin)
+    equivalent = lambda c: c.replace('-sig', '').removesuffix('-le').removesuffix('-be')
+    if len({equivalent(c) for _, c in known}) > 1:
+        issues.append('conflicting_charset')
+    origin, codec = known[0] if known else ('default', 'utf-8')
+    errors = 0
+    try:
+        text = raw.decode(codec)
+    except (UnicodeError, LookupError):
+        if not known:
+            errors = raw.decode('utf-8', errors='replace').count('\ufffd')
+            # Single-byte fallback preserves every byte but does not assert its language.
+            origin, codec, text = 'fallback', 'latin-1', raw.decode('latin-1')
+            issues.append('ambiguous_charset')
+        else:
+            try:
+                text = raw.decode(codec, errors='replace')
+                errors = text.count('\ufffd')
+            except (UnicodeError, LookupError):
+                origin, codec, text = 'fallback', 'latin-1', raw.decode('latin-1')
+            issues.append('decode_error')
+    if '\x00' in text:
+        issues.append('embedded_nul')
+    return lf(text), {'codec': codec, 'origin': origin, 'declarations': declarations,
+                      'error_count': errors, 'issues': issues, 'encoding': 'utf-8', 'newline': 'LF'}
+
+
+class TextLocations:
+    """Build exact Unicode half-open locators in the derived, LF-normalized page."""
+    def __init__(self):
+        self.parts, self.locators = [], []
+        self.length = 0
+
+    def add(self, text):
+        text = lf(text)
+        self.parts.append(text)
+        self.length += len(text)
+
+    def locate(self, kind, start, **fields):
+        if self.length > start:
+            self.locators.append({'kind': kind, 'start': start, 'end': self.length, **fields})
+
+    @property
+    def text(self):
+        return ''.join(self.parts)
+
+
+class VisibleHTML(HTMLParser):
+    hidden_tags = {'script', 'style', 'noscript', 'template', 'head', 'nav', 'iframe'}
+    blocks = {'p', 'div', 'section', 'article', 'main', 'li', 'br', 'tr', 'table', 'caption',
+              'blockquote', 'pre', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'}
+    void = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'}
+
+    def __init__(self, source_url=None):
+        super().__init__(convert_charrefs=True)
+        self.body = TextLocations()
+        self.parts = self.body.parts
+        self.source_url = source_url
+        self.stack, self.hidden = [], 0
+        self.metadata = {}
+        self.title_parts = []
+        self.section = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == 'meta' and not any(t in {'script', 'style', 'template'} for t, *_ in self.stack):
+            key = (attrs.get('name') or attrs.get('property') or '').lower()
+            aliases = {'og:title': 'citation_title', 'dc.title': 'citation_title', 'author': 'citation_author',
+                       'dc.creator': 'citation_author', 'article:published_time': 'citation_publication_date',
+                       'date': 'citation_publication_date', 'dc.date': 'citation_publication_date', 'dc.identifier.doi': 'citation_doi'}
+            field = aliases.get(key, key)
+            if field in {'citation_title', 'citation_doi', 'citation_author', 'citation_publication_date'}:
+                value = attrs.get('content')
+                if key.startswith('citation_') or field not in self.metadata:
+                    self.metadata[field] = value or ''
+        hides = (tag in self.hidden_tags or 'hidden' in attrs or attrs.get('aria-hidden') == 'true'
+                 or tag in {'footer', 'aside'} and not any(t in {'article', 'main'} for t, *_ in self.stack)
+                 or bool(re.search(r'(?:display\s*:\s*none|visibility\s*:\s*hidden)', attrs.get('style') or '', re.I)))
+        if not self.hidden and not hides:
+            if tag in self.blocks:
+                self.body.add('\n\n')
+            elif tag in {'td', 'th'}:
+                self.body.add('\t')
+        if tag not in self.void:
+            self.stack.append((tag, hides, self.body.length, attrs))
+            self.hidden += hides
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in self.void:
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        match = next((i for i in range(len(self.stack)-1, -1, -1) if self.stack[i][0] == tag), None)
+        if match is None:
+            return
+        for name, hides, start, attrs in reversed(self.stack[match:]):
+            if not self.hidden:
+                fields = {'element_id': attrs['id']} if attrs.get('id') else {}
+                if re.fullmatch(r'h[1-6]', name):
+                    self.section = 'section-' + str(len(self.body.locators)+1)
+                    self.body.locate('heading', start, level=int(name[1]), section_id=self.section, **fields)
+                elif name in {'section', 'table', 'caption', 'p', 'tr'}:
+                    self.body.locate({'p': 'paragraph', 'tr': 'table_row'}.get(name, name), start,
+                                     section_id=self.section, **fields)
+                elif name == 'a' and attrs.get('href'):
+                    href = attrs['href']
+                    try:
+                        target, fragment = urldefrag(urljoin(self.source_url or '', href))
+                        url = validate_url(target)
+                    except ValueError:
+                        pass
+                    else:
+                        self.body.locate('link', start, url=url, href=href, fragment=fragment, **fields)
+                if name in self.blocks:
+                    self.body.add('\n\n')
+            self.hidden -= hides
+        del self.stack[match:]
+
+    def handle_data(self, data):
+        if not self.hidden:
+            self.body.add(data)
+        elif self.stack and self.stack[-1][0] == 'title' and not any(
+                t in {'script', 'style', 'template'} for t, *_ in self.stack):
+            self.title_parts.append(data)
+
+    def close(self):
+        super().close()
+        while self.stack:
+            self.handle_endtag(self.stack[-1][0])
+        headings = sorted((loc for loc in self.body.locators if loc['kind'] == 'heading'), key=lambda loc: loc['start'])
+        for index, heading in enumerate(headings):
+            end = next((loc['start'] for loc in headings[index+1:] if loc['level'] <= heading['level']), self.body.length)
+            self.body.locators.append({**heading, 'kind': 'section', 'end': end})
+
+
+def structured_xml(text):
+    """Parse bounded JATS with no entity expansion or external reads."""
+    parser = expat.ParserCreate()
+    depth = count = 0
+
+    def reject(*_):
+        raise ValueError('XML entity declaration or external reference')
+
+    def start(*_):
+        nonlocal depth, count
+        depth += 1
+        count += 1
+        if depth > 100 or count > 150000:
+            raise ValueError('XML structure exceeds limit')
+
+    def end(*_):
+        nonlocal depth
+        depth -= 1
+
+    parser.EntityDeclHandler = parser.ExternalEntityRefHandler = reject
+    parser.StartElementHandler, parser.EndElementHandler = start, end
+    # Decode once under the recorded charset; an XML encoding declaration no
+    # longer describes the derived Unicode input.
+    text = re.sub(r'^\s*<\?xml[^?]*\?>', '', text, count=1)
+    parser.Parse(text, True)
+    root = ET.fromstring(text)
+    for node in root.iter():
+        node.tag = node.tag.rsplit('}', 1)[-1]
+    locations = TextLocations()
+    metadata = root.find('.//article-meta')
+    dois = [] if metadata is None else [doi_key(''.join(n.itertext())) for n in metadata.findall('article-id')
+                                        if n.get('pub-id-type') == 'doi']
+    title = None if metadata is None else metadata.find('title-group/article-title')
+    title = ''.join(title.itertext()) if title is not None else None
+    containers = {'body', 'back', 'sec', 'abstract', 'ref-list', 'table-wrap', 'table', 'thead', 'tbody', 'tr', 'fn-group'}
+    names = {'sec': 'section', 'title': 'heading', 'p': 'paragraph', 'ref-list': 'references', 'ref': 'reference',
+             'table-wrap': 'table', 'tr': 'table_row', 'fn': 'footnote', 'disp-formula': 'equation',
+             'inline-formula': 'equation', 'td': 'cell', 'th': 'cell'}
+
+    def visit(node):
+        tag = node.tag
+        offset = locations.length
+        if node.text:
+            locations.add(node.text)
+        for child in node:
+            visit(child)
+            if child.tail:
+                locations.add(child.tail)
+            elif tag in {'element-citation', 'person-group', 'name'}:
+                locations.add(' ')
+        if tag in names or tag in containers:
+            locations.locate(names.get(tag, tag), offset, **({'element_id': node.get('id')} if node.get('id') else {}))
+            if tag in {'td', 'th'}:
+                locations.add('\t')
+            elif tag != 'inline-formula':
+                locations.add('\n\n')
+
+    if title:
+        locations.add(title + '\n\n')
+    if metadata is not None:
+        for abstract in metadata.findall('abstract'):
+            visit(abstract)
+    body = root.find('.//body')
+    back = root.find('.//back')
+    if body is not None:
+        visit(body)
+    if back is not None:
+        visit(back)
+    if metadata is None and body is None and back is None:
+        visit(root)
+    return locations, {'title': title, 'dois': dois, 'body_present': body is not None and bool(''.join(body.itertext()).strip()),
+                       'article': root.tag == 'article' or metadata is not None}
+
+
+def extraction_options(options=None):
+    result = {'charset': None, 'ocr_language': 'eng', 'max_pages': MAX_PDF_PAGES,
+              'timeout': 60, 'short_verification': None, 'image_checks': []}
+    if options is not None:
+        if not isinstance(options, dict) or set(options) - result.keys():
+            raise ValueError('unknown extraction option')
+        result.update(options)
+    if (result['charset'] is not None and not isinstance(result['charset'], str)
+            or result['ocr_language'] is not None and (not isinstance(result['ocr_language'], str)
+                or not re.fullmatch(r'[A-Za-z0-9_]+(?:\+[A-Za-z0-9_]+)*', result['ocr_language']))
+            or type(result['max_pages']) is not int or not 1 <= result['max_pages'] <= MAX_PDF_PAGES
+            or type(result['timeout']) is not int or not 1 <= result['timeout'] <= MAX_EXTRACTION_SECONDS):
+        raise ValueError('invalid charset, OCR language, page limit or extraction timeout')
+    short = result['short_verification']
+    if short is not None and (not isinstance(short, dict) or set(short) != {'actor', 'reason', 'locator', 'raw_sha256', 'text_sha256'}
+            or any(not isinstance(short[k], str) or not short[k].strip() for k in ('actor', 'reason', 'raw_sha256', 'text_sha256'))
+            or not isinstance(short['locator'], dict) or set(short['locator']) != {'page', 'start', 'end'}
+            or any(type(v) is not int for v in short['locator'].values())):
+        raise ValueError('short verification requires actor, reason, locator and original/page hashes')
+    checks = result['image_checks']
+    if not isinstance(checks, list) or any(not isinstance(c, dict) or set(c) != {
+            'page', 'raw_sha256', 'text_sha256', 'actor', 'basis'} or type(c['page']) is not int or c['page'] < 1
+            or any(not isinstance(c[k], str) or not c[k].strip() for k in ('raw_sha256', 'text_sha256', 'actor', 'basis'))
+            for c in checks) or len({c['page'] for c in checks}) != len(checks):
+        raise ValueError('image checks require distinct pages, original and page hashes, actor and basis')
+    return result
+
+
+def page_text(number, text, method, *, locators=None, complete=True, needs_review=False, confidence='unknown', receipt=None):
+    text = lf(text)
+    return {'page': number, 'text': text, 'text_sha256': hashlib.sha256(text.encode('utf-8')).hexdigest(),
+            'locators': locators or [], 'quality': {'method': method, 'confidence': confidence,
+            'complete': complete, 'needs_review': needs_review, 'receipt': receipt}}
+
+
+def processing_receipt(processor, call, deadline, *, version_output=False, **kwargs):
+    receipt = {'processor': processor, 'status': 'error'}
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        return None, {**receipt, 'reason': 'time_limit'}
+    try:
+        result = subprocess.run(call, capture_output=True, check=True, timeout=remaining, **kwargs)
+    except FileNotFoundError:
+        return None, {**receipt, 'reason': 'missing_dependency'}
+    except subprocess.TimeoutExpired:
+        return None, {**receipt, 'reason': 'time_limit'}
+    except subprocess.CalledProcessError as error:
+        return None, {**receipt, 'reason': 'processor_failed', 'exit_code': error.returncode}
+    except OSError:
+        return None, {**receipt, 'reason': 'processor_unavailable'}
+    return (result.stderr or result.stdout if version_output else result.stdout), {**receipt, 'status': 'ok', 'exit_code': 0}
+
+
+# Run the existing exemplar extractor only on the missing page. Its in-process
+# MuPDF/Tesseract call can block; a fixed subprocess gives it the shared deadline.
+OCR_WORKER = r"""
+import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import exemplars
+try:
+    pdf = exemplars.pymupdf_module()
+except RuntimeError:
+    print(json.dumps({'error': 'missing_pymupdf'})); sys.exit(0)
+try:
+    with pdf.open(sys.argv[2]) as original, pdf.open() as single:
+        n = int(sys.argv[3])-1
+        single.insert_pdf(original, from_page=n, to_page=n)
+        single.save(sys.argv[4])
+    page = exemplars.extract_pdf(Path(sys.argv[4]), sys.argv[5])[0]
+    print(json.dumps({'page': page, 'tool_version': getattr(pdf, '__version__', 'unknown')}))
+except RuntimeError:
+    print(json.dumps({'error': 'ocr_or_language_data_unavailable'}))
+"""
+
+
+def pdf_pages(raw, options):
+    if not raw.lstrip().startswith(b'%PDF-'):
+        return [], [{'processor': 'pdftotext', 'status': 'error', 'reason': 'format_mismatch'}], {}
+    deadline = time.monotonic() + options['timeout']
+    output, receipt = processing_receipt('pdftotext', ['pdftotext', '-layout', '-enc', 'UTF-8', '-f', '1',
+        '-l', str(options['max_pages'] + 1), '-', '-'], deadline, input=raw)
+    receipts = [receipt]
+    if output is None:
+        return [], receipts, {}
+    version, _ = processing_receipt('pdftotext-version', ['pdftotext', '-v'], min(deadline, time.monotonic()+2),
+                                    version_output=True)
+    receipt['tool_version'] = (version.decode('utf-8', errors='replace').splitlines() or ['unknown'])[0] if version else 'unknown'
+    # Preserve the title/author previously provided by the fetch extractor.
+    # pdfinfo belongs to the same Poppler installation and is optional metadata.
+    info, info_receipt = processing_receipt('pdfinfo', ['pdfinfo', '-'], min(deadline, time.monotonic()+2), input=raw)
+    meta = {'metadata_receipt': info_receipt}
+    if info is not None:
+        fields = dict(line.split(':', 1) for line in info.decode('utf-8', errors='replace').splitlines() if ':' in line)
+        for field, key in (('Title', 'title'), ('Author', 'citation_author')):
+            if fields.get(field, '').strip():
+                meta[key] = fields[field].strip()
+        if fields.get('Pages', '').strip().isdigit():
+            meta['physical_page_count'] = int(fields['Pages'].strip())
+    try:
+        texts = output.decode('utf-8').split('\f')
+    except UnicodeDecodeError:
+        receipt.update(status='error', reason='invalid_processor_output')
+        return [], receipts, meta
+    if texts and texts[-1] == '':
+        texts.pop()
+    observed = meta.get('physical_page_count')
+    if observed is not None and len(texts) != min(observed, options['max_pages'] + 1):
+        receipts.append({'processor': 'pdftotext', 'status': 'error', 'reason': 'page_count_mismatch',
+                         'physical_page_count': observed, 'extracted_page_count': len(texts)})
+    if len(texts) > options['max_pages']:
+        receipts.append({'processor': 'pdftotext', 'status': 'error', 'reason': 'page_limit'})
+        texts = texts[:options['max_pages']]
+    pages = []
+    exemplar_dir = Path(__file__).resolve().parents[2] / 'econ-writing' / 'scripts'
+    with tempfile.TemporaryDirectory() as temporary:
+        original = Path(temporary) / 'source.pdf'
+        for number, text in enumerate(texts, 1):
+            if text.strip():
+                pages.append(page_text(number, text, 'pdftotext', receipt=receipt, needs_review='\ufffd' in text))
+                continue
+            if options['ocr_language'] is None:
+                failure = {'processor': 'exemplars.extract_pdf', 'status': 'error', 'reason': 'ocr_disabled'}
+                pages.append(page_text(number, '', 'ocr', complete=False, needs_review=True, receipt=failure))
+                receipts.append(failure)
+                continue
+            if not original.exists():
+                original.write_bytes(raw)
+            single = Path(temporary) / f'page-{number}.pdf'
+            result, ocr_receipt = processing_receipt('exemplars.extract_pdf', [sys.executable, '-I', '-c', OCR_WORKER,
+                str(exemplar_dir), str(original), str(number), str(single), options['ocr_language']], deadline)
+            receipts.append(ocr_receipt)
+            locations = TextLocations()
+            try:
+                data = json.loads(result) if result is not None else {}
+                if data.get('error'):
+                    ocr_receipt.update(status='error', reason=data['error'])
+                elif result is not None:
+                    ocr_receipt['tool_version'] = data.get('tool_version', 'unknown')
+                    ocr_receipt['ocr_used'] = data['page'].get('ocr', 'unknown')
+                    for block in data['page']['blocks']:
+                        if not block['text'].strip():
+                            continue
+                        start = locations.length
+                        locations.add(block['text'])
+                        locations.locate(block['kind'], start, bbox=block['bbox'], coordinate_unit='pt')
+                        locations.add('\n\n')
+            except (ValueError, KeyError, TypeError):
+                ocr_receipt.update(status='error', reason='invalid_processor_output')
+            complete = ocr_receipt['status'] == 'ok' and bool(locations.text.strip())
+            if not complete and ocr_receipt['status'] == 'ok':
+                ocr_receipt.update(status='error', reason='empty_ocr')
+            pages.append(page_text(number, locations.text, 'ocr', locators=locations.locators,
+                                   complete=complete, needs_review=True, receipt=ocr_receipt))
+    return pages, receipts, meta
+
+
+def source_kind(raw, kind, content_type):
+    if kind != 'auto':
+        if kind not in {'text', 'html', 'pdf', 'xml', 'jats'}:
+            raise ValueError('format must be text, html, pdf, xml or jats')
+        return kind
+    media = (content_type or '').split(';')[0].lower().strip()
+    prefix = raw.removeprefix(codecs.BOM_UTF8).lstrip()[:200].lower()
+    if prefix.startswith(b'%pdf-') or media == 'application/pdf':
+        return 'pdf'
+    if media in {'text/html', 'application/xhtml+xml'}:
+        return 'html'
+    if media in {'application/xml', 'text/xml', 'application/jats+xml'} or prefix.startswith((b'<?xml', b'<article')):
+        return 'xml'
+    if media == 'text/plain':
+        return 'text'
+    return 'html'
+
+
+def extract_source(raw, kind, *, source_url=None, content_type=None, expected_doi=None, options=None):
+    """Extract a versioned derived body without altering the original bytes."""
+    if not isinstance(raw, bytes) or len(raw) > MAX_BYTES:
+        raise ValueError('original must be bytes within the source size limit')
+    opts = extraction_options(options)
+    kind = source_kind(raw, kind, content_type)
+    raw_hash = hashlib.sha256(raw).hexdigest()
+    pages, receipts, decoding, metadata, issues = [], [], None, {}, []
+    diagnostic_text = ''
+    if kind == 'pdf':
+        pages, receipts, metadata = pdf_pages(raw, opts)
+        if any(r.get('reason') == 'page_count_mismatch' for r in receipts):
+            issues.append('page_count_mismatch')
+        if receipts and receipts[0].get('reason') == 'format_mismatch':
+            issues.append('format_mismatch')
+            if b'<' in raw[:1024] or 'html' in (content_type or '').lower():
+                content, decoding = decode_source(raw, 'html', content_type, opts['charset'])
+                parser = VisibleHTML(source_url)
+                parser.feed(content)
+                parser.close()
+                diagnostic_text = parser.body.text
+                metadata['detected_format'] = 'html'
+                metadata['title'] = ''.join(parser.title_parts).strip() or None
+    else:
+        content, decoding = decode_source(raw, kind, content_type, opts['charset'])
+        issues.extend(decoding['issues'])
+        try:
+            if kind == 'html':
+                parser = VisibleHTML(source_url)
+                parser.feed(content)
+                parser.close()
+                locations = parser.body
+                metadata = parser.metadata
+                metadata['title'] = metadata.get('citation_title') or ''.join(parser.title_parts).strip() or None
+            elif kind in {'xml', 'jats'}:
+                locations, metadata = structured_xml(content)
+            else:
+                locations = TextLocations()
+                locations.add(content)
+            pages = [page_text(1, locations.text, kind, locators=locations.locators)]
+        except (ValueError, expat.ExpatError, ET.ParseError) as exc:
+            receipts.append({'processor': kind, 'status': 'error', 'reason': 'invalid_xml' if kind in {'xml', 'jats'} else 'invalid_markup'})
+    text = '\n\n'.join(page['text'] for page in pages)
+    if expected_doi and (kind in {'jats', 'xml'} or metadata.get('citation_doi')):
+        observed = metadata.get('dois', [doi_key(metadata.get('citation_doi', ''))])
+        if doi_key(expected_doi) not in observed:
+            issues.append('doi_unconfirmed_or_mismatch')
+    if metadata.get('article') and not metadata.get('body_present'):
+        issues.append('abstract_or_metadata_only')
+    headings = [page['text'][loc['start']:loc['end']].strip().lower() for page in pages
+                for loc in page['locators'] if loc['kind'] == 'heading']
+    if kind == 'html' and headings and any(h in {'abstract', '要旨', '抄録'} for h in headings) and not any(
+            re.search(r'\b(?:introduction|method|result|conclusion|identification|discussion)s?\b|序論|識別|結果', h) for h in headings):
+        issues.append('abstract_or_metadata_only')
+    if kind in {'text', 'pdf'} and len(pages) == 1 and re.search(
+            r'(?im)^\s*(?:abstract|要旨|抄録)\s*(?:[:：]|$)', text) and not re.search(
+            r'(?im)^\s*(?:\d+\.?\s+)?(?:introduction|methods?|results?|conclusion|identification|discussion|序論|識別|結果)\b', text):
+        issues.append('abstract_or_metadata_only')
+    wall = re.sub(r'\s+', ' ', text or diagnostic_text).strip()
+    headlines = [wall, metadata.get('title') or '']
+    restricted = any(re.match(r'(?:access denied|forbidden|(?:please )?(?:sign|log) in to (?:read|access)|'
+                              r'you do not have access|purchase (?:access|this article)|subscribe to (?:read|access)|'
+                              r'just a moment|verify (?:that )?you are human|アクセスが拒否|ログインが必要)', h, re.I)
+                     for h in headlines)
+    broken = any(re.match(r'(?:404(?: not found)?|page not found|internal server error)(?:\b|$)|ページが見つかりません', h, re.I)
+                 for h in headlines)
+    if restricted:
+        issues.append('access_restricted')
+    if broken:
+        issues.append('error_page')
+    if not wall:
+        issues.append('no_extractable_text')
+    if kind != 'pdf' and raw.lstrip().startswith(b'%PDF-'):
+        issues.append('format_mismatch')
+    for page in pages:
+        quality = page['quality']
+        if quality['method'] == 'ocr':
+            matched = next((check for check in opts['image_checks'] if check['page'] == page['page']
+                            and check['raw_sha256'] == raw_hash and check['text_sha256'] == page['text_sha256']), None)
+            if matched and quality['complete']:
+                quality.update(image_check=matched, needs_review=False)
+            quality['language'] = opts['ocr_language']
+    for page in pages:
+        if issues:
+            page['quality']['needs_review'] = True
+    failed = any(r['status'] != 'ok' for r in receipts)
+    # Length is only a diagnostic; a one-page notice can be genuine evidence.
+    cjk = len(re.findall(r'[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]', text))
+    short = len(wall) < 200 and cjk < 40
+    short_check = opts['short_verification']
+    short_loc = short_check['locator'] if short_check else None
+    valid_locator = short_loc and 1 <= short_loc['page'] <= len(pages) and (
+        0 <= short_loc['start'] < short_loc['end'] <= len(pages[short_loc['page']-1]['text'])
+        and short_check['text_sha256'] == pages[short_loc['page']-1]['text_sha256'])
+    verified_short = bool(short and short_check and valid_locator and short_check['raw_sha256'] == raw_hash
+                          and not issues and not failed and not any(p['quality']['needs_review'] for p in pages))
+    if restricted:
+        validity = 'restricted'
+    elif broken or not pages or 'format_mismatch' in issues or (not wall and kind != 'pdf'):
+        validity = 'error'
+    elif issues or failed or any(p['quality']['needs_review'] for p in pages):
+        validity = 'needs_review'
+    elif short:
+        validity = 'short'
+    else:
+        validity = 'valid'
+    return {'kind': kind, 'raw_sha256': raw_hash, 'extractor_version': EXTRACTOR_VERSION,
+            'document_validity': validity, 'issues': issues, 'decoding': decoding, 'metadata': metadata,
+            'verified_short': verified_short, 'short_verification': short_check if verified_short else None,
+            'receipts': receipts, 'options': opts, 'pages': pages,
+            'evidence_allowed': not issues and bool(pages), 'complete': bool(pages) and not failed,
+            'text': text}
+
+
+def pages_from_bytes(raw, kind, **kwargs):
+    """Compatibility wrapper for callers that only need ordered page strings."""
+    result = extract_source(raw, kind, **kwargs)
+    if result['document_validity'] == 'error':
+        raise ValueError('source extraction failed: ' + str(result['issues'] or result['receipts']))
+    return [page['text'] for page in result['pages']]
+
+
+def page_evidence_allowed(extraction, page):
+    quality = page.get('quality', {})
+    return (extraction.get('evidence_allowed', True) and quality.get('complete', True)
+            and not quality.get('needs_review', False) and bool(page['text'].strip()))
+
+
+def current_observation(evidence, pages, extraction):
+    page = evidence['page']
+    if type(page) is not int or not 1 <= page <= len(pages):
+        return False
+    row = pages[page-1]
+    start, end = evidence['start'], evidence['end']
+    if not (type(start) is int and type(end) is int and 0 <= start < end <= len(row['text'])):
+        return False
+    text = row['text'][start:end]
+    return (page_evidence_allowed(extraction, row) and evidence['source_id'] == row['source_id']
+            and evidence['text_sha256'] == row['text_sha256'] and evidence['quote'] == text
+            and evidence['quote_sha256'] == hashlib.sha256(text.encode('utf-8')).hexdigest())
+
+
+def checked_page_rows(rows):
+    if (not isinstance(rows, list) or any(not isinstance(page, dict) or page.get('page') != i + 1
+            or not isinstance(page.get('text'), str)
+            or hashlib.sha256(page['text'].encode('utf-8')).hexdigest() != page.get('text_sha256')
+            for i, page in enumerate(rows))):
+        raise ValueError('reused page hashes do not match text')
+    for page in rows:
+        if page.get('text_path') and Path(page['text_path']).is_file():
+            if Path(page['text_path']).read_bytes() != page['text'].encode('utf-8'):
+                raise ValueError('reused page file has conflicting bytes')
+
+
+def retain_pages(owner, directory, pages, ident=None):
+    """Retain original page hashes and stable IDs; never overwrite different bytes."""
+    checked_page_rows(pages)
+    for page in pages:
+        page_bytes = page['text'].encode('utf-8')
+        retained = Path(page['text_path']) if page.get('text_path') else None
+        if retained is not None and retained.is_file():
+            page_path = retained
+        else:
+            page_path = directory / 'pages' / (page['text_sha256'] + '.txt')
+            if page_path.exists() and page_path.read_bytes() != page_bytes:
+                raise ValueError('content-addressed page has conflicting bytes')
+            if not page_path.exists():
+                owner.atomic_write(page_path, page_bytes)
+        if ident is not None:
+            page['source_id'] = hashlib.sha256((ident + '\0' + str(page['page'])).encode()).hexdigest()
+        page['text_path'] = str(page_path.resolve())
+
+
+def extraction_digest(extraction, pages):
+    identity = {**extraction, 'pages': [{k: p[k] for k in ('page', 'text_sha256', 'quality', 'locators')}
+                                       for p in pages]}
+    return hashlib.sha256(json.dumps(identity, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
 
 
 def design_proposition(claim):
@@ -583,22 +1181,27 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
     if (set(selection.get('facets', [])) - facet_names or set(selection.get('kinds', [])) - kinds
             or set(selection.get('relation_kinds', [])) - (relation_kinds | {'author_code', 'replication'})):
         raise ValueError('selection contains an unknown kind or facet')
-    prior_docs, old_pages = {}, {}
+    prior_docs, old_extractions = {}, {}
     if reuse is not None:
         prior = read_record(reuse)
         if prior.get('kind') != 'local_corpus' or not isinstance(prior.get('documents'), list):
             raise ValueError('reuse requires a local corpus source record')
+        if _corpus_hash(prior['documents'], prior.get('schema_version')) != prior.get('corpus_sha256'):
+            raise ValueError('reuse corpus contents differ from corpus_sha256')
         for row in prior['documents']:
             if row['id'] in prior_docs:
                 raise ValueError('reuse contains duplicate document IDs')
             prior_docs[row['id']] = row
-            if row.get('extractor_version') == EXTRACTOR_VERSION and row.get('raw_sha256') is not None:
-                old_pages[(row['format'], row['raw_sha256'])] = row['pages']
+            if (row.get('extractor_version') == EXTRACTOR_VERSION and row.get('raw_sha256') is not None
+                    and row.get('extraction', {}).get('complete')):
+                key = (row['format'], row['raw_sha256'], json.dumps(row['extraction_options'], sort_keys=True),
+                       json.dumps(row['extraction_context'], sort_keys=True))
+                old_extractions[key] = row
     documents, passages, propositions, ids = [], [], [], set()
     for doc in spec['documents']:
         if (not isinstance(doc, dict) or not {'id', 'path', 'format'} <= set(doc)
                 or set(doc) - {'id', 'path', 'format', 'propositions', 'relations', 'uses', 'metadata', 'paper_id', 'version',
-                               'research_selection', 'reading_observations'}):
+                               'research_selection', 'reading_observations', 'extraction_options'}):
             raise ValueError('document requires id, path and format with optional annotations and metadata')
         ident = doc['id']
         if not isinstance(ident, str) or not ident.strip() or ident in ids:
@@ -608,6 +1211,8 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
         if missing and doc['path'] is not None:
             raise ValueError('metadata-only document cannot claim an original body path')
         path = None if missing else Path(doc['path']).resolve()
+        if path is not None and path.stat().st_size > owner.MAX_BYTES:
+            raise ValueError('document exceeds size limit')
         raw = None if missing else path.read_bytes()
         if raw is not None and len(raw) > owner.MAX_BYTES:
             raise ValueError('document exceeds size limit')
@@ -621,13 +1226,9 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
         version = doc.get('version', metadata.get('version', old_version))
         if version is not None and (not isinstance(version, str) or not version.strip()):
             raise ValueError('document version must be a nonempty string')
-        same = bool(previous and previous['raw_sha256'] == raw_hash and old_version == version
-                    and previous['format'] == doc['format'] and previous.get('extractor_version') == EXTRACTOR_VERSION)
-        if (previous and not same and (previous.get('raw_sha256') is not None or
-                any(previous.get(key) for key in ('propositions', 'relations', 'uses')))
-                and any(key not in doc for key in ('propositions', 'relations', 'uses'))):
-            raise ValueError('changed document or edition requires explicit propositions, relations and uses')
-        if same or (previous and previous.get('raw_sha256') is None and old_version == version):
+        same_original = bool(previous and previous['raw_sha256'] == raw_hash and old_version == version
+                             and previous['format'] == doc['format'])
+        if same_original or (previous and previous.get('raw_sha256') is None and old_version == version):
             metadata = {**previous.get('metadata', {}), **metadata}
         if previous:
             old_publication = {key: previous.get('metadata', {}).get(key) for key in PUBLICATION_FIELDS}
@@ -644,35 +1245,45 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
             paper_id = owner.normalize_doi(metadata['doi']) if metadata.get('doi') else ident
         if not isinstance(paper_id, str) or not paper_id.strip():
             raise ValueError('paper_id must be a nonempty string')
-        key = (doc['format'], raw_hash)
-        reused = key in old_pages
+        options = extraction_options(doc.get('extraction_options', previous.get('extraction_options') if previous else None))
+        context = {'source_url': metadata.get('url'), 'content_type': metadata.get('content_type'),
+                   'expected_doi': metadata.get('doi')}
+        key = (doc['format'], raw_hash, json.dumps(options, sort_keys=True), json.dumps(context, sort_keys=True))
+        reused = key in old_extractions
         if missing:
             page_rows = []
+            extraction = {'document_validity': None, 'issues': ['original_missing'], 'complete': False,
+                          'evidence_allowed': False}
         elif reused:
-            page_rows = copy.deepcopy(old_pages[key])
-            if (not isinstance(page_rows, list) or any(not isinstance(page, dict) or page.get('page') != i + 1
-                    or not isinstance(page.get('text'), str)
-                    or hashlib.sha256(page['text'].encode()).hexdigest() != page.get('text_sha256')
-                    for i, page in enumerate(page_rows))):
-                raise ValueError('reused page hashes do not match text')
+            old = old_extractions[key]
+            page_rows = copy.deepcopy(old['pages'])
+            checked_page_rows(page_rows)
+            extraction = copy.deepcopy(old['extraction'])
+            if extraction_digest(extraction, page_rows) != old.get('extraction_sha256'):
+                raise ValueError('reused extraction metadata differs from extraction hash')
         else:
-            page_rows = [{'page': i + 1, 'text': text, 'text_sha256': hashlib.sha256(text.encode()).hexdigest()}
-                         for i, text in enumerate(pages_from_bytes(raw, doc['format']))]
-        for page in page_rows:
-            page_bytes = page['text'].encode('utf-8')
-            retained = Path(page['text_path']) if reused and page.get('text_path') else None
-            if retained is not None and retained.is_file():
-                if retained.read_bytes() != page_bytes:
-                    raise ValueError('reused page file has conflicting bytes')
-                page_path = retained
-            else:
-                page_path = directory / 'pages' / (page['text_sha256'] + '.txt')
-                if page_path.exists() and page_path.read_bytes() != page_bytes:
-                    raise ValueError('content-addressed page has conflicting bytes')
-                if not page_path.exists():
-                    owner.atomic_write(page_path, page_bytes)
-            page['source_id'] = hashlib.sha256((ident + '\0' + str(page['page'])).encode()).hexdigest()
-            page['text_path'] = str(page_path.resolve())
+            extraction = extract_source(raw, doc['format'], options=options, **context)
+            page_rows = extraction.pop('pages')
+            extraction.pop('text')
+        if same_original:
+            checked_page_rows(previous['pages'])
+        same = same_original and [p['text_sha256'] for p in previous['pages']] == [p['text_sha256'] for p in page_rows]
+        if (previous and not same and (previous.get('raw_sha256') is not None or
+                any(previous.get(k) for k in ('propositions', 'relations', 'uses')))
+                and any(k not in doc for k in ('propositions', 'relations', 'uses'))):
+            raise ValueError('changed document or extraction requires explicit propositions, relations and uses')
+        retain_pages(owner, directory, page_rows, ident)
+        extraction_sha256 = extraction_digest(extraction, page_rows)
+        history = copy.deepcopy(previous.get('extraction_history', []) if previous else [])
+        if previous and previous.get('raw_sha256') is not None and extraction_sha256 != previous.get('extraction_sha256'):
+            history.append({'extractor_version': previous.get('extractor_version'), 'raw_sha256': previous['raw_sha256'],
+                            'source_version': previous.get('version'), 'format': previous['format'],
+                            'extraction_sha256': previous.get('extraction_sha256'), 'extraction': previous.get('extraction'),
+                            'pages': [{k: p[k] for k in ('page', 'source_id', 'text_sha256', 'text_path', 'locators', 'quality') if k in p}
+                                      for p in previous['pages']],
+                            'annotations': {k: copy.deepcopy(previous[k]) for k in ('propositions', 'relations', 'uses', 'research_selection')
+                                            if k in previous}})
+        available = any(page_evidence_allowed(extraction, page) for page in page_rows)
         props = copy.deepcopy(doc.get('propositions', previous.get('propositions', []) if same else []))
         relations = copy.deepcopy(doc.get('relations', previous.get('relations', []) if same else []))
         uses = copy.deepcopy(doc.get('uses', previous.get('uses', []) if same else []))
@@ -688,9 +1299,12 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
                     or not isinstance(research_selection['authority'], str)
                     or research_selection['status'] == 'adopted' and not research_selection['authority'].strip()):
                 raise ValueError('research selection requires status, reason, actor and adoption authority')
+            if research_selection['status'] == 'adopted' and not available and not missing:
+                raise ValueError('adopted source requires an original page cleared for evidence')
         observations = copy.deepcopy(previous.get('reading_observations', []) if previous else [])
         for observation in observations:
-            observation['current'] = (observation['raw_sha256'] == raw_hash and observation.get('version') == version)
+            observation['current'] = (observation['raw_sha256'] == raw_hash and observation.get('version') == version
+                and all(current_observation(e, page_rows, extraction) for e in observation['evidence']))
         supplied = doc.get('reading_observations', [])
         if not isinstance(supplied, list):
             raise ValueError('reading observations must be a list')
@@ -709,6 +1323,8 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
                         or not 0 <= start < end <= len(page_rows[page-1]['text'])):
                     raise ValueError('reading observation falls outside extracted text')
                 source = page_rows[page-1]
+                if not page_evidence_allowed(extraction, source):
+                    raise ValueError('reading evidence requires an original page cleared for evidence')
                 quote = source['text'][start:end]
                 locator.update(source_id=source['source_id'], text_sha256=source['text_sha256'], quote=quote,
                                quote_sha256=hashlib.sha256(quote.encode('utf-8')).hexdigest())
@@ -816,6 +1432,8 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
             if (any(type(v) is not int for v in (page, start, end)) or not 1 <= page <= len(page_rows)
                     or not 0 <= start < end <= len(page_rows[page-1]['text'])):
                 raise ValueError('evidence locator falls outside extracted text')
+            if not page_evidence_allowed(extraction, page_rows[page-1]):
+                raise ValueError('evidence page requires extraction or original-image review before adoption')
             if kind != 'use':
                 source = page_rows[page-1]
                 quote_text = source['text'][start:end]
@@ -831,6 +1449,8 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
             propositions.append({'document_id': ident, 'paper_id': paper_id, 'version': version,
                                  'raw_sha256': raw_hash, **claim})
         for page in page_rows:
+            if not page_evidence_allowed(extraction, page):
+                continue
             text = page['text']
             for match in re.finditer(r'\S(?:.*?\S)?(?=\n[ \t]*\n|\s*\Z)', text, re.S):
                 for start in range(match.start(), match.end(), 1200):
@@ -841,7 +1461,12 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
                           'path': str(path) if path is not None else None, 'format': doc['format'], 'raw_sha256': raw_hash,
                           'bytes': len(raw) if raw is not None else None,
                           'extractor_version': EXTRACTOR_VERSION, 'pages': page_rows, 'reused': reused,
-                          'propositions': props, 'relations': relations, 'uses': uses, 'body_status': 'missing' if missing else 'available'}
+                          'propositions': props, 'relations': relations, 'uses': uses,
+                          'body_status': 'missing' if missing else 'available' if available else 'unavailable',
+                          'document_validity': extraction['document_validity'], 'extraction': extraction,
+                          'extraction_options': options, 'extraction_context': context, 'extraction_sha256': extraction_sha256}
+        if history:
+            document['extraction_history'] = history
         if research_selection is not None: document['research_selection'] = research_selection
         if observations: document['reading_observations'] = observations
         documents.append(document)
@@ -861,8 +1486,6 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
         priority_result = rank_studies({'documents': documents}, spec['search_priority'], as_of, spec['limit'])
         priority_order = _priority_document_order(priority_result)
         priority_documents = set(priority_order)
-    if not passages and not any(doc['format'] == 'metadata' for doc in documents):
-        raise ValueError('documents contain no extractable passages')
     selected = []
     for claim in propositions:
         document = by_id[claim['document_id']]
@@ -887,6 +1510,7 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
     terms = list(dict.fromkeys(tokenize(spec['query'])))
     if not terms: raise ValueError('query has no lexical terms')
     ranked_documents = [{'document_id': doc['id'], 'body_status': doc['body_status'],
+                         'document_validity': doc['document_validity'],
                          **({'research_selection': doc['research_selection']} if 'research_selection' in doc else {})}
                         for doc in documents]
     bibliography_fields = {'title', 'authors', 'year', 'doi', 'jel', 'keywords', 'citation_key', 'abstract'}
@@ -915,8 +1539,6 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
                 if frequency:
                     score += math.log(1 + (len(tokens)-df[term]+.5)/(df[term]+.5))*frequency*2.2/(frequency+1.2*(.25+.75*len(words)/mean))
             row['bm25'] = score
-    if not selection and rank_statistics[0][1] == 0 and not any(doc['format'] == 'metadata' for doc in documents):
-        raise ValueError('corpus has no lexical tokens')
     passages.sort(key=lambda row: (-row['bm25'], row['document_id'], row['page'], row['start']))
     selected.sort(key=lambda row: (-row['bm25'], row['document_id'], row['id']))
     document_scores = {row['document_id']: row['bm25'] for row in ranked_documents}
@@ -980,7 +1602,8 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
     relations_changed = [doc['id'] for doc in documents if doc['id'] in prior_docs
                          and doc['relations'] != prior_docs[doc['id']]['relations']]
     changed_documents = {doc['id'] for doc in documents if doc['id'] in prior_docs and (
-        (doc['raw_sha256'], doc.get('version')) != (prior_docs[doc['id']]['raw_sha256'], prior_docs[doc['id']].get('version')))}
+        (doc['raw_sha256'], doc.get('version'), doc.get('extraction_sha256')) !=
+        (prior_docs[doc['id']]['raw_sha256'], prior_docs[doc['id']].get('version'), prior_docs[doc['id']].get('extraction_sha256')))}
     whole_documents = changed_documents | set(relations_changed) | (prior_docs.keys() - by_id.keys())
     affected_ids = altered | (before.keys() - after.keys()) | (after.keys() - before.keys())
     changed_documents.update(unit_owners[key] for key in affected_ids if unit_owners[key] in prior_docs)
@@ -1007,7 +1630,7 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
                    doc['metadata'].get(key) != prior_docs[doc['id']].get('metadata', {}).get(key) for key in PUBLICATION_FIELDS)]}
     source_use = []
     for doc in documents:
-        if doc['format'] == 'metadata' or doc['id'] not in selected_docs or proposition_filter and not any(
+        if doc['body_status'] != 'available' or doc['id'] not in selected_docs or proposition_filter and not any(
                 claim['document_id'] == doc['id'] for claim in delivered):
             continue
         claims = [claim for claim in delivered if claim['document_id'] == doc['id']]
@@ -1045,7 +1668,8 @@ def _corpus_hash(documents, version=2):
     if version == 2:
         fields = ('id', 'paper_id', 'version', 'raw_sha256', 'propositions', 'relations', 'uses')
         identity = [{**{key: doc[key] for key in fields},
-                     **({'research_selection': doc['research_selection']} if 'research_selection' in doc else {})}
+                     **({'research_selection': doc['research_selection']} if 'research_selection' in doc else {}),
+                     **({'extraction_sha256': doc['extraction_sha256']} if 'extraction_sha256' in doc else {})}
                     for doc in documents]
         encoded = json.dumps(identity, sort_keys=True, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
     elif version in (None, 1):
@@ -1068,6 +1692,9 @@ def verified_corpus_record(path, expected_sha256):
     documents = record['documents']
     if len({d['id'] for d in documents}) != len(documents):
         raise ValueError('corpus contains duplicate document IDs')
+    for doc in documents:
+        if 'extraction_sha256' in doc and extraction_digest(doc['extraction'], doc['pages']) != doc['extraction_sha256']:
+            raise ValueError('corpus extraction metadata differs from extraction hash')
     if _corpus_hash(documents, record.get('schema_version')) != record.get('corpus_sha256'):
         raise ValueError('corpus contents differ from corpus_sha256')
     return record, actual_record
@@ -1093,6 +1720,10 @@ def corpus_view(path, expected_sha256, *, limit=20, document_ids=None, as_of=Non
         metadata = doc.get('metadata', {})
         rows.append({'document_id': ident, 'paper_id': doc.get('paper_id'), 'version': doc.get('version'),
                      'raw_sha256': doc.get('raw_sha256'), 'body_status': doc.get('body_status'),
+                     'document_validity': doc.get('document_validity'), 'extractor_version': doc.get('extractor_version'),
+                     'extraction_issues': doc.get('extraction', {}).get('issues', []),
+                     'page_quality': [{'page': p['page'], 'text_sha256': p['text_sha256'], **p.get('quality', {}),
+                                       'evidence_allowed': page_evidence_allowed(doc.get('extraction', {}), p)} for p in doc['pages']],
                      'title': metadata.get('title'), 'authors': metadata.get('authors', []), 'doi': metadata.get('doi'),
                      'url': metadata.get('url'), 'journal': metadata.get('journal', metadata.get('container_title')),
                      'publication': publication_details(metadata, as_of), 'page_count': len(doc['pages']),
@@ -1123,11 +1754,12 @@ def corpus_passage(path, expected_sha256, document_id, page, start=None, end=Non
     matches = [row for row in record['documents'] if row['id'] == document_id]
     if len(matches) != 1:
         raise ValueError('selected document ID does not exist')
-    result = verified_passage(matches[0], page, start, end)
+    result = verified_passage(matches[0], page, start, end, require_evidence=False)
     if result['end'] - result['start'] > max_chars:
         raise ValueError('selected passage exceeds max_chars; select explicit start and end offsets')
     return {'record_sha256': digest, 'corpus_sha256': record['corpus_sha256'], 'passage': result,
-            'reading_status': 'returned_source_range', 'reading_observation_written': False}
+            'reading_status': 'returned_source_range' if result.get('evidence_allowed', True) else 'returned_unverified_range',
+            'reading_observation_written': False}
 
 
 def load_corpus_record(path, expected_sha256, *, proposition_ids=None, as_of=None):

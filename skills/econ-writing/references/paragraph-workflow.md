@@ -324,3 +324,155 @@ not a single sentence intent.
 An unmatched reported quotation remains an import finding; a separately
 reported estimate or source is not merged into the manuscript. Use existing
 G1a procedures to adopt any proposed requirement change before editing.
+
+## G2b. Sentence function and essential passages
+
+In the explicitly selected detailed or import path, review the finalized unit
+against its frozen intent, the preceding sentence, its paragraph's designed
+proposition, requirements, argument nodes and source passages. Recover what the
+sentence adds to the reader's knowledge. A connective supplies a clue to the
+relation, not its interpretation.
+
+The vocabulary in `harness/paragraph.schema.json` (`$defs.AnnotationVocabulary`)
+records each term's definition, origin, source reference and reviewed version.
+`sentence_annotation.vocabulary_snapshot(state, revision=...)` combines the
+built-in ERS definitions with revisions of project terms. The built-in terms
+are ERS classifications informed by its argument and review contracts; they
+are not claimed as verbatim literary taxonomies. For vocabulary derived from
+a published or private source, use the corresponding origin and cited version.
+
+| Field | Record and check |
+| --- | --- |
+| `relation` | Choose one of paragraph_start, inference, contrast, concession, addition, restatement, explanation, sequence, transition. Compare the actual preceding proposition with the current one; a contrast uses the same comparison basis and an inference requires a supporting premise. At the start of a paragraph, leave the predecessor empty. |
+| `roles` | Ordered question, assumption, definition, identification, mechanism, evidence, estimate, interpretation, comparison, implication. Place the primary function first; compare secondary functions against the increment in reader knowledge. Three or more roles prompt consideration of a split. Preserve conditions and conclusions that must be read together. |
+| `techniques` | Choose the observed explanatory move, such as explicit_relation, matched_contrast, counterexample, distinction, alternative_mechanism or bound_interpretation. Open terms prompt review of the definition; do not invent a technique to fill the list. |
+| `importance` | Core if omission would lose the proposition or a determining condition, otherwise supporting. The core view retains necessary support and reports the reason. |
+| References | Name the preceding sentence, current paragraph and design hash, requirement IDs and requirements hash, argument node IDs, source references and unit dependencies. For an estimate include the saved-result ID, target and unit; include the statistic ID and value when needed to distinguish saved entries. |
+
+Use the annotation transaction with the current state hash. An adopted label
+has an explicit reason and reviewed version; a proposed label remains a
+candidate, and an unknown label records the absence of a defensible
+classification rather than forcing an assignment. These labels concern
+communicative functions. A wrong label is not evidence of a scientific error.
+
+```python
+state = run.state["sentence_annotations"]
+binding = run.contract_binding("p1")
+unit = units.current(state)["units"]["estimate-1"]
+run.apply_unit_change(
+    {"op": "annotate", "unit_id": "estimate-1", "annotation": {
+        "relation": "paragraph_start", "roles": ["estimate", "interpretation"],
+        "importance": "core", "techniques": ["bound_interpretation"],
+        "label_status": "proposed",
+        "reason": "Reports the saved LATE for compliers in the study sample.",
+        "predecessor_id": None,
+        "paragraph_ref": {"paragraph_id": "p1",
+                          "blueprint_sha256": binding["blueprint_sha256"]},
+        "requirements_refs": [{"requirement_id": "req-1",
+                               "requirements_sha256": binding["requirement_sha256"]}],
+        "argument_node_ids": ["n1"], "source_refs": ["result:iv-1"],
+        "depends_on": [], "reviewed_version": unit["generation"] + 1,
+        "binding": binding,
+        "estimate": {"result_id": "iv-1", "target": "Compliers", "unit": "points"},
+        "necessity": ["population"]
+    }}, expected_sha256=units.state_hash(state))
+```
+
+Use the actual source names, generations and design/requirements hashes from
+the run. A classification transaction creates a new unit generation; a
+subsequent change to the unit or its context calls for review against the new
+version. Use the same transaction with corrected labels; the historical
+classification and reason remain recoverable. Use `register-vocabulary`
+with `entries` for additions in the `project:` namespace, including each
+entry's category, definition, origin_kind, source_ref and reviewed_version.
+Do not change built-in claim types or the existing prose-rule dictionary.
+An unregistered relation or role and an invalid importance are contract
+errors. An unregistered technique is a classification candidate.
+
+For each supporting sentence, ask what the reader could no longer establish
+if it were omitted. A local average treatment effect needs its complier
+population and identifying conditions; a policy estimate needs its interval
+or other precision evidence; a claim about regulatory timing needs the
+institutional source; a counterfactual needs its equilibrium restrictions.
+Mark these as indispensable with the appropriate necessity and dependency
+references. Count core and supporting sentences per paragraph and inspect
+paragraphs without a core or with many supporting sentences. Counts guide
+review; they are not quality thresholds. Include necessary supporting text
+rather than removing evidence to improve the ratio.
+Use `run.core_reading_view(paragraph_ids)` to see the retained text, retained
+and omitted unit IDs, retention reasons, core/supporting counts and findings.
+The view does not change the manuscript; unknown or stale classifications
+remain in the view.
+For a saved checkpoint, read this view without changing the state:
+
+```sh
+python harness/paragraph.py core-view --state writing/paragraph-state.json --paragraph-id p1
+```
+
+Repeat `--paragraph-id` to select multiple paragraphs; omit it to view all.
+
+Annotate headings, tables, figures, display equations, code and footnotes
+with their block kind, reader_gain, supported claim IDs, source references,
+importance, dependencies, classification reason and reviewed version. Bind
+a figure or table to the adopted result or exhibit reference supplied by the
+existing result-artifact composition context. An equation explains the
+derivation it supports, code enables a named reproducibility check, and a
+footnote clarifies the comparison, institution or source its parent uses.
+A block is not a prose sentence; its purpose and references, rather than a
+sentence relation, determine its contribution.
+
+## G3a. Diagnose the detailed manuscript before proposing repairs
+
+Freeze the current original text, unit generations, intent, requirement,
+design, source and argument bindings. Review the increment stated by each
+intent and compare it with the exact text that realizes it. If another
+sentence supplies the intended comparison or premise, identify that unit
+and the quotation. If the intent itself repeats prior information or
+cannot answer a question, return the finding to the appropriate requirement
+or paragraph design.
+
+Inspect the argument's reverse outline against the design. Review each
+heading with the core passages beneath it and their roles, including titles
+against the central question. For every requirement, identify the sentence,
+caption, appendix passage or note that carries it. A passage without a
+requirement or argument link merits a question about its function, not an
+automatic deletion. Distinguish repetition of the same informational gain
+from the necessary restatement of an estimand, assumptions or variable
+definition in a new comparison. Record predecessor and successor
+propositions when evaluating the connection. For an inference from a
+correlation, inspect the identifying evidence rather than substituting a
+stronger connective.
+
+Use the existing R1/R2 prose-review report for surface and structural
+candidates. Bind each candidate to its current unit generation and original
+quotation; retain the original source coordinates, the excluded spans and
+the reason a proposed edit is blocked. The source view, lexical dictionary
+and structural rules stay with their existing owners. A mechanical candidate
+is a prompt for review, not its resolution.
+
+Freeze the diagnostic record first with
+`run.freeze_writing_diagnosis(paragraph_ids, assessments=..., project=...,
+path=..., genre=..., outline=...)`. The assessment rows name the kind
+(e.g. intent-increment, intent-realization, primary-role, role-overload,
+requirement-coverage, argument-coverage, repetition, connection or heading),
+the target {start, end, quote}, reason and evidence. Record related passages
+in evidence.related_targets and a reason for a necessary exception in
+evidence.exception_reason. These positions are Unicode offsets in the
+joined original paragraphs, not the rendered display. Pass the current
+reverse outline when available, or use the existing reverse-outline host
+and observer via the host and observe arguments. Do not include repair
+wording in the diagnostic assessment. Work from the returned diagnosis IDs
+and checksum before
+generating repairs. `run.record_writing_proposals(diagnosis_sha256, proposals)`
+records one to three options per cited diagnosis (two or three for a
+heading), the zero-based recommended_index, recommendation_reason and
+options with replacement, reason and preservation (claim_ids, source_refs
+and meaning_changed: false) of the affected claims and sources. Use a null
+replacement for an inspection or planning option that does not propose new
+text. The repair options are separate records and do not modify the
+diagnosed text. Check
+`run.writing_diagnosis_current(record)` before using the record after an
+edit or design change. A changed input requires a new diagnosis rather than
+reattributing the prior findings to new text. The existing LocalReview
+contract continues to handle ordinary short passages and the substantive
+review of established economic claims.

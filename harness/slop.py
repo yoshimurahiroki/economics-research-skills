@@ -560,24 +560,265 @@ def text_reading_context(source, start):
     return False
 
 
-def semantic_matches(source, rules, spans):
+ACADEMIC_MAIL_GENRES = frozenset(('coauthor_request', 'referee_correspondence'))
+# A number alone (an observation year, table number or sample size) is not
+# evidence of an evaluation. These are clues to a stated comparison, not a
+# verification of the estimate or of the underlying causal claim.
+ACADEMIC_EFFECT = re.compile(
+    r'推定(?:値|係数|差|結果)?|係数|効果(?:量)?|標準誤差|信頼区間|厚生|便益|費用|'
+    r'賃金|雇用|所得|価格|売上|利益|生産性|確率|弾力性|税収|失業|参入率|死亡率|支出|比率|'
+    r'標本数|回答数|調査規模|推定対象数')
+ACADEMIC_MAGNITUDE = re.compile(
+    r'[−+\-]?[0-9０-９]+(?:[.．][0-9０-９]+)?[ \t]*(?:[%％]|ポイント|倍|割|円|万円|億円|人|件|単位)|'
+    r'(?:係数|効果量|推定値|標準誤差|差|ATT|ATE|ITT|LATE)[ \t]*(?:は|が|[:：=＝])?[ \t]*[−+\-]?[0-9０-９]+(?:[.．][0-9０-９]+)?|'
+    r'[0-9０-９]+[.．][0-9０-９]+[ \t]*(?:から|に|だけ|の差)')
+ACADEMIC_COMPARISON = re.compile(
+    r'より|比べ|比較|に対し|対照群|処置群|基準(?:年|値)|前年比|前期比|差は|差が|'
+    r'増(?:加|え)|減(?:少|っ)|低下|上昇|高(?:い|く|ま)|下(?:が|げ)|上(?:が|げ)|'
+    r'縮小|拡大|最大|最小|順位|第[一二三四五六七八九十0-9]+位')
+ACADEMIC_IDENTIFICATION = re.compile(
+    r'無作為割付|ランダム割付|ランダム化(?:比較)?実験|自然実験|差の差(?:法)?|操作変数(?:法)?|'
+    r'回帰不連続(?:デザイン)?|識別(?:仮定|条件|した)|外生(?:的)?変動|\b(?:RCT|DID|RDD|IV)\b', re.I)
+ACADEMIC_CITATION = re.compile(r'\[@[^\]\n]+\]|[（(][^）)\n]{1,70}(?:19|20)\d{2}[a-z]?[^）)\n]{0,30}[）)]|'
+                               r'表\s*\d+|図\s*\d+')
+ACADEMIC_HEADINGS = re.compile(
+    r'(?m)^[ \t]*#{1,6}[ \t]+(?P<md>[^\n]+?)\s*$|'
+    r'^[ \t]*\\(?:sub)*section\*?(?:\[[^\]\n]*\])?\{(?P<tex>[^{}\n]+)\}[ \t]*$')
+ACADEMIC_PLAIN_TEX_HEADING = re.compile(
+    r'\\(?:sub)*section\*?(?:\[[^\]\n]*\])?\{(?P<title>[^{}$\\\x60「」『』<>\n]+)\}')
+ACADEMIC_CLASSIFICATION = re.compile(
+    r'(?:に該当する|に当たる|にあたる|に分類される|の一種である|に属する|'
+    r'(?:区分|分類|制度|契約|財|モデル|推定量|推定対象|均衡|仮説|事例)(?:である|だ))\s*$')
+ACADEMIC_UNCERTAIN = re.compile(
+    r'(?:可能性がある|(?:不確実|仮説段階|推測|予測)(?:である|だ)|'
+    r'と考えられる|と推測される|だろう|かもしれない)\s*$')
+ACADEMIC_CLAUSE_BREAK = re.compile(r'[、，,][ \t]*(?:しかし|だが|一方|ところが|他方|それでも|'
+                                   r'また|なお|その一方で)|(?:[たるい]が|ものの|けれども?|けど)[、，,]|[；;]')
+ACADEMIC_POLITE = re.compile(
+    r'^(?:お世話になっております|お疲れ様(?:です|でした)|こんにちは|こんばんは|'
+    r'承知(?:しました|いたしました)|かしこまりました|'
+    r'ご(?:質問|指摘|確認|返信|連絡)ありがとうございます|'
+    r'ご確認(?:のほど)?(?:よろしく)?お願いいたします|'
+    r'どうぞよろしくお願いいたします|(?:ご)?参考になれば幸い(?:です|に存じます)?|'
+    r'お役に立てれば幸い(?:です|に存じます)?|よろしくお願(?:い|ひ)(?:い)?たします|'
+    r'ご検討(?:のほど)?よろしくお願いいたします)[。．！! \t]*$')
+ACADEMIC_RESEARCH_OFFER = re.compile(
+    r'(?:必要であれば|必要なら|必要でしたら|ご希望があれば|ご要望があれば|よろしければ)'
+    r'[^。．！？\n]{0,45}(?:推定|再推定|再計算|追加検証|頑健性|'
+    r'ロバストネス|原稿|識別|標準誤差|データ|集計|表\s*\d+)[^。．！？\n]{0,45}'
+    r'(?:実施|送付|共有|提出|確認|修正|再現|報告|計算|推定|作成|提供|追加)(?:します|いたします)')
+
+
+class AcademicLexicalContext:
+    """Context for ambiguous lexical hits with coordinates in the R1 source.
+
+    Rule triggers and literal exceptions live in the dictionary. The few
+    checks needing neighbouring prose (genre, heading body, evidence) use
+    this shared, read-only context. No inference or evidence is manufactured.
+    """
+
+    def __init__(self, source, spans, genre=None, required_headings=(), selection=None):
+        self.source = source
+        self.spans = spans
+        self.ends = [right for _, right in spans]
+        # Keep quantities/citations as textual clues. Never count a number in
+        # a code block, quoted passage, URL or formula as supporting evidence.
+        self.visible = mask_spans(source, [(left, right) for left, right in spans
+                                           if not self.evidence_token(source[left:right])])
+        self.boundaries = [0] + [m.end() for m in re.finditer(
+            r'\n|[。！？!?]|(?<!\d)[.．]|[.．](?!\d)', self.visible)] + [len(source)]
+        self.genre = genre
+        self.required_headings = required_headings
+        self.selection = selection
+        self._heading_matches = None
+        self._genre_info = None
+
+    @staticmethod
+    def evidence_token(text):
+        match = TOKEN.fullmatch(text)
+        return match is not None and match.lastgroup in ('quantity', 'citation')
+
+    def genre_info(self):
+        if self._genre_info is None:
+            genres = structure_genres()
+            explicit = self.selection.get('genre') if self.selection is not None else self.genre
+            try:
+                self._genre_info = genres.identify_genre(explicit, manuscript=self.source)
+            except (ValueError, json.JSONDecodeError):
+                self._genre_info = {'genre': None, 'provenance': 'unknown'}
+        return self._genre_info
+
+    def sentence(self, start, end):
+        left = self.boundaries[bisect_right(self.boundaries, start) - 1]
+        right = self.boundaries[min(bisect_left(self.boundaries, end), len(self.boundaries) - 1)]
+        # A hit reaching a sentence stop belongs to that sentence.
+        return left, right, self.visible[left:right]
+
+    def details(self, start, end):
+        left, right, _ = self.sentence(start, end)
+        return self.source[max(left, start - 180):min(right, end + 180)].strip()
+
+    @staticmethod
+    def measured_comparison(text):
+        return bool(ACADEMIC_EFFECT.search(text) and ACADEMIC_MAGNITUDE.search(text)
+                    and ACADEMIC_COMPARISON.search(text))
+
+    def plain_tex_heading(self, start, end):
+        """Consult a visible simple TeX title without allowing edits to its macro.
+
+        The exact enclosing protected interval must be a heading macro, not
+        a fenced example, formula, quotation or nested command.
+        """
+        index = bisect_right(self.ends, start)
+        if index == len(self.spans):
+            return False
+        left, right = self.spans[index]
+        macro = ACADEMIC_PLAIN_TEX_HEADING.fullmatch(self.source[left:right])
+        if not macro:
+            return False
+        a, b = macro.span('title')
+        return left + a <= start < end <= left + b
+
+    def heading_reason(self, start, end):
+        if self._heading_matches is None:
+            self._heading_matches = [
+                heading for heading in ACADEMIC_HEADINGS.finditer(self.source)
+                if ((heading['md'] is not None and self.visible[slice(*heading.span('md'))].strip())
+                    or (heading['tex'] is not None and self.plain_tex_heading(*heading.span('tex'))))]
+        for i, heading in enumerate(self._heading_matches):
+            title = heading.group('md') or heading.group('tex')
+            group = 'md' if heading.group('md') is not None else 'tex'
+            a, b = heading.span(group)
+            if a <= start and end <= b:
+                title = title.strip().strip('#').strip()
+                clean = structure_title(title)
+                allowed = structural_headings(self.genre_info()['genre'], self.required_headings, self.selection)
+                if clean in allowed or clean in ('introduction', 'はじめに', 'introduction and background'):
+                    return 'required or standard section heading'
+                if len(title) > 8:
+                    return 'not a short metaphorical heading'
+                stop = (self._heading_matches[i + 1].start()
+                        if i + 1 < len(self._heading_matches) else len(self.source))
+                body = self.visible[heading.end():stop]
+                # A definition of the title in Japanese quotation marks is a
+                # body reference, even though the term itself is protected.
+                defining_mention = re.compile(r'[「『]' + re.escape(title)
+                                             + r'[」』](?:とは|は|を)[^。．！？\n]{1,50}(?:指す|表す|定義|意味|呼ぶ)')
+                if title in body or any(
+                        defining_mention.match(self.source, a) for a, b in self._quoted_terms(heading.end(), stop)):
+                    return 'heading names an expression used in its section'
+                return None
+        return 'not a section heading'
+
+    def _quoted_terms(self, left, right):
+        # Only direct term quotations in visible body text, not hidden code.
+        for match in re.finditer(r'[「『][^」』\n]+[」』]', self.source[left:right]):
+            a, b = left + match.start(), left + match.end()
+            if self.visible[b:min(right, b + 2)].strip():
+                yield a, b
+
+    def exemption(self, rule, match, start, end):
+        selector = rule.get('academic_context')
+        if selector == 'lexical':
+            return None
+        if selector == 'heading':
+            return self.heading_reason(start, end)
+        left, right, sentence = self.sentence(start, end)
+        before, after = self.visible[left:start], self.visible[end:right]
+        hit = self.source[start:end]
+        # An independent contrast or follow-up claim is not a premise for the
+        # hit, even if both clauses are punctuated as a single sentence.
+        claim_before = ACADEMIC_CLAUSE_BREAK.split(before)[-1]
+        claim_after = ACADEMIC_CLAUSE_BREAK.split(after)[0]
+        claim = claim_before + hit + claim_after
+        if selector == 'conversation':
+            if self.genre_info()['genre'] in ACADEMIC_MAIL_GENRES:
+                courtesy = re.fullmatch(
+                    r'(?:推定結果|分析結果|集計表|資料|コメント|改稿案|査読回答|原稿|報告書|表\s*\d+)'
+                    r'(?:が|を|も)(?:ご)?参考になれば幸い(?:です|に存じます)[。． \t]*', sentence.strip())
+                if (ACADEMIC_POLITE.fullmatch(sentence.strip()) or courtesy
+                        or ACADEMIC_RESEARCH_OFFER.search(sentence)):
+                    return 'courtesy or actual research offer in correspondence'
+        elif selector == 'hedge':
+            if (ACADEMIC_CLASSIFICATION.search(claim_before.rstrip(' \t、，')) or
+                    re.search(r'(?:法令|法|制度|規則|分類)(?:上|の)[^。．！？]{1,80}'
+                              r'(?:契約|制度|区分|分類|財|所得|事業|労働者|雇用|対象)\s*$', claim_before)):
+                return 'classification rather than empty conclusion'
+            if ACADEMIC_UNCERTAIN.search(claim_before):
+                return 'expressed uncertainty, not a lexical defect'
+        elif selector == 'exaggeration':
+            if re.match(r'[ \t]*(?:とは|とも|という|と(?:は)?思|と(?:は)?言|と(?:は)?述べ|かどうか)', after):
+                return 'mention or qualification of the conclusion'
+            if self.measured_comparison(claim_before) or (
+                    ACADEMIC_CITATION.search(claim_before) and ACADEMIC_COMPARISON.search(claim_before)
+                    and ACADEMIC_EFFECT.search(claim_before)):
+                return 'comparison and stated evidence in the same claim'
+        elif selector == 'impact':
+            if 'インパクト' in hit:
+                explicit_target = (re.search(r'(?:への|に対する)[^、，。．！？\n]{0,24}$', claim_before)
+                                   and ACADEMIC_EFFECT.search(claim_before)
+                                   or ACADEMIC_EFFECT.search(claim_after))
+                if (explicit_target and ACADEMIC_MAGNITUDE.search(claim_after)
+                        and ACADEMIC_COMPARISON.search(claim)):
+                    return 'target and measured comparison specified'
+        elif selector == 'evaluation':
+            # A number does not resolve a redundant predicate (優位性が優れて
+            # いる); only a real comparison which specifies the ranking does.
+            if self.measured_comparison(claim) and not re.search(
+                    r'優位性[^。．！？]{0,5}優れ|利点[^。．！？]{0,5}魅力|強み[^。．！？]{0,5}強', hit):
+                return 'measured ranking or comparison'
+        elif selector == 'ai_phrase':
+            if '見立て' in hit and re.search(
+                    r'(?:専門家|研究者|エコノミスト|査読者|中央銀行|日銀|当局|担当者|医師)(?:ら)?の\s*$',
+                    before + hit[:hit.find('見立て')]):
+                return 'attributed professional judgment'
+            if '潜' in hit and re.search(
+                    r'(?:測定誤差|逆因果|選択バイアス|交絡|欠測|破綻(?:の)?リスク|デフォルト(?:の)?リスク|'
+                    r'脱落|内生性|過大推定|過小推定)[^。．！？]{0,15}$', before):
+                return 'specific named risk'
+            if '招' in hit:
+                inviter = r'(?:研究会|学会|大学|研究所|主催者|編集部|ゼミ|会議|委員会|共著者|研究者)が'
+                invitee = r'(?:講師|研究者|参加者|講演者|専門家|登壇者|教授|著者)'
+                if (re.search(inviter + r'\s*$', before + hit[:hit.find('招')]) and re.search(invitee, after)
+                        or re.search(inviter + r'[^。．！？、，]{0,15}' + invitee + r'を招(?:く|いた)', claim)):
+                    return 'literal invitation, not a causal claim'
+                if (ACADEMIC_IDENTIFICATION.search(claim) and ACADEMIC_EFFECT.search(claim)
+                        and ACADEMIC_MAGNITUDE.search(claim_after)):
+                    return 'identified comparison and effect stated'
+            if '多岐' in hit and (len(re.findall(r'[、，,・]', before)) >= 2
+                                  or len(re.findall(r'[、，,・]', after)) >= 2):
+                return 'scope enumerated'
+            if '求められ' in hit and re.search(
+                    r'(?:(?:法令|法律|規則|規程|契約|第[0-9０-９一二三四五六七八九十]+条)(?:で|により)|'
+                    r'(?:査読者|編集者|委員会|厚生労働省|財務省|当局|共同著者|共著者|政府|'
+                    r'労働組合|業界団体)(?:ら)?(?:から|により|によって|の[^。．！？]{0,10}により))',
+                    claim_before):
+                return 'actual requesting or rule-making authority specified'
+        return None
+
+
+def semantic_matches(source, rules, spans, *, genre=None, required_headings=(), selection=None,
+                     context_exclusions=None):
     """Match constructions in source text, validating the marked interval against ERS protections."""
     ends = [end for _, end in spans]
     boundaries = None
     hits = []
+    academic = (AcademicLexicalContext(source, spans, genre, required_headings, selection)
+                if any(rule.get('academic_context') for rule in rules) else None)
     for rule in rules:
         lang = rule['language']
         pattern = re.compile(rule['pattern'], regex_flags(lang))
         for match in pattern.finditer(source):
             start, end = match_span(rule, match)
             index = bisect_right(ends, start)
-            if index < len(spans) and spans[index][0] < end:
+            if (index < len(spans) and spans[index][0] < end
+                    and not (rule.get('academic_context') == 'heading' and academic.plain_tex_heading(start, end))):
                 continue
             if rule.get('sentence_start'):
                 left = source[source.rfind('\n', 0, start) + 1:start]
                 if not re.search(r'(?:^|[.!?。．！？])[ \t]*(?:(?:[-*+]|\d+[.)]|#{1,6})[ \t]+)?$', left):
                     continue
-            if lang == 'ja':
+            if lang == 'ja' and (not rule.get('academic_context') or rule.get('academic_token_boundaries')):
                 if boundaries is None:
                     boundaries = set()
                     names = set()
@@ -594,9 +835,17 @@ def semantic_matches(source, rules, spans):
                 word_end = start + len(source[start:end].rstrip(' \t。、，,．.！!'))
                 if start not in boundaries or word_end not in boundaries or (start, word_end) in names:
                     continue
+            if rule.get('academic_context'):
+                reason = academic.exemption(rule, match, start, end)
+                if reason:
+                    if context_exclusions is not None:
+                        context_exclusions.append({'rule_id': rule['id'], 'start': start, 'end': end,
+                                                   'reason': reason})
+                    continue
             hits.append((rule, match, start, end))
     specific_starts, specific_ends = [], []
-    for start, end in sorted((a, b) for rule, _, a, b in hits if rule['category'] != 'negation'):
+    for start, end in sorted((a, b) for rule, _, a, b in hits if rule['category'] != 'negation'
+                             and not rule.get('academic_context')):
         if not specific_ends or end > specific_ends[-1]:
             specific_starts.append(start)
             specific_ends.append(end)
@@ -971,12 +1220,14 @@ def propose_lexicon_entry(comment, *, approved=False, consent=False):
 
 def prose_exemptions(source, policy, *, inspect=False, project=None, genre=None, profile=None, field=None, spans=None):
     registered = whitelist_patterns()
-    patterns = {rule['id']: registered[rule['id']] for rule in policy['rules']
+    patterns = {rule['id']: list(registered[rule['id']]) for rule in policy['rules']
                 if rule['id'] in registered
-                and (rule['action'] == 'flag' or rule.get('delivery_action') == 'flag')}
-    if inspect:
-        patterns.update({rule['id']: (re.compile(rule['review_exempt'], re.I),)
-                         for rule in policy['rules'] if rule['action'] == 'review' and 'review_exempt' in rule})
+                and (rule['action'] == 'flag' or rule.get('delivery_action') == 'flag'
+                     or rule.get('academic_context'))}
+    for rule in policy['rules']:
+        if ('review_exempt' in rule and
+                (rule.get('academic_context') or (inspect and rule['action'] == 'review'))):
+            patterns.setdefault(rule['id'], []).append(re.compile(rule['review_exempt'], re.I))
     exemptions = {}
     if patterns:
         for left, _, sentence, _ in sentence_spans(source):
@@ -997,15 +1248,23 @@ def is_exempt(spans, start, end):
     return any(left <= start and end <= right for left, right in spans)
 
 
-def prose_matches(source, policy, action=None, *, spans=None, project=None, genre=None, profile=None, field=None):
+def prose_matches(source, policy, action=None, *, spans=None, project=None, genre=None, profile=None, field=None,
+                  required_headings=(), selection=None, context_exclusions=None):
     exemptions = prose_exemptions(source, policy, project=project, genre=genre, profile=profile, field=field,
                                   spans=spans)
-    for rule, match in lexicon_matches(source, policy, action, spans=spans):
+    for rule, match in lexicon_matches(source, policy, action, spans=spans, genre=genre,
+                                       required_headings=required_headings, selection=selection,
+                                       context_exclusions=context_exclusions):
         if not is_exempt(exemptions.get(rule['id'], ()), *match_span(rule, match)):
             yield rule, match
+        elif rule.get('academic_context') and context_exclusions is not None:
+            start, end = match_span(rule, match)
+            context_exclusions.append({'rule_id': rule['id'], 'start': start, 'end': end,
+                                       'reason': 'rule-specific lexical exception'})
 
 
-def lexicon_matches(source, policy, action=None, *, spans=None):
+def lexicon_matches(source, policy, action=None, *, spans=None, genre=None, required_headings=(),
+                    selection=None, context_exclusions=None):
     if spans is None:
         spans = protected_spans(source, policy)
     pieces = prose_regions(source, spans)
@@ -1020,7 +1279,7 @@ def lexicon_matches(source, policy, action=None, *, spans=None):
         if 'feature' in rule:
             contextual[rule['language']].append(rule)
             continue
-        if 'category' in rule:
+        if 'category' in rule or rule.get('academic_context'):
             semantic.append(rule)
             continue
         pattern = re.compile(rule['pattern'], regex_flags(rule['language']))
@@ -1028,7 +1287,8 @@ def lexicon_matches(source, policy, action=None, *, spans=None):
             for match in pattern.finditer(source, start, end):
                 if rule['id'] != 'ja-reading-method-calque' or not text_reading_context(source, match.start()):
                     yield rule, match
-    yield from semantic_matches(source, semantic, spans)
+    yield from semantic_matches(source, semantic, spans, genre=genre, required_headings=required_headings,
+                                selection=selection, context_exclusions=context_exclusions)
     if any(contextual.values()):
         masked = mask_spans(source, spans)
         styles = {lang: compiled_styles(rules) for lang, rules in contextual.items() if rules}
@@ -1856,6 +2116,7 @@ def fix(source, path, policy=None, *, inspect=False):
             for start, end in [match_span(rule, match)]
         ]
         if inspect:
+            rules = {rule['id']: rule for rule in policy['rules']}
             for hit in inspect_source(path, cleaned, policy):
                 action = hit['action']
                 if action in ('flag', 'review'):
@@ -1863,6 +2124,9 @@ def fix(source, path, policy=None, *, inspect=False):
                     entry = row(hit['rule_id'], line_number(cleaned, start), cleaned[start:end])
                     if 'category' in hit:
                         entry['category'] = hit['category']
+                    rule = rules.get(hit['rule_id'], {})
+                    if rule.get('academic_context'):
+                        entry['advice'] = rule.get('advice') or rule.get('note')
                     (review if action == 'review' else flags).append(entry)
             flags = list({(hit['rule'], hit['line'], hit['text']): hit for hit in flags}.values())
     order = lambda hit: (hit['line'], hit['rule'], hit['text'])
@@ -1929,11 +2193,29 @@ def content_overlap(left, right):
 
 
 def delete_flagged(source, policy):
-    hits = [match_span(rule, match) for rule, match in prose_matches(source, policy, 'flag')]
+    # R7 context diagnosis requests an author's decision. Even an independent
+    # flag overlapping such a claim must not silently delete the claim,
+    # including a scientifically meaningful qualifier or classification.
+    contextual = {rule['id'] for rule in policy['rules']
+                  if rule.get('academic_context') == 'hedge'
+                  or (rule.get('academic_context') and rule['academic_context'] != 'conversation'
+                      and rule['action'] == 'review')}
+    exclusions = []
+    findings = list(prose_matches(source, policy, 'flag', context_exclusions=exclusions))
+    hits = [match_span(rule, match) for rule, match in findings if rule['id'] not in contextual]
     if not hits:
         return source, []
+    # Preserve the old flag-only scan semantics. Unrelated review categories
+    # must not suppress a legacy flag or change which sentences it selects.
+    consult_policy = {**policy, 'rules': [r for r in policy['rules']
+                                         if r['id'] in contextual and r['action'] == 'review']}
+    consultations = list(prose_matches(source, consult_policy, 'review', context_exclusions=exclusions))
+    consult = ([match_span(rule, match) for rule, match in chain(findings, consultations)
+                if rule['id'] in contextual]
+               + [(hit['start'], hit['end']) for hit in exclusions if hit['rule_id'] in contextual])
     deleted = [(start, end, text) for start, end, text in prose_units(source)
-               if any(start < right and left < end for left, right in hits)]
+               if any(start < right and left < end for left, right in hits)
+               and not any(start < right and left < end for left, right in consult)]
     for start, end, _ in reversed(deleted):
         # Remove one separating space when a sentence begins a line.
         if start == 0 or source[start - 1] == '\n':
@@ -2663,8 +2945,17 @@ def review_report(raw, path, project, *, genre=None, profile=None, field=None, p
                       or rule.get('note') or rule.get('category') or rule.get('kind') or rule_id,
         }
 
-    for rule, match in lexicon_matches(source, policy, spans=view.protected_spans):
+    lexical_context_exclusions = []
+    academic_context = AcademicLexicalContext(source, view.protected_spans, genre, required_headings, selection)
+    for rule, match in lexicon_matches(source, policy, spans=view.protected_spans, genre=genre,
+                                       required_headings=required_headings, selection=selection,
+                                       context_exclusions=lexical_context_exclusions):
         extra = {}
+        basis = 'source'
+        if rule.get('academic_context'):
+            basis = 'academic-lexical-context'
+            extra.update(context=academic_context.details(*match_span(rule, match)),
+                         decision='consult', applied=False, suggested_edit=None)
         if rule['action'] in ('delete', 'replace'):
             edit = next(prose_edits(source, policy, rule['action'], matches=[(rule, match)]), None)
             if edit is not None and any(term['start'] < edit[1] and edit[0] < term['end']
@@ -2673,13 +2964,13 @@ def review_report(raw, path, project, *, genre=None, profile=None, field=None, p
                 edit = None
             extra['suggested_edit'] = ({**view.location(edit[0], edit[1]), 'replacement': edit[3]}
                                        if edit is not None else None)
-        candidate(rule['id'], rule['action'], *match_span(rule, match), 'source', **extra)
+        candidate(rule['id'], rule['action'], *match_span(rule, match), basis, **extra)
     # The conservative inspector also catches expressions split by inline markup.
     # It consumes the same source view but retains its historical raw-source scan.
     # Contextual rules already ran on this exact normalized source and are not
     # projected by the conservative inspector, so do not tokenize them twice.
     remaining = [rule for rule in policy['rules'] if 'feature' not in rule and 'category' not in rule
-                 and rule.get('kind') != 'structural']
+                 and not rule.get('academic_context') and rule.get('kind') != 'structural']
     scanner = local_checks_module()
     name = str(path)
     for hit in scanner.scan({name: raw}, {**policy, 'rules': remaining}, inspect=True,
@@ -2716,11 +3007,13 @@ def review_report(raw, path, project, *, genre=None, profile=None, field=None, p
             'metrics': {**view.metrics, 'structural': structure['metrics']}, 'candidate_count': len(hits),
             'counts': dict(sorted(Counter(hit['action'] for hit in hits).items())), 'candidates': hits,
             'excluded': {'whitelist': sorted(skipped.values(), key=lambda hit: (hit['start'], hit['rule_id'])),
+                         'lexical_context': positioned(lexical_context_exclusions),
                          'project': positioned(project_report['excluded']),
                          'protected_terms': positioned(project_report['protected_terms']),
                          'protected_ranges': view.protected_ranges, 'structural': structure['excluded']},
             'diagnostics': project_report['diagnostics'],
             'checks': {'executed': ['source-view', 'lexical-rules', 'contextual-rules', 'project-lexicon']
+                                    + (['academic-lexical-context'] if any(r.get('academic_context') for r in policy['rules']) else [])
                                     + (['academic-structure'] if structure['metrics'] else []),
                        'not_run': ['automatic-repair', 'legacy-rhythm', 'revision-meaning', 'source-verification',
                                    'scientific-validity', 'code-analysis']}}

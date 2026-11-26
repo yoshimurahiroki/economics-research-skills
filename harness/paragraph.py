@@ -801,7 +801,7 @@ def _check_rows(rows, required, text, context):
     return all(row['verdict'] == 'pass' for row in rows)
 
 
-def validate_local_review(review, spec, text, sources, hits, *, independent=True):
+def validate_local_review(review, spec, text, sources, hits, *, independent=True, diagnosis_only=False):
     """Validate concrete paragraph assessments; preserve their original meaning decisions."""
     _fields(review, ('paragraph_id', 'text_sha256', 'spec_sha256', 'findings'), 'local review')
     require(review['paragraph_id'] == spec['paragraph_id'], 'local review paragraph differs')
@@ -810,13 +810,17 @@ def validate_local_review(review, spec, text, sources, hits, *, independent=True
     if not independent:
         _texts(review, ('assessment',), 'local review')
         for finding in review['findings']:
-            _texts(finding, ('problem', 'repair'), 'local finding')
+            _texts(finding, ('problem',) if diagnosis_only else ('problem', 'repair'), 'local finding')
+            if diagnosis_only:
+                require('repair' not in finding, 'freeze the diagnosis before proposing a repair')
             _span(finding['span'], text, 'local finding')
         return {'passed': not review['findings'], 'semantic_review_performed': True}
     _fields(review, ('checks', 'claim_evidence', 'reasoning', 'quantity_evidence'), 'independent local review')
     passed = _check_rows(review['checks'], LOCAL_CHECKS, text, 'paragraph')
     for finding in review['findings']:
-        _texts(finding, ('check_id', 'problem', 'repair'), 'local finding')
+        _texts(finding, ('check_id', 'problem') if diagnosis_only else ('check_id', 'problem', 'repair'), 'local finding')
+        if diagnosis_only:
+            require('repair' not in finding, 'freeze the diagnosis before proposing a repair')
         require(finding['check_id'] in LOCAL_CHECKS, 'local finding check id differs')
         _span(finding['span'], text, 'local finding')
     expected = {r['proposition_id']: r for r in spec['required_content']}
@@ -974,10 +978,301 @@ def _unit_span_map(annotations, paragraph_ids, revision=None):
     return spans
 
 
+# Detailed reviews use the same unit coordinates and read-only expression provider
+# as the rest of the writing pipeline. A diagnosis is never a manuscript edit.
+WRITING_ASSESSMENTS = ('intent-increment', 'intent-realization', 'primary-role', 'role-overload',
+                       'requirement-coverage', 'argument-coverage', 'repetition', 'connection',
+                       'heading', 'local-finding', 'core-necessity', 'element-purpose')
+
+
+@lru_cache(maxsize=1)
+def _prose_io():
+    spec = importlib.util.spec_from_file_location('paragraph_prose_review', Path(__file__).with_name('slop.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _review_policy(run):
+    slop = _prose_io()
+    dictionary = run.state['rules']['dictionary']
+    return (slop.delivery_policy(dictionary) if {'version', 'allowlist'} <= set(dictionary)
+            else slop.delivery_policy())
+
+
+def _review_input(run, ids):
+    annotations = run.state.get('sentence_annotations')
+    require(annotations is not None, 'detailed writing diagnosis requires sentence annotations')
+    units = _sentence_io()
+    value = units.current(annotations)
+    require(value['pending_intent'] is None, 'consume the pending sentence intent before reviewing')
+    require(ids and len(ids) == len(set(ids)) and set(ids) <= set(value['paragraph_ids']),
+            'review needs distinct current paragraph IDs')
+    paragraphs = {pid: units.compose(annotations, pid)['text'] for pid in ids}
+    require(all(_text(text) for text in paragraphs.values()), 'review requires nonempty finalized paragraphs')
+    spans = _unit_span_map(annotations, ids)
+    return {'paragraph_ids': list(ids), 'text': '\n\n'.join(paragraphs.values()),
+            'spans': spans, 'paragraphs': paragraphs,
+            'units': {span['unit_id']: value['units'][span['unit_id']] for span in spans},
+            'annotation_sha256': units.state_hash(annotations),
+            'bindings': {pid: run.contract_binding(pid) for pid in ids},
+            'rules_sha256': run.state['rules_sha256'],
+            'argument_sha256': _argument_io().argument_sha256(run.state['blueprint']['argument_structure']),
+            'scientific_context': {pid: {
+                'central_proposition': run.state['paragraphs'][pid]['spec']['central_proposition']['claim'],
+                'scope': run.state['paragraphs'][pid]['spec']['scope'],
+                'scope_items': [item for item in run.state['blueprint'].get('requirements', {}).get('value', {}).get('scope_items', [])
+                                if item['scope_id'] in run._bp(pid).get('scope_ids', [])]}
+                for pid in ids}}
+
+
+def _target(text, start, end):
+    return {'start': start, 'end': end, 'quote': text[start:end]}
+
+
+def _target_units(snapshot, target):
+    return [{'unit_id': row['unit_id'], 'generation': row['generation']}
+            for row in snapshot['spans'] if row['start'] < target['end'] and target['start'] < row['end']]
+
+
+def _overlapping_protection(report, target):
+    excluded = report['excluded']
+    return [row for key in ('protected_ranges', 'protected_terms')
+            for row in excluded.get(key, []) if row['raw_start'] < target['end'] and target['start'] < row['raw_end']]
+
+
+def _seal_diagnosis(snapshot, kind, target, reason, evidence):
+    _span(target, snapshot['text'], 'writing diagnosis')
+    require(_text(kind) and _text(reason) and isinstance(evidence, dict), 'diagnosis kind, reason or evidence missing')
+    body = {'kind': kind, 'target': copy.deepcopy(target),
+            'unit_refs': _target_units(snapshot, target), 'reason': reason, 'evidence': copy.deepcopy(evidence)}
+    digest = content_hash(body)
+    return {**body, 'diagnosis_id': 'd:' + digest, 'diagnosis_sha256': digest}
+
+
+def _validate_diagnosis(record):
+    _fields(record, ('input', 'candidates', 'prose_report', 'sha256'), 'writing diagnosis ledger')
+    require(record['sha256'] == content_hash({k: v for k, v in record.items() if k != 'sha256'}),
+            'writing diagnosis checksum differs')
+    snapshot = record['input']
+    _fields(snapshot, ('paragraph_ids', 'paragraphs', 'text', 'spans', 'units', 'annotation_sha256',
+                       'bindings', 'rules_sha256', 'argument_sha256'), 'diagnosis input')
+    text = snapshot['text']
+    require(text == '\n\n'.join(snapshot['paragraphs'][pid] for pid in snapshot['paragraph_ids']),
+            'diagnosis manuscript assembly differs')
+    for row in snapshot['spans']:
+        unit = snapshot['units'][row['unit_id']]
+        require(row['generation'] == unit['generation'] and row['kind'] == unit['kind']
+                and 0 <= row['start'] <= row['end'] <= len(text)
+                and text[row['start']:row['end']].startswith(unit['text'])
+                and row['byte_start'] == len(text[:row['start']].encode('utf-8'))
+                and row['byte_end'] == len(text[:row['end']].encode('utf-8')), 'diagnosis unit span differs')
+    report = record['prose_report']
+    require(report['input_sha256'] == sha(text), 'expression report belongs to another manuscript')
+    for row in report['candidates']:
+        a, b = row['raw_start'], row['raw_end']
+        require(type(a) is int and type(b) is int and 0 <= a < b <= len(text)
+                and row['original_text'] == text[a:b], 'expression candidate quote differs from original')
+    for row in (*report['excluded'].get('protected_ranges', []), *report['excluded'].get('protected_terms', [])):
+        require(type(row['raw_start']) is int and type(row['raw_end']) is int and
+                0 <= row['raw_start'] < row['raw_end'] <= len(text), 'invalid original protection interval')
+    ids, common_ids = set(), []
+    for row in record['candidates']:
+        sealed = _seal_diagnosis(snapshot, row['kind'], row['target'], row['reason'], row['evidence'])
+        require(row == sealed and row['diagnosis_id'] not in ids, 'diagnosis identity, span or generation differs')
+        ids.add(row['diagnosis_id'])
+        if row['kind'] == 'expression':
+            hit = row['evidence']['candidate']
+            common_ids.append(hit['candidate_id'])
+            require(hit in report['candidates'] and row['target'] == _target(text, hit['raw_start'], hit['raw_end']),
+                    'diagnosis differs from common expression candidate')
+            require(row['evidence']['protected'] == _overlapping_protection(report, row['target']),
+                    'expression protection differs from common report')
+        for related in row['evidence'].get('related_targets', []):
+            _span(related, text, 'related diagnosis target')
+    require(sorted(common_ids) == sorted(hit['candidate_id'] for hit in report['candidates']),
+            'diagnosis omits or duplicates common expression candidates')
+    return record['sha256']
+
+
+def _diagnosis_references(snapshot, diagnosis):
+    rows = [snapshot['units'][row['unit_id']] for row in diagnosis['unit_refs']]
+    claims = sorted({claim for unit in rows for claim in
+                     unit['claim_ids'] + (unit.get('annotation') or {}).get('claim_ids', [])})
+    sources = sorted({ref if isinstance(ref, str) else ref['source_id'] for unit in rows
+                      for ref in unit['source_refs'] + (unit.get('annotation') or {}).get('source_refs', [])})
+    return claims, sources
+
+
+def _preserve_replacement(record, diagnosis, option):
+    """Exact protected material and explicit economic preservation, not automatic semantic approval."""
+    snapshot, report = record['input'], record['prose_report']
+    target = diagnosis['target']
+    claims, sources = _diagnosis_references(snapshot, diagnosis)
+    _fields(option, ('replacement', 'reason', 'preservation'), 'repair option')
+    _texts(option, ('reason',), 'repair option')
+    preservation = option['preservation']
+    _fields(preservation, ('claim_ids', 'source_refs', 'meaning_changed'), 'repair preservation')
+    require(preservation['meaning_changed'] is False and set(preservation['claim_ids']) == set(claims)
+            and set(preservation['source_refs']) == set(sources), 'repair changes adopted scientific meaning or references')
+    replacement = option['replacement']
+    if replacement is None:
+        return  # Plan/inspection only; never applied as manuscript text.
+    require(isinstance(replacement, str), 'replacement must be text or null for a planning option')
+    require(not diagnosis['evidence'].get('exception_reason'), 'respect the recorded indivisible condition or result')
+    candidate = diagnosis['evidence'].get('candidate', {})
+    require(not candidate.get('edit_blocked_reason') or replacement == target['quote'],
+            'shared expression provider blocked this edit')
+    quote = target['quote']
+    text = snapshot['text']
+    # R1 protection intervals are in raw-source coordinates. A partial overlap
+    # is not permission to alter an enclosing protected item.
+    for protected in _overlapping_protection(report, target):
+        a, b = max(target['start'], protected['raw_start']), min(target['end'], protected['raw_end'])
+        require(text[a:b] in replacement, 'repair would remove protected original material')
+    require([m.group() for m in QUANTITY.finditer(quote)] == [m.group() for m in QUANTITY.finditer(replacement)],
+            'repair changes a recorded quantity')
+    # Use the existing claim-review signals rather than a second vocabulary.
+    # These are conservative guards for already expressed limits, not a claim
+    # that an unflagged paraphrase is scientifically equivalent.
+    import claim_record
+    markers = getattr(claim_record, 'REVISION_MARKERS', {})
+    def matched(axis, value):
+        return {name for name, pattern in markers.get(axis, {}).items() if re.search(pattern, value, re.I)}
+    previous, revised = matched('evidence_kind', quote), matched('evidence_kind', replacement)
+    require(not ('association' in previous and 'causal' not in previous and 'causal' in revised),
+            'repair strengthens an association into a causal claim')
+    require(not claim_record.ASSUMPTION.search(quote) or claim_record.ASSUMPTION.search(replacement),
+            'repair removes an expressed assumption or condition')
+    for axis in ('condition', 'scope', 'precision'):
+        require(matched(axis, quote) <= matched(axis, replacement), 'repair removes economic ' + axis)
+    require('conditional' not in previous or 'conditional' in revised, 'repair removes a conditional claim')
+    pids = {row['paragraph_id'] for row in snapshot['spans']
+            if row['unit_id'] in {ref['unit_id'] for ref in diagnosis['unit_refs']}}
+    for pid in pids:
+        context = snapshot.get('scientific_context', {}).get(pid, {})
+        scope = context.get('scope', {})
+        for term in scope.get('excluded', []) if isinstance(scope.get('excluded'), list) else [scope.get('excluded')]:
+            if _text(term):
+                require(term.casefold() not in replacement.casefold() or term.casefold() in quote.casefold(),
+                        'repair introduces an excluded population or estimand')
+        terms = scope.get('included', [])
+        terms = [terms] if isinstance(terms, str) else terms
+        terms = terms + [item.get(key) for item in context.get('scope_items', [])
+                         for key in ('estimand', 'population', 'period')]
+        for term in terms:
+            if _text(term) and term.casefold() in quote.casefold():
+                require(term.casefold() in replacement.casefold(), 'repair removes the adopted scope')
+        if diagnosis['kind'] == 'heading' and 'causal' in revised and 'causal' not in previous:
+            require('causal' in matched('evidence_kind', context.get('central_proposition', '')),
+                    'heading adds a causal claim not expressed in its adopted proposition')
+    for ref in diagnosis['unit_refs']:
+        unit = snapshot['units'][ref['unit_id']]
+        intent = unit.get('intent') or {}
+        intent = intent.get('intent', intent)
+        for field in ('scope', 'conditions', 'identification', 'estimand', 'target'):
+            terms = intent.get(field)
+            terms = [terms] if isinstance(terms, str) else terms if isinstance(terms, list) else []
+            for term in terms:
+                if _text(term) and term.casefold() in quote.casefold():
+                    require(term.casefold() in replacement.casefold(), 'repair removes the adopted ' + field)
+
+
+def _validate_proposals(record, diagnosis):
+    _fields(record, ('diagnosis_sha256', 'proposals', 'sha256'), 'writing proposals')
+    require(record['diagnosis_sha256'] == _validate_diagnosis(diagnosis) and
+            record['sha256'] == content_hash({k: v for k, v in record.items() if k != 'sha256'}),
+            'proposal ledger or diagnosis binding differs')
+    by_id = {row['diagnosis_id']: row for row in diagnosis['candidates']}
+    seen = set()
+    require(isinstance(record['proposals'], list), 'repair proposals must be a list')
+    for row in record['proposals']:
+        _fields(row, ('diagnosis_id', 'options', 'recommended_index', 'recommendation_reason'), 'repair proposal')
+        ident = row['diagnosis_id']
+        require(ident in by_id and ident not in seen, 'repair references an absent or repeated diagnosis')
+        seen.add(ident)
+        options = row['options']
+        require(isinstance(options, list) and 1 <= len(options) <= 3
+                and (by_id[ident]['kind'] != 'heading' or len(options) >= 2)
+                and type(row['recommended_index']) is int and 0 <= row['recommended_index'] < len(options)
+                and _text(row['recommendation_reason']), 'repair needs 1–3 options (2–3 for headings) and recommendation')
+        require(len({content_hash(option) for option in options}) == len(options), 'duplicate repair option')
+        for option in options:
+            _preserve_replacement(diagnosis, by_id[ident], option)
+    return record['sha256']
+
+
+def _verify_writing_reviews(state, *, observe=None):
+    history = state.get('writing_review')
+    if history is None:
+        require(not any((row.get('review') or {}).get('result', {}).get('diagnosis_sha256')
+                        for row in state['paragraphs'].values()), 'writing review history absent')
+        return
+    require(isinstance(history, dict) and set(history) == {'diagnoses', 'proposals'}
+            and all(isinstance(rows, list) for rows in history.values()), 'writing review history differs')
+    annotations = state.get('sentence_annotations')
+    require(annotations is not None, 'writing diagnosis requires the original unit history')
+    versions = {row['sha256']: row['revision'] for row in annotations['history']}
+    diagnoses = {}
+    for record in history['diagnoses']:
+        ident = _validate_diagnosis(record)
+        require(ident not in diagnoses, 'duplicate diagnosis ledger')
+        diagnoses[ident] = record
+        snapshot = record['input']
+        revision = versions.get(snapshot['annotation_sha256'])
+        require(revision is not None, 'diagnosis annotation revision absent')
+        ids = snapshot['paragraph_ids']
+        require(snapshot['spans'] == _unit_span_map(annotations, ids, revision=revision)
+                and snapshot['paragraphs'] == {pid: _sentence_io().compose(annotations, pid, revision)['text'] for pid in ids},
+                'diagnosis original unit coordinates differ')
+        old_units = _sentence_io().current(annotations, revision)['units']
+        require(snapshot['units'] == {row['unit_id']: old_units[row['unit_id']] for row in snapshot['spans']},
+                'diagnosis unit generation or original data differs')
+    proposals = {}
+    for record in history['proposals']:
+        require(record['diagnosis_sha256'] in diagnoses, 'repair diagnosis absent')
+        ident = _validate_proposals(record, diagnoses[record['diagnosis_sha256']])
+        require(ident not in proposals, 'duplicate repair ledger')
+        proposals[ident] = record
+    for pid, row in state['paragraphs'].items():
+        review = row.get('review')
+        if not review:
+            continue
+        result = review['result']
+        task, _ = _record_parts(review['record'])
+        if not task['payload'].get('diagnosis_only') or result.get('structural_errors'):
+            continue
+        diagnosis = diagnoses.get(result.get('diagnosis_sha256'))
+        require(diagnosis is not None and diagnosis['input']['paragraph_ids'] == [pid]
+                and diagnosis['input']['text'] == row['text']
+                and diagnosis['input']['bindings'][pid] == review['binding'],
+                'detailed local review diagnosis binding differs')
+        original = validate_execution_record(review['record'], execution_kind=state['execution_kind'], observe=observe)
+        local = [item for item in diagnosis['candidates'] if item['kind'] == 'local-finding']
+        require(all(any(item['target'] == finding['span'] and item['reason'] == finding['problem']
+                        and item['evidence']['local_review_event_id'] == review['record']['event_id']
+                        for item in local) for finding in original['findings']),
+                'detailed local findings differ from frozen diagnosis')
+        if diagnosis['candidates']:
+            ledger = proposals.get(result.get('proposals_sha256'))
+            require(ledger is not None and ledger['diagnosis_sha256'] == diagnosis['sha256'],
+                    'detailed local review proposal ledger absent or differs')
+            execution = result.get('proposal_execution')
+            require(isinstance(execution, dict), 'detailed proposal execution absent')
+            task, _ = _record_parts(execution)
+            returned = validate_execution_record(execution, execution_kind=state['execution_kind'], observe=observe)
+            require(task['operation'] == 'writing:paragraph-repair-options' and task['payload']['diagnosis'] == diagnosis
+                    and returned.get('diagnosis_sha256') == diagnosis['sha256']
+                    and returned.get('proposals') == ledger['proposals']
+                    and {item['diagnosis_id'] for item in local} <= {item['diagnosis_id'] for item in ledger['proposals']},
+                    'frozen diagnosis or proposals differ from their execution')
+
+
+
 _UNSET = object()
 
 
-def _verify_writing_state(state):
+def _verify_writing_state(state, *, observe=None):
     annotations = state.get('sentence_annotations')
     if annotations is not None:
         require(state.get('composition_mode') in ('detailed', 'import'), 'sentence composition mode differs')
@@ -1010,6 +1305,7 @@ def _verify_writing_state(state):
                         'integration span map differs from its current units')
     else:
         require(state.get('composition_mode', 'legacy') == 'legacy', 'sentence annotation history missing')
+    _verify_writing_reviews(state, observe=observe)
     if 'requirements' in state['blueprint'] or state.get('design_history') or state.get('document_id'):
         designs = _design_versions(state)
     else:
@@ -1230,6 +1526,305 @@ class ParagraphRun:
         units = _sentence_io()
         return units.structure_diagnostics(units.current(self.state['sentence_annotations'], revision))
 
+    def _record_writing_review(self, key, record, ids):
+        """Append atomically through the existing checkpoint owner."""
+        history = self.state.get('writing_review', {'diagnoses': [], 'proposals': []})
+        if record in history[key]:
+            return copy.deepcopy(record)
+        old_state = copy.deepcopy(self.state)
+        try:
+            self.state['writing_review'] = {**history, key: history[key] + [copy.deepcopy(record)]}
+            self._event('writing-' + key, ids, review_sha256=record['sha256'])
+        except Exception:
+            self.state = old_state
+            raise
+        return copy.deepcopy(record)
+
+    def core_reading_view(self, paragraph_ids=None):
+        """Readable core plus indispensable supporting evidence; no original text is edited."""
+        annotations = self.state.get('sentence_annotations')
+        require(annotations is not None, 'core view requires sentence annotations')
+        ids = list(self.state['paragraphs'] if paragraph_ids is None else paragraph_ids)
+        graph = self.state['blueprint']['argument_structure']
+        return {pid: _sentence_io().core_view(annotations, pid, graph=graph,
+                  spec=self.state['paragraphs'][pid]['spec'], binding=self.contract_binding(pid)) for pid in ids}
+
+    def freeze_writing_diagnosis(self, paragraph_ids=None, *, assessments=(), project=None,
+                                path='manuscript.md', genre=None, outline=None, host=None, observe=None):
+        """Freeze raw, mechanical candidates and explicit semantic judgments before repairs."""
+        self._active()
+        ids = list(self.state['paragraphs'] if paragraph_ids is None else paragraph_ids)
+        snapshot = _review_input(self, ids)
+        text, spans, units = snapshot['text'], snapshot['spans'], snapshot['units']
+        blueprint = self.state['blueprint']
+        annotation_state = self.state['sentence_annotations']
+        annotation_value = _sentence_io().current(annotation_state)
+        slop = _prose_io()
+        policy = _review_policy(self)
+        project = project if isinstance(project, dict) else slop.resolve(project or Path.cwd())
+        profile = self.state['rules']['profile']
+        profile = profile if isinstance(profile, str) else None
+        # The provider already owns display parsing and candidate/exemption rules.
+        # CRLF/BOM normalization is resolved by the provider, not a second scan.
+        report = slop.review_report(text, path, project, genre=genre, profile=profile, policy=policy)
+        ledger = []
+        by_uid = {span['unit_id']: span for span in spans}
+
+        def emit(kind, target, reason, evidence):
+            row = _seal_diagnosis(snapshot, kind, target, reason, evidence)
+            if row not in ledger:
+                ledger.append(row)
+
+        def unit_target(uid):
+            span = by_uid[uid]
+            return _target(text, span['start'], span['end'])
+
+        paragraph_targets = {}
+        offset = 0
+        for pid in ids:
+            para = snapshot['paragraphs'][pid]
+            paragraph_targets[pid] = _target(text, offset, offset + len(para))
+            offset += len(para) + 2
+
+        for candidate in report['candidates']:
+            target = _target(text, candidate['raw_start'], candidate['raw_end'])
+            require(target['quote'] == candidate['original_text'], 'common candidate quote differs from input')
+            owners = _target_units(snapshot, target)
+            pids = sorted({by_uid[ref['unit_id']]['paragraph_id'] for ref in owners})
+            emit('expression', target, candidate['reason'], {
+                'candidate': candidate, 'protected': _overlapping_protection(report, target),
+                'bindings': {pid: snapshot['bindings'][pid] for pid in pids},
+                'definition_refs': {pid: self.state['paragraphs'][pid]['spec']['terminology']['adopted_definitions']
+                                    for pid in pids},
+                'argument_node_ids': [self.state['paragraphs'][pid]['spec']['argument_node_id'] for pid in pids],
+                'judgment': 'candidate'})
+
+        # Use declared links and adopted graph nodes; a classifier's tag is not
+        # evidence that the sentence actually establishes a proposition.
+        core = self.core_reading_view(ids)
+        paragraphs_review, requirement_units, claim_units = {}, {}, {}
+        for pid in ids:
+            spec = self.state['paragraphs'][pid]['spec']
+            binding = snapshot['bindings'][pid]
+            functions = core[pid]['diagnostics']
+            paragraphs_review[pid] = {'function_diagnostics': functions, 'core': core[pid]}
+            preceding = []
+            prior_gains = {}
+            for span in spans:
+                if span['paragraph_id'] != pid or span['end'] <= span['start']:
+                    continue
+                uid = span['unit_id']
+                unit = units[uid]
+                annotation = unit.get('annotation') or {}
+                target = unit_target(uid)
+                intent = unit.get('intent') or {}
+                intent_body = intent.get('intent', intent)
+                for cid in unit['claim_ids']:
+                    claim_units.setdefault(cid, []).append(uid)
+                annotation_current = _sentence_io()._annotation_current(annotation_value, unit, binding)
+                if annotation_current and annotation.get('label_status') == 'adopted':
+                    for ref in annotation.get('requirements_refs', []):
+                        requirement_units.setdefault(ref['requirement_id'], []).append(uid)
+                    for cid in annotation.get('argument_node_ids', []):
+                        claim_units.setdefault(cid, []).append(uid)
+                if unit['kind'] != 'sentence':
+                    if unit['kind'] == 'heading':
+                        emit('heading', target, 'Compare heading information with the section claim and core text.',
+                             {'planned_claim': self._bp(pid)['central_proposition'],
+                              'section_core': {other: core[other] for other in ids
+                                               if self._bp(other)['section_id'] == self._bp(pid)['section_id']},
+                              'central_question': blueprint['central_question'],
+                              'reader': blueprint['reader'], 'judgment': 'review-required'})
+                    if not annotation_current:
+                        emit('element-purpose', target, 'Record what this element contributes to the reader.',
+                             {'kind': unit['kind'], 'judgment': 'candidate'})
+                    continue
+                if not intent_body or not _text(intent_body.get('reader_gain')):
+                    emit('intent-increment', target, 'Reader gain or its recorded intent is absent.',
+                         {'intent': intent, 'paragraph_claim': spec['central_proposition'], 'judgment': 'candidate'})
+                else:
+                    gain = ' '.join(intent_body['reader_gain'].casefold().split())
+                    if gain in prior_gains:
+                        emit('intent-increment', target, 'An earlier sentence declares the same reader gain.',
+                             {'intent': intent, 'earlier': unit_target(prior_gains[gain]), 'judgment': 'candidate'})
+                    prior_gains[gain] = uid
+                    if 'intent' in intent:
+                        check = _sentence_io().review_intent(intent_body, uid, preceding=preceding)
+                        if check['candidates']:
+                            emit('intent-increment', target, 'Reassess the increment and paragraph design.',
+                                 {'intent_review': check, 'intent': intent, 'judgment': 'candidate'})
+                    if unit.get('deviation'):
+                        emit('intent-realization', target, 'Actual text has a recorded deviation from intent.',
+                             {'intent': intent, 'deviation': unit['deviation'], 'judgment': 'candidate'})
+                if not annotation_current:
+                    emit('primary-role', target, 'Current sentence function has not been classified on this version.',
+                         {'annotation': annotation, 'intent': intent, 'judgment': 'candidate'})
+                else:
+                    roles = annotation.get('roles', [])
+                    if len(roles) >= 3:
+                        exception = annotation.get('exception_reason')
+                        emit('role-overload', target, 'Check whether the primary and subsidiary functions can be separated.',
+                             {'roles': roles, 'intent': intent, 'exception_reason': exception,
+                              'judgment': 'candidate'})
+                    if intent_body.get('role') and roles and roles[0] != intent_body['role']:
+                        emit('primary-role', target, 'Primary function differs from the recorded intent.',
+                             {'roles': roles, 'intent': intent, 'judgment': 'candidate'})
+                predecessor = preceding[-1] if preceding else None
+                if predecessor is not None:
+                    # Review the actual preceding proposition; do not infer
+                    # causal validity or contrast solely from a conjunction.
+                    import regulated_prose
+                    usage = getattr(regulated_prose, '_USAGE', {})
+                    markers = []
+                    for language, patterns in usage.items():
+                        for match in re.finditer(patterns['connective'], unit['text'], re.I):
+                            marker = _target(text, span['start'] + match.start(), span['start'] + match.end())
+                            if not _overlapping_protection(report, marker) and marker not in markers:
+                                markers.append(marker)
+                    emit('connection', target, 'Check the relation against the preceding and current propositions.',
+                         {'previous': unit_target(predecessor['unit_id']), 'relation': annotation.get('relation'),
+                          'connectives': markers, 'intent': intent, 'judgment': 'review-required'})
+                preceding.append(unit)
+                if blueprint.get('requirements') and not (annotation_current and annotation.get('requirements_refs')):
+                    emit('requirement-coverage', target, 'Sentence has no current requirement link; inspect its contribution.',
+                         {'unit_id': uid, 'judgment': 'candidate'})
+            # Consume W09's function diagnostics, retaining their rationale.
+            for item in functions:
+                uid = item.get('unit_id')
+                target = unit_target(uid) if uid in by_uid and by_uid[uid]['start'] < by_uid[uid]['end'] else paragraph_targets[pid]
+                emit('core-necessity', target, item.get('reason') or item.get('code', 'Review core and supporting material.'),
+                     {'function_diagnostic': item, 'judgment': 'candidate'})
+
+        requirement_plan = requirement_coverage(blueprint)
+        for pid in ids:
+            for rid in self._bp(pid).get('requirement_ids', []):
+                if rid not in requirement_plan['noncontent_requirements'] and not requirement_units.get(rid):
+                    emit('requirement-coverage', paragraph_targets[pid],
+                         'Required content has no adopted sentence or element correspondence.',
+                         {'requirement_id': rid, 'judgment': 'candidate'})
+            for cid in self.state['paragraphs'][pid]['spec']['completion']['mandatory_claims']:
+                if not claim_units.get(cid):
+                    emit('argument-coverage', paragraph_targets[pid],
+                         'Mandatory proposition has no unit correspondence.',
+                         {'claim_id': cid, 'judgment': 'candidate'})
+        if set(ids) == set(self.state['paragraphs']):
+            for rid in requirement_plan['missing_content_requirements']:
+                emit('requirement-coverage', _target(text, 0, len(text)),
+                     'Content requirement has no planned paragraph.', {'requirement_id': rid, 'judgment': 'candidate'})
+
+        # Existing claim coverage identifies unregistered material with quantity,
+        # inference, evidence and theoretical signals, independently of labels.
+        import research_evidence
+        claims = [{'id': cid, 'target': unit_target(uid)} for cid, owners in claim_units.items()
+                  for uid in dict.fromkeys(owners) if by_uid[uid]['start'] < by_uid[uid]['end']]
+        scopes = [unit_target(span['unit_id']) for span in spans
+                  if span['kind'] == 'sentence' and span['end'] > span['start']]
+        claim_coverage = research_evidence.claim_coverage(text, claims, {'spans': scopes})
+        for item in claim_coverage['unregistered']:
+            emit('argument-coverage', item['target'], 'Review the unregistered substantive claim.',
+                 {**item, 'judgment': 'candidate'})
+
+        # Paragraph word overlap is a retrieval cue only. The shared content
+        # tokenizer masks protected markup and keeps academic terminology.
+        previous = {}
+        for pid in ids:
+            row = paragraph_targets[pid]
+            current_words = slop.content_words(row['quote'])
+            for earlier, old_words in previous.items():
+                ratio = len(current_words & old_words) / len(current_words) if current_words else 0
+                repeated = ' '.join(row['quote'].split()) == ' '.join(paragraph_targets[earlier]['quote'].split())
+                if repeated or len(current_words) >= 15 and ratio >= .4:
+                    emit('repetition', row, 'Compare repeated wording with any new specification, population or result.',
+                         {'earlier': paragraph_targets[earlier], 'shared_word_ratio': ratio,
+                          'word_count': len(current_words), 'added_information': 'owner-judgment-required',
+                          'judgment': 'candidate'})
+            previous[pid] = current_words
+
+        # Reverse outline remains the argument owner's semantic operation.
+        manuscript_rows = [{'paragraph_id': pid, 'section_id': self._bp(pid)['section_id'],
+                            'text': snapshot['paragraphs'][pid]} for pid in ids]
+        if host is not None:
+            require(observe is not None and outline is None, 'reverse outline needs a host observer or saved outline')
+            adapter = _ArgumentHost(host, observe, self.state['execution_kind'], self.state['author_id'])
+            outline = _argument_io().reverse_outline(manuscript_rows, adapter,
+                instructions=instruction_packet(self.state['request'], self.state['rules'], event='reverse-outline'))
+        if outline is None:
+            prior = (self.state.get('manuscript') or {}).get('reverse_outline')
+            if prior and prior.get('manuscript') == manuscript_rows:
+                outline = prior
+        if outline is not None:
+            argument = _argument_io()
+            require(outline.get('manuscript') == manuscript_rows and
+                    outline.get('manuscript_sha256') == argument.sha256(manuscript_rows) and
+                    outline.get('outline_sha256') == argument.sha256({k: v for k, v in outline.items()
+                                                                     if k not in ('record', 'outline_sha256')}),
+                    'reverse outline belongs to another or modified manuscript')
+            require(len(outline['paragraphs']) == len(ids) and {row['paragraph_id'] for row in outline['paragraphs']} == set(ids),
+                    'reverse outline paragraph coverage differs')
+            for row in outline['paragraphs']:
+                pid = row['paragraph_id']
+                for span in row['text_spans']:
+                    _span(span, snapshot['paragraphs'][pid], 'reverse outline')
+                paragraphs_review[pid]['reverse_outline'] = row
+                paragraphs_review[pid]['planned_claim'] = self._bp(pid)['central_proposition']
+
+        for item in assessments:
+            _fields(item, ('kind', 'target', 'reason', 'evidence'), 'semantic assessment')
+            require(item['kind'] in WRITING_ASSESSMENTS and isinstance(item['evidence'], dict)
+                    and not {'repair', 'replacement', 'options'} & (set(item) | set(item['evidence'])),
+                    'invalid semantic diagnosis or premature repair')
+            related_refs = []
+            for related in item['evidence'].get('related_targets', []):
+                _span(related, text, 'related diagnosis target')
+                related_refs.extend(_target_units(snapshot, related))
+            evidence = {**item['evidence'], 'judgment': 'reviewer'}
+            if related_refs:
+                evidence['related_unit_refs'] = list({row['unit_id']: row for row in related_refs}.values())
+            require('related_unit_refs' not in item['evidence'] or
+                    item['evidence']['related_unit_refs'] == evidence.get('related_unit_refs'),
+                    'related diagnosis unit references differ')
+            emit(item['kind'], item['target'], item['reason'], evidence)
+        body = {'input': snapshot, 'candidates': ledger, 'prose_report': report,
+                'prose_context': {'project_root': project.get('root'), 'project_source': project.get('source')},
+                'coverage': {'requirements': requirement_plan, 'requirement_units': requirement_units,
+                             'claim_units': claim_units, 'claims': claim_coverage},
+                'paragraph_reviews': paragraphs_review, 'reverse_outline': outline}
+        record = {**body, 'sha256': content_hash(body)}
+        _validate_diagnosis(record)
+        return self._record_writing_review('diagnoses', record, ids)
+
+    def writing_diagnosis_current(self, record):
+        """Historical reviews remain readable but cannot authorize a new repair of changed input."""
+        try:
+            _validate_diagnosis(record)
+            if record['input'] != _review_input(self, record['input']['paragraph_ids']):
+                return False
+            report = record['prose_report']
+            if report['rule_sha256'] != content_hash(_review_policy(self)):
+                return False
+            project = record.get('prose_context', {})
+            root, source = project.get('project_root'), project.get('project_source')
+            if root and Path(root).is_dir():
+                if _prose_io().resolve(root, source)['sha256'] != report['lexicon']['sha256']:
+                    return False
+            elif source:
+                return False
+            return True
+        except (ValueError, KeyError, TypeError, OSError):
+            return False
+
+    def record_writing_proposals(self, diagnosis_sha256, proposals):
+        """Record separate, review-only options tied to a frozen and still current diagnosis."""
+        self._active()
+        diagnosis = next((row for row in self.state.get('writing_review', {}).get('diagnoses', [])
+                          if row['sha256'] == diagnosis_sha256), None)
+        require(diagnosis is not None and self.writing_diagnosis_current(diagnosis),
+                'frozen diagnosis absent, stale or corrupt')
+        body = {'diagnosis_sha256': diagnosis_sha256, 'proposals': copy.deepcopy(proposals)}
+        record = {**body, 'sha256': content_hash(body)}
+        _validate_proposals(record, diagnosis)
+        return self._record_writing_review('proposals', record, diagnosis['input']['paragraph_ids'])
+
     def sentence_unit_bindings(self):
         """Return the W1 placement contract by active unit ID without modifying sealed intents."""
         if 'sentence_annotations' not in self.state:
@@ -1263,11 +1858,21 @@ class ParagraphRun:
         units = _sentence_io()
         require('sentence_annotations' in self.state, 'sentence annotations are not enabled')
         prior = self.state['sentence_annotations']
+        if change.get('op') == 'annotate':
+            value = units.current(prior)
+            pid, _ = units._placement(value, change['unit_id'])
+            require(pid in self.state['paragraphs'], 'annotation unit paragraph absent')
+            change = copy.deepcopy(change)
+            change['annotation'].setdefault('binding', self.contract_binding(pid))
         candidate = units.apply_change(prior, change, expected_sha256=expected_sha256)
         if candidate == prior:
             return copy.deepcopy(prior['history'][-1])
         before, after = units.current(prior), units.current(candidate)
         operation = change['op']
+        if operation == 'annotate':
+            units.validate_annotation_context(after, self.state['blueprint'], self.state['sources'],
+                unit_ids=[change['unit_id']],
+                bindings={pid: self.contract_binding(pid) for pid in self.state['paragraphs']})
         if operation == 'freeze-intent':
             pending = after['pending_intent']
             intent = pending['intent']
@@ -1652,12 +2257,21 @@ class ParagraphRun:
         row = self.state['paragraphs'][pid]
         require(row['status'] in ('drafted', 'locally-reviewed') and row['text'], 'paragraph has no current draft')
         independent = self.state['execution_kind'] == 'independent-subagent'
-        hits = scan_paragraph(row['text'], self.state['rules']['dictionary']) if independent else []
+        detailed = 'sentence_annotations' in self.state
+        hits = scan_paragraph(row['text'], self.state['rules']['dictionary']) if independent and not detailed else []
+        if detailed:
+            require(self._current_draft(pid), 'detailed local review requires the current unit draft')
         binding = self._binding(pid)
         task = _task('writing:paragraph-review', {'paragraph_id': pid, 'text': row['text'], 'text_sha256': row['text_sha256'],
                      'specification': row['spec'], 'sources': self.state['sources'], 'binding': binding,
                      'required_checks': list(LOCAL_CHECKS) if independent else [], 'lexical_hits': hits,
-                     **({} if independent else {'review_instruction':
+                     **({'diagnosis_only': True, 'sentence_annotation': self._annotation_projection(pid),
+                         'review_instruction': 'Check the adopted specification, sources, intent, roles, reader gain, '
+                         'coverage and predecessor propositions. Diagnose problems against exact original spans. '
+                         'Return paragraph_id, text_sha256, spec_sha256, binding, required checks, assessment and '
+                         'findings with problem and span (no repair). Optional assessments give kind, target, reason '
+                         'and original evidence. Repairs are requested only after the diagnosis is frozen.'}
+                        if detailed else {} if independent else {'review_instruction':
                          'Assess this paragraph against its adopted specification and sources in one substantive review. '
                          'Return paragraph_id, text_sha256, spec_sha256, binding, a concrete assessment and findings. '
                          'Each remaining finding supplies its exact span, problem and repair.'}),
@@ -1669,10 +2283,37 @@ class ParagraphRun:
         require(value.get('binding') == binding, 'local review input bindings differ')
         try:
             result = validate_local_review(value, row['spec'], row['text'], self.state['sources'], hits,
-                                           independent=independent)
+                                           independent=independent, diagnosis_only=detailed)
         except ParagraphError as exc:
             result = {'passed': False, 'structural_errors': [str(exc)], 'semantic_review_performed': True,
                       'lexical_hits': len(hits)}
+        if detailed and not result.get('structural_errors'):
+            assessments = list(value.get('assessments', []))
+            assessments.extend({'kind': 'local-finding', 'target': finding['span'],
+                                'reason': finding['problem'], 'evidence': {
+                                    'check_id': finding.get('check_id'), 'local_review_event_id': record['event_id']}}
+                               for finding in value['findings'])
+            diagnosis = self.freeze_writing_diagnosis([pid], assessments=assessments)
+            result['diagnosis_sha256'] = diagnosis['sha256']
+            result['lexical_hits'] = diagnosis['prose_report']['candidate_count']
+            if diagnosis['candidates']:
+                task = _task('writing:paragraph-repair-options', {
+                    'diagnosis': diagnosis,
+                    'repair_instruction': 'Return diagnosis_sha256 and proposals for confirmed local findings '
+                        '(optional for other candidates). Each uses diagnosis_id, 1–3 options (2–3 for headings), '
+                        'recommended_index and recommendation_reason. Each option needs replacement (or null '
+                        'for a plan), reason, and preservation: claim_ids, source_refs, meaning_changed=false. '
+                        'Do not apply a replacement, strengthen causality or remove identifying assumptions.'},
+                    instruction_packet(self.state['request'], self.state['rules'], paragraph_id=pid))
+                proposal, proposal_execution = invoke_host(host, task, observe,
+                    execution_kind=self.state['execution_kind'])
+                require(proposal.get('diagnosis_sha256') == diagnosis['sha256'],
+                        'repair host returned another diagnosis')
+                required_ids = {item['diagnosis_id'] for item in diagnosis['candidates'] if item['kind'] == 'local-finding'}
+                require(required_ids <= {item.get('diagnosis_id') for item in proposal['proposals']},
+                        'repair options omit a confirmed local finding')
+                ledger = self.record_writing_proposals(diagnosis['sha256'], proposal['proposals'])
+                result.update(proposals_sha256=ledger['sha256'], proposal_execution=proposal_execution)
         if 'requirements' in self.state['blueprint']:
             result['audience_review'] = self.audience_diagnostics([pid])
         row['review'] = {'record': record, 'result': result, 'binding': binding, 'text_sha256': row['text_sha256']}
@@ -2164,6 +2805,10 @@ class ParagraphRun:
                 for key in ('design_history', 'manuscript_versions', 'metadata_versions'):
                     history = prior['state'].get(key, [])
                     require(self.state.get(key, [])[:len(history)] == history, 'immutable history overwritten: ' + key)
+                for key in ('diagnoses', 'proposals'):
+                    reviews = prior['state'].get('writing_review', {}).get(key, [])
+                    require(self.state.get('writing_review', {}).get(key, [])[:len(reviews)] == reviews,
+                            'immutable writing review history overwritten: ' + key)
                 if 'sentence_annotations' in prior['state']:
                     history = prior['state']['sentence_annotations']['history']
                     require(self.state.get('composition_mode') == prior['state']['composition_mode'] and
@@ -2420,7 +3065,7 @@ def validate_packet(packet, candidate_text=None, text_artifacts=None, *, observe
         blueprint = packet['blueprint']
         sources = normalize_sources(packet['sources'])
         require(blueprint['sha256'] == validate_blueprint(blueprint, sources), 'packet blueprint differs')
-        _verify_writing_state(packet)
+        _verify_writing_state(packet, observe=observe)
         ids = [p['paragraph_id'] for p in blueprint['paragraphs']]
         require(set(ids) == set(packet['paragraphs']), 'packet paragraph coverage differs')
         execution_kind = packet['execution_kind']
@@ -2528,7 +3173,9 @@ def validate_packet(packet, candidate_text=None, text_artifacts=None, *, observe
                 require(review['worker_id'] != writer['worker_id'], 'local independent reviewer is the paragraph writer')
             require(original_review.get('binding') == row['review']['binding'], 'local original review binding differs')
             result = validate_local_review(original_review, payload['specification'], row['text'], sources,
-                                           scan_paragraph(row['text'], packet['rules']['dictionary']))
+                                           [] if payload.get('diagnosis_only') else
+                                           scan_paragraph(row['text'], packet['rules']['dictionary']),
+                                           diagnosis_only=payload.get('diagnosis_only', False))
             require(result['passed'], 'paragraph local review failed: ' + pid)
             if pid not in packet['editable_ids']:
                 require(row['text'] == packet['original_paragraphs'][pid], 'retained paragraph changed')
@@ -2629,19 +3276,24 @@ def execute_operation(run, operation, host, observe, *, paragraph_id=None, secti
     require(operation in ('review', 'full'), 'paragraph execution operation differs')
     if operation == 'full':
         run.write(host, observe, max_workers=max_workers)
-        if run.state['execution_kind'] == 'single-agent-sequential':
+        if run.state['execution_kind'] == 'single-agent-sequential' and 'sentence_annotations' not in run.state:
             return run.state['manuscript'] or run.integrate_manuscript(host, observe)
     ids = [paragraph_id] if paragraph_id is not None else list(run.state['paragraphs'])
     require(set(ids) <= set(run.state['paragraphs']), 'review paragraph absent')
     reviews = {}
     for pid in ids:
         row = run.state['paragraphs'][pid]
-        if row.get('review') and row['review']['result']['passed'] and run._binding_matches(pid, row['review']['binding']):
-            review = copy.deepcopy(row['review'])
+        saved_review = row.get('review')
+        diagnosis_hash = (saved_review or {}).get('result', {}).get('diagnosis_sha256')
+        current_diagnosis = next((record for record in run.state.get('writing_review', {}).get('diagnoses', [])
+                                  if record['sha256'] == diagnosis_hash), None)
+        if (saved_review and saved_review['result']['passed'] and run._binding_matches(pid, saved_review['binding'])
+                and (diagnosis_hash is None or (current_diagnosis is not None and run.writing_diagnosis_current(current_diagnosis)))):
+            review = copy.deepcopy(saved_review)
         else:
             review = run.review(pid, host, observe)
         for _ in range(repair_limit):
-            if review['result']['passed']:
+            if review['result']['passed'] or 'sentence_annotations' in run.state:
                 break
             review = run.repair(pid, host, observe)
         reviews[pid] = review
@@ -2706,7 +3358,14 @@ def main(argv=None):
     registry.add_argument('--expected', type=Path, help='Previously read index entry JSON')
     registry.add_argument('--summary')
     registry.add_argument('--reason')
+    core = sub.add_parser('core-view')
+    core.add_argument('--state', type=Path, required=True)
+    core.add_argument('--paragraph-id', action='append')
     args = parser.parse_args(argv)
+    if args.command == 'core-view':
+        run = ParagraphRun.load(args.state, resume=False)
+        print(json.dumps(run.core_reading_view(args.paragraph_id), ensure_ascii=False, indent=2))
+        return 0
     if args.command == 'documents':
         expected = json.loads(args.expected.read_text(encoding='utf-8')) if args.expected else None
         if args.action == 'list':

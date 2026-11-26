@@ -8,11 +8,11 @@ Use the single journal and working-paper classification owned by the literature 
 
 ## Map languages and primary venues
 
-For an unfamiliar question, record the initial distribution across media, original languages and evidence types before applying journal priorities. Start with the original institutional language when the jurisdiction and authority are known. Otherwise use observed original-language titles/keywords, publication venues, citation sources and affiliations from the initial search to choose the next language. Affiliation is a discovery clue, not proof of an author's identity or the language of a paper. Store each `language_plan` entry with its reason and evidence ID; revise it when a new primary source appears. Retain counts of candidates, acquired originals and verified documents by venue × language × source type. Count different editions separately as documents and once by study ID when measuring research coverage.
+For an unfamiliar question, record the initial distribution across media, original languages and evidence types before applying journal priorities. Start with the original institutional language when the jurisdiction and authority are known. Otherwise use observed original-language titles/keywords, publication venues, citation sources and affiliations from the initial search to choose the next language. Affiliation guides discovery; verify the author's identity and the paper's language from the original. Store each `language_plan` entry with its reason and evidence ID; revise it when a new primary source appears. Retain counts of candidates, acquired originals and verified documents by venue × language × source type. Count different editions separately as documents and once by study ID when measuring research coverage.
 
 Apply venue rankings to comparable research studies, after matching their estimand and setting. For statutory eligibility and effective dates prefer the issuing authority's original legal record; for measurement prefer the original statistical series, questionnaire and denominator. A highly ranked journal that cites the statute or survey is a lead to those records.
 
-Use the following examples only as starting routes when the initial map supplies no better destination. Search the official domain with native terms, and verify the actual document URL, language, date/version and availability at execution. The examples do not assert present availability.
+When the initial map identifies a better destination, use it; otherwise start with these example routes. Search the official domain with native terms, and verify the actual document URL, language, date/version and availability at execution. Treat each example as an unchecked route pending an actual retrieval.
 
 | Region / languages | Research and official primary media (examples) |
 | --- | --- |
@@ -25,7 +25,7 @@ Use the following examples only as starting routes when the initial map supplies
 | Korea / Korean | [KCI](https://www.kci.go.kr/), [Bank of Korea](https://www.bok.or.kr/), [KOSIS](https://kosis.kr/), [laws](https://www.law.go.kr/) |
 | Latin America / Spanish, Portuguese | [SciELO](https://scielo.org/), [Banco de México](https://www.banxico.org.mx/), [INEGI](https://www.inegi.org.mx/), [Banco Central do Brasil](https://www.bcb.gov.br/), [IBGE](https://www.ibge.gov.br/) |
 
-For each discovered venue keep region/jurisdiction, language, source type, official URL, retrieval status (`not_checked`, retrieved, restricted, unavailable), checked date and reason/alternative URL. Omit `checked_at` for unchecked examples; record it as YYYY-MM-DD for checked venues. Update availability from a real retrieval attempt rather than treating a site's accessibility as a permanent property. Retain the indicated version for translations and alternate editions.
+For each discovered venue keep region/jurisdiction, language, source type, official URL, retrieval status (`not_checked`, retrieved, restricted, unavailable), checked date and reason/alternative URL. Omit `checked_at` for unchecked examples; record it as YYYY-MM-DD for checked venues. Record availability as observed in each actual retrieval attempt. Retain the indicated version for translations and alternate editions.
 
 ## Compute the search periods
 

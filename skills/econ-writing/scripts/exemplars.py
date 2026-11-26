@@ -22,7 +22,7 @@ The library lives outside the repository (``$ERS_EXEMPLARS`` or the user data di
                                    previous ending -> next opening, with original sentence IDs
   layout DOC_ID [--page N]          slide layout JSON and the saved 150 dpi PNG paths
   find/borrow --lang LANG --field FIELD --genre GENRE [--author-id ID]
-                                   also retrieve approved private correction forms, not their original facts
+                                   retrieve generalized forms from approved private corrections
 
 PDF support: pip install -r requirements-exemplars.txt. SQLite must support FTS5/trigram.
 PDFs require selectable text; use --ocr-language jpn+eng with Tesseract language data for scans.
@@ -146,7 +146,7 @@ def connect(path):
 
 
 _FORM_SLOT = re.compile(r'\{[\w-]+\}')
-# Economic abbreviations denote concepts, not the institution or person in a source.
+# Economic abbreviations denote concepts.
 _ECON_TERMS = {'ATE', 'ATT', 'ITT', 'LATE', 'DiD', 'RDD', 'IV', 'OLS', 'GMM', 'FE', 'SE', 'GDP'}
 _EN_STARTS = {'Use', 'Do', 'We', 'Report', 'Replace', 'State', 'Estimate', 'Identify', 'Distinguish', 'Describe',
               'Preserve', 'Retain', 'Avoid', 'Omit', 'Add', 'Specify', 'Keep', 'Show', 'Compare',
@@ -181,7 +181,7 @@ def _example_english_tagger():
 def _example_names(text, lang):
     """Find recognizable names conservatively; authors supply additional protected literals."""
     text = _normalized_example(text)
-    # Slots identify grammatical roles, not literal source values.
+    # Form slots identify grammatical roles.
     text = _FORM_SLOT.sub('placeholder' if lang == 'en' else '対象', text)
     names = set()
     if lang == 'ja' or re.search(r'[ぁ-ヿ一-龯]', text):
@@ -203,7 +203,7 @@ def _example_names(text, lang):
             continue
         if (first and word[0].isupper() and not word.isupper() and pos.startswith('NNP')
                 and not tagger.tagdict.get(word, '').startswith('NNP')):
-            # The sentence-initial capital in an imperative is not evidence of a name.
+            # Test imperative verbs using their lowercase forms.
             lowered = [*tokens[:i], word.lower(), *tokens[i + 1:]]
             if tagger.tag(lowered)[i][1] in ('VB', 'VBP'):
                 continue
@@ -236,7 +236,7 @@ def _verbatim_sentence(value, lang):
     normalized = _normalized_example(value).strip().casefold()
     if not re.search(r'[.!?。．！？][」』”"）)]*$', normalized):
         return None
-    # Short stock phrases (rather than whole factual sentences) can be reused verbatim.
+    # Permit verbatim reuse of short stock phrases.
     if (lang == 'ja' and len(normalized) >= 15) or len(re.findall(r'[a-z]+', normalized)) >= 4:
         return normalized
     return None
@@ -269,7 +269,7 @@ def _validate_approved_example(example, approval):
             or not isinstance(protected, list) or not all(_example_text(x) for x in protected)):
         raise ValueError('generalized exclusion examples and valid protected literals required')
     lang = example['lang']
-    # Also check source names case-insensitively, including variants not tagged as names in a short form.
+    # Check all source names and case variants against the short form.
     protected = set(protected) | _example_names(example['old_text'], lang) | _example_names(example['new_text'], lang)
     originals = [sentence for key in ('old_text', 'new_text')
                  if (sentence := _verbatim_sentence(example[key], lang))]
@@ -292,10 +292,10 @@ def _private_example_database(db):
 
 
 def register_approved_example(db, example, *, approval):
-    """Register an author-owned, accepted ParagraphRun learning event, not an unapproved draft.
+    """Register an author-owned, accepted ParagraphRun learning event.
 
-    The event owner supplies approval only after checking the original version, accepted correction
-    and consent. Raw old/new text and provenance remain private; compose retrieves form fields only.
+    The event owner verifies the original version, accepted correction and consent before supplying
+    approval. Raw old/new text and provenance remain private; compose retrieves the generalized form fields.
     Empty new text (deletion) is a valid example with an empty after_form.
     """
     _private_example_database(db)
@@ -310,7 +310,7 @@ def register_approved_example(db, example, *, approval):
 
 
 def find_approved_examples(db, *, lang, field, genre, limit=3, author_id=None):
-    """Return only generalized forms of approved corrections in the selected domain and genre."""
+    """Return generalized forms of approved corrections in the selected domain and genre."""
     _private_example_database(db)
     if (lang not in ('ja', 'en') or not _example_text(field) or not _example_text(genre)
             or type(limit) is not int or limit < 1):
@@ -323,9 +323,9 @@ def find_approved_examples(db, *, lang, field, genre, limit=3, author_id=None):
         where += ' and author_id=?'
         params.append(author_id)
     elif db.execute('select count(distinct author_id) from approved_examples where ' + where, params).fetchone()[0] > 1:
-        # Continue ordinary exemplar search without mixing authors' learned examples.
+        # Continue ordinary exemplar search and omit learned forms for mixed authors.
         return []
-    # Keep the original content out of the compose packet, including provenance and private quotes.
+    # Keep provenance, private quotations and original text in the private library.
     seen, forms = set(), []
     for encoded, checksum in db.execute('select form, form_sha256 from approved_examples where ' + where +
                                          ' order by rowid desc', params):

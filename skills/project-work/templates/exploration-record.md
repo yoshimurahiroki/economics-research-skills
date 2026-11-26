@@ -95,11 +95,11 @@
 |---|---|---|
 | 8店舗の前後差を州別に集計し、同じ保存値を本文と図に使う | `skills/econ-data/templates/research-project.json` の publication | `harness/check_research_publication.py` |
 
-<!-- 文献探索を landscape / monitor として実施した場合のみ、次の節のコメントを外し、実際の相対パスに置き換える。契約と questions.tsv は現在までの論点木を参照する。定型・旧探索票・単発照合には追加しない。
+<!-- 文献探索を landscape / monitor として実施した場合のみ、次の節のコメントを外し、コード表記のバッククォートを外して、実際の相対パスに置き換える。契約と questions.tsv は現在までの論点木を参照する。定型・旧探索票・単発照合には追加しない。
 
 ## 文献探索
 
-[探索契約](lit/minimum-wage/contract.json)
+`[探索契約](lit/minimum-wage/contract.json)`
 -->
 
 <!-- 文献探索の監査を登録する場合の任意の記録例（合成データ）。必要な欄だけを使い、研究ID、run、原典、経験・task・採択記録の参照先を実際の値に置き換えてコメントを外す。手集計・評価原文・費用・規則の旧版は上書きしない。原典への参照は版と頁を指定する。 -->

@@ -3030,7 +3030,7 @@
         "heading": "G2a. Versioned sentence composition and import (W2)"
       },
       "sentence-function": {
-        "heading": "G2b. Sentence function and essential passages"
+        "heading": "G2b. Sentence function and required passages"
       },
       "diagnose-before-repairs": {
         "heading": "G3a. Diagnose the detailed manuscript before proposing repairs"
@@ -3902,8 +3902,8 @@
       "meaning-comparison": {
         "heading": "Meaning comparison"
       },
-      "evidence-and-unresolved-record": {
-        "heading": "Evidence and unresolved record"
+      "evidence-and-review-record": {
+        "heading": "Evidence and review record"
       },
       "genre-specific-preservation": {
         "heading": "Genre-specific preservation"
@@ -8397,9 +8397,9 @@
       "resource_id": "writing-revise",
       "section_id": "meaning-comparison"
     },
-    "writing-revise.evidence-and-unresolved-record": {
+    "writing-revise.evidence-and-review-record": {
       "resource_id": "writing-revise",
-      "section_id": "evidence-and-unresolved-record"
+      "section_id": "evidence-and-review-record"
     },
     "writing-revise.genre-specific-preservation": {
       "resource_id": "writing-revise",
@@ -9367,7 +9367,7 @@
       ],
       "writing-revise": [
         "meaning-comparison",
-        "evidence-and-unresolved-record",
+        "evidence-and-review-record",
         "genre-specific-preservation"
       ],
       "paper-workflow": [

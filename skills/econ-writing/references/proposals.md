@@ -70,16 +70,16 @@ Use the [genre registry](../../../registry/genre_structures.json) through [Artif
 | --- | --- |
 | Research update | Research question and new result, comparison with the previous result, evidence and scope, remaining decision or obstacle, proposed next step, owner and date. |
 | Coauthor request | Recipient and subject, action requested and why it matters for the paper, exact result/version or draft location, alternatives and their consequences when a choice is required, responsibility and date, credited author or signature. |
-| Referee correspondence | Recipient and manuscript version, comment or concern with its locator, response and its grounds, change made and new locator, evidence that supports the change, unresolved decision when applicable. |
+| Referee correspondence | Recipient and manuscript version, comment or concern with its locator, response and its grounds, change made and new locator, evidence that supports the change, the decision sought when applicable. |
 
-A report of an estimate is a description, a proposed robustness analysis is a request or recommendation, and a formally adopted specification is a decision by its authorized owner. Do not announce a new result before the result exists. In a proposal, state why an alternative was not chosen from the actual comparison; in a progress report, identify the observation that changed the earlier judgment.
+A report of an estimate is a description, a proposed robustness analysis is a request or recommendation, and a formally adopted specification is a decision by its authorized owner. Announce results once they exist. In a proposal, name the compared alternatives and explain the adopted option's advantage in the actual comparison; in a progress report, identify the observation that changed the earlier judgment.
 
 For a referee response, preserve comment numbering and the link between the comment, answer and revised manuscript. For example:
 
 - **Comment 2:** “Does the instrument identify an effect for the whole sample?”
-- **Response:** The estimate identifies the local average treatment effect for compliers, conditional on the stated assumptions. The draft's population description has been corrected.
-- **Change and evidence:** Link to the revised identification paragraph and the same saved estimation result. Report a changed estimate or standard error only if a new admitted result establishes it.
+- **Response:** The estimate identifies the local average treatment effect for compliers under the identification conditions in the manuscript. The draft's population description has been corrected.
+- **Change and evidence:** Cite the revised identification paragraph and the same saved estimation result. Use a new admitted result as the basis for any change in the estimate or standard error.
 
-In a referee report, a recommendation to the editor is distinct from the editor's publication decision. In the author's reply, an estimate described as statistically imprecise must not become a claim of zero effect to satisfy a requested tone. Retain the identification scope and uncertainty when condensing the message.
+In a referee report, the referee recommends publication or revision; the editor decides. In the author's reply, retain the estimate's magnitude and precision when responding to a requested tone. Preserve the identification scope, standard errors and intervals when condensing the message.
 
-The W1 brief records credited author, authorized voice, recipient role, admitted experience sources and separate send authority. Use a recipient's role and the actual research record, not an inferred name or invented progress. Exclude private review notes, identifying information in blind review and unauthorized manuscript passages from copies intended for circulation. Drafting a message does not authorize submitting a paper or sending correspondence.
+The W1 brief records credited author, authorized voice, recipient role, admitted experience sources and separate send authority. Use the recipient's documented role and the actual research record. Keep private review notes, identifying information in blind review and unauthorized manuscript passages outside copies intended for circulation. Obtain authorization for submission or sending separately from the drafting request.

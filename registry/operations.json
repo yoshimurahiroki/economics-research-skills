@@ -126,7 +126,7 @@
         "prose.revise-for-the-requested-language",
         "prose.finish-the-passage",
         "writing-revise.meaning-comparison",
-        "writing-revise.evidence-and-unresolved-record",
+        "writing-revise.evidence-and-review-record",
         "writing-revise.genre-specific-preservation"
       ],
       "uses_profile": true,
@@ -3106,7 +3106,7 @@
         "argument-schema.all",
         "writing-revise.integrated-finish-review",
         "writing-revise.meaning-comparison",
-        "writing-revise.evidence-and-unresolved-record",
+        "writing-revise.evidence-and-review-record",
         "revision-diff.all",
         "hook-wrapper.all",
         "paper-workflow.versioned-editorial-revision"

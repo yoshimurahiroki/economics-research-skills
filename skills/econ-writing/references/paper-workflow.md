@@ -114,24 +114,24 @@ Record the question and saved result IDs for each figure or table. Select figure
 5. Complete WRITING’s shared finish pass, using the Japanese passages already selected.
 
 For a manuscript with versioned sentences, use [G2b and G3a of the paragraph
-procedure](paragraph-workflow.md#g2b-sentence-function-and-essential-passages)
+procedure](paragraph-workflow.md#g2b-sentence-function-and-required-passages)
 to inspect the current unit annotations and the argument's reverse outline.
 Compare each title or heading with the designed proposition, core passages
-and necessary supporting evidence beneath it. The title compares against the
-paper's central question and answer. An inference result stated in the
+and necessary supporting evidence beneath it. Compare the title with the
+paper's research question and answer. An inference result stated in the
 heading carries the same direction, population and scope as the result
-passage. A claim about the effect for compliers cannot become a claim about
-the effect for all households in the title.
+passage. For example, a title reporting an effect for compliers names
+compliers as the population.
 
 Freeze the diagnosis of a mismatch before considering wording. For headings,
 present two or three distinct options when the passage supports them: the
 specific result, the matched comparison or the question the section answers.
 State which information each alternative foregrounds and why the recommended
 one suits the selected genre, outlet and reader. The diagnosis and its
-alternative formulations have separate hashes. If the title or heading
-requires a new scientific conclusion, return to the claim and its evidence
-before proposing that conclusion. Do not strengthen a causal or welfare
-claim by dropping its identifying evidence or conditions.
+alternative formulations have separate hashes. A title or heading with a
+new scientific conclusion requires a review of the claim and its evidence
+before the proposal. Preserve the identifying evidence and conditions of
+each causal or welfare claim.
 
 ### Versioned editorial revision
 
@@ -149,19 +149,19 @@ decisions, particularly when several reviewers or revision rounds share it.
    adopted claim and evidence references, sentence intentions and tags.
    The editor returns candidates for author decisions. Keep the original
    diagnosis ID and source span with each proposal. Use `slop.review_report`
-   for the current lexical candidates, including consulted terms and
-   excluded matches, and the existing exemplar retrieval for expression.
+   for the current lexical candidates, consulted terms and exempted matches.
+   Use the existing exemplar retrieval for expression.
 2. **Compare the candidate with the original and adopted content.** Use
    `revision_diff.compare_revisions` and the existing semantic and
-   evidence checks for the whole difference, including a sentence moved
-   between paragraphs and changes within captions. Relate old and new
-   positions to unit IDs. Present the changes in estimates, signs,
+   evidence checks for the whole revision. Check sentences moved between
+   paragraphs and edits within captions as part of that review. Relate old
+   and new positions to unit IDs. Present the changes in estimates, signs,
    denominators, units, treatment and comparison groups, periods,
    quantifiers, causal and certainty language, negation, citations and
    actors. For example, changing "the effect in the treated districts is
    2.6 percentage points" to "the outcome rises 2.6 percent in all
    districts" requires a scientific check; changing a comma to a
-   semicolon without a change of meaning is editorial. Report the
+   semicolon while preserving the meaning is editorial. Report the
    difference, its reason and the affected claim before adoption.
 3. **Apply, reject or restore.** Record the author decision for each
    candidate, with its diagnostic ID, target version, reason, authority
@@ -169,8 +169,8 @@ decisions, particularly when several reviewers or revision rounds share it.
    through `run.apply_revision`, preserving the intention,
    tags, claim and source bindings for an editorial correction. Recompose
    and review the affected passages and invalidate their dependent
-   outputs. If the difference changes the research design, estimand,
-   evidence or intended proposition, first return through the
+   outputs. For a change to the research design, estimand, evidence or intended
+   proposition, first conduct the
    [research review](../../econ-review/references/review.md) and adopt
    the revised specification. For restoration, specify the historical
    version with `restore_generation`; the operation copies the designated
@@ -186,32 +186,32 @@ decisions, particularly when several reviewers or revision rounds share it.
    wording-repair budget is one repair and one further repair following
    re-review. At its end record the remaining candidates, their reasons,
    and the author decisions. A demonstrated quantitative or scientific
-   error goes to economic review rather than being retained merely
-   because the wording-repair budget was reached.
+   error requires economic review even after the wording-repair budget
+   has been reached.
 
 The diagnosis, option, adoption and re-review are separate events in the
-run's history; an edit or regenerated draft alone does not resolve a
-finding. Use the paragraph checkpoint for these transitions, including
-restoration. A competing generation requires a new decision against the
-current target.
+run's history. Resolution of a finding requires the recorded decision and
+re-review of the edit or regenerated draft. Use the paragraph checkpoint
+for these transitions and restoration. A competing generation requires a
+new decision against the current target.
 
 ### Comments on sentences, requirements and design
 
-Use `run.record_comment` to record comments against the actual historical target, including
-`comment_id`, `reviewer_id`, target kind, ID, generation and hash,
+Use `run.record_comment` to record comments against the actual historical
+target with `comment_id`, `reviewer_id`, target kind, ID, generation and hash,
 original comment, aspect and diagnostic ID. A comment about an
 identification restriction names the corresponding requirement or
-design paragraph: a change to the title is not a response to that
-comment. For a scientific finding cite the review round from
-`research_evidence.review_round`; keep the substantive evidence
+design paragraph: respond at the named requirement or design version
+when resolving that comment. For a scientific finding cite the review
+round from `research_evidence.review_round`; keep the substantive evidence
 assessment there.
 
 Preserve the original comment and its posted version. Use
 `run.review_comment` to append the author response (`respond`), proposed
 edit (`propose`), readiness for review (`review-ready`), decisions
 (`accept`, `reject`), and subsequent review or migration
-(`reopen`, `migrate`) with their reasons and authority to the same ledger,
-without editing the original. The author makes acceptance, rejection and
+(`reopen`, `migrate`) with their reasons and authority to the same ledger.
+The original stays unchanged. The author makes acceptance, rejection and
 migration decisions; a reviewer records the new review.
 `run.comment_status` derives the state from the events and the target versions:
 
@@ -224,13 +224,12 @@ migration decisions; a reviewer records the new review.
 | reopened | A prior resolution needs review against the changed target, or the reviewer explicitly reopens it. |
 | orphan | The target was retired or replaced; select its successor and review the response against that version. |
 
-A version change alone cannot establish acceptance. When a unit splits
-or a requirement or design item is renumbered, record the successor
-explicitly and re-review it. Keep the old target and the original
-comment, including comments that have no surviving target. Validate
-the target version at each action and use the existing run's atomic
-save and version checks; the record is never repaired by editing the
-JSON directly.
+Acceptance requires the author's recorded decision for the relevant version.
+When a unit splits or a requirement or design item is renumbered, record
+the successor explicitly and re-review it. Preserve the old target, the
+original comment and comments whose targets were retired. Validate the
+target version at each action and update the record through the existing
+run's atomic save and version checks.
 
 ### Reader trial
 
@@ -245,46 +244,47 @@ after changes to four or more sentences or to the paragraph structure.
 
 ### Learn from approved editing decisions
 
-For an author-owned manuscript, register a generalized example only from
-an accepted correction with the author's explicit consent to learning.
+Registration of a generalized example requires an author-owned manuscript,
+an accepted correction and the author's explicit consent to learning.
 The private project exemplar library retains the approved old and new
-sentence (including deletion), the reason for the generalization,
-language, field, genre, and excluded examples with the versioned
-approval reference. Use `run.approved_example` to register the accepted,
+sentence or deletion, the reason for the generalization, language, field,
+genre and examples outside its application, with the versioned approval
+reference. Use `run.approved_example` to register the accepted,
 versioned example with consent through `exemplars.register_approved_example`.
-Use `find_approved_examples` for retrieval; the latter
-supplies forms for composition, not old research findings. For example,
-generalize a change from an abstract noun phrase to a sentence with an
+Use `find_approved_examples` to retrieve forms for composition. Obtain
+research findings from the current worksheet and saved results. For
+example, generalize a change from an abstract noun phrase to a sentence with an
 economic actor and choice as placeholders such as `{actor}`, `{choice}`
 and `{estimate}`. Abstract study-specific
 values, proper names and outcomes from the reused form, its reason and
-exclusions. Comments from third-party manuscripts or decisions that
-the author has not accepted are ineligible.
+exclusions. Keep comments from third-party manuscripts and decisions awaiting
+or rejected by the author in their original review records.
 
-Distinguish a one-off wording choice from a reusable terminology rule.
+Classify each accepted change as a one-off wording choice or a reusable
+terminology rule.
 Keep the dictionary version and hash, source rule, meaning, field,
 contextual matches, consultation result and exemptions with the
-original unit ID, generation and source span. A candidate rule includes
+original unit ID, generation and source span. Give each candidate rule
 the generalized term and preferred wording, the sense in which it
-applies, the accepted comment as evidence, and contexts where it must
-not apply. For example, a rule about the econometric term instrument
-applies to the variable used for identification, not a policy instrument
-or a survey instrument. Test the candidate against the current
-manuscript and its excluded examples. Obtain explicit author approval
-and consent before using `run.dictionary_candidate`, which submits the
+applies, the accepted comment as evidence and the contexts of its exemptions.
+For example, a rule about the econometric term instrument applies to the
+variable used for identification; policy and survey instruments are exempt.
+Test the candidate against the current manuscript and its exemption
+examples. Obtain explicit author approval and consent before using `run.dictionary_candidate`, which submits the
 candidate to `slop.propose_lexicon_entry`; use the existing project dictionary owner
-for addition and conflict resolution. A comment, even an accepted one,
-does not silently change the lexicon.
+for addition and conflict resolution. Lexicon changes require this
+procedure, even for accepted comments.
 
 ### Example of a sentence function and its evidence binding
 
-In an IV paper, distinguish the identifying conditions from the estimate
-those conditions support. In this synthetic example, the estimate sentence
-follows the identifying assumption and reports the local treatment effect
-for compliers. Its function is `estimate`, its relation to the preceding
-sentence is `inference`, and its technique is `bound_interpretation`.
+In an IV paper, record the identifying conditions and the estimate they
+support as separate sentence functions. In this synthetic example, the
+estimate sentence follows the identifying conditions and reports the local
+treatment effect for compliers. Its function is `estimate`, its relation
+to the preceding sentence is `inference`, and its technique is
+`bound_interpretation`.
 The sentence is core because the stated population is part of the result.
-The saved statistic is a probability difference, not a percentage change.
+The saved statistic measures the difference between two probabilities.
 
 <!-- W7-EXAMPLE: annotation -->
 ```json
@@ -330,22 +330,22 @@ the final checklist from the same run that owns the manuscript. For example,
 an IV paper requires the connection between its instrument, identifying
 conditions and complier estimand; a structural paper requires the connection
 between moments, primitives and the baseline and counterfactual equilibria.
-These are reviews of the economic argument, not deductions from the
-presence of a word or symbol.
+Assess the economic argument directly by tracing the steps from the
+instrument or moment to the estimate or equilibrium.
 
 ```python
 checklist = run.final_checklist(genre="paper", research_type="causal",
                                 language="en")
 ```
 
-The English causal-paper checklist for the synthetic IV example includes
+The English causal-paper checklist for the synthetic IV example has
 the following registered checks. Use the estimate check for the coefficient
 and its clustered standard error, the citation check for the underlying
 evidence, the argument check for the paper's answer and the identification
 check for the local population and restrictions. The English prose check
 requires the English writing profile. For a Japanese policy memo, choose
-the memo genre and Japanese language instead; review the policy comparison,
-incidence and Japanese prose rather than transplanting the paper's style.
+the memo genre and Japanese language; review the policy comparison,
+incidence and Japanese prose using that memo's profile.
 
 <!-- W7-EXAMPLE: checklist -->
 ```json
@@ -368,17 +368,17 @@ Pass the chosen template as `selection` where the brief binds one. The
 or an object with an `id` and `checks`. Each additional check has an
 `id`, `description` and optional `required`, `dependencies` and
 `selector`. For example, a journal's anonymity check can select metadata
-and depend on it, without invalidating the checks of the saved estimates
-when the author order changes. Additional checks are human assessments;
-they cannot replace machine predicates. Supply the outlet's actual
-instructions, not the name alone, when the instructions determine the check.
+and depend on it. A change in author order preserves the checks of saved
+estimates. Additional checks are human assessments; the machine predicates
+retain their own criteria. Supply the outlet's actual instructions when
+those instructions determine the check.
 
 Inspect each item by its stable `check_id` and source, required or conditional
 status, mode and current candidates. Machine items use the structural
-diagnostics; a human confirmation cannot override a failed machine check.
+diagnostics and require a passing machine result.
 For each human item, read every reported candidate at its current unit
 generation. Record one disposition with `candidate_id`, `decision` and
-`reason` for each, including false positives with their reasons. Call
+`reason` for each candidate; record the reason for every false positive. Call
 `run.confirm_final_check(check_id, checklist=checklist, dispositions=..., evidence=...)`
 with the observed checklist and the evidence of the review. For example,
 compare the coefficient and standard error with the saved IV estimate
@@ -386,15 +386,15 @@ and its unit and population. An empty candidate set uses an empty
 disposition list and explicit evidence of the zero count. Save through
 the run's checkpoint. A changed body, dependent design or source, or
 outlet-relevant metadata calls for a new confirmation of the affected
-items; use the recalculated checklist rather than copying earlier
-confirmations. The prior confirmation stays in the history. The check
+items; confirm them against the recalculated checklist. The prior
+confirmation stays in the history. The check
 retains the checked unit generations and text hashes; it remains failed if
 a disposition says `fail` or `unresolved`.
 
 The integrated publication packet retains its existing content and
 argument checks. Final check confirmations add version-bound evidence to
-that packet; they do not establish that an estimate is scientifically
-valid. A revision review provider supplied to
+that packet; scientific validity of an estimate requires the research
+review. A revision review provider supplied to
 `run.packet(revision_receipt_provider=provider)` receives
 `run.revision_input_sha256()` and returns a receipt with
 `kind="revision-review"`, `format_version=1`, `input_sha256` and the
@@ -407,9 +407,9 @@ provider's result.
 Run the read-only record check before regenerating a versioned manuscript.
 It reports structured findings (path, unit ID, generation, rule ID,
 severity and format version). Exit 0 denotes an intact record, 1 denotes
-an inconsistency and 2 denotes an input or invocation error. It does not
-replace scientific review. The following commands use the registered
-synthetic IV manuscript and a separate historical same-layout schema-0
+an inconsistency and 2 denotes an input or invocation error. Scientific
+review remains a separate operation. The following commands use the
+registered synthetic IV manuscript and a separate historical same-layout schema-0
 checkpoint as inputs. Save the transformed old checkpoint to a new path.
 
 <!-- W7-CLI: records -->
@@ -427,33 +427,32 @@ projection uses the current version; `--revision N` selects a recorded
 unit revision for inspection; repeat `--paragraph-id ID` for a subset.
 The export binds the displayed units and
 references to output spans and preserves saved exhibit values, formula
-bodies and labels, citations, footnotes and raw scholarly syntax. Use the
-saved results instead of recreating table cells from editorial prose.
+bodies and labels, citations, note markers and their bodies, and raw scholarly
+syntax. Populate table cells from the saved results.
 Preview leaves unmet checks in a separate report (by default,
-`<output>.report.json`). A structurally broken
-record or output cannot replace an earlier artifact. Use `--mode release`
+`<output>.report.json`). On a structural error in the record or output,
+preserve the earlier artifact. Use `--mode release`
 for the current integrated manuscript after the required final checks and
 the existing publication packet check have passed. Complete WRITING's
 finish procedure on the resulting public manuscript.
 
-Keep private author notes, intentions, editorial evidence and review
-history separate from the default public projection. When the author
-requests the researcher record, specify `--private-output PATH` for the
-unit-level TSV and keep
-it in private work storage. For a referee record, specify
+The default public projection displays the public manuscript. Store private
+author notes, intentions, editorial evidence and review history in private
+work records. When the author requests the researcher record, specify
+`--private-output PATH` for the unit-level TSV and keep it in private work
+storage. For a referee record, specify
 `--reviewer-output PATH` and the explicitly authorized accepted comments
 with repeated `--reviewer-comment-id ID`; the referee record is JSONL
 with the accepted target and approved change reason. The researcher's
-record is not a supplement to submit with the
-paper. Inspect the report's output spans and the rendered pages before
-delivery.
+record stays in private work storage when submitting the paper. Inspect the
+report's output spans and the rendered pages before delivery.
 
 For a supported schema-0 writing record, use `record migrate --state OLD
 --output NEW` to create a validated copy in the current format. Preserve
 the original record and its raw manuscript hash. The migration output
 reports `original_sha256` and `output_sha256`; retain those hashes
-with the migration evidence. Never repair an incompatible or damaged
-record by silently editing the saved JSON.
+with the migration evidence. Keep incompatible or damaged records intact;
+perform repairs through documented record operations.
 
 ### Share a selected manuscript for coauthor or referee review
 
@@ -464,15 +463,16 @@ as well as the matching `unit_revision`: manuscript registrations and
 unit history have separate revision sequences. List the authorized
 paragraph IDs and source IDs. Review the displayed manuscript for
 confidential facts before selecting it. The sharing procedure checks the
-selected revision, removes private editorial attributes from the public
-projection and excludes source metadata that has not been approved; it
-does not infer a right to disclose a draft or the data described in it.
+selected revision and generates a public projection with approved source
+metadata, leaving private editorial attributes in private work storage.
+Disclosure of the draft and described data requires the author's
+specific authority.
 
 For the synthetic IV manuscript with document ID `synthetic-iv` and
 credited author Researcher A, save the following configuration to
 `work/shared-config.json`. The example selects both paragraphs and permits
-references to the saved estimate and standard error without including
-source originals or other files.
+references to the saved estimate and standard error. Source originals
+and other files stay in the sender's project.
 
 <!-- W7-EXAMPLE: bundle-config -->
 ```json
@@ -492,27 +492,28 @@ source originals or other files.
 For an additional approved table, figure, appendix or source original,
 use an attachment entry with `id`, `kind` (`table`, `figure`,
 `appendix` or `source`), its permitted `source_id`, repository-relative
-`path` under `work/` or `data/`, and file `sha256`. Include a source
-original only with specific authorization to distribute that exact file.
+`path` under `work/` or `data/`, and file `sha256`. Distribution of a
+source original requires specific authorization for that exact file.
 Inspect each attachment for underlying confidential data and confirm the
-selected hash. Private referee comments, nonpublic data and unpublished
-source texts without distribution permission must stay out of the bundle.
-Do not share the checkpoint, internal review history, requirements text
-or private notes as attachments.
-If the author authorizes specific accepted referee responses, add the
-optional `reviewer_comment_ids` list. Each selected comment must have a
-current accepted response and target an included public unit. Only the
-approved response's ID, unit generation and accepted reason are shared,
-not the original private referee message or the internal decision ledger.
+selected hash. Private referee comments and nonpublic data stay in
+private storage; unpublished source texts require distribution permission.
+Keep the checkpoint, internal review history, requirements text and private
+notes in private project storage.
+With the author's authorization for specific accepted referee responses,
+add the optional `reviewer_comment_ids` list. Each selected comment must
+have a current accepted response and target a public unit in the bundle.
+The shared fields are the approved response's ID, unit generation and
+accepted reason. The original private referee message and internal
+decision ledger stay in private storage.
 
 The writing bundle contains the selected public manuscript
 (`manuscript.md`, `.qmd` or `.tex`), the limited unit record in
 `writing.json`, the attachment manifest `attachments.json`, and
 `inventory.json` with file paths and SHA-256 hashes. The attachment files
-use bundle-relative names rather than their original project paths.
+use bundle-relative names.
 The record has document and unit revision identities, selected paragraph
-and unit IDs and approved source hashes. It is not a complete run
-checkpoint and cannot be used to resume or replace the original run.
+and unit IDs and approved source hashes. Resuming or replacing the original
+run requires its complete checkpoint, which stays in the sender's project.
 
 From the sender's project root, build into an unused target and verify
 the files. The last command demonstrates receipt into a separate
@@ -525,8 +526,8 @@ python3 harness/reproduction.py verify work/share
 python3 harness/reproduction.py restore work/share --root work/receiver
 ```
 
-Transfer only the verified bundle after the author's approval. Receipt
-verifies the inventory and record again and checks the staged copy before
+Transfer of the bundle requires verification and the author's approval.
+Receipt verifies the inventory and record again and checks the staged copy before
 creating `work/writing-received/synthetic-iv/` in the recipient's
 project. It refuses paths or links outside the permitted structure,
 excess file counts or sizes, and collisions with existing manuscript
@@ -534,17 +535,17 @@ identities or received records. The received directory retains the
 unchanged bundle under `bundle/` and a local `receipt.json` with
 `source_origin=received`, original author, recorded authority, reuse
 permission and the inventory hash. Inspect this receipt alongside the
-manuscript before writing review comments tied to its document revision
+manuscript before writing review comments that cite its document revision
 and unit IDs. A failed check leaves prior manuscripts unchanged.
 
 Choose `review-only` to permit the reader's editorial assessment, or
 `cited-reference` to permit additionally cited reuse. In the latter case,
 record the specific adopted passage or evidence, its original author and
-source version in the new project before reuse; the permission does not
-itself adopt the source as evidence. Received material is never a personal
-correction example. The own-author acceptance, recheck and explicit
-learning consent conditions in the approved-example procedure continue
-to apply even when a received draft has useful expressions.
+source version in the new project and adopt the specific evidence before
+reuse. Received material retains its source origin even when it has useful
+expressions. Personal correction examples require correction of the
+researcher's own manuscript, author acceptance, recheck and explicit
+learning consent under the approved-example procedure.
 
 ## W7. Render and report
 

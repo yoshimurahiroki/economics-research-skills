@@ -81,7 +81,7 @@ For an existing Python caller, use `ParagraphRun.load(path, resume=False).compos
 
 Use the current brief for short responses. For a long paper, policy report, referee response, or a requested versioned revision, extend that brief before the architecture callback. Continue to use the selected genre in the existing genre registry. Save the writing requirements with the blueprint; the ParagraphRun remains the owner of the contracts and their history.
 
-Each reader axis records its value and its provenance. Keep the inferred audience separate from user instructions. For example:
+Each reader axis records its value and its provenance. Mark inferred audience values as inferred and user instructions as explicit. For example:
 
 ```json
 {
@@ -133,13 +133,13 @@ Each reader axis records its value and its provenance. Keep the inferred audienc
 }
 ```
 
-Use actual admitted source IDs for source-derived requirements and experiences. The credited author is the person named in the manuscript; the existing run author_id and writer_id identify the executing actor. Neither attribution nor permission to write implies permission to submit. Do not add first-person experiences absent from the admitted author sources. Keep work notes out of the manuscript. A page limit does not establish a finding. If a requirement is unknown, use provenance `unknown` and a null source reference; do not invent a scientific conclusion to fill it.
+Use actual admitted source IDs for source-derived requirements and experiences. The credited author is the person named in the manuscript; the existing run author_id and writer_id identify the executing actor. Submission requires its own authorization. First-person experiences require admitted author sources. Store work notes in the private record. A page limit is a submission requirement. For unavailable requirements, use provenance `unknown` and a null source reference and retain the adopted scientific claims.
 
-`seal_requirements(brief, sources)` creates the first requirement revision. In the ordinary design command, `generate_blueprint` does this automatically when extended fields are supplied. `audience_review(requirements, explanation_reasons=..., alternatives=..., interactive=..., asked=...)` returns the frozen audience ID, version, allowed explanation operations and one consolidated set of choices if an uncertain audience would change the editing operation. Each choice has a label and operations list. In noninteractive execution or after the question has been asked, leave the uncertain axis unset or inferred and keep the original information and paragraph structure. Inference may protect phrasing and identify an explanation deficiency; it cannot authorize adding definitions or splitting sentences. When an explanation is explicitly requested, use only supplied definitions, keep estimands, terms, evidence and certainty intact, and write for adults. For an introductory model, explain the definition, budget constraint, choice and equilibrium in that order when the adopted logic follows that sequence.
+`seal_requirements(brief, sources)` creates the first requirement revision. In the ordinary design command, `generate_blueprint` does this automatically when extended fields are supplied. `audience_review(requirements, explanation_reasons=..., alternatives=..., interactive=..., asked=...)` returns the frozen audience ID, version and allowed explanation operations. It returns one consolidated set of choices when the editing operation depends on an unset or inferred audience axis. Each choice has a label and operations list. In noninteractive execution or after the question has been asked, leave the axis unset or inferred and keep the original information and paragraph structure. Use audience inferences to preserve phrasing and identify explanation deficiencies. Adding definitions or splitting sentences requires an explicit request. When an explanation is explicitly requested, work from the supplied definitions, keep estimands, terms, evidence and certainty intact, and write for adults. For an introductory model, explain the definition, budget constraint, choice and equilibrium in that order when the adopted logic follows that sequence.
 
-An architecture paragraph adds `requirement_ids`, `scope_ids`, `predecessor_relation`, `audience_fields` (the axes that affect its explanation) and, when useful, `audience_explanation_reason`. An empty audience_fields list asserts that its explanation does not depend on those axes; omission treats all axes as relevant. Place a necessary scope boundary in `blueprint.scope_note_paragraph_ids`, a map from scope_id to the paragraph IDs that explain it. These paragraphs use the same scope IDs, and their specification's existing scope.excluded includes the corresponding non_scope. Record other exclusions in the brief without forcing them into the paper. For the IV example the effect paragraph explains that LATE applies to compliers; the standard-error paragraph retains the estimate and uncertainty without re-explaining the audience-specific boundary.
+An architecture paragraph adds `requirement_ids`, `scope_ids`, `predecessor_relation`, `audience_fields` (the axes that affect its explanation) and, when useful, `audience_explanation_reason`. An empty audience_fields list declares the explanation independent of the audience axes; omission treats all axes as relevant. Place a necessary scope boundary in `blueprint.scope_note_paragraph_ids`, a map from scope_id to the paragraph IDs that explain it. Those paragraphs use the same scope IDs and record the corresponding non_scope in their specification's existing scope.excluded. Record other exclusions in the brief; the paragraph design determines their presentation in the manuscript. For the IV example the effect paragraph explains that LATE applies to compliers; the standard-error paragraph reports the estimate and precision, drawing on the scope definition in the effect paragraph.
 
-`requirement_coverage(blueprint)` returns requirement-to-paragraph IDs, unassigned content requirements, orphan paragraphs, unknown requirement IDs and scope conflicts. `seal_blueprint` refuses these structural errors. The existing argument graph and paragraph specifications still establish the claims, predecessor dependencies, source locations and inference. Explain each requirement's reader_gain in economic terms (identification, mechanism, falsifiable implication, quantity or policy choice). Assess the meaning of scope, evidence and uncertainty in the substantive paragraph/integration review; exact IDs and matching values do not establish economic validity. `check_outlet(requirements, satisfied=...)` checks noncontent and outlet requirements independently of claim coverage.
+`requirement_coverage(blueprint)` returns requirement-to-paragraph IDs, unassigned content requirements, orphan paragraphs, unrecognized requirement IDs and scope conflicts. `seal_blueprint` refuses these structural errors. The existing argument graph and paragraph specifications still establish the claims, predecessor dependencies, source locations and inference. Explain each requirement's reader_gain in economic terms (identification, mechanism, falsifiable implication, quantity or policy choice). Matching IDs and values establish structural correspondence; assess economic validity in the substantive paragraph/integration review using scope, evidence and precision. `check_outlet(requirements, satisfied=...)` checks noncontent and outlet requirements independently of claim coverage.
 
 ### Revising requirements
 
@@ -155,13 +155,13 @@ change = run.update_requirements(
 )
 ```
 
-The return includes old and new requirement and design hashes, changed requirement IDs, affected paragraph IDs (including dependents), affected unit IDs and research_reassessment. Keep the frozen binding at sentence-intent time; it identifies the audience and its version, design and specification hashes, requirement IDs, scope IDs, proposition IDs, source versions and dependencies. When splitting a conditional sentence, carry the same scope and proposition binding to the resulting units until their own approved intents can be bound. Use `binding_status(paragraph_id, binding)` to distinguish a known historical version from current reuse eligibility, not an ID alone. The update also returns stale_unit_ids for previously bound units that already require review. Unchanged local design and source bindings remain usable with their original requirement/design versions; those versions stay in design_history. If a claim, identification scope or evidence changes, return through the existing research and argument procedures before rewriting from the re-adopted result. A reader or formatting change alone does not require re-estimation.
+The return contains old and new requirement and design hashes, changed requirement IDs, affected paragraph IDs and their dependents, affected unit IDs and research_reassessment. Keep the frozen binding at sentence-intent time; it identifies the audience and its version, design and specification hashes, requirement IDs, scope IDs, proposition IDs, source versions and dependencies. When splitting a conditional sentence, carry the same scope and proposition binding to the resulting units until their own approved intents can be bound. Use `binding_status(paragraph_id, binding)` to check both historical existence and current reuse eligibility from the binding. The update also returns stale_unit_ids for previously bound units that already require review. Unchanged local design and source bindings remain usable with their original requirement/design versions; those versions stay in design_history. A change to the claim, identification scope or evidence requires the existing research and argument procedures before rewriting from the re-adopted result. A reader or formatting change alone reuses the adopted estimates.
 
 The matching CLI is `update --state PATH --kind requirements --input JSON`; the JSON contains brief, blueprint, specifications, summary, reason and optionally unit_bindings. The existing `update --kind blueprint` accepts the same summary/reason/unit_bindings for a versioned design. See the schema's WritingBrief, RequirementVersion, WritingBinding and DesignSnapshot definitions.
 
 ## G5. Explicit manuscript identity and submission metadata
 
-For an authorized private record, identify the project root and its existing ignored work/ area. Register the manuscript without changing the original or editing Git settings:
+For an authorized private record, identify the project root and its existing ignored work/ area. Registration preserves the original manuscript and Git settings:
 
 ```bash
 python harness/paragraph.py documents --root PROJECT --action register \
@@ -170,13 +170,13 @@ python harness/paragraph.py documents --root PROJECT --action list
 python harness/paragraph.py documents --root PROJECT --action identity --document-id DOCUMENT_ID
 ```
 
-The index records only document_id, relative_path, run_id, revision and manuscript_sha256. The canonical private run is located at work/writing/DOCUMENT_ID/paragraph-state.json. Continue the existing run from that path after registration. `document_catalog_reference(root, document_id)` returns its registered revision, content hash, and ordinary catalog path/source reference; use the path with the existing `state.bind_paragraph_state(root, task, path)` for a research task. The identity API `run.document_identity(revision)` returns the document, run, task, request, manuscript and revision identities. Both body and raw-byte identities travel with the record; `run.manuscript_snapshot(revision)` retrieves its verified original bytes (base64), source copies and design-version hashes for revision review. A CRLF change can change bytes_sha256 and eol_sha256 while preserving body_sha256; Unicode minus, TeX and scientific whitespace are not normalized.
+The index fields are document_id, relative_path, run_id, revision and manuscript_sha256. The canonical private run is located at work/writing/DOCUMENT_ID/paragraph-state.json. Continue the existing run from that path after registration. `document_catalog_reference(root, document_id)` returns its registered revision, content hash, and ordinary catalog path/source reference; use the path with the existing `state.bind_paragraph_state(root, task, path)` for a research task. The identity API `run.document_identity(revision)` returns the document, run, task, request, manuscript and revision identities. Both body and raw-byte identities travel with the record; `run.manuscript_snapshot(revision)` retrieves its verified original bytes (base64), source copies and design-version hashes for revision review. A CRLF change can change bytes_sha256 and eol_sha256 while preserving body_sha256; preserve Unicode minus, TeX and scientific whitespace exactly.
 
-For an advance or rename, reread the index and pass the exact old entry as --expected ENTRY_JSON (or expected in register_document), document_id, summary and reason. Registration retries independent concurrent index writers; stale index entries and stale state saves are refused. It retains the old version and the admitted original source bytes and hashes in ParagraphRun, even if publishing the new index fails. A repeated initialization at the same path and revision is idempotent. Identical paper text in another task/run has a different document identity. Only use sources authorized for the current private research series. Explicitly unregister using `documents --action unregister --root PROJECT --document-id ID --expected ENTRY_JSON`; it removes only the index entry.
+For an advance or rename, reread the index and pass the exact old entry as --expected ENTRY_JSON (or expected in register_document), document_id, summary and reason. Registration retries independent concurrent index writers; stale index entries and stale state saves are refused. ParagraphRun retains the old version and the admitted original source bytes and hashes through an index publication failure. A repeated initialization at the same path and revision is idempotent. Identical paper text in another task/run has a different document identity. Use the source set authorized for the current private research series. Explicitly unregister using `documents --action unregister --root PROJECT --document-id ID --expected ENTRY_JSON`; this operation deletes the index entry and preserves the registered files.
 
-For drafts use `save_draft(root, relative_path, raw_bytes, revision)`, which creates a new filename ending in -draft-rN without replacing the original or a previous draft. To revise an actual original, pass that exact authorized edit_target and the expected original bytes_sha256. Register a new draft or adopted revision with the same document ID and previous entry. `record_manuscript` appends a version in the run using the previous revision_sha256 as parent; each later revision requires a brief summary and reason. Version titles aid navigation; compare the underlying source and manuscript hashes to assess the change.
+For drafts use `save_draft(root, relative_path, raw_bytes, revision)`, which creates a new filename ending in -draft-rN and preserves the original and previous drafts. To revise an actual original, pass that exact authorized edit_target and the expected original bytes_sha256. Register a new draft or adopted revision with the same document ID and previous entry. `record_manuscript` appends a version in the run using the previous revision_sha256 as parent; each later revision requires a brief summary and reason. Version titles aid navigation; compare the underlying source and manuscript hashes to assess the change.
 
-Keep title, JEL codes, keywords, authors, acknowledgments, preregistration, disclosure, deadline and visibility outside manuscript prose in `run.update_metadata(metadata, summary=..., reason=...)` (CLI `update --kind metadata --input JSON`, keys metadata, summary and reason). The metadata and body hashes are independent. Retrieve only the fields needed by the selected genre or outlet through `run.submission_metadata(fields=..., revision=...)`. The default blind projection omits authors, acknowledgments, preregistration and disclosures that could identify authors. Use blind=False only for an authorized attributable version. This projects metadata; the substantive anonymous manuscript review must also inspect identifying details in the text.
+Keep title, JEL codes, keywords, authors, acknowledgments, preregistration, disclosure, deadline and visibility outside manuscript prose in `run.update_metadata(metadata, summary=..., reason=...)` (CLI `update --kind metadata --input JSON`, keys metadata, summary and reason). The metadata and body hashes are independent. Retrieve the fields required by the selected genre or outlet through `run.submission_metadata(fields=..., revision=...)`. The default blind projection omits authors, acknowledgments, preregistration and disclosures posing a risk of author identification. For an authorized attributable version, use `blind=False`. This projects metadata; the substantive anonymous manuscript review must also inspect identifying details in the text.
 
 ## G2a. Versioned sentence composition and import (W2)
 
@@ -184,32 +184,31 @@ Use the ordinary G2 route for a short answer or an ordinary paragraph task. For 
 requested sentence-level record or a long manuscript that benefits from one,
 select `composition_mode='detailed'` on `ParagraphRun.create`. Select
 `composition_mode='import'` with `original_paragraphs` when reviewing existing
-text. The run owns the record, checkpoint, lock and design binding; there is no
-second manuscript store. A sentence or non-sentence block has a stable unit ID,
-an integer content generation and an independently versioned order. The
-historical versions are not interchangeable with the current one.
+text. The run owns the record, checkpoint, lock, design binding and manuscript
+storage. A sentence or non-sentence block has a stable unit ID,
+an integer content generation and an independently versioned order. Use the
+content generation and order of the requested revision for each operation.
 
 In the detailed path, use this order for each sentence:
 
 1. Read the current paragraph specification, adopted requirements and source
    spans, preceding units and necessary claim IDs. Decide the gain to the
-   reader, such as identifying the LATE population rather than reporting a
-   result for all residents. Record the claim, actor, outcome, polarity,
-   scope/conditions, certainty, quantities, sources and sentence function as
-   applicable. Record the decided purpose and evidence, not private reasoning
-   or a chain of thought.
+   reader, such as identifying the compliers to whom the LATE estimate refers.
+   Record the claim, actor, outcome, polarity, scope/conditions, certainty,
+   quantities, sources and sentence function as applicable. Save the decided
+   purpose and evidence as the intent record; private deliberation stays outside
+   the record.
 2. Check whether the gain is new and needed by the reader, and whether one
-   sentence has several independent purposes. If the problem belongs to the
-   paragraph design or an assigned requirement, return the finding to G1a.
-   Freeze the selected intent, dependencies and current design/source binding
-   before generating the sentence. An unresolved intent remains pending until
-   its text is confirmed.
+   sentence has several independent purposes. Return findings about the design
+   or an assigned requirement to G1a. Freeze the selected intent, dependencies
+   and current design/source binding before generating the sentence. The intent
+   stays pending until text confirmation.
 3. Write the sentence, and consume exactly the frozen intent hash on
-   acceptance. Do not replace the intent after seeing the sentence. If the
-   sentence works differently, record the intended and observed function, the
-   exact text span, reason, authority and next intent. A change from LATE to
-   ATE or from association to identified causal effect requires reassessment
-   of the adopted claim, even if the new sentence reads well.
+   acceptance. Retain the frozen intent after reading the generated sentence.
+   When its function changes, record the intended and observed function, the
+   exact text span, reason, authority and next intent. A change from LATE to ATE
+   or from association to identified causal effect requires reassessment of the
+   adopted claim, regardless of prose quality.
 4. Confirm the next sentence against the updated unit order and paragraph
    binding. Submit the resulting paragraph through the existing assignment and
    acceptance path. G3 uses the confirmed unit order and separators to
@@ -235,13 +234,13 @@ run.accept_sentence(
 ```
 
 Substitute the paragraph, claim and source IDs and the estimate from the adopted
-run. The wrapper binds the intent to the current W1 contract. An intent cannot
-be consumed by another unit. An abandoned intent is canceled with
+run. The wrapper binds the intent to the current W1 contract. The intent is
+consumed by its own unit. An abandoned intent is canceled with
 `cancel_sentence_intent(intent_sha256=..., expected_sha256=..., reason=..., authority=...)`;
 the next sealed intent for that ID has the next intent version. Store any
 scientific deviation with its upstream claim-update reference, then adopt the
-revised claim and renew the intent before assigning its paragraph. A reported
-change is not itself an adoption.
+revised claim and renew the intent before assigning its paragraph. Adoption
+requires a decision on the reported change.
 
 Use `apply_unit_change(change, expected_sha256=...)` for order and lineage
 changes. Use `compose_units(paragraph_id, revision=...)` for exact historical
@@ -250,49 +249,47 @@ The W1 design-update path reads the active placement bindings from
 `sentence_unit_bindings()`; the original writing intent keeps its earlier binding.
 The omitted revision selects the current state.
 
-When inserting or moving text, specify existing unit IDs and the current order
-version. A move does not change the moved sentence's text generation; recheck
-its old and new neighbors and both paragraph bindings. When two sentences are
-split or merged, identify their predecessors, create new IDs and retain the
-retired IDs and reasons. Do not use a merge to hide a deletion. Preserve the
-claim and source responsibilities or record the authorized reason for dropping
-them; for the only sentence that supplies an identification assumption or
-evidence, require an alternative or explicit decision by the author. Resume
-interrupted changes using the same prior version and intended change hash,
-rather than overwriting a prior generation.
+For text insertions and moves, specify existing unit IDs and the current order
+version. Preserve the moved sentence's text generation; recheck its old and new
+neighbors and both paragraph bindings. When two sentences are split or merged,
+identify their predecessors, create new IDs and retain the retired IDs and
+reasons. Record each deletion in the merge lineage. Preserve the claim and
+source responsibilities or record the authorized reason for dropping them. For
+an identification assumption or evidence supported by a single sentence,
+require another supporting passage or an explicit decision by the author.
+Resume interrupted changes using the same prior version and intended change
+hash, preserving earlier generations.
 
 Numbered paragraphs, lists and quotations can contain sentences. Display math,
-tables, figures, code, headings, footnotes and raw material have their own block
-kinds and attributes: equation label and body, saved-result or exhibit IDs,
-artifact hash, or footnote label, references and claim/source bindings, as
+tables, figures, code, headings, `footnote` blocks and raw material each have
+their own block kinds and attributes: equation label and body, saved-result or exhibit IDs,
+artifact hash, or `footnote` label, references and claim/source bindings, as
 applicable. Keep each child in one parent and in current order. Resolve
-duplicate and undefined footnote labels and misplaced children; a reference
-looking like a footnote inside code is not a prose reference. Reconstruct an
-older version from its own order and text; do not combine a current order with
-old content. See G3 and the paper workflow for manuscript-level checks.
+duplicate or undefined labels for `footnote` blocks and misplaced children;
+treat a marker within code as code content. Reconstruct an older version from
+its own order and text. See G3 and the paper workflow for manuscript-level
+checks.
 
 ### Importing an existing manuscript
 
 Keep the supplied Markdown, QMD or TeX manuscript as the original. Retain UTF-8
-byte spans (including line endings, markup, separators and non-prose), and
-verify exact reassembly before reviewing. Use the shared source view in
-`harness/local_checks.py` to resolve displayed spans into the original;
-sentence boundaries should not break abbreviations, decimals, equations or
-quoted text. A report from an author or another AI does not supply missing
-manuscript text.
+byte spans for text, line endings, markup, separators and non-prose, and verify
+exact reassembly before reviewing. Use the shared source view in
+`harness/local_checks.py` to resolve displayed spans into the original; preserve
+abbreviations, decimals, equations and quoted text when setting sentence
+boundaries. Recover manuscript text directly from the supplied original.
 
-Keep inferred requirements separate from the user-adopted brief. Preserve the
-origin of each intent: prospective (frozen before generation in this run),
-reported (external account), inferred (reader's interpretation), author-stated
-(author's explanation) or unknown. A matching quoted span establishes only
-that the report addresses that text; it neither verifies the intent was
-recorded before generation nor establishes the correctness of the claim. If
-the quotation differs, retain the mismatch and uncertainty separately rather
-than silently align the report to nearby text. A reader's inferred intent does
-not establish author responsibility or an intent violation.
+Record inferred requirements with their own provenance alongside the user-adopted
+brief. Preserve the origin of each intent: prospective (frozen before generation
+in this run), reported (external account), inferred (reader's interpretation),
+author-stated (author's explanation) or `unknown`. A matching quotation maps the
+report to that text. The time of intent creation and the correctness of the
+claim require their own evidence. Retain mismatched quotations and the
+confidence of their attribution in the import findings. Author responsibility
+and intent violations require evidence beyond a reader's inferred intent.
 
 Use the following prompt when a user can supply the original discussion of an
-external draft. Request only their provided conversation and documents.
+external draft. Request the conversation and documents the user supplies.
 
 > Identify the manuscript by its title, original version or opening sentence.
 > Extract the original request, agreed reader and purpose, admitted sources
@@ -313,47 +310,46 @@ Pass the account through `import_options={"path": "draft.qmd", "reports": [...],
 original `paragraph_id`, exact `text`, `origin`, `reporter`, `confidence` and
 an `intent` containing the communicative purpose and source/claim IDs. A
 requirement row records its own `id`, `text`, provenance (`origin`), reporting
-actor and confidence; it does not replace the adopted brief. Use `unknown` for
-unavailable intent or provenance. The import record retains the original
-byte hash, exact-span matches and discrepancies.
+actor and confidence; the adopted brief remains in force. Use `unknown` for
+unavailable intent or provenance. The import record retains the original byte
+hash, exact-span matches and discrepancies.
 
 Compare the returned account with the actual original's spans, and attach the
-reported or inferred intent only to a matching complete sentence with its
-provenance. An exact partial span or multi-unit span remains an import finding,
-not a single sentence intent.
-An unmatched reported quotation remains an import finding; a separately
-reported estimate or source is not merged into the manuscript. Use existing
-G1a procedures to adopt any proposed requirement change before editing.
+reported or inferred intent with its provenance to a matching complete sentence.
+Classify partial-span, multi-unit or unmatched reported quotations as import
+findings. Retain separately reported estimates or sources in the import record
+and preserve the manuscript. Use existing G1a procedures to adopt any proposed
+requirement change before editing.
 
-## G2b. Sentence function and essential passages
+## G2b. Sentence function and required passages
 
 In the explicitly selected detailed or import path, review the finalized unit
 against its frozen intent, the preceding sentence, its paragraph's designed
 proposition, requirements, argument nodes and source passages. Recover what the
 sentence adds to the reader's knowledge. A connective supplies a clue to the
-relation, not its interpretation.
+relation; determine its interpretation from the propositions.
 
 The vocabulary in `harness/paragraph.schema.json` (`$defs.AnnotationVocabulary`)
 records each term's definition, origin, source reference and reviewed version.
 `sentence_annotation.vocabulary_snapshot(state, revision=...)` combines the
 built-in ERS definitions with revisions of project terms. The built-in terms
-are ERS classifications informed by its argument and review contracts; they
-are not claimed as verbatim literary taxonomies. For vocabulary derived from
-a published or private source, use the corresponding origin and cited version.
+are ERS classifications informed by its argument and review contracts. For
+vocabulary derived from a published or private source, use the corresponding
+origin and cited version.
 
 | Field | Record and check |
 | --- | --- |
 | `relation` | Choose one of paragraph_start, inference, contrast, concession, addition, restatement, explanation, sequence, transition. Compare the actual preceding proposition with the current one; a contrast uses the same comparison basis and an inference requires a supporting premise. At the start of a paragraph, leave the predecessor empty. |
 | `roles` | Ordered question, assumption, definition, identification, mechanism, evidence, estimate, interpretation, comparison, implication. Place the primary function first; compare secondary functions against the increment in reader knowledge. Three or more roles prompt consideration of a split. Preserve conditions and conclusions that must be read together. |
-| `techniques` | Choose the observed explanatory move, such as explicit_relation, matched_contrast, counterexample, distinction, alternative_mechanism or bound_interpretation. Open terms prompt review of the definition; do not invent a technique to fill the list. |
-| `importance` | Core if omission would lose the proposition or a determining condition, otherwise supporting. The core view retains necessary support and reports the reason. |
-| References | Name the preceding sentence, current paragraph and design hash, requirement IDs and requirements hash, argument node IDs, source references and unit dependencies. For an estimate include the saved-result ID, target and unit; include the statistic ID and value when needed to distinguish saved entries. |
+| `techniques` | Choose the observed explanatory move, such as explicit_relation, matched_contrast, counterexample, distinction, alternative_mechanism or bound_interpretation. Review the definition of open terms and assign techniques evidenced by the text. |
+| `importance` | Assign `core` to a sentence required to preserve the proposition or a determining condition; assign `supporting` to the other sentences. The core view retains necessary support and reports the reason. |
+| References | Name the preceding sentence, current paragraph and design hash, requirement IDs and requirements hash, argument node IDs, source references and unit dependencies. Report the saved-result ID, target and unit for each estimate; use the statistic ID and value to identify the matching saved entry when necessary. |
 
 Use the annotation transaction with the current state hash. An adopted label
 has an explicit reason and reviewed version; a proposed label remains a
-candidate, and an unknown label records the absence of a defensible
-classification rather than forcing an assignment. These labels concern
-communicative functions. A wrong label is not evidence of a scientific error.
+candidate, and `unknown` records an unavailable classification. These labels
+concern communicative functions. Resolve scientific errors through the
+substantive research review.
 
 ```python
 state = run.state["sentence_annotations"]
@@ -383,27 +379,26 @@ the run. A classification transaction creates a new unit generation; a
 subsequent change to the unit or its context calls for review against the new
 version. Use the same transaction with corrected labels; the historical
 classification and reason remain recoverable. Use `register-vocabulary`
-with `entries` for additions in the `project:` namespace, including each
-entry's category, definition, origin_kind, source_ref and reviewed_version.
-Do not change built-in claim types or the existing prose-rule dictionary.
+with `entries` for additions in the `project:` namespace; each entry has a category,
+definition, origin_kind, source_ref and reviewed_version. Keep built-in claim
+types and the existing prose-rule dictionary intact.
 An unregistered relation or role and an invalid importance are contract
 errors. An unregistered technique is a classification candidate.
 
-For each supporting sentence, ask what the reader could no longer establish
-if it were omitted. A local average treatment effect needs its complier
-population and identifying conditions; a policy estimate needs its interval
-or other precision evidence; a claim about regulatory timing needs the
-institutional source; a counterfactual needs its equilibrium restrictions.
-Mark these as indispensable with the appropriate necessity and dependency
-references. Count core and supporting sentences per paragraph and inspect
-paragraphs without a core or with many supporting sentences. Counts guide
-review; they are not quality thresholds. Include necessary supporting text
-rather than removing evidence to improve the ratio.
+For each supporting sentence, identify the reader's inference that depends on
+that sentence. A local average treatment effect needs its complier population
+and identifying conditions; a policy estimate needs its interval or other
+precision evidence; a claim about regulatory timing needs the institutional
+source; a counterfactual needs its equilibrium restrictions. Record these
+dependencies and the corresponding necessity references. Count core and
+supporting sentences per paragraph and inspect paragraphs with zero core
+sentences or many supporting sentences. Counts guide review; preserve necessary
+supporting text and use the substantive review for quality judgments.
 Use `run.core_reading_view(paragraph_ids)` to see the retained text, retained
 and omitted unit IDs, retention reasons, core/supporting counts and findings.
-The view does not change the manuscript; unknown or stale classifications
-remain in the view.
-For a saved checkpoint, read this view without changing the state:
+The view preserves the manuscript and retains units with `unknown` or stale
+classifications.
+For a saved checkpoint, retrieve this read-only view:
 
 ```sh
 python harness/paragraph.py core-view --state writing/paragraph-state.json --paragraph-id p1
@@ -411,44 +406,42 @@ python harness/paragraph.py core-view --state writing/paragraph-state.json --par
 
 Repeat `--paragraph-id` to select multiple paragraphs; omit it to view all.
 
-Annotate headings, tables, figures, display equations, code and footnotes
+Annotate headings, tables, figures, display equations, code and `footnote` blocks
 with their block kind, reader_gain, supported claim IDs, source references,
 importance, dependencies, classification reason and reviewed version. Bind
 a figure or table to the adopted result or exhibit reference supplied by the
 existing result-artifact composition context. An equation explains the
 derivation it supports, code enables a named reproducibility check, and a
-footnote clarifies the comparison, institution or source its parent uses.
-A block is not a prose sentence; its purpose and references, rather than a
-sentence relation, determine its contribution.
+`footnote` clarifies the comparison, institution or source its parent uses.
+Assess each block's contribution by its purpose and references; sentence
+relations apply to prose sentences.
 
 ## G3a. Diagnose the detailed manuscript before proposing repairs
 
 Freeze the current original text, unit generations, intent, requirement,
 design, source and argument bindings. Review the increment stated by each
-intent and compare it with the exact text that realizes it. If another
-sentence supplies the intended comparison or premise, identify that unit
-and the quotation. If the intent itself repeats prior information or
-cannot answer a question, return the finding to the appropriate requirement
-or paragraph design.
+intent and compare it with the exact text that realizes it. When another
+sentence supplies the intended comparison or premise, identify that unit and
+the quotation. Return intents that repeat prior information or leave the
+reader's question unanswered to the appropriate requirement or paragraph design.
 
 Inspect the argument's reverse outline against the design. Review each
-heading with the core passages beneath it and their roles, including titles
-against the central question. For every requirement, identify the sentence,
-caption, appendix passage or note that carries it. A passage without a
-requirement or argument link merits a question about its function, not an
-automatic deletion. Distinguish repetition of the same informational gain
-from the necessary restatement of an estimand, assumptions or variable
-definition in a new comparison. Record predecessor and successor
-propositions when evaluating the connection. For an inference from a
-correlation, inspect the identifying evidence rather than substituting a
-stronger connective.
+heading with the core passages beneath it and their roles, and compare titles
+with the research question. For every requirement, identify the sentence,
+caption, appendix passage or note carrying it. For a passage with zero
+requirement or argument references, assess its function before considering
+deletion. Identify redundant informational gains and retain necessary
+restatements of an estimand, assumptions or variable definition in a new
+comparison. Record predecessor and successor propositions when evaluating the
+connection. For an inference from a correlation, inspect the identifying
+evidence and base the connective on that evidence.
 
 Use the existing R1/R2 prose-review report for surface and structural
 candidates. Bind each candidate to its current unit generation and original
-quotation; retain the original source coordinates, the excluded spans and
-the reason a proposed edit is blocked. The source view, lexical dictionary
-and structural rules stay with their existing owners. A mechanical candidate
-is a prompt for review, not its resolution.
+quotation; retain the original source coordinates, spans omitted from inspection and the
+reason a proposed edit is blocked. The source view, lexical dictionary and
+structural rules stay with their existing owners. Mechanical candidates enter
+the substantive review for resolution.
 
 Freeze the diagnostic record first with
 `run.freeze_writing_diagnosis(paragraph_ids, assessments=..., project=...,
@@ -458,21 +451,18 @@ requirement-coverage, argument-coverage, repetition, connection or heading),
 the target {start, end, quote}, reason and evidence. Record related passages
 in evidence.related_targets and a reason for a necessary exception in
 evidence.exception_reason. These positions are Unicode offsets in the
-joined original paragraphs, not the rendered display. Pass the current
-reverse outline when available, or use the existing reverse-outline host
-and observer via the host and observe arguments. Do not include repair
-wording in the diagnostic assessment. Work from the returned diagnosis IDs
-and checksum before
-generating repairs. `run.record_writing_proposals(diagnosis_sha256, proposals)`
+joined original paragraphs (source offsets). Pass the current reverse outline
+when available, or use the existing reverse-outline host and observer via the
+host and observe arguments. Freeze the assessment before writing repair wording.
+Work from the returned diagnosis IDs and checksum before generating repairs.
+`run.record_writing_proposals(diagnosis_sha256, proposals)`
 records one to three options per cited diagnosis (two or three for a
 heading), the zero-based recommended_index, recommendation_reason and
 options with replacement, reason and preservation (claim_ids, source_refs
 and meaning_changed: false) of the affected claims and sources. Use a null
-replacement for an inspection or planning option that does not propose new
-text. The repair options are separate records and do not modify the
-diagnosed text. Check
-`run.writing_diagnosis_current(record)` before using the record after an
-edit or design change. A changed input requires a new diagnosis rather than
-reattributing the prior findings to new text. The existing LocalReview
+replacement for options consisting of inspection or planning. The repair records preserve the diagnosed text. Check
+`run.writing_diagnosis_current(record)` before using the record after an edit or
+design change. A changed input requires a new diagnosis bound to the revised
+text. The existing LocalReview
 contract continues to handle ordinary short passages and the substantive
 review of established economic claims.

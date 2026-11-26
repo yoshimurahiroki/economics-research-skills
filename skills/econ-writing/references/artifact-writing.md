@@ -4,11 +4,11 @@ Talks, meeting materials, research sites and the rendering of every artifact. Th
 
 ## S0. Choose the genre and its template
 
-For a new artifact or the revision of an existing manuscript, select the genre, research type, author stance, outlet, writing profile, reader and template separately. An empirical paper can describe an estimate in one paragraph and recommend a policy in another. A policy brief for economists does not become a paper because its reader is an expert.
+For a new artifact or the revision of an existing manuscript, select the genre, research type, author stance, outlet, writing profile, reader and template separately. An empirical paper can describe an estimate in one paragraph and recommend a policy in another. Keep the policy brief genre when economists are the intended readers.
 
-Use `resolve_template` in [genre_structures.py](../../../harness/genre_structures.py) with the explicit genre if supplied, the request and the existing manuscript. An explicit genre takes precedence over clues in the request and manuscript; otherwise record the inferred genre with its reason. LaTeX and Quarto markers and headings are supporting evidence, not a substitute for the intended use. When the genre is unresolved, retain the original structure and use ordinary revision rather than forcing a template. Do not infer a journal's submission requirements or a saved template name from prose. Obtain those from the specified instructions or template reference.
+Use `resolve_template` in [genre_structures.py](../../../harness/genre_structures.py) with the request, the existing manuscript and any stated genre. A stated genre takes precedence over clues in the request and manuscript; otherwise record the inferred genre with its reason. Interpret LaTeX and Quarto markers and headings as evidence of genre in light of the intended use. When the genre lookup returns `genre=None`, retain the original structure and use ordinary revision. Obtain journal submission requirements and saved template names from the specified instructions or template reference.
 
-Use `resolve_stance(stance, text=paragraph, speaker_role=role)` to record the stance of each paragraph where the distinction matters: description, recommendation, rule, request, proposition or decision. Preserve the condition of an economic proposition, distinguish an estimated effect from an action recommendation, and distinguish a referee's recommendation from an editor's decision. The intended stance does not establish the speaker's authority. Apply the reader and credited author contract of [G1a](paragraph-workflow.md#g1a-versioned-writing-requirements-w1), including the source of author experiences and the authority to send material.
+Use `resolve_stance(stance, text=paragraph, speaker_role=role)` to record the stance of each paragraph where its speech act matters: description, recommendation, rule, request, proposition or decision. Preserve the condition of an economic proposition. Classify the statement of an estimated effect as a description, and a proposed action as a recommendation. A referee recommends; the editor decides. Establish the speaker's authority from the brief. Apply the reader and credited author contract of [G1a](paragraph-workflow.md#g1a-versioned-writing-requirements-w1) for the source of author experiences and the authority to send material.
 
 For example, to prepare an empirical paper for an explicitly selected submission template:
 
@@ -27,9 +27,9 @@ draft = skeleton("paper", "empirical", "en", storyline, "quarto", selection=sele
 structure = inspect_structure(draft, draft=True, selection=selection)
 ```
 
-Use the actual authorized template roots, brief, sources and storyline. Save the selection's template reference (ID, version, digest and source) and selection reason with the brief before architectural design. Retain the complete selection for the matching skeleton and structure inspection. Keep the existing W1 reader, author, requirements and outlet constraints in the brief. Follow G1a to revise it when the template or submission instructions change; a new template version does not itself change an estimand or establish a result. [Profile](profile.md#select-and-extract-a-template) explains the resolution order and how to extract a template.
+Use the actual authorized template roots, brief, sources and storyline. Save the selection's template reference (ID, version, digest and source) and selection reason with the brief before architectural design. Retain the complete selection for the matching skeleton and structure inspection. Keep the existing W1 reader, author, requirements and outlet constraints in the brief. Follow G1a to revise it when the template or submission instructions change. Derive the estimand and findings from the adopted study design and evidence at every template version. [Profile](profile.md#select-and-extract-a-template) explains the resolution order and how to extract a template.
 
-Use `check_applicability(genre, rule_ids, candidate_counts=..., selection=selection)` when choosing the applicable structure and expression checks. Record the rule IDs applied and exempted, their reasons and the exempted candidate counts; do not create a second dictionary in the revision procedure. For example, slide fragments serve a result title, and meeting bullets record decisions and assigned actions. The returned `required_checks` includes the common, genre-specific and template-added checks. Retain the protection of the scope, quantities and result references in every genre. A 2.6 percentage-point effect on treated municipalities with a 0.8-point standard error remains those quantities in a paper, slide, memo or correspondence.
+Use `check_applicability(genre, rule_ids, candidate_counts=..., selection=selection)` when choosing the applicable structure and expression checks. Record the rule IDs applied and exempted, their reasons and the exempted candidate counts; use the existing common dictionary for every genre. For example, slide fragments serve a result title, and meeting bullets record decisions and assigned actions. The function returns the common, genre-specific and template-added checks in `required_checks`. Retain the protection of the scope, quantities and result references in every genre. A 2.6 percentage-point effect on treated municipalities with a 0.8-point standard error remains those quantities in a paper, slide, memo or correspondence.
 
 ## S1. Talk plan
 
@@ -97,24 +97,24 @@ In memos, public columns and meeting documents, apply the [bullet rule](../../..
 
 ### Academic documents and research correspondence
 
-Use the registry's slot order as the initial outline and retain authorized custom headings and a requested summary page. A heading is a label for a function; a renamed identification section must still carry the identification argument. Complete the required slots with admitted evidence, not with invented content. Use the following functions to select and inspect a genre:
+Use the registry's slot order as the initial outline and retain authorized custom headings and a requested summary page. A heading is a label for a function; a renamed identification section must still carry the identification argument. Complete the required slots using admitted evidence. Use the following functions to select and inspect a genre:
 
 | Artifact | Structure and point of inspection |
 | --- | --- |
 | Paper, abstract or talk | Research question, identifying comparisons or assumptions, results and economic implications. For a talk, give each slide one primary message and preserve quantity and exhibit placement. |
 | Meeting material | Previous agreement, new result, question under discussion, decision, owner and due date. Preserve the basis of each decision. |
 | Decision proposal or policy memo | Recommended action, alternatives and their evidence, scope of effect, costs or incidence, implementation and decision conditions. |
-| Institution note | Rule, applicability and effective date, affected units and exceptions, and official source. Separate the date of announcement from the effective date. |
+| Institution note | Rule, applicability and effective date, affected units and exceptions, and official source. Record both the announcement date and the effective date. |
 | Incident report | Observed error, affected estimates or outputs, reproduction circumstances, cause established by evidence, recovery result and owner. |
 | Research update, coauthor request, referee correspondence | Adopted result or comment, original evidence or location, requested action, responsibility, deadline and role authority; see [proposals](proposals.md#c-research-updates-and-correspondence). |
-| Public column | Concrete case, economic mechanism, comparison and evidence, implication. Distinguish actual cases from hypothetical illustrations. |
-| Replication README | Purpose, data acquisition and access, environment, actual reproduction commands, outputs and comparisons, citation and rights. Use the reproduction manifest, not an independently written command sequence. |
+| Public column | Concrete case, economic mechanism, comparison and evidence, implication. Classify each case as an observed event or hypothetical example. |
+| Replication README | Purpose, data acquisition and access, environment, actual reproduction commands, outputs and comparisons, citation and rights. Use the reproduction manifest as the source of the command sequence. |
 
-For `public_column`, first state whether the case is an observed event or a hypothetical example. An illustrative household budget demonstrates a mechanism; it does not estimate a population effect. Carry the evidence's actual population and time period into the interpretation. An anecdote attributed to the author uses an admitted source ID from `experience_source_ids`, with the authorized voice of the brief. Connect the evidence to the reader's decision or action. Do not add a personal experience or disclose a private source to make the passage more persuasive.
+For `public_column`, first state whether the case is an observed event or a hypothetical example. An illustrative household budget demonstrates a mechanism; a population effect estimate requires evidence on the named population. Carry the evidence's actual population and time period into the interpretation. An anecdote attributed to the author uses an admitted source ID from `experience_source_ids`, with the authorized voice of the brief. Derive the reader's decision or action from the evidence. Select author experiences from the admitted sources and use source details authorized for the intended circulation.
 
 ### Replication README
 
-Use `replication_readme` to plan and inspect the documentation function; generate the deliverable only through `harness/reproduction.py` and its `write_readme(package, config, stages, records, metadata)` producer. Populate the existing `documentation` fields in the reproduction configuration: the overview, data availability and rights, code license, data source/version/access/license/citation, observation unit, period, variables and sample, hardware and runtime, randomness, exhibits and references. Supply the actual selected stages, execution records and package metadata.
+Use `replication_readme` to plan and inspect the documentation function; the deliverable producer is `harness/reproduction.py` and its `write_readme(package, config, stages, records, metadata)` function. Populate the existing `documentation` fields in the reproduction configuration: the overview, data availability and rights, code license, data source/version/access/license/citation, observation unit, period, variables and sample, hardware and runtime, randomness, exhibits and references. Supply the actual selected stages, execution records and package metadata.
 
 | Documentation function | Existing evidence |
 | --- | --- |
@@ -122,9 +122,9 @@ Use `replication_readme` to plan and inspect the documentation function; generat
 | Data and access | Documentation declarations and the metadata source map for approved copies; procedure for data withheld from the package |
 | Environment and commands | Recorded interpreters, packages, stage execution argv and the producer's verify/environment/reproduce instructions |
 | Expected comparisons | The metadata's expected outputs and recorded comparisons by stage, with result and exhibit references |
-| Citation and rights | Documentation declarations, data and code licenses, references and included input inventory |
+| Citation and rights | Documentation declarations, data and code licenses, references and the package input inventory |
 
-Run `inspect_replication_readme(body, config=config, stages=stages, records=records, metadata=metadata)` on the producer's README. Check that the commands, environments and expected outputs correspond to the actual selected reproduction package; a mere example command or a result stated without a saved comparison does not satisfy the reproduction function. Include only authorized inputs, provide an access procedure for other data and keep secrets and private research records outside the shared package. Use the producer's Markdown and PDF editions; a marked skeleton is a plan, not a final README.
+Run `inspect_replication_readme(body, config=config, stages=stages, records=records, metadata=metadata)` on the producer's README. Check that the commands, environments and expected outputs correspond to the actual selected reproduction package; use recorded execution commands and saved comparisons for every documented result. Pack authorized inputs, provide an access procedure for other data and keep secrets and private research records outside the shared package. A marked skeleton serves as the plan; deliver the producer's Markdown and PDF editions.
 
 ## S6. Render and read
 

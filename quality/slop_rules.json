@@ -4626,6 +4626,127 @@
       "delivery_only": true,
       "pattern": "\\b(?:explicitly |specifically )?(?:includ(?:e[sd]?|ing)|add(?:s|ed|ing)?|put(?:s|ting)?|enter(?:s|ed|ing)?) (?:the (?:fact|point|statement) that|(?:a|an|the) (?:statement|annotation|note|clause) (?:in|into))\\b",
       "note": "State the proposition itself."
+    },
+    {
+      "id": "excess_bold",
+      "kind": "structural",
+      "language": "ja",
+      "action": "review",
+      "pattern": "(?!)",
+      "genres": ["paper", "memo"],
+      "min_body_chars": 300,
+      "max_per_1000": 3,
+      "advice": "強調する推定値・概念を選ぶ。定義、有意性印、数値を維持し、強調が本文の主張を明確にするか判断する。"
+    },
+    {
+      "id": "excess_list",
+      "kind": "structural",
+      "language": "ja",
+      "action": "review",
+      "pattern": "(?!)",
+      "genres": ["paper", "memo"],
+      "max_line_share": 0.25,
+      "advice": "列挙を結ぶ主張を本文の文として示す。識別仮定、変数定義、査読番号、業務上の項目は残す。"
+    },
+    {
+      "id": "bold_not_rendered",
+      "kind": "structural",
+      "language": "ja",
+      "action": "review",
+      "pattern": "(?!)",
+      "advice": "表示されない強調境界を確認する。数値、数式、引用、表の有意性印と定義を維持できる場合だけ修正する。"
+    },
+    {
+      "id": "emoji_prohibited",
+      "kind": "structural",
+      "language": "ja",
+      "action": "review",
+      "pattern": "(?!)",
+      "genres": ["paper", "referee_report", "referee_correspondence"],
+      "advice": "推定結果や査読の主張は装飾なしで述べる。統計記号、回答欄、矢印、チェック印は維持する。"
+    },
+    {
+      "id": "dash_decoration",
+      "kind": "structural",
+      "language": "ja",
+      "action": "review",
+      "pattern": "(?!)",
+      "genres": ["paper", "abstract", "memo", "public_column", "proposal", "institution_note", "reading_notes", "referee_report", "referee_correspondence", "research_update"],
+      "advice": "段落の装飾的なダッシュを確認する。期間、負号、経済関係、出典の区切りを表す記号は維持する。"
+    },
+    {
+      "id": "dash_insertion",
+      "kind": "structural",
+      "language": "ja",
+      "action": "review",
+      "pattern": "(?!)",
+      "genres": ["paper", "abstract", "memo", "public_column", "proposal", "institution_note", "reading_notes", "referee_report", "referee_correspondence", "research_update"],
+      "advice": "挿入事項と本文の関係を、仮定、標本の限定、例示などの役割を保って記述する。"
+    },
+    {
+      "id": "dash_list_ending",
+      "kind": "structural",
+      "language": "ja",
+      "action": "review",
+      "pattern": "(?!)",
+      "genres": ["paper", "abstract", "memo", "public_column", "proposal", "institution_note", "reading_notes", "referee_report", "referee_correspondence", "research_update"],
+      "advice": "列挙の対象が結果変数、原因、制約のいずれかを明らかにし、それらと対応する述語で結ぶ。"
+    },
+    {
+      "id": "heading_colon",
+      "kind": "structural",
+      "language": "ja",
+      "action": "review",
+      "pattern": "(?!)",
+      "genres": ["paper", "abstract", "memo", "public_column", "proposal", "institution_note", "reading_notes", "referee_report", "referee_correspondence", "research_update"],
+      "advice": "見出しが示す処置、投資、識別戦略などの内容を名詞句で特定する。必要な定義、指定された見出しは維持する。"
+    },
+    {
+      "id": "short_summary_heading",
+      "kind": "structural",
+      "language": "ja",
+      "action": "review",
+      "pattern": "(?!)",
+      "genres": ["paper", "memo", "research_update", "public_column", "proposal", "institution_note", "reading_notes", "incident_report", "research_handback"],
+      "max_body_chars": 2000,
+      "advice": "短い文書のまとめと先行本文を比べ、新たな結論や効果量がない場合は重複の解消を検討する。論文の結論や指定書式を維持する。"
+    },
+    {
+      "id": "redundant_bracket",
+      "kind": "structural",
+      "language": "ja",
+      "action": "review",
+      "pattern": "(?!)",
+      "genres": ["paper", "abstract", "memo", "public_column", "proposal", "institution_note", "reading_notes", "referee_report", "referee_correspondence", "research_update"],
+      "advice": "見出しで同じ意味を繰り返す括弧を確認する。推定仕様、標本期間、変数定義、資料の版を示す括弧は維持する。"
+    },
+    {
+      "id": "trailing_colon",
+      "kind": "structural",
+      "language": "ja",
+      "action": "review",
+      "pattern": "(?!)",
+      "genres": ["paper", "abstract", "memo", "public_column", "proposal", "institution_note", "reading_notes", "referee_report", "referee_correspondence", "research_update"],
+      "advice": "後続の値、箇条、式や証明に対応しないコロンを確認する。出典、変数、表、見出しのラベルは維持する。"
+    },
+    {
+      "id": "bold_label_list",
+      "kind": "structural",
+      "language": "ja",
+      "action": "review",
+      "pattern": "(?!)",
+      "genres": ["paper", "memo", "abstract", "proposal", "public_column", "institution_note", "reading_notes", "referee_report", "referee_correspondence"],
+      "min_run": 3,
+      "advice": "連続する太字ラベルが支える主張を示し、段落又は小見出しでまとめる必要があるか判断する。査読番号と仕様ラベルを維持する。"
+    },
+    {
+      "id": "ja-long-sentence",
+      "kind": "structural",
+      "language": "ja",
+      "action": "review",
+      "pattern": "(?!)",
+      "threshold": 90,
+      "advice": "長い文の論理条件、識別仮定、数量と結論を保ったまま分割できるか判断する。意味を変える分割は行わない。"
     }
   ],
   "version": "3.0",

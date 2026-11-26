@@ -9,6 +9,11 @@ from __future__ import annotations
 import argparse
 import csv
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+import errno
+import gzip
+import http.client
+import ipaddress
 import hashlib
 from html import unescape
 from html.parser import HTMLParser
@@ -19,8 +24,12 @@ import os
 from pathlib import Path
 import re
 import sys
+import socket
+import ssl
 import tempfile
 import time
+import uuid
+import zlib
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qsl, quote, urlencode, urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -46,16 +55,99 @@ def atomic_write(path, data):
             temporary.unlink(missing_ok=True)
 
 
-def validate_url(url):
-    parts = urlsplit(url)
-    if parts.scheme not in ("http", "https") or not parts.hostname or parts.username is not None or parts.password is not None:
-        raise ValueError("URL must be HTTP(S) with a host and without embedded credentials")
-    if parts.fragment:
-        raise ValueError("URL fragments do not identify retrieved bytes")
-    sensitive = {"key", "apikey", "accesstoken", "token", "password", "secret", "authorization", "appid"}
-    if any(re.sub(r"[-_]", "", k).lower() in sensitive for k, _ in parse_qsl(parts.query, keep_blank_values=True)):
-        raise ValueError("Credentials are not accepted in URLs")
+SENSITIVE_QUERY = {"key", "apikey", "accesstoken", "token", "password", "secret", "authorization", "appid"}
+FETCH_EVENTS = "fetch_events.jsonl"
+TEMPORARY_HTTP = {429, 500, 502, 503, 504}
+MAX_RETRY_WAIT = 5
+INDEX_CREDENTIALS = {"authorization": ("api.openalex.org", "/"),
+                     "x-api-key": ("api.semanticscholar.org", "/graph/v1/")}
+
+
+class AcquisitionError(RuntimeError):
+    def __init__(self, message, attempts=()):
+        super().__init__(message)
+        self.attempts = list(attempts)
+
+
+class AcquisitionRejected(ValueError):
+    def __init__(self, message, error_class="invalid_url", attempts=()):
+        super().__init__(message)
+        self.error_class = error_class
+        self.attempts = list(attempts)
+
+
+def sensitive_parameter(key):
+    return re.sub(r"[-_]", "", key).lower() in SENSITIVE_QUERY
+
+
+def safe_record_url(url):
+    """Retain invalid public inputs as data without retaining URL credentials."""
+    if not isinstance(url, str):
+        return None
+    try:
+        parts = urlsplit(url)
+        if parts.username is not None or parts.password is not None or any(
+                sensitive_parameter(key) for key, _ in parse_qsl(parts.query, keep_blank_values=True)):
+            return "[redacted credential URL]"
+    except ValueError:
+        if "@" in url or "?" in url:
+            return "[invalid URL withheld]"
     return url
+
+
+def public_address(address):
+    ip = ipaddress.ip_address(address)
+    return ip.is_global and not ip.is_multicast and not ip.is_reserved
+
+
+def validate_url(url):
+    """Normalize an explicitly selected HTTP(S) public URL, without a DNS lookup."""
+    if not isinstance(url, str) or not url or re.search(r"[\x00-\x20\x7f\\]", url):
+        raise AcquisitionRejected("URL must be HTTP(S) with a host and without control characters")
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+        host = parts.hostname
+        if (parts.scheme not in ("http", "https") or not host
+                or parts.username is not None or parts.password is not None):
+            raise AcquisitionRejected("URL must be HTTP(S) with a host and without embedded credentials")
+        if parts.fragment:
+            raise AcquisitionRejected("URL fragments do not identify retrieved bytes")
+        if any(sensitive_parameter(k) for k, _ in parse_qsl(parts.query, keep_blank_values=True)):
+            raise AcquisitionRejected("Credentials are not accepted in URLs", "disallowed_credentials")
+        host = host.rstrip(".").encode("idna").decode("ascii").lower()
+        try:
+            ipaddress.ip_address(host)
+        except ValueError:
+            if (not re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+", host)
+                    or any(label.startswith("-") or label.endswith("-") or len(label) > 63
+                           for label in host.split("."))):
+                raise AcquisitionRejected("URL requires a public DNS hostname", "nonpublic_destination")
+            if host.endswith((".localhost", ".local", ".internal", ".home", ".test", ".invalid")):
+                raise AcquisitionRejected("URL destination is not public", "nonpublic_destination")
+        else:
+            if not public_address(host):
+                raise AcquisitionRejected("URL destination is not public", "nonpublic_destination")
+        if any(re.search(r"%(?![0-9a-fA-F]{2})", part) for part in (parts.path, parts.query)):
+            raise AcquisitionRejected("URL contains an invalid percent escape")
+        netloc = f"[{host}]" if ":" in host else host
+        if port is not None:
+            netloc += f":{port}"
+        return parts._replace(netloc=netloc, path=quote(parts.path, safe="/%:@!$&'()*+,;=-._~"),
+                              query=quote(parts.query, safe="/%?:@!$&'()*+,;=-._~")).geturl()
+    except (UnicodeError, ValueError) as exc:
+        if isinstance(exc, AcquisitionRejected):
+            raise
+        raise AcquisitionRejected("URL is malformed") from None
+
+
+def assert_public_destination(url):
+    """Check resolved public addresses before opening or following a redirect."""
+    parts = urlsplit(validate_url(url))
+    addresses = socket.getaddrinfo(parts.hostname, parts.port or (443 if parts.scheme == "https" else 80),
+                                   type=socket.SOCK_STREAM)
+    if not addresses or any(not public_address(row[4][0]) for row in addresses):
+        raise AcquisitionRejected("URL resolves outside the public network", "nonpublic_destination")
 
 
 class SafeRedirect(HTTPRedirectHandler):
@@ -64,84 +156,265 @@ class SafeRedirect(HTTPRedirectHandler):
         self.credential_request = credential_request
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if self.credential_request:
-            raise RuntimeError("Authenticated requests do not follow redirects")
-        validate_url(newurl)
+        if self.credential_request or any(k.lower() in INDEX_CREDENTIALS for k, _ in req.header_items()):
+            raise AcquisitionError("Authenticated requests do not follow redirects")
+        newurl = validate_url(newurl)
+        assert_public_destination(newurl)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def retrieve(url, directory, name, *, census_api_key=None, estat_app_id=None):
-    """Fetch bounded response and preserve exact bytes and retrieval identity."""
-    validate_url(url)
-    request_url, credential_values = url, set()
+def urlopen(request, timeout=TIMEOUT):
+    """Shared standard-library request owner; authenticated redirects stay disabled."""
+    parts = urlsplit(request.full_url)
+    assert_public_destination(parts._replace(query="").geturl())
+    authenticated = any(sensitive_parameter(k) for k, _ in parse_qsl(parts.query))
+    return build_opener(SafeRedirect(credential_request=authenticated)).open(request, timeout=timeout)
+
+
+def append_fetch_event(directory, row):
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    with (directory / FETCH_EVENTS).open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n")
+
+
+def fetch_context(context):
+    if context is None:
+        return {}
+    fields = {"event_id", "candidate_id", "study_id", "edition_id"}
+    if (not isinstance(context, dict) or set(context) - fields
+            or any(not isinstance(value, str) or not value.strip() for value in context.values())):
+        raise AcquisitionRejected("Acquisition context requires search and candidate identifiers", "invalid_context")
+    return dict(context)
+
+
+def retry_delay(value, attempt):
+    """Retry-After may be delta seconds or an HTTP-date. Never shorten the server delay."""
+    if not value:
+        return 2 ** (attempt - 1)
+    value = value.strip()
+    try:
+        if value.isascii() and value.isdigit():
+            return int(value)
+        moment = parsedate_to_datetime(value)
+        if moment.tzinfo is None:
+            return None
+        return max(0, math.ceil((moment - datetime.now(timezone.utc)).total_seconds()))
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+def network_failure(exc):
+    reason = exc.reason if isinstance(exc, URLError) else exc
+    if isinstance(reason, ssl.SSLError):
+        return "tls_error", False
+    if isinstance(reason, (TimeoutError, socket.timeout)):
+        return "timeout", True
+    if isinstance(reason, socket.gaierror):
+        return ("dns_temporary", True) if reason.errno == socket.EAI_AGAIN else ("dns_error", False)
+    if isinstance(reason, (ConnectionResetError, ConnectionAbortedError, http.client.RemoteDisconnected)):
+        return "connection_error", True
+    if isinstance(reason, http.client.IncompleteRead):
+        return "response_error", True
+    if isinstance(reason, OSError):
+        return "connection_error", reason.errno in {errno.ECONNRESET, errno.ECONNABORTED, errno.ETIMEDOUT, errno.EAGAIN}
+    return "response_error", False
+
+
+def decode_response(raw, encoding):
+    encoding = (encoding or "identity").strip().lower()
+    try:
+        if encoding == "identity":
+            body = raw
+        elif encoding in ("gzip", "x-gzip"):
+            with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
+                body = stream.read(MAX_BYTES + 1)
+        elif encoding == "deflate":
+            decoder = zlib.decompressobj()
+            body = decoder.decompress(raw, MAX_BYTES + 1)
+            if len(body) <= MAX_BYTES and (not decoder.eof or decoder.unused_data):
+                raise AcquisitionRejected("Malformed compressed response", "compression_error")
+        else:
+            raise AcquisitionRejected("Unsupported content encoding", "unsupported_encoding")
+    except (OSError, EOFError, zlib.error):
+        raise AcquisitionRejected("Malformed compressed response", "compression_error") from None
+    if len(body) > MAX_BYTES:
+        raise AcquisitionRejected("Expanded response exceeds size limit", "decompression_limit")
+    return body
+
+
+def request_credentials(url, census_api_key, estat_app_id, headers):
+    """Retain existing official statistical endpoints and index-provider header boundaries."""
+    parts = urlsplit(url)
+    credentials = set()
+    request_url = url
     if census_api_key is not None and estat_app_id is not None:
-        raise ValueError('Choose one credential for the retrieval')
+        raise AcquisitionRejected("Choose one credential for the retrieval", "disallowed_credentials")
     if census_api_key is not None or estat_app_id is not None:
         provider, host, path, parameter, credential = (
             ('Census', 'api.census.gov', r'/data/[0-9]{4}/acs/acs5', 'key', census_api_key)
             if census_api_key is not None else
             ('e-Stat', 'api.e-stat.go.jp', r'/rest/3\.0/app/json/getStatsData', 'appId', estat_app_id))
-        parts = urlsplit(url)
         if (parts.scheme != 'https' or parts.hostname != host or parts.port not in (None, 443)
                 or not re.fullmatch(path, parts.path)):
-            raise ValueError(f'{provider} credentials apply only to the official observation endpoint')
+            raise AcquisitionRejected(f'{provider} credentials apply only to the official observation endpoint',
+                                      "disallowed_credentials")
         if not isinstance(credential, str) or not credential.strip():
-            raise ValueError(f'{provider} credentials must be a nonempty string')
+            raise AcquisitionRejected(f'{provider} credentials must be a nonempty string', "disallowed_credentials")
         credential = credential.strip()
-        credential_values = {credential, quote(credential, safe=''),
-                             urlencode({parameter: credential}).partition('=')[2]}
+        credentials.add(credential)
         request_url = parts._replace(query=urlencode([
             *parse_qsl(parts.query, keep_blank_values=True), (parameter, credential)])).geturl()
-    request = Request(request_url, headers={"User-Agent": "EconomicsResearchSources/1.0 (public research)", "Accept": "*/*"})
-    for attempt in range(3):
-        try:
-            with build_opener(SafeRedirect(credential_request=bool(credential_values))).open(request, timeout=TIMEOUT) as response:
-                if credential_values:
-                    if response.geturl() != request_url:
-                        raise ValueError(f'Authenticated {provider} response changed its request identity')
-                    final_url = url
-                else:
-                    final_url = validate_url(response.geturl())
-                declared = response.headers.get("Content-Length")
-                if declared and int(declared) > MAX_BYTES:
-                    raise ValueError("Response exceeds size limit")
-                raw = response.read(MAX_BYTES + 1)
-                if len(raw) > MAX_BYTES:
-                    raise ValueError("Response exceeds size limit")
-                content_type = response.headers.get("Content-Type")
-                status = response.status
-                last_modified = response.headers.get('Last-Modified')
-                etag = response.headers.get('ETag')
-            break
-        except HTTPError as exc:
-            if exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
-                raise RuntimeError(f"HTTP request failed with status {exc.code}") from None
-            retry_after = exc.headers.get("Retry-After", "") if exc.headers else ""
-            if retry_after and (not retry_after.isdigit() or int(retry_after) > 5):
-                raise RuntimeError(f"HTTP {exc.code}: retry later according to the server's Retry-After") from None
-            time.sleep(int(retry_after) if retry_after else 2 ** attempt)
-        except URLError as exc:
-            raise RuntimeError(f"HTTP request failed: {type(exc.reason).__name__}") from None
-        except Exception as exc:
-            if credential_values:
-                raise RuntimeError(f"Authenticated {provider} request failed ({type(exc).__name__})") from None
-            raise
-    if any(value.encode() in raw for value in credential_values):
-        raise RuntimeError(f'{provider} response echoed credentials; the response was not saved')
-    if credential_values:
-        for value in credential_values:
-            content_type = content_type.replace(value, '[redacted]') if content_type else content_type
-            last_modified = last_modified.replace(value, '[redacted]') if last_modified else last_modified
-            etag = etag.replace(value, '[redacted]') if etag else etag
-    digest = hashlib.sha256(raw).hexdigest()
+    for name, value in headers.items():
+        key = name.lower()
+        if key in INDEX_CREDENTIALS:
+            host, prefix = INDEX_CREDENTIALS[key]
+            if (parts.scheme != "https" or parts.hostname != host or parts.port not in (None, 443)
+                    or not parts.path.startswith(prefix) or not isinstance(value, str) or not value.strip()):
+                raise AcquisitionRejected("Index credentials apply only to the official provider", "disallowed_credentials")
+            credentials.add(value)
+            if key == "authorization" and value.lower().startswith("bearer "):
+                credentials.add(value[7:])
+        elif key not in {"user-agent", "accept", "accept-encoding"}:
+            raise AcquisitionRejected("Unapproved request header", "disallowed_credentials")
+    if "" in credentials:
+        raise AcquisitionRejected("Credential must be nonempty", "disallowed_credentials")
+    credentials |= {encoded for value in credentials for encoded in
+                    (quote(value, safe=""), urlencode({"value": value}).partition("=")[2])}
+    return request_url, credentials
+
+
+def retain_bytes(directory, name, data):
+    digest = hashlib.sha256(data).hexdigest()
     requested_name = Path(name)
     path = directory / f"{requested_name.stem}-{digest}{requested_name.suffix}"
-    atomic_write(path, raw)
-    return raw, {"request_url": url, "retrieval_url": final_url,
-                 "retrieved_at": datetime.now(timezone.utc).isoformat(),
-                 "raw_sha256": digest, "http_status": status,
-                 "raw_path": str(path.resolve()), "bytes": len(raw), "content_type": content_type,
-                 "last_modified": last_modified, "etag": etag}
+    if not path.exists() or path.read_bytes() != data:
+        atomic_write(path, data)
+    return str(path.resolve()), digest
+
+
+def retrieve(url, directory, name, *, census_api_key=None, estat_app_id=None, headers=None,
+             retries=2, event_context=None, event_dir=None, edition_match="unconfirmed",
+             open_request=None, visibility="public", purpose="source"):
+    """Acquire one selected URL; append every attempt and retain successful wire bytes."""
+    directory = Path(directory)
+    ledger = directory if event_dir is None else Path(event_dir)
+    attempts = []
+    source_id = "source-" + uuid.uuid4().hex
+    requested = safe_record_url(url) if visibility == "public" else "[nonpublic input withheld]"
+    normalized = None
+    context = {}
+    credentials = set()
+
+    def event(attempt, status, error_class=None, **extra):
+        row = {**context, "fetch_id": "fetch-" + uuid.uuid4().hex, "source_id": source_id,
+               "requested_url": requested, "normalized_url": normalized, "resolved_url": None,
+               "status": status, "error_class": error_class, "reason": error_class, "attempt": attempt,
+               "method": "GET", "validation_status": "allowed" if normalized else "rejected",
+               "retrieved_at": datetime.now(timezone.utc).isoformat(), "raw_sha256": None,
+               "body_sha256": None, "edition_match": edition_match, "trust": "data", "purpose": purpose,
+               **({"url": normalized} if normalized else {}), **extra}
+        append_fetch_event(ledger, row)
+        attempts.append(row)
+        return row
+
+    try:
+        context = fetch_context(event_context)
+        if visibility != "public":
+            raise AcquisitionRejected("Only confirmed public inputs may be sent externally", "nonpublic_input")
+        if type(retries) is not int or not 0 <= retries <= 2:
+            raise AcquisitionRejected("Retry budget must be between zero and two", "invalid_context")
+        if edition_match not in {"same", "different", "unconfirmed"}:
+            raise AcquisitionRejected("Unknown edition match state", "invalid_context")
+        normalized = validate_url(url)
+        request_headers = {"User-Agent": "EconomicsResearchSources/1.0 (public research)",
+                           "Accept": "*/*", "Accept-Encoding": "gzip, deflate", **(headers or {})}
+        request_url, credentials = request_credentials(normalized, census_api_key, estat_app_id, request_headers)
+        request = Request(request_url, headers=request_headers)
+    except AcquisitionRejected as exc:
+        event(0, "error", exc.error_class, http_status=0)
+        raise AcquisitionRejected(str(exc), exc.error_class, attempts) from None
+
+    for attempt in range(1, retries + 2):
+        final_url = None
+        http_status = 0
+        raw_digest, body_digest = None, None
+        retry_after = None
+        temporary = False
+        try:
+            with (open_request or urlopen)(request, timeout=TIMEOUT) as response:
+                reported = response.geturl() if hasattr(response, "geturl") else request_url
+                if credentials and reported != request_url:
+                    raise AcquisitionRejected("Authenticated response changed its request identity", "disallowed_credentials")
+                final_url = normalized if credentials else validate_url(reported)
+                http_status = response.status
+                response_headers = getattr(response, "headers", {})
+                if not 200 <= http_status < 300:
+                    raise HTTPError(final_url, http_status, "HTTP error", response_headers, None)
+                declared = response_headers.get("Content-Length")
+                if declared and (not declared.isdigit() or int(declared) > MAX_BYTES):
+                    raise AcquisitionRejected("Response exceeds size limit or has invalid length", "size_limit")
+                raw = response.read(MAX_BYTES + 1)
+                if len(raw) > MAX_BYTES:
+                    raise AcquisitionRejected("Response exceeds size limit", "size_limit")
+                if declared and len(raw) != int(declared):
+                    raise http.client.IncompleteRead(raw, int(declared) - len(raw))
+                if any(value.encode() in raw for value in credentials):
+                    raise AcquisitionRejected("Response echoed credentials; response was not saved", "credential_echo")
+                raw_digest = hashlib.sha256(raw).hexdigest()
+                encoding = response_headers.get("Content-Encoding", "identity")
+                body = decode_response(raw, encoding)
+                if any(value.encode() in body for value in credentials):
+                    raw_digest = None
+                    raise AcquisitionRejected("Response echoed credentials; response was not saved", "credential_echo")
+                body_digest = hashlib.sha256(body).hexdigest()
+                content_type = response_headers.get("Content-Type")
+                last_modified = response_headers.get("Last-Modified")
+                etag = response_headers.get("ETag")
+            def redact(value):
+                for credential in sorted(credentials, key=len, reverse=True):
+                    if value:
+                        value = value.replace(credential, "[redacted]")
+                return value
+            # A compressed wire artifact and its decoded document are distinct,
+            # and identity responses use one file.
+            raw_path, _ = retain_bytes(directory, name, raw)
+            body_path = raw_path if raw == body else retain_bytes(directory, name, body)[0]
+            row = event(attempt, "ok", resolved_url=final_url, http_status=http_status,
+                        raw_sha256=raw_digest, body_sha256=body_digest, raw_path=raw_path,
+                        body_path=body_path, content_encoding=redact(encoding))
+            return body, {**row, "request_url": url, "retrieval_url": final_url, "attempts": attempts,
+                          "bytes": len(raw), "body_bytes": len(body), "content_type": redact(content_type),
+                          "last_modified": redact(last_modified), "etag": redact(etag)}
+        except HTTPError as exc:
+            http_status = exc.code
+            error_class = ("access_denied" if exc.code in (401, 403) else "not_found" if exc.code in (404, 410)
+                           else "rate_limited" if exc.code == 429 else "server_error" if 500 <= exc.code < 600
+                           else "http_error")
+            temporary = exc.code in TEMPORARY_HTTP
+            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            if final_url is None and not credentials:
+                try:
+                    final_url = validate_url(exc.geturl())
+                except ValueError:
+                    pass
+            exc.close()
+        except AcquisitionRejected as exc:
+            error_class = exc.error_class
+        except AcquisitionError:
+            error_class = "disallowed_redirect"
+        except (OSError, URLError, http.client.HTTPException, ValueError) as exc:
+            error_class, temporary = network_failure(exc)
+        delay = retry_delay(retry_after, attempt) if temporary and attempt <= retries else None
+        retry = delay is not None and 0 <= delay <= MAX_RETRY_WAIT
+        event(attempt, "error", error_class, resolved_url=final_url, http_status=http_status,
+              raw_sha256=raw_digest, body_sha256=body_digest, retry_delay=delay if retry else None,
+              retry_deferred=bool(temporary and attempt <= retries and not retry))
+        if retry:
+            time.sleep(delay)
+            continue
+        raise AcquisitionError(f"HTTP request failed: {error_class}" +
+                               (f" (HTTP {http_status})" if http_status else ""), attempts) from None
 
 
 class SourceResponseError(ValueError):
@@ -172,7 +445,7 @@ def record_paths(record, directory, *, relative=False):
         result = {key: convert(item, 'design_source' if field == 'design_sources' else key)
                   for key, item in value.items()}
         paths = [key for key, digest_key in (('raw_path', 'raw_sha256'),
-                 ('csv_path', 'csv_sha256'), ('text_path', 'text_sha256')) if digest_key in value]
+                 ('csv_path', 'csv_sha256'), ('text_path', 'text_sha256'), ('body_path', 'body_sha256')) if digest_key in value]
         if (field in {'metadata_source', 'bibliography_source', 'ranking_input', 'design_source'}
                 or value.get('kind') == 'supplied_connector_response'
                 or {'path', 'format', 'pages', 'raw_sha256'} <= value.keys()):
@@ -515,9 +788,268 @@ def series(indicator, countries, start, end, directory):
     return record
 
 
-def fetch(url, directory, extract=False, kind="auto"):
-    raw, response = retrieve(url, directory, "download.bin")
-    record = {"source": "explicitly selected URL", "response": response}
+OA_PROVIDERS = {"crossref", "openalex", "publisher", "institution", "repec", "arxiv", "hal"}
+VERSION_LABELS = {"vor": "publishedversion", "version-of-record": "publishedversion",
+                  "am": "acceptedversion", "accepted-manuscript": "acceptedversion",
+                  "submitted-manuscript": "submittedversion"}
+
+
+def version_label(value):
+    if not isinstance(value, str) or not value.strip():
+        return None
+    label = value.strip().lower()
+    if label in {"unknown", "unconfirmed", "unspecified", "none"}:
+        return None
+    return VERSION_LABELS.get(label, label)
+
+
+def checked_identity(row):
+    """The bibliographic identifier and the edition are independent evidence."""
+    return {key: value for key, value in {
+        "doi": normalize_doi(row["doi"]) if row.get("doi") else None,
+        "edition_id": row.get("edition_id"),
+        "record_id": row.get("record_id"),
+        "version": version_label(row.get("version")),
+        "publication_date": row.get("publication_date"),
+    }.items() if value is not None}
+
+
+def edition_match(target, candidate):
+    expected = checked_identity(target)
+    try:
+        actual = checked_identity(candidate)
+    except ValueError:
+        return "unconfirmed"
+    comparable = expected.keys() & actual.keys()
+    if any(expected[key] != actual[key] for key in comparable):
+        return "different"
+    if "edition_id" in comparable:
+        return "same"
+    if "record_id" in comparable and ("version" in comparable or
+                                        re.search(r"v[1-9][0-9]*$", str(expected["record_id"]))):
+        return "same"
+    if "doi" in comparable and "version" in comparable:
+        return "same"
+    return "unconfirmed"
+
+
+def canonical_repository_url(candidate):
+    """Select only the official document URL of an explicitly public record/version."""
+    if candidate.get("is_oa") is not True:
+        return None
+    provider = str(candidate.get("provider", "")).lower()
+    record_id = candidate.get("record_id")
+    if not isinstance(record_id, str):
+        return None
+    version = version_label(candidate.get("version"))
+    if provider == "arxiv":
+        host = "arxiv.org"
+        record_id = re.sub(r"^arxiv:", "", record_id, flags=re.I)
+        if not re.fullmatch(r"(?:[0-9]{4}\.[0-9]{4,5}|[a-z-]+(?:\.[A-Z]{2})?/[0-9]{7})(?:v[1-9][0-9]*)?", record_id):
+            return None
+        paths = [f"/abs/{record_id}", f"/pdf/{record_id}", f"/pdf/{record_id}.pdf"]
+        prefix, suffix = "/pdf/", ""
+    elif provider == "hal":
+        host = "hal.science"
+        if not re.fullmatch(r"[a-z][a-z0-9-]*-[0-9]{8}(?:v[1-9][0-9]*)?", record_id):
+            return None
+        paths = [f"/{record_id}", f"/{record_id}/document"]
+        prefix, suffix = "/", "/document"
+    else:
+        return None
+    embedded = re.search(r"v[1-9][0-9]*$", record_id)
+    explicit = version if version and re.fullmatch(r"v[1-9][0-9]*", version) else None
+    if embedded and explicit and embedded.group() != explicit:
+        return None
+    if not embedded and not explicit:
+        return None
+    if not embedded:
+        record_id += explicit
+        paths.extend([f"/abs/{record_id}", f"/pdf/{record_id}", f"/pdf/{record_id}.pdf"] if provider == "arxiv"
+                     else [f"/{record_id}", f"/{record_id}/document"])
+    if candidate.get("url"):
+        parts = urlsplit(validate_url(candidate["url"]))
+        approved = parts.hostname == host or (provider == "hal" and parts.hostname.endswith(".hal.science"))
+        if not approved or parts.path.rstrip("/") not in paths or parts.query or parts.port not in (None, 443):
+            return None
+        host = parts.hostname
+    return f"https://{host}{prefix}{record_id}{suffix}"
+
+
+def public_license(entry):
+    """Crossref license metadata must explicitly identify a public reuse license."""
+    url = entry.get("URL", "")
+    if not isinstance(url, str):
+        return False
+    try:
+        parts = urlsplit(validate_url(url))
+        licenses = ("/licenses/by/", "/licenses/by-sa/", "/licenses/by-nc/",
+                    "/licenses/by-nc-sa/", "/licenses/by-nd/", "/licenses/by-nc-nd/", "/publicdomain/")
+        date_parts = entry.get("start", {}).get("date-parts", [])
+        if date_parts:
+            year, *rest = date_parts[0]
+            if datetime(year, *(rest + [1, 1])[:2], tzinfo=timezone.utc) > datetime.now(timezone.utc):
+                return False
+        return parts.hostname == "creativecommons.org" and parts.path.startswith(licenses)
+    except (ValueError, TypeError, AttributeError, IndexError):
+        return False
+
+
+def discover_oa(target, directory, ledger):
+    """Discover public link candidates on the official DOI metadata providers."""
+    if not target.get("doi"):
+        return [], []
+    doi = normalize_doi(target["doi"])
+    candidates, lookups = [], []
+    for provider, url, headers in (
+        ("crossref", CROSSREF + "/" + quote(doi, safe=""), {}),
+        ("openalex", "https://api.openalex.org/works/https://doi.org/" + quote(doi, safe="/"),
+         {"Authorization": "Bearer " + os.environ["OPENALEX_API_KEY"]} if os.environ.get("OPENALEX_API_KEY") else {}),
+    ):
+        try:
+            raw, response = retrieve(url, directory, provider + "-oa.json", headers=headers,
+                                     event_dir=ledger, purpose="index")
+            lookups.append({"provider": provider, "response": response})
+            payload = json.loads(raw)
+            if provider == "crossref":
+                work = crossref_message(payload)
+                actual_doi = normalize_doi(work["DOI"])
+                for link in work.get("link", []):
+                    version = version_label(link.get("content-version"))
+                    is_oa = bool(version and any(public_license(license) and
+                                 version_label(license.get("content-version")) == version
+                                 for license in work.get("license", [])))
+                    if link.get("URL"):
+                        candidates.append({"url": link["URL"], "provider": provider,
+                                           "doi": actual_doi, "version": version, "is_oa": is_oa,
+                                           "link_kind": "full_text",
+                                           "metadata_fetch_id": response["fetch_id"]})
+            else:
+                actual_doi = normalize_doi(payload["doi"])
+                locations = [payload.get("best_oa_location"), *payload.get("locations", [])]
+                for location in locations:
+                    if not isinstance(location, dict):
+                        continue
+                    # Prefer explicit full text over the bibliographic page.
+                    url = location.get("pdf_url") or location.get("landing_page_url")
+                    if url:
+                        candidates.append({"url": url, "provider": provider, "doi": actual_doi,
+                                           "version": location.get("version"),
+                                           "link_kind": "full_text" if location.get("pdf_url") else "landing_page",
+                                           "is_oa": location.get("is_oa") is True,
+                                           "metadata_fetch_id": response["fetch_id"]})
+        except (ValueError, RuntimeError, KeyError, TypeError, AttributeError, IndexError) as exc:
+            lookups.append({"provider": provider, "status": "error",
+                            "attempts": getattr(exc, "attempts", []),
+                            "error_class": "metadata_unavailable"})
+    return candidates, lookups
+
+
+def candidate_acquisition(candidate, target, directory, context, ledger, *, skip_reason=None):
+    """Record alternative metadata, and retrieve only the expressly public same edition."""
+    provider = str(candidate.get("provider", "")).lower()
+    match = edition_match(target, candidate)
+    original_url = candidate.get("url")
+    normalized = None
+    reason = None
+    try:
+        canonical = canonical_repository_url(candidate)
+        if provider in {"arxiv", "hal"} and canonical is None:
+            reason = "repository_version_or_link_unconfirmed"
+        url = canonical or original_url
+        normalized = validate_url(url)
+    except ValueError:
+        reason = "invalid_alternative_url"
+    if reason is None and (provider not in OA_PROVIDERS or candidate.get("is_oa") is not True):
+        reason = "public_status_unconfirmed"
+    if reason is None and match != "same":
+        reason = "edition_" + match
+    if reason is None and candidate.get("link_kind") == "landing_page" and not canonical:
+        reason = "full_text_link_unconfirmed"
+    reason = reason or skip_reason
+    row = {"provider": provider, "url": normalized or safe_record_url(original_url),
+           "edition_match": match, "status": "candidate", "trust": "data",
+           **{key: candidate[key] for key in ("doi", "edition_id", "record_id", "version",
+                                               "metadata_fetch_id", "link_kind") if key in candidate}}
+    if reason:
+        row.update(reason=reason, fetch_id="fetch-" + uuid.uuid4().hex, source_id="source-" + uuid.uuid4().hex)
+        append_fetch_event(ledger, {**context, **row, "requested_url": row["url"],
+                          "normalized_url": normalized, "resolved_url": None, "status": "candidate",
+                          "error_class": reason, "attempt": 0,
+                          "retrieved_at": datetime.now(timezone.utc).isoformat(),
+                          "raw_sha256": None, "body_sha256": None, "purpose": "source",
+                          "method": "GET", "validation_status": "allowed" if normalized else "rejected",
+                          **({"url": normalized} if normalized else {"url": None})})
+        return row, None
+    try:
+        raw, response = retrieve(normalized, directory, "download.bin", event_context=context,
+                                 event_dir=ledger, edition_match=match)
+        row.update(status="ok", response=response)
+        return row, raw
+    except (ValueError, RuntimeError) as exc:
+        row.update(status="error", attempts=getattr(exc, "attempts", []), reason="acquisition_failed")
+        return row, None
+
+
+def fetch(url, directory, extract=False, kind="auto", *, target=None, alternatives=None,
+          event_context=None, event_dir=None, visibility="public"):
+    """Acquire an explicit original and, on failure, verified public same-edition alternatives."""
+    directory = Path(directory)
+    ledger = directory if event_dir is None else Path(event_dir)
+    context = fetch_context(event_context)
+    target = target or {}
+    if not isinstance(target, dict):
+        raise ValueError("Target edition requires a JSON object")
+    if alternatives is not None and (not isinstance(alternatives, list) or
+                                     any(not isinstance(candidate, dict) for candidate in alternatives)):
+        raise ValueError("Alternatives require a list of public metadata objects")
+    checked_identity(target)
+    record = {"source": "explicitly selected URL", "target": target, "alternatives": [],
+              "selected_url": safe_record_url(url) if visibility == "public" else "[nonpublic input withheld]",
+              "status": "partial", "trust": "data"}
+    primary_url = url
+    primary_match = "unconfirmed"
+    if visibility == "public" and target:
+        try:
+            canonical = canonical_repository_url({**target, "url": url})
+        except ValueError:
+            canonical = None
+        if canonical:
+            primary_url, primary_match = canonical, "same"
+    try:
+        raw, response = retrieve(primary_url, directory, "download.bin", event_context=context,
+                                 event_dir=ledger, visibility=visibility, edition_match=primary_match)
+    except (ValueError, RuntimeError) as primary_error:
+        primary_attempts = getattr(primary_error, "attempts", [])
+        record["primary_attempts"] = primary_attempts
+        response = None
+        # An independently public edition is an alternative to an unavailable
+        # original, never a means of bypassing restrictions on the original URL.
+        if (visibility == "public" and target and primary_attempts and
+                primary_attempts[-1]["error_class"] not in {
+                    "invalid_url", "nonpublic_destination", "disallowed_credentials",
+                    "disallowed_redirect", "credential_echo", "nonpublic_input", "invalid_context"}):
+            candidates = alternatives
+            if candidates is None:
+                candidates, record["oa_lookups"] = discover_oa(target, directory, ledger)
+            seen = {validate_url(primary_url)}
+            for candidate in candidates:
+                try:
+                    candidate_url = canonical_repository_url(candidate) or validate_url(candidate.get("url"))
+                except ValueError:
+                    candidate_url = None
+                skip = ("not_attempted_after_success" if response is not None else
+                        "already_attempted" if candidate_url in seen else None)
+                row, body = candidate_acquisition(candidate, target, directory, context, ledger, skip_reason=skip)
+                record["alternatives"].append(row)
+                if candidate_url and row["status"] in {"ok", "error"}:
+                    seen.add(candidate_url)
+                if body is not None:
+                    raw, response = body, row["response"]
+        if response is None:
+            save_record(directory, record)
+            raise primary_error
+    record.update(response=response, status="ok")
     save_record(directory, record)
     if extract:
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "econ-data" / "scripts"))
@@ -762,6 +1294,11 @@ def main(argv=None):
     doc = sub.add_parser("fetch")
     doc.add_argument("url")
     doc.add_argument("--extract", action="store_true")
+    doc.add_argument("--target", type=Path, help="JSON target DOI, edition, version or official repository record")
+    doc.add_argument("--alternatives", type=Path, help="JSON array of verified public link metadata")
+    doc.add_argument("--event-dir", type=Path, help="Shared project fetch-events ledger")
+    for field in ("event-id", "candidate-id", "study-id", "edition-id"):
+        doc.add_argument("--" + field)
     doc.add_argument("--kind", choices=("auto", "html", "pdf", "text"), default="auto")
     paged = sub.add_parser("search-paged")
     paged.add_argument("--query", action="append", required=True)
@@ -813,7 +1350,12 @@ def main(argv=None):
         command.add_argument('--sha256', required=True)
     for command in (lit, multi, work, refs, ind, ser, doc, paged, cites, corp, plan, ranking, crime):
         command.add_argument("--output", type=Path, required=True)
+    for command in (lit, multi, work, refs, ind, ser, doc, paged, cites, crime):
+        command.add_argument("--visibility", choices=("public", "private"), default="public",
+                             help="Only public queries and source URLs can be sent externally")
     args = parser.parse_args(argv)
+    if getattr(args, "visibility", "public") != "public" and args.command != "fetch":
+        parser.exit(2, "error: nonpublic search input cannot be sent externally\n")
     try:
         if args.command in {'view', 'passage'}:
             import research_search
@@ -968,7 +1510,12 @@ def main(argv=None):
         elif args.command == "series":
             result = series(args.indicator, args.countries, args.start, args.end, args.output)
         else:
-            result = fetch(args.url, args.output, args.extract, args.kind)
+            target = json.loads(args.target.read_text(encoding="utf-8")) if args.target else None
+            alternatives = json.loads(args.alternatives.read_text(encoding="utf-8")) if args.alternatives else None
+            context = {field: value for field in ("event_id", "candidate_id", "study_id", "edition_id")
+                       if (value := getattr(args, field)) is not None}
+            result = fetch(args.url, args.output, args.extract, args.kind, target=target, alternatives=alternatives,
+                           event_context=context, event_dir=args.event_dir, visibility=args.visibility)
     except (ValueError, RuntimeError, OSError) as error:
         parser.exit(1, f"error: {error}\n")
     summary = {"record": str((args.output / 'source_record.json').resolve()),

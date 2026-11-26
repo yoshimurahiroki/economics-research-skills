@@ -1387,6 +1387,590 @@ def check(record, draft, output_format=None):
                   'removed': rejected, 'missing': missing, 'flags': flags}
 
 
+# Revision candidates are a projection of aligned R3 sentences and W2 intent,
+# not a second adopted-claim ledger. Lexical matches have bounded confidence.
+REVISION_MARKERS = {
+    'evidence_kind': {
+        'observation': r'観測|記述統計|\bobserv(?:ed|ation)\b|descriptive statistics',
+        'association': r'相関|関連(?:する|がある)|\bcorrelat\w+|\bassociation\b',
+        'causal': r'因果|引き起こ|原因(?:で|は)|\bcaus(?:es?|ed|al)\b|causal effect',
+        'prediction': r'理論(?:上|は)?予測|予想|\bpredict\w*|\bforecast\w*',
+        'conditional': r'条件付き|仮定の下|\bconditional\b|under (?:the )?assumption',
+        'proposal': r'提案|勧告|推奨|\bpropos\w*|\brecommend\w*',
+    },
+    'certainty': {
+        'tentative': r'可能性|かもしれ|示唆|と考え(?:る|られる)|\b(?:may|might|suggest\w*|possibly|likely)\b',
+        'certain': r'確実|断定|必ず|\b(?:certainly|definitely|demonstrates?|establishes?)\b',
+    },
+    'status': {
+        'pending': r'未(?:推定|確認|検証|確定|取得|査読|実施)|調査中|検証中|執筆中|未定|保留|暫定|\b(?:pending|unverified|unestimated|preliminary|not yet)\b',
+        'planned': r'予定|計画中|実施する予定|\b(?:plan(?:s|ned)? to|scheduled|will conduct)\b',
+        'completed': r'(?:推定|確認|検証|取得|査読|実施|完了)(?:済み?|した|しました)|\b(?:estimated|verified|completed|conducted|confirmed)\b',
+        'decision': r'決定した|採択した|承認した|\b(?:decided|adopted|approved)\b',
+    },
+    'emotion': {
+        'thanks': r'感謝|ありがとう|\bthank\w*\b',
+        'apology': r'謝罪|申し訳|お詫び|\bapologi[sz]\w*\b',
+        'concern': r'懸念|心配|\bconcern\w*\b',
+        'agreement': r'同意|賛同|\bagree\w*\b',
+    },
+    'commitment': {
+        'promise': r'約束|確約|必ず(?:実施|提出)|\b(?:promise\w*|commit(?:s|ted)? to)\b',
+        'future_action': r'(?:実施|提出|追加|分析)します|\bwill (?:run|submit|provide|add|implement)\b',
+    },
+    'guarantee': {
+        'guarantee': r'保証|誓約|必ず(?:収束|識別)|\b(?:guarantee\w*|ensure\w*|always converges)\b',
+    },
+    'permission': {
+        'eligibility': r'申請資格|申請(?:が)?許可|申請できる|借入(?:が)?許可|許可され|\b(?:eligible|permitted|allowed|authorized)\b',
+        'ability': r'実行可能|推定可能|借入可能|能力|\b(?:feasible|capable|able to|can estimate)\b',
+    },
+    'choice': {
+        'and': r'および|及び|かつ|\band\b',
+        'or': r'または|又は|若しくは|\bor\b',
+        'exclusive_or': r'いずれか一方|どちらか一方|\beither\b|exclusive OR',
+    },
+    'obligation': {
+        'required': r'必要条件|必須|義務|しなければなら|\b(?:necessary|required|mandatory|must)\b',
+        'sufficient': r'十分条件|\bsufficient\b',
+        'optional': r'任意|不要|選択可能|\b(?:optional|voluntary|need not)\b',
+    },
+    'quantifier': {
+        'all': r'すべて|全(?:企業|標本|家計|地域)|全て|\b(?:all|every|each)\b',
+        'some': r'一部|一部の|\b(?:some|a subset)\b',
+        'average': r'平均(?:的)?|\b(?:average|on average)\b',
+        'arbitrary': r'任意の\s*[a-zA-Zｉ]|\bfor any\b',
+        'local': r'局所(?:平均処置効果)?|\b(?:LATE|local average treatment effect)\b',
+    },
+    'scope': {
+        'sample': r'標本(?:内|に限)|サンプル内|\b(?:in the sample|sample only)\b',
+        'small_firms': r'中小企業|小規模企業|\bsmall firms\b',
+        'large_firms': r'大企業|大規模企業|\blarge firms\b',
+        'short_term': r'短期|\bshort[- ](?:run|term)\b',
+        'long_term': r'長期|\blong[- ](?:run|term)\b',
+        'limited': r'に限(?:る|り|定)|のみ|\bonly\b|limited to',
+    },
+    'condition': {
+        'parallel_trends': r'平行トレンド|並行トレンド|parallel trends?',
+        'exclusion': r'排除制約|除外制約|exclusion restrictions?',
+        'sutva': r'SUTVA|安定単位処置値仮定',
+        'external_validity': r'外的妥当性|external validity',
+        'exogeneity': r'外生性|外生的|exogeneity|exogenous',
+        'common_support': r'共通サポート|common support',
+        'interior': r'内点解|interior solutions?',
+        'fixed_prices': r'価格(?:を)?一定|価格が一定|fixed prices?|constant prices?',
+        'ceteris_paribus': r'他の条件(?:を)?一定|ceteris paribus|all else equal',
+        'exception': r'例外(?:あり|を除く|を認め)|\bexcept\b|exception applies',
+    },
+    'precision': {
+        'standard_error': r'標準誤差|standard errors?|\bSE\s*[=:]',
+        'confidence_interval': r'信頼区間|confidence intervals?|\bCI\s*[=:]',
+        'statistical_significance': r'有意(?:差|水準|で)|統計的有意|statistically significant|p[- ]?value',
+    },
+    'function': {
+        'question': r'[?？]\s*$|か[。．]?$',
+        'report': r'と報告|によると|著者(?:は|が).*?(?:示|述)|\b(?:reports?|according to)\b',
+        'theoretical_prediction': r'理論.*?予測|モデル.*?予測|theory predicts|model predicts',
+        'empirical_result': r'推定(?:結果|値|した)|実証結果|\b(?:we estimate[d]?|estimates show|empirical results?)\b',
+        'policy_recommendation': r'勧告|推奨|\brecommend\w*\b',
+        'referee_request': r'査読(?:者)?(?:からの)?要請|してください|お願い|\b(?:please|the referee requests?)\b',
+        'decision': r'決定した|採択した|承認した|\b(?:decided|adopted|approved)\b',
+    },
+    'institution_date': {
+        'effective': r'施行|発効|takes? effect|effective date',
+        'promulgation': r'公布|promulgat\w*',
+    },
+    'attribution': {
+        'author': r'著者(?:は|が)|\b(?:authors?|the study) (?:reports?|finds?|estimates?)',
+        'own': r'本稿(?:では|は)|我々(?:は|が)|\bwe (?:report|find|estimate)',
+        'quoted': r'によると|と報告|\baccording to\b',
+    },
+    'observation_time': {
+        'observed': r'を観測した|を確認した|\bobserved\b',
+        'occurred': r'が発生した|\boccurred\b',
+        'hypothesis': r'原因.*?かもしれ|原因仮説|hypothesized cause|possible cause',
+    },
+}
+REVISION_ACTORS = (
+    '処置群', '対照群', '短期', '長期', '家計', '企業', '政府', '政策', '委員会', '家計価格', '企業価格', '価格',
+    '研究者', '著者', '査読者', '編集者', '共同著者', '研究チーム', '担当者', '先生',
+    '私', 'RA', 'PI', '需要', '供給', '効率', '公平', '男女', '女性', '男性',
+    'treated firms', 'control firms', 'treated group', 'control group',
+    'short run', 'long run', 'households', 'household', 'firms', 'firm',
+    'government', 'committee', 'authors', 'reviewer', 'referee', 'editor', 'we', 'I',
+)
+REVISION_ACTOR_CANONICAL = {
+    'households': '家計', 'household': '家計', 'firms': '企業', 'firm': '企業',
+    'treated firms': '処置群', 'treated group': '処置群', 'control firms': '対照群',
+    'control group': '対照群', 'short run': '短期', 'long run': '長期',
+    'government': '政府', 'committee': '委員会', 'authors': '著者',
+    'reviewer': '査読者', 'referee': '査読者', 'editor': '編集者',
+}
+REVISION_PREDICATES = {
+    'pass_through': r'転嫁(?:しない|する|した|される|させる)?|pass(?:es|ed)?\s+(?:through\s+)?',
+    'increase': r'増え(?:ない|る|た)|増加(?:しない|する|した)|上昇(?:しない|する|した)|\b(?:increas\w*|rise[sn]?|rose)\b',
+    'decrease': r'減(?:らない|る|った)|減少(?:しない|する|した)|低下(?:しない|する|した)|\b(?:decreas\w*|fall\w*|fell)\b',
+    'reject': r'棄却(?:しない|する|した)|\breject\w*\b',
+    'identify': r'識別(?:できない|できる|した|する)|\bidentif\w*\b',
+    'change': r'変更(?:しない|する|した|させる)|変え(?:ない|る|た|させる)|\bchang\w*\b',
+    'decision': r'決定(?:しない|する|した)|採択(?:しない|する|した)|\b(?:decid\w*|adopt\w*)\b',
+    'recommend': r'提案(?:しない|する|した)|勧告(?:しない|する|した)|\b(?:propos\w*|recommend\w*)\b',
+    'estimate': r'推定(?:しない|する|した)|\bestimat\w*\b',
+    'observe': r'観測(?:しない|する|した)|\bobserv\w*\b',
+}
+REVISION_DIMENSIONS = {
+    'actor': ('actor', 'role_reversal', 'topic_association', 'actor_ambiguous', 'honorific_direction', 'authority', 'recipient_mismatch'),
+    'relation': ('relation', 'polarity', 'polarity_migration', 'contrast_reversal', 'evidence_kind', 'certainty', 'function', 'status',
+                 'emotion', 'commitment', 'guarantee', 'permission', 'choice', 'obligation'),
+    'population_conditions': ('scope', 'quantifier', 'condition', 'condition_scope'),
+    'estimand_precision': ('precision', 'quantities', 'estimand'),
+    'attribution': ('attribution', 'claim_ids', 'source_refs'),
+    'argument_position': ('depends_on', 'argument_link', 'function'),
+}
+REVISION_STRUCTURED = {
+    'actor': 'actor', 'subject': 'actor', 'outcome': 'relation', 'target': 'relation', 'polarity': 'polarity',
+    'conditions': 'condition', 'scope': 'scope', 'certainty': 'certainty', 'quantities': 'quantities',
+    'function': 'function', 'evidence': 'evidence_kind', 'role': 'function',
+    'proposition': 'relation', 'propositions': 'relation', 'estimand': 'estimand',
+    'identification': 'condition', 'claim_ids': 'claim_ids', 'source_refs': 'source_refs',
+    'depends_on': 'depends_on', 'kind': 'evidence_kind', 'type': 'evidence_kind',
+    'status': 'status', 'population': 'scope', 'period': 'scope', 'precision': 'precision',
+    'attribution': 'attribution', 'predicate': 'relation',
+}
+
+
+def _revision_matches(text, patterns):
+    """Return canonical label plus local span for each observed marker."""
+    result = {}
+    for label, pattern in patterns.items():
+        hits = [{'quote': m[0], 'start': m.start(), 'end': m.end()}
+                for m in re.finditer(pattern, text, re.I)]
+        if hits:
+            result[label] = hits
+    return result
+
+
+def _revision_actor_pattern(aliases):
+    names = {*REVISION_ACTORS, *aliases, *REVISION_ACTOR_CANONICAL}
+    words = sorted(names, key=lambda s: (-len(s), s))
+    return '|'.join((r'(?<![A-Za-z])' + re.escape(w) + r'(?![A-Za-z])'
+                     if w.isascii() else re.escape(w)) for w in words) + r'|[A-ZＡ-Ｚ](?:社|省|庁)|[男女]性(?:家計)?'
+
+
+def revision_propositions(text, aliases=None):
+    """Recognize a bounded set of economic topic/role/polarity frames.
+
+    Empty roles are not guessed. The local spans are relative to the R3 unit's
+    displayed text; its original coordinates are retained separately.
+    """
+    aliases = {str(k).casefold(): str(v) for k, v in (aliases or {}).items()}
+    actor_pattern = _revision_actor_pattern(aliases)
+    def canonical(value):
+        key = value.casefold()
+        key = aliases.get(key, key).casefold()
+        return REVISION_ACTOR_CANONICAL.get(key, key)
+    frames, entities = [], set()
+    for match in re.finditer(actor_pattern, text, re.I):
+        entities.add(canonical(match[0]))
+    for clause in re.finditer(r'[^。．！？!?;；、，,\n]+', text):
+        body = clause[0]
+        actors = list(re.finditer(r'(' + actor_pattern + r')\s*(では|には|から|が|は|を|に|へ)?', body, re.I))
+        predicates = sorted((m.start(), name, m) for name, pattern in REVISION_PREDICATES.items()
+                            for m in re.finditer(pattern, body, re.I))
+        for pos, predicate, match in predicates:
+            before, after = body[:pos], body[match.end():]
+            negative = ('ない' in match[0] or bool(re.search(r'(?:\b(?:not|never|no longer|cannot|can.t)\b|n.t)\s*(?:\w+\s*){0,2}$', before, re.I)))
+            if negative and re.match(r'わけではない|ことはない', after):
+                negative = False
+            subj = [canonical(x[1]) for x in actors if x[2] in ('が', 'は') and x.start() < pos]
+            objs = [canonical(x[1]) for x in actors if x[2] in ('を', 'に', 'へ', 'には') and x.start() < pos]
+            topics = [canonical(x[1]) for x in actors if x[2] in ('では', 'は') and
+                      canonical(x[1]) in {'処置群', '対照群', '短期', '長期', '女性', '男性'} and x.start() < pos]
+            # Constrained English active clause; passive/unknown structure remains unresolved.
+            if not subj:
+                en = [x for x in actors if x[1].isascii() and x.start() < pos]
+                if len(en) == 1 and not re.search(r'\b(?:was|were|is|are)\s+(?:\w+\s+){0,1}$', before, re.I):
+                    subj = [canonical(en[0][1])]
+                    objs.extend(canonical(x[1]) for x in actors if x.start() >= match.end())
+            if not subj and topics:
+                subj = list(topics)
+            embedded = None
+            if 'させる' in match[0] and len(subj) == 1:
+                inner = [canonical(x[1]) for x in actors if x[2] == 'に' and x.start() < pos]
+                if len(inner) == 1:
+                    embedded = inner[0]
+                    objs = [x for x in objs if x != embedded]
+            frames.append({'topic': sorted(set(topics)), 'actor': subj[0] if len(subj) == 1 else None,
+                           'predicate': predicate, 'object': sorted(set(objs)), 'embedded_actor': embedded,
+                           'polarity': 'negative' if negative else 'positive',
+                           'span': {'start': clause.start()+match.start(), 'end': clause.start()+match.end(), 'quote': match[0]}})
+    return {'entities': sorted(entities), 'frames': frames}
+
+
+def _revision_annotations(annotations):
+    if annotations is None:
+        return {}, {}
+    if 'history' in annotations:
+        import sentence_annotation
+        sentence_annotation.validate_state(annotations)
+        annotations = sentence_annotation.current(annotations)
+    units = annotations.get('units', annotations)
+    reports = (annotations.get('import_record') or {}).get('reports', [])
+    observed = {}
+    for report in reports:
+        if (report.get('origin') == 'author-stated' and report.get('exact_span_match')
+                and len(report.get('unit_ids', [])) == 1 and isinstance(report.get('observed'), dict)
+                and units[report['unit_ids'][0]].get('source_span') == report.get('source_span')
+                and units[report['unit_ids'][0]]['text'] == report['text']):
+            observed[report['unit_ids'][0]] = report['observed']
+    return units, observed
+
+
+def _revision_unit(row, annotations):
+    units, observed = annotations
+    unit = next((units[key] for key in row.get('ids', []) if key in units), None)
+    if unit is not None and unit.get('text') != row['text']:
+        raise ValueError('sentence annotation text differs from corresponding unit')
+    intent = (unit or {}).get('intent') or {}
+    fields = intent.get('intent', intent.get('details', {}))
+    origin = fields.get('origin', intent.get('origin', 'unknown'))
+    fields = {k: v for k, v in fields.items() if k in REVISION_STRUCTURED}
+    if unit:
+        for name in ('claim_ids', 'source_refs'):
+            if unit.get(name) or name not in fields:
+                fields[name] = unit.get(name, [])
+    elif row.get('claim_ids'):
+        fields['claim_ids'] = row['claim_ids']
+    if row.get('role'):
+        fields.setdefault('function', row['role'])
+    actual = observed.get((unit or {}).get('unit_id'))
+    if unit and isinstance(unit.get('deviation'), dict):
+        deviation = unit['deviation']
+        place = deviation.get('span', {})
+        if (deviation.get('authority') and place.get('start') == 0 and place.get('end') == len(row['text'])
+                and place.get('quote') == row['text'] and isinstance(deviation.get('observed'), dict)):
+            actual = deviation['observed']
+    return {'intent': fields, 'origin': origin, 'observed': actual}
+
+
+def _revision_location(row):
+    return {**row, 'sentence_ids': row.get('ids', []) or [f"unregistered:{row.get('index', row.get('raw_start', 0))}"]}
+
+
+def _revision_signature(value):
+    if isinstance(value, list):
+        return sorted((json.dumps(item, sort_keys=True, ensure_ascii=False) for item in value))
+    return value
+
+
+def _revision_role(brief, axis):
+    value = (brief or {}).get('audience_context', {}).get(axis, {})
+    return str(value.get('value') or '') if value.get('provenance') == 'explicit' else ''
+
+
+def compare_revision_claims(correspondence, *, old_annotations=None, new_annotations=None,
+                            adopted_claims=None, aliases=None, brief=None, decision_refs=()):
+    """Review aligned sentence pairs; never turn lexical candidates into gate failures.
+
+    An adopted record can be keyed by claim ID (or existing record list with
+    id). A contradiction requires an author-stated observation anchored to
+    the whole sentence and a differing explicit field in a source-backed
+    adopted record, not a guessed parse or intended wording.
+    """
+    pairs = correspondence.get('correspondence', []) if isinstance(correspondence, dict) else correspondence
+    annotations = [_revision_annotations(x) for x in (old_annotations, new_annotations)]
+    adopted = adopted_claims or {}
+    if isinstance(adopted, list):
+        adopted = {row['id']: row for row in adopted}
+    candidates, contradictions, comparisons, unresolved = [], [], [], []
+    author = _revision_role(brief, 'author_role')
+    recipient = _revision_role(brief, 'recipient_role')
+    pair_rows = []
+    for pair in pairs:
+        sides = [[_revision_location(row) for row in pair[side] if row['kind'] == 'sentence']
+                 for side in ('old', 'new')]
+        if not any(sides):
+            continue
+        texts = [' '.join(row['text'] for row in rows) for rows in sides]
+        fields = [[_revision_unit(row, ann) for row in rows] for rows, ann in zip(sides, annotations)]
+        markers = [{name: _revision_matches(body, patterns) for name, patterns in REVISION_MARKERS.items()}
+                   for body in texts]
+        frames = [revision_propositions(body, aliases) for body in texts]
+        pair_rows.append((pair, sides, texts, fields, markers, frames))
+    for pair, sides, texts, fields, markers, frames in pair_rows:
+        old, new = sides
+        left, right = texts
+        pair_candidates = []
+        ids = [sorted({key for row in side for key in row['sentence_ids']}) for side in sides]
+        claim_ids = [sorted({key for row, meta in zip(side, vals)
+                             for key in row.get('claim_ids', []) + meta['intent'].get('claim_ids', []) +
+                             [key for key in row.get('ids', []) if key in adopted]})
+                     for side, vals in zip(sides, fields)]
+        sources = [[ref for meta in vals for ref in meta['intent'].get('source_refs', [])] for vals in fields]
+
+        def emit(subkind, before, after, basis, cap=.75, **details):
+            row = {'id': f'claim-c{len(candidates)+1}', 'kind': 'claim', 'subkind': subkind,
+                   'basis': basis, 'severity': 'review', 'confidence': min(cap, pair.get('confidence', 0) or .4),
+                   'old': old, 'new': new, 'old_ids': ids[0], 'new_ids': ids[1], 'claim_ids': claim_ids,
+                   'source_refs': sources, 'before': before, 'after': after, **details}
+            candidates.append(row)
+            pair_candidates.append(row)
+            return row
+
+        if left != right:
+            for name in REVISION_MARKERS:
+                x, y = [obs[name] for obs in markers]
+                if set(x) != set(y):
+                    details = {}
+                    if name == 'condition' and set(x) - set(y):
+                        lost = set(x) - set(y)
+                        details['possible_relocation'] = [
+                            {'condition': sorted(lost & set(other[4][1]['condition'])),
+                             'new_ids': [key for row in other[1][1] for key in row['sentence_ids']]}
+                            for other in pair_rows if other[0] is not pair and lost & set(other[4][1]['condition'])]
+                    emit(name, x, y, 'lexical_marker_change', **details)
+                elif x and name in ('commitment', 'guarantee'):
+                    # Same marker can conceal an expanded undertaking. Compare
+                    # the actual target sentence, not just promise keywords.
+                    normalized = lambda value: re.sub(r'[\s、，,。．.!?！？]+', '', value).casefold()
+                    if normalized(left) != normalized(right):
+                        emit(name, left, right, 'commitment_or_guarantee_scope_changed', .45)
+        if old and new and left != right:
+            if ('association' in markers[0]['evidence_kind'] and 'association' not in markers[1]['evidence_kind']
+                    and 'causal' not in markers[1]['evidence_kind'] and re.search(r'効果|\beffects?\b', right, re.I)):
+                emit('evidence_kind', 'association', right, 'effect_language_after_association', .5)
+            # Conditional scope is more than the presence of an assumption name.
+            condition_clause = r'(?:もし|場合|限り|仮定|条件|\bif\b|provided that|as long as|\bunder\b)'
+            causal_link = r'(?:ため|ので|したがって|により|\bbecause\b|\btherefore\b|\bso that\b|\bto ensure\b)'
+            if (bool(re.search(condition_clause, left, re.I)) != bool(re.search(condition_clause, right, re.I))
+                    or pair.get('relation') in {'split', 'merged', 'grouped'} and re.search(condition_clause + '|' + causal_link, left+' '+right, re.I)):
+                emit('condition_scope', left, right, 'conditional_or_reason_scope', .5)
+            links = {'reason': r'ため|なぜなら|\bbecause\b', 'conclusion': r'したがって|ゆえに|\btherefore\b',
+                     'contrast': r'一方|しかし|\bhowever\b', 'example': r'例えば|\bfor example\b', 'purpose': r'ために|\bin order to\b'}
+            if set(_revision_matches(left, links)) != set(_revision_matches(right, links)):
+                emit('argument_link', _revision_matches(left, links), _revision_matches(right, links), 'discourse_marker_change')
+            for obs in frames:
+                obs['keys'] = {(f['actor'], f['predicate'], tuple(f['topic']), tuple(f['object']), f['embedded_actor']): f['polarity']
+                               for f in obs['frames'] if f['actor']}
+            x, y = frames
+            for key in sorted(x['keys'].keys() & y['keys'].keys(), key=str):
+                if x['keys'][key] != y['keys'][key]:
+                    emit('polarity', x['keys'][key], y['keys'][key], 'same_frame_negation', frame=list(key))
+            # A changed role assignment is not a changed word order.
+            xa, ya = list(x['keys']), list(y['keys'])
+            if set(xa) != set(ya):
+                if any(a[1] == b[1] and (a[0] in b[3] and b[0] in a[3] or
+                       a[4] == b[0] and b[4] == a[0]) for a in xa for b in ya):
+                    emit('role_reversal', x['frames'], y['frames'], 'role_frame_reversal')
+                elif set(x['entities']) == set(y['entities']) and xa and ya:
+                    emit('topic_association', x['frames'], y['frames'], 'role_or_topic_reassignment')
+            if set(x['entities']) != set(y['entities']):
+                emit('actor', x['entities'], y['entities'], 'entity_set_change')
+            if any(f['actor'] is None for f in x['frames']+y['frames']) and x['frames'] != y['frames']:
+                emit('actor_ambiguous', x['frames'], y['frames'], 'unresolved_role_assignment', .45)
+            # When a predicate has no explicit subject, polarity still supplies a candidate.
+            if not (x['keys'].keys() & y['keys'].keys()):
+                for a in x['frames']:
+                    for b in y['frames']:
+                        if a['predicate'] == b['predicate'] and a['polarity'] != b['polarity']:
+                            emit('polarity', a, b, 'unresolved_predicate_negation', .5)
+            contrast = r'(.+?)ではなく\s*(.+?)(?:[。．]|$)|not\s+(.+?)\s+but\s+(.+?)(?:[.!?]|$)'
+            a, b = (re.search(contrast, body, re.I) for body in texts)
+            if a and b:
+                an, bn = [tuple(re.sub(r'\s+', '', v).strip('、，,') for v in m.groups() if v is not None) for m in (a, b)]
+                if an == bn[::-1]:
+                    emit('contrast_reversal', an, bn, 'economic_contrast_reversal')
+        elif bool(old) != bool(new) and (frames[0]['entities'] or frames[1]['entities']):
+            emit('actor', frames[0]['entities'], frames[1]['entities'], 'unmatched_sentence_entity', .4)
+
+        # Authorship, stated recipient and decision authority are independent of
+        # lexical confidence. A reference is accepted only if supplied as a
+        # scoped, supporting decision for this sentence/claim.
+        explicit_decision = any(isinstance(ref, dict) and ref.get('source_id') and
+                                ref.get('supports') in ('decision', 'knowledge', 'commitment') and
+                                set(ref.get('claim_ids', [])+ref.get('sentence_ids', [])) &
+                                set(ids[1]+claim_ids[1]) for ref in decision_refs)
+        if right and left != right:
+            restricted = bool(re.search(r'\bRA\b|研究補助|査読者|reviewer|referee', author, re.I)) or any(
+                f['actor'] in ('ra', '査読者') and f['predicate'] == 'decision' for f in frames[1]['frames'])
+            if restricted and not explicit_decision and (
+                'decision' in markers[1]['status'] or re.search(r'未公開.*?(?:確認|知っている)|unpublished.*?(?:confirmed|know)', right, re.I)):
+                emit('authority', author, right, 'unconfirmed_knowledge_or_decision_authority', .7)
+            def salutation(body):
+                hit = re.search(r'^\s*([^\n、。]{1,40}?)\s*(?:先生|様|殿)\s*(?:[、，,\n]|$)|^\s*Dear\s+([^,\n]+),', body, re.M | re.I)
+                return (hit[1] or hit[2]).strip() if hit else None
+            s1, s2 = map(salutation, texts)
+            if s2 and s1 and s1 != s2:
+                emit('recipient_mismatch', s1, s2, 'salutation_changed')
+            elif s2 and recipient and s2 != re.sub(r'(?:先生|様|殿)$', '', recipient).strip() and s2 != s1:
+                emit('recipient_mismatch', recipient, s2, 'specified_recipient_differs', .5)
+            respectful = r'(?:先生|PI|査読者)(?:は|が).*?(?:拝見|伺い|申し上げ)|(?:私は|私が|著者は).*?(?:ご覧にな(?:る|ります|りました|った)|おっしゃ(?:る|います|いました)|いらっしゃ(?:る|います|いました))|おっしゃられる'
+            if re.search(respectful, right) and not re.search(respectful, left):
+                emit('honorific_direction', left, right, 'honorific_role_direction', .65)
+
+        # W2 records keep prospective intent separate from observations.
+        for name, kind in REVISION_STRUCTURED.items():
+            x, y = [[meta['intent'][name] for meta in vals if name in meta['intent']] for vals in fields]
+            if name in ('claim_ids', 'source_refs', 'depends_on'):
+                x, y = [sorted({json.dumps(ref, ensure_ascii=False, sort_keys=True) for refs in values for ref in refs}) for values in (x, y)]
+            if x != y and sorted(map(str, x)) != sorted(map(str, y)):
+                emit(kind, x, y, 'sentence_intent_change', .9, field=name)
+        for row, meta in zip(new, fields[1]):
+            if not meta['observed']:
+                continue
+            for key in sorted(set(row.get('claim_ids', []) + row.get('ids', []) + meta['intent'].get('claim_ids', [])) & set(adopted)):
+                record = adopted[key]
+                if not (record.get('sources') or record.get('bindings') or record.get('source')):
+                    continue
+                for name, value in meta['observed'].items():
+                    def normalized(v):
+                        if name in ('actor', 'subject') and isinstance(v, str):
+                            key = (aliases or {}).get(v, v).casefold()
+                            return REVISION_ACTOR_CANONICAL.get(key, key)
+                        return _revision_signature(v)
+                    if name in REVISION_STRUCTURED and name in record and normalized(value) != normalized(record[name]):
+                        contradictions.append({'code': 'adopted_claim_mismatch', 'id': key, 'field': name,
+                                               'expected': record[name], 'observed': value, 'new': row,
+                                               'source_refs': record.get('sources') or record.get('bindings') or [record['source']],
+                                               'basis': 'author_observation_against_adopted_record'})
+        if new:
+            ambiguous_terms = {'quantity': r'大幅|大きな効果|有意|substantial|large effect|significant',
+                               'mechanism': r'厚生改善|安定性向上|構造的障壁|welfare improvement|mechanism'}
+            for name, pattern in ambiguous_terms.items():
+                if re.search(pattern, right, re.I):
+                    have_value = bool(numbers(right)) if name == 'quantity' else any(meta['intent'].get('outcome') and meta['intent'].get('actor') for meta in fields[1])
+                    if not have_value:
+                        emit('estimand' if name == 'quantity' else 'relation', None, right, 'unspecified_'+name, .5)
+        if 'pending' in markers[0]['status']:
+            unresolved.append({'priority': 1, 'origin': 'original_pending', 'old_ids': ids[0], 'new_ids': ids[1],
+                               'question': 'Was the original pending analysis resolved? Identify its registered result.'
+                               if 'pending' not in markers[1]['status'] else 'Original unresolved analysis; preserve its pending status.',
+                               'source_refs': sources})
+        for item in pair_candidates:
+            questions = {'estimand': 'Which outcome, estimate, baseline, unit, comparison and precision are intended?',
+                         'relation': 'Which actor, outcome, mechanism and condition support this claim?',
+                         'condition_scope': 'Which proposition does this assumption, reason or purpose govern after the edit?',
+                         'function': 'Does the adopted evidence authorize changing the question, report or proposal into an assertion?',
+                         'actor': 'Which actor or recipient is named in the adopted source?',
+                         'certainty': 'Which adopted estimate or theorem supports this strength of wording?'}
+            priority = 1 if item['subkind'] in {'condition', 'condition_scope', 'evidence_kind', 'polarity', 'role_reversal', 'estimand', 'authority'} else 2
+            unresolved.append({'priority': priority, 'origin': 'editor_unknown', 'candidate_id': item['id'],
+                               'old_ids': ids[0], 'new_ids': ids[1], 'question': questions.get(item['subkind'], 'Verify '+item['subkind']+' against the adopted claim and source.'),
+                               'source_refs': sources})
+        comparisons.append({'old': old, 'new': new, 'old_ids': ids[0], 'new_ids': ids[1], 'claim_ids': claim_ids,
+                            'source_refs': sources, 'intent': fields, 'observations': markers,
+                            'adopted_context': {key: {name: adopted[key][name] for name in (
+                                'type', 'kind', 'source', 'sources', 'bindings', 'design', 'conditions',
+                                'identification', 'status', 'estimand', 'population', 'period') if name in adopted[key]}
+                                for key in sorted(set(claim_ids[0]+claim_ids[1]) & set(adopted))},
+                            'propositions': [{k: v for k, v in obs.items() if k != 'keys'} for obs in frames],
+                            'relation': pair.get('relation'), 'moved': pair.get('moved', False),
+                            'candidate_ids': [x['id'] for x in pair_candidates]})
+    # Distinguish a group-to-group polarity migration from a mere move of
+    # sentences: compare topic-associated predicates in both whole revisions.
+    topic_maps = [defaultdict(set), defaultdict(set)]
+    topic_rows = [defaultdict(list), defaultdict(list)]
+    groups = {'処置群', '対照群', '短期', '長期', '女性', '男性'}
+    for pair in comparisons:
+        for side, props in enumerate(pair['propositions']):
+            for frame in props['frames']:
+                topics = frame['topic'] or ([frame['actor']] if frame['actor'] in groups else [])
+                if len(topics) == 1 and frame['actor']:
+                    key = (topics[0], frame['predicate'])
+                    topic_maps[side][key].add(frame['polarity'])
+                    topic_rows[side][key].append(pair)
+    flipped = [key for key in sorted(topic_maps[0].keys() & topic_maps[1].keys())
+               if len(topic_maps[0][key]) == len(topic_maps[1][key]) == 1 and topic_maps[0][key] != topic_maps[1][key]]
+    for predicate in sorted({key[1] for key in flipped}):
+        keys = [key for key in flipped if key[1] == predicate]
+        if {next(iter(topic_maps[0][key])) for key in keys} != {'positive', 'negative'}:
+            continue
+        selected = [list({id(pair): pair for key in keys for pair in rows[key]}.values()) for rows in topic_rows]
+        places = [[row for pair in pairs for row in pair[side]] for pairs, side in zip(selected, ('old', 'new'))]
+        ids = [sorted({uid for row in rows for uid in row['sentence_ids']}) for rows in places]
+        flag = {'id': f'claim-c{len(candidates)+1}', 'kind': 'claim', 'subkind': 'polarity_migration',
+                'basis': 'topic_associated_polarity_map', 'severity': 'review', 'confidence': .6,
+                'old': places[0], 'new': places[1], 'old_ids': ids[0], 'new_ids': ids[1],
+                'claim_ids': [sorted({key for pair in rows for key in pair['claim_ids'][side]})
+                              for side, rows in enumerate(selected)],
+                'source_refs': [[ref for pair in rows for ref in pair['source_refs'][side]]
+                                for side, rows in enumerate(selected)],
+                'before': {key[0]: next(iter(topic_maps[0][key])) for key in keys},
+                'after': {key[0]: next(iter(topic_maps[1][key])) for key in keys}, 'predicate': predicate}
+        candidates.append(flag)
+        for pair in {id(p): p for rows in selected for p in rows}.values():
+            pair['candidate_ids'].append(flag['id'])
+        unresolved.append({'priority': 1, 'origin': 'editor_unknown', 'candidate_id': flag['id'],
+                           'old_ids': ids[0], 'new_ids': ids[1], 'question': 'Which group has the recorded effect sign?'})
+    return {'candidates': candidates, 'contradictions': contradictions, 'comparisons': comparisons,
+            'unresolved': sorted(unresolved, key=lambda row: row['priority'])}
+
+
+def review_revision_meaning(correspondence, *, judgments=None, **options):
+    """Produce six-point review, separating machine, visual and author methods.
+
+    Judgments key (old sentence ID, new sentence ID, dimension) as a single
+    string joined by '|'. Each review names the reviewer and evidence. A
+    zero-candidate paraphrase is ambiguous until reviewed.
+    """
+    result = compare_revision_claims(correspondence, **options)
+    by_id = {row['id']: row for row in result['candidates']}
+    for pair in result['comparisons']:
+        checks = {}
+        r3 = correspondence.get('candidates') if isinstance(correspondence, dict) else None
+        related = []
+        for flag in r3 or []:
+            for side in ('old', 'new'):
+                place = flag.get(side)
+                if isinstance(place, dict) and 'raw_start' in place and any(
+                        row['raw_start'] < place['raw_end'] and place['raw_start'] < row['raw_end']
+                        for row in pair[side]):
+                    related.append(flag)
+                    break
+        identical = ([row['text'] for row in pair['old']] == [row['text'] for row in pair['new']]
+                     and not pair['moved'] and pair['intent'][0] == pair['intent'][1])
+        for name, kinds in REVISION_DIMENSIONS.items():
+            matches = [key for key in pair['candidate_ids'] if by_id[key]['subkind'] in kinds]
+            r3_matches = [flag for flag in related if
+                          (name == 'estimand_precision' and flag['kind'] == 'quantity')
+                          or (name == 'population_conditions' and flag['kind'] == 'registered' and flag.get('subkind') in ('population', 'period'))
+                          or (name == 'estimand_precision' and flag['kind'] == 'registered' and flag.get('subkind', '').startswith('quantity'))
+                          or (name == 'attribution' and flag['kind'] == 'protected' and 'citation' in flag['subkind'])
+                          or (name == 'argument_position' and flag['kind'] == 'structure')]
+            key = '|'.join([','.join(pair['old_ids']), ','.join(pair['new_ids']), name])
+            judgment = (judgments or {}).get(key)
+            conflicts = [row for row in result['contradictions'] if row['new']['sentence_ids'] and
+                         set(row['new']['sentence_ids']) & set(pair['new_ids']) and
+                         REVISION_STRUCTURED.get(row['field']) in kinds]
+            ambiguous_role = name in ('actor', 'relation') and any(
+                frame['actor'] is None for props in pair['propositions'] for frame in props['frames'])
+            observed = [[{k: v for k, v in (meta['observed'] or {}).items() if REVISION_STRUCTURED.get(k) in kinds}
+                         for meta in metas] for metas in pair['intent']]
+            confirmed = bool(observed[0] and any(observed[0]) and observed[0] == observed[1])
+            status = 'changed' if conflicts or any(flag['severity'] == 'block' for flag in r3_matches) else 'preserved' if confirmed and not matches and not r3_matches and not ambiguous_role else 'ambiguous'
+            visual, author = 'not-run', 'not-run'
+            if judgment:
+                if (judgment.get('status') not in ('preserved', 'changed', 'ambiguous')
+                        or judgment.get('method') not in ('visual', 'author') or not judgment.get('reviewer')
+                        or not judgment.get('evidence')):
+                    raise ValueError('meaning judgment needs status, method, reviewer and evidence')
+                if (conflicts or any(flag['severity'] == 'block' for flag in r3_matches)) and judgment['status'] == 'preserved':
+                    raise ValueError('cannot mark a registered contradiction preserved')
+                status = judgment['status']
+                if judgment['method'] == 'visual':
+                    visual = 'reviewed'
+                else:
+                    author = 'reviewed'
+            checks[name] = {'status': status, 'machine': 'executed', 'visual': visual,
+                            'author': author, 'candidate_ids': matches, 'r3_candidate_ids': [flag['id'] for flag in r3_matches],
+                            'judgment': judgment, 'contradictions': conflicts,
+                            'basis': 'adopted_record_conflict' if conflicts else 'author_observed_match' if confirmed else 'unchanged_wording_only' if identical and not matches else 'candidate_or_unreviewed_paraphrase'}
+        checks['structure'] = {'status': 'ambiguous', 'machine': 'executed' if r3 is not None else 'not-run',
+                               'visual': 'not-run', 'author': 'not-run', 'candidate_ids': [flag['id'] for flag in related],
+                               'basis': 'R3 structural and protected-range comparison' if r3 is not None else 'use R3 comparison'}
+        pair['meaning'] = checks
+    return result
+
 def check_figure_files(record, directory):
     for claims in record['slots'].values():
         for claim in claims:

@@ -33,13 +33,12 @@ import xml.etree.ElementTree as ET
 from contextvars import ContextVar
 from datetime import date
 from pathlib import Path
-from urllib.error import HTTPError
 from urllib.parse import quote, unquote, urlencode, urlsplit
-from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from landscape import append_search_event, make_search_event, read_search_events  # noqa: E402
 from research_search import journal_policy, publication_details, search_windows, venue_priority  # noqa: E402
+from research_sources import retrieve, safe_record_url, urlopen, validate_url  # noqa: E402
 
 USER_AGENT = 'econ-literature-search/1.0'
 ALL_SOURCES = ('journals', 'openalex', 'crossref', 'semanticscholar', 'arxiv', 'cinii', 'jstage')
@@ -82,19 +81,18 @@ def _fetch(url, raw, name, headers=None):
     body, status = fetch(url, raw, name, headers)
     capture = CAPTURE.get()
     if capture is not None:
-        payload = {'url': url, 'status': status, 'body': body}
-        path = raw / name
-        attempts = []
-        if path.exists():
-            previous = json.loads(path.read_text(encoding='utf-8'))
-            if all(previous.get(k) == v for k, v in payload.items()):
-                attempts = previous.get('attempts') or []
-        snapshot = frozen_response(raw, payload)
-        if not attempts:
+        transport = capture.get('transport', {}).pop(name, None)
+        if transport is None:
+            # An adapter fixture has no acquisition receipt. Do not associate it
+            # with the previous real request's receipt for a reused raw name.
+            payload = {'url': url, 'status': status, 'body': body, 'trust': 'data'}
+            snapshot = frozen_response(raw, payload)
             attempts = [snapshot]
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({**payload, 'attempts': attempts}), encoding='utf-8')
-        capture['responses'].append(dict(snapshot, status=status, name=name, attempts=attempts))
+            path = raw / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({**payload, 'attempts': attempts}), encoding='utf-8')
+            transport = dict(snapshot, status=status, name=name, attempts=attempts, trust='data')
+        capture['responses'].append(transport)
     return body, status
 
 
@@ -105,27 +103,48 @@ def observe_response(hits, error=None):
         capture['observations'][len(capture['responses']) - 1] = (hits, error)
 
 
-def fetch(url, raw_dir, name, headers=None, retries=2):
-    """GET with saved raw response; returns (text, status). Retries once on 429/5xx."""
-    request = Request(url, headers={'User-Agent': USER_AGENT, **(headers or {})})
+def fetch(url, raw_dir, name, headers=None, retries=2, *, visibility='public'):
+    """Use the common acquisition owner; retain the index's (text, status) API."""
+    raw_dir = Path(raw_dir)
+    capture = CAPTURE.get()
+    try:
+        data, meta = retrieve(url, raw_dir, name,
+                              headers={'User-Agent': USER_AGENT, **(headers or {})},
+                              retries=retries, open_request=urlopen, purpose='index',
+                              visibility=capture['visibility'] if capture is not None else visibility,
+                              event_dir=capture['event_dir'] if capture is not None else raw_dir)
+        body, status = data.decode('utf-8', 'replace'), meta['http_status']
+        history = meta['attempts']
+    except (ValueError, RuntimeError) as exc:
+        # The shared owner records failure details and redacts credentials.
+        # No failed response body or exception URL becomes an index document.
+        history = getattr(exc, 'attempts', [])
+        last = history[-1] if history else {}
+        status = last.get('http_status') or 0
+        if status < 400:
+            status = 0
+        body = last.get('error_class') or 'acquisition_error'
     attempts = []
-    for attempt in range(retries + 1):
-        try:
-            with urlopen(request, timeout=40) as response:
-                body = response.read().decode('utf-8', 'replace')
-                status = response.status
-        except HTTPError as exc:
-            body, status = exc.read().decode('utf-8', 'replace'), exc.code
-        except Exception as exc:  # network, TLS, protocol and URL errors are recorded per source
-            body, status = str(getattr(exc, 'reason', exc)), 0
-        attempts.append(frozen_response(raw_dir, {'url': url, 'status': status, 'body': body}))
-        if status in (429, 500, 502, 503) and attempt < retries:
-            time.sleep(3 * (attempt + 1))
-            continue
-        break
+    for row in history:
+        attempt_status = row.get('http_status') or 0
+        payload = {'url': row.get('requested_url'), 'status': attempt_status,
+                   'body': body if row['status'] == 'ok' else row.get('error_class'),
+                   'fetch_id': row['fetch_id'], 'trust': 'data'}
+        attempts.append(dict(frozen_response(raw_dir, payload), fetch_id=row['fetch_id'],
+                             status=attempt_status, trust='data',
+                             source_id=row.get('source_id'), error_class=row.get('error_class')))
+    last = history[-1] if history else {}
+    payload = {'url': last.get('requested_url'), 'status': status, 'body': body,
+               'trust': 'data', 'fetch_id': last.get('fetch_id')}
+    snapshot = frozen_response(raw_dir, payload)
+    if not attempts:
+        attempts = [snapshot]
     raw_dir.mkdir(parents=True, exist_ok=True)
-    (raw_dir / name).write_text(json.dumps({'url': url, 'status': status, 'body': body, 'attempts': attempts}),
+    (raw_dir / name).write_text(json.dumps({**payload, 'attempts': attempts}),
                                 encoding='utf-8')
+    if capture is not None:
+        capture.setdefault('transport', {})[name] = dict(
+            snapshot, status=status, name=name, attempts=attempts, trust='data')
     return body, status
 
 
@@ -179,7 +198,7 @@ def openalex_abstract(index):
 def search_openalex(query, years, limit, raw):
     params = {'search': query, 'per-page': min(limit, 100),
               'select': 'id,doi,title,publication_year,publication_date,type,cited_by_count,primary_location,'
-                        'authorships,open_access,abstract_inverted_index'}
+                        'authorships,open_access,best_oa_location,locations,abstract_inverted_index'}
     if years:
         params['filter'] = f'publication_year:{years[0]}-{years[1]}'
     body, status = _fetch('https://api.openalex.org/works?' + urlencode(params), raw, f'openalex-{slug(query)}.json',
@@ -192,7 +211,7 @@ def search_openalex(query, years, limit, raw):
 def search_crossref(query, years, limit, raw):
     params = {'query.bibliographic': query, 'rows': min(limit, 100),
               'select': 'DOI,title,container-title,issued,published-print,published-online,type,author,'
-                        'is-referenced-by-count,publisher,abstract,URL'}
+                        'is-referenced-by-count,publisher,abstract,URL,link,license,relation'}
     if years:
         params['filter'] = f'from-pub-date:{years[0]}-01-01,until-pub-date:{years[1]}-12-31'
     body, status = _fetch('https://api.crossref.org/works?' + urlencode(params), raw, f'crossref-{slug(query)}.json')
@@ -217,6 +236,8 @@ def crossref_record(w):
                   abstract=re.sub(r'<[^>]+>', ' ', w.get('abstract') or '').strip() or None,
                   authors=[' '.join(x for x in (a.get('given'), a.get('family')) if x) for a in w.get('author', [])][:12],
                   publication_dates=dates, ids={'crossref': w.get('DOI')},
+                  declared_links=w.get('link'), declared_licenses=w.get('license'),
+                  declared_relations=w.get('relation'),
                   author_ids=[a['ORCID'].removeprefix('https://orcid.org/') for a in w.get('author', []) if a.get('ORCID')],
                   affiliations=[i.get('name') for a in w.get('author', []) for i in a.get('affiliation', []) if i.get('name')],
                   author_affiliations=[{'name': ' '.join(x for x in (a.get('given'), a.get('family')) if x),
@@ -316,9 +337,11 @@ def search_arxiv(query, years, limit, raw):
     for e in ET.fromstring(body).findall('a:entry', ns):
         year = int(e.findtext('a:published', '', ns)[:4] or 0) or None
         doi = e.findtext('arxiv:doi', None, ns)
+        pdf = next((link.get('href') for link in e.findall('a:link', ns)
+                    if link.get('type') == 'application/pdf'), None)
         row = record('arxiv', title=' '.join(e.findtext('a:title', '', ns).split()), year=year,
                           venue='arXiv', type='preprint', doi=doi, url=e.findtext('a:id', None, ns),
-                          oa_url=(e.findtext('a:id', '', ns) or '').replace('/abs/', '/pdf/') or None,
+                          oa_url=pdf,
                           abstract=' '.join(e.findtext('a:summary', '', ns).split()),
                           authors=[a.findtext('a:name', '', ns) for a in e.findall('a:author', ns)][:12],
                           publication_dates={'posted': e.findtext('a:published', '', ns)[:10]},
@@ -426,14 +449,20 @@ def identified(row, identities=None):
         result.update(study_id=None, edition_id=None)
         result.setdefault('identity_status', 'unresolved')
     result['candidate_id'] = row.get('candidate_id') or candidate_id(row)
+    result['trust'] = 'data'
     result['author_ids'] = sorted({i.rsplit('/', 1)[-1] for i in row.get('author_ids', []) if i})
     result['term_ids'] = sorted({i for i in row.get('term_ids', []) if i})
     if not result.get('url') and row.get('doi'):
         result['url'] = 'https://doi.org/' + norm_doi(row['doi'])
-    if result.get('url'):
-        parsed = urlsplit(result['url'])
-        if parsed.scheme not in ('http', 'https') or not parsed.hostname or parsed.username is not None:
-            result['reported_url'] = result.pop('url')
+    for field in ('url', 'oa_url'):
+        if result.get(field):
+            try:
+                normalized = validate_url(result[field])
+            except ValueError:
+                result['reported_' + field] = safe_record_url(result.pop(field))
+            else:
+                if normalized != result[field]:
+                    result['normalized_' + field] = normalized
     if not result.get('url'):
         result.pop('url', None)
     return result
@@ -497,6 +526,7 @@ class SearchRun:
         self.output = Path(args.output)
         self.raw = self.output / 'raw'
         self.ledger = Path(getattr(args, 'event_dir', None) or self.output)
+        self.visibility = getattr(args, 'visibility', 'public')
         self.identities = json_object(getattr(args, 'identities', None), {})
         for key, match in self.identities.items():
             if not isinstance(match, dict) or set(match) != {'study_id', 'edition_id'} or any(
@@ -554,7 +584,7 @@ class SearchRun:
                                   status='error' if error else 'found' if hits else 'zero',
                                   hits=hits, response_hash=response['response_hash'],
                                   response_path=response['response_path'], provider=route,
-                                  edges=edges, attempt_key=f'{route}:{response.get("name", route)}',
+                                  edges=edges, trust='data', attempt_key=f'{route}:{response.get("name", route)}',
                                   **({'parent_study_id': parent} if parent else {}),
                                   **({'error': str(error)} if error else {}), **extra)
         append_search_event(self.ledger, event)
@@ -566,7 +596,10 @@ class SearchRun:
         operation returns (records, error). Provider-local filtering can separately
         observe unfiltered response rows; old works.json still uses its filtered records.
         """
-        capture = {'responses': [], 'observations': {}}
+        if self.visibility != 'public':
+            raise ValueError('External index requests require public search terms')
+        capture = {'responses': [], 'observations': {}, 'event_dir': self.ledger,
+                   'visibility': self.visibility}
         token = CAPTURE.set(capture)
         try:
             found, error = operation()
@@ -715,7 +748,7 @@ def checked_doi(value):
 
 
 WORK_SELECT = ('id,doi,title,publication_year,publication_date,type,cited_by_count,primary_location,'
-               'authorships,open_access,abstract_inverted_index')
+               'authorships,open_access,best_oa_location,locations,abstract_inverted_index')
 
 
 def json_rows(body, *path):
@@ -865,6 +898,9 @@ def openalex_records(body):
         out.append(record('openalex', title=w.get('title'), year=w.get('publication_year'),
                           venue=source.get('display_name'), type=w.get('type'), doi=w.get('doi'),
                           url=w.get('id'), oa_url=(w.get('open_access') or {}).get('oa_url'),
+                          oa_locations=[loc for loc in [w.get('best_oa_location'), w.get('primary_location'),
+                                                       *(w.get('locations') or [])]
+                                        if isinstance(loc, dict) and loc.get('is_oa') is True],
                           cited_by=w.get('cited_by_count'), abstract=openalex_abstract(w.get('abstract_inverted_index')),
                           authors=[(a.get('author') or {}).get('display_name') for a in w.get('authorships', [])][:12],
                           publication_dates={'published': published} if published else {},
@@ -1189,6 +1225,8 @@ def cmd_links(args):
 
 
 def event_arguments(parser):
+    parser.add_argument('--visibility', choices=('public', 'private'), default='public',
+                        help='external search terms must be public; private terms are not sent')
     parser.add_argument('--task-id')
     parser.add_argument('--issue-id', default='unspecified')
     parser.add_argument('--route-id')
@@ -1245,6 +1283,8 @@ def main(argv=None):
         p.add_argument('--output', required=True)
         event_arguments(p)
     args = parser.parse_args(argv)
+    if args.command != 'links' and args.visibility != 'public':
+        parser.error('external index requests require public search terms')
     if args.limit < 1 or args.per_source < 1 or args.round < 0:
         parser.error('limits must be positive, round must be nonnegative')
     if args.command in ('neighbors', 'links') and not args.parent_study_id:

@@ -19,7 +19,7 @@ import tempfile
 import tokenize
 import unicodedata
 from collections import Counter
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from functools import lru_cache
 from itertools import chain
 from types import CodeType
@@ -1012,7 +1012,7 @@ def lexicon_matches(source, policy, action=None, *, spans=None):
     contextual = {'ja': [], 'en': []}
     semantic = []
     for rule in policy['rules']:
-        if (rule.get('delivery_only') or rule['language'].startswith('code-')
+        if (rule.get('kind') == 'structural' or rule.get('delivery_only') or rule['language'].startswith('code-')
                 or action is not None and action != rule['action']):
             continue
         if 'base_pattern' in rule:
@@ -2013,6 +2013,559 @@ def count(paths, *, policy=None):
             'review': sum(review.values()), 'review_by_rule': dict(sorted(review.items()))}
 
 
+# Structural diagnostics share R1's source view and W3's genre selection. They
+# are read-only review rules, not regular-expression replacements.
+STRUCTURE_PROSE = frozenset(('body', 'list'))
+STRUCTURE_HIDDEN = frozenset(('header', 'fence', 'quarto', 'shortcode', 'claim_marker', 'html_comment',
+    'html_tag', 'html_code', 'doi', 'url', 'footnote_ref', 'backticks', 'citation', 'dollars', 'math',
+    'code', 'tex_hidden', 'tex_footnote', 'tex_comment', 'reference_definition', 'reference',
+    'link_metadata', 'quote', 'block_quote', 'table', 'footnote'))
+STRUCTURE_LIST_GENRES = frozenset(('seminar', 'short_talk', 'reading_deck', 'research_meeting',
+    'research_update', 'coauthor_request', 'replication_readme', 'data_verification_sheet',
+    'research_handback', 'incident_report'))
+ASSUMPTION_SECTION = re.compile(r'仮定|識別条件|モデルの条件|変数(?:の)?定義|適用条件|'
+    r'\b(?:assumptions?|model conditions|variable definitions?|eligibility)\b', re.I)
+ASSUMPTION_ITEM = re.compile(r'^(?:\s*(?:[-+*]|\d+[.)])\s+|\s*\\item\s*)?\s*\**'
+    r'(?:仮定|条件|定義|変数|Assumption|Condition|Definition|Variable)\s*(?:[\d０-９A-Z]+|[:：])', re.I)
+SOURCE_LABEL = re.compile(r'^\s*(?:出典|資料|注記?|表\s*\d*|図\s*\d*|変数|証明|'
+    r'Sources?|Notes?|Table\s*\d*|Figure\s*\d*|Variable|Proof)\s*[:：—―]', re.I)
+SUMMARY_TITLE = re.compile(r'^(?:まとめ|総括|おわりに|終わりに|結論|要約|Summary(?: of findings)?|Conclusion[s]?)$', re.I)
+REDUNDANT_BRACKET = re.compile(r'[（(]\s*(?:概要|詳細|概説|補足|まとめ|要点|ポイント|Overview|Details?|Summary)\s*[）)]\s*$', re.I)
+BOLD_RUN = re.compile(r'(?<!\*)\*{2,3}(?!\*)|(?<!_)_{2,3}(?!_)')
+DASH_RUN = re.compile(r'[-‐–—―─━−]{1,}|ー{2,}')
+LABEL_BOLD = re.compile(r'^\s*(?:[-+*]|\d+[.)])\s+(?:\*\*([^*\n]+?)\*\*\s*[:：]|\*\*([^*\n]+?[:：])\*\*)')
+
+
+@lru_cache(maxsize=1)
+def structure_genres():
+    path = next(path for path in (HERE / 'genre_structures.py', HERE / 'TOOL_genre_structures.py') if path.is_file())
+    spec = importlib.util.spec_from_file_location('ers_structure_genres', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def structure_title(text):
+    return re.sub(r'^\s*(?:\d+(?:\.\d+)*[.、]?\s+|第\s*\d+\s*節\s*)', '', text).strip().casefold()
+
+
+def structural_genre(view, genre, selection):
+    genres = structure_genres()
+    explicit = genre if genre is not None else view.genre
+    if selection is not None:
+        selected = selection.get('genre')
+        if explicit is not None and genres.canonical_genre(explicit) != selected:
+            raise ValueError('structure genre conflicts with selected template')
+        return genres.identify_genre(selected, manuscript=view.source)
+    if explicit is not None and genres.canonical_genre(explicit) not in genres.registry()['genres']:
+        # Legacy review accepted free-text genres. Do not infer a paper from one.
+        return {'genre': None, 'provenance': 'unknown', 'reason': 'unregistered explicit genre: ' + explicit}
+    try:
+        return genres.identify_genre(explicit, manuscript=view.source)
+    except json.JSONDecodeError:
+        return {'genre': None, 'provenance': 'unknown', 'reason': 'invalid structure marker'}
+
+
+def structural_headings(genre, required, selection):
+    """W3's required slots and author-supplied headings are not style targets."""
+    registry = structure_genres().registry()
+    titles = {structure_title(title) for title in required}
+    if genre is None:
+        return titles
+    if selection is not None and selection.get('entry'):
+        entries = (selection['entry'],)
+    else:
+        entries = tuple(entry for entry in registry['genres'][genre].values()
+                        if isinstance(entry, dict) and 'required_slots' in entry)
+    for entry in entries:
+        for slot in entry['required_slots']:
+            role = registry['roles'].get(slot, {})
+            for field in ('names', 'short_names'):
+                titles.update(structure_title(value) for value in role.get(field, {}).values())
+        # Even optional headings explicitly selected by the author are protected.
+        for title in entry.get('headings', {}).values():
+            titles.update(structure_title(value) for value in (title.values() if isinstance(title, dict) else (title,)))
+    if genre == 'paper':
+        titles.update(structure_title(title) for title in ('結論', 'おわりに', '終わりに', 'Conclusion', 'Conclusions'))
+    return titles
+
+
+def bold_flanks(source, start, end):
+    """CommonMark-style left/right flanking, including Japanese punctuation."""
+    before, after = source[start - 1:start] if start else '', source[end:end + 1]
+    whitespace = lambda c: not c or c.isspace()
+    punct = lambda c: bool(c) and (unicodedata.category(c)[0] in 'PS' or c in r'!"#$%&\'()*+,-./:;<=>?@[\]^_`{|}~')
+    left = not whitespace(after) and (not punct(after) or whitespace(before) or punct(before))
+    right = not whitespace(before) and (not punct(before) or whitespace(after) or punct(after))
+    if source[start] == '_':
+        return left and (not right or punct(before)), right and (not left or punct(after))
+    return left, right
+
+
+def structural_blocks(view):
+    """Restore a wrapped list item without merging distinct numbered items."""
+    blocks = []
+    marker = re.compile(r'^\s*(?:[-+*]\s+|\d+[.)]\s+|\\item(?:\[[^\]]*\])?)')
+    for block in view.blocks:
+        if (blocks and block['kind'] == blocks[-1]['kind'] == 'list'
+                and blocks[-1]['end'] == block['start'] and blocks[-1]['section'] == block['section']
+                and not marker.match(view.source[block['start']:block['end']])):
+            parent = blocks[-1]
+            parent.update(end=block['end'], raw_end=block['raw_end'], end_line=block['end_line'],
+                          display_end=block['display_end'], display=parent['display'] + block['display'],
+                          display_mapping=parent['display_mapping'] + block['display_mapping'])
+        else:
+            blocks.append(dict(block))
+    return blocks
+
+
+def details_ranges(view):
+    """Recognize matched HTML details tags, not code examples."""
+    stack, records = [], []
+    tags = {(r['start'], r['end']) for r in view.protected_ranges if r['reason'] == 'html_tag'}
+    for match in re.finditer(r'</?details\b[^>]*>', view.source, re.I):
+        if match.span() not in tags:
+            continue
+        if match[0].startswith('</'):
+            if stack:
+                start = stack.pop()
+                if not stack:
+                    records.append(dict(start=start, end=match.end(), reason='details'))
+        else:
+            stack.append(match.start())
+    return records
+
+
+def structural_bold(view, blocks, reason_at):
+    """Yield strong groups and malformed runs from original markup, never display guesses."""
+    source = view.source
+    for block in blocks:
+        left, right = block['start'], block['end']
+        if view.kind == 'tex':
+            for match in re.finditer(r'\\textbf\s*\{', source[left:right]):
+                start, content = left + match.start(), left + match.end()
+                end = group_end(source, content - 1)
+                if end <= right and source[end - 1:end] == '}':
+                    yield start, end, content, end - 1, True, reason_at(start, end, block)
+                else:
+                    yield start, content, content, content, False, reason_at(start, content, block)
+            continue
+        pending = {}
+        for marker in BOLD_RUN.finditer(source, left, right):
+            start, end = marker.span()
+            escape_at = start
+            while escape_at > left and source[escape_at - 1] == '\\':
+                escape_at -= 1
+            if (start - escape_at) % 2:
+                continue
+            reason = reason_at(start, end, block)
+            can_open, can_close = bold_flanks(source, start, end)
+            key = marker[0][0]
+            if key == '_' and source[start - 1:start].isalnum() and source[end:end + 1].isalnum():
+                reason = reason or 'literal-intraword-identifier'
+            if not reason and key not in pending and key == '*':
+                coefficient = re.search(r'(?:\d+[.．]\d+|\b[01])$', source[max(left, start - 16):start])
+                next_marker = BOLD_RUN.search(source, end, right)
+                if (coefficient and (not can_open or not next_marker or next_marker[0][0] != '*')
+                        or not can_open and re.match(r'\s*(?:p\s*[<=>]|有意水準|significan)', source[end:right], re.I)):
+                    reason = 'statistical-significance'
+            if reason:
+                yield start, end, start, end, False, reason
+                continue
+            # Thematic breaks are never broken strong delimiters.
+            line_end = source.find('\n', end, right)
+            line = source[max(left, source.rfind('\n', left, start) + 1):line_end if line_end != -1 else right]
+            if re.fullmatch(r'\s*(?:\*\s*){3,}|\s*(?:_\s*){3,}', line):
+                yield start, end, start, end, False, 'thematic-break'
+                continue
+            if key in pending:
+                a, b, opens = pending.pop(key)
+                valid = opens and can_close and bool(source[b:start].strip())
+                yield a, end, b, start, valid, reason_at(a, end, block) if valid else None
+            else:
+                pending[key] = (start, end, can_open)
+        for a, b, _ in pending.values():
+            yield a, b, a, b, False, None
+
+
+def academic_structure(view, policy=None, *, genre=None, required_headings=(), sentence_ids=None,
+                       sentence_limit=None, selection=None):
+    """Review structural rules with R1 source offsets, denominators and reasons.
+
+    `sentence_ids` maps normalized sentence-start offsets (or (start,end) pairs)
+    to caller IDs. Unbound sentences get position-derived IDs. No input is edited.
+    """
+    policy = dictionary() if policy is None else policy
+    rules = {rule['id']: rule for rule in policy['rules'] if rule.get('kind') == 'structural'}
+    if not rules:
+        return {'candidates': [], 'excluded': [], 'metrics': {}, 'genre': {
+            'genre': view.genre, 'provenance': 'not-evaluated', 'reason': 'no structural rules in policy'}}
+    selected = structural_genre(view, genre, selection)
+    genre = selected['genre']
+    applicability = structure_genres().check_applicability(genre, rules, selection=selection)
+    waived = {rid: value['reason'] for rid, value in applicability['exemptions'].items()}
+    for rid, rule in rules.items():
+        if 'genres' in rule and genre not in rule['genres'] and rid not in applicability['required_checks']:
+            waived.setdefault(rid, 'unknown-genre' if genre is None else 'genre-not-applicable: ' + genre)
+    if genre in STRUCTURE_LIST_GENRES:
+        for rid in ('excess_list', 'bold_label_list', 'ja-long-sentence'):
+            if rid not in applicability['required_checks']:
+                waived.setdefault(rid, 'genre-structured-items: ' + genre)
+    titles = structural_headings(genre, required_headings, selection)
+    source = view.source
+    blocks = structural_blocks(view)
+    candidates, excluded, metrics = [], [], {}
+    exclusion_keys = set()
+    hidden = [row for row in view.protected_ranges if row['reason'] in STRUCTURE_HIDDEN]
+    details = details_ranges(view)
+    # Prefix maxima locate the first overlapping reason, including nested spans.
+    records = sorted(hidden + details, key=lambda row: (row['start'], row['end']))
+    ends = []
+    for record in records:
+        ends.append(max(record['end'], ends[-1] if ends else 0))
+
+    def protection(start, end):
+        index = bisect_right(ends, start)
+        if index < len(records) and records[index]['start'] < end:
+            return records[index]['reason']
+        return None
+
+    def emit(rid, start, end, reason=None, **extra):
+        if rid not in rules or start >= end:
+            return
+        reason = reason or waived.get(rid)
+        location = view.location(start, end)
+        if reason:
+            key = (rid, start, end, reason)
+            if key not in exclusion_keys:
+                excluded.append(dict(rule_id=rid, reason=reason, **location, **extra))
+                exclusion_keys.add(key)
+        else:
+            candidates.append(dict(rule_id=rid, action='review', reason=rules[rid]['advice'],
+                                   text=source[start:end], original_text=view.raw[location['raw_start']:location['raw_end']],
+                                   **location, **extra))
+
+    def block_reason(block):
+        if block['kind'] not in STRUCTURE_PROSE | {'heading'}:
+            return 'block-' + block['kind']
+        if any(r['start'] <= block['start'] and block['end'] <= r['end'] + int(source[r['end']:r['end']+1] == '\n')
+               for r in details):
+            return 'details'
+        return None
+
+    def list_reason(block):
+        reason = block_reason(block)
+        if reason:
+            return reason
+        if block['kind'] != 'list':
+            return None
+        if ASSUMPTION_SECTION.search(block['section']) or ASSUMPTION_ITEM.match(source[block['start']:block['end']]):
+            return 'assumption-or-variable-definition'
+        if genre in ('referee_report', 'referee_correspondence') and re.match(r'\s*(?:\d+[.)]|[-+*]\s+\**(?:Comment|Question|指摘|質問)\s*\d)', source[block['start']:block['end']], re.I):
+            return 'numbered-referee-comment'
+        if genre in STRUCTURE_LIST_GENRES:
+            return 'genre-structured-items: ' + genre
+        return None
+
+    def reason_at(start, end, block):
+        return block_reason(block) or protection(start, end)
+
+    def visible_span(block, a, b):
+        raw_a = block['display_mapping'][a][0]
+        raw_b = block['display_mapping'][b - 1][1]
+        return view.normalized_span(raw_a, raw_b)
+
+    def metric(rid, count, denominator, threshold=None, **extra):
+        if rid in rules:
+            metrics[rid] = dict(count=count if rid not in waived else 0, denominator=denominator, threshold=threshold,
+                                applicable=rid not in waived, **extra)
+            if rid in waived:
+                metrics[rid].update(reason=waived[rid], observed_count=count)
+
+    # Exclude quoted characters while retaining the display positions of prose.
+    # Formula/citation syntax has already been removed by SourceView.
+    quotes = local_checks_module().merge_intervals([
+        (r['raw_start'], r['raw_end']) for r in hidden if r['reason'] in ('quote', 'block_quote')]
+        + [(row['raw_start'], row['raw_end']) for r in details
+           for row in (view.location(r['start'], r['end']),)])
+    quote_ends = [b for _, b in quotes]
+    def prose_display(block):
+        return ''.join(' ' if (i := bisect_right(quote_ends, a)) < len(quotes) and quotes[i][0] < b
+                       and c != '\n' else c for c, (a, b) in zip(block['display'], block['display_mapping']))
+
+    prose = [(block, prose_display(block)) for block in blocks if block['kind'] in STRUCTURE_PROSE]
+    eligible = [(block, text) for block, text in prose if list_reason(block) is None]
+    body_chars = sum(sum(not c.isspace() for c in text) for _, text in eligible)
+    list_blocks = [block for block, _ in eligible if block['kind'] == 'list']
+    raw_line_ends = [m.end() for m in re.finditer(r'\r\n|\r|\n', view.raw)]
+    def visible_lines(block, text):
+        return len({bisect_right(raw_line_ends, a) for char, (a, _) in zip(text, block['display_mapping'])
+                    if not char.isspace()})
+    lines = sum(visible_lines(block, text) for block, text in eligible)
+    list_lines = sum(visible_lines(block, text) for block, text in eligible if block['kind'] == 'list')
+    for block, text in prose:
+        reason = list_reason(block)
+        if reason:
+            for rid in ('excess_bold', 'excess_list', 'bold_label_list', 'ja-long-sentence'):
+                if rid == 'excess_list' and block['kind'] != 'list':
+                    continue
+                emit(rid, block['start'], block['end'], reason)
+    ratio = list_lines / lines if lines else 0
+    if 'excess_list' in rules:
+        limit = rules['excess_list']['max_line_share']
+        metric('excess_list', list_lines, lines, limit, line_share=ratio, unit='visible-lines')
+        if ratio > limit:
+            for block in list_blocks:
+                emit('excess_list', block['start'], block['end'], metrics=metrics['excess_list'])
+
+    # Count rendered groups, not runs of stars or emphasized characters.
+    strong, protected_bold_chars, malformed, rendered = [], 0, 0, 0
+    block_starts = [block['start'] for block in blocks]
+    eligible_starts = {block['start'] for block, _ in eligible}
+    display_starts = [a for a, _ in view.display_mapping]
+    for a, b, inner_a, inner_b, valid, reason in structural_bold(view, blocks, reason_at):
+        block = blocks[bisect_right(block_starts, a) - 1]
+        block_kind = block['kind']
+        # A definition does not waive unrelated strong groups on the same line.
+        following = re.split(r'[。！？!?\n]', source[b:block['end']], maxsplit=1)[0]
+        following = re.split(r'\*\*|__', following, maxsplit=1)[0]
+        defined = (re.search(r'^\s*(?:とは|は[^。]{0,40}と定義|を[^。]{0,40}と定義|を定義|を指す|を表す|と呼ぶ|と記す|を記す|is defined as|denotes|stands for)', following, re.I)
+                   or ASSUMPTION_SECTION.search(block['section']) or ASSUMPTION_ITEM.match(source[block['start']:block['end']]))
+        # Mathematical notation inside a valid bold group still disqualifies it
+        # from density and repair, but is not itself a malformed marker.
+        if not valid:
+            if not reason:
+                malformed += 1
+            emit('bold_not_rendered', a, b, reason, suggested_edit=None)
+            if reason:
+                emit('excess_bold', a, b, reason)
+        if valid:
+            rendered += not bool(reason)
+            contextual_reason = reason or list_reason(block) or ('research-definition' if defined else None)
+            if contextual_reason or block_kind not in STRUCTURE_PROSE:
+                if defined and not reason and block['start'] in eligible_starts and inner_a < inner_b:
+                    raw_a, raw_b = view.mapping[inner_a][0], view.mapping[inner_b - 1][1]
+                    left, right = bisect_left(display_starts, raw_a), bisect_left(display_starts, raw_b)
+                    protected_bold_chars += sum(not c.isspace() for c in view.display[left:right])
+                emit('excess_bold', a, b, contextual_reason or 'block-' + block_kind)
+            else:
+                strong.append((a, b, inner_a, inner_b))
+    bold_body_chars = max(0, body_chars - protected_bold_chars)
+    density = 1000 * len(strong) / bold_body_chars if bold_body_chars else 0
+    metric('bold_not_rendered', malformed, rendered + malformed, unit='strong-groups-or-malformed-runs')
+    if 'excess_bold' in rules:
+        rule = rules['excess_bold']
+        metric('excess_bold', len(strong), bold_body_chars, rule['max_per_1000'], per_1000=density,
+               min_body_chars=rule['min_body_chars'], unit='visible-body-characters')
+        if bold_body_chars > rule['min_body_chars'] and density > rule['max_per_1000']:
+            for a, b, inner_a, inner_b in strong:
+                inner = source[inner_a:inner_b]
+                # Remove markup only when purely textual and no protected material.
+                safe = (not re.search(r'[\d*_\\$<>{}\[\]]', inner) and not protection(a, b)
+                        and (view.kind == 'tex' or inner_a - a == b - inner_b == 2))
+                edit = {**view.location(a, b), 'replacement': inner} if safe else None
+                emit('excess_bold', a, b, metrics=metrics['excess_bold'], suggested_edit=edit)
+
+    import regex as unicode_regex
+    emoji = unicode_regex.compile(r'\p{Regional_Indicator}{2}|[0-9#*]\ufe0f?\u20e3|'
+        r'(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\ufe0f)\ufe0f?\p{Emoji_Modifier}?'
+        r'(?:\u200d\p{Extended_Pictographic}\ufe0f?\p{Emoji_Modifier}?)*[\U000e0020-\U000e007f]*')
+    emoji_count = 0
+    for block in blocks:
+        for match in emoji.finditer(source, block['start'], block['end']):
+            a, b = match.span()
+            reason = reason_at(a, b, block)
+            if match[0][0] in '✓✔☑✅❎❌↔↕↖↗↘↙⬅➡⬆⬇➕➖✖' or re.search(r'調査票|回答欄|questionnaire|response options', block['section'], re.I):
+                reason = reason or 'statistical-or-survey-symbol'
+            emoji_count += not bool(reason)
+            emit('emoji_prohibited', a, b, reason)
+    metric('emoji_prohibited', emoji_count, body_chars, unit='visible-body-characters')
+
+    dash_counts = Counter()
+    headings, preceding = [], []
+    protected_claims = {'math', 'dollars', 'citation', 'quote', 'block_quote', 'tex_hidden'}
+    preceding_claims = set()
+    protected_records = [row for row in hidden if row['reason'] in protected_claims]
+    claim_starts = [row['start'] for row in protected_records]
+
+    def claim_fragments(block):
+        # A formula, citation or quotation omitted from display can introduce
+        # new information. Do not equate sentences on displayed words alone.
+        first = bisect_left(claim_starts, block['start'])
+        last = bisect_left(claim_starts, block['end'])
+        return {source[r['start']:r['end']] for r in protected_records[first:last]}
+
+    def summary_key(sentence):
+        sentence = unicodedata.normalize('NFKC', sentence)
+        sentence = re.sub(r'\s+', '', sentence).rstrip('。.!?！？')
+        # Keep decimal punctuation, signs, variable case and all quantities.
+        return re.sub(r'(?<!\d)[.,、]|[.,、](?!\d)', '', sentence)
+    summary_limit = rules.get('short_summary_heading', {}).get('max_body_chars', 2000)
+    label_run = []
+    label_limit = rules.get('bold_label_list', {}).get('min_run', 3)
+    label_count = 0
+    def flush_labels():
+        nonlocal label_count
+        if len(label_run) >= label_limit:
+            label_count += len(label_run)
+            for a, b, reason in label_run:
+                emit('bold_label_list', a, b, reason, run_length=len(label_run))
+        label_run.clear()
+
+    colon_count = heading_count = bracket_count = summary_count = 0
+    for index, block in enumerate(blocks):
+        a, b = block['start'], block['end']
+        text = source[a:b]
+        display = block['display'].strip()
+        kind = block['kind']
+        if kind == 'heading':
+            title = structure_title(display)
+            heading_reason = 'required-heading' if title in titles else block_reason(block)
+            headings.append(block)
+            if re.search(r'とは\s*[:：]', display):
+                reason = heading_reason or ('research-definition' if (ASSUMPTION_SECTION.search(display)
+                    or re.match(r'^(?:[A-Z][A-Z0-9_-]{1,14}|.*(?:の定義|変数定義))\s*とは\s*[:：]', display)) else None)
+                heading_count += not bool(reason)
+                emit('heading_colon', a, b, reason)
+            if REDUNDANT_BRACKET.search(display):
+                bracket_count += not bool(heading_reason)
+                emit('redundant_bracket', a, b, heading_reason)
+            if SUMMARY_TITLE.fullmatch(title):
+                # Require repeated content, not just a heading or a short document.
+                following = []
+                following_claims = set()
+                for other in blocks[index + 1:]:
+                    if other['kind'] == 'heading':
+                        break
+                    if other['kind'] in STRUCTURE_PROSE and not list_reason(other):
+                        following.append(prose_display(other))
+                        following_claims.update(claim_fragments(other))
+                summarized = [s for _, _, s, _ in sentence_spans('\n'.join(following))]
+                old = {summary_key(s) for p in preceding for _, _, s, _ in sentence_spans(p)}
+                repeat = (bool(summarized) and following_claims <= preceding_claims
+                          and all(summary_key(s) in old for s in summarized))
+                reason = heading_reason or ('document-length' if body_chars >= summary_limit else
+                                            'summary-adds-information-or-no-confirmed-repetition' if not repeat else None)
+                summary_count += not bool(reason)
+                emit('short_summary_heading', a, b, reason, repeated_sentences=len(summarized) if repeat else 0)
+        if kind in STRUCTURE_PROSE and not list_reason(block):
+            preceding.append(prose_display(block))
+            preceding_claims.update(claim_fragments(block))
+        for match in re.finditer(r'[^\n]+', text):
+            start, end = a + match.start(), a + match.end()
+            line = match[0]
+            hits = []
+            for dash in DASH_RUN.finditer(line):
+                left, right = dash.span()
+                value = dash[0]
+                # Minus signs, numeric/date ranges, compound terms and ordinary list markers.
+                before, after = line[:left], line[right:]
+                protected = reason_at(start + left, start + right, block)
+                if kind == 'heading':
+                    protected = protected or ('required-heading' if structure_title(display) in titles else 'block-heading')
+                if (re.search(r'\d\s*$', before) and re.match(r'\s*\d', after)
+                        or re.match(r'\s*\d', after) and len(value) == 1
+                        or SOURCE_LABEL.match(line) or (not before.strip() and (SOURCE_LABEL.match(after)
+                            or re.match(r'\s*[^\s「『]{1,12}[「『]', after)))
+                        or re.search(r'\d(?:年|年度|月|日)\s*$', before) and re.match(r'\s*\d', after)
+                        or DASH_RUN.fullmatch(line.strip())):
+                    if value not in ('-', '−') or protected:
+                        emit('dash_decoration', start + left, start + right, protected or 'numeric-range-or-source')
+                    continue
+                if len(value) == 1 and value not in '—―' or value == '--' and view.kind != 'tex':
+                    continue
+                if protected:
+                    emit('dash_decoration', start + left, start + right, protected)
+                    continue
+                hits.append((left, right))
+            if hits:
+                first, last = hits[0], hits[-1]
+                trailing = not line[last[1]:].strip(' \t。．.!?！？')
+                if trailing and re.search(r'[、，,・／/]', line[:last[0]]) and kind in STRUCTURE_PROSE:
+                    rid, x, y = 'dash_list_ending', start, start + last[1]
+                    dash_counts[rid] += 1
+                    emit(rid, x, y)
+                elif len(hits) >= 2 and line[:first[0]].strip() and line[last[1]:].strip():
+                    rid = 'dash_insertion'
+                    dash_counts[rid] += 1
+                    emit(rid, start + first[0], start + last[1])
+                else:
+                    for x, y in hits:
+                        if (not line[:x].strip() or not line[y:].strip(' \t。．.!?！？') or y - x >= 2
+                                or line[x - 1:x].isspace() or line[y:y + 1].isspace()):
+                            dash_counts['dash_decoration'] += 1
+                            emit('dash_decoration', start + x, start + y)
+            if re.search(r'[:：]\s*$', line):
+                colon = start + len(line.rstrip()) - 1
+                reason = reason_at(colon, colon + 1, block)
+                if kind == 'heading' or SOURCE_LABEL.match(line) or re.fullmatch(r'\s*[A-Z][A-Z0-9_]{1,14}\s*[:：]\s*', line):
+                    reason = reason or 'heading-proof-source-or-variable-label'
+                next_text = source[end:].lstrip('\n \t')
+                if re.match(r'(?:[-+*]\s|\d+[.)]\s|\|[^\n]*\||\$|\\(?:item|begin|\[|\()|[>]|[−+\-]?\d|https?://)', next_text):
+                    reason = reason or 'following-value-list-or-equation'
+                colon_count += not bool(reason)
+                emit('trailing_colon', colon, colon + 1, reason)
+            label = LABEL_BOLD.match(line)
+            if kind == 'list' and label:
+                reason = list_reason(block)
+                value = line[label.end():].strip()
+                if re.fullmatch(r'[−+\-]?\d[\d,.．]*(?:\s*(?:年|月|日|円|人|件|%|％|pp|bps|USD|JPY|倍|割))?', value, re.I):
+                    reason = reason or 'compact-statistical-label'
+                if reason:
+                    flush_labels()
+                    emit('bold_label_list', start + label.start(), start + label.end(), reason)
+                else:
+                    label_run.append((start + label.start(), start + label.end(), None))
+            else:
+                flush_labels()
+    flush_labels()
+    for rid in ('dash_decoration', 'dash_insertion', 'dash_list_ending'):
+        metric(rid, dash_counts[rid], body_chars, unit='visible-body-characters')
+    metric('heading_colon', heading_count, len(headings), unit='headings')
+    metric('redundant_bracket', bracket_count, len(headings), unit='headings')
+    metric('short_summary_heading', summary_count, body_chars, summary_limit, unit='visible-body-characters')
+    metric('trailing_colon', colon_count, lines, unit='visible-lines')
+    metric('bold_label_list', label_count, list_lines, label_limit, unit='visible-list-lines')
+
+    if 'ja-long-sentence' in rules:
+        limit = rules['ja-long-sentence']['threshold'] if sentence_limit is None else sentence_limit
+        if type(limit) is not int or limit <= 0:
+            raise ValueError('sentence_limit must be a positive character count')
+        sentences_checked = long_count = 0
+        ids = sentence_ids or {}
+        for block, display in prose:
+            context_reason = list_reason(block)
+            for a, b, sentence, _ in sentence_spans(display):
+                if len(JA_CHAR.findall(sentence)) < 8:
+                    continue
+                size = sum(not c.isspace() for c in sentence.rstrip('。．！？.!?'))
+                start, end = visible_span(block, a, b)
+                sentence_details = dict(sentence_id=ids.get((start, end), ids.get(start, f'sentence:{start}:{end}')),
+                               visible_chars=size, threshold=limit, display_text=sentence, suggested_edit=None)
+                sentences_checked += not bool(context_reason)
+                if size > limit:
+                    long_count += not bool(context_reason)
+                    emit('ja-long-sentence', start, end, context_reason, **sentence_details)
+                elif not context_reason and sum(not c.isspace() for c in source[start:end].rstrip('。．！？.!?')) > limit:
+                    # Preserve why an apparently long source sentence is short
+                    # enough in display, including math and citation commands.
+                    first, last = bisect_left(claim_starts, start), bisect_left(claim_starts, end)
+                    reasons = sorted({row['reason'] for row in protected_records[first:last]})
+                    if reasons:
+                        emit('ja-long-sentence', start, end, 'non-prose-length: ' + ', '.join(reasons), **sentence_details)
+        metric('ja-long-sentence', long_count, sentences_checked, limit, unit='Japanese-sentences')
+
+    counts = Counter(row['rule_id'] for row in excluded)
+    reasons = {rid: Counter(row['reason'] for row in excluded if row['rule_id'] == rid) for rid in metrics}
+    for rid, result in metrics.items():
+        result.update(excluded_count=counts[rid], excluded_reasons=dict(reasons[rid]))
+    for hit in candidates + excluded:
+        hit.setdefault('metrics', metrics.get(hit['rule_id'], {}))
+    candidates.sort(key=lambda row: (row['rule_id'], -row.get('visible_chars', 0), row['start'], row['end']))
+    excluded.sort(key=lambda row: (row['start'], row['end'], row['rule_id'], row['reason']))
+    return {'candidates': candidates, 'excluded': excluded, 'metrics': metrics, 'genre': selected}
+
+
 REVIEW_FORMAT_VERSION = '1.0'
 
 
@@ -2067,7 +2620,8 @@ def review_input_path(name, root, libraries=()):
     raise ValueError('review input outside authorized manuscripts or in a hidden/settings path')
 
 
-def review_report(raw, path, project, *, genre=None, profile=None, field=None, policy=None):
+def review_report(raw, path, project, *, genre=None, profile=None, field=None, policy=None,
+                  required_headings=(), sentence_ids=None, sentence_limit=None, selection=None):
     """Read-only findings from the common source view and resolved vocabulary."""
     if isinstance(raw, str):
         raw = raw.encode('utf-8')
@@ -2124,7 +2678,8 @@ def review_report(raw, path, project, *, genre=None, profile=None, field=None, p
     # It consumes the same source view but retains its historical raw-source scan.
     # Contextual rules already ran on this exact normalized source and are not
     # projected by the conservative inspector, so do not tokenize them twice.
-    remaining = [rule for rule in policy['rules'] if 'feature' not in rule and 'category' not in rule]
+    remaining = [rule for rule in policy['rules'] if 'feature' not in rule and 'category' not in rule
+                 and rule.get('kind') != 'structural']
     scanner = local_checks_module()
     name = str(path)
     for hit in scanner.scan({name: raw}, {**policy, 'rules': remaining}, inspect=True,
@@ -2136,6 +2691,16 @@ def review_report(raw, path, project, *, genre=None, profile=None, field=None, p
         details = {k: v for k, v in hit.items() if k not in ('rule_id', 'action', 'start', 'end', 'text')}
         candidate(hit['rule_id'], hit['action'], hit['start'], hit['end'], 'project-lexicon', **details)
 
+    structure = academic_structure(view, policy, genre=genre, required_headings=required_headings,
+                                   sentence_ids=sentence_ids, sentence_limit=sentence_limit, selection=selection)
+    for hit in structure['candidates']:
+        details = {k: v for k, v in hit.items() if k not in ('rule_id', 'action', 'start', 'end', 'text', 'original_text')}
+        edit = details.get('suggested_edit')
+        if edit is not None and any(term['start'] < edit['end'] and edit['start'] < term['end']
+                                    for term in project_report['protected_terms']):
+            details.update(suggested_edit=None, edit_blocked_reason='overlaps protected research terminology')
+        candidate(hit['rule_id'], hit['action'], hit['start'], hit['end'], 'academic-structure', **details)
+
     hits = sorted(candidates.values(), key=lambda hit: (hit['start'], hit['end'], hit['rule_id'], hit['action']))
 
     def positioned(rows):
@@ -2143,20 +2708,21 @@ def review_report(raw, path, project, *, genre=None, profile=None, field=None, p
                 for row in rows]
 
     return {'format_version': REVIEW_FORMAT_VERSION, 'mode': 'read-only', 'file': name,
-            'genre': genre, 'profile': profile, 'field': field,
+            'genre': genre, 'structural_genre': structure['genre'], 'profile': profile, 'field': field,
             'input_sha256': view.raw_sha256, 'offset_basis': 'normalized-source-unicode',
             'raw_offset_basis': 'raw-source-unicode', 'rule_version': policy['version'], 'rule_sha256': rule_hash,
             'lexicon': {key: project[key] for key in ('version', 'sha256', 'base_sha256', 'project_sha256',
                                                      'source', 'diagnostics')},
-            'metrics': view.metrics, 'candidate_count': len(hits),
+            'metrics': {**view.metrics, 'structural': structure['metrics']}, 'candidate_count': len(hits),
             'counts': dict(sorted(Counter(hit['action'] for hit in hits).items())), 'candidates': hits,
             'excluded': {'whitelist': sorted(skipped.values(), key=lambda hit: (hit['start'], hit['rule_id'])),
                          'project': positioned(project_report['excluded']),
                          'protected_terms': positioned(project_report['protected_terms']),
-                         'protected_ranges': view.protected_ranges},
+                         'protected_ranges': view.protected_ranges, 'structural': structure['excluded']},
             'diagnostics': project_report['diagnostics'],
-            'checks': {'executed': ['source-view', 'lexical-rules', 'contextual-rules', 'project-lexicon'],
-                       'not_run': ['automatic-repair', 'structural-rhythm', 'revision-meaning', 'source-verification',
+            'checks': {'executed': ['source-view', 'lexical-rules', 'contextual-rules', 'project-lexicon']
+                                    + (['academic-structure'] if structure['metrics'] else []),
+                       'not_run': ['automatic-repair', 'legacy-rhythm', 'revision-meaning', 'source-verification',
                                    'scientific-validity', 'code-analysis']}}
 
 
@@ -2208,7 +2774,8 @@ def run_review(args):
             name = path
         if b'\x00' in raw:
             raise ValueError('review requires UTF-8 text without NUL characters')
-        reports.append(review_report(raw, name, project, genre=args.genre, profile=args.profile, field=args.field))
+        reports.append(review_report(raw, name, project, genre=args.genre, profile=args.profile, field=args.field,
+                                     required_headings=args.required_heading, sentence_limit=args.sentence_limit))
     if hasattr(sys.stdout, 'reconfigure'):
         sys.stdout.reconfigure(encoding='utf-8')
     if args.format == 'json':
@@ -2245,6 +2812,8 @@ def main(argv=None):
     review_parser.add_argument('--genre')
     review_parser.add_argument('--profile', help='Reader/profile for vocabulary review')
     review_parser.add_argument('--field')
+    review_parser.add_argument('--required-heading', action='append', default=[])
+    review_parser.add_argument('--sentence-limit', type=int)
     review_parser.add_argument('--stdin-suffix', choices=sorted(PROSE), default='.md')
     review_parser.add_argument('--fail-on', choices=('none', 'flag', 'review'), default='none')
     review_parser.add_argument('--format', choices=('json', 'text'), default='text')

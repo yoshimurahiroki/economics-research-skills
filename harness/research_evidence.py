@@ -808,6 +808,528 @@ def bind(contract, root):
             'source_knowledge': literature['propositions'] if literature else []}
 
 
+# Revision comparison reads the existing pinned binding contract. Textual
+# matches remain provisional; only selected exact bindings reach bind().
+_REVISION_ORIGINS = {'primary', 'official', 'secondary', 'research-record', 'author-approved',
+                     'adopted-result', 'corpus'}
+_REVISION_LOCATORS = {'page', 'section', 'table-cell', 'code-line', 'line', 'json-key'}
+_REVISION_NAMES = re.compile(r'\b[A-Z][A-Z0-9_-]{1,}\b|\b[A-Z][a-z]+(?:[ -][A-Z][a-z]+)+\b|'
+                             r'(?<=\x60)[A-Za-z_]\w*(?=\x60)|(?<=[「『])[^」』\n]{2,40}(?=[」』])')
+_REVISION_CERTAINTY = {
+    'provisional': r'暫定|速報|未確定|provisional|preliminary',
+    'scenario': r'シナリオ|仮想|scenario|counterfactual',
+    'conjecture': r'推測|可能性|示唆|may\b|suggest\w*|conjectur\w*',
+    'prediction': r'予測|見込|predict\w*|forecast\w*',
+    'conditional': r'条件下|仮定|限り|conditional|assuming|provided that|under the assumption',
+    'estimate': r'推定値|推定|標準誤差|estimat\w*|standard errors?',
+    'observed': r'実測|観測|集計|observ\w*|recorded|actual',
+    'final': r'(?<!未)確定(?:値)?|final\b|definitive',
+    'causal': r'因果|引き起こ|caus\w*|identif\w*',
+}
+_REVISION_VAGUE = re.compile(r'大幅|大きな効果|有意な改善|厚生改善|安定性向上|構造的障壁|'
+                             r'\b(?:substantial|large effect|major impact|welfare improvement|significant improvement)\b', re.I)
+
+
+def _revision_normalized(value):
+    import unicodedata
+    return ' '.join(unicodedata.normalize('NFKC', value).casefold().split())
+
+
+def _revision_span(body, start, end):
+    require(type(start) is int and type(end) is int and 0 <= start < end <= len(body),
+            'revision evidence span outside manuscript/source')
+    return {'start': start, 'end': end, 'quote': body[start:end]}
+
+
+def _revision_locator(value, context):
+    obj(value, context)
+    require(value.get('kind') in _REVISION_LOCATORS and
+            (isinstance(value.get('value'), str) and value['value'].strip()
+             or type(value.get('value')) is int and value['value'] > 0
+             or value.get('kind') == 'json-key' and isinstance(value.get('value'), list) and value['value']),
+            context + ' needs typed location')
+    return copy.deepcopy(value)
+
+
+def _revision_certainty(value):
+    return [name for name, pattern in _REVISION_CERTAINTY.items() if re.search(pattern, value, re.I)]
+
+
+def _revision_anchor(source, body, excerpt, locator=None):
+    quote = span(excerpt, body, 'revision evidence excerpt')
+    return {'source_id': source['source_id'], 'version': source['version'],
+            'sha256': source['sha256'], 'locator': _revision_locator(locator or source['locator'], 'excerpt locator'),
+            'span': copy.deepcopy(excerpt), 'quote_sha256': paragraph.sha(quote)}
+
+
+def _revision_excerpt(body, start, end):
+    return _revision_span(body, body.rfind('\n', 0, start) + 1,
+                          len(body) if (line_end := body.find('\n', end)) < 0 else line_end)
+
+
+def _revision_quantities(body):
+    from research_artifacts import revision_quantities
+    for q in revision_quantities(body):
+        # Locator labels are not amounts or dates.
+        if not re.search(r'(?i)(?:\b(?:table|fig(?:ure)?\.?|section|page|p\.|chapter|appendix)\s*|'
+                         r'(?:表|図|第|節|頁)\s*)$', body[max(0, q['raw_start']-20):q['raw_start']]):
+            yield q
+
+
+def _revision_names(body, declared=()):
+    # Acronyms and quoted nouns are candidates, not a named entity parser.
+    return sorted({value for value in declared if value and value in body} |
+                  {m[0] for m in _REVISION_NAMES.finditer(body)})
+
+
+def _revision_units(correspondence, bodies):
+    pairs = correspondence.get('correspondence') if isinstance(correspondence, dict) else correspondence
+    result, seen = [], [set(), set()]
+    for pair in rows(pairs, 'revision correspondence'):
+        projected = {}
+        for i, side in enumerate(('old', 'new')):
+            units = []
+            for unit in rows(pair.get(side), 'revision ' + side + ' units'):
+                excerpt = _revision_span(bodies[i], unit.get('raw_start'), unit.get('raw_end'))
+                # R3 uses display text; the raw span remains authoritative.
+                index = unit.get('index')
+                require(type(index) is int and index >= 0 and index not in seen[i], 'duplicate/missing correspondence index')
+                seen[i].add(index)
+                ids = list(unit.get('ids', []))
+                units.append({'sentence_id': ids[0] if ids else side + ':' + str(index),
+                              'ids': ids, 'claim_ids': list(unit.get('claim_ids', [])),
+                              'kind': unit.get('kind'), **excerpt})
+            projected[side] = units
+        result.append({**projected, 'basis': pair.get('basis'), 'confidence': pair.get('confidence')})
+    return result
+
+
+def _revision_materials(contract, root, bodies, source_metadata, selected, cache):
+    from datetime import date, datetime
+    from difflib import SequenceMatcher
+    corpus_metadata = {}
+    for prop in (selected or {}).get('propositions', []):
+        for evidence in prop['evidence']:
+            sid = evidence['source_id']
+            info = corpus_metadata.setdefault(sid, {'version': prop.get('version') or prop['raw_sha256'],
+                'origin': 'corpus', 'role': 'evidence', 'locator': {'kind': 'page', 'value': evidence['page']},
+                'document_id': prop['document_id'], 'original_sha256': prop['raw_sha256'], 'excerpts': []})
+            info['excerpts'].append({'span': {k: evidence[k] for k in ('start', 'end', 'quote')},
+                                     'locator': {'kind': 'page', 'value': evidence['page']}})
+    sources, material_values, material_names, mismatch = [], [], [], []
+    refs = obj(contract.get('sources', {}), 'revision sources')
+    metadata = obj(source_metadata or {}, 'revision source metadata')
+    require(set(metadata) <= set(refs), 'metadata refers to an unknown source ID')
+    for sid, ref in sorted(refs.items()):
+        source_info = obj(ref.get('metadata', {}), 'revision source metadata')
+        for key, value in obj(source_info.get('identities', {}), 'revision source identity').items():
+            adopted = contract.get('adopted', {})
+            require(key in adopted and type(value) is type(adopted[key]) and value == adopted[key],
+                    'source identity differs: ' + key)
+        info = {**source_info.get('revision', {}), **metadata.get(sid, {})}
+        original = corpus_metadata.get(sid, {})
+        for field in ('version', 'origin', 'document_id', 'original_sha256'):
+            if field in original:
+                require(field not in info or info[field] == original[field], 'corpus source identity differs: ' + sid)
+        if original:
+            require('locator' not in info or info['locator'] == original['locator'], 'corpus source locator differs')
+            additions = info.get('excerpts', [])
+            info = {**original, **info}
+            if additions:
+                info['excerpts'] = [*additions, *(row for row in original['excerpts']
+                                     if not any(x['span'] == row['span'] for x in additions))]
+        require(info.get('origin') in _REVISION_ORIGINS, 'inadmissible or unknown revision source origin: ' + sid)
+        role = text(info.get('role'), 'revision source role')
+        require(role.casefold() not in {'draft', 'manuscript', 'revision', 'prompt', 'ai', 'ai-generated'},
+                'manuscript/prompt/AI text cannot supply independent evidence')
+        acquired = info.get('retrieved_at')
+        if acquired is not None:
+            try:
+                require(isinstance(acquired, str), 'revision source retrieval date must be text')
+                if len(acquired) == 10:
+                    date.fromisoformat(acquired)
+                else:
+                    datetime.fromisoformat(acquired)
+            except (TypeError, ValueError) as exc:
+                raise EvidenceError('invalid revision source retrieval date: ' + sid) from exc
+        else:
+            require(sid in corpus_metadata, 'revision source retrieval date is required: ' + sid)
+        body = utf8(file_bytes(root, ref, 'revision source ' + sid, cache=cache), 'revision source ' + sid)
+        require(body.strip(), 'empty revision source: ' + sid)
+        normalized = _revision_normalized(body)
+        for title, manuscript in zip(('old', 'new'), bodies):
+            other = _revision_normalized(manuscript)
+            require(normalized != other, 'draft/source role mismatch (identical body): ' + sid + ' / ' + title)
+            if min(len(normalized), len(other)) >= max(40, .82 * max(len(normalized), len(other))):
+                similarity = SequenceMatcher(None, normalized, other, autojunk=False)
+                if similarity.quick_ratio() >= .9 and similarity.ratio() >= .9:
+                    mismatch.append({'source_id': sid, 'side': title, 'status': 'candidate', 'reason': 'near-draft source; confirm version/role'})
+        source = {'source_id': sid, 'path': ref['path'], 'sha256': ref['sha256'],
+                  'version': text(info.get('version'), 'revision source version'), 'origin': info['origin'],
+                  'role': role, 'retrieved_at': acquired, 'retrieval_status': 'recorded' if acquired else 'unknown',
+                  'locator': _revision_locator(info.get('locator'), 'revision source locator')}
+        for key in ('document_id', 'original_sha256', 'author', 'url'):
+            if key in info:
+                source[key] = info[key]
+        anchors = []
+        source_excerpts = list(rows(info.get('excerpts', []), 'revision source excerpts'))
+        # Use claim anchors even when no additional annotation was supplied.
+        for claim in contract.get('claims', []):
+            for anchor in claim.get('sources', []):
+                if anchor['id'] == sid and not any(x['span'] == anchor['span'] for x in source_excerpts):
+                    source_excerpts.append({'span': anchor['span']})
+        for row in source_excerpts:
+            anchor = _revision_anchor(source, body, row['span'], row.get('locator'))
+            require('quote_sha256' not in row or row['quote_sha256'] == anchor['quote_sha256'],
+                    'source excerpt hash differs')
+            require(type(row.get('required', False)) is bool, 'required source value flag must be boolean')
+            if 'certainty' in row:
+                require(row['certainty'] in _REVISION_CERTAINTY, 'unknown evidence certainty')
+            if 'names' in row:
+                require(isinstance(row['names'], list) and all(isinstance(n, str) and n in anchor['span']['quote'] for n in row['names']),
+                        'source names must occur in cited excerpt')
+            anchors.append({**anchor, **{k: copy.deepcopy(row[k]) for k in
+                           ('label', 'specification', 'result_id', 'certainty', 'required', 'names', 'period') if k in row}})
+        source['excerpts'] = anchors
+        sources.append(source)
+        for quantity in _revision_quantities(body):
+            start, end = quantity['raw_start'], quantity['raw_end']
+            anchored = [a for a in anchors if a['span']['start'] <= start and end <= a['span']['end']]
+            if not anchored:
+                excerpt = _revision_excerpt(body, start, end)
+                locator = {'kind': 'line', 'value': quantity['line']} if source['locator']['kind'] == 'line' else source['locator']
+                anchored = [_revision_anchor(source, body, excerpt, locator)]
+            for anchor in anchored:
+                material_values.append({'evidence': anchor, 'quantity': quantity,
+                    'certainty': list(dict.fromkeys(([anchor['certainty']] if 'certainty' in anchor else []) +
+                                                  _revision_certainty(anchor['span']['quote']))),
+                    'required': bool(anchor.get('required'))})
+        for name in _revision_names(body, [n for a in anchors for n in a.get('names', [])]):
+            for match in re.finditer(re.escape(name), body):
+                excerpt = _revision_excerpt(body, *match.span())
+                covering = [a for a in anchors if a['span']['start'] <= match.start() and match.end() <= a['span']['end']]
+                anchor = covering[0] if covering else _revision_anchor(source, body, excerpt)
+                material_names.append({'name': name, 'evidence': anchor})
+    return sources, material_values, material_names, mismatch
+
+
+def _revision_period(body):
+    return sorted(set(re.findall(r'(?<!\d)(?:19|20)\d{2}(?!\d)', body)))
+
+
+def _revision_match_value(quantity, material, context, certainty, passage):
+    from decimal import Decimal
+    other, anchor = material['quantity'], material['evidence']
+    def val(q, field):
+        return Decimal(q[field]) if q['kind'] == 'number' else q[field]
+    if quantity['kind'] != other['kind']:
+        return None
+    raw_equal = val(quantity, 'value') == val(other, 'value')
+    canonical_equal = (val(quantity, 'canonical_value'), quantity['canonical_unit']) == (
+        val(other, 'canonical_value'), other['canonical_unit'])
+    same_identity = all(context.get(k) is not None and context[k] == anchor.get(k)
+                        for k in ('label', 'specification', 'result_id'))
+    if not (raw_equal or canonical_equal or same_identity):
+        return None
+    differences = [] if canonical_equal else ['value-differs']
+    if 'unitless' in (quantity['unit'], other['unit']):
+        differences.append('unit-unresolved')
+    elif quantity['canonical_unit'] != other['canonical_unit']:
+        differences.append('unit-differs')
+    for key in ('label', 'specification', 'result_id'):
+        if context.get(key) is None or anchor.get(key) is None:
+            differences.append(key + '-unresolved')
+        elif context[key] != anchor[key]:
+            differences.append(key + '-differs')
+    if quantity.get('scope') != other.get('scope'):
+        differences.append('scope-differs-or-unresolved')
+    source_period = anchor.get('period') or _revision_period(anchor.get('span', {}).get('quote', ''))
+    target_period = context.get('period') or _revision_period(passage)
+    if (source_period or target_period) and source_period != target_period:
+        differences.append('period-differs-or-unresolved')
+    if any(quantity.get(k) != other.get(k) for k in ('bound', 'approximate', 'range_endpoint', 'inclusive', 'deadline')):
+        differences.append('bound-differs')
+    for qualifier in material['certainty']:
+        if qualifier in ('provisional', 'scenario', 'conditional', 'conjecture', 'prediction') and qualifier not in certainty:
+            differences.append('source-' + qualifier + '-not-stated')
+    return {'evidence': anchor, 'source_quantity': other, 'certainty': material['certainty'],
+            'match': 'value-unit' if canonical_equal and 'unit-unresolved' not in differences else
+                     'number-only' if raw_equal else 'identity-only',
+            'differences': differences, 'status': 'candidate'}
+
+
+def _revision_registered(contract, root, original, cache):
+    """Resolve existing numeric bindings rather than make a new result ledger."""
+    entries = {}
+    quantities = list(_revision_quantities(original))
+    for row in contract.get('numbers', []):
+        key, ref = row['id'], row['result']
+        require(key not in entries, 'duplicate revision result binding')
+        result = result_json(root, ref, 'revision numeric result', cache=cache)
+        check_registered_inputs(result, root, ref['key'], cache=cache)
+        check_identity(result, ref.get('identity_keys', {}), contract.get('adopted', {}), 'revision numeric result')
+        statistic = obj(lookup(result, ref['key'], 'revision statistic'), 'revision statistic')
+        require(statistic.get('unit') == ref['unit'] and type(statistic.get('value')) in (int, float)
+                and math.isfinite(statistic['value']), 'invalid registered statistic')
+        require(isinstance(ref.get('format'), str) and re.fullmatch(r'(?:\.[0-9]{1,2})?[fge]', ref['format']),
+                'invalid registered statistic format')
+        # A faulty original contract is an input error, not evidence against the revision.
+        bind({'manuscript': contract['manuscript'], 'adopted': contract.get('adopted', {}), 'numbers': [row]}, root)
+        matches = [q for q in quantities if q['raw_start'] <= row['target']['start'] and row['target']['end'] <= q['raw_end']
+                   and q['raw_start'] <= row['unit_target']['start'] and row['unit_target']['end'] <= q['raw_end']]
+        quote = json.dumps(statistic, ensure_ascii=False, sort_keys=True, allow_nan=False)
+        entries[key] = {'binding': copy.deepcopy(row), 'formatted': format(statistic['value'], ref['format']),
+                        'unit': statistic['unit'], 'quantity': matches[0] if len(matches) == 1 else None,
+                        'identity': {**contract.get('adopted', {}), **{k: statistic[k] for k in ('label', 'result_id') if k in statistic}},
+                        'evidence': {'source_id': key, 'version': ref['sha256'], 'sha256': ref['sha256'],
+                                     'path': ref['path'], 'locator': {'kind': 'json-key', 'value': ref['key']},
+                                     'quote': quote, 'quote_kind': 'decoded-selected-json',
+                                     'quote_sha256': paragraph.sha(quote), 'origin': 'adopted-result',
+                                     'role': 'registered-result', 'retrieved_at': ref.get('retrieved_at'),
+                                     'identity': copy.deepcopy(contract.get('adopted', {}))}}
+    return entries
+
+
+def _revision_binding_check(entry, quantity, unit, body, contract, revised, root, context):
+    """Use the exact existing gate for a selected numeric binding, not guessed matches."""
+    from decimal import Decimal, InvalidOperation
+    from research_artifacts import quantity_unit, REVISION_UNITS
+    if quantity['kind'] != 'number' or quantity['unit_status'] != 'known':
+        return {'status': 'candidate', 'reason': 'numeric unit or value unresolved'}
+    row = copy.deepcopy(entry['binding'])
+    old_unit = quantity_unit(row['unit_display'], REVISION_UNITS)
+    raw = quantity['raw']
+    token = paragraph.QUANTITY.search(raw)
+    unit_text = quantity['unit_text']
+    if not token or not unit_text or unit_text not in raw:
+        return {'status': 'candidate', 'reason': 'exact numeric and unit spans required'}
+    a = unit['start'] + quantity['raw_start']
+    unit_offset = raw.rfind(unit_text)
+    row['target'] = _revision_span(body, a + token.start(), a + token.end())
+    row['unit_target'] = _revision_span(body, a + unit_offset, a + unit_offset + len(unit_text))
+    old_quantity = entry['quantity']
+    if old_quantity is None:
+        return {'status': 'candidate', 'reason': 'original quantity/unit pairing unresolved'}
+    if any(key in context and key in entry['identity'] and context[key] != entry['identity'][key]
+           for key in ('label', 'specification', 'result_id')):
+        return {'status': 'candidate', 'reason': 'selected result identity differs; review estimand/specification'}
+    old_scope, new_scope = old_quantity.get('scope', {}), quantity.get('scope', {})
+    if any(old_scope[key] != new_scope[key] for key in old_scope.keys() & new_scope.keys()):
+        return {'status': 'candidate', 'reason': 'selected result scope differs; review estimand'}
+    if (old_quantity['canonical_unit'] == quantity['canonical_unit'] and
+            Decimal(old_quantity['canonical_value']) == Decimal(quantity['canonical_value']) and old_unit != quantity['unit']):
+        return {'status': 'candidate', 'reason': 'equivalent explicit unit conversion; inspect display binding'}
+    if old_unit == quantity['unit']:
+        row['unit_display'] = unit_text
+    scoped = {'manuscript': revised, 'adopted': contract.get('adopted', {}), 'numbers': [row]}
+    try:
+        # Equal rounded values with a different display are not economic contradictions.
+        if (Decimal(quantity['value']) == Decimal(entry['formatted']) and old_unit == quantity['unit']
+                and row['target']['quote'] != entry['formatted']):
+            return {'status': 'candidate', 'reason': 'equivalent value; inspect registered precision/display'}
+    except InvalidOperation:
+        return {'status': 'candidate', 'reason': 'numeric rendering unresolved'}
+    try:
+        bind(scoped, root)
+    except EvidenceError as exc:
+        if not str(exc).startswith(('formatted statistic differs:', 'display unit differs:')):
+            raise
+        return {'status': 'contradiction', 'reason': str(exc), 'gate_input': scoped}
+    return {'status': 'confirmed', 'reason': 'pinned result, exact selected target and unit verified'}
+
+
+def _revision_dispositions(findings, decisions, author_authority):
+    ledger, by_id = [], {r['finding_id']: r for r in findings}
+    handled = set()
+    for decision in decisions:
+        fid = decision.get('finding_id')
+        require(fid in by_id and fid not in handled, 'unknown or duplicate revision decision')
+        handled.add(fid)
+        action = decision.get('decision')
+        require(action in ('preserve', 'supplement', 'correct', 'question'), 'invalid revision disposition')
+        reason = text(decision.get('reason'), 'revision decision reason')
+        item = by_id[fid]
+        available = [m.get('evidence', m) for m in item['matches']]
+        accepted = []
+        for ref in decision.get('source_refs', []):
+            matches = [a for a in available if all(ref.get(k) == a.get(k) for k in ('source_id', 'version', 'quote_sha256'))
+                       and ('locator' not in ref or ref['locator'] == a['locator'])]
+            unique = {state.content_hash(a): a for a in matches}
+            matches = list(unique.values())
+            require(len(matches) == 1, 'decision source selection must pin one verified excerpt')
+            accepted.append(matches[0])
+        authority = decision.get('authority')
+        authorized = bool(author_authority and authority == author_authority)
+        require(action not in ('supplement', 'correct') or accepted and authorized,
+                'supplement/correct requires exact evidence and author authority; otherwise record question')
+        ledger.append({'finding_id': fid, 'decision': action, 'reason': reason, 'authority': authority,
+                       'status': 'author-declared' if authorized and action != 'question' else 'review-required',
+                       'old': item['old'], 'new': item['new'], 'sources': accepted})
+    for item in findings:
+        if item['finding_id'] not in handled:
+            ledger.append({'finding_id': item['finding_id'], 'decision': 'question' if item['status'] != 'confirmed' else 'preserve',
+                           'status': 'review-required' if item['status'] != 'confirmed' else 'binding-verified',
+                           'reason': 'source match does not establish interpretation', 'old': item['old'], 'new': item['new'],
+                           'sources': [m['evidence'] for m in item['matches'] if m.get('status') == 'confirmed']})
+    return ledger
+
+
+def compare_revision_evidence(contract, root, revised, correspondence, *, source_metadata=None,
+                              target_context=None, decisions=(), expected_manifest_sha256=None,
+                              author_authority=None):
+    """Read-only R4 source/result comparison projected onto R3 sentence IDs.
+
+    contract is the existing bind/review contract for the original. Optional
+    source metadata is keyed by existing source ID, with version, retrieved_at,
+    origin, role, locator and exact excerpt spans. A target context keyed by a
+    new sentence ID may declare label/specification/result_id/certainty/names
+    and a selected existing numeric binding_id (one quantity in that sentence).
+    Neither lexical matches nor host assertions approve factual edits.
+    """
+    root = Path(root).resolve(strict=True)
+    cache = {}
+    original_contract = contract
+    contract, selected = literature_bindings(contract, root)
+    old_ref = contract['manuscript']
+    bodies = [utf8(file_bytes(root, r, 'revision manuscript', cache=cache), 'revision manuscript')
+              for r in (old_ref, revised)]
+    pairs = _revision_units(correspondence, bodies)
+    if isinstance(correspondence, dict) and 'inputs' in correspondence:
+        require(correspondence['inputs'] == {'old': old_ref['sha256'], 'new': revised['sha256']},
+                'revision correspondence refers to another manuscript version')
+    sources, values, names, mismatch = _revision_materials(contract, root, bodies, source_metadata, selected, cache)
+    registered = _revision_registered(contract, root, bodies[0], cache)
+    claims = contract.get('claims', [])
+    original_review = review(original_contract, root, claim_ids=[c['id'] for c in claims]) if claims else None
+    nonnumeric = []
+    for kind in ('models', 'mappings'):
+        for row in contract.get(kind, []):
+            # Keep the existing owner for nonnumeric selected records as well.
+            bind({'manuscript': old_ref, 'adopted': contract.get('adopted', {}), 'sources': contract.get('sources', {}),
+                  kind: [row]}, root)
+            nonnumeric.append({'source_id': row['id'], 'version': row['result']['sha256'],
+                               'origin': 'adopted-result', 'role': kind,
+                               'result': copy.deepcopy(row['result']), 'code': copy.deepcopy(row.get('code')),
+                               'locator': {'kind': 'json-key', 'value': row['result'].get('residual_key') or
+                                           (row['result'].get('quantity') or {}).get('key')}})
+    manifest = {'sources': sources, 'result_references': [entry['evidence'] for entry in registered.values()] + nonnumeric,
+                'corpus': copy.deepcopy(contract.get('corpus'))}
+    fingerprint = state.content_hash(manifest)
+    require(expected_manifest_sha256 is None or expected_manifest_sha256 == fingerprint,
+            'revision source set/version changed; start a separate comparison')
+    target_context = obj(target_context or {}, 'revision target context')
+    require(set(target_context) <= {u['sentence_id'] for p in pairs for u in p['new']}, 'unknown revision sentence context')
+    findings, new_claims, used, gates, registered_used = [], [], set(), [], set()
+    unresolved = [{'priority': 1, 'origin': 'editor-unknown', 'source_id': row['source_id'],
+                   'question': 'Is this closely matching body an independent evidence source or another manuscript version?'}
+                  for row in mismatch]
+    for pair in pairs:
+        for unit in pair['new']:
+            if unit['kind'] == 'heading':
+                continue
+            context = obj(target_context.get(unit['sentence_id'], {}), 'revision target context')
+            certainty = _revision_certainty(unit['quote'])
+            if context.get('certainty'):
+                require(context['certainty'] in _REVISION_CERTAINTY, 'unknown target certainty')
+            old_units = pair['old']
+            origin = ('original-hold' if any(re.search(r'未定|未確認|未推定|pending|unknown', u['quote'], re.I)
+                                            for u in old_units) else 'editor-unknown')
+            claim_ids = set(unit['ids'] + unit['claim_ids'])
+            for claim in claims:
+                if claim['id'] in claim_ids:
+                    new_claims.append({'id': claim['id'], 'target': {key: unit[key] for key in ('start', 'end', 'quote')}})
+            quantities = list(_revision_quantities(unit['quote']))
+            binding_id = context.get('binding_id')
+            if binding_id is not None:
+                require(binding_id in registered and len(quantities) == 1, 'selected existing binding needs one exact quantity')
+                binding = registered[binding_id]['binding']
+                require(any(old['start'] <= binding['target']['start'] and binding['target']['end'] <= old['end']
+                            for old in old_units) or any(c['id'] in claim_ids and binding_id in c.get('bindings', [])
+                            and any(old['start'] <= c['target']['start'] and c['target']['end'] <= old['end'] for old in old_units)
+                            for c in claims),
+                        'selected numeric binding is not aligned with original sentence/claim')
+            def finding(kind, **fields):
+                row = {'finding_id': 'e' + str(len(findings)+1), 'kind': kind, 'old': old_units,
+                       'new': unit, 'certainty': certainty, 'declared_certainty': context.get('certainty'),
+                       'status': 'candidate', **fields}
+                findings.append(row)
+                return row
+            for quantity in quantities:
+                matches = []
+                for index, value in enumerate(values):
+                    match = _revision_match_value(quantity, value, context, certainty, unit['quote'])
+                    if match is not None:
+                        matches.append(match)
+                        # Count a compatible occurrence separately from a contradiction;
+                        # unknown identity fields remain explicitly unresolved in matches.
+                        if match['match'] == 'value-unit' and not any('differs' in d or 'not-stated' in d for d in match['differences']):
+                            used.add(index)
+                check = {'status': 'candidate' if matches else 'unmatched'}
+                if binding_id is not None:
+                    entry = registered[binding_id]
+                    check = _revision_binding_check(entry, quantity, unit, bodies[1], contract, revised, root, context)
+                    matches.append({'evidence': entry['evidence'], 'status': check['status'],
+                                    'reason': check.get('reason'), 'binding_id': binding_id})
+                    if check['status'] == 'contradiction':
+                        gates.append(check['gate_input'])
+                    elif check['status'] == 'confirmed':
+                        registered_used.add(binding_id)
+                else:
+                    from decimal import Decimal
+                    for key, entry in registered.items():
+                        other = entry['quantity']
+                        if other and quantity['kind'] == 'number' and (
+                                Decimal(quantity['value']) == Decimal(other['value']) or
+                                (quantity['canonical_unit'] == other['canonical_unit'] and
+                                 Decimal(quantity['canonical_value']) == Decimal(other['canonical_value']))):
+                            matches.append({'evidence': entry['evidence'], 'status': 'candidate', 'binding_id': key,
+                                            'reason': 'numeric match only; select registered binding and check identity'})
+                    if matches:
+                        check['status'] = 'candidate'
+                target = _revision_span(bodies[1], unit['start'] + quantity['raw_start'], unit['start'] + quantity['raw_end'])
+                row = finding('quantity', quantity=quantity, target=target, matches=matches, **check)
+                if row['status'] != 'confirmed':
+                    unresolved.append({'finding_id': row['finding_id'], 'priority': 1 if binding_id or claim_ids else 2,
+                        'origin': origin, 'question': 'Which registered estimand, unit, specification and source location support this value?'})
+            declared = context.get('names', [])
+            require(isinstance(declared, list) and all(isinstance(n, str) and n in unit['quote'] for n in declared),
+                    'target names must occur in the revised sentence')
+            general = context.get('general_terms', [])
+            require(isinstance(general, list) and all(isinstance(n, str) and n in unit['quote'] for n in general),
+                    'general terms must occur in the revised sentence')
+            for name in _revision_names(unit['quote'], declared + general):
+                matches = [n['evidence'] for n in names if _revision_normalized(n['name']) == _revision_normalized(name)]
+                preserved = any(name in old['quote'] for old in old_units)
+                row = finding('name', name=name, matches=matches, in_original=preserved,
+                              classification='general-term' if name in general else 'name-or-variable',
+                              status='candidate' if matches or preserved or name in general else 'unmatched')
+                if not matches and not preserved and name not in general:
+                    unresolved.append({'finding_id': row['finding_id'], 'priority': 2, 'origin': origin,
+                                       'question': 'Which original source identifies this name or variable?'})
+            for match in _REVISION_VAGUE.finditer(unit['quote']):
+                links = [v['evidence'] for v in values if context.get('label') and
+                         context['label'] == v['evidence'].get('label')]
+                row = finding('unspecified-magnitude-or-mechanism', term=match[0], matches=links)
+                unresolved.append({'finding_id': row['finding_id'], 'priority': 1, 'origin': origin,
+                    'question': 'State the outcome, actor, comparison, value, precision and conditions, or retain the author’s qualification.'})
+    coverage = claim_coverage(bodies[1], new_claims) if bodies[1] else {
+        'candidates': [], 'unregistered': [], 'semantic_completeness': 'owner-judgment-required'}
+    for row in coverage['unregistered']:
+        unresolved.append({'priority': 2, 'origin': 'editor-unknown', 'target': row['target'],
+                           'question': 'Which existing claim and evidence IDs cover this passage?'})
+    unused = [v for i, v in enumerate(values) if i not in used]
+    unused.extend({'evidence': entry['evidence'], 'quantity': entry['quantity'], 'required': True,
+                   'status': 'unverified-registered-binding'} for key, entry in registered.items() if key not in registered_used)
+    return {'format_version': 1, 'execution_status': 'ok', 'visibility': 'private',
+            'source_manifest': manifest, 'source_manifest_sha256': fingerprint,
+            'manuscripts': {'old': copy.deepcopy(old_ref), 'new': copy.deepcopy(revised)},
+            'role_mismatches': mismatch, 'findings': findings, 'unused': unused,
+            'unresolved': sorted(unresolved, key=lambda r: r['priority']),
+            'decisions': _revision_dispositions(findings, decisions, author_authority),
+            'claim_coverage': coverage, 'original_review': original_review, 'gate_inputs': gates,
+            'semantic_status': 'owner-judgment-required'}
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] in {'artifacts', 'gallery'}:

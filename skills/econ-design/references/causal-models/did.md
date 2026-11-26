@@ -29,19 +29,29 @@ Method cards for the difference-in-differences, event-study and synthetic-contro
 
 **Versus.** `drdid_rc`: Uses matched pre/post unit outcomes.
 
-**Estimand.** Average treatment effect on the treated (ATT) from a locally efficient doubly robust DiD estimator.
+**Estimand.** Average treatment effect on the treated (ATT) from a locally efficient doubly robust DiD estimator. Define the ATT as a mean of causal effects among treated units under the adopted nonnegative unit weights, with positive treated weight mass. Equal weights target the average effect across treated units; fixed baseline-population weights target a weighted mean of treated-unit effects with each unit’s weight proportional to its baseline population. Report the target for each weighting scheme. ([Baker et al. 2026, Section 3.1](https://doi.org/10.1257/jel.20251650)).
 
-**Identification.** Conditional parallel trends for the untreated potential outcome. Overlap in treatment propensity for covariate values.
+**Identification.** Conditional parallel trends for the untreated potential outcome, no anticipation and strong overlap: the weighted treatment propensity is uniformly bounded away from zero and one over the covariate support ([Baker et al. 2026, Section 4.2](https://doi.org/10.1257/jel.20251650)).
 
 **Run.** `method="drdid_panel"` → `DRDID::drdid_panel` (1.4.0).
 
 **Options.** Required: `entity`, `post`, `pre`, `time`, `treatment`. Optional: `args`, `columns`, `definitions`, `seed`.
 
-**Native arguments that change the result.** `covariates` and `i.weights` set the propensity-score and outcome-model covariates and normalized sampling weights through `options.args` (default none), using the pre period for panel data and each observation’s own period for repeated cross sections; `boot` (Bootstrap standard errors; default FALSE; via options.args); `boot.type` (Weighted or multiplier bootstrap; default weighted; via options.args); `nboot` (Number of bootstrap replications when enabled; default NULL; via options.args); `trim.level` (Propensity-score overlap trimming cutoff; default 0.995; via options.args).
+**ATT scores.** For regression adjustment on a panel, fit the model for untreated outcome changes on comparison units and subtract its predictions from the changes of treated units; average over the treated covariate distribution with the target weights. Use the official `staggered_did` route with `est_method="reg"` for the corresponding group-time score. State the working model and the accuracy required for extrapolation outside the comparison group support. ([Baker et al. 2026, Section 4.4](https://doi.org/10.1257/jel.20251650)).
+
+For the panel ATT IPW score, fit the weighted propensity p(X); the comparison-unit weights are proportional to the target weights times p(X)/(1−p(X)), normalized within the comparison group. Normalize the treated target weights within the treated group. Record the unit weights defining the target and the propensity weights used to achieve covariate balance. ([Baker et al. 2026, Section 4.4](https://doi.org/10.1257/jel.20251650)).
+
+State the working models for untreated outcome changes and the propensity score. Choose flexibility based on sample size and knowledge of untreated changes and treatment selection, and account for nuisance estimation in inference. Prefer doubly robust estimation; under the identifying conditions, consistency requires correct specification of at least one of the two working models for the customary parametric DR score. ([Baker et al. 2026, Section 4.4](https://doi.org/10.1257/jel.20251650)).
+
+**Native arguments that change the result.** `covariates` and `i.weights` set the propensity-score and outcome-model covariates and normalized sampling weights through `options.args` (default none), using the pre period for panel data and each observation’s own period for repeated cross sections; `boot` (Bootstrap standard errors; default FALSE; via options.args); `boot.type` (Weighted or multiplier bootstrap; default weighted; via options.args); `nboot` (Number of bootstrap replications when enabled; default NULL; via options.args); `trim.level` (Propensity-score overlap trimming cutoff; default 0.995; via options.args). Use predetermined covariates for the baseline-conditioned ATT, holding their pre-anticipation values fixed across periods when the native route takes period-specific covariates. For a time-varying covariate, justify its evolution as exogenous to treatment. Treat variables affected by treatment as outcomes or mechanisms in the analysis of the total ATT. ([Baker et al. 2026, Sections 4.1 and 4.3](https://doi.org/10.1257/jel.20251650)).
 
 **Outputs.** `ATT`: Average treatment effect on treated units; `se`: Estimated standard error; `att.inf.func`: Influence function when inffunc=TRUE.
 
-**Pitfalls.** Group indicators require 1 for treated and 0 for comparison units.
+**Checks before reporting.** Save baseline covariate means by treatment and comparison group and normalized mean differences under the adopted unit weights. Compute each normalized difference as the treated-minus-comparison mean divided by the square root of the average of the two group variances. An absolute value above 0.25 is a diagnostic benchmark; assess imbalance by the covariate’s contribution to untreated outcome changes. ([Baker et al. 2026, Section 4.1](https://doi.org/10.1257/jel.20251650)).
+
+Plot fitted propensity scores by group and report extreme comparison weights and the units trimmed. The did and DRDID package default trims comparison units with propensity scores above 0.995. Choose a trimming rule using overlap and report the target after trimming, or use a justified bias correction to recover the original ATT. ([Baker et al. 2026, Section 4.4](https://doi.org/10.1257/jel.20251650)).
+
+**Pitfalls.** Group indicators require 1 for treated and 0 for comparison units. A conventional covariate-adjusted TWFE coefficient is a weighted average of covariate-specific ATT terms with weights that can be negative plus terms due to model misspecification. A correctly specified model with constant conditional ATTs recovers the ATT; use an ATT-targeting score for heterogeneous effects or derive the restrictions and weights yielding the adopted ATT. ([Baker et al. 2026, Section 4.3](https://doi.org/10.1257/jel.20251650)).
 
 **Sources.** https://cran.r-project.org/web/packages/DRDID/refman/DRDID.html, https://cran.r-project.org/web/packages/DRDID/news/news.html.
 
@@ -85,21 +95,33 @@ Use the [panel card](#drdid_panel) for the shared ATT, identifying conditions, i
 
 **Versus.** `sunab`: Uses group-time ATT(g,t) identification and selectable never-treated or not-yet-treated comparison groups. `continuous_did`: Treatment is indexed by adoption cohort; contdid additionally indexes treatment effects by dose.
 
-**Estimand.** Group-time average treatment effects ATT(g,t), aggregated by cohort, calendar period, event time, or overall.
+**Estimand.** Group-time average treatment effects ATT(g,t), aggregated by cohort, calendar period, event time, or overall. The direct runner defaults to `aggregation.type="dynamic"` and accepts `simple`, `group`, `dynamic` and `calendar`. Choose the aggregation, cohort and horizon weights for the adopted target; report the weighting rule of the native `overall.att` scalar and the weights of each identified ATT(g,t) entering the target. ([Baker et al. 2026, Sections 5.1.3 and 5.2.4](https://doi.org/10.1257/jel.20251650)).
 
-**Identification.** Conditional parallel trends in untreated potential outcomes for treated cohorts and comparison groups. Untreated potential outcomes apply up to the start of the specified anticipation period.
+**Identification.** Conditional parallel trends in untreated potential outcomes for treated cohorts and comparison groups. Untreated potential outcomes apply up to the start of the specified anticipation period. Describe the adoption mechanism and the information on which units or policymakers choose adoption: permanent outcome components, recent outcomes and transitory shocks. Assess the joint restrictions on treatment selection and untreated outcome dynamics needed for parallel trends. ([Baker et al. 2026, Section 3.2](https://doi.org/10.1257/jel.20251650)).
+
+Require strong overlap in the adopted weighted population for each conditional cohort-time comparison: the propensity to belong to the treated cohort among that cohort and its eligible controls is uniformly bounded away from zero and one over their covariate support. Assess this condition using pretreatment covariates and the eligible comparison units. ([Baker et al. 2026, Sections 4.2 and 5.2.5](https://doi.org/10.1257/jel.20251650)).
+
+The direct runner requires `control_group` (`nevertreated` or `notyettreated`). PT-GT-NEV uses never-treated controls for each treated cohort and the last unaffected preperiod as baseline; it restricts post-adoption untreated trends relative to those controls. Preperiod coefficients diagnose the plausibility of those restrictions. ([Baker et al. 2026, Section 5.2.2](https://doi.org/10.1257/jel.20251650)).
+
+Choose group-time comparisons for PT-GT-NEV or PT-GT-NYT, saturated cohort-by-event-time interactions with never-treated references for PT-GT-NEV, and standard additive untreated-outcome imputation or extended regression with post-treatment cohort-time interactions for PT-GT-ALL. Match covariate specifications, comparison and target weights to the identifying restrictions of the adopted estimator. ([Baker et al. 2026, Section 5.2.3](https://doi.org/10.1257/jel.20251650)).
 
 **Run.** `method="staggered_did"` → `did::att_gt; aggte` (2.5.1).
 
 **Options.** Required: `cohort`, `control_group`, `entity`, `time`. Optional: `aggregation`, `allow_unbalanced_panel`, `alp`, `anticipation`, `base_period`, `biters`, `bstrap`, `cband`, `clustervars`, `est_method`, `faster_mode`, `fix_weights`, `panel`, `seed`, `weightsname`.
 
-**Native arguments that change the result.** `control_group` (Comparison cohort: never-treated or not-yet-treated; default nevertreated; top-level option); `est_method` (First-step estimator: doubly robust, inverse-probability weighting, or regression; default dr; top-level option); `base_period` (Base period for pre-treatment ATT(g,t); default varying; top-level option); `anticipation` (Number of periods before onset with possible anticipation; default 0; top-level option); `type` (ATT(g,t) aggregation: simple, dynamic, group, or calendar; default group; fixed by the runner); `clustervars` (One or two variables defining clustered inference; default NULL; top-level option); `bstrap` (Use multiplier bootstrap for inference; default TRUE; top-level option).
+**Native arguments that change the result.** `control_group` (Comparison cohort: never-treated or not-yet-treated; required; top-level option); `est_method` (First-step estimator: doubly robust, inverse-probability weighting, or regression; default dr; top-level option); `base_period` (Base period for pre-treatment comparisons; default universal for dynamic aggregation and varying otherwise; top-level option); `anticipation` (Number of periods before onset with possible anticipation; default 0; top-level option); `aggregation.type` (ATT(g,t) aggregation; default dynamic; options.aggregation); `clustervars` (One or two variables defining clustered inference; default NULL; top-level option); `bstrap` (Use multiplier bootstrap for inference; with inference options omitted, defaults to TRUE for dynamic aggregation with more than two periods and FALSE otherwise; top-level option); `cband` (Simultaneous confidence bands; same omitted-option default as bstrap; top-level option). Use the [panel card](#drdid_panel) for covariate timing, weighted ATT scores and overlap diagnostics. Supply `weightsname` for weighted estimation and choose the reference weight period with `fix_weights` or a fixed baseline-weight column.
 
 **Outputs.** `att`: Estimated ATT(g,t) by cohort and period; `overall.att`: Overall aggregated average treatment effect; `egt`: Relative treatment times for dynamic aggregation.
 
-**Checks before reporting.** Pre-treatment conditional parallel-trends test: Pre-treatment test p-value from att_gt. State the comparison group (never-treated or not-yet-treated) and the base period. Use base_period="universal" when the event-study coefficients feed honest_did.
+**Checks before reporting.** Under no anticipation, common-base pre-treatment coefficients measure differences in untreated outcome changes between groups. Interpret their magnitude and precision using the adoption mechanism and the relevance of the preperiods to post-treatment untreated trends; the identifying restriction concerns the post-treatment counterfactual. ([Baker et al. 2026, Section 5.1.2](https://doi.org/10.1257/jel.20251650)). A large pretrend-test p-value indicates compatibility of the preperiod evidence with flat pretrends; post-treatment counterfactual trends require their own justification.
 
-**Pitfalls.** TWFE estimators can use already-treated cohorts as comparisons with heterogeneous effects.
+Set `base_period="universal"` for event-study coefficients relative to g−1 (the last unaffected period before anticipation in designs with anticipation). The direct runner uses the universal reference by default for dynamic aggregation and varying for other aggregations. The varying reference supplies adjacent-period pretreatment diagnostics; post-treatment comparisons use the last unaffected baseline in either mode. ([Baker et al. 2026, Section 5.1.2](https://doi.org/10.1257/jel.20251650)).
+
+Report the magnitude and precision of preperiod contrasts against economically relevant trend deviations. Choose the sample and main specification on substantive grounds before the pretrend test; a selection rule based on its p-value can exacerbate bias. ([Baker et al. 2026, Section 5.1.2](https://doi.org/10.1257/jel.20251650)). Report the comparison group, base period and pre-treatment test p-value from att_gt.
+
+For dynamic aggregation with more than two observed periods, the direct runner defaults to `bstrap=true` and `cband=true` when inference options are omitted. For joint inference on the event-study curve, set both to true, supply a seed and bind the adopted cluster labels when clustering is used. Report the pointwise intervals and simultaneous bands with their respective coverage targets. ([Baker et al. 2026, Sections 5.1.3 and 5.2.4](https://doi.org/10.1257/jel.20251650)).
+
+**Pitfalls.** Conventional TWFE comparisons to already-treated cohorts mix changes in treatment effects with newly treated cohort effects. See the [Bacon card](#bacon) for the weights.
 
 **Sources.** https://cran.r-universe.dev/did/doc/manual.html.
 
@@ -111,7 +133,7 @@ Use the [panel card](#drdid_panel) for the shared ATT, identifying conditions, i
 
 **Estimand.** Interaction-weighted cohort-relative-period treatment effects, aggregated to event-time average treatment effects.
 
-**Identification.** Cohorts selected as references are untreated comparison cohorts.
+**Identification.** For PT-GT-NEV use the never-treated reference cohort and saturated cohort-by-event-time interactions with g−1 as the baseline. The regression identifies each ATT(g,t) under no anticipation and the corresponding post-treatment parallel trends restriction; recover the adopted aggregation with its target weights ([Baker et al. 2026, Section 5.2.3](https://doi.org/10.1257/jel.20251650)).
 
 **Run.** `method="sunab"` → `fixest::feols; sunab` (0.14.2).
 
@@ -133,7 +155,7 @@ Use the [panel card](#drdid_panel) for the shared ATT, identifying conditions, i
 
 **Estimand.** Weighted average treatment effects for treated observations using imputed untreated potential outcomes.
 
-**Identification.** The untreated-outcome model fitted on untreated observations identifies treated units’ untreated potential outcomes.
+**Identification.** The model fitted on untreated observations identifies the mean untreated outcome for treated observations. The standard additive untreated-outcome imputation and two-stage models use PT-GT-ALL: untreated mean trends are common across all cohorts and all periods. Using multiple pretreatment periods as baselines relies on this stronger restriction. Specify the untreated-outcome model and its restrictions on covariate effects. ([Baker et al. 2026, Sections 5.2.2 and 5.2.3](https://doi.org/10.1257/jel.20251650)).
 
 **Run.** `method="did_imputation"` → `didimputation::did_imputation` (0.6.0).
 
@@ -155,7 +177,7 @@ Use the [panel card](#drdid_panel) for the shared ATT, identifying conditions, i
 
 **Estimand.** Treatment or event-time coefficients from a two-stage regression residualizing outcomes with untreated observations.
 
-**Identification.** Untreated observations identify the first-stage fixed-effects and covariate model.
+**Identification.** Untreated observations identify the first-stage fixed-effects and covariate model. Use PT-GT-ALL for the standard additive first stage, as in the [imputation card](#did_imputation) ([Baker et al. 2026, Section 5.2.3](https://doi.org/10.1257/jel.20251650)).
 
 **Run.** `method="did2s"` → `did2s::did2s` (1.3.0).
 
@@ -171,7 +193,7 @@ Use the [panel card](#drdid_panel) for the shared ATT, identifying conditions, i
 
 ### `fixes_event_study`
 
-**Use when.** Event studies where several estimators (TWFE, CS, SA, BJS, TWM, FLEX) are compared on one interface with the same timing and reference period.
+**Use when.** Event studies where several estimators (TWFE, CS, SA, BJS, TWM, FLEX) are compared on one interface with the same timing and reference period. Use an estimator that targets the adopted ATT under heterogeneous effects for the headline staggered DiD; retain ordinary TWFE as a coefficient diagnostic. The `fixes_event_study` runner requires the estimator choice. ([Baker et al. 2026, Section 5.3](https://doi.org/10.1257/jel.20251650)).
 
 **Versus.** `sunab`: The estimator selects SA or one of five other methods. The SA path constructs Sun-Abraham interactions.
 
@@ -183,11 +205,11 @@ Use the [panel card](#drdid_panel) for the shared ATT, identifying conditions, i
 
 **Options.** Required: `cohort`, `entity`, `estimator`, `time`. Optional: `args`, `columns`, `definitions`, `fixed_effects`, `never_treated`, `seed`.
 
-**Native arguments that change the result.** `estimator` (Event-study estimator: twfe, cs, sa, bjs, twm, or flex; default twfe; top-level option); `control_group` (Untreated comparison: never-treated or not-yet-treated; default nevertreated; via options.args); `baseline` (Omitted reference relative period; default -1; via options.args); `cluster` (Cluster specification for covariance; default NULL; via options.args); `weights` (Optional estimation weights; default NULL; via options.args); `boot_reps` (Number of bootstrap replications for bootstrap inference; default 999; via options.args).
+**Native arguments that change the result.** `estimator` (Event-study estimator: twfe, cs, sa, bjs, twm, or flex; required; top-level option); `control_group` (Untreated comparison: never-treated or not-yet-treated; default nevertreated; via options.args); `baseline` (Omitted reference relative period; default -1; via options.args); `cluster` (Cluster specification for covariance; default NULL; via options.args); `weights` (Optional estimation weights; default NULL; via options.args); `boot_reps` (Number of bootstrap replications for bootstrap inference; default 999; via options.args).
 
 **Outputs.** `estimate`: Estimated treatment effect by relative period; `std.error`: Estimated standard error by relative period; `relative_time`: Event time relative to first treatment.
 
-**Pitfalls.** With irregular calendar spacing, interval and time_transform affect event-time calculation.
+**Pitfalls.** With irregular calendar spacing, interval and time_transform affect event-time calculation. With heterogeneous treatment dynamics across cohorts, conventional staggered TWFE leads and lags can mix effects across cohorts and event times in both pre-treatment and post-treatment coefficients. Use clean cohort-time or interaction-weighted event studies to estimate the target. ([Baker et al. 2026, Section 5.3](https://doi.org/10.1257/jel.20251650)).
 
 **Sources.** https://yo5uke.com/fixes/reference/event_study.html.
 
@@ -217,7 +239,7 @@ Use the [panel card](#drdid_panel) for the shared ATT, identifying conditions, i
 
 **Estimand.** TWFE difference-in-differences coefficient as a weighted average of all two-group, two-period DID estimates.
 
-**Identification.** Causal interpretation of TWFE DD requires parallel trends and treatment effects constant over time.
+**Identification.** Assess no anticipation, parallel trends and within-cohort constancy of treatment effects over time to recover a causal average from TWFE. The adopted target additionally requires its cohort weights to match those of TWFE ([Baker et al. 2026, Section 5.3](https://doi.org/10.1257/jel.20251650)).
 
 **Run.** `method="bacon"` → `StatsPAI` `statspai.did.bacon.bacon_decomposition` (git:ddb3b45f2d3fc649ea794aa15f8989bb10f8e543).
 
@@ -227,7 +249,7 @@ Use the [panel card](#drdid_panel) for the shared ATT, identifying conditions, i
 
 **Checks before reporting.** Decomposition weight shares: Inspect weights for already-treated-versus-later-treated comparisons.
 
-**Pitfalls.** Some 2x2 terms use already-treated cohorts as controls.
+**Pitfalls.** The Bacon decomposition has nonnegative weights on the 2×2 comparisons; the implied weights on individual cohort-time treatment effects can be negative. Under parallel trends and no anticipation, comparing a newly treated cohort to an already-treated cohort subtracts the change in the latter cohort’s treatment effect from the newly treated cohort’s effect. ([Baker et al. 2026, Section 5.3](https://doi.org/10.1257/jel.20251650)).
 
 **Sources.** https://doi.org/10.1016/j.jeconom.2021.03.014, https://brycewang-stanford.github.io/StatsPAI/guides/mixtape_castle_replication/.
 

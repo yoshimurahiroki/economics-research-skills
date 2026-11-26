@@ -491,6 +491,8 @@ Use the [QTE card](#qte) for the shared execution and sources.
 
 ## Sensitivity, mediation and specification curves
 
+For event-study sensitivity to bounded parallel-trends violations, use the [honest_did card](did.md#honest_did) with the saved event-study coefficients and their full covariance. Unit-specific trend extrapolation identifies effects under a parametric model for untreated outcome trends. ([Baker et al. (2026), Section 5.1.2](https://doi.org/10.1257/jel.20251650))
+
 ### `sensitivity_cinelli`
 
 **Use when.** How strong an omitted confounder would have to be, relative to an observed covariate, to overturn a regression estimate.

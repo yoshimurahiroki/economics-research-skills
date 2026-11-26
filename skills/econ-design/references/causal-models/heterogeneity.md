@@ -75,6 +75,11 @@ On pinned 0.11.4, IIVM and SSM reject `normalize_ipw=true` pending their officia
 
 The causal requirements pin supplies the [official 0.11.4 implementation](https://github.com/DoubleML/doubleml-for-py/tree/0.11.4/doubleml). Its constructor, propensity processing, native scores and framework remain the API authority.
 
+## DiD heterogeneity by pretreatment partition
+
+- Define policy-relevant partitions of pretreatment characteristics. For each partition, target the ATT among its treated units under no anticipation, conditional parallel trends and overlap with its eligible comparison units. The DiD target uses parallel trends in untreated outcome changes; the CATE in the forest cards uses conditional exchangeability in potential outcomes. ([Baker et al. (2026), Sections 4.5 and 6](https://doi.org/10.1257/jel.20251650))
+- Estimate each partition ATT within its partition using the two-period difference in mean outcome changes for saturated discrete covariates or the adopted regression-adjustment, IPW or DR DiD estimator. Assess overlap and treated and comparison sample sizes within each partition. Aggregate the partition ATTs using their shares of the target-weighted treated population; use the adopted inference framework for the aggregate and partition contrasts, accounting for dependence among partition estimates and variation in estimated treated shares. ([Baker et al. (2026), Section 4.5](https://doi.org/10.1257/jel.20251650))
+
 ## GRF heterogeneous treatment effects
 
 - `research_design.py select` associates `design="heterogeneous_effect"` with the adopted target.

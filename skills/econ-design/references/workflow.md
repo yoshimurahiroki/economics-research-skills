@@ -63,6 +63,7 @@ Rules:
 - **Predictions.** State the prediction that answers the question. Analyze a competing mechanism when its implication changes the interpretation or action.
 - **Conflicting predictions:** derive which economic structure produces each result and how the case selects the relevant structure.
 - **Behavioral hypothesis:** name the driver, an independent measure of it, and the comparison that yields contrasting predictions from the standard and behavioral models.
+- **DiD heterogeneity:** choose partitions of pretreatment characteristics that answer the policy question. Balance the heterogeneity captured by finer partitions against the number of treated and eligible comparison units and the precision of partition-specific ATT estimates. Report support and precision for the chosen partitions. ([Baker et al. (2026), Section 4.5](https://doi.org/10.1257/jel.20251650))
 - **Diagnosis of a problem:** derive the margin linking obstacle, intervention and resulting choice, accounting for displaced activity and responses of existing participants; a local target can improve while total value falls.
 
 ## D4. Comparison that tests the predictions
@@ -94,10 +95,12 @@ Population and contrast:
 Observation unit and assignment unit:
 Outcome and scale:                    levels, logs, rates, shares, counts
 Identifying variation:
-Inference:                            cluster level, number of clusters, small-sample rule
+Inference:                            source of randomness, dependence, covariance or resampling; cluster level, count and small-sample rule as applicable
 Method:                               the row matching the target and economic comparison in empirical.md E4
 Package call:                         from the implementation table
 ```
+
+- **DiD inference:** state the source of randomness (sampling, treatment assignment or a model of outcome shocks), which variables are fixed and random, the target population and the dependence structure. Choose the covariance or resampling procedure accordingly. ([Baker et al. (2026), Sections 3.3 and 6](https://doi.org/10.1257/jel.20251650))
 
 Use [designs: estimand and method](designs.md#choose-the-estimand-and-method), the family section of [designs](designs.md) (difference-in-differences, RD, IV, shift-share, synthetic control, structural, networks) and the [implementation table](../../econ-data/references/implementation-engines.md). A saved selection contract runs through `python3 skills/econ-design/scripts/research_design.py select CONTRACT --root . --output outputs/selection.json`. A structural model uses the matching file: [market](market-models.md), [dynamic](dynamic-models.md), [macro](macro-models.md), [DSGE](dsge-models.md), [numerical](numerical-models.md), [agent-based](agent-models.md).
 
@@ -112,7 +115,8 @@ For each variable, one line:
 
 Rules:
 
-- Controls are measured before treatment; a post-treatment variable serves as an outcome or mediator.
+- Use pretreatment controls and justify any strictly exogenous time-varying covariate. A treatment-affected variable serves as an outcome or mediator.
+- **DiD covariate changes:** compare normalized differences in changes of strictly exogenous covariates between treated and comparison units. Use differential changes in treatment-affected variables as evidence about outcomes or mechanisms; covariates used for adjustment must satisfy the identifying restrictions. ([Baker et al. (2026), Section 4.1](https://doi.org/10.1257/jel.20251650))
 - Weights state whose average they produce.
 - When predictive learners choose nuisance controls, the identifying adjustment set stays in the model.
 - The construction record travels with the data into estimates and writing (`research_design.py variables`).

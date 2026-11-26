@@ -332,6 +332,8 @@ environments:
       - conda: https://prefix.dev/conda-forge/noarch/defusedxml-0.7.1-pyhd8ed1ab_0.tar.bz2
       - conda: https://prefix.dev/conda-forge/noarch/et_xmlfile-2.0.0-pyhd8ed1ab_1.conda
       - conda: https://prefix.dev/conda-forge/noarch/executing-2.3.0-pyhd8ed1ab_0.conda
+      - conda: https://prefix.dev/conda-forge/noarch/feedparser-6.0.14-pyhd8ed1ab_0.conda
+      - conda: https://prefix.dev/conda-forge/noarch/feedparser-sgmllib-2.1.0-pyhcf101f3_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/font-ttf-dejavu-sans-mono-2.37-hab24e00_0.tar.bz2
       - conda: https://prefix.dev/conda-forge/noarch/font-ttf-inconsolata-3.000-h77eed37_0.tar.bz2
       - conda: https://prefix.dev/conda-forge/noarch/font-ttf-source-code-pro-2.038-h77eed37_0.tar.bz2
@@ -1245,7 +1247,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/fonttools?source=compressed-mapping
+  - pkg:pypi/fonttools?source=hash-mapping
   run_exports: {}
   size: 3234738
   timestamp: 1793164688563
@@ -5738,6 +5740,32 @@ packages:
   run_exports: {}
   size: 32653
   timestamp: 1791894647138
+- conda: https://prefix.dev/conda-forge/noarch/feedparser-6.0.14-pyhd8ed1ab_0.conda
+  sha256: 21e44cfb73c07726decc4df3aef9338510e5f83d5c901e4183c3fea829940f4b
+  md5: 19782b9e269f0eb698582398468c1992
+  depends:
+  - feedparser-sgmllib >=2.0.0
+  - python >=3.10
+  license: BSD-3-Clause
+  license_family: BSD
+  purls:
+  - pkg:pypi/feedparser?source=hash-mapping
+  run_exports: {}
+  size: 53731
+  timestamp: 1786186761293
+- conda: https://prefix.dev/conda-forge/noarch/feedparser-sgmllib-2.1.0-pyhcf101f3_0.conda
+  sha256: 4d8280f315b23d37cc7b1d5534b735b66259f29a2637905a60f0fb76b9b5cb88
+  md5: ef92d8d67d08395739b106b1855b90bd
+  depends:
+  - python >=3.10
+  - python
+  license: PSF-2.0
+  license_family: PSF
+  purls:
+  - pkg:pypi/feedparser-sgmllib?source=hash-mapping
+  run_exports: {}
+  size: 22403
+  timestamp: 1786135006605
 - conda: https://prefix.dev/conda-forge/noarch/font-ttf-dejavu-sans-mono-2.37-hab24e00_0.tar.bz2
   sha256: 58d7f40d2940dd0a8aa28651239adbf5613254df0f75789919c4e6762054403b
   md5: 0c96522c6bdaed4b1566d11387caaf45

@@ -1,6 +1,6 @@
 # Design methods
 
-ECONOMIST Requested work selects execution and delivery. This reference supplies adopted comparisons, mathematical conditions and available methods; diagnostic and sensitivity operations serve explicit requests for those operations.
+ECONOMIST Requested work selects execution and delivery. This reference supplies adopted comparisons, mathematical conditions and available methods. A complete new DiD design follows the sensitivity analysis specified in the DiD rules below; other diagnostic and sensitivity operations serve explicit requests for those operations.
 
 The reference for steps 3 and 4 of the [economist's procedure](../../../runtime/ECONOMIST.md). Consult the section carrying the requested result. A review uses its determining theorem to strengthen the submitted economic claim; implementation and variable-construction sections serve requested execution. Record technical derivation compactly in the worksheet. Select public content by the economic judgment it changes, under ECONOMIST Economic priority.
 
@@ -170,20 +170,29 @@ python3 skills/econ-design/scripts/research_design.py variables assembly.json --
 
 Use for policies adopted at different times or in different places. Define adoption dates, reversals, intensity, anticipation and comparison eligibility before choosing an estimator, and state on which scale (levels or logs) untreated trends are parallel.
 
+Justify the outcome scale using the economic model. Parallel trends holds for every monotone transformation exactly when the change in the untreated-outcome distribution is the same across groups at every threshold. Use Roth and Sant’Anna’s (2023b) falsification tests of this functional-form invariance and state the parallel-trends restriction for the chosen scale (Baker et al. 2026, §3.2, pp. 506–507).
+
 | Treatment pattern | Target | Estimator |
 | --- | --- | --- |
 | One treated cohort, one pre/post contrast | panel ATT under conditional parallel trends | outcome-regression, IPW or doubly robust two-period (`DRDID`); a common-date fixed-effects comparison when its weights match the target |
-| Staggered, absorbing, binary | ATT(g, t) aggregated with the target's weights | `did::att_gt`, Sun–Abraham (`fixest::sunab`), imputation (`didimputation`, `did2s`); derive TWFE weights before using it |
+| One treated cohort, multiple periods | ATT(t) at each post-treatment horizon and its weighted summary | cohort-specific long differences, saturated group-period interactions or covariate-adjusted ATT scores |
+| Staggered, absorbing, binary | ATT(g, t) aggregated with the target's weights | `did::att_gt`, Sun–Abraham (`fixest::sunab`), imputation (`didimputation`, `did2s`); ordinary staggered TWFE for diagnostic comparison |
 | Reversals or changing doses | effect of the observed path against the baseline path | `DIDmultiplegtDYN::did_multiplegt_dyn` (non-normalized vs normalized effects reported as such) |
 | Fixed continuous dose | ATT(d) in outcome units; ACRT(d) per dose unit under strong parallel trends | `contdid::cont_did` ([continuous-DID contract](causal-models/continuous-did.md#fixed-dose-continuous-did)) |
 | Several simultaneous interventions, two periods | additive first-difference coefficients | `multitreatment_did` |
 
+In the unconditional 2 × 2 design, use the four target-weighted group-period means or their saturated regression equivalent. With a balanced panel and time-invariant weights, unit and time fixed effects and the regression of outcome changes on the group indicator give the same estimate (Baker et al. 2026, §3.3, pp. 507–508).
+
+For staggered adoption, state which parallel-trends assumption supports the target: PT-GT-NEV uses never-treated controls and restricts post-treatment trends; PT-GT-NYT permits eligible controls that are never-treated or not-yet-treated and likewise restricts post-treatment trends; PT-GT-ALL restricts untreated trends for all cohorts and periods, allowing earlier unaffected baseline periods as well. Justify comparison eligibility and the adopted preperiod restrictions from the setting (Baker et al. 2026, §5.2.2, pp. 536–539).
+
+Use estimators that target the adopted cohort-time effects and aggregate them for the headline staggered DiD. Already-treated comparisons in ordinary TWFE mix the target effect with changes in earlier cohorts’ treatment effects. Retain ordinary staggered TWFE as a diagnostic comparison; establish its weights and treatment-effect restrictions before interpreting any coefficient as the adopted ATT (Baker et al. 2026, §5.3, pp. 548–550).
+
 Rules:
 
-1. **Event studies:** reference period, window, eligible comparisons and the cohorts contributing at each horizon; a fixed population across horizons when the dynamic comparison requires it (`balance_e`, `same_switchers`).
-2. **Covariates** by causal role and timing ([DID nuisance specifications](../../econ-data/references/implementation-calls.md#did-nuisance-specifications)); use the DR-DID score to estimate its ATT, retaining the estimator's group and period structure.
+1. **Event studies:** reference period, window, eligible comparisons and the cohorts contributing at each horizon; a fixed population across horizons when the dynamic comparison requires it (`balance_e`, `same_switchers`). Use g−1 as the reference for post-treatment long differences, or the last unaffected period with an explicit anticipation window. State the parallel-trends restriction from that reference through each post-treatment horizon used in the analysis (Baker et al. 2026, §§3.1 and 5.1.1, pp. 503 and 527–528). For a common treatment date, estimate each post-treatment ATT(t) against the same unaffected pretreatment baseline, then form the summary ATT with the adopted horizon weights (Baker et al. 2026, §§5.1.1 and 5.1.3, pp. 527–528 and 531–532).
+2. **Covariates** by causal role and timing ([DID nuisance specifications](../../econ-data/references/implementation-calls.md#did-nuisance-specifications)); use the DR-DID score to estimate its ATT, retaining the estimator's group and period structure. In the covariate-adjusted 2 × 2 design, a single TWFE treatment coefficient can combine conditional effects with nonconvex weights and exhibit bias from misspecified covariates or functional form. Adopt an ATT-targeting estimator or establish the additional treatment-effect homogeneity and model specification conditions for that coefficient to recover the ATT (Baker et al. 2026, §4.3, pp. 515–518).
 3. **Matching:** pre-treatment variables, measurement dates, common support, weights and the counterfactual-trend assumption; future-treated comparisons need an eligible pre-window.
-4. **Requested pre-trend or sensitivity analysis** uses the same contrast and aggregation as the effect. HonestDiD consumes the saved universal-reference coefficients, ordered periods, full covariance and adopted departure model. Use this branch for an explicit request for that analysis.
+4. **Sensitivity analysis:** In a complete new DiD study, assess sensitivity to economically plausible departures from parallel trends and other identifying restrictions. For event-study sensitivity, use the same target and aggregation; HonestDiD consumes the saved universal-reference coefficients, ordered periods, full covariance and adopted departure model. Report robust intervals across plausible departure magnitudes and the magnitude that changes the economic conclusion (Baker et al. 2026, §§5.1.2 and 6, pp. 529–531 and 551). Requested pre-trend analyses use the same contrast and aggregation as the effect.
 5. **Save** cohort-time comparisons, base periods, contributing cohorts, weights and populations at each horizon; label leads, anticipation periods, references and post-treatment ATT separately. Aggregates and their cross-horizon covariance come from the package's own aggregation (`aggregate.fixest`).
 6. **Method comparisons** require the same treatment path, eligibility, switcher population, weights and estimand (`fixes::event_study` with an explicit estimator; `nonabsdid::nabs_event_study` with one engine and fixed horizons).
 
@@ -195,6 +204,8 @@ Use when many controls need flexible adjustment or the effect varies across unit
 2. Cross-fit at the independent sampling or assignment unit, keep panel and cluster structure, tune inside training folds. Learners estimate nuisances; the design identifies.
 3. `grf::causal_forest`: conditional average effects for binary unconfounded treatment; for continuous treatment the conditional covariance-to-variance slope. Cluster and unit weighting give different averages.
 4. Heterogeneity claims rest on direct group contrasts, calibration or projection tests on evaluation data; a treatment-allocation rule is trained and evaluated on separate data, with value net of treatment and capacity costs.
+5. For subgroup DiD, define partitions using pretreatment covariates and target the ATT among treated units in each subgroup. State eligible comparisons, no anticipation, conditional parallel trends and overlap within each partition; re-estimate the adopted DiD score in each partition and use inference for the subgroup targets and their contrasts (Baker et al. 2026, §§4.5 and 6, pp. 524–526 and 551).
+6. Choose partitions to answer the policy question with adequate treated and comparison support and precision. Finer partitions can expose heterogeneity that coarse partitions average away; report the precision and support of the finer contrasts (Baker et al. 2026, §4.5, pp. 525–526).
 
 ## Structural estimation and counterfactuals
 
@@ -266,10 +277,10 @@ Use when the question needs behavior under counterfactual conditions: demand and
 
 ## Inference and interpretation
 
-1. Standard errors, clustering or randomization inference from the design's sampling and assignment variation; effective units, dependence and small-sample corrections stated.
+1. Under sampling-based inference, units or clusters are sampled anew; under design-based inference, treatment is assigned anew with fixed potential outcomes and covariates; under model-based inference, shocks and other random model components are drawn anew. State the target population and which quantities vary across hypothetical repetitions; choose the covariance or resampling procedure from the adopted source of randomness and dependence (Baker et al. 2026, §§3.3 and 6, pp. 509–511 and 551). State effective units and small-sample corrections.
 2. Select inference for the adopted comparison and sample. Available small-cluster methods are wild cluster bootstrap and CR2 with Satterthwaite degrees of freedom; additional method comparisons serve explicit requests.
 3. Pre-specified outcome families get multiple-testing adjustments; subgroup differences are tested directly.
-4. An explicitly requested sensitivity analysis specifies the departure model and target contrast, then outputs its computed result.
+4. DiD sensitivity follows the difference-in-differences rules above. Other requested sensitivity analyses specify the departure model and target contrast, then output the computed result.
 
 <a id="connect-observed-choices-and-outcomes-to-the-model-and-interventions"></a>
 

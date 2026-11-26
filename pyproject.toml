@@ -87,6 +87,7 @@ r-knitr = "*"
 r-tinytex = "*"
 r-yaml = "*"
 openpyxl = ">=3.1.5,<4"
+feedparser = ">=6.0.11,<7"
 
 [tool.pixi.pypi-dependencies]
 # Saved-result viewing and figure editing.

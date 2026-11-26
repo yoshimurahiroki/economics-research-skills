@@ -182,6 +182,37 @@ def _network(spec_path, filename, ids):
     return w,wp
 
 
+def _did_options(options, periods):
+    """Resolve omitted group-time options and retain explicit choices."""
+    opt = deepcopy(options)
+    aggregate = opt.setdefault('aggregation', {})
+    dynamic = aggregate.get('type', 'dynamic') == 'dynamic'
+    # Baker et al. (2026), Sections 5.1.2 and 5.2.4: use a common
+    # unaffected reference for the event study; varying compares adjacent leads.
+    opt.setdefault('base_period', 'universal' if dynamic else 'varying')
+    # Sections 5.1.3 and 5.2.4: report pointwise and simultaneous intervals
+    # for a multi-period event study. Keep explicit pointwise specifications.
+    default_band = dynamic and periods > 2
+    if 'bstrap' not in opt and 'cband' not in opt:
+        band = aggregate.get('cband', default_band)
+        opt['bstrap'] = aggregate.get('bstrap', band)
+        opt['cband'] = band and opt['bstrap']
+        if opt['bstrap'] and 'bstrap' not in aggregate and 'cband' not in aggregate:
+            opt.setdefault('seed', 0)
+    else:
+        opt.setdefault('bstrap', False)
+        opt.setdefault('cband', default_band and opt['bstrap'])
+    # Sections 5.2 and 5.2.2: assign zero aggregation weight to unidentified cells.
+    aggregate.setdefault('na.rm', True)
+    return opt
+
+
+def _did_coverage(data, options):
+    entity, time, cohort = (options[k] for k in ('entity', 'time', 'cohort'))
+    return [{'group':int(g), 'time':int(t), 'units':int(n)}
+            for (g,t),n in data.groupby([cohort,time])[entity].nunique().items()]
+
+
 def _staggered_did(spec, data, data_path):
     """Call did with the adopted options and serialize its fitted objects."""
     import numpy as np
@@ -206,21 +237,26 @@ def _staggered_did(spec, data, data_path):
             not np.equal(data[cohort], np.floor(data[cohort])).all()):
         raise ValueError('DID requires consecutive integer period codes and integer treatment cohorts')
     panel = opt.get('panel', True)
+    # Baker et al. (2026), Sections 3.3 and 6: the main text uses a balanced
+    # panel; unbalanced panels and repeated cross sections require their own
+    # population and sampling assumptions.
+    if panel and 'allow_unbalanced_panel' not in opt and data.groupby(entity)[time].nunique().lt(len(grid)).any():
+        raise ValueError('Incomplete DID panels require an explicit allow_unbalanced_panel choice')
     if panel and data.groupby(entity)[cohort].nunique().max() != 1:
         raise ValueError('DID panel cohorts must remain fixed within entity')
     if not panel and data[entity].duplicated().any():
         raise ValueError('repeated cross sections require a distinct entity ID for each observation')
     if opt['control_group'] not in ('nevertreated', 'notyettreated'):
         raise ValueError('DID control_group must be nevertreated or notyettreated')
-    if opt['control_group'] == 'nevertreated' and not (data[cohort] == 0).any():
-        raise ValueError('nevertreated DID requires a never-treated cohort coded zero')
     for key in ('panel', 'allow_unbalanced_panel', 'bstrap', 'cband', 'faster_mode'):
         if key in opt and not isinstance(opt[key], bool):
             raise ValueError(f'DID {key} must be boolean')
     for key, minimum in (('anticipation', 0), ('biters', 1), ('seed', 0)):
         if key in opt and (isinstance(opt[key], bool) or not isinstance(opt[key], int) or opt[key] < minimum):
             raise ValueError(f'DID {key} must be an integer >= {minimum}')
-    if opt.get('base_period', 'varying') not in ('varying', 'universal'):
+    if opt['control_group'] == 'nevertreated' and not ((data[cohort] == 0) | (data[cohort] > max(grid)+opt.get('anticipation', 0))).any():
+        raise ValueError('nevertreated DID requires an untreated cohort through the observation window')
+    if opt.get('base_period', 'universal') not in ('varying', 'universal'):
         raise ValueError('DID base_period must be varying or universal')
     if opt.get('est_method', 'dr') not in ('dr', 'ipw', 'reg'):
         raise ValueError('DID est_method must be dr, ipw or reg')
@@ -230,11 +266,21 @@ def _staggered_did(spec, data, data_path):
             len(set(clusters) - {entity}) > 1):
         raise ValueError('DID clustervars accepts the entity and one additional cluster column')
     aggregate = opt.get('aggregation', {})
-    aggregate_keys = {'type', 'balance_e', 'min_e', 'max_e', 'na.rm', 'bstrap', 'biters', 'cband', 'alp', 'clustervars'}
+    aggregate_keys = {'type', 'balance_e', 'min_e', 'max_e', 'na.rm', 'bstrap', 'biters', 'cband', 'alp', 'clustervars', 'fixed_event_window'}
     if not isinstance(aggregate, dict) or set(aggregate) - aggregate_keys:
         raise ValueError('DID aggregation must contain documented aggte options')
     if aggregate.get('type', 'dynamic') not in ('simple', 'dynamic', 'group', 'calendar'):
         raise ValueError('DID aggregation type must be simple, dynamic, group or calendar')
+    if 'fixed_event_window' in aggregate and not isinstance(aggregate['fixed_event_window'], bool):
+        raise ValueError('DID fixed_event_window must be boolean')
+    if aggregate.get('fixed_event_window', False):
+        lo, hi = (aggregate.get(k) for k in ('min_e', 'max_e'))
+        if (aggregate.get('type', 'dynamic') != 'dynamic' or 'balance_e' in aggregate
+                or any(isinstance(x, bool) or not isinstance(x, int) for x in (lo, hi))
+                or lo > hi or hi < 0 or aggregate.get('na.rm') is False):
+            raise ValueError('DID fixed_event_window requires dynamic aggregation, integer min_e <= max_e, max_e >= 0, na.rm=true and no balance_e')
+    opt = _did_options(opt, len(grid))
+    aggregate = opt['aggregation']
     if 'clustervars' in aggregate and aggregate['clustervars'] != clusters:
         raise ValueError('aggte clustervars must match att_gt clustervars')
     if opt.get('cband', False) and not opt.get('bstrap', False):
@@ -252,6 +298,7 @@ def _staggered_did(spec, data, data_path):
         if (weights < 0).any() or weights.sum() <= 0:
             raise ValueError('DID sampling weights must be nonnegative with positive total')
 
+    spec = {**spec, 'options':opt}
     # JSON supplies named arguments; the R package owns preprocessing, fitting,
     # aggregation, bootstrap standard errors and simultaneous critical values.
     rcode = research_data.R_READ_TABLE + r'''
@@ -264,6 +311,8 @@ updated_aggregation_rules <- did_version >= '2.5.1.906'
 s <- fromJSON(args[2], simplifyVector=TRUE); o <- s$options
 agg_args <- list(type='dynamic')
 if (length(o$aggregation)) for(k in names(o$aggregation)) agg_args[k] <- o$aggregation[k]
+fixed_event_window <- isTRUE(agg_args$fixed_event_window)
+agg_args$fixed_event_window <- NULL
 if (!updated_aggregation_rules && agg_args$type == 'group' && isTRUE(agg_args$min_e > 0))
   stop('Positive group min_e requires did >= 2.5.1.906; this did version does not apply that aggregation window')
 d <- ers_read_table(args[1], text_columns=s$id)
@@ -274,7 +323,7 @@ d[[unit]] <- match(original_unit, unique(original_unit))
 call_args <- list(yname=s$outcome, tname=tm, idname=unit, gname=gn,
   xformla=reformulate(if(length(s$regressors)) s$regressors else '1'), data=d,
   panel=TRUE, allow_unbalanced_panel=FALSE, anticipation=0L,
-  bstrap=FALSE, cband=FALSE, est_method='dr', base_period='varying', cores=1L,
+  bstrap=FALSE, cband=FALSE, est_method='dr', base_period=o$base_period, cores=1L,
   control_group=o$control_group)
 forward <- c('panel','allow_unbalanced_panel','anticipation','weightsname',
   'fix_weights','alp','bstrap','biters','clustervars','cband','est_method',
@@ -282,7 +331,24 @@ forward <- c('panel','allow_unbalanced_panel','anticipation','weightsname',
 for (k in intersect(names(o), forward)) call_args[k] <- o[k]
 if (!is.null(o$seed)) set.seed(o$seed)
 a <- do.call(did::att_gt, call_args)
-agg_args$MP <- a
+# Baker et al. (2026), Section 5.2.4: balance across the full selected
+# pre/post window when composition is held fixed. Keep the original fit
+# and comparisons; aggte drops masked cells and their influence columns.
+fixed_groups <- NULL
+if (fixed_event_window) {
+  horizons <- seq.int(agg_args$min_e, agg_args$max_e)
+  groups <- sort(unique(a$group))
+  fixed_groups <- groups[vapply(groups, function(g) {
+    all(horizons %in% (a$t-a$group)[a$group == g & is.finite(a$att)])
+  }, logical(1))]
+  if (!length(fixed_groups)) stop('No cohort has identified cells throughout the fixed event window')
+}
+aggregation_fit <- a
+if (fixed_event_window) {
+  aggregation_fit$att[!a$group %in% fixed_groups] <- NA_real_
+  agg_args$na.rm <- TRUE
+}
+agg_args$MP <- aggregation_fit
 e <- do.call(did::aggte, agg_args)
 ap <- a$DIDparams; ep <- e$DIDparams
 if (isTRUE(call_args$cband) && !isTRUE(ap$cband)) stop('did did not retain the requested group-time simultaneous band')
@@ -339,7 +405,7 @@ cells <- lapply(seq_along(a$att), function(j) {
   g <- a$group[j]; t <- a$t[j]
   base <- if(ap$base_period == 'universal' || t >= g) max(grid[grid < g-ap$anticipation]) else grid[match(t,grid)-1L]
   target <- fitted[[gn]] == g
-  control <- fitted[[gn]] == 0
+  control <- pd[[gn]] == 0 | is.infinite(pd[[gn]])
   if(ap$control_group == 'notyettreated') control <- control | (fitted[[gn]] > max(t,base)+ap$anticipation & fitted[[gn]] != g)
   take <- fitted[[tm]] %in% c(base,t) & (target | control)
   rows <- fitted[take,,drop=FALSE]
@@ -361,13 +427,15 @@ cells <- lapply(seq_along(a$att), function(j) {
   list(group=g,time=t,event_time=t-g,base_period=base,role=cell_role(g,t),
     estimate=a$att[j],se=a$se[j],critical_value=as.numeric(a$c),
     ci_low=a$att[j]-as.numeric(a$c)*a$se[j],ci_high=a$att[j]+as.numeric(a$c)*a$se[j],
+    pointwise_ci_low=a$att[j]-qnorm(1-ap$alp/2)*a$se[j],
+    pointwise_ci_high=a$att[j]+qnorm(1-ap$alp/2)*a$se[j],
     sample_ids=I(as.character(rows[[s$id]])),
     treated_ids=I(as.character(rows[[s$id]][rows[[gn]]==g])),
     control_ids=I(as.character(rows[[s$id]][rows[[gn]]!=g])),
     sampling_weights=I(sampling),raw_sampling_weights=I(raw_sampling),sampling_weight_period=weight_period)
 })
 
-component_support <- !is.na(a$att)
+component_support <- is.finite(aggregation_fit$att)
 balance_rule <- NULL
 if (e$type == 'dynamic' && !is.null(e$balance_e) && updated_aggregation_rules) {
   # Match compute.aggte: balance on the original cell support before trimming
@@ -399,7 +467,9 @@ components <- lapply(seq_along(e$egt), function(k) {
     treated_units=length(unique(d[[unit]][match(ids,d[[s$id]])])),
     estimate=e$att.egt[k],se=e$se.egt[k],
     ci_low=e$att.egt[k]-e$crit.val.egt*e$se.egt[k],
-    ci_high=e$att.egt[k]+e$crit.val.egt*e$se.egt[k])
+    ci_high=e$att.egt[k]+e$crit.val.egt*e$se.egt[k],
+    pointwise_ci_low=e$att.egt[k]-qnorm(1-ep$alp/2)*e$se.egt[k],
+    pointwise_ci_high=e$att.egt[k]+qnorm(1-ep$alp/2)*e$se.egt[k])
 })
 settings <- function(params) {
   keys <- c('panel','allow_unbalanced_panel','control_group','anticipation','weightsname',
@@ -409,7 +479,8 @@ settings <- function(params) {
 aggregation_conditions <- list(group_min_e_supported=updated_aggregation_rules,
   group_event_time_min=if(e$type == 'group') {
     if(updated_aggregation_rules && !is.null(agg_args$min_e)) max(0,agg_args$min_e) else 0
-  } else NULL, balance_e_rule=balance_rule)
+  } else NULL, balance_e_rule=balance_rule, fixed_event_window=fixed_event_window,
+  fixed_cohorts=I(as.numeric(fixed_groups)))
 obj <- list(r_version=as.character(getRversion()), did_version=as.character(did_version),
   drdid_version=as.character(packageVersion('DRDID')),
   runtime=list(library_paths=I(.libPaths()),working_directory=getwd(),profile_user=Sys.getenv('R_PROFILE_USER',unset=NA_character_)),
@@ -418,7 +489,7 @@ obj <- list(r_version=as.character(getRversion()), did_version=as.character(did_
   event_times=e$egt,coef=c(e$overall.att,e$att.egt),engine_se=c(e$overall.se,e$se.egt),
   critical_values=c(qnorm(1-ep$alp/2),rep(e$crit.val.egt,length(e$egt))),
   cov=vv,group_cov=gv,groups=a$group,times=a$t,att=a$att,group_se=a$se,n=a$n,
-  fitted_ids=I(as.character(fitted[[s$id]])),components=components,cells=cells,
+  fitted_ids=I(as.character(fitted[[s$id]])),components=components,cells=cells,seed=o$seed,
   pretreatment_test=list(statistic=a$W,p_value=a$Wpval),
   influence_unit_ids=I(rownames(a$inffunc)))
 write_json(obj,args[3],auto_unbox=TRUE,digits=16,na='null',null='null')
@@ -755,7 +826,8 @@ def _official_r(spec, spec_path):
         if (not opt['pre_terms'] or not opt['post_terms'] or len(terms) != len(set(terms)) or
                 any(t not in source['coefficients'] for t in terms)):
             raise ValueError('HonestDiD requires distinct saved pre_terms and post_terms in their adopted order')
-        if source.get('method') == 'staggered_did' and source['options'].get('base_period','varying') != 'universal':
+        if source.get('method') == 'staggered_did' and source.get('diagnostics', {}).get(
+                'base_period', source['options'].get('base_period','varying')) != 'universal':
             raise ValueError('HonestDiD event studies require an adopted universal reference period')
         covariance = source.get('covariance', {})
         if any(t not in covariance or any(u not in covariance[t] or covariance[t][u] is None for u in terms) for t in terms):
@@ -3591,8 +3663,8 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
         vals = np.atleast_1d(values['coef']).astype(float)
         errors = np.atleast_1d(values['engine_se']).astype(float)
         covariance = np.atleast_2d(values['cov']).astype(float)
-        # A universal reference period is normalized by did and has no test.
-        baseline = opt.get('base_period', 'varying') == 'universal'
+        # did normalizes the universal reference coefficient to zero.
+        baseline = effective['base_period'] == 'universal'
         normalized = np.r_[False, (events == -opt.get('anticipation', 0)-1)] if aggregation['type'] == 'dynamic' and baseline else np.zeros(len(vals),dtype=bool)
         keep = ~normalized
         names = list(np.asarray(names)[keep]); vals = vals[keep]; errors = errors[keep]
@@ -3604,12 +3676,29 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
             raise ArithmeticError('DID analytical covariance does not match official standard errors')
         pv = pd.Series(2*norm.sf(np.abs(coef/se)),index=names)
         ci = pd.DataFrame({0:coef-critical*se,1:coef+critical*se})
+        pointwise = norm.ppf(1-aggregation['alp']/2)
+        interval_families = {'pointwise':{name:[float(value-pointwise*error),float(value+pointwise*error)]
+                                          for name,value,error in zip(names,vals,errors)}}
+        if aggregation['cband'] and aggregation['type'] != 'simple':
+            interval_families['simultaneous'] = {name:[float(ci.loc[name,0]),float(ci.loc[name,1])]
+                                                  for name in names if name != 'overall'}
         confidence_level = 1-aggregation['alp']
         reference = 'normal pointwise tests with official multiplier-bootstrap standard errors' if aggregation['bstrap'] else 'normal'
         engine = 'R did::att_gt + did::aggte'; fit_n = int(values['n'])
         retained = set(values['fitted_ids'])
         removed = d.loc[~d[spec['id']].isin(retained),spec['id']].astype(str).tolist()
         outside = removed if not (d[opt['cohort']] == 0).any() else []
+        input_coverage = _did_coverage(df, opt)
+        eligible_coverage = _did_coverage(d, opt)
+        # Baker et al. (2026), Sections 5.2 and 5.2.2: report omitted
+        # cohorts, missing baselines and omitted post-treatment cells.
+        times = sorted(d[opt['time']].unique())
+        groups = sorted(g for g in d[opt['cohort']].unique() if 0 < g <= max(times))
+        identified = {(cell['group'],cell['time']) for cell in values['cells']
+                      if cell['estimate'] is not None and cell['role'] == 'att'}
+        omitted_cells = [{'group':int(g),'time':int(t)}
+                         for g in groups for t in times if t >= g and (g,t) not in identified]
+        omitted_cohorts = [int(g) for g in groups if not any(h == g for h,_ in identified)]
         d = d.loc[d[spec['id']].isin(retained)].copy()
         diagnostics = {'control_group':opt['control_group'],'score':effective['est_method'],
             'aggregation':aggregation['type'],'base_period':effective['base_period'],
@@ -3620,7 +3709,13 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
             'effective_options':{'att_gt':effective,'aggte':aggregation},
             'official_interfaces':values['signatures'],'aggregation_components':values['components'],
             'pretreatment_test':values['pretreatment_test'], 'excluded_engine_ids':removed,
-            'runtime':values['runtime'],'seed':opt.get('seed')}
+            'omitted_cells':omitted_cells,'omitted_cohorts':omitted_cohorts,
+            'interval_families':interval_families,
+            'population_coverage':{'input':input_coverage,'eligible':eligible_coverage,
+                                   'fitted':_did_coverage(d,opt),
+                                   'observation_design':'continuing_unit_panel' if effective['panel'] else
+                                   'unbalanced_panel' if opt.get('panel',True) else 'repeated_cross_section'},
+            'runtime':values['runtime'],'seed':values['seed']}
     elif method == 'synthetic_control':
         from importlib.metadata import version
         from pysyncon import Synth
@@ -4064,6 +4159,9 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
         result['inference'].update(standard_error_method='multiplier bootstrap' if aggregation['bstrap'] else 'analytical',
             interval_type='simultaneous' if aggregation['cband'] and aggregation['type'] != 'simple' else 'pointwise',
             overall_interval_type='pointwise', critical_values=did_values['critical_values'])
+        result['inference']['pointwise_confidence_intervals'] = diagnostics['interval_families']['pointwise']
+        if 'simultaneous' in diagnostics['interval_families']:
+            result['inference']['simultaneous_confidence_intervals'] = diagnostics['interval_families']['simultaneous']
         result['sample']['excluded_engine_ids'] = diagnostics['excluded_engine_ids']
         rows = []
         for component in did_values['components']:

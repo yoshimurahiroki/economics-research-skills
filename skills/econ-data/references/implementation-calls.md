@@ -111,6 +111,7 @@ Contents:
 - `DRDID::drdid_panel` uses one supplied covariate matrix in both propensity and outcome nuisance models, expects a supplied intercept, and exposes a control-group trimming threshold.
 - A requirement for different nuisance covariate sets needs an implementation that supports the chosen score and its inference.
 - In a balanced-panel `did::att_gt` comparison, time-varying covariates use the earlier period; the unbalanced-panel/repeated-cross-section path uses period-specific covariates.
+- For the total ATT, use covariates measured before treatment and anticipation. In an unbalanced panel, carry observed unit baseline values across rows when the adopted comparison conditions on those values. In repeated cross sections, use available predetermined covariates, such as baseline group attributes attached to each sampled observation. Period-specific values require covariates unaffected by treatment and the adopted conditional identification assumptions (Baker et al. 2026, §§4.1, 4.3).
 - Select that path deliberately and use the adopted group-time aggregation.
 - Request clustered covariance from the estimator and supply the actual cluster labels for fitted rows.
 - Use a documented procedure that carries the independent sampling unit into the chosen score or resampling calculation.

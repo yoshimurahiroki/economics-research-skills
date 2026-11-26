@@ -1274,6 +1274,9 @@ def _select_method(request, *, spec_path=None):
     owner = 'skills/econ-data/scripts/research_causal.py run'
     conditions = []
     required_inputs = []
+    did_design_inputs = []
+    did_parallel_trends = None
+    did_inference_framework = None
     alternatives = []
     required_native_options = {}
     external_implementation = None
@@ -1756,8 +1759,19 @@ def _select_method(request, *, spec_path=None):
             if estimator not in candidates:
                 raise ValueError('absorbing DID estimator must be group_time, cohort_interaction, imputation, two_stage or fixes')
             method = candidates[estimator]
-            if method == 'fixes_event_study':
-                required_inputs.append('explicit fixes estimator and its supported nuisance/weight/cluster contract')
+            # Baker et al. (2026), Section 5.2.3: pooling untreated outcomes
+            # with additive unit and time effects imposes parallel pre-trends.
+            did_parallel_trends = facts.get('parallel_trends_assumption')
+            if did_parallel_trends not in (None, 'PT-GT-NEV', 'PT-GT-NYT', 'PT-GT-ALL'):
+                raise ValueError('conditions.parallel_trends_assumption must be PT-GT-NEV, PT-GT-NYT or PT-GT-ALL')
+            pools_untreated = (method in ('did_imputation','did2s') or
+                method == 'fixes_event_study' and forward_options.get('estimator') == 'bjs')
+            if pools_untreated and did_parallel_trends not in (None, 'PT-GT-ALL'):
+                raise ValueError('additive imputation and two-stage DID require PT-GT-ALL')
+            if pools_untreated and did_parallel_trends is None:
+                did_design_inputs.append('conditions.parallel_trends_assumption: PT-GT-ALL for the untreated outcome model')
+            elif did_parallel_trends is None and not adopted_spec:
+                did_design_inputs.append('conditions.parallel_trends_assumption: PT-GT-NEV, PT-GT-NYT or PT-GT-ALL')
             method_quantity = 'ATT(g,t)=E[Y_t(g)-Y_t(0)|G=g], aggregated over the adopted cohorts and event times'
         elif pattern in ('reversals','changing_dose','treatment_histories','continuous'):
             if target_kind == 'dose_response' and facts.get('effect_normalization') != 'per_unit_dose':
@@ -1783,10 +1797,24 @@ def _select_method(request, *, spec_path=None):
                     (level is not None and abs(level - .95) > 1e-12)):
                 method = 'staggered_did'
         else: raise ValueError('DID treatment_pattern must identify two_period, absorbing_staggered, reversals, changing_dose or treatment_histories')
-        conditions = ['specified untreated-trend scale and comparison eligibility', 'adopted anticipation and reference period', 'cohort or switcher population and horizon weights', 'assignment-matched clustering and interval family']
+        # Baker et al. (2026), Section 3.3: sampling varies sampled units,
+        # design varies assignments, and model-based inference varies shocks.
+        did_inference_framework = requested_inference.get('framework')
+        if did_inference_framework not in (None, 'sampling', 'design', 'model'):
+            raise ValueError('DID inference.framework must be sampling, design or model')
+        if did_inference_framework is None and pattern == 'absorbing_staggered' and not adopted_spec:
+            did_design_inputs.append('inference.framework: sampling, design or model')
+        conditions = ['specified untreated-trend scale and comparison eligibility', 'adopted anticipation and reference period', 'cohort or switcher population and horizon weights', 'source of uncertainty, independent units or clusters and interval family']
         required_inputs = ['entity and time','cohort or complete treatment history','eligible control population',
             'anticipation periods','outcome and pretreatment covariates','event window and base period',
-            'aggregation weights and population at each horizon']
+            'aggregation weights and population at each horizon','sampling, assignment or model-based uncertainty and independent units']
+        if pattern == 'absorbing_staggered':
+            if did_parallel_trends is not None:
+                conditions.append('adopted ' + did_parallel_trends)
+            if pools_untreated:
+                conditions.append('PT-GT-ALL for the additive untreated outcome model')
+            if method == 'fixes_event_study':
+                required_inputs.append('explicit fixes estimator and its supported nuisance/weight/cluster contract')
         if pattern == 'two_period' and method == 'staggered_did':
             required_inputs.append('common adoption cohort and native inference settings for the adopted two-period score')
         alternatives = [
@@ -1802,22 +1830,22 @@ def _select_method(request, *, spec_path=None):
              'inference':{'procedure':'official repeated-cross-section influence-function or bootstrap inference'}},
             {'method':'staggered_did','difference':'group-time comparisons and target-specific aggregation',
              'estimand':'ATT(g,t), aggregated using the adopted cohort/event/calendar weights',
-             'conditions':['conditional parallel trends against eligible never-treated or not-yet-treated units','no anticipation beyond the adopted window','comparison overlap'],
+             'conditions':['PT-GT-NEV or PT-GT-NYT (also implied by PT-GT-ALL) for the adopted comparison population','no anticipation beyond the adopted window','comparison overlap'],
              'data_fit':{'required':['cohort, time, unit and comparison eligibility'], 'data_structures':['panel','repeated_cross_section'], 'treatment_patterns':['absorbing_staggered','two_period']},
              'inference':{'procedure':'official influence functions or multiplier bootstrap with adopted clustering and simultaneous family'}},
             {'method':'sunab','difference':'cohort-interacted regression with designated reference cohorts',
              'estimand':'cohort-event ATT combined with the fitted sample cohort shares',
-             'conditions':['parallel untreated trends for the designated reference cohorts','absorbing adoption','adopted anticipation and covariate restriction'],
+             'conditions':['PT-GT-NEV for never-treated references or PT-GT-NYT for eligible not-yet-treated references','absorbing adoption','adopted anticipation and covariate restriction'],
              'data_fit':{'required':['cohort-period interactions, reference cohorts, fixed effects and horizon support'], 'data_structures':['panel'], 'treatment_patterns':['absorbing_staggered','two_period']},
              'inference':{'procedure':'fixest fitted covariance and covariance-aware cohort aggregation'}},
             {'method':'did_imputation','difference':'fit the untreated outcome model before imputing treated outcomes',
              'estimand':'weighted average of treated-minus-imputed outcomes at the adopted horizons',
-             'conditions':['specified untreated conditional mean','no anticipation','untreated observations identify each imputed component'],
+             'conditions':['PT-GT-ALL for additive untreated-outcome imputation','specified untreated conditional mean','no anticipation','untreated observations identify each imputed component'],
              'data_fit':{'required':['unit-period panel and untreated support for the first-stage design'], 'data_structures':['panel'], 'treatment_patterns':['absorbing_staggered','two_period']},
              'inference':{'procedure':'official imputation standard errors at the adopted cluster level; pretrend regression has a separate target'}},
             {'method':'did2s','difference':'untreated-sample residualization followed by the adopted treatment regression',
              'estimand':'second-stage treatment coefficients under the adopted residualization and weighting',
-             'conditions':['specified untreated outcome model','no anticipation','identified first-stage fixed effects and covariates'],
+             'conditions':['PT-GT-ALL for an additive first stage','specified untreated outcome model','no anticipation','identified first-stage fixed effects and covariates'],
              'data_fit':{'required':['unit-period panel, treatment status and explicit first/second-stage formulas'], 'data_structures':['panel'], 'treatment_patterns':['absorbing_staggered','two_period']},
              'inference':{'procedure':'official clustered variance correction for first-stage estimation'}},
             {'method':'did_multiplegt_dyn','difference':'switcher comparisons preserve the observed treatment history',
@@ -2829,8 +2857,41 @@ def _select_method(request, *, spec_path=None):
         if structure not in ('panel','repeated_cross_section'):
             raise ValueError('group-time DID requires panel or repeated_cross_section data_structure')
         required_native_options['panel'] = structure == 'panel'
-        if target_kind in ('att','event_time_att'):
-            required_native_options['aggregation.type'] = 'simple' if target_kind == 'att' else 'dynamic'
+        # Baker et al. (2026), Sections 5.1.3 and 5.2.4: the time scale,
+        # horizon and group weights determine the meaning of the aggregate.
+        native_aggregation = forward_options.get('aggregation', {})
+        if not isinstance(native_aggregation, dict):
+            raise ValueError('DID options.aggregation must be an object')
+        aggregation = target.get('aggregation', native_aggregation.get('type'))
+        if aggregation not in (None, 'simple', 'group', 'dynamic', 'calendar'):
+            raise ValueError('DID target.aggregation must be simple, group, dynamic or calendar')
+        if target_kind == 'event_time_att':
+            if target.get('aggregation') not in (None, 'dynamic'):
+                raise ValueError('event_time_att requires dynamic aggregation')
+            aggregation = 'dynamic'
+        elif target_kind == 'att' and aggregation is None:
+            if pattern == 'two_period':
+                aggregation = 'simple'
+            else:
+                did_design_inputs.append('target.aggregation or options.aggregation.type: select the population and horizon weights')
+        if aggregation is not None:
+            required_native_options['aggregation.type'] = aggregation
+            if target_kind != 'group_time_att':
+                method_quantity = {
+                    'simple':'treated unit-period weighted average of ATT(g,t)',
+                    'group':'group-size weighted average of within-group posttreatment ATT(g,t) averages',
+                    'dynamic':'event-time ATT curve and its posttreatment event-time average',
+                    'calendar':'calendar-time ATT curve and its calendar-time average'}[aggregation]
+        if cluster_columns is None:
+            fit_clusters = forward_options.get('clustervars')
+            aggregate_clusters = native_aggregation.get('clustervars')
+            if fit_clusters is not None and aggregate_clusters is not None and fit_clusters != aggregate_clusters:
+                raise ValueError('did estimation and aggregation must use the same adopted cluster columns')
+            cluster_columns = fit_clusters if fit_clusters is not None else aggregate_clusters
+            if cluster_columns is not None and (not isinstance(cluster_columns, list) or
+                    any(not isinstance(column, str) or not column.strip() for column in cluster_columns) or
+                    len(set(cluster_columns)) != len(cluster_columns)):
+                raise ValueError('did clustervars must name distinct analysis columns')
         if cluster_columns is not None:
             if len(set(cluster_columns) - {forward_options.get('entity')}) > 1:
                 raise ValueError('did clustering accepts the entity column and one additional cluster column')
@@ -2850,8 +2911,19 @@ def _select_method(request, *, spec_path=None):
         for field in ('anticipation', 'base_period'):
             if field in facts:
                 required_native_options[field] = facts[field]
-        if proposed_contract.get('comparison_group') in ('nevertreated', 'notyettreated'):
-            required_native_options['control_group'] = proposed_contract['comparison_group']
+        control_group = proposed_contract.get('comparison_group')
+        if control_group not in ('nevertreated', 'notyettreated'):
+            control_group = forward_options.get('control_group')
+        # Baker et al. (2026), Section 5.2.3: PT-GT-NEV uses never-treated
+        # controls; PT-GT-NYT can also use eligible later adopters.
+        if did_parallel_trends == 'PT-GT-NEV':
+            if control_group == 'notyettreated':
+                raise ValueError('PT-GT-NEV does not identify comparisons with future adopters')
+            control_group = 'nevertreated'
+        elif did_parallel_trends == 'PT-GT-NYT' and control_group is None:
+            control_group = 'notyettreated'
+        if control_group in ('nevertreated', 'notyettreated'):
+            required_native_options['control_group'] = control_group
     if method == 'iv_ar':
         required_native_options['alpha'] = 1 - level if level is not None else forward_options.get('alpha', .05)
     if method == 'iv_ar_robust' and cluster_columns is not None:
@@ -2868,6 +2940,11 @@ def _select_method(request, *, spec_path=None):
     if method in ('fixest_ols', 'fixest_ppml', 'sunab') and cluster_columns is not None:
         quoted_columns = ['`' + name.replace('\\', '\\\\').replace('`', '\\`') + '`' for name in cluster_columns]
         required_native_options['args.vcov'] = '~' + '+'.join(quoted_columns)
+    if method in ('did_imputation','did2s') and cluster_columns is not None:
+        if len(cluster_columns) != 1:
+            raise ValueError('imputation and two-stage DID require one declared independent cluster column')
+        field = 'args.cluster_var' if method == 'did_imputation' else 'cluster_var'
+        required_native_options[field] = cluster_columns[0]
     if method == 'hdfe':
         if interval_type not in (None, 'pointwise'):
             raise ValueError('the HDFE runner implements pointwise official confint intervals')
@@ -2913,7 +2990,7 @@ def _select_method(request, *, spec_path=None):
             if 'cluster' in selected_options.get(container, {}):
                 previous = selected_options[container].pop('cluster')
                 option_changes.append({'field':f'options.{container}.cluster','supplied':previous,'selected':None})
-    if extension_contract is not None or method in QTE_METHODS or method in DML_METHODS or method in GRF_METHODS or method in ('rct_design','policy_tree','continuous_did','survival','oaxaca','bunching','marginaleffects','ols_r','fixest_ols','fixest_ppml','negative_binomial_r','heckman','sunab','did2s','staggered_did','did_multiplegt_dyn','nonabs_did','iv_ar','iv_ar_robust','rdrobust_r','hdfe','fixed_effects_julia','finite_horizon_choice','consumption_saving','stochastic_rbc','dolo_yaml','replacement'):
+    if extension_contract is not None or method in QTE_METHODS or method in DML_METHODS or method in GRF_METHODS or method in ('rct_design','policy_tree','continuous_did','survival','oaxaca','bunching','marginaleffects','ols_r','fixest_ols','fixest_ppml','negative_binomial_r','heckman','sunab','did_imputation','did2s','staggered_did','did_multiplegt_dyn','nonabs_did','iv_ar','iv_ar_robust','rdrobust_r','hdfe','fixed_effects_julia','finite_horizon_choice','consumption_saving','stochastic_rbc','dolo_yaml','replacement'):
         for field, value in required_native_options.items():
             cursor = selected_options
             path = field.split('.', 1)
@@ -2940,7 +3017,7 @@ def _select_method(request, *, spec_path=None):
             cursor[key] = value
     if method in GRF_METHODS and selected_options.get('quantity')=='conditional' and selected_options.get('aggregation'):
         option_changes.append({'field':'options.aggregation','supplied':selected_options.pop('aggregation'),'selected':None})
-    unbound_inputs = []
+    unbound_inputs = did_design_inputs
     if extension_contract is not None:
         required_extension_options = extension_contract['required_options']
         if method == 'sensitivity_cinelli' and selected_options.get('input','data') == 'data':
@@ -3084,6 +3161,10 @@ def _select_method(request, *, spec_path=None):
             unbound_inputs.append('inference.cluster: one independent cluster column')
         elif method == 'staggered_did' and not selected_options.get('clustervars'):
             unbound_inputs.append('inference.cluster/clusters or options.clustervars')
+        elif method == 'did_imputation' and not selected_options.get('args', {}).get('cluster_var'):
+            unbound_inputs.append('inference.cluster or options.args.cluster_var')
+        elif method == 'did2s' and not selected_options.get('cluster_var'):
+            unbound_inputs.append('inference.cluster or options.cluster_var')
         elif method == 'continuous_did' and not selected_options.get('args', {}).get('clustervars'):
             unbound_inputs.append('inference.cluster or options.args.clustervars')
         elif method == 'iv_ar_robust' and not selected_options.get('args', {}).get('cl'):
@@ -3195,6 +3276,57 @@ def _select_method(request, *, spec_path=None):
         'family':comparison.get('inference_family',comparison.get('family',
             requested_inference.get('inference_family',requested_inference.get('family')))),
         'official_output_required':True}
+    if design == 'did':
+        # Baker et al. (2026), Section 3.3: record the source of randomness
+        # separately from the treatment-assignment and analysis units.
+        source_of_uncertainty = {
+            'sampling':'population sampling of outcomes, covariates and treatment',
+            'design':'treatment allocation with fixed potential outcomes and covariates',
+            'model':'outcome shocks and other random components under the adopted model'}
+        native_clusters = cluster_columns
+        if method == 'staggered_did' and not native_clusters:
+            entity = selected_options.get('entity')
+            native_clusters = [entity] if entity and request['dependence'] not in ('cluster','clustered') else None
+        elif method == 'did_imputation' and native_clusters is None:
+            cluster = selected_options.get('args', {}).get('cluster_var', selected_options.get('entity'))
+            native_clusters = [cluster] if cluster else None
+        elif method == 'did2s' and native_clusters is None:
+            cluster = selected_options.get('cluster_var')
+            native_clusters = [cluster] if cluster else None
+        independent_unit = proposed_contract.get('inference_unit')
+        if independent_unit is None:
+            if did_inference_framework == 'sampling':
+                independent_unit = proposed_contract.get('observation_unit')
+            elif did_inference_framework == 'design':
+                independent_unit = proposed_contract.get('assignment_unit')
+            if native_clusters:
+                extra = [column for column in native_clusters if column != selected_options.get('entity')]
+                independent_unit = (extra or native_clusters)[0]
+            elif did_inference_framework is None:
+                independent_unit = inference_contract['unit']
+        inference_contract.update(framework=did_inference_framework,
+            source_of_uncertainty=source_of_uncertainty.get(did_inference_framework),
+            unit=independent_unit, independent_cluster_columns=native_clusters)
+        if method == 'staggered_did':
+            native_aggregation = selected_options.get('aggregation', {})
+            # Match the direct runner's interval family and its default
+            # simultaneous bands for an implicit dynamic design.
+            aggregation_type = native_aggregation.get('type', 'dynamic')
+            default_band = aggregation_type == 'dynamic' and pattern != 'two_period'
+            explicit_inference = any(field in selected_options or field in native_aggregation
+                                     for field in ('bstrap', 'cband'))
+            if 'bstrap' not in selected_options and 'cband' not in selected_options:
+                requested_band = native_aggregation.get('cband', default_band)
+                bootstrap = native_aggregation.get('bstrap', requested_band)
+                fit_band = requested_band and bootstrap
+            else:
+                bootstrap = selected_options.get('bstrap', False)
+                fit_band = selected_options.get('cband', default_band and bootstrap)
+            band = native_aggregation.get('cband', fit_band)
+            inference_contract['group_time_interval_type'] = 'simultaneous' if fit_band else 'pointwise'
+            inference_contract['interval_type'] = 'simultaneous' if band and aggregation_type != 'simple' else 'pointwise'
+            if explicit_inference and (bootstrap or native_aggregation.get('bstrap', False)) and 'seed' not in selected_options:
+                unbound_inputs.append('options.seed: reproducible multiplier bootstrap')
     if project_implementation is not None:
         inference_contract.update(procedure=project_implementation['inference'],
             interval_type=requested_inference.get('interval_type'), confidence_level=level)
@@ -3316,11 +3448,12 @@ def _select_method(request, *, spec_path=None):
         if cluster_count is not None and treated_cluster_count is not None and treated_cluster_count > cluster_count:
             raise ValueError('treated_cluster_count cannot exceed cluster_count')
         inference_contract['cluster_design'] = {
-            'columns':cluster_columns, 'independent_unit':inference_contract['unit'],
+            'columns':inference_contract.get('independent_cluster_columns',cluster_columns), 'independent_unit':inference_contract['unit'],
             'declared_cluster_count':cluster_count, 'declared_treated_cluster_count':treated_cluster_count,
             'common_shocks':facts.get('common_shocks'), 'counts_basis':'declared design; confirm on the fitted sample',
             'required_conditions':['independence across the specified clusters',
-                'assignment and common shocks represented by the adopted clustering',
+                ('adopted sampling, assignment or model-based uncertainty represented by the clustering' if design == 'did'
+                 else 'assignment and common shocks represented by the adopted clustering'),
                 'cluster size, leverage and treated/control cluster support for the chosen reference distribution']}
         inference_contract['comparisons'] = []
         for candidate, supported, model_class, native, source in (
@@ -3373,6 +3506,8 @@ def _select_method(request, *, spec_path=None):
             exclusions.append('exact F inversion requires explicit independent homoskedastic normal errors')
         if candidate['method'] == 'synthdid' and facts.get('common_treatment_block') is False:
             exclusions.append('the observed treatment histories do not form a common treated block')
+        if candidate['method'] in ('did_imputation','did2s') and did_parallel_trends not in (None, 'PT-GT-ALL'):
+            exclusions.append('the additive untreated outcome model requires PT-GT-ALL')
         candidate['eligibility'] = {'status':'incompatible' if exclusions else 'requires_identifying_conditions',
             'excluded_by':exclusions, 'conditions_to_establish':candidate['conditions']}
         candidate['inference']['adopted_dependence'] = request['dependence']

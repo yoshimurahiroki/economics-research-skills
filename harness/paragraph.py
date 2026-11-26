@@ -17,7 +17,11 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import tempfile
+import time
+from contextlib import contextmanager
+from functools import lru_cache
 import zlib
 
 SCHEMA_VERSION = 1
@@ -317,6 +321,236 @@ class _RecordedArgumentHost:
         return copy.deepcopy(self.record)
 
 
+BRIEF_FIELDS = ('audience_context', 'credited_author', 'authorized_voice', 'experience_source_ids',
+                'writer_id', 'scope_items', 'evidence_constraints', 'outlet_constraints', 'private_notes',
+                'requirements', 'send_authority')
+AUDIENCE_FIELDS = ('venue', 'channels', 'audience_range', 'knowledge_baseline',
+                   'author_role', 'recipient_role', 'relationship')
+METADATA_FIELDS = ('title', 'jel', 'keywords', 'authors', 'acknowledgments', 'preregistration',
+                   'disclosure', 'deadline', 'visibility')
+
+
+def _unique_texts(values, context):
+    require(isinstance(values, list) and all(_text(v) for v in values) and
+            len(set(values)) == len(values), context + ' must contain distinct text values')
+    return set(values)
+
+
+def _rows_by_id(rows, key, context):
+    require(isinstance(rows, list), context + ' must be a list')
+    result = {}
+    for row in rows:
+        _texts(row, (key,), context)
+        require(row[key] not in result, context + ' duplicate ID: ' + row[key])
+        result[row[key]] = row
+    return result
+
+
+def _versioned(value, revision, *, summary=None, reason=None):
+    require(type(revision) is int and revision > 0, 'revision must be a positive integer')
+    if revision > 1:
+        require(_text(summary) and _text(reason) and '\n' not in summary, 'revised version requires summary and reason')
+    record = {'revision': revision, 'value': copy.deepcopy(value),
+              'version_summary': summary, 'reason': reason}
+    record['sha256'] = content_hash(record)
+    return record
+
+
+def _verify_version(record):
+    _fields(record, ('revision', 'value', 'version_summary', 'reason', 'sha256'), 'version')
+    require(record == _versioned(record['value'], record['revision'],
+                                summary=record['version_summary'], reason=record['reason']), 'version hash differs')
+    return record['value']
+
+
+def validate_brief(brief, sources=None):
+    """Validate the optional writing contract without changing legacy briefs."""
+    _texts(brief, ('original_request', 'authority', 'purpose', 'reader'), 'writing brief')
+    audience = brief.get('audience_context', {})
+    require(isinstance(audience, dict) and set(audience) <= set(AUDIENCE_FIELDS), 'invalid audience context axis')
+    for axis, row in audience.items():
+        _fields(row, ('value', 'provenance', 'source_ref'), 'audience ' + axis)
+        require(row['provenance'] in ('explicit', 'inferred', 'unknown'), 'invalid audience provenance')
+        if row['provenance'] == 'unknown':
+            require(row['value'] is None and row['source_ref'] is None, 'unknown audience must remain unset')
+        else:
+            require(_text(row['value']) or (isinstance(row['value'], list) and bool(_unique_texts(row['value'], axis))),
+                    'audience value missing')
+            require(_text(row['source_ref']), 'audience requires explicit or inferred source reference')
+    for key in ('credited_author', 'authorized_voice', 'writer_id', 'send_authority'):
+        if key in brief:
+            require(_text(brief[key]), 'invalid ' + key)
+    experiences = _unique_texts(brief.get('experience_source_ids', []), 'experience sources')
+    if sources is not None:
+        require(experiences <= set(sources), 'author experience source not admitted')
+    for key in ('evidence_constraints', 'outlet_constraints', 'private_notes'):
+        if key in brief:
+            _unique_texts(brief[key], key)
+    scopes = _rows_by_id(brief.get('scope_items', []), 'scope_id', 'scope items')
+    for row in scopes.values():
+        _texts(row, ('estimand', 'population', 'period'), 'scope item')
+        _fields(row, ('non_scope', 'explanation_needed'), 'scope item')
+        exclusions = _unique_texts(row['non_scope'], 'non-scope')
+        require(type(row['explanation_needed']) is bool, 'scope explanation_needed must be boolean')
+        require(not exclusions.intersection((row['estimand'], row['population'], row['period'])),
+                'scope includes its own exclusion')
+        if row['explanation_needed']:
+            require(exclusions and _text(row.get('explanation_reason')), 'scope boundary needs a reader-facing reason')
+    requirements = _rows_by_id(brief.get('requirements', []), 'item_id', 'requirements')
+    for row in requirements.values():
+        _texts(row, ('text', 'kind', 'provenance', 'reader_gain'), 'requirement')
+        require(row['kind'] in ('content', 'noncontent'), 'invalid requirement kind')
+        require(row['provenance'] in ('user', 'source', 'inferred', 'unknown'), 'invalid requirement provenance')
+        require('source_ref' in row, 'requirement source_ref missing')
+        if row['provenance'] == 'unknown':
+            require(row['source_ref'] is None, 'unknown requirement cannot assert a source')
+        else:
+            require(_text(row['source_ref']), 'requirement source reference missing')
+        if row['provenance'] == 'source' and sources is not None:
+            require(row['source_ref'] in sources, 'requirement source not admitted')
+        require(_unique_texts(row.get('scope_ids', []), 'requirement scope IDs') <= set(scopes),
+                'requirement references absent scope')
+    return content_hash(brief)
+
+
+def seal_requirements(brief, sources=None, *, revision=1, summary=None, reason=None):
+    validate_brief(brief, sources)
+    return _versioned(brief, revision, summary=summary, reason=reason)
+
+
+def audience_binding(requirements):
+    brief = _verify_version(requirements)
+    context = brief.get('audience_context', {})
+    return {'audience_id': content_hash([brief['original_request'], brief.get('credited_author')]),
+            'revision': requirements['revision'], 'sha256': content_hash(context)}
+
+
+def audience_review(requirements, *, explanation_reasons=(), alternatives=(), interactive=True, asked=False):
+    """Use audience evidence to limit edits; return one consolidated question only if operations differ."""
+    brief = _verify_version(requirements)
+    audience = brief.get('audience_context', {})
+    knowledge = audience.get('knowledge_baseline', {'provenance': 'unknown'})
+    explicit = knowledge['provenance'] == 'explicit'
+    choices = list(alternatives)
+    for choice in choices:
+        _texts(choice, ('label',), 'audience alternative')
+        _unique_texts(choice.get('operations', []), 'audience operations')
+    differs = len({tuple(sorted(c.get('operations', []))) for c in choices}) > 1
+    return {**audience_binding(requirements), 'audience_context': copy.deepcopy(audience),
+            'credited_author': brief.get('credited_author'), 'authorized_voice': brief.get('authorized_voice'),
+            'writer_id': brief.get('writer_id'), 'experience_source_ids': brief.get('experience_source_ids', []),
+            'send_authority': brief.get('send_authority'),
+            'allow_source_explanation': explicit, 'allow_explanation_split': explicit,
+            'explanation_reasons': list(explanation_reasons),
+            'question': choices if differs and interactive and not asked and not explicit else [],
+            'preserve': ['estimand', 'population', 'evidence', 'certainty', 'technical_terms', 'authorized_voice'],
+            'beginner_order': ['definition', 'budget_constraint', 'choice', 'equilibrium']}
+
+
+def requirement_coverage(blueprint):
+    """Diagnose both directions of coverage; noncontent belongs to outlet checks."""
+    record = blueprint.get('requirements')
+    if record is None:
+        return {'missing_content_requirements': [], 'orphan_paragraphs': [], 'scope_conflicts': [],
+                'unknown_requirement_ids': [], 'requirement_paragraph_ids': {}, 'noncontent_requirements': []}
+    brief = _verify_version(record)
+    rows = _rows_by_id(brief.get('requirements', []), 'item_id', 'requirements')
+    scopes = _rows_by_id(brief.get('scope_items', []), 'scope_id', 'scope items')
+    content = {rid for rid, row in rows.items() if row['kind'] == 'content'}
+    reverse = {rid: [] for rid in rows}
+    orphan, unknown, conflicts = [], [], []
+    paragraphs = {row['paragraph_id']: row for row in blueprint['paragraphs']}
+    for pid, para in paragraphs.items():
+        ids = _unique_texts(para.get('requirement_ids', []), 'paragraph requirement IDs')
+        if 'requirements' in brief and not ids & content:
+            orphan.append(pid)
+        unknown.extend(sorted(ids - set(rows)))
+        for rid in ids & set(rows):
+            reverse[rid].append(pid)
+        scope_ids = _unique_texts(para.get('scope_ids', []), 'paragraph scope IDs')
+        required_scopes = {sid for rid in ids & set(rows) for sid in rows[rid].get('scope_ids', [])}
+        if not required_scopes <= scope_ids <= set(scopes):
+            conflicts.append(pid + ': scope binding differs')
+        scope = para['scope']
+        if isinstance(scope, dict):
+            included = scope.get('included', [])
+            included = [included] if isinstance(included, str) else included
+            if any(term in included for sid in scope_ids & set(scopes) for term in scopes[sid]['non_scope']):
+                conflicts.append(pid + ': includes a non-scope population or estimand')
+        _unique_texts(para.get('audience_fields', list(AUDIENCE_FIELDS)), 'paragraph audience fields')
+        require(set(para.get('audience_fields', AUDIENCE_FIELDS)) <= set(AUDIENCE_FIELDS), 'unknown audience field')
+        if 'requirements' in brief:
+            require(_text(para.get('predecessor_relation')), 'paragraph predecessor relation missing: ' + pid)
+    notes = blueprint.get('scope_note_paragraph_ids', {})
+    require(isinstance(notes, dict), 'scope note placement must map scope IDs to paragraphs')
+    for sid in set(notes) - set(scopes):
+        conflicts.append(sid + ': unknown scope note')
+    for sid, scope in scopes.items():
+        note_ids = _unique_texts(notes.get(sid, []), 'scope note paragraph IDs')
+        if bool(note_ids) != scope['explanation_needed'] or not note_ids <= set(paragraphs):
+            conflicts.append(sid + ': scope note placement differs')
+        for pid in note_ids & set(paragraphs):
+            if sid not in paragraphs[pid].get('scope_ids', []):
+                conflicts.append(pid + ': scope note lacks matching scope binding')
+    return {'missing_content_requirements': sorted(rid for rid in content if not reverse[rid]),
+            'orphan_paragraphs': orphan, 'scope_conflicts': conflicts,
+            'unknown_requirement_ids': sorted(set(unknown)), 'requirement_paragraph_ids': reverse,
+            'noncontent_requirements': sorted(set(rows) - content)}
+
+
+def check_outlet(requirements, *, satisfied=()):
+    """Keep technical submission requirements separate from evidence and claim coverage."""
+    brief = _verify_version(requirements)
+    required = list(brief.get('outlet_constraints', []))
+    required.extend(row['item_id'] for row in brief.get('requirements', []) if row['kind'] == 'noncontent')
+    return {'unmet': [rule for rule in required if rule not in satisfied], 'constraints': required}
+
+
+def manuscript_hashes(raw):
+    """Only normalize BOM and line endings; preserve Unicode mathematics and whitespace."""
+    require(isinstance(raw, bytes), 'manuscript must be UTF-8 bytes')
+    text = raw.decode('utf-8-sig')
+    normalized = text.replace('\r\n', '\n').replace('\r', '\n')
+    eols = re.findall(r'\r\n|\r|\n', text)
+    return {'bytes_sha256': sha(raw), 'body_sha256': sha(normalized),
+            'eol_sha256': content_hash(eols), 'bom': raw.startswith(b'\xef\xbb\xbf')}
+
+
+def _atomic_save(path, raw, *, exclusive=False):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    require(not path.is_symlink(), 'state path is a symlink')
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix='.' + path.name, mode='wb', delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+        if exclusive:
+            os.link(temporary, path)
+            temporary.unlink()
+        else:
+            os.replace(temporary, path)
+        temporary = None
+        fd = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+@lru_cache(maxsize=1)
+def _state_io():
+    spec = importlib.util.spec_from_file_location('paragraph_state_owner', Path(__file__).with_name('state.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def validate_blueprint(blueprint, sources=None):
     _texts(blueprint, ('version', 'purpose', 'reader', 'central_question', 'central_answer', 'contribution'), 'blueprint')
     _fields(blueprint, ('schema_version', 'completion_conditions', 'argument_structure', 'sections',
@@ -354,6 +588,12 @@ def validate_blueprint(blueprint, sources=None):
         node = owners[paragraph['paragraph_id']]
         require(node['claim'] == paragraph['central_proposition'] and node['section_id'] == paragraph['section_id'],
                 'blueprint paragraph differs from its argument node')
+    if 'requirements' in blueprint:
+        brief = _verify_version(blueprint['requirements'])
+        validate_brief(brief, sources)
+        coverage = requirement_coverage(blueprint)
+        for key in ('missing_content_requirements', 'orphan_paragraphs', 'scope_conflicts', 'unknown_requirement_ids'):
+            require(not coverage[key], key + ': ' + '; '.join(coverage[key]))
     return content_hash({k: v for k, v in blueprint.items() if k != 'sha256'})
 
 
@@ -433,6 +673,21 @@ def validate_specification(spec, blueprint, sources=None):
     require(policy.PRIMARY_EXPRESSION_RULE in instruction and
             any(rule in instruction for rule in (policy.PRIMARY_STYLE_RULE, policy.LEGACY_PRIMARY_JAPANESE_RULE)),
             'canonical instruction literals missing from paragraph contract')
+    if 'requirements' in blueprint:
+        brief = _verify_version(blueprint['requirements'])
+        scopes = _rows_by_id(brief.get('scope_items', []), 'scope_id', 'scope items')
+        for sid in bp.get('scope_ids', []):
+            scope = scopes[sid]
+            included, excluded = spec['scope']['included'], spec['scope']['excluded']
+            included = [included] if isinstance(included, str) else included
+            excluded = [excluded] if isinstance(excluded, str) else excluded
+            require(not set(included) & set(scope['non_scope']), 'specification scope includes excluded population')
+            if spec['paragraph_id'] in blueprint.get('scope_note_paragraph_ids', {}).get(sid, []):
+                require(set(scope['non_scope']) <= set(excluded), 'specification omits required scope boundary')
+        if 'requirement_ids' in spec:
+            require(spec['requirement_ids'] == bp.get('requirement_ids', []), 'specification requirement binding differs')
+        if 'scope_ids' in spec:
+            require(spec['scope_ids'] == bp.get('scope_ids', []), 'specification scope binding differs')
     return content_hash(spec)
 
 
@@ -451,7 +706,16 @@ def generate_blueprint(brief, sources, rules, host, observe, *, execution_kind='
                        completed_run=None, paragraph_ids=()):
     _texts(brief, ('original_request', 'authority', 'purpose', 'reader'), 'writing brief')
     sources = normalize_sources(sources, research_results=brief.get('research_results'))
+    validate_brief(brief, sources)
+    contract = seal_requirements(brief, sources) if any(key in brief for key in BRIEF_FIELDS) else None
     payload = {'brief': brief, 'sources': sources}
+    if contract is not None:
+        payload['requirements'] = contract
+        payload['audience_review'] = audience_review(contract)
+        payload['design_instruction'] = ('Bind each paragraph to its content requirement IDs, predecessor relation, '
+            'scope_ids and audience_fields. Assign required scope notes to specific paragraphs. '
+            'Use source-backed definitions only; preserve estimand, certainty and author voice. '
+            'Do not turn outlet constraints, private notes or unverifiable facts into evidence or prose.')
     completed = _completed_body(sources, completed_run, paragraph_ids)
     if completed is not None:
         payload['completed_body'] = completed
@@ -461,6 +725,9 @@ def generate_blueprint(brief, sources, rules, host, observe, *, execution_kind='
     if completed is not None:
         for key in ('central_question', 'central_answer', 'contribution'):
             require(result['blueprint'].get(key) == completed[key], 'architecture changes the adopted ' + key)
+    if contract is not None:
+        require(result['blueprint'].get('requirements', contract) == contract, 'architect changed writing requirements')
+        result['blueprint']['requirements'] = contract
     return {'blueprint': seal_blueprint(result['blueprint'], sources), 'execution': record, 'sources': sources}
 
 
@@ -470,7 +737,14 @@ def generate_specifications(blueprint, sources, rules, host, observe, *, request
     sources = normalize_sources(sources, research_results=brief.get('research_results') if brief is not None else None)
     blueprint = seal_blueprint(blueprint, sources)
     payload = {'blueprint': blueprint, 'sources': sources, 'original_request': request, 'authority': authority}
+    if 'requirements' in blueprint:
+        payload['audience_review'] = audience_review(blueprint['requirements'])
+        payload['design_instruction'] = ('Keep the adopted scientific scope and claims; explain necessary boundaries '
+            'in scope_note_paragraph_ids. Do not use private notes or outlet constraints as evidence.')
     if brief is not None:
+        validate_brief(brief, sources)
+        if 'requirements' in blueprint:
+            require(brief == _verify_version(blueprint['requirements']), 'specification brief differs from sealed requirements')
         require(brief.get('original_request') == request and brief.get('authority') == authority,
                 'composition brief differs from the requested specification')
         payload['brief'] = copy.deepcopy(brief)
@@ -585,22 +859,166 @@ def validate_local_review(review, spec, text, sources, hits, *, independent=True
             'lexical_hits': len(hits)}
 
 
+def _design_snapshot(blueprint, specs):
+    value = {'blueprint': copy.deepcopy(blueprint), 'specifications': copy.deepcopy(specs)}
+    return {**value, 'sha256': content_hash(value)}
+
+
+def _projection(blueprint, spec, pid):
+    """Local design content, excluding revision labels and unrelated reader axes."""
+    para = next(p for p in blueprint['paragraphs'] if p['paragraph_id'] == pid)
+    brief = _verify_version(blueprint['requirements'])
+    req_ids = para.get('requirement_ids', [])
+    scope_ids = para.get('scope_ids', [])
+    audience = brief.get('audience_context', {})
+    return {'paragraph': para, 'specification': {k: v for k, v in spec.items() if k != 'blueprint_version'},
+            'requirements': [r for r in brief.get('requirements', []) if r['item_id'] in req_ids],
+            'scopes': [r for r in brief.get('scope_items', []) if r['scope_id'] in scope_ids],
+            'scope_notes': [sid for sid, ids in blueprint.get('scope_note_paragraph_ids', {}).items() if pid in ids],
+            'audience': {key: audience.get(key) for key in para.get('audience_fields', AUDIENCE_FIELDS)},
+            'author': {k: brief.get(k) for k in ('credited_author', 'authorized_voice', 'experience_source_ids', 'writer_id')},
+            'evidence_constraints': brief.get('evidence_constraints', []),
+            'global_claim': {k: blueprint[k] for k in ('central_question', 'central_answer', 'contribution', 'definitions',
+                                                      'quantities', 'conditions', 'writing_rules', 'prohibited_rules')}}
+
+
+def _current_design(state):
+    return _design_snapshot(state['blueprint'], {pid: row['spec'] for pid, row in state['paragraphs'].items()})
+
+
+def _design_versions(state):
+    versions = list(state.get('design_history', [])) + [_current_design(state)]
+    for row in versions:
+        require(row['sha256'] == content_hash({k: v for k, v in row.items() if k != 'sha256'}), 'design history hash differs')
+        require(row['blueprint']['sha256'] == validate_blueprint(row['blueprint']), 'historical blueprint differs')
+        for pid, spec in row['specifications'].items():
+            require(pid == spec['paragraph_id'], 'historical specification identity differs')
+            validate_specification(spec, row['blueprint'])
+    # A requirement revision identifies exactly one immutable record.
+    requirements = {}
+    for row in versions:
+        record = row['blueprint'].get('requirements')
+        if record is not None:
+            _verify_version(record)
+            rev = record['revision']
+            require(rev not in requirements or requirements[rev] == record, 'requirement revision overwritten')
+            requirements[rev] = record
+    require(not requirements or sorted(requirements) == list(range(1, max(requirements) + 1)), 'requirement history gap')
+    return versions
+
+
+def _known_design_binding(state, pid, binding, versions=None):
+    """Verify an old design reference without pretending it is the current design."""
+    if not isinstance(binding, dict) or binding.get('paragraph_id') != pid:
+        return False
+    if 'local_design_sha256' not in binding:
+        return False
+    for record in _design_versions(state) if versions is None else versions:
+        blueprint = record['blueprint']
+        spec = record['specifications'].get(pid)
+        if spec is None or 'requirements' not in blueprint:
+            continue
+        para = next(row for row in blueprint['paragraphs'] if row['paragraph_id'] == pid)
+        if (binding.get('blueprint_sha256') == blueprint['sha256'] and
+                binding.get('spec_sha256') == content_hash(spec) and
+                binding.get('requirement_sha256') == blueprint['requirements']['sha256'] and
+                binding.get('audience') == audience_binding(blueprint['requirements']) and
+                binding.get('local_design_sha256') == content_hash(_projection(blueprint, spec, pid)) and
+                binding.get('requirement_ids') == para.get('requirement_ids', []) and
+                binding.get('scope_ids') == para.get('scope_ids', []) and
+                binding.get('proposition_ids') == spec['proposition_order'] and
+                binding.get('request_sha256') == state['request_sha256']):
+            return True
+    return False
+
+
+def _validate_metadata(metadata):
+    require(isinstance(metadata, dict) and set(metadata) <= set(METADATA_FIELDS), 'unknown submission metadata field')
+    for key, value in metadata.items():
+        require(_text(value) or (isinstance(value, list) and bool(_unique_texts(value, key))),
+                'invalid metadata field: ' + key)
+    if 'visibility' in metadata:
+        require(metadata['visibility'] in ('private', 'blind-review', 'public'), 'invalid metadata visibility')
+
+
+def _verify_revision_history(records):
+    require(isinstance(records, list), 'revision history must be a list')
+    for revision, record in enumerate(records, 1):
+        _verify_version(record)
+        require(record['revision'] == revision, 'revision history gap or overwrite')
+
+
+def _verify_writing_state(state):
+    if 'requirements' in state['blueprint'] or state.get('design_history') or state.get('document_id'):
+        designs = _design_versions(state)
+    else:
+        designs = []
+    if 'requirements' in state['blueprint']:
+        brief = _verify_version(state['blueprint']['requirements'])
+        require(brief['original_request'] == state['request'] and brief['authority'] == state['authority'],
+                'restored writing requirements differ from request or authority')
+    for key in ('manuscript_versions', 'metadata_versions'):
+        _verify_revision_history(state.get(key, []))
+    for record in state.get('metadata_versions', []):
+        _validate_metadata(record['value'])
+    if designs:
+        for pid, row in state['paragraphs'].items():
+            bindings = [row.get('binding'), *(entry.get('binding') for entry in row.get('history', []))]
+            if isinstance(row.get('review'), dict):
+                bindings.append(row['review'].get('binding'))
+            for binding in bindings:
+                if isinstance(binding, dict) and 'local_design_sha256' in binding:
+                    require(_known_design_binding(state, pid, binding, designs), 'paragraph binding version absent or corrupt: ' + pid)
+    if state.get('document_id'):
+        _texts(state, ('document_id', 'task_id', 'run_id'), 'document identity')
+        require(state.get('manuscript_versions'), 'document identity requires a manuscript version')
+        for index, record in enumerate(state.get('manuscript_versions', [])):
+            value = record['value']
+            require(value['document_id'] == state['document_id'] and value['task_id'] == state['task_id'] and
+                    value['run_id'] == state['run_id'] and value['request_sha256'] == state['request_sha256'],
+                    'manuscript revision belongs to another research series')
+            require(value['parent_sha256'] == (state['manuscript_versions'][index - 1]['sha256'] if index else None),
+                    'manuscript parent revision differs')
+            raw = base64.b64decode(value['original_bytes'], validate=True)
+            require(manuscript_hashes(raw) == value['hashes'], 'manuscript version bytes differ')
+            for sid, source in value['sources'].items():
+                require(source['sha256'] == sha(source['text']), 'manuscript source version differs: ' + sid)
+            require(value['manuscript_sha256'] == value['hashes']['body_sha256'], 'manuscript identity hash differs')
+            require(any(value['design_sha256'] == row['blueprint']['sha256'] and
+                        value['design_snapshot_sha256'] == row['sha256'] for row in designs), 'manuscript design revision absent')
+            require(value['metadata_sha256'] is None or value['metadata_sha256'] in
+                    {row['sha256'] for row in state.get('metadata_versions', [])}, 'manuscript metadata revision absent')
+    else:
+        require(not state.get('manuscript_versions'), 'manuscript history requires a document identity')
+
+
 class ParagraphRun:
     """Mutable run state with immutable contract and review generations."""
 
     def __init__(self, state):
         self.state = state
         self._checkpoint_path = None
+        self._checkpoint_sha256 = None
+        self._loaded_path = None
 
     @classmethod
     def create(cls, *, run_id, request, authority, author_id, operation, blueprint, specifications,
                sources, rules, execution_kind='single-agent-sequential', original_paragraphs=None,
-               editable_ids=None, design_records=()):
+               editable_ids=None, design_records=(), brief=None):
         require(operation in OPERATIONS, 'operation requires a registered writing route')
         require(execution_kind in EXECUTION_KINDS, 'execution kind missing')
         require(all(_text(x) for x in (run_id, request, authority, author_id)), 'run identity or authority missing')
         sources = normalize_sources(sources)
+        if brief is not None:
+            contract = seal_requirements(brief, sources)
+            require(blueprint.get('requirements', contract) == contract, 'brief and blueprint requirements differ')
+            blueprint = {**blueprint, 'requirements': contract}
         blueprint = seal_blueprint(blueprint, sources)
+        if 'requirements' in blueprint:
+            adopted = _verify_version(blueprint['requirements'])
+            require(adopted['original_request'] == request and adopted['authority'] == authority,
+                    'writing requirements change the original request or authority')
+            require(blueprint['requirements']['revision'] == 1, 'new run requires first requirement revision')
         validate_rules(rules)
         ids = [p['paragraph_id'] for p in blueprint['paragraphs']]
         require([s.get('paragraph_id') for s in specifications] == ids, 'specification order or coverage differs')
@@ -640,6 +1058,8 @@ class ParagraphRun:
                 records[pid]['status'] = 'drafted'
                 records[pid]['writer'] = {'execution_kind': 'preserved-original', 'worker_id': author_id,
                                          'original_sha256': sha(original[pid])}
+                if 'requirements' in blueprint:
+                    records[pid]['writer']['credited_author'] = _verify_version(blueprint['requirements']).get('credited_author')
                 records[pid]['binding'] = run._binding(pid)
         return run
 
@@ -675,20 +1095,66 @@ class ParagraphRun:
         return (isinstance(result, dict) and result.get('valid') is True and
                 result.get('argument_sha256') == _argument_io().argument_sha256(self.state['blueprint']['argument_structure']))
 
+    def _archive_design(self):
+        snapshot = _current_design(self.state)
+        history = self.state.setdefault('design_history', [])
+        if not history or history[-1] != snapshot:
+            history.append(snapshot)
+
     def _binding(self, pid):
         row = self.state['paragraphs'][pid]
         source_ids = self._source_ids(pid)
-        return {'paragraph_id': pid, 'spec_sha256': row['spec_sha256'],
-                'blueprint_sha256': self.state['blueprint']['sha256'], 'rules_sha256': self.state['rules_sha256'],
-                'request_sha256': self.state['request_sha256'],
-                'sources': {key: self.state['sources'][key]['sha256'] for key in sorted(source_ids)},
-                'dependencies': {key: self.state['paragraphs'][key]['text_sha256'] for key in self._bp(pid)['depends_on']}}
+        binding = {'paragraph_id': pid, 'spec_sha256': row['spec_sha256'],
+                   'blueprint_sha256': self.state['blueprint']['sha256'], 'rules_sha256': self.state['rules_sha256'],
+                   'request_sha256': self.state['request_sha256'],
+                   'sources': {key: self.state['sources'][key]['sha256'] for key in sorted(source_ids)},
+                   'dependencies': {key: self.state['paragraphs'][key]['text_sha256'] for key in self._bp(pid)['depends_on']}}
+        blueprint = self.state['blueprint']
+        if 'requirements' in blueprint:
+            binding.update(requirement_sha256=blueprint['requirements']['sha256'],
+                           audience=audience_binding(blueprint['requirements']),
+                           local_design_sha256=content_hash(_projection(blueprint, row['spec'], pid)),
+                           requirement_ids=self._bp(pid).get('requirement_ids', []),
+                           scope_ids=self._bp(pid).get('scope_ids', []),
+                           proposition_ids=row['spec']['proposition_order'])
+        return binding
+
+    def _binding_matches(self, pid, binding):
+        current = self._binding(pid)
+        if binding == current:
+            return True
+        if not isinstance(binding, dict) or 'local_design_sha256' not in current:
+            return False
+        if any(binding.get(k) != current[k] for k in ('paragraph_id', 'rules_sha256', 'request_sha256',
+                                                       'sources', 'dependencies', 'local_design_sha256',
+                                                       'requirement_ids', 'scope_ids', 'proposition_ids')):
+            return False
+        return _known_design_binding(self.state, pid, binding)
+
+    def audience_diagnostics(self, paragraph_ids):
+        requirements = self.state['blueprint'].get('requirements')
+        if requirements is None:
+            return {}
+        return {**audience_binding(requirements),
+                'explanation_reasons': {pid: self._bp(pid)['audience_explanation_reason']
+                                        for pid in paragraph_ids if _text(self._bp(pid).get('audience_explanation_reason'))}}
+
+    def contract_binding(self, paragraph_id):
+        """Shared frozen requirement, audience, scope and proposition identity for sentence intent and review."""
+        return copy.deepcopy(self._binding(paragraph_id))
+
+    def binding_status(self, paragraph_id, binding):
+        current = self._binding_matches(paragraph_id, binding)
+        return {'current': current, 'known_version': current or _known_design_binding(self.state, paragraph_id, binding),
+                'paragraph_id': paragraph_id, 'binding': self.contract_binding(paragraph_id)}
 
     def _source_ids(self, pid):
         """Collect every source consumed by the paragraph's current contract."""
         row = self.state['paragraphs'][pid]
+        requirements = self.state['blueprint'].get('requirements')
+        experience = set(_verify_version(requirements).get('experience_source_ids', [])) if requirements else set()
         return ({item['source_id'] for item in row['spec']['required_content']} |
-                set(row['spec']['writing']['source_references']) | set(self._bp(pid)['source_ids']))
+                set(row['spec']['writing']['source_references']) | set(self._bp(pid)['source_ids']) | experience)
 
     def _current_draft(self, pid):
         row = self.state['paragraphs'][pid]
@@ -700,7 +1166,7 @@ class ParagraphRun:
                 binding = (row.get('assignment') or {}).get('payload', {}).get('binding')
         return (row['status'] in ('drafted', 'locally-reviewed', 'integrated', 'globally-reviewed') and
                 _text(row['text']) and row['text_sha256'] == sha(row['text']) and
-                row['spec_sha256'] == content_hash(row['spec']) and binding == self._binding(pid))
+                row['spec_sha256'] == content_hash(row['spec']) and self._binding_matches(pid, binding))
 
     def composition_context(self, paragraph_ids):
         """Retrieve selected completed prose and its current dependencies without mutation."""
@@ -733,16 +1199,18 @@ class ParagraphRun:
                     'composition paragraph requires current completed dependencies: ' + pid)
             if self.state['execution_kind'] == 'independent-subagent':
                 require(isinstance(review, dict) and review['result']['passed'] and
-                        review['binding'] == self._binding(pid) and review['text_sha256'] == row['text_sha256'],
+                        self._binding_matches(pid, review['binding']) and review['text_sha256'] == row['text_sha256'],
                         'selected independent paragraph review is not current: ' + pid)
             source_ids.update(self._source_ids(pid))
             paragraphs[pid] = {'text': row['text'], 'text_sha256': row['text_sha256'],
-                               'status': row['status'], 'binding': self._binding(pid),
+                               'status': row['status'], 'binding': copy.deepcopy(row.get('binding') or self._binding(pid)),
                                'specification': copy.deepcopy(row['spec'])}
         # Keep the original source/result metadata; the graph catalog adds defaults.
         sources = normalize_sources({sid: self.state['sources'][sid] for sid in sorted(source_ids)})
         context.pop('sources')
         return {'run_id': self.state['run_id'], 'request_sha256': self.state['request_sha256'],
+                **({'requirements': copy.deepcopy(blueprint['requirements']),
+                    'audience': audience_binding(blueprint['requirements'])} if 'requirements' in blueprint else {}),
                 'blueprint_sha256': blueprint['sha256'], 'rules_sha256': self.state['rules_sha256'],
                 'central_question': blueprint['central_question'], 'central_answer': blueprint['central_answer'],
                 'contribution': blueprint['contribution'], 'reader': blueprint['reader'],
@@ -775,6 +1243,10 @@ class ParagraphRun:
                                      if neighbor in self.state['paragraphs']},
                        'binding': self._binding(pid), 'original_text': self.state['original_paragraphs'].get(pid),
                        'required_return': {'paragraph_id': pid, 'text': 'Complete paragraph text', 'binding': self._binding(pid)}}
+            if 'requirements' in self.state['blueprint']:
+                payload['audience_review'] = audience_review(self.state['blueprint']['requirements'],
+                    explanation_reasons=[self._bp(pid)['audience_explanation_reason']]
+                    if _text(self._bp(pid).get('audience_explanation_reason')) else [])
             result.append(_task('writing:paragraph', payload, packet))
         return result
 
@@ -937,6 +1409,8 @@ class ParagraphRun:
         except ParagraphError as exc:
             result = {'passed': False, 'structural_errors': [str(exc)], 'semantic_review_performed': True,
                       'lexical_hits': len(hits)}
+        if 'requirements' in self.state['blueprint']:
+            result['audience_review'] = self.audience_diagnostics([pid])
         row['review'] = {'record': record, 'result': result, 'binding': binding, 'text_sha256': row['text_sha256']}
         row['status'] = 'locally-reviewed' if result['passed'] else 'drafted'
         row['instruction_delivery'].append({'state': 'checked', 'passed': result['passed'], 'event_id': record['event_id']})
@@ -1036,6 +1510,8 @@ class ParagraphRun:
         result = {'status': 'integrated' if passed and not value['findings'] else 'failed',
                   'text': manuscript, 'sha256': sha(manuscript), 'paragraph_ids': ids, 'paragraph_hashes': hashes,
                   'execution': record, 'findings': value['findings']}
+        if 'requirements' in self.state['blueprint']:
+            result['audience_review'] = self.audience_diagnostics(ids)
         if result['status'] == 'integrated':
             for pid in ids:
                 self.state['paragraphs'][pid]['status'] = 'integrated'
@@ -1085,7 +1561,8 @@ class ParagraphRun:
         for pid in affected:
             row = self.state['paragraphs'][pid]
             row['history'].append({'kind': kind, 'reason': reason, 'text': row['text'], 'text_sha256': row['text_sha256'],
-                                   'spec_sha256': row['spec_sha256'], 'writer': row['writer'], 'review': row['review']})
+                                   'spec_sha256': row['spec_sha256'], 'writer': row['writer'], 'review': row['review'],
+                                   'binding': copy.deepcopy(row.get('binding'))})
             row['review'] = None
             row['assignment'] = None
             row['binding'] = None
@@ -1148,6 +1625,8 @@ class ParagraphRun:
                 'proposition assigned to multiple paragraph owners')
         if content_hash(spec) == self.state['paragraphs'][pid]['spec_sha256']:
             return []
+        if 'requirements' in self.state['blueprint'] or self.state.get('document_id'):
+            self._archive_design()
         ids = self.invalidate('specification-change', [pid], reason='Paragraph contract changed.')
         self.state['paragraphs'][pid].update({'spec': copy.deepcopy(spec), 'spec_sha256': content_hash(spec), 'status': 'source-ready'})
         self._event('specification-updated', ids, spec_sha256=content_hash(spec))
@@ -1161,6 +1640,8 @@ class ParagraphRun:
         blueprint = seal_blueprint(blueprint)
         if blueprint['sha256'] == self.state['blueprint']['sha256']:
             return []
+        if 'requirements' in blueprint or self.state.get('document_id'):
+            self._archive_design()
         # A new global blueprint binds every local assessment to its revised graph.
         affected = self.invalidate('dependency-change', self.state['paragraphs'], reason='Blueprint dependency graph changed.')
         self.state['blueprint'] = blueprint
@@ -1171,7 +1652,7 @@ class ParagraphRun:
         """Apply the documented dependency update while preserving the old entry point."""
         return self.change_dependencies(pid, depends_on)
 
-    def update_blueprint(self, blueprint, specifications):
+    def update_blueprint(self, blueprint, specifications, *, summary=None, reason=None, unit_bindings=None):
         """Adopt a revised argument and contracts while retaining all manuscript bytes."""
         self._active()
         blueprint = seal_blueprint(blueprint, self.state['sources'])
@@ -1190,6 +1671,11 @@ class ParagraphRun:
                     require(spec[field] == old[field], 'blueprint change alters retained paragraph content')
         if blueprint == self.state['blueprint'] and all(s == self.state['paragraphs'][s['paragraph_id']]['spec'] for s in specifications):
             return []
+        if 'requirements' in blueprint or 'requirements' in self.state['blueprint']:
+            return self._update_writing_design(blueprint, specifications, summary=summary, reason=reason,
+                                               unit_bindings=unit_bindings or {})
+        if self.state.get('document_id'):
+            self._archive_design()
         affected = self.invalidate('argument-change', ids, reason='Adopted argument and blueprint changed.')
         self.state['blueprint'] = blueprint
         for spec in specifications:
@@ -1199,6 +1685,173 @@ class ParagraphRun:
                 row['status'] = 'source-ready'
         self._event('blueprint-updated', affected, blueprint_sha256=blueprint['sha256'])
         return affected
+
+    def _update_writing_design(self, blueprint, specifications, *, summary, reason, unit_bindings):
+        old = self.state['blueprint']
+        require('requirements' in old and 'requirements' in blueprint, 'cannot silently add or remove a versioned contract')
+        require(_text(summary) and _text(reason) and '\n' not in summary, 'design revision requires summary and reason')
+        _verify_writing_state(self.state)
+        require(old['sha256'] == blueprint['sha256'] or old['version'] != blueprint['version'],
+                'revised design requires a new version label')
+        old_req, new_req = old['requirements'], blueprint['requirements']
+        old_brief, new_brief = _verify_version(old_req), _verify_version(new_req)
+        require(old_brief['original_request'] == new_brief['original_request'] and
+                old_brief['authority'] == new_brief['authority'], 'requirement update changes original request or authority')
+        if old_req != new_req:
+            require(new_req['revision'] == old_req['revision'] + 1 and old_brief != new_brief,
+                    'requirement update must append the next changed revision')
+        old_by_id = _rows_by_id(old_brief.get('requirements', []), 'item_id', 'old requirements')
+        new_by_id = _rows_by_id(new_brief.get('requirements', []), 'item_id', 'new requirements')
+        changed_req = sorted(k for k in set(old_by_id) | set(new_by_id) if old_by_id.get(k) != new_by_id.get(k))
+        specs = {spec['paragraph_id']: spec for spec in specifications}
+        changed = [pid for pid, spec in specs.items()
+                   if _projection(old, self.state['paragraphs'][pid]['spec'], pid) != _projection(blueprint, spec, pid)]
+        graph_change = old['argument_structure'] != blueprint['argument_structure']
+        if graph_change:
+            changed = list(specs)
+        scientific_fields = ('scope_items', 'evidence_constraints')
+        scientific_spec_fields = ('central_proposition', 'required_content', 'scope', 'terminology', 'supporting_propositions')
+        research_reassessment = (graph_change or any(old[k] != blueprint[k] for k in
+            ('central_question', 'central_answer', 'definitions', 'quantities', 'conditions')) or
+            any(old_brief.get(k) != new_brief.get(k) for k in scientific_fields) or
+            any((old_by_id.get(k) or {}).get('kind') == 'content' or (new_by_id.get(k) or {}).get('kind') == 'content'
+                for k in changed_req) or
+            any(any(self.state['paragraphs'][pid]['spec'].get(k) != specs[pid].get(k) for k in scientific_spec_fields)
+                for pid in specs))
+        stale_units = []
+        for uid, binding in unit_bindings.items():
+            require(_text(uid) and isinstance(binding, dict) and binding.get('paragraph_id') in specs and
+                    _known_design_binding(self.state, binding['paragraph_id'], binding), 'unit binding version is absent or corrupt: ' + uid)
+            if not self._binding_matches(binding['paragraph_id'], binding):
+                stale_units.append(uid)
+        old_design_hash = _current_design(self.state)['sha256']
+        self._archive_design()
+        # Invalidate before replacing the design; defer checkpoint until the whole transition is complete.
+        checkpoint = self._checkpoint_path
+        self._checkpoint_path = None
+        try:
+            affected = self.invalidate('argument-change' if research_reassessment else 'specification-change',
+                                       changed, reason=reason) if changed else []
+            self.state['blueprint'] = blueprint
+            for pid, spec in specs.items():
+                self.state['paragraphs'][pid].update(spec=copy.deepcopy(spec), spec_sha256=content_hash(spec))
+            self.state['sections'] = {}
+            self.state['manuscript'] = None
+            self.state['publication_status'] = 'incomplete'
+            for pid, row in self.state['paragraphs'].items():
+                if pid not in affected and row['status'] in ('integrated', 'globally-reviewed'):
+                    row['status'] = 'locally-reviewed' if row.get('review') else 'drafted'
+                if pid not in affected and row['status'] == 'assigned':
+                    row['assignment'] = None
+                    row['status'] = 'source-ready'
+            result = {'affected_paragraph_ids': affected,
+                      'affected_unit_ids': sorted(uid for uid, binding in unit_bindings.items()
+                                                  if binding['paragraph_id'] in affected or uid in stale_units),
+                      'stale_unit_ids': sorted(stale_units),
+                      'changed_requirement_ids': changed_req, 'research_reassessment': research_reassessment,
+                      'old_design_sha256': old['sha256'], 'design_sha256': blueprint['sha256'],
+                      'old_design_snapshot_sha256': old_design_hash, 'design_snapshot_sha256': _current_design(self.state)['sha256'],
+                      'old_requirement_sha256': old_req['sha256'], 'requirement_sha256': new_req['sha256']}
+            self._event('writing-design-updated', affected, version_summary=summary, reason=reason, **result)
+        finally:
+            self._checkpoint_path = checkpoint
+        if checkpoint is not None:
+            self.save(checkpoint)
+        return result
+
+    def update_requirements(self, brief, blueprint, specifications, *, summary, reason, unit_bindings=None):
+        previous = self.state['blueprint']['requirements']
+        require(blueprint.get('requirements', previous) == previous, 'revised design refers to stale requirement version')
+        if brief == previous['value']:
+            candidate = previous
+        else:
+            candidate = seal_requirements(brief, self.state['sources'], revision=previous['revision'] + 1,
+                                          summary=summary, reason=reason)
+        design = {**blueprint, 'requirements': candidate}
+        if design != self.state['blueprint']:
+            require(design['version'] != self.state['blueprint']['version'], 'revised design requires a new version label')
+        result = self.update_blueprint(design, specifications, summary=summary, reason=reason, unit_bindings=unit_bindings)
+        if result == []:
+            digest = self.state['blueprint']['sha256']
+            snapshot = _current_design(self.state)['sha256']
+            return {'affected_paragraph_ids': [], 'affected_unit_ids': [], 'stale_unit_ids': [], 'changed_requirement_ids': [],
+                    'research_reassessment': False, 'old_design_sha256': digest, 'design_sha256': digest,
+                    'old_design_snapshot_sha256': snapshot, 'design_snapshot_sha256': snapshot,
+                    'old_requirement_sha256': previous['sha256'], 'requirement_sha256': previous['sha256']}
+        return result
+
+    def update_metadata(self, metadata, *, summary=None, reason=None):
+        _validate_metadata(metadata)
+        versions = self.state.setdefault('metadata_versions', [])
+        if versions and versions[-1]['value'] == metadata:
+            return copy.deepcopy(versions[-1])
+        record = _versioned(metadata, len(versions) + 1, summary=summary, reason=reason)
+        versions.append(record)
+        self._event('metadata-updated', [], revision=record['revision'], metadata_sha256=record['sha256'],
+                    version_summary=summary, reason=reason)
+        return copy.deepcopy(record)
+
+    def submission_metadata(self, *, blind=True, fields=None, revision=None):
+        versions = self.state.get('metadata_versions', [])
+        require(versions, 'no submission metadata')
+        revision = len(versions) if revision is None else revision
+        require(type(revision) is int and 0 < revision <= len(versions), 'metadata revision absent')
+        record = versions[revision - 1]
+        value = copy.deepcopy(_verify_version(record))
+        chosen = set(METADATA_FIELDS if fields is None else fields)
+        # Disclosure and preregistration can identify authors too; disclose only in explicitly nonblind output.
+        if blind:
+            chosen -= {'authors', 'acknowledgments', 'preregistration', 'disclosure'}
+        return {key: item for key, item in value.items() if key in chosen}
+
+    def record_manuscript(self, raw, *, task_id, document_id=None, summary=None, reason=None, parent_sha256=None):
+        require(_text(task_id), 'research task identity required')
+        existing_id = self.state.get('document_id')
+        document_id = document_id or existing_id or content_hash([task_id, self.state['run_id'], self.state['request_sha256']])
+        require(_text(document_id) and re.fullmatch(r'[A-Za-z0-9_-]+', document_id), 'invalid document ID')
+        require(existing_id is None or (document_id == existing_id and task_id == self.state['task_id']),
+                'manuscript belongs to another research series')
+        versions = self.state.get('manuscript_versions', [])
+        hashes = manuscript_hashes(raw)
+        source_snapshot = copy.deepcopy(self.state['sources'])
+        design_sha256 = _current_design(self.state)['sha256']
+        if (versions and versions[-1]['value']['hashes'] == hashes and versions[-1]['value']['sources'] == source_snapshot
+                and versions[-1]['value']['design_snapshot_sha256'] == design_sha256):
+            require(parent_sha256 in (None, versions[-1]['sha256']), 'stale manuscript parent')
+            return self.document_identity()
+        require(parent_sha256 == (versions[-1]['sha256'] if versions else None), 'stale or absent manuscript parent')
+        metadata = self.state.get('metadata_versions', [])
+        record = _versioned({'document_id': document_id, 'task_id': task_id, 'run_id': self.state['run_id'],
+            'request_sha256': self.state['request_sha256'], 'parent_sha256': parent_sha256,
+            'manuscript_sha256': hashes['body_sha256'], 'hashes': hashes,
+            'original_bytes': base64.b64encode(raw).decode('ascii'), 'sources': source_snapshot,
+            'design_sha256': self.state['blueprint']['sha256'], 'design_snapshot_sha256': design_sha256,
+            'metadata_sha256': metadata[-1]['sha256'] if metadata else None},
+            len(versions) + 1, summary=summary, reason=reason)
+        self.state.update(document_id=document_id, task_id=task_id, manuscript_versions=versions + [record])
+        self._event('manuscript-version', [], revision=record['revision'], revision_sha256=record['sha256'],
+                    version_summary=summary, reason=reason)
+        return self.document_identity()
+
+    def manuscript_snapshot(self, revision=None):
+        """Return the hash-verified immutable revision, including raw original and admitted source copies."""
+        versions = self.state.get('manuscript_versions', [])
+        require(versions, 'no registered manuscript version')
+        revision = len(versions) if revision is None else revision
+        require(type(revision) is int and 0 < revision <= len(versions), 'manuscript revision absent')
+        record = versions[revision - 1]
+        _verify_version(record)
+        return copy.deepcopy(record)
+
+    def document_identity(self, revision=None):
+        record = self.manuscript_snapshot(revision)
+        revision = record['revision']
+        value = record['value']
+        return {'document_id': value['document_id'], 'run_id': value['run_id'], 'revision': revision,
+                'manuscript_sha256': value['manuscript_sha256'], 'revision_sha256': record['sha256'],
+                'hashes': copy.deepcopy(value['hashes']), 'task_id': value['task_id'],
+                'request_sha256': value['request_sha256'], 'parent_sha256': value['parent_sha256'],
+                'design_sha256': value['design_sha256'], 'design_snapshot_sha256': value['design_snapshot_sha256']}
 
     def packet(self, *, target='message://final', text=None, compact=None):
         require(self.state['manuscript'] is not None, 'global integration missing')
@@ -1214,25 +1867,38 @@ class ParagraphRun:
         return result
 
     def save(self, path):
-        path = Path(path)
+        path = Path(path).absolute()
         path.parent.mkdir(parents=True, exist_ok=True)
         require(not path.is_symlink(), 'state path is a symlink')
+        _verify_writing_state(self.state)
         value = {'sha256': content_hash(self.state), 'state': self.state}
-        temporary = None
-        try:
-            with tempfile.NamedTemporaryFile(dir=path.parent, prefix='.' + path.name, mode='wb', delete=False) as stream:
-                temporary = Path(stream.name)
-                stream.write(canonical(value)); stream.flush(); os.fsync(stream.fileno())
-            os.replace(temporary, path)
-            temporary = None
+        with _state_io().locked(path):
+            if path.exists():
+                prior = json.loads(path.read_text(encoding='utf-8'))
+                require(prior.get('sha256') == content_hash(prior.get('state')), 'existing state checksum differs')
+                expected = self._checkpoint_sha256 if self._loaded_path == path else None
+                require(prior['sha256'] == value['sha256'] or prior['sha256'] == expected,
+                        'state changed since load; refuse stale overwrite')
+                for key in ('design_history', 'manuscript_versions', 'metadata_versions'):
+                    history = prior['state'].get(key, [])
+                    require(self.state.get(key, [])[:len(history)] == history, 'immutable history overwritten: ' + key)
+                if 'requirements' in prior['state']['blueprint'] or prior['state'].get('document_id'):
+                    previous_design = _current_design(prior['state'])
+                    require(previous_design == _current_design(self.state) or
+                            previous_design in self.state.get('design_history', []),
+                            'prior design must be retained before an update')
+                if prior['state'].get('document_id'):
+                    require(self.state.get('document_id') == prior['state']['document_id'] and
+                            self.state.get('task_id') == prior['state']['task_id'], 'document series overwritten')
+            if not path.exists() or prior['sha256'] != value['sha256']:
+                _atomic_save(path, canonical(value))
             self._checkpoint_path = path
-        finally:
-            if temporary is not None:
-                temporary.unlink(missing_ok=True)
+            self._loaded_path = path
+            self._checkpoint_sha256 = value['sha256']
 
     @classmethod
     def load(cls, path, *, resume=True):
-        path = Path(path)
+        path = Path(path).absolute()
         require(path.is_file() and not path.is_symlink(), 'state file missing or symlink')
         value = json.loads(path.read_text(encoding='utf-8'))
         require(isinstance(value, dict) and value.get('sha256') == content_hash(value.get('state')), 'state checksum differs')
@@ -1250,11 +1916,208 @@ class ParagraphRun:
                 validate_execution_record(row['writer'], execution_kind=state['execution_kind'], author_id=state['author_id'])
             if row.get('review'):
                 validate_execution_record(row['review']['record'], execution_kind=state['execution_kind'])
+        _verify_writing_state(state)
         run = cls(state)
+        run._checkpoint_path = path if resume else None
+        run._checkpoint_sha256 = value['sha256']
+        run._loaded_path = path
         if resume:
-            run._checkpoint_path = path
             run._event('resumed', state['paragraphs'], instruction_context=instruction_packet(state['request'], state['rules'], event='task-resume'))
         return run
+
+
+# Index contains references only. ParagraphRun owns the manuscript and version history.
+WRITING_INDEX = 'work/writing/index.json'
+
+
+def _private_path(root, relative):
+    relative = _state_io().relative(root, relative, exists=False)
+    require(Path(relative).parts[0] == 'work', 'writing records must be inside project work/')
+    for candidate in (relative, Path(relative).with_suffix('.lock').as_posix()):
+        _state_io().relative(root, candidate, exists=False)
+        checked = subprocess.run(['git', '-C', str(root), 'check-ignore', '-q', '--', candidate], capture_output=True)
+        require(checked.returncode == 0, 'writing record path is not git-ignored: ' + candidate)
+    return root / relative
+
+
+def _document_path(root, document_id):
+    require(_text(document_id) and re.fullmatch(r'[A-Za-z0-9_-]+', document_id), 'invalid document ID')
+    return _private_path(root, 'work/writing/' + document_id + '/paragraph-state.json')
+
+
+@contextmanager
+def _index_lock(path):
+    """state.locked is nonblocking; retry briefly on independent concurrent writers."""
+    for attempt in range(100):
+        lock = _state_io().locked(path)
+        try:
+            lock.__enter__()
+        except ValueError as exc:
+            if 'State writer active' not in str(exc) or attempt == 99:
+                raise
+            time.sleep(.02)
+        else:
+            break
+    try:
+        yield
+    finally:
+        lock.__exit__(None, None, None)
+
+
+def _read_document_index(path):
+    if not path.exists():
+        return {}
+    value = json.loads(path.read_text(encoding='utf-8'))
+    require(isinstance(value, dict), 'writing index must be an object')
+    records = value.get('records')
+    require(isinstance(records, dict) and value.get('sha256') == content_hash(records), 'writing index checksum differs')
+    paths = set()
+    for docid, row in records.items():
+        require(isinstance(row, dict) and set(row) == {'document_id', 'relative_path', 'run_id', 'revision', 'manuscript_sha256'},
+                'writing index entry fields differ')
+        _texts(row, ('document_id', 'relative_path', 'run_id', 'manuscript_sha256'), 'writing index')
+        require(docid == row['document_id'] and row['relative_path'] not in paths and
+                type(row['revision']) is int and row['revision'] > 0, 'writing index identity conflict')
+        paths.add(row['relative_path'])
+    return records
+
+
+def _write_document_index(path, records):
+    _atomic_save(path, canonical({'records': records, 'sha256': content_hash(records)}))
+
+
+def list_documents(root):
+    root = Path(root).resolve(strict=True)
+    path = _private_path(root, WRITING_INDEX)
+    records = _read_document_index(path)
+    for row in records.values():
+        _state_io().relative(root, row['relative_path'], exists=False)
+        _document_path(root, row['document_id'])
+    return list(copy.deepcopy(records).values())
+
+
+def _registered_document(root, document_id):
+    root = Path(root).resolve(strict=True)
+    path = _private_path(root, WRITING_INDEX)
+    entry = _read_document_index(path).get(document_id)
+    require(entry is not None, 'document is not registered')
+    run = ParagraphRun.load(_document_path(root, document_id), resume=False)
+    identity = run.document_identity(entry['revision'])
+    require(all(identity[key] == entry[key] for key in ('document_id', 'run_id', 'revision', 'manuscript_sha256')),
+            'registered identity differs from saved revision')
+    return entry, run
+
+
+def open_document(root, document_id, *, resume=False):
+    _, run = _registered_document(root, document_id)
+    if resume:
+        run._checkpoint_path = run._loaded_path
+        run._event('resumed', run.state['paragraphs'], instruction_context=instruction_packet(
+            run.state['request'], run.state['rules'], event='task-resume'))
+    return run
+
+
+def register_document(root, manuscript_path, run, *, task_id, document_id=None, expected=None,
+                      summary=None, reason=None):
+    """Register or advance an explicit private writing record; compare index entry under lock.
+
+    A failed index replace leaves the previous referenced revision valid in the same run.
+    Rename uses the same identity plus the exact previously observed entry.
+    """
+    root = Path(root).resolve(strict=True)
+    relative = _state_io().relative(root, manuscript_path)
+    index = _private_path(root, WRITING_INDEX)
+    with _index_lock(index):
+        records = _read_document_index(index)
+        by_path = next((row for row in records.values() if row['relative_path'] == relative), None)
+        docid = document_id or run.state.get('document_id') or (by_path or {}).get('document_id') or content_hash([task_id, run.state['run_id'], run.state['request_sha256']])
+        previous = records.get(docid)
+        require(by_path is None or by_path['document_id'] == docid, 'manuscript path belongs to another document')
+        path = _document_path(root, docid)
+        require(not (root / relative).is_relative_to(index.parent), 'manuscript path is a private writing record')
+        raw = (root / relative).read_bytes()
+        if path.exists():
+            saved = ParagraphRun.load(path, resume=False)
+            require(saved.state['run_id'] == run.state['run_id'] and saved.state['request_sha256'] == run.state['request_sha256']
+                    and saved.state['task_id'] == task_id, 'document ID belongs to another research series')
+            if previous:
+                old_identity = saved.document_identity(previous['revision'])
+                require(old_identity['manuscript_sha256'] == previous['manuscript_sha256'], 'registered version differs')
+                if (previous['relative_path'] == relative and old_identity['hashes'] == manuscript_hashes(raw)
+                        and saved.state['manuscript_versions'][previous['revision'] - 1]['value']['sources'] == run.state['sources']
+                        and saved.state['manuscript_versions'][previous['revision'] - 1]['value']['design_snapshot_sha256'] == _current_design(run.state)['sha256']
+                        and (expected is None or expected == previous)):
+                    return copy.deepcopy(previous)
+                require(expected == previous, 'registration changed since read; supply current index entry')
+            else:
+                require(expected is None, 'document is no longer registered')
+            # Reuse the persisted owner; never replace newer history with an old in-memory run.
+            if run._loaded_path == path and run._checkpoint_sha256 == saved._checkpoint_sha256:
+                require(run.state.get('manuscript_versions') == saved.state.get('manuscript_versions'),
+                        'registration must advance from saved manuscript history')
+            else:
+                require(run.state['sources'] == saved.state['sources'] and
+                        _current_design(run.state)['sha256'] == _current_design(saved.state)['sha256'],
+                        'reload the saved writing record before advancing it')
+                run = saved
+        else:
+            require(previous is None and expected is None, 'registered document state missing or stale')
+        parent = run.document_identity()['revision_sha256'] if run.state.get('manuscript_versions') else None
+        # No auto-checkpoint before index lock and all conflict checks.
+        run._checkpoint_path = None
+        identity = run.record_manuscript(raw, task_id=task_id, document_id=docid,
+                                         parent_sha256=parent, summary=summary, reason=reason)
+        run.save(path)
+        require((root / relative).read_bytes() == raw, 'manuscript changed during registration')
+        entry = {key: identity[key] for key in ('document_id', 'run_id', 'revision', 'manuscript_sha256')}
+        entry['relative_path'] = relative
+        records[docid] = entry
+        _write_document_index(index, records)
+        return copy.deepcopy(entry)
+
+
+def unregister_document(root, document_id, *, expected):
+    """Unlink an index entry with CAS; retain manuscript and every version."""
+    root = Path(root).resolve(strict=True)
+    index = _private_path(root, WRITING_INDEX)
+    with _index_lock(index):
+        records = _read_document_index(index)
+        require(document_id in records and records[document_id] == expected, 'registration changed since read')
+        del records[document_id]
+        _write_document_index(index, records)
+
+
+def document_catalog_reference(root, document_id):
+    """Return the existing task/catalog-style path and content version reference."""
+    root = Path(root).resolve(strict=True)
+    entry, run = _registered_document(root, document_id)
+    identity = run.document_identity(entry['revision'])
+    path = _document_path(root, document_id).relative_to(root).as_posix()
+    return {**identity, 'id': document_id, 'kind': 'writing-record', 'path': path,
+            'content_version': identity['revision_sha256'],
+            'source_reference': {'path': path, 'keys': ['state', 'manuscript_versions', entry['revision'] - 1],
+                                 'content_version': identity['revision_sha256']}}
+
+
+def save_draft(root, relative_path, raw, revision, *, edit_target=None, expected_bytes_sha256=None):
+    """Write a distinct draft-rN by default; edit original only when explicitly bound."""
+    root = Path(root).resolve(strict=True)
+    relative = _state_io().relative(root, relative_path)
+    path = root / relative
+    manuscript_hashes(raw)
+    require(type(revision) is int and revision > 0, 'invalid draft revision')
+    if edit_target is None:
+        output = path.with_name(path.stem + '-draft-r' + str(revision) + path.suffix)
+        # Publish a complete file without replacing an existing draft.
+        _atomic_save(output, raw, exclusive=True)
+    else:
+        require(_state_io().relative(root, edit_target) == relative and
+                sha(path.read_bytes()) == expected_bytes_sha256, 'explicit edit target or original version differs')
+        with _state_io().locked(path):
+            require(sha(path.read_bytes()) == expected_bytes_sha256, 'edit target changed')
+            _atomic_save(path, raw)
+        output = path
+    return {'relative_path': output.relative_to(root).as_posix(), **manuscript_hashes(raw)}
 
 
 def validate_packet(packet, candidate_text=None, text_artifacts=None, *, observe=None):
@@ -1270,6 +2133,7 @@ def validate_packet(packet, candidate_text=None, text_artifacts=None, *, observe
         blueprint = packet['blueprint']
         sources = normalize_sources(packet['sources'])
         require(blueprint['sha256'] == validate_blueprint(blueprint, sources), 'packet blueprint differs')
+        _verify_writing_state(packet)
         ids = [p['paragraph_id'] for p in blueprint['paragraphs']]
         require(set(ids) == set(packet['paragraphs']), 'packet paragraph coverage differs')
         execution_kind = packet['execution_kind']
@@ -1360,13 +2224,14 @@ def validate_packet(packet, candidate_text=None, text_artifacts=None, *, observe
                     require(writer_task['operation'] in ('writing:section-integrate', 'writing:manuscript-integrate') and
                             original_draft.get('paragraphs', {}).get(pid) == row['text'],
                             'paragraph edit differs from integrator original return')
-            require(row['review'] and row['review']['binding'] == run._binding(pid), 'paragraph review binding differs')
+            require(row['review'] and run._binding_matches(pid, row['review']['binding']), 'paragraph review binding differs')
             review = row['review']['record']
             original_review = validate_execution_record(review, execution_kind=execution_kind, observe=observe)
             review_task, _ = _record_parts(review)
             payload = review_task['payload']
             require(review_task['operation'] == 'writing:paragraph-review' and payload.get('text') == row['text'] and
-                    payload.get('specification') == row['spec'] and payload.get('binding') == run._binding(pid),
+                    content_hash(payload.get('specification')) == row['review']['binding']['spec_sha256'] and
+                    payload.get('binding') == row['review']['binding'],
                     'local review assignment differs from current paragraph')
             require(review_task['instruction_context'] == instruction_packet(packet['request'], packet['rules'], paragraph_id=pid),
                     'local reviewer did not receive the adopted instructions')
@@ -1374,8 +2239,8 @@ def validate_packet(packet, candidate_text=None, text_artifacts=None, *, observe
                     'local review source assignment differs')
             if execution_kind == 'independent-subagent':
                 require(review['worker_id'] != writer['worker_id'], 'local independent reviewer is the paragraph writer')
-            require(original_review.get('binding') == run._binding(pid), 'local original review binding differs')
-            result = validate_local_review(original_review, row['spec'], row['text'], sources,
+            require(original_review.get('binding') == row['review']['binding'], 'local original review binding differs')
+            result = validate_local_review(original_review, payload['specification'], row['text'], sources,
                                            scan_paragraph(row['text'], packet['rules']['dictionary']))
             require(result['passed'], 'paragraph local review failed: ' + pid)
             if pid not in packet['editable_ids']:
@@ -1484,7 +2349,7 @@ def execute_operation(run, operation, host, observe, *, paragraph_id=None, secti
     reviews = {}
     for pid in ids:
         row = run.state['paragraphs'][pid]
-        if row.get('review') and row['review']['result']['passed'] and row['review']['binding'] == run._binding(pid):
+        if row.get('review') and row['review']['result']['passed'] and run._binding_matches(pid, row['review']['binding']):
             review = copy.deepcopy(row['review'])
         else:
             review = run.review(pid, host, observe)
@@ -1538,13 +2403,39 @@ def main(argv=None):
     execute.add_argument('--output', type=Path)
     update = sub.add_parser('update')
     update.add_argument('--state', type=Path, required=True)
-    update.add_argument('--kind', choices=('sources', 'rules', 'specification', 'blueprint', 'dependencies'), required=True)
+    update.add_argument('--kind', choices=('sources', 'rules', 'specification', 'blueprint', 'dependencies', 'requirements', 'metadata'), required=True)
     update.add_argument('--input', type=Path, required=True)
     packet = sub.add_parser('packet')
     packet.add_argument('--state', type=Path, required=True)
     packet.add_argument('--target', default='message://final')
     packet.add_argument('--output', type=Path, required=True)
+    registry = sub.add_parser('documents')
+    registry.add_argument('--root', type=Path, required=True)
+    registry.add_argument('--action', choices=('register', 'list', 'unregister', 'identity'), required=True)
+    registry.add_argument('--state', type=Path)
+    registry.add_argument('--manuscript')
+    registry.add_argument('--task-id')
+    registry.add_argument('--document-id')
+    registry.add_argument('--expected', type=Path, help='Previously read index entry JSON')
+    registry.add_argument('--summary')
+    registry.add_argument('--reason')
     args = parser.parse_args(argv)
+    if args.command == 'documents':
+        expected = json.loads(args.expected.read_text(encoding='utf-8')) if args.expected else None
+        if args.action == 'list':
+            result = list_documents(args.root)
+        elif args.action == 'register':
+            require(args.state and args.manuscript and args.task_id, 'registration requires state, manuscript and task ID')
+            result = register_document(args.root, args.manuscript, ParagraphRun.load(args.state, resume=False),
+                                       task_id=args.task_id, document_id=args.document_id, expected=expected,
+                                       summary=args.summary, reason=args.reason)
+        elif args.action == 'unregister':
+            unregister_document(args.root, args.document_id, expected=expected)
+            result = {'unregistered': args.document_id}
+        else:
+            result = document_catalog_reference(args.root, args.document_id)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
     if args.command == 'check-packet':
         result = validate_packet(json.loads(args.packet.read_text()), args.candidate.read_text())
         print(json.dumps(result, ensure_ascii=False, indent=2))
@@ -1600,13 +2491,19 @@ def main(argv=None):
         value = json.loads(args.input.read_text(encoding='utf-8'))
         methods = {'sources': run.update_sources, 'rules': run.update_rules, 'specification': run.update_specification}
         if args.kind == 'blueprint':
-            affected = run.update_blueprint(value['blueprint'], value['specifications'])
+            affected = run.update_blueprint(value['blueprint'], value['specifications'], summary=value.get('summary'),
+                                            reason=value.get('reason'), unit_bindings=value.get('unit_bindings'))
+        elif args.kind == 'requirements':
+            affected = run.update_requirements(value['brief'], value['blueprint'], value['specifications'],
+                summary=value['summary'], reason=value['reason'], unit_bindings=value.get('unit_bindings'))
+        elif args.kind == 'metadata':
+            affected = run.update_metadata(value['metadata'], summary=value.get('summary'), reason=value.get('reason'))
         elif args.kind == 'dependencies':
             affected = run.update_dependencies(value['paragraph_id'], value['depends_on'])
         else:
             affected = methods[args.kind](value)
         run.save(args.state)
-        print(json.dumps({'affected_paragraph_ids': affected, 'state': str(args.state)}))
+        print(json.dumps({**(affected if isinstance(affected, dict) else {'affected_paragraph_ids': affected}), 'state': str(args.state)}))
     elif args.command == 'packet':
         args.output.parent.mkdir(parents=True, exist_ok=True)
         result = run.packet(target=args.target, compact=True)

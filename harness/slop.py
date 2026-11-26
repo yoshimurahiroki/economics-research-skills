@@ -58,14 +58,27 @@ ENVIRONMENT = re.compile(
     r'\\begin[ \t]*\{((?:align(?:at|ed|edat)?|array|displaymath|eqnarray|equation|flalign|gather(?:ed)?|'
     r'math|multline|split|cases|[bpvBV]?matrix|verbatim|Verbatim|lstlisting|minted)\*?)\}'
 )
+ACADEMIC_TOKEN = re.compile(TOKEN.pattern.replace(r'|(?P<url>',
+    r'|(?P<html_comment>(?s:<!--.*?-->|<\?.*?\?>)|<![A-Za-z][^>]*>)'
+    r'|(?P<html_tag></?[A-Za-z][A-Za-z0-9:.-]*(?:\s+(?:[^\"\'<>]|\"[^\"]*\"|\'[^\']*\')*)?\s*/?>)'
+    r'|(?P<doi>(?<![A-Za-z0-9_/])(?:doi:[ \t]*)?10\.\d{4,9}/[A-Za-z0-9._;()/:+\-]+)'
+    r'|(?P<footnote_ref>\[\^[^\]\r\n]+\])|(?P<url>'), TOKEN.flags)
+ACADEMIC_ENVIRONMENT = re.compile(ENVIRONMENT.pattern.replace('minted)',
+    'minted|tabularx?|longtable|table|quote|quotation)'))
 QUOTES = {'“': '”', '‘': '’', '「': '」', '『': '』', '«': '»', '‹': '›', '"': '"', "'": "'"}
 
 
-def inspect_source(path, source, policy):
+@lru_cache(maxsize=1)
+def local_checks_module():
     scanner = next(path for path in (HERE / 'local_checks.py', HERE / 'LOCAL_CHECKS.py') if path.is_file())
     spec = importlib.util.spec_from_file_location('ers_slop_inspector', scanner)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    return module
+
+
+def inspect_source(path, source, policy):
+    module = local_checks_module()
     remaining = [rule for rule in policy['rules'] if 'feature' not in rule or rule['action'] == 'review']
     exemptions = prose_exemptions(source, policy, inspect=True)
     return [hit for hit in module.scan({path.name: source.encode('utf-8')},
@@ -108,13 +121,13 @@ def group_end(source, start):
     return start
 
 
-def tex_end(source, start, end):
+def tex_end(source, start, end, *, academic=False):
     command = source[start:end]
     if command in (r'\[', r'\('):
         closer = r'\]' if command == r'\[' else r'\)'
         close = source.find(closer, end)
         return close + len(closer) if close >= 0 else end
-    environment = ENVIRONMENT.match(source, start)
+    environment = (ACADEMIC_ENVIRONMENT if academic else ENVIRONMENT).match(source, start)
     if environment:
         closer = re.compile(r'\\end[ \t]*\{' + re.escape(environment[1]) + r'\}')
         close = closer.search(source, environment.end())
@@ -135,7 +148,7 @@ def tex_end(source, start, end):
         end = close
 
 
-def token_end(source, token):
+def token_end(source, token, *, academic=False):
     start, end = token.span()
     value, kind = token.group(), token.lastgroup
     if kind == 'header':
@@ -165,7 +178,7 @@ def token_end(source, token):
         amount = re.compile(r'\$[ \t]*[−+-]?\d(?:[\d,]*\d)?(?:\.\d+)?').match(source, start)
         return amount.end() if amount else start
     if kind == 'tex':
-        return tex_end(source, start, end)
+        return tex_end(source, start, end, academic=academic)
     if kind == 'quote':
         closer = re.escape(QUOTES[value])
         if value in ("'", '"'):
@@ -180,11 +193,14 @@ def token_end(source, token):
     return end
 
 
-def protected_spans(source, policy):
+def protection_records(source, policy, *, academic=True):
+    """Lexical intervals and reasons, in the supplied text's character coordinates."""
     spans = []
     cursor = 0
-    while token := TOKEN.search(source, cursor):
-        end = token_end(source, token)
+    tokenizer = ACADEMIC_TOKEN if academic else TOKEN
+    environment_pattern = ACADEMIC_ENVIRONMENT if academic else ENVIRONMENT
+    while token := tokenizer.search(source, cursor):
+        end = token_end(source, token, academic=academic)
         if token.lastgroup == 'block_quote' and policy.get('sourced_block_quotes'):
             after = re.match(r'\n(?:[ \t]*\n)?([^\n]+)', source[end:])
             attribution = after[1] if after else ''
@@ -193,17 +209,49 @@ def protected_spans(source, policy):
                 cursor = token.start() + token.group().find('>') + 1
                 continue
         if end > token.start():
-            spans.append((token.start(), end))
+            kind = token.lastgroup
+            if academic and kind == 'dollars' and source[end - 1:end] != '$':
+                kind = 'quantity'
+            if kind == 'tex':
+                environment = environment_pattern.match(source, token.start())
+                name = token.group().lstrip('\\').rstrip('*')
+                if environment:
+                    env = environment[1].rstrip('*')
+                    kind = ('table' if env.startswith(('tabular', 'table', 'longtable')) else
+                            'quote' if env in ('quote', 'quotation') else
+                            'code' if env in ('verbatim', 'Verbatim', 'lstlisting', 'minted') else 'math')
+                elif name in ('[', '('):
+                    kind = 'math'
+                elif name in ('verb',):
+                    kind = 'code'
+                elif name in ('footnote', 'footnotetext', 'footnotemark'):
+                    kind = 'tex_footnote'
+                elif name in ('section', 'subsection', 'subsubsection', 'paragraph', 'chapter', 'title',
+                              'emph', 'textbf', 'textit', 'textnormal', 'textsc', 'textsf', 'textrm', 'caption'):
+                    kind = 'tex_markup'
+                else:
+                    kind = 'tex_hidden'
+            spans.append((token.start(), end, kind))
+            # A visible TeX argument or table/quotation environment can contain
+            # further invisible material. Its outer legacy protection remains.
+            if academic and token.lastgroup == 'tex' and kind in ('tex_markup', 'table', 'quote'):
+                cursor = token.end()
+                continue
         cursor = max(end, token.end())
     for entry in policy['allowlist']:
-        spans.extend(match.span() for match in re.finditer(entry['pattern'], source, re.I))
-    merged = []
-    for start, end in sorted(spans):
-        if merged and start <= merged[-1][1]:
-            merged[-1] = (merged[-1][0], max(end, merged[-1][1]))
-        else:
-            merged.append((start, end))
-    return merged
+        spans.extend((*match.span(), 'allowlist') for match in re.finditer(entry['pattern'], source, re.I))
+    return spans
+
+
+def source_view(raw, path='draft.md', policy=None, *, genre=None):
+    """Academic display, exclusions and original coordinates from fixed UTF-8 input."""
+    return local_checks_module().source_view(raw, path, dictionary() if policy is None else policy,
+                                            genre=genre, protection=protection_records)
+
+
+def protected_spans(source, policy):
+    """Compatibility adapter: input characters retain their original offsets."""
+    return local_checks_module().merge_intervals(protection_records(source, policy, academic=False))
 
 
 def prose_pieces(source, policy):
@@ -560,21 +608,368 @@ def semantic_matches(source, rules, spans):
 
 
 @lru_cache(maxsize=1)
-def whitelist():
+def _base_whitelist():
     paths = (HERE.parent / 'quality/lexicon_whitelist.json', HERE / 'lexicon_whitelist.json')
     path = next((path for path in paths if path.is_file()), None)
-    return tuple(json.loads(path.read_text(encoding='utf-8'))) if path else ()
+    raw = path.read_bytes() if path else b'[]'
+    return tuple(json.loads(raw)), hashlib.sha256(raw).hexdigest()
+
+
+PROJECT_LEXICON = Path('private-config/project-lexicon.json')
+MAX_LEXICON_BYTES = 1024 * 1024
+MAX_LEXICON_ENTRIES = 256
+MAX_LEXICON_REGEX = 64
+MAX_LEXICON_PATTERN = 256
+LEXICON_TIMEOUT = 0.10  # seconds, per regex over the entire input (also each validation example)
+PROTECTED_TERMS = frozenset(('estimand', 'variable', 'institution', 'source'))
+
+
+def vocabulary_rule(rule):
+    """An allow entry cannot waive an inference, causal, quantity or source check."""
+    return (rule.get('action') in ('flag', 'review', 'replace', 'delete')
+            and (rule.get('kind') in ('calque', 'ai-vocabulary', 'vocabulary', 'jargon')
+                 or rule.get('category') in ('ai_slop', 'stock_metaphor', 'business_jargon', 'connection')))
+
+
+def _lexicon_diagnostic(source, code, message, entry=None, *, severity='error', line=None, rule_id=None):
+    return {'severity': severity, 'code': code, 'source': str(source), 'entry': entry,
+            'line': line, 'id': rule_id, 'message': message}
+
+
+def _term_character(char):
+    # Japanese adjacency delimits Latin terms; identifier/combining characters do not.
+    return not JA_CHAR.fullmatch(char) and (char == '_' or unicodedata.category(char)[0] in 'LNM')
+
+
+def _literal_edges(text, start, end, term):
+    return not ((start and _term_character(term[0]) and _term_character(text[start - 1]))
+                or (end < len(text) and _term_character(term[-1]) and _term_character(text[end])))
+
+
+@lru_cache(maxsize=MAX_LEXICON_ENTRIES)
+def _project_pattern(term, pattern, case_sensitive=False):
+    flags = 0 if case_sensitive else re.I
+    if term is not None:
+        return re.compile(re.escape(term), flags)
+    # Use the locked regex engine's deadline rather than an unbounded Python re scan.
+    # Limit syntax, size and repeat counts before compiling, including constructs
+    # whose compilation cost is unrelated to the length of the input.
+    import regex
+    if (re.search(r'\(\?(?![:=!<]|P<)|\\(?:[1-9]|g|k)', pattern)
+            or any(int(number) > 100 for repeat in re.findall(r'\{(\d+(?:,\d*)?)\}', pattern)
+                   for number in re.findall(r'\d+', repeat))):
+        raise ValueError('unsupported regex construct or repeat count (>100)')
+    re.compile(pattern, flags)  # portable syntax subset
+    return regex.compile(pattern, 0 if case_sensitive else regex.I)
+
+
+def _term_matches(entry, source):
+    term, pattern = entry.get('term'), entry.get('pattern')
+    case_sensitive = entry.get('case_sensitive', bool(term and (entry.get('kind') in PROTECTED_TERMS
+                                                                 or term.isascii() and term.isupper())))
+    compiled = _project_pattern(term, pattern, case_sensitive)
+    matches = compiled.finditer(source) if term is not None else compiled.finditer(source, timeout=LEXICON_TIMEOUT)
+    for match in matches:
+        start, end = match.span('hit' if 'hit' in compiled.groupindex else 0)
+        if start < end and (term is None or _literal_edges(source, start, end, term)):
+            yield start, end
+
+
+def _validate_project_entry(row):
+    if not isinstance(row, dict):
+        raise ValueError('entry must be an object')
+    entry = dict(row)
+    entry['positive'] = entry.get('positive', entry.get('pass'))
+    entry['negative'] = entry.get('negative', entry.get('fail'))
+    entry['reason'] = entry.get('reason', entry.get('meaning'))
+    for key in ('id', 'positive', 'negative', 'reason'):
+        if not isinstance(entry.get(key), str) or not entry[key].strip():
+            raise ValueError(f'{key} must be nonempty text')
+    if not re.fullmatch(r'[\w.-]{1,80}', entry['id']):
+        raise ValueError('id must contain at most 80 letters, numbers, underscores, dots or hyphens')
+    if entry.get('action') not in ('allow', 'watch', 'preferred', 'definition'):
+        raise ValueError('action must be allow, watch, preferred or definition')
+    fields = [key for key in ('term', 'pattern') if key in entry]
+    if len(fields) != 1 or not isinstance(entry[fields[0]], str) or not 0 < len(entry[fields[0]]) <= MAX_LEXICON_PATTERN:
+        raise ValueError(f'exactly one term or pattern (1–{MAX_LEXICON_PATTERN} characters) is required')
+    for key in ('context', 'definition_ref', 'definition_text', 'preferred', 'rule', 'kind', 'source'):
+        if key in entry and (not isinstance(entry[key], str) or not entry[key].strip()):
+            raise ValueError(f'{key} must be nonempty text')
+    if entry['action'] == 'preferred' and not entry.get('preferred'):
+        raise ValueError('preferred action requires a preferred term')
+    if entry.get('kind', 'ordinary') not in PROTECTED_TERMS | {'ordinary', 'technical'}:
+        raise ValueError('unknown term kind')
+    for key in ('genres', 'fields', 'readers'):
+        if key in entry and (not isinstance(entry[key], list) or not entry[key]
+                             or not all(isinstance(x, str) and x.strip() for x in entry[key])):
+            raise ValueError(f'{key} must be a nonempty list of labels')
+    if 'importance' in entry and (type(entry['importance']) is not int or not 1 <= entry['importance'] <= 5):
+        raise ValueError('importance must be an integer from 1 to 5')
+    if 'case_sensitive' in entry and type(entry['case_sensitive']) is not bool:
+        raise ValueError('case_sensitive must be a boolean')
+    if entry['action'] == 'allow' and 'rule' in entry:
+        rules = {rule['id']: rule for rule in delivery_policy()['rules']}
+        if entry['rule'] not in rules or not vocabulary_rule(rules[entry['rule']]):
+            raise ValueError('allow may name only an existing vocabulary rule')
+    for example in ('positive', 'negative'):
+        if len(entry[example]) > 2048:
+            raise ValueError(f'{example} example exceeds 2048 characters')
+    def example_matches(text):
+        preferred = list(_term_matches({'term': entry['preferred']}, text)) if entry.get('preferred') else []
+        return ((not entry.get('context') or entry['context'] in text)
+                and any(not any(a <= start and end <= b for a, b in preferred)
+                        for start, end in _term_matches(entry, text)))
+    if not example_matches(entry['positive']) or example_matches(entry['negative']):
+        raise ValueError('positive example must match and negative example must not match')
+    return entry
+
+
+def resolve(root, explicit=None):
+    """Resolve a project-only overlay once: explicit path wins, no ancestor search.
+
+    The returned object is JSON-safe. A different project root never inherits a
+    neighbouring project's private settings. The raw-byte hashes bind the exact
+    common and project dictionaries used in the report.
+    """
+    root = Path(root).resolve()
+    base, base_sha = _base_whitelist()
+    path = root / (Path(explicit) if explicit is not None else PROJECT_LEXICON)
+    diagnostics, entries = [], []
+    digest, label = None, 'base'
+    source = None
+    try:
+        if not root.is_dir():
+            raise ValueError('project root is not a directory')
+        target = path.resolve(strict=False)
+        if not target.is_relative_to(root):
+            raise ValueError('project dictionary escapes its root')
+        if any(part.startswith('.') or re.search(r'(?:^|[-_.])(?:credentials?|secrets?|tokens?|keys?)(?:$|[-_.])', part, re.I)
+               for part in target.relative_to(root).parts):
+            raise ValueError('project dictionary is a hidden or credential path')
+        if explicit is not None or path.exists() or path.is_symlink():
+            source = str(path)
+            if target.suffix.lower() != '.json' or not target.is_file():
+                raise ValueError('project dictionary must be a regular JSON file')
+            with target.open('rb') as handle:
+                raw = handle.read(MAX_LEXICON_BYTES + 1)
+            if len(raw) > MAX_LEXICON_BYTES:
+                raise ValueError(f'project dictionary exceeds {MAX_LEXICON_BYTES} bytes')
+            digest = hashlib.sha256(raw).hexdigest()
+            text = raw.decode('utf-8-sig')
+            data = json.loads(text)
+            if not isinstance(data, dict) or not isinstance(data.get('version'), str) or not data['version'].strip():
+                raise ValueError('project dictionary must declare a textual version')
+            label = data['version']
+            if 'project_root' in data and (not isinstance(data['project_root'], str)
+                                           or (root / data['project_root']).resolve() != root):
+                raise ValueError('project_root differs from the selected project')
+            rows = data.get('entries')
+            if not isinstance(rows, list) or len(rows) > MAX_LEXICON_ENTRIES:
+                raise ValueError(f'entries must be a list of at most {MAX_LEXICON_ENTRIES} objects')
+            ids, scopes = {}, {}
+            regex_count = 0
+            cursor = 0
+            for number, row in enumerate(rows, 1):
+                entry_id = row.get('id') if isinstance(row, dict) else None
+                marker = re.compile(r'"id"\s*:\s*' + re.escape(json.dumps(entry_id, ensure_ascii=False)))
+                hit = marker.search(text, cursor)
+                line = text.count('\n', 0, hit.start()) + 1 if hit else None
+                if hit:
+                    cursor = hit.end()
+                try:
+                    if isinstance(row, dict) and 'pattern' in row:
+                        regex_count += 1
+                        if regex_count > MAX_LEXICON_REGEX:
+                            raise ValueError(f'at most {MAX_LEXICON_REGEX} regex entries are permitted')
+                    entry = _validate_project_entry(row)
+                    if entry_id in ids:
+                        if entry == ids[entry_id]:
+                            diagnostics.append(_lexicon_diagnostic(path, 'duplicate', 'identical entry ignored', number,
+                                                                   severity='warning', line=line, rule_id=entry_id))
+                            continue
+                        raise ValueError('conflicting duplicate id')
+                    scope = (entry.get('term', entry.get('pattern')).casefold(), fields_key(entry))
+                    previous = scopes.get(scope, [])
+                    if any((other.get('definition_ref') != entry.get('definition_ref')
+                            and other.get('definition_ref') and entry.get('definition_ref'))
+                           or (not {'allow', 'definition'} & {other['action'], entry['action']}
+                               and (other['action'], other.get('preferred')) != (entry['action'], entry.get('preferred')))
+                           for other in previous):
+                        raise ValueError('conflicting term in the same scope; declare its distinct context')
+                    ids[entry_id] = entry
+                    scopes.setdefault(scope, []).append(entry)
+                    entries.append(dict(entry, dictionary_source=source, entry_number=number, line=line))
+                except (ValueError, TimeoutError, ImportError, re.error) as error:
+                    diagnostics.append(_lexicon_diagnostic(path, 'invalid_entry', str(error), number,
+                                                           line=line, rule_id=entry_id))
+    except (OSError, ValueError, RuntimeError) as error:
+        diagnostics.append(_lexicon_diagnostic(path, 'invalid_dictionary', str(error),
+                                               line=getattr(error, 'lineno', None)))
+    sha = hashlib.sha256((base_sha + ':' + (digest or '')).encode('ascii')).hexdigest()
+    return {'version': label, 'sha256': sha, 'base_sha256': base_sha, 'project_sha256': digest,
+            'root': str(root), 'source': source, 'base': list(base), 'entries': entries, 'diagnostics': diagnostics}
+
+
+def fields_key(entry):
+    return tuple(tuple(sorted(entry.get(key, []))) for key in ('genres', 'fields', 'readers')) + (entry.get('context'),)
+
+
+def whitelist(project=None):
+    base = _base_whitelist()[0] if project is None else tuple(project['base'])
+    return base + tuple(entry for entry in (project or {}).get('entries', []) if entry['action'] == 'allow')
 
 
 @lru_cache(maxsize=1)
-def whitelist_patterns():
+def _base_whitelist_patterns():
     patterns = {}
     for entry in whitelist():
         patterns.setdefault(entry['rule'], []).append(re.compile(entry['pattern'], re.I))
     return patterns
 
 
-def prose_exemptions(source, policy, *, inspect=False):
+def whitelist_patterns(project=None):
+    # Project entries retain their scope and deadline; do not compile them into
+    # the unrestricted common regex loop. This contract exposes both layers.
+    if project is None:
+        return _base_whitelist_patterns()
+    return {'base': _base_whitelist_patterns(), 'project': [row for row in whitelist(project)
+                                                           if row.get('action') == 'allow']}
+
+
+def _project_scope(entry, genre, profile, field):
+    return all(not entry.get(key) or value in entry[key]
+               for key, value in (('genres', genre), ('readers', profile), ('fields', field)))
+
+
+def _span_index(spans):
+    starts, ends = [], []
+    for start, end in sorted(spans):
+        if not ends or end > ends[-1]:
+            starts.append(start)
+            ends.append(end)
+    return starts, ends
+
+
+def _span_contained(index, start, end):
+    starts, ends = index
+    i = bisect_right(starts, start) - 1
+    return i >= 0 and end <= ends[i]
+
+
+def project_candidates(source, policy, project, *, spans=None, genre=None, profile=None, field=None,
+                       section_at=None, view=None):
+    """Read-only author consultation and exact-span lexical allowances.
+
+    Source, spans and returned coordinates must share one coordinate space.
+    The CLI passes SourceView.source, protection spans and its location API.
+    A supplied view also maps display-only terms back through their source span.
+    An adopted terminology decision remains separate from a text replacement.
+    """
+    spans = protected_spans(source, policy) if spans is None else spans
+    if view is not None and view.source != source:
+        raise ValueError('project vocabulary source view mismatch')
+
+    def term_positions(entry):
+        positions = set(_term_matches(entry, source))
+        if view is not None and view.display != source:
+            positions.update(view.normalized_span(*view.original_span(left, right))
+                             for left, right in _term_matches(entry, view.display))
+        return sorted(positions)
+
+    ends = [end for _, end in spans]
+    boundaries = [0] + [m.end() for m in re.finditer(r'\n|[。．！？]|(?<!\d)\.(?=\s|$)|[!?](?=\s|$)', source)] + [len(source)]
+    candidates, excluded, diagnostics, protected, exemptions, term_allowances = [], [], [], [], {}, []
+    vocabulary = {rule['id'] for rule in policy['rules'] if vocabulary_rule(rule)}
+    # These are distinct estimands, not interchangeable stylistic variants.
+    # Classification alone neither supplies a definition nor exempts inference.
+    for term in ('ITT', 'ATT', 'ATE', 'LATE'):
+        for start, end in term_positions({'term': term, 'kind': 'estimand'}):
+            protected.append({'id': 'econometric-estimand', 'text': source[start:end], 'start': start, 'end': end,
+                              'kind': 'estimand', 'reason': 'distinct estimand; verify definition before renaming'})
+    protected.sort(key=lambda row: (row['start'], row['end']))
+    for entry in project['entries']:
+        if not _project_scope(entry, genre, profile, field):
+            excluded.append({'id': entry['id'], 'reason': 'outside genre, field or reader scope'})
+            continue
+        try:
+            matches = term_positions(entry)
+            preferred = _span_index(term_positions({'term': entry['preferred']})) if entry.get('preferred') else ([], [])
+        except TimeoutError:
+            diagnostics.append(_lexicon_diagnostic(entry['dictionary_source'], 'regex_timeout',
+                                                   'project regex exceeded its scan deadline', entry['entry_number'],
+                                                   line=entry['line'], rule_id=entry['id']))
+            continue
+        eligible = []
+        for start, end in matches:
+            index = bisect_right(ends, start)
+            if index < len(spans) and spans[index][0] < end:
+                excluded.append({'id': entry['id'], 'start': start, 'end': end, 'reason': 'protected source span'})
+                if entry.get('kind') in PROTECTED_TERMS:
+                    protected.append({'id': entry['id'], 'start': start, 'end': end, 'text': source[start:end],
+                                      'kind': entry['kind'], 'reason': entry['reason']})
+                continue
+            sentence = bisect_right(boundaries, start) - 1
+            left, right = boundaries[sentence], boundaries[sentence + 1]
+            if entry.get('context') and entry['context'] not in source[left:right]:
+                excluded.append({'id': entry['id'], 'start': start, 'end': end, 'reason': 'context differs'})
+                continue
+            if _span_contained(preferred, start, end):
+                excluded.append({'id': entry['id'], 'start': start, 'end': end, 'reason': 'inside preferred term'})
+                continue
+            eligible.append((start, end, left, right))
+        for number, (start, end, left, right) in enumerate(eligible):
+            common = {'id': entry['id'], 'start': start, 'end': end, 'text': source[start:end],
+                      'kind': entry.get('kind', 'ordinary'), 'context': source[max(left, start - 120):min(right, end + 120)],
+                      'before': source[max(0, start - 120):start], 'after': source[end:end + 120],
+                      'genre': genre, 'profile': profile, 'field': field, 'source': entry['dictionary_source'],
+                      'definition_ref': entry.get('definition_ref'), 'dictionary_version': project['version'],
+                      'dictionary_sha256': project['sha256'], 'entry': entry['entry_number'], 'reason': entry['reason']}
+            if callable(section_at):
+                location = section_at(start, end)
+                common['section'] = location.get('section') if isinstance(location, dict) else location
+            if common['kind'] in PROTECTED_TERMS:
+                protected.append(common)
+            if entry['action'] == 'allow':
+                rules = vocabulary & {entry['rule']} if entry.get('rule') else vocabulary
+                for rule in rules:
+                    exemptions.setdefault(rule, []).append((start, end))
+                if not entry.get('rule'):
+                    term_allowances.append((start, end))
+                excluded.append(dict(common, reason='project lexical allowance', rule_ids=sorted(rules)))
+                continue
+            if entry['action'] == 'definition':
+                if number:
+                    continue  # a definition candidate belongs at the first occurrence only
+                if (profile in ('expert', 'specialist') or entry.get('definition_text')
+                        and entry['definition_text'] in source[:right]):
+                    excluded.append(dict(common, reason='expert readership or supplied definition already present'))
+                    continue
+                # Definitions must come from the author or adopted evidence, not a lint rewrite.
+                common.update(importance=entry.get('importance', 3), occurrences=len(eligible),
+                              definition_status='reference_available' if entry.get('definition_ref') else 'missing')
+            candidates.append(dict(common, rule_id='project-term-' + entry['id'], action='review',
+                                   candidate_kind=entry['action'], decision='consult', preferred=entry.get('preferred'),
+                                   advice=entry['reason'], applied=False))
+    kept, allowances = [], _span_index(term_allowances)
+    for row in candidates:
+        if row['candidate_kind'] != 'definition' and _span_contained(allowances, row['start'], row['end']):
+            excluded.append(dict(row, reason='project lexical allowance'))
+        else:
+            kept.append(row)
+    candidates = sorted(kept, key=lambda row: (row['start'], row['end'], row['rule_id']))
+    return {'candidates': candidates, 'exemptions': exemptions, 'excluded': excluded,
+            'protected_terms': protected, 'diagnostics': diagnostics}
+
+
+def propose_lexicon_entry(comment, *, approved=False, consent=False):
+    """Return a validated proposal from an adopted comment; never write a dictionary."""
+    if (not approved or not consent or not isinstance(comment, dict) or comment.get('decision') != 'adopted'
+            or not isinstance(comment.get('evidence'), str) or not comment['evidence'].strip()):
+        raise ValueError('adopted comment, evidence and explicit approval and consent required')
+    return dict(_validate_project_entry(comment.get('entry')), source=comment['evidence'])
+
+
+def prose_exemptions(source, policy, *, inspect=False, project=None, genre=None, profile=None, field=None, spans=None):
     registered = whitelist_patterns()
     patterns = {rule['id']: registered[rule['id']] for rule in policy['rules']
                 if rule['id'] in registered
@@ -582,16 +977,19 @@ def prose_exemptions(source, policy, *, inspect=False):
     if inspect:
         patterns.update({rule['id']: (re.compile(rule['review_exempt'], re.I),)
                          for rule in policy['rules'] if rule['action'] == 'review' and 'review_exempt' in rule})
-    if not patterns:
-        return {}
     exemptions = {}
-    for left, _, sentence, _ in sentence_spans(source):
-        for rule, regexes in patterns.items():
-            for regex in regexes:
-                for match in regex.finditer(sentence):
-                    start, end = match.span('hit' if 'hit' in regex.groupindex else 0)
-                    if 0 <= start < end:
-                        exemptions.setdefault(rule, []).append((left + start, left + end))
+    if patterns:
+        for left, _, sentence, _ in sentence_spans(source):
+            for rule, regexes in patterns.items():
+                for regex in regexes:
+                    for match in regex.finditer(sentence):
+                        start, end = match.span('hit' if 'hit' in regex.groupindex else 0)
+                        if 0 <= start < end:
+                            exemptions.setdefault(rule, []).append((left + start, left + end))
+    if project is not None:
+        result = project_candidates(source, policy, project, spans=spans, genre=genre, profile=profile, field=field)
+        for rule, positions in result['exemptions'].items():
+            exemptions.setdefault(rule, []).extend(positions)
     return exemptions
 
 
@@ -599,8 +997,9 @@ def is_exempt(spans, start, end):
     return any(left <= start and end <= right for left, right in spans)
 
 
-def prose_matches(source, policy, action=None, *, spans=None):
-    exemptions = prose_exemptions(source, policy)
+def prose_matches(source, policy, action=None, *, spans=None, project=None, genre=None, profile=None, field=None):
+    exemptions = prose_exemptions(source, policy, project=project, genre=genre, profile=profile, field=field,
+                                  spans=spans)
     for rule, match in lexicon_matches(source, policy, action, spans=spans):
         if not is_exempt(exemptions.get(rule['id'], ()), *match_span(rule, match)):
             yield rule, match
@@ -1481,10 +1880,11 @@ CONTENT_OVERLAP = 0.65
 def sentence_spans(text):
     """Split prose without treating a decimal point as a sentence boundary."""
     start = 0
+    content_end = len(text.rstrip())
     for end in SENTENCE_END.finditer(text):
         stop = end.end()
-        if end[0] == '.' and text[stop:].strip():
-            left, right = text[start:end.start()], text[stop:]
+        if end[0] == '.' and stop < content_end:
+            left, right = text[start:end.start()], text[stop:stop + 2]
             if (re.search(r'\b(?:e\.g|i\.e|et al|Fig|Dr|Mr|Ms|vs)$', left)
                     or len(right) >= 2 and right[1] == '.' and left.endswith(('e', 'i')) and right[0] in 'ge'):
                 continue
@@ -1613,7 +2013,223 @@ def count(paths, *, policy=None):
             'review': sum(review.values()), 'review_by_rule': dict(sorted(review.items()))}
 
 
+REVIEW_FORMAT_VERSION = '1.0'
+
+
+def _review_resolve(path, *, strict=True):
+    try:
+        return Path(path).resolve(strict=strict)
+    except RuntimeError as error:
+        # Path.resolve can report a symlink cycle as RuntimeError on older Python.
+        raise ValueError('cannot resolve review input path') from error
+
+
+def review_input_path(name, root, libraries=()):
+    """Resolve only manuscript files in the selected project's data/work or libraries."""
+    from pathlib import PureWindowsPath
+    windows = PureWindowsPath(name)
+    if windows.drive and (os.name != 'nt' or not windows.is_absolute()):
+        raise ValueError('ambiguous drive-relative or foreign input path')
+    path = Path(name)
+    if path.suffix.lower() not in PROSE:
+        raise ValueError('review requires a Markdown, Quarto, TeX or text manuscript')
+    if not path.is_absolute():
+        path = root / path
+    target = _review_resolve(path)
+    permitted = [root / 'work', root / 'data', *libraries]
+    forbidden = {'private-config', 'config', 'credentials', 'credential', 'secrets', 'secret',
+                 'passwords', 'password', 'tokens', 'token', 'id_rsa', 'id_ed25519', 'api-key', 'api_key',
+                 'settings', 'auth', 'authentication'}
+
+    def safe_parts(parts):
+        return all(not part.startswith('.') and Path(part).stem.lower() not in forbidden
+                   for part in parts)
+
+    if target.suffix.lower() not in PROSE or not safe_parts((target.name,)):
+        raise ValueError('review input is not an authorized manuscript')
+    # Implicit work/data roots cannot silently redirect outside the project.
+    for base in permitted:
+        base = Path(base).absolute()
+        resolved_base = _review_resolve(base, strict=False)
+        if base in permitted[:2] and not resolved_base.is_relative_to(root):
+            continue
+        base_parts = (base.relative_to(root).parts if base.is_relative_to(root) else base.parts[1:])
+        real_parts = (resolved_base.relative_to(root).parts if resolved_base.is_relative_to(root)
+                      else resolved_base.parts[1:])
+        if not base_parts or not real_parts or not safe_parts(base_parts) or not safe_parts(real_parts):
+            continue
+        if (path.is_relative_to(base) and target.is_relative_to(resolved_base)
+                and safe_parts(path.relative_to(base).parts)
+                and safe_parts(target.relative_to(resolved_base).parts)):
+            if not target.is_file():
+                raise ValueError('review input is not a regular file')
+            return target
+    raise ValueError('review input outside authorized manuscripts or in a hidden/settings path')
+
+
+def review_report(raw, path, project, *, genre=None, profile=None, field=None, policy=None):
+    """Read-only findings from the common source view and resolved vocabulary."""
+    if isinstance(raw, str):
+        raw = raw.encode('utf-8')
+    policy = delivery_policy() if policy is None else policy
+    view = source_view(raw, path, policy, genre=genre)
+    source = view.source
+    rule_hash = hashlib.sha256(json.dumps(policy, sort_keys=True, ensure_ascii=False,
+                                          separators=(',', ':')).encode('utf-8')).hexdigest()
+    rules = {rule['id']: rule for rule in policy['rules']}
+    project_report = project_candidates(source, policy, project, spans=view.protected_spans,
+                                        genre=genre, profile=profile, field=field,
+                                        section_at=view.location, view=view)
+    exemptions = prose_exemptions(source, policy, inspect=True)
+    project_exemptions = project_report['exemptions']
+    candidates, skipped = {}, {}
+
+    def candidate(rule_id, action, start, end, evidence, **details):
+        key = (rule_id, action, start, end)
+        if key in candidates:
+            return
+        rule = rules.get(rule_id, {})
+        if is_exempt(exemptions.get(rule_id, ()), start, end):
+            skipped[key] = {'rule_id': rule_id, 'reason': 'base-whitelist', **view.location(start, end)}
+            return
+        if is_exempt(project_exemptions.get(rule_id, ()), start, end):
+            skipped[key] = {'rule_id': rule_id, 'reason': 'project-allow', **view.location(start, end)}
+            return
+        location = view.location(start, end)
+        identity = json.dumps([view.raw_sha256, rule_id, action, location['raw_start'], location['raw_end']])
+        candidates[key] = {
+            **details,
+            'candidate_id': hashlib.sha256(identity.encode()).hexdigest(),
+            'rule_id': rule_id, 'action': action,
+            'severity': {'flag': 'error', 'replace': 'warn', 'delete': 'warn', 'review': 'info'}[action],
+            **location, 'text': source[start:end],
+            'original_text': view.raw[location['raw_start']:location['raw_end']],
+            'basis': evidence,
+            'reason': details.get('reason') or details.get('advice') or rule.get('advice')
+                      or rule.get('note') or rule.get('category') or rule.get('kind') or rule_id,
+        }
+
+    for rule, match in lexicon_matches(source, policy, spans=view.protected_spans):
+        extra = {}
+        if rule['action'] in ('delete', 'replace'):
+            edit = next(prose_edits(source, policy, rule['action'], matches=[(rule, match)]), None)
+            if edit is not None and any(term['start'] < edit[1] and edit[0] < term['end']
+                                        for term in project_report['protected_terms']):
+                extra['edit_blocked_reason'] = 'overlaps protected research terminology'
+                edit = None
+            extra['suggested_edit'] = ({**view.location(edit[0], edit[1]), 'replacement': edit[3]}
+                                       if edit is not None else None)
+        candidate(rule['id'], rule['action'], *match_span(rule, match), 'source', **extra)
+    # The conservative inspector also catches expressions split by inline markup.
+    # It consumes the same source view but retains its historical raw-source scan.
+    # Contextual rules already ran on this exact normalized source and are not
+    # projected by the conservative inspector, so do not tokenize them twice.
+    remaining = [rule for rule in policy['rules'] if 'feature' not in rule and 'category' not in rule]
+    scanner = local_checks_module()
+    name = str(path)
+    for hit in scanner.scan({name: raw}, {**policy, 'rules': remaining}, inspect=True,
+                            source_views={name: view}):
+        start, end = view.normalized_span(hit['start'], hit['end'])
+        candidate(hit['rule_id'], hit['action'], start, end, hit['view'],
+                  matched_text=hit['matched_text'], character_spans=hit['character_spans'])
+    for hit in project_report['candidates']:
+        details = {k: v for k, v in hit.items() if k not in ('rule_id', 'action', 'start', 'end', 'text')}
+        candidate(hit['rule_id'], hit['action'], hit['start'], hit['end'], 'project-lexicon', **details)
+
+    hits = sorted(candidates.values(), key=lambda hit: (hit['start'], hit['end'], hit['rule_id'], hit['action']))
+
+    def positioned(rows):
+        return [{**row, **view.location(row['start'], row['end'])} if 'start' in row and 'end' in row else row
+                for row in rows]
+
+    return {'format_version': REVIEW_FORMAT_VERSION, 'mode': 'read-only', 'file': name,
+            'genre': genre, 'profile': profile, 'field': field,
+            'input_sha256': view.raw_sha256, 'offset_basis': 'normalized-source-unicode',
+            'raw_offset_basis': 'raw-source-unicode', 'rule_version': policy['version'], 'rule_sha256': rule_hash,
+            'lexicon': {key: project[key] for key in ('version', 'sha256', 'base_sha256', 'project_sha256',
+                                                     'source', 'diagnostics')},
+            'metrics': view.metrics, 'candidate_count': len(hits),
+            'counts': dict(sorted(Counter(hit['action'] for hit in hits).items())), 'candidates': hits,
+            'excluded': {'whitelist': sorted(skipped.values(), key=lambda hit: (hit['start'], hit['rule_id'])),
+                         'project': positioned(project_report['excluded']),
+                         'protected_terms': positioned(project_report['protected_terms']),
+                         'protected_ranges': view.protected_ranges},
+            'diagnostics': project_report['diagnostics'],
+            'checks': {'executed': ['source-view', 'lexical-rules', 'contextual-rules', 'project-lexicon'],
+                       'not_run': ['automatic-repair', 'structural-rhythm', 'revision-meaning', 'source-verification',
+                                   'scientific-validity', 'code-analysis']}}
+
+
+def render_review(report):
+    """Text projection with the same candidates, coordinates and reasons as JSON."""
+    lines = [f"{report['file']}: {report['candidate_count']} candidates (read-only; format {report['format_version']})",
+             f"Rules {report['rule_version']} / {report['rule_sha256']}",
+             f"Lexicon {report['lexicon']['version']} / {report['lexicon']['sha256']}",
+             f"Input SHA-256: {report['input_sha256']}",
+             f"Genre: {report['genre']}; profile: {report['profile']}; field: {report['field']}",
+             'Executed: ' + ', '.join(report['checks']['executed']),
+             'Not run: ' + ', '.join(report['checks']['not_run'])]
+    for hit in report['candidates']:
+        lines.append(f"{hit['line']}:{hit['column']}-{hit['end_line']}:{hit['end_column']} "
+                     f"{hit['severity']} {hit['rule_id']} ({hit['action']}) "
+                     f"[{hit['raw_start']}:{hit['raw_end']}] {hit['original_text']!r}: {hit['reason']}")
+        extra = {key: val for key, val in hit.items() if key not in (
+            'line', 'column', 'end_line', 'end_column', 'severity', 'rule_id', 'action',
+            'raw_start', 'raw_end', 'original_text', 'reason')}
+        lines.append('  ' + ' | '.join(f'{key}={value}' for key, value in extra.items()))
+    for field_name in ('lexicon', 'counts', 'metrics', 'excluded', 'diagnostics'):
+        lines.append(f"{field_name}: {json.dumps(report[field_name], ensure_ascii=False, sort_keys=True)}")
+    return '\n'.join(lines)
+
+
+def run_review(args):
+    root = _review_resolve(args.root)
+    if not root.is_dir():
+        raise ValueError('review root must be a directory')
+    libraries = tuple((root / path).absolute() for path in args.library)
+    for path in libraries:
+        if not path.is_dir():
+            raise ValueError('review library must be a directory')
+    project = resolve(root, args.lexicon)
+    # Validate every path before printing any manuscript findings.
+    if args.files.count('-') > 1:
+        raise ValueError('standard input may be selected only once')
+    paths = [None if name == '-' else review_input_path(name, root, libraries) for name in args.files]
+    scanner = local_checks_module()
+    reports = []
+    for path in paths:
+        if path is None:
+            raw = sys.stdin.buffer.read(scanner.MAX_BYTES + 1)
+            if len(raw) > scanner.MAX_BYTES:
+                raise ValueError('review input too large')
+            name = 'stdin' + args.stdin_suffix
+        else:
+            raw = scanner.regular_bytes(path)
+            name = path
+        if b'\x00' in raw:
+            raise ValueError('review requires UTF-8 text without NUL characters')
+        reports.append(review_report(raw, name, project, genre=args.genre, profile=args.profile, field=args.field))
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8')
+    if args.format == 'json':
+        print(json.dumps(reports[0] if len(reports) == 1 else reports, ensure_ascii=False))
+    else:
+        print('\n\n'.join(render_review(report) for report in reports))
+    sys.stdout.flush()
+    if any(item['severity'] == 'error' for report in reports
+           for item in report['lexicon']['diagnostics'] + report['diagnostics']):
+        return 2
+    return int(any(hit['action'] == 'flag' or args.fail_on == 'review'
+                   for report in reports for hit in report['candidates'])) if args.fail_on != 'none' else 0
+
+
 def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    # Keep the old subcommands untouched unless a read-only review is selected.
+    if argv[:1] == ['--review']:
+        argv[0] = 'review'
+    elif argv[:1] == ['count'] and '--review' in argv:
+        argv = ['review', *[arg for arg in argv[1:] if arg != '--review']]
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
     count_parser = commands.add_parser('count')
@@ -1622,8 +2238,21 @@ def main(argv=None):
     fix_parser = commands.add_parser('fix')
     fix_parser.add_argument('--inspect', action='store_true', help='Report review findings')
     fix_parser.add_argument('files', nargs='+', type=Path)
+    review_parser = commands.add_parser('review', help='Review manuscripts without changing them')
+    review_parser.add_argument('--root', type=Path, default=Path.cwd())
+    review_parser.add_argument('--library', type=Path, action='append', default=[])
+    review_parser.add_argument('--lexicon', type=Path, help='Explicit project vocabulary JSON')
+    review_parser.add_argument('--genre')
+    review_parser.add_argument('--profile', help='Reader/profile for vocabulary review')
+    review_parser.add_argument('--field')
+    review_parser.add_argument('--stdin-suffix', choices=sorted(PROSE), default='.md')
+    review_parser.add_argument('--fail-on', choices=('none', 'flag', 'review'), default='none')
+    review_parser.add_argument('--format', choices=('json', 'text'), default='text')
+    review_parser.add_argument('files', nargs='+', help='Manuscripts or - for UTF-8 standard input')
     args = parser.parse_args(argv)
     try:
+        if args.command == 'review':
+            return run_review(args)
         for path in args.files:
             if path.suffix.lower() not in PROSE | CODE.keys():
                 raise ValueError(f'Unsupported slop file type: {path}')
@@ -1650,7 +2279,12 @@ def main(argv=None):
                 print(json.dumps(report, ensure_ascii=False))
             return int(blocked)
     except (OSError, ValueError, LookupError) as error:
-        parser.exit(2 if args.command == 'fix' and args.inspect else 1, f'slop: {error}\n')
+        if args.command == 'review' and isinstance(error, BrokenPipeError):
+            # Avoid a second failed stream flush at interpreter shutdown.
+            with open(os.devnull, 'wb') as null:
+                os.dup2(null.fileno(), sys.stdout.fileno())
+        parser.exit(2 if args.command == 'review' or args.command == 'fix' and args.inspect else 1,
+                    f'slop: {error}\n')
 
 
 if __name__ == '__main__':

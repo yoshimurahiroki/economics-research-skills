@@ -94,3 +94,10 @@
 | 対象 | 型 | 検査 |
 |---|---|---|
 | 8店舗の前後差を州別に集計し、同じ保存値を本文と図に使う | `skills/econ-data/templates/research-project.json` の publication | `harness/check_research_publication.py` |
+
+<!-- 文献探索を landscape / monitor として実施した場合のみ、次の節のコメントを外し、実際の相対パスに置き換える。契約と questions.tsv は現在までの論点木を参照する。定型・旧探索票・単発照合には追加しない。
+
+## 文献探索
+
+[探索契約](lit/minimum-wage/contract.json)
+-->

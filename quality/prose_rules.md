@@ -8,6 +8,56 @@ The count report gives `total` and `by_rule` for flags and safe edits, and `bloc
 
 The finish hook applies safe edits to the final and recorded source artifacts before publishing the answer. It returns unresolved flags together for one repair round. `finish --inspect`, `fix --inspect` and the [local scanner](../harness/local_checks.md) with `--inspect` report advisory matches separately from repair flags.
 
+## Read-only manuscript review
+
+Use the existing rule dictionary for a review without changing the manuscript or recording a revision. For example, from an ERS checkout:
+
+```sh
+python harness/slop.py --review --root /path/to/research --genre paper --profile specialist --format json work/estimates.qmd
+python harness/slop.py review --root /path/to/research --genre referee-response --fail-on flag --format text - < reply.md
+```
+
+`review`, `--review` and `count --review` select the same read-only operation. Ordinary `count` and `fix` retain their original arguments and exit codes. Review accepts UTF-8 Markdown, Quarto, TeX and plain text; `-` reads UTF-8 from standard input (`--stdin-suffix .tex` selects TeX instead of the default Markdown). File arguments are relative to the explicit project `--root` (default current directory). Only manuscripts in its `work/` and `data/`, or in a library explicitly named with `--library DIR`, are read. Both the specified path and resolved target must be authorized; hidden paths, settings, credentials, ambiguous drive-relative paths and nonregular files are excluded. The project dictionary is selected separately with `--lexicon`.
+
+JSON format version `1.0` gives the input byte SHA-256, effective rule version and SHA-256, project vocabulary version and SHA-256, genre/profile/field, candidate counts, complete sorted candidates, display metrics, exclusion reasons and executed/unexecuted checks. One file produces an object; multiple files produce an array. Candidate IDs depend on the input hash, rule, action and raw character span. `start`/`end` address the BOM-stripped, LF-normalized Unicode source; `raw_start`/`raw_end` address the decoded original (including BOM and CRLF). Spans are half-open; line and column numbers start at 1. `original_text` reproduces the raw span. The text format lists the same candidates, raw positions and reasons. Neither format authorizes edits.
+
+The shared `slop.source_view` provides the display projection, source/display mappings, block kinds, protected spans and denominators by block kind. Code, formulae, citations, labels, destinations and quoted evidence remain outside expression repair. The conservative local dictionary inspector also checks the raw source and display/whitespace projections to find phrases separated by markup; this does not remove the source inventory. Metrics count prose separately from citations, tables, headings and lists. They measure the text actually examined, not the quality of the economic argument.
+
+Actions retain the dictionary distinction: `flag` is an unresolved blocking expression, `replace`/`delete` are proposed deterministic repairs, and `review` is a consultation. Exit 0 means review completed; `--fail-on flag` returns 1 for flags, `--fail-on review` for any candidate, and `--fail-on none` (default) ignores candidate presence. Exit 2 indicates invalid input or configuration, including invalid UTF-8. The review does not compare drafts, apply repairs, verify citations, adjudicate identification or validate scientific results; its `checks.not_run` enumerates those operations. The normal finish and its separate structural/rhythm checks remain unchanged.
+
+## Research-specific terminology
+
+The [common whitelist](lexicon_whitelist.json) keeps its rule, meaning, source, pass and fail examples. `slop.resolve(root, explicit=None)` adds the selected project's vocabulary without altering that whitelist. Its default input is `root/private-config/project-lexicon.json`; `--lexicon PATH` selects a different JSON file inside that root instead. There is no search of parent or sibling projects. The version, base and project byte hashes, effective hash, and invalid/duplicate entries with their source locations are returned with every resolution. A missing default file leaves the common dictionary in effect.
+
+An example private vocabulary (illustrative, not a supplied dictionary):
+
+```json
+{
+  "version": "did-study-v1",
+  "entries": [
+    {
+      "id": "att-definition", "action": "definition", "term": "ATT",
+      "kind": "estimand", "readers": ["general"], "importance": 5,
+      "positive": "ATT is the target estimand.",
+      "negative": "The population mean is reported.",
+      "reason": "Explain the target population to a general reader.",
+      "definition_ref": "work/design.md#estimand"
+    },
+    {
+      "id": "intervention-name", "action": "preferred", "term": "intervention group",
+      "preferred": "treated group", "context": "assigned",
+      "positive": "The intervention group was assigned subsidies.",
+      "negative": "The comparison group received no subsidy.",
+      "reason": "Consult the assignment definition before changing the group name."
+    }
+  ]
+}
+```
+
+Entries use `allow`, `watch`, `preferred` or `definition`. Each has a unique ID, one literal `term` or bounded `pattern`, matching and nonmatching examples (`positive`/`negative`, or `pass`/`fail`), and a `reason`. `genres`, `fields` and `readers` restrict the scope; `context` restricts the surrounding passage; `case_sensitive` distinguishes capitalization. A preferred term, definition reference, definition already present in the manuscript (`definition_text`), and importance (1–5) can carry author-supplied evidence. Estimands (ITT, ATT, LATE), variable IDs, institution and original source names are classified as protected terminology; a preferred name or missing definition remains a consultation rather than a replacement. A definition candidate appears at its first eligible occurrence, with frequency, reader, relevance and reference status. A supplied or expert-reader definition need not be proposed.
+
+An `allow` entry affects only matching vocabulary findings at the corresponding interval, optionally limited by `rule`. It does not waive findings about a quantity, causal claim, scientific condition, citation or meaning. Review checks raw and display-projected terms against the same source coordinates, including expressions split by emphasis. The dictionary accepts at most 1 MiB, 256 entries, 64 regex entries, 256 characters per term/pattern and 0.10 seconds per regex scan; matching and nonmatching examples must validate. Invalid entries and timeouts are reported rather than silently treated as a clean review. Candidates include preceding/following text, source, scope, dictionary version and reason. Different definitions in the same scope are a conflict, requiring a distinct context before either term can be preferred. `propose_lexicon_entry(comment, approved=True, consent=True)` accepts an adopted correction (`decision: adopted`, `evidence`, `entry`); it validates and returns a proposal, never updates the dictionary automatically.
+
 ## 規制表現の判定基準
 
 判定単位は表現を成立させる最小の連続区間。構文を判定するには文全体を読み、語尾や演算子で意味が決まる場合はその箇所を採る。辞書が同じ区間に複数の候補を出したときは、文中の働きに即して最も具体的な分類を選ぶ。訂正対比・不明・統計的有意性を表す区間の否定は各分類で扱い、独立した表現が重なるときは個別に記録する。否定は推定結果の否定を含む。否定の内容の正しさ、表現の出典や執筆者は判定に使わない。数量、式、引用情報、固有名、コードなどの保護対象については該当する区間を判定から外す。統計的有意性を表す語句は、統計的な検定水準と分かる場合を含め、肯否を問わずすべて採る。数値の p 値、標準誤差、信頼区間は範囲外とする。分類IDは辞書の `category` と対応する。静的に削除するのは、数値・単位・符号・本文の事実を保てる定型の文頭句と独立した定型免責文。その他は発行前の一回修復に渡す。書き手や人間文での出現頻度は採否の根拠にしない。

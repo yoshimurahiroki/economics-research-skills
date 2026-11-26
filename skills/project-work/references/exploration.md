@@ -24,6 +24,10 @@ Split the question that determines the decision into a tree with at least two le
 
 Record issue IDs and parent IDs. Use `—` for a top-level parent ID, and give siblings a common partition criterion.
 
+### Link literature inquiries
+
+When the next operation is a broad literature search or requested monitoring, use the [literature evidence contract](../../econ-literature/references/literature-methods.md#evidence-contract-for-landscape-and-monitor) with the current leaf IDs (including leaves added by updates). Keep the original user conditions, estimand, required primary evidence, status, passage ID and reason for remaining gaps in the associated inquiry ledger. For linked inquiries, append `## 文献探索` followed by `[探索契約](lit/<topic>/contract.json)`, relative to the record. `python3 harness/research_task.py explore FILE` checks the linked contract and issue coverage together with the existing tree. Ordinary records and single-claim checks need no new fields. An evidence contract refers to the existing issue tree rather than creating a separate tree. If a leaf concerns a data finding, retain its F-ID.
+
 ## 3. Candidate approaches
 
 For each top-level issue, list at least three ways to investigate it from at least two of four evidence families: theory and models, data and estimation, literature and institutions, or examples from practice. State what evidence or comparison each approach provides.
@@ -43,6 +47,10 @@ For each round, save the observation and source, the number of changes to the tr
 Use `追加` when adding an issue, `順位変更` when changing its rank and `打切り` when closing it. For a verdict, select `仮説支持`, `仮説修正` or `仮説棄却` and name the hypothesis in the details column. Use the same column to give the reason for closing an issue.
 
 For a priority change, enter scores for impact, potential variation in the answer and tractability in that order, separated by spaces. For a new issue, enter a JSON object. Use `親ID` for its parent, `分け方の軸` for the partition criterion, `問い` for the new question and `何が決まるか` for what it decides. Use the three score labels as keys and give top-level issues the parent ID `—`. The number of changes to the tree equals the number of rows in that round's update table.
+
+### Literature round reconciliation
+
+For a linked literature inquiry, reconcile the planned routes and actual results, the completed retrievers, the source states and the unresolved IDs before recording a round's observation. Record the planned and completed round counts, cost and deadline separately from whether the evidence settles each issue. If an issue splits, update the linked inquiry rows to the new leaves. Require the determining original passage for a settled leaf; a candidate or an unavailable source remains unresolved. Access problems, budget limits and requests to monitor are recorded as such; they do not mark the claim settled. The existing tree-update and data iteration rules continue to determine the next operation and decision.
 
 ## 7. Stopping criteria
 

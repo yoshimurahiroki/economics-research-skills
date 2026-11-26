@@ -6,6 +6,27 @@ Recover the requested population, intervention, outcome, mechanism, estimand and
 
 Use the single journal and working-paper classification owned by the literature source implementation. `research_sources.py search-plan --field FIELD --output DIR` outputs the selected field, aliases, explicit leading-journal boundary and execution-date windows; repeat `--field` for a cross-field question. Apply the user-adopted venue order, with [Economists Japan](https://sites.google.com/site/economistsjapan/journals) and [RePEc](https://ideas.repec.org/top/top.journals.all.html) as source references. Keep a ranking source's date with its provenance. Update a changed journal name, official destination or field classification when the current search encounters it.
 
+## Map languages and primary venues
+
+For an unfamiliar question, record the initial distribution across media, original languages and evidence types before applying journal priorities. Start with the original institutional language when the jurisdiction and authority are known. Otherwise use observed original-language titles/keywords, publication venues, citation sources and affiliations from the initial search to choose the next language. Affiliation is a discovery clue, not proof of an author's identity or the language of a paper. Store each `language_plan` entry with its reason and evidence ID; revise it when a new primary source appears. Retain counts of candidates, acquired originals and verified documents by venue × language × source type. Count different editions separately as documents and once by study ID when measuring research coverage.
+
+Apply venue rankings to comparable research studies, after matching their estimand and setting. For statutory eligibility and effective dates prefer the issuing authority's original legal record; for measurement prefer the original statistical series, questionnaire and denominator. A highly ranked journal that cites the statute or survey is a lead to those records.
+
+Use the following examples only as starting routes when the initial map supplies no better destination. Search the official domain with native terms, and verify the actual document URL, language, date/version and availability at execution. The examples do not assert present availability.
+
+| Region / languages | Research and official primary media (examples) |
+| --- | --- |
+| Japan / Japanese | [CiNii](https://cir.nii.ac.jp/), [J-STAGE](https://www.jstage.jst.go.jp/), [RIETI](https://www.rieti.go.jp/), [Bank of Japan](https://www.boj.or.jp/), [e-Stat](https://www.e-stat.go.jp/), [e-Gov laws](https://laws.e-gov.go.jp/) |
+| US / English | [NBER](https://www.nber.org/), [Federal Reserve](https://www.federalreserve.gov/), [BLS](https://www.bls.gov/), [Federal Register](https://www.federalregister.gov/) |
+| EU / multiple | [ECB](https://www.ecb.europa.eu/), [Eurostat](https://ec.europa.eu/eurostat), [EUR-Lex](https://eur-lex.europa.eu/) |
+| Germany / German | [EconStor](https://www.econstor.eu/), [Bundesbank](https://www.bundesbank.de/), [Destatis](https://www.destatis.de/), [federal legislation](https://www.gesetze-im-internet.de/) |
+| France / French | [HAL](https://hal.science/), [Banque de France](https://www.banque-france.fr/), [INSEE](https://www.insee.fr/), [Légifrance](https://www.legifrance.gouv.fr/) |
+| China / Chinese | [People's Bank of China](http://www.pbc.gov.cn/), [National Bureau of Statistics](https://www.stats.gov.cn/), [State Council](https://www.gov.cn/) |
+| Korea / Korean | [KCI](https://www.kci.go.kr/), [Bank of Korea](https://www.bok.or.kr/), [KOSIS](https://kosis.kr/), [laws](https://www.law.go.kr/) |
+| Latin America / Spanish, Portuguese | [SciELO](https://scielo.org/), [Banco de México](https://www.banxico.org.mx/), [INEGI](https://www.inegi.org.mx/), [Banco Central do Brasil](https://www.bcb.gov.br/), [IBGE](https://www.ibge.gov.br/) |
+
+For each discovered venue keep region/jurisdiction, language, source type, official URL, retrieval status (`not_checked`, retrieved, restricted, unavailable), checked date and reason/alternative URL. Omit `checked_at` for unchecked examples; record it as YYYY-MM-DD for checked venues. Update availability from a real retrieval attempt rather than treating a site's accessibility as a permanent property. Retain the indicated version for translations and alternate editions.
+
 ## Compute the search periods
 
 Use the R0–R3 periods that `search-plan` computes from the execution date. Start with R0 at the five leading economics journals and the selected fields' leading journals, alongside new W1 and relevant W2 papers. Expand through R1 and R2 for papers on the same question. Use R3 and the selected studies' citations to retrieve foundational theory, identification and estimation papers.

@@ -362,6 +362,22 @@
             "global_question",
             "argument_sha256"
           ]
+        },
+        "requirement_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "scope_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
         }
       },
       "required": [
@@ -488,7 +504,46 @@
                   "minLength": 1
                 }
               },
-              "scope": {}
+              "scope": {},
+              "requirement_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "scope_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "predecessor_relation": {
+                "type": "string",
+                "minLength": 1
+              },
+              "audience_fields": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "venue",
+                    "channels",
+                    "audience_range",
+                    "knowledge_baseline",
+                    "author_role",
+                    "recipient_role",
+                    "relationship"
+                  ]
+                },
+                "uniqueItems": true
+              },
+              "audience_explanation_reason": {
+                "type": "string",
+                "minLength": 1
+              }
             },
             "required": [
               "paragraph_id",
@@ -505,7 +560,21 @@
         "quantities": {},
         "conditions": {},
         "writing_rules": {},
-        "prohibited_rules": {}
+        "prohibited_rules": {},
+        "requirements": {
+          "$ref": "#/$defs/RequirementVersion"
+        },
+        "scope_note_paragraph_ids": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          }
+        }
       },
       "required": [
         "schema_version",
@@ -952,6 +1021,19 @@
                 "type": [
                   "object",
                   "null"
+                ],
+                "allOf": [
+                  {
+                    "if": {
+                      "type": "object",
+                      "required": [
+                        "local_design_sha256"
+                      ]
+                    },
+                    "then": {
+                      "$ref": "#/$defs/WritingBinding"
+                    }
+                  }
                 ]
               }
             },
@@ -1017,6 +1099,12 @@
               "type": "null"
             }
           ]
+        },
+        "design_history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DesignSnapshot"
+          }
         }
       },
       "not": {
@@ -1234,6 +1322,49 @@
               "data"
             ]
           }
+        },
+        "document_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "design_history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "blueprint": {
+                "type": "object"
+              },
+              "specifications": {
+                "type": "object"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "blueprint",
+              "specifications",
+              "sha256"
+            ]
+          }
+        },
+        "manuscript_versions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ManuscriptVersion"
+          }
+        },
+        "metadata_versions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MetadataVersion"
+          }
         }
       },
       "required": [
@@ -1262,6 +1393,977 @@
         "packet_sha256",
         "argument_review"
       ]
+    },
+    "AudienceField": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provenance": {
+          "enum": [
+            "explicit",
+            "inferred",
+            "unknown"
+          ]
+        },
+        "source_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "provenance",
+        "source_ref"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "provenance": {
+                "const": "unknown"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "null"
+              },
+              "source_ref": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "value": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "uniqueItems": true,
+                    "minItems": 1
+                  }
+                ]
+              },
+              "source_ref": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AudienceContext": {
+      "type": "object",
+      "properties": {
+        "venue": {
+          "$ref": "#/$defs/AudienceField"
+        },
+        "channels": {
+          "$ref": "#/$defs/AudienceField"
+        },
+        "audience_range": {
+          "$ref": "#/$defs/AudienceField"
+        },
+        "knowledge_baseline": {
+          "$ref": "#/$defs/AudienceField"
+        },
+        "author_role": {
+          "$ref": "#/$defs/AudienceField"
+        },
+        "recipient_role": {
+          "$ref": "#/$defs/AudienceField"
+        },
+        "relationship": {
+          "$ref": "#/$defs/AudienceField"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ScopeItem": {
+      "type": "object",
+      "properties": {
+        "scope_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "estimand": {
+          "type": "string",
+          "minLength": 1
+        },
+        "population": {
+          "type": "string",
+          "minLength": 1
+        },
+        "period": {
+          "type": "string",
+          "minLength": 1
+        },
+        "non_scope": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "explanation_needed": {
+          "type": "boolean"
+        },
+        "explanation_reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "scope_id",
+        "estimand",
+        "population",
+        "period",
+        "non_scope",
+        "explanation_needed"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "explanation_needed": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "explanation_reason"
+            ],
+            "properties": {
+              "non_scope": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "RequirementItem": {
+      "type": "object",
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "content",
+            "noncontent"
+          ]
+        },
+        "provenance": {
+          "enum": [
+            "user",
+            "source",
+            "inferred",
+            "unknown"
+          ]
+        },
+        "source_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reader_gain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "item_id",
+        "text",
+        "kind",
+        "provenance",
+        "source_ref",
+        "reader_gain"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "provenance": {
+                "const": "unknown"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source_ref": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "source_ref": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "WritingBrief": {
+      "type": "object",
+      "properties": {
+        "original_request": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reader": {
+          "type": "string",
+          "minLength": 1
+        },
+        "credited_author": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authorized_voice": {
+          "type": "string",
+          "minLength": 1
+        },
+        "writer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "send_authority": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audience_context": {
+          "$ref": "#/$defs/AudienceContext"
+        },
+        "experience_source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "scope_items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScopeItem"
+          }
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RequirementItem"
+          }
+        },
+        "evidence_constraints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "outlet_constraints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "private_notes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "original_request",
+        "authority",
+        "purpose",
+        "reader"
+      ]
+    },
+    "RequirementVersion": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "value": {
+          "$ref": "#/$defs/WritingBrief"
+        },
+        "version_summary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "revision",
+        "value",
+        "version_summary",
+        "reason",
+        "sha256"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "revision": {
+                "minimum": 2
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "version_summary": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AudienceBinding": {
+      "type": "object",
+      "properties": {
+        "audience_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "audience_id",
+        "revision",
+        "sha256"
+      ]
+    },
+    "WritingBinding": {
+      "type": "object",
+      "properties": {
+        "paragraph_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "spec_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "blueprint_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "rules_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "sources": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "dependencies": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "requirement_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "audience": {
+          "$ref": "#/$defs/AudienceBinding"
+        },
+        "local_design_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "requirement_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "scope_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "proposition_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "paragraph_id",
+        "spec_sha256",
+        "blueprint_sha256",
+        "rules_sha256",
+        "request_sha256",
+        "sources",
+        "dependencies"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "local_design_sha256"
+            ]
+          },
+          "then": {
+            "required": [
+              "requirement_sha256",
+              "audience",
+              "requirement_ids",
+              "scope_ids",
+              "proposition_ids"
+            ]
+          }
+        }
+      ]
+    },
+    "DesignSnapshot": {
+      "type": "object",
+      "properties": {
+        "blueprint": {
+          "$ref": "#/$defs/GlobalWritingBlueprint"
+        },
+        "specifications": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ParagraphSpecification"
+          }
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "blueprint",
+        "specifications",
+        "sha256"
+      ]
+    },
+    "SubmissionMetadata": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          ]
+        },
+        "jel": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          ]
+        },
+        "keywords": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          ]
+        },
+        "authors": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          ]
+        },
+        "acknowledgments": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          ]
+        },
+        "preregistration": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          ]
+        },
+        "disclosure": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          ]
+        },
+        "deadline": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          ]
+        },
+        "visibility": {
+          "enum": [
+            "private",
+            "blind-review",
+            "public"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "MetadataVersion": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "value": {
+          "$ref": "#/$defs/SubmissionMetadata"
+        },
+        "version_summary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "revision",
+        "value",
+        "version_summary",
+        "reason",
+        "sha256"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "revision": {
+                "minimum": 2
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "version_summary": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ManuscriptHashes": {
+      "type": "object",
+      "properties": {
+        "bytes_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "body_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "eol_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bom": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "bytes_sha256",
+        "body_sha256",
+        "eol_sha256",
+        "bom"
+      ]
+    },
+    "ManuscriptRevision": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "parent_sha256": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "manuscript_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "hashes": {
+          "$ref": "#/$defs/ManuscriptHashes"
+        },
+        "original_bytes": {
+          "type": "string",
+          "contentEncoding": "base64"
+        },
+        "sources": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "text",
+              "sha256"
+            ]
+          }
+        },
+        "design_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "metadata_sha256": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "design_snapshot_sha256": {
+          "$ref": "#/$defs/ManuscriptRevision/properties/design_sha256"
+        }
+      },
+      "required": [
+        "document_id",
+        "task_id",
+        "run_id",
+        "request_sha256",
+        "parent_sha256",
+        "manuscript_sha256",
+        "hashes",
+        "original_bytes",
+        "sources",
+        "design_sha256",
+        "metadata_sha256",
+        "design_snapshot_sha256"
+      ]
+    },
+    "ManuscriptVersion": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "value": {
+          "$ref": "#/$defs/ManuscriptRevision"
+        },
+        "version_summary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "revision",
+        "value",
+        "version_summary",
+        "reason",
+        "sha256"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "revision": {
+                "minimum": 2
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "version_summary": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "DocumentIndexEntry": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relative_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "manuscript_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "document_id",
+        "run_id",
+        "relative_path",
+        "revision",
+        "manuscript_sha256"
+      ],
+      "additionalProperties": false
     }
   }
 }

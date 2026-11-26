@@ -12,6 +12,12 @@ Search ranks IDs, classifications and normalized bilingual concepts against inde
 
 Mappings attribute ZBW's [STW](https://www.zbw.eu/stw/version/latest/download/about.en.html), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with recorded source versions. Local Japanese labels and judgments are authored here. The [STW–JEL crosswalk](https://www.zbw.eu/stw/version/latest/mapping/jel/about.en.html) is [CC0](https://creativecommons.org/publicdomain/zero/1.0/) and targets edition `20210225`; current codes/labels come from the [AEA tree](https://www.aeaweb.org/econlit/classificationTree.xml). Classification locates a field; preserve the local definition when one external label maps to several local objects.
 
+## Unknown terms and local institutions
+
+When the local concept catalog and determining source are insufficient for an unfamiliar term, use the `landscape` mode of the [literature procedure](../../econ-literature/references/literature-methods.md#initial-map-and-successive-rounds). Begin with broad overviews or encyclopedic indexes for names, then specialized definitions and teaching material, surveys and original studies or official definitions. A summary gives the next query; the claim rests on the original definition or passage. Reuse the local concept/definition ID when the economic object matches.
+
+Record the native term exactly as it appears, language, translation/aliases, abbreviation, previous institutional name, JEL if applicable, jurisdiction, applicable dates and source locator (edition/document ID and page/section). Verify what the term measures or legally denotes. For example, Japan's 有効求人倍率 (active job openings-to-applicants ratio) needs its official definition, coverage and period; an English label for another country's vacancy-to-unemployment ratio is not the same series. Keep same-label terms with different institutions, periods or denominators as separate term IDs. Include the original term and observed aliases in the next search with `derived_from` pointing to that term ID, and retain the provenance for the candidate source.
+
 ## Read selected units
 
 `read ID... --limit 16000` outputs complete selected units and topologically ordered prerequisites in bounded pages. Follow `next_offset` with the same IDs/limit and `--offset VALUE --expected-sha256 HASH`. Offsets count Unicode characters; a changed stream requires requesting the body again. The default call outputs the full structured interface. Task-bound pages use `--restore` to preserve cache state.

@@ -2,6 +2,7 @@
 """Validate research task cards, exploration records and project boards."""
 
 import argparse
+import csv
 from datetime import date
 import json
 from pathlib import Path
@@ -400,7 +401,279 @@ def validate_problem_setting_answer(body):
     exploration_branches(markdown_table(branches, EXPLORE_TABLES[BRANCH_HEADING], BRANCH_HEADING, 'explore'))
 
 
-def validate_exploration(body):
+LITERATURE_COLUMNS = ('issue_id', 'user_condition', 'estimand', 'required_evidence',
+                      'status', 'passage_id', 'unresolved_reason')
+LITERATURE_CONDITIONS = ('population', 'policy', 'institution', 'identification_variation', 'estimand', 'outcome')
+LITERATURE_STATES = {'candidate', 'acquired', 'read', 'adopted', 'unreachable'}
+ORIGINAL_EVIDENCE_TYPES = {'effect', 'causal_effect', 'policy_effect', 'estimate', 'identification',
+                           'institution_scope', 'institution', 'event', 'frequency', 'measurement',
+                           'data', 'official_statistics', 'law', 'implementation', 'model',
+                           'definition', 'proposition', 'standard_error', 'policy_evaluation'}
+NON_ORIGINAL_ROLES = {'secondary', 'secondary_overview', 'overview', 'reproduction', 'repost',
+                      'summary', 'secondary_summary', 'index', 'existence'}
+LEAD_TYPES = {'abstract', 'search_result', 'index', 'secondary_summary'}
+LITERATURE_STOPS = {'evidence_satisfied', 'decision_settled', 'no_decision_change', 'cost_exceeds_value',
+                    'deadline', 'budget_exhausted', 'access_blocked'}
+
+
+def select_literature_mode(purpose, *, known_field=True):
+    """Choose a mode *within* investigate from an interpreted research purpose."""
+    if purpose in ('explain_read', 'local_knowledge'):
+        return None, 'Use the existing reading or knowledge operation'
+    if purpose == 'monitor':
+        return 'monitor', 'The request calls for continuing literature tracking'
+    if purpose in ('single_claim', 'definition', 'date', 'citation'):
+        return 'targeted', 'A determining source passage can answer the claim'
+    if not known_field or purpose in ('broad_review', 'unfamiliar_field', 'catch_up', 'landscape'):
+        return 'landscape', 'Map the field and cover the pending economic questions'
+    raise ValueError(f'literature_mode: unknown investigation purpose {purpose}')
+
+
+def literature_text(value):
+    return isinstance(value, str) and board_value(value) and value.strip() == value
+
+
+def literature_ids(values, name):
+    if (not isinstance(values, list) or not all(map(literature_text, values))
+            or len(values) != len(set(values))):
+        raise ValueError(f'literature_ids: unique {name} required')
+    return set(values)
+
+
+def literature_rows(rows, identity, name):
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        raise ValueError(f'literature_rows: {name}')
+    literature_ids([row.get(identity) for row in rows], name)
+    return {row[identity]: row for row in rows}
+
+
+def literature_fields(row, fields, name):
+    if not all(literature_text(row.get(field)) for field in fields):
+        raise ValueError(f'literature_fields: {name} requires {", ".join(fields)}')
+
+
+def literature_sources(contract, issues):
+    sources = literature_rows(contract.get('sources'), 'source_id', 'source IDs')
+    passages = literature_rows(contract.get('passages'), 'passage_id', 'passage IDs')
+    for key, source in sources.items():
+        literature_fields(source, ('url', 'source_type', 'evidence_role'), key)
+        linked = literature_ids(source.get('issue_ids'), f'{key} issue IDs')
+        if not linked or linked - issues:
+            raise ValueError(f'literature_source: {key} has unknown or missing issues')
+        status = source.get('status')
+        if not isinstance(status, str) or status not in LITERATURE_STATES:
+            raise ValueError(f'literature_source: invalid state {key}')
+        if status in ('acquired', 'read', 'adopted') or source.get('document_id') or source.get('raw_sha256'):
+            literature_fields(source, ('document_id', 'raw_sha256'), key)
+            if not re.fullmatch(r'[0-9a-f]{64}', source['raw_sha256']):
+                raise ValueError(f'literature_source: record the original edition hash {key}')
+        if status == 'unreachable':
+            literature_fields(source, ('unreachable_reason',), key)
+            literature_ids(source.get('alternate_urls'), f'{key} attempted alternate URLs')
+    for key, passage in passages.items():
+        literature_fields(passage, ('source_id', 'locator', 'evidence_type'), key)
+        source = sources.get(passage['source_id'])
+        if source is None or source['status'] not in ('read', 'adopted'):
+            raise ValueError(f'literature_passage: read the actual edition before recording {key}')
+        for field in ('document_id', 'raw_sha256'):
+            if field in passage and passage[field] != source[field]:
+                raise ValueError(f'literature_passage: {key} is from a different edition')
+    return sources, passages
+
+
+def literature_coverage(questions, conditions, sources, passages, leaf_ids):
+    rows = literature_rows(questions, 'issue_id', 'question IDs')
+    if not rows or leaf_ids is not None and rows.keys() != set(leaf_ids):
+        raise ValueError('literature_coverage: record every existing leaf issue ID exactly once')
+    if not isinstance(conditions, dict) or set(conditions) != set(LITERATURE_CONDITIONS):
+        raise ValueError('literature_conditions: record population, policy, institution, variation, estimand and outcome')
+    for key, row in rows.items():
+        literature_fields(row, ('user_condition', 'estimand', 'required_evidence', 'status'), key)
+    for field, value in conditions.items():
+        if value is not None and (not literature_text(value) or not any(
+                value in row.get('user_condition', '') for row in rows.values())):
+            raise ValueError(f'literature_conditions: preserve the original request condition {field} in a question')
+    settled, missing = set(), {}
+    for key, row in rows.items():
+        required = set(row['required_evidence'].split(';'))
+        if not all(map(literature_text, required)):
+            raise ValueError(f'literature_coverage: name the required evidence type {key}')
+        refs = row.get('passage_id') or ''
+        if not isinstance(refs, str):
+            raise ValueError(f'literature_passage: malformed passage IDs {key}')
+        refs = [] if not board_value(refs) else refs.split(';')
+        literature_ids(refs, f'{key} passage IDs')
+        verified = set()
+        for ref in refs:
+            if ref not in passages:
+                raise ValueError(f'literature_passage: unknown passage {ref}')
+            passage = passages[ref]
+            source = sources[passage['source_id']]
+            if key not in source['issue_ids']:
+                raise ValueError(f'literature_passage: {ref} does not support {key}')
+            evidence_type = passage['evidence_type']
+            category = evidence_type.lower().replace(' ', '_').replace('-', '_')
+            lead = re.sub(r'[\s-]+', '_', source['source_type'].lower()) in LEAD_TYPES
+            original = re.sub(r'[\s-]+', '_', source['evidence_role'].lower()) not in NON_ORIGINAL_ROLES
+            if (source['status'] == 'adopted' and (not lead or category == 'existence')
+                    and (original or category not in ORIGINAL_EVIDENCE_TYPES)):
+                verified.add(evidence_type)
+        status = row['status']
+        if status == 'settled':
+            if not required <= verified or literature_text(row.get('unresolved_reason')):
+                raise ValueError(f'literature_coverage: {key} lacks adopted evidence of the required type')
+            settled.add(key)
+        elif status in ('open', 'partial'):
+            literature_fields(row, ('unresolved_reason',), key)
+            missing[key] = sorted(required - verified)
+        else:
+            raise ValueError(f'literature_coverage: unknown question status {key}')
+    return settled, missing
+
+
+def literature_rounds(contract, sources):
+    rounds = contract.get('rounds')
+    planned, completed = contract.get('planned_rounds'), contract.get('completed_rounds')
+    if (not isinstance(rounds, list) or type(planned) is not int or planned < 0
+            or type(completed) is not int or completed < 0 or completed > planned):
+        raise ValueError('literature_budget: record planned and completed search rounds')
+    first = 1 if contract['mode'] == 'targeted' else 0
+    closed, known = [], set()
+    for number, row in enumerate(rounds, first):
+        if not isinstance(row, dict) or row.get('round') != number:
+            raise ValueError('literature_round: record consecutive rounds')
+        routes = literature_ids(row.get('planned_routes'), f'round {number} planned routes')
+        if not routes:
+            raise ValueError(f'literature_round: plan an evidence route {number}')
+        actual = literature_rows(row.get('route_results'), 'route_id', f'round {number} route IDs')
+        if actual.keys() - routes:
+            raise ValueError(f'literature_round: unplanned route {number}')
+        synchronized = actual.keys() == routes
+        for route in actual.values():
+            status = route.get('status')
+            if status not in ('searched', 'zero', 'failed', 'unsearched', 'pending'):
+                raise ValueError(f'literature_round: unknown route status {number}')
+            candidates = literature_ids(route.get('candidate_ids'), f'round {number} candidate IDs')
+            if (candidates - sources.keys() or status == 'searched' and not candidates
+                    or status in ('zero', 'unsearched', 'pending') and candidates):
+                raise ValueError(f'literature_round: reconcile route results with candidates {number}')
+            known |= candidates
+            if status in ('failed', 'unsearched'):
+                literature_fields(route, ('reason',), f'round {number} route')
+            synchronized &= status != 'pending'
+        tasks = literature_rows(row.get('delegations'), 'task_id', f'round {number} delegate IDs')
+        for task in tasks.values():
+            status = task.get('status')
+            if status not in ('completed', 'failed', 'blocked', 'pending'):
+                raise ValueError(f'literature_round: unknown delegate status {number}')
+            if status in ('failed', 'blocked'):
+                literature_fields(task, ('reason',), f'round {number} delegate')
+            synchronized &= status != 'pending'
+        states = row.get('source_states')
+        if (not isinstance(states, dict) or states.keys() - sources.keys() or known - states.keys()
+                or any(not isinstance(state, str) or state not in LITERATURE_STATES for state in states.values())):
+            raise ValueError(f'literature_round: reconcile known sources with this round {number}')
+        known = set(states)
+        pending = literature_ids(row.get('unretrieved_ids'), f'round {number} unretrieved sources')
+        if pending != {key for key, state in states.items() if state in ('candidate', 'unreachable')}:
+            raise ValueError(f'literature_round: reconcile unretrieved sources {number}')
+        if synchronized:
+            closed.append(number)
+        elif number != first + len(rounds) - 1:
+            raise ValueError(f'literature_round: finish each assigned round before proceeding {number}')
+    if completed != sum(number > 0 for number in closed):
+        raise ValueError('literature_budget: completed rounds disagree with route and delegation receipts')
+    if rounds and rounds[-1]['source_states'] != {key: row['status'] for key, row in sources.items()}:
+        raise ValueError('literature_round: latest states disagree with the source record')
+    return closed
+
+
+def validate_literature_contract(contract, questions, *, leaf_ids=None):
+    """Check a literature search record, without interpreting the scientific claim or writing files."""
+    if not isinstance(contract, dict):
+        raise ValueError('literature_contract: expected an object')
+    literature_fields(contract, ('task_id', 'purpose', 'mode', 'mode_reason', 'user_request', 'deadline'), 'contract')
+    if type(contract.get('known_field')) is not bool or not board_date(contract['deadline']):
+        raise ValueError('literature_contract: record field familiarity and a deadline (YYYY-MM-DD)')
+    mode, _ = select_literature_mode(contract['purpose'], known_field=contract['known_field'])
+    if mode != contract['mode']:
+        raise ValueError('literature_mode: mode must serve the investigation purpose')
+    if mode == 'monitor':
+        monitor = contract.get('monitor')
+        if not isinstance(monitor, dict):
+            raise ValueError('literature_monitor: record the requested scope and cadence')
+        literature_fields(monitor, ('scope', 'cadence'), 'monitor')
+    issues = literature_rows(questions, 'issue_id', 'question IDs')
+    findings = contract.get('finding_refs', [])
+    if not isinstance(findings, list) or any(
+            not isinstance(row, dict) or not isinstance(row.get('finding_id'), str)
+            or not re.fullmatch(r'F-[0-9]{3,}', row['finding_id'])
+            or not isinstance(row.get('issue_id'), str) or row['issue_id'] not in issues
+            for row in findings):
+        raise ValueError('literature_finding: link an existing exploration finding ID and question ID')
+    sources, passages = literature_sources(contract, issues.keys())
+    settled, missing = literature_coverage(questions, contract.get('conditions'), sources, passages, leaf_ids)
+    if not any(contract['conditions'].values()) and not any(
+            row['user_condition'] in contract['user_request'] for row in questions):
+        raise ValueError('literature_conditions: retain the request in at least one question')
+    closed = literature_rounds(contract, sources)
+    stop = contract.get('stop')
+    if stop is not None:
+        if (not isinstance(stop, dict) or not isinstance(stop.get('reason'), str)
+                or stop['reason'] not in LITERATURE_STOPS):
+            raise ValueError('literature_stop: choose a stopping reason')
+        literature_fields(stop, ('rationale', 'additional_search_value', 'additional_search_cost'), 'stop')
+        if literature_ids(stop.get('unresolved_issue_ids'), 'unresolved issues') != missing.keys():
+            raise ValueError('literature_stop: report every unresolved issue')
+        if len(closed) != len(contract['rounds']):
+            raise ValueError('literature_stop: synchronize all search routes and delegated tasks first')
+        reason = stop['reason']
+        if reason == 'evidence_satisfied' and (missing or mode == 'landscape' and not contract['completed_rounds']):
+            raise ValueError('literature_stop: completing the map or exhausting the budget is not evidence coverage')
+        if reason == 'budget_exhausted' and contract['completed_rounds'] != contract['planned_rounds']:
+            raise ValueError('literature_budget: planned rounds have not been exhausted')
+        if reason == 'access_blocked' and (not missing or not any(
+                source['status'] == 'unreachable' and set(source['issue_ids']) & missing.keys()
+                for source in sources.values())):
+            raise ValueError('literature_stop: name unreachable sources and the affected open issues')
+    return {'mode': mode, 'settled_issue_ids': sorted(settled), 'unresolved_issue_ids': sorted(missing),
+            'missing_evidence': missing, 'evidence_satisfied': not missing,
+            'closed_rounds': closed, 'stopped': stop is not None}
+
+
+def load_literature_contract(path, *, leaf_ids=None):
+    path = Path(path)
+    contract = json.loads(path.read_text(encoding='utf-8'))
+    if not isinstance(contract, dict) or not literature_text(contract.get('questions_file')):
+        raise ValueError('literature_contract: link the questions.tsv file')
+    questions = Path(contract['questions_file'])
+    if questions.is_absolute() or questions.suffix != '.tsv':
+        raise ValueError('literature_contract: use a relative TSV path')
+    with (path.parent / questions).open(encoding='utf-8', newline='') as stream:
+        reader = csv.DictReader(stream, delimiter='\t')
+        if tuple(reader.fieldnames or ()) != LITERATURE_COLUMNS:
+            raise ValueError('literature_contract: use the question coverage columns')
+        rows = list(reader)
+        if any(None in row or None in row.values() for row in rows):
+            raise ValueError('literature_contract: malformed question coverage row')
+    return validate_literature_contract(contract, rows, leaf_ids=leaf_ids)
+
+
+def validate_literature_reference(lines, headings, leaf_ids, path):
+    if not any(heading['level'] == 2 and heading['title'] == '文献探索' for heading in headings):
+        return
+    section = board_section(lines, headings, '文献探索', error='literature_reference')
+    content = ''.join(section).strip()
+    link = re.fullmatch(r'\[探索契約\]\(([^\s()]+\.json)\)', content)
+    if not link or Path(link[1]).is_absolute():
+        raise ValueError('literature_reference: link the relative exploration contract JSON')
+    if path is not None:
+        result = load_literature_contract(Path(path).parent / link[1], leaf_ids=leaf_ids)
+        if not result['stopped']:
+            raise ValueError('literature_reference: finish the literature contract before closing exploration')
+
+
+def validate_exploration(body, path=None):
     lines, headings = board_sections(body)
     tables = {}
     for name, columns in EXPLORE_TABLES.items():
@@ -501,6 +774,10 @@ def validate_exploration(body):
     handoff = one('定型への引き渡し', ('対象',))
     if handoff['対象'] != 'なし' and not all(board_value(handoff[field]) for field in ('型', '検査')):
         raise ValueError('explore_handoff: record the procedure and its check')
+    # Preserve closed leaves and include leaves added by the recorded updates.
+    all_issues = {**active, **{row['論点']['論点ID']: row['論点'] for row in updates if '論点' in row}}
+    parents = {row['親ID'] for row in all_issues.values()}
+    validate_literature_reference(lines, headings, all_issues.keys() - parents, path)
     return tree, scores, rounds, updates
 
 
@@ -688,11 +965,13 @@ def main():
         elif args.source == Path('explore') and args.check and args.board_path is None:
             check_exploration()
         elif args.source == Path('explore') and args.board_path is not None and not args.check:
-            validate_exploration(path.read_text(encoding='utf-8'))
+            validate_exploration(path.read_text(encoding='utf-8'), path)
+        elif args.source == Path('literature') and args.board_path is not None and not args.check:
+            print(json.dumps(load_literature_contract(path), ensure_ascii=False, sort_keys=True))
         elif args.board_path is None and not args.check:
             validate_card(path.read_text(encoding='utf-8'))
         else:
-            parser.error('Use CARD, board BOARD, explore FILE, or either subcommand with --check')
+            parser.error('Use CARD, board BOARD, explore FILE, literature CONTRACT, or board/explore with --check')
     except (OSError, ValueError) as error:
         parser.error(f'{path}: {error}')
 

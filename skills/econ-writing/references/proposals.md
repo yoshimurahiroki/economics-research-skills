@@ -61,3 +61,25 @@ Sections 1 to 4 as usual. Before outcome data exist, sections 5 and 6 hold the p
 ### B3. Values the user sets
 
 The user or decision maker supplies the numerical test threshold, target power, decision threshold and outcome family. Write them with the tag [user]; For fields awaiting user input, ask once and mark them open in the worksheet.
+
+## C. Research updates and correspondence
+
+Use the [genre registry](../../../registry/genre_structures.json) through [Artifact writing S0](artifact-writing.md#s0-choose-the-genre-and-its-template). Select `research_update`, `coauthor_request` or `referee_correspondence` for the purpose of the message. Choose its stance, reader, outlet and template separately. Preserve a requested subject line, summary page or response numbering and the economic function of each required slot.
+
+| Genre | Content from the worksheet and admitted sources |
+| --- | --- |
+| Research update | Research question and new result, comparison with the previous result, evidence and scope, remaining decision or obstacle, proposed next step, owner and date. |
+| Coauthor request | Recipient and subject, action requested and why it matters for the paper, exact result/version or draft location, alternatives and their consequences when a choice is required, responsibility and date, credited author or signature. |
+| Referee correspondence | Recipient and manuscript version, comment or concern with its locator, response and its grounds, change made and new locator, evidence that supports the change, unresolved decision when applicable. |
+
+A report of an estimate is a description, a proposed robustness analysis is a request or recommendation, and a formally adopted specification is a decision by its authorized owner. Do not announce a new result before the result exists. In a proposal, state why an alternative was not chosen from the actual comparison; in a progress report, identify the observation that changed the earlier judgment.
+
+For a referee response, preserve comment numbering and the link between the comment, answer and revised manuscript. For example:
+
+- **Comment 2:** “Does the instrument identify an effect for the whole sample?”
+- **Response:** The estimate identifies the local average treatment effect for compliers, conditional on the stated assumptions. The draft's population description has been corrected.
+- **Change and evidence:** Link to the revised identification paragraph and the same saved estimation result. Report a changed estimate or standard error only if a new admitted result establishes it.
+
+In a referee report, a recommendation to the editor is distinct from the editor's publication decision. In the author's reply, an estimate described as statistically imprecise must not become a claim of zero effect to satisfy a requested tone. Retain the identification scope and uncertainty when condensing the message.
+
+The W1 brief records credited author, authorized voice, recipient role, admitted experience sources and separate send authority. Use a recipient's role and the actual research record, not an inferred name or invented progress. Exclude private review notes, identifying information in blind review and unauthorized manuscript passages from copies intended for circulation. Drafting a message does not authorize submitting a paper or sending correspondence.

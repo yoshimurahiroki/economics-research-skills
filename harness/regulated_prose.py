@@ -3,7 +3,9 @@
 import argparse
 import ast
 import csv
-from collections import Counter
+from collections import Counter, defaultdict
+from bisect import bisect_right
+from difflib import SequenceMatcher
 from contextlib import nullcontext
 from functools import lru_cache
 import io
@@ -229,25 +231,320 @@ def exceeds_ceilings(counts, ceilings):
             for path, count in counts.items() if count > ceilings.get(path, 0)]
 
 
-def compare_deliverables(old, new):
-    policy = slop.delivery_policy()
+def _legacy_counts(source, policy):
     forms = [rule['id'] for rule in policy['rules']
              if rule['language'] == 'ja' and rule.get('delivery_action') == 'flag']
-    comparison = {}
-    for label, path in (('old', old), ('new', new)):
-        source = Path(path).read_text(encoding='utf-8')
-        counts = Counter()
-        prerequisites = dict.fromkeys(('必要', '要る', 'その他'), 0)
-        for rule, match in slop.prose_matches(source, policy, 'flag'):
-            counts[rule['id']] += 1
-            if rule['id'] == 'ja-prerequisite-deferral':
-                start, end = slop.match_span(rule, match)
-                text = source[start:end]
-                key = next((form for form in ('必要', '要る') if text.startswith(form)), 'その他')
-                prerequisites[key] += 1
-        comparison[label] = {'block': sum(counts.values()), 'forms': {rule: counts[rule] for rule in forms},
-                             'prerequisites': prerequisites}
-    return comparison
+    counts = Counter()
+    prerequisites = dict.fromkeys(('必要', '要る', 'その他'), 0)
+    for rule, match in slop.prose_matches(source, policy, 'flag'):
+        counts[rule['id']] += 1
+        if rule['id'] == 'ja-prerequisite-deferral':
+            start, end = slop.match_span(rule, match)
+            text = source[start:end]
+            key = next((form for form in ('必要', '要る') if text.startswith(form)), 'その他')
+            prerequisites[key] += 1
+    return {'block': sum(counts.values()), 'forms': {rule: counts[rule] for rule in forms},
+            'prerequisites': prerequisites}
+
+
+# These additional counts describe observable usage, not the correctness of an
+# argument. Keep Japanese and English markers separate, including in mixed drafts.
+_USAGE = {
+    'ja': {
+        'connective': slop.CONNECTIVE_OPENING.pattern + r'|^(?:しかし|一方で|なお)',
+        'evaluation': r'有意(?:で|な|に)|重要|妥当|望ましい|適切',
+        'inference': r'可能性|と考えられ|と推測|と示唆|だろう|でしょう|かもしれ',
+        'condition': r'場合|なら(?:ば)?|と仮定|を条件|限り|であれば',
+        'recommendation': r'べき|勧告|推奨|ましょう|ことが望ましい',
+        'obligation': r'なければなら|必要で|義務|必須',
+        'request': r'ください|お願いいたし|お願いします|いただけ',
+        'possibility': r'できる|できます|可能で|可能な',
+        'emphasis': r'とりわけ|極めて|非常に|明らかに|必ず|確かに',
+        'intention': r'こととする|つもり|予定で|を目指す',
+        'explanation': r'というのは|なぜなら|とは|のである|のです',
+        'honorific': r'いただ(?:く|き|け|い)|くださ|存じ|申し上げ|いたし|ご(?:指摘|確認|検討|回答)|お(?:願い|礼)|ありがとう',
+        'formal': r'において|に関して|に係る|に際し|当該|かかる|実施すること',
+        'nominalization': r'こと(?:で|を|に|が)|(?:化|性|的)の',
+    },
+    'en': {
+        'connective': r'\b(?:therefore|thus|hence|however|consequently|in contrast|for example|moreover)\b',
+        'evaluation': r'\b(?:significant(?:ly)?|important|appropriate|desirable|robust)\b',
+        'inference': r'\b(?:may|might|perhaps|likely|suggests?|could imply|appears?)\b',
+        'condition': r'\b(?:if|unless|provided that|conditional on|assuming|under the assumption)\b',
+        'recommendation': r'\b(?:should|recommend(?:s|ed)?|advise|ought to)\b',
+        'obligation': r'\b(?:must|required|need to|shall)\b',
+        'request': r'\b(?:please|(?:could|would) you|we request)\b',
+        'possibility': r'\b(?:can|could|feasible|possible)\b',
+        'emphasis': r'\b(?:extremely|clearly|very|undoubtedly|particularly|certainly)\b',
+        'intention': r'\b(?:intend to|aim to|plan to|will)\b',
+        'explanation': r'\b(?:because|as a result|that is|in other words)\b',
+        'honorific': r'\b(?:please|thank(?:s| you)|appreciate|grateful|(?:could|would) you|dear|professor)\b',
+        'formal': r'\b(?:with respect to|pursuant to|in accordance with|hereby|thereby|furthermore)\b',
+        'nominalization': r'\b[a-z]+(?:ization|isation|ification|ment|ance|ence)\b',
+    },
+}
+_ENDING = re.compile(r'[。．.!?！？」』）)\]”’"\s]+$')
+_THOUSANDS = re.compile(r'(?<=\d)[，,](?=\d{3}(?!\d))')
+_CONTACT_GENRES = {'mail', 'email', 'letter', 'correspondence', 'review_response', 'referee_response',
+                   'review_reply', 'response_to_reviewers', 'research_contact', 'coauthor_message',
+                   'coauthor_contact', 'collaborator_message', 'reviewer_response'}
+_STANCE_ENDINGS = {
+    'description': {'description', 'inference', 'question'},
+    'theory': {'description', 'inference', 'obligation', 'question'},
+    'recommendation': {'description', 'inference', 'recommendation', 'obligation', 'question'},
+    'request': {'description', 'inference', 'recommendation', 'obligation', 'request', 'question'},
+}
+_POLICY_SECTION = re.compile(r'政策(?:含意|勧告|提言|推奨)|(?:policy|practical) (?:implications|recommendations)|recommendations', re.I)
+
+
+def _distribution_view(view):
+    """Display only body/list material, masking quoted text at its R1 coordinates."""
+    quote_ranges = slop.local_checks_module().merge_intervals(
+        (entry['raw_start'], entry['raw_end']) for entry in view.protected_ranges
+        if entry['reason'] in ('quote', 'block_quote'))
+    ends = [end for _, end in quote_ranges]
+    chars = list(slop.mask_spans(view.display, [(0, len(view.display))]))
+    for block in view.blocks:
+        if block['kind'] not in ('body', 'list'):
+            continue
+        for i in range(block['display_start'], block['display_end']):
+            left, right = view.display_mapping[i]
+            pos = bisect_right(ends, left)
+            if pos == len(ends) or quote_ranges[pos][0] >= right:
+                chars[i] = view.display[i]
+    return ''.join(chars)
+
+
+def _display_location(view, left, right):
+    return view.location(*view.normalized_span(*view.original_span(left, right)))
+
+
+def _snapshot_metrics(view, policy, genre, profile):
+    body = _distribution_view(view)
+    hits, units = defaultdict(list), []
+    endings, registers, languages = Counter(), Counter(), Counter()
+    line_bounds = [m.span() for m in re.finditer(r'[^\n]*(?:\n|$)', body) if m.start() < m.end()]
+    for block in view.blocks:
+        if block['kind'] not in ('body', 'list'):
+            continue
+        offset = block['display_start']
+        for left, right, text, _ in slop.sentence_spans(body[offset:block['display_end']]):
+            if not any(c.isalpha() for c in text):
+                continue
+            loc = _display_location(view, offset + left, offset + right)
+            lang = slop.lang_of(text)
+            languages[lang] += 1
+            tail = _ENDING.sub('', text)
+            matched = set()
+            total_markers = Counter()
+            for name, pattern in _USAGE[lang].items():
+                for match in re.finditer(pattern, text, re.I if lang == 'en' else 0):
+                    total_markers[name] += 1
+                    matched.add(name)
+                    hits[f'{lang}:{name}'].append(_display_location(view, offset + left + match.start(), offset + left + match.end()))
+            if lang == 'ja':
+                ending = ('question' if text.rstrip().endswith(('？', '?')) else
+                          'recommendation' if re.search(r'べき(?:だ|である|です)?$|ましょう$|ことが望ましい$', tail) else
+                          'obligation' if re.search(r'なければなら(?:ない|ぬ|ないのだ|ないです|ないこと)$|必要(?:だ|である|です)$', tail) else
+                          'request' if re.search(r'ください$|お願い(?:します|いたします)$', tail) else
+                          'inference' if re.search(r'だろう$|でしょう$|かもしれ(?:ない|ません)$|と考えられる$|と推測される$', tail) else
+                          'description')
+                register = ('polite' if slop.POLITE_END.search(tail) or re.search(r'(?:です|ます|ません|でしょう)か$|ください$|ましょう$', tail)
+                            else 'plain' if slop.ending_form(tail) not in (None, '体言止め') else 'other')
+            else:
+                ending = ('question' if text.rstrip().endswith('?') else next(
+                    (name for name in ('request', 'obligation', 'recommendation', 'inference') if name in matched), 'description'))
+                register = ('informal' if re.search(r"\b(?:gonna|wanna|gotta|[a-z]+['’](?:t|re|ve|ll|m|d))\b", text, re.I)
+                            else 'formal' if 'formal' in matched or 'honorific' in matched else 'neutral')
+            endings[f'{lang}:{ending}'] += 1
+            registers[f'{lang}:{register}'] += 1
+            comma_hits = [m for m in re.finditer(r'[、，,]', text) if not _THOUSANDS.match(text, m.start())]
+            for m in comma_hits:
+                hits[f'{lang}:comma'].append(_display_location(view, offset + left + m.start(), offset + left + m.end()))
+            for mark, label in (('!', 'exclamation'), ('?', 'question_mark'), ('！', 'exclamation'), ('？', 'question_mark')):
+                for m in re.finditer(re.escape(mark), text):
+                    hits[f'{lang}:{label}'].append(_display_location(view, offset + left + m.start(), offset + left + m.end()))
+            units.append({'location': loc, 'text': text, 'language': lang, 'ending': ending, 'register': register,
+                          'length': sum(not char.isspace() for char in text), 'commas': len(comma_hits),
+                          'honorific': total_markers['honorific'], 'usage': dict(total_markers)})
+    # Existing delivery rules and the same native-style detectors underpin the
+    # detailed measures. R1 provides display/source positions; legacy counts
+    # above continue to use the original legacy scope and policy.
+    for rule, match in slop.prose_matches(body, policy, 'flag', spans=[], genre=genre, profile=profile):
+        hits[rule['id']].append(_display_location(view, *slop.match_span(rule, match)))
+    if languages['ja']:
+        for check in (slop.noun_chains, slop.long_sentences, slop.no_chains, slop.native_style, slop.ending_balance):
+            for hit in check(body):
+                if check in (slop.native_style, slop.ending_balance) and units:
+                    hits[hit['rule']].append(units[0]['location'])
+                elif 0 < hit['line'] <= len(line_bounds):
+                    hits[hit['rule']].append(_display_location(view, *line_bounds[hit['line'] - 1]))
+    for unit in units:
+        hits[f"{unit['language']}:ending:{unit['ending']}"].append(unit['location'])
+        hits[f"{unit['language']}:register:{unit['register']}"].append(unit['location'])
+    headings = [{'location': view.location(block['start'], block['end']),
+                 'length': sum(not c.isspace() for c in block['display'])} for block in view.blocks if block['kind'] == 'heading']
+    exclusions = {name: dict(value) for name, value in view.metrics['excluded'].items()}
+    exclusions['non_body_blocks'] = {kind: group['blocks'] for kind, group in view.metrics['by_kind'].items()
+                                      if kind not in ('body', 'list')}
+    exclusions['thousands_separator'] = {'ranges': len(list(_THOUSANDS.finditer(body)))}
+    count = len(units)
+    commas_by_language = {lang: sum(u['commas'] for u in units if u['language'] == lang) for lang in ('ja', 'en')}
+    comma_rates = {lang: commas_by_language[lang] / max(languages[lang], 1) for lang in ('ja', 'en')}
+    for lang, categories in _USAGE.items():
+        for category in (*categories, 'comma', 'exclamation', 'question_mark'):
+            hits.setdefault(f'{lang}:{category}', [])
+        for category in ('description', 'inference', 'recommendation', 'obligation', 'request', 'question'):
+            hits.setdefault(f'{lang}:ending:{category}', [])
+        for category in (('plain', 'polite', 'other') if lang == 'ja' else ('formal', 'informal', 'neutral')):
+            hits.setdefault(f'{lang}:register:{category}', [])
+    for name in ('ja-noun-chain', 'ja-long-sentence', 'ja-no-chain', 'ja-author-subject', 'ja-connective-share',
+                 'ja-passive-share', 'ja-ending-copula', 'ja-ending-past'):
+        hits.setdefault(name, [])
+    ratios = {lang: {'honorific_rate': sum(u['honorific'] > 0 for u in units if u['language'] == lang) / max(languages[lang], 1),
+                     'honorific_per_sentence': sum(u['honorific'] for u in units if u['language'] == lang) / max(languages[lang], 1)}
+              for lang in ('ja', 'en')}
+    ratios['ja']['polite_rate'] = registers['ja:polite'] / max(languages['ja'], 1)
+    japanese = ''.join(u['text'] for u in units if u['language'] == 'ja')
+    summary = {'visible_chars': view.metrics['prose_chars'], 'sentences': count, 'languages': dict(languages),
+               'exclusions': exclusions, 'endings': dict(endings), 'registers': dict(registers), 'honorific': ratios,
+               'mean_sentence_length': sum(u['length'] for u in units) / max(count, 1),
+               'kanji_share': len(re.findall(r'[一-龠]', japanese)) / max(sum(c.isalpha() for c in japanese), 1),
+               'commas': sum(u['commas'] for u in units), 'comma_rate': sum(u['commas'] for u in units) / max(count, 1),
+               'commas_by_language': commas_by_language, 'comma_rates': comma_rates,
+               'headings': headings, 'heading_chars': sum(h['length'] for h in headings), 'units': units,
+               'rules': {rule: {'count': len(locations), 'locations': locations} for rule, locations in sorted(hits.items())}}
+    return summary
+
+
+def _paired_units(old, new):
+    """Match unchanged sentences before considering local, similar replacements."""
+    def canonical(unit):
+        return re.sub(r'[\W_]+', '', unit['text']).casefold()
+    left, right = [canonical(u) for u in old], [canonical(u) for u in new]
+    for tag, i, ie, j, je in SequenceMatcher(None, left, right, autojunk=False).get_opcodes():
+        if tag == 'equal':
+            yield from zip(old[i:ie], new[j:je])
+        elif tag == 'replace':
+            # Inspect local neighbours when an inserted/deleted sentence shifts the
+            # positional pairing. Enforce monotone one-to-one correspondence.
+            last = j - 1
+            for a in range(i, ie):
+                center = j + round((a - i) * (je - j) / max(ie - i, 1))
+                options = [(SequenceMatcher(None, left[a], right[b], autojunk=False).ratio(), -abs(b-center), -b)
+                           for b in range(max(last + 1, center - 3), min(je, center + 4))
+                           if old[a]['language'] == new[b]['language']]
+                if options and max(options)[0] >= .45:
+                    last = -max(options)[2]
+                    yield old[a], new[last]
+
+
+def _location_changes(views, occurrences):
+    # Pair equal rule occurrences by raw marker and section, with occurrence
+    # order as a tie-break for repeated markers. Position changes remain visible
+    # in the full side-specific locations, while moves alone do not inflate counts.
+    def unmatched(view, locations, counterpart, others):
+        def key(source, loc):
+            return loc['section'], source.raw[loc['raw_start']:loc['raw_end']]
+        remaining = Counter(key(counterpart, loc) for loc in others)
+        result = []
+        for loc in locations:
+            marker = key(view, loc)
+            if remaining[marker]:
+                remaining[marker] -= 1
+            else:
+                result.append(loc)
+        return result
+    return (unmatched(views[0], occurrences[0], views[1], occurrences[1]),
+            unmatched(views[1], occurrences[1], views[0], occurrences[0]))
+
+
+def compare_revision_metrics(original, revised, *, genre, profile, old_path='draft.md', new_path='draft.md',
+                             old_view=None, new_view=None, intended_conversion=False, stance=None):
+    """Compare fixed UTF-8 drafts under one genre/profile; all suggestions require review."""
+    policy = slop.delivery_policy()
+    views = (old_view or slop.source_view(original, old_path, policy, genre=genre),
+             new_view or slop.source_view(revised, new_path, policy, genre=genre))
+    result = {label: {**_legacy_counts(view.raw, policy), 'metrics': _snapshot_metrics(view, policy, genre, profile)}
+              for label, view in zip(('old', 'new'), views)}
+    left, right = (result[label]['metrics'] for label in ('old', 'new'))
+    pairs = list(_paired_units(left['units'], right['units']))
+    candidates = []
+    def candidate(subkind, basis, old=None, new=None, **detail):
+        candidates.append(dict(kind='style', subkind=subkind, basis=basis, severity='review', old=old, new=new, **detail))
+    delta = {rule: {'old': left['rules'].get(rule, {}).get('count', 0),
+                    'new': right['rules'].get(rule, {}).get('count', 0)}
+             for rule in sorted(left['rules'].keys() | right['rules'].keys())}
+    for rule, change in delta.items():
+        change['delta'] = change['new'] - change['old']
+        locations = [metrics['rules'].get(rule, {}).get('locations', []) for metrics in (left, right)]
+        change['removed_locations'], change['added_locations'] = _location_changes(views, locations)
+    if (left['languages'].get('ja') and right['languages'].get('ja')
+            and right['commas_by_language']['ja'] - left['commas_by_language']['ja'] >= 3
+            and right['comma_rates']['ja'] - left['comma_rates']['ja'] >= .3 - 1e-12):
+        affected = [{'old': a['location'], 'new': b['location'], 'added': b['commas'] - a['commas']}
+                    for a, b in pairs if a['language'] == b['language'] == 'ja' and b['commas'] - a['commas'] >= 2]
+        candidate('comma_increase', 'at least 3 additional commas and 0.3 per sentence',
+                  old=affected[0]['old'] if affected else next(iter(left['rules']['ja:comma']['locations']), None),
+                  new=affected[0]['new'] if affected else next(iter(delta['ja:comma']['added_locations']), None), affected=affected)
+    for origin, target in (('plain', 'polite'), ('polite', 'plain')):
+        switches = [(a, b) for a, b in pairs if a['language'] == b['language'] == 'ja' and a['register'] == origin and b['register'] == target]
+        before = left['registers'].get(f'ja:{origin}', 0)
+        if len(switches) >= 3 and len(switches) * 2 >= before and not intended_conversion:
+            major = before > left['registers'].get(f'ja:{target}', 0) and right['registers'].get(f'ja:{target}', 0) > right['registers'].get(f'ja:{origin}', 0)
+            candidate('register_switch' if major else 'register_unification', '3 or more matched sentences and at least half of previous register',
+                      direction=f'{origin}_to_{target}', old=switches[0][0]['location'], new=switches[0][1]['location'],
+                      count=len(switches), previous=before, affected=[{'old': a['location'], 'new': b['location']} for a, b in switches])
+    if genre in _CONTACT_GENRES:
+        for lang in ('ja', 'en'):
+            if not left['languages'].get(lang) or not right['languages'].get(lang):
+                continue
+            changes = {metric: right['honorific'][lang][metric] - value for metric, value in left['honorific'][lang].items()}
+            if any(abs(value) >= .20 - 1e-12 for value in changes.values()):
+                a = delta[f'{lang}:honorific']['removed_locations'] or (delta['ja:register:polite']['removed_locations'] if lang == 'ja' else [])
+                b = delta[f'{lang}:honorific']['added_locations'] or (delta['ja:register:polite']['added_locations'] if lang == 'ja' else [])
+                candidate('honorific_change', 'correspondence: honorific share, occurrences per sentence or Japanese polite-ending share changed by 0.20',
+                          old=a[0] if a else None, new=b[0] if b else None, language=lang, changes=changes)
+    if stance is None:
+        stance = ('request' if genre in _CONTACT_GENRES else 'recommendation' if genre == 'policy_brief'
+                  else 'theory' if genre == 'theorem' else 'description')
+    if stance not in _STANCE_ENDINGS:
+        raise ValueError(f'unknown comparison stance: {stance}')
+    for metrics in (left, right):
+        metrics['stance_exclusions'] = [{'location': unit['location'], 'reason': 'policy implications section'}
+                                        for unit in metrics['units'] if unit['ending'] == 'recommendation'
+                                        and _POLICY_SECTION.search(unit['location']['section'])]
+        metrics['stance_mismatches'] = [{'location': unit['location'], 'ending': unit['ending']}
+                                       for unit in metrics['units'] if unit['ending'] not in _STANCE_ENDINGS[stance]
+                                       and not (unit['ending'] == 'recommendation' and _POLICY_SECTION.search(unit['location']['section']))]
+    # Return counts and locations for every observable rule, including zero delta;
+    # stance deviations and shifts in rhythm/tone are descriptive review cues.
+    for rule, change in delta.items():
+        if not change['delta'] or not (rule.endswith((':ending:request', ':ending:obligation', ':ending:recommendation',
+                                                      ':formal', ':nominalization', ':emphasis', ':exclamation', ':question_mark',
+                                                      'en:register:formal', 'en:register:informal'))
+                                     or rule in ('ja-noun-chain', 'ja-long-sentence', 'ja-no-chain')):
+            continue
+        a, b = change['removed_locations'], change['added_locations']
+        if intended_conversion and rule.endswith((':formal', ':emphasis', ':exclamation', ':question_mark', 'en:register:informal')):
+            continue
+        candidate('usage_shift', rule, old=a[0] if a else None, new=b[0] if b else None, counts=change)
+    result.update(genre=genre, profile=profile, stance=stance, input_hashes=dict(zip(('old', 'new'), (v.raw_sha256 for v in views))),
+                  delta=delta, measures_delta={key: right[key] - left[key] for key in ('visible_chars', 'sentences', 'commas', 'comma_rate',
+                                                                                     'mean_sentence_length', 'kanji_share', 'heading_chars')},
+                  intended_conversion=bool(intended_conversion),
+                  exclusions=['declared presentation conversion: register and tone shifts are informational'] if intended_conversion else [],
+                  candidates=candidates)
+    return result
+
+
+def compare_deliverables(old, new, *, genre=None, profile=None, intended_conversion=False, stance=None):
+    if genre is not None and profile is not None:
+        return compare_revision_metrics(Path(old).read_bytes(), Path(new).read_bytes(), genre=genre, profile=profile,
+                                        old_path=old, new_path=new, intended_conversion=intended_conversion, stance=stance)
+    policy = slop.delivery_policy()
+    return {label: _legacy_counts(Path(path).read_text(encoding='utf-8'), policy)
+            for label, path in (('old', old), ('new', new))}
 
 
 def main():
@@ -258,10 +555,15 @@ def main():
     mode.add_argument('--check-calques', action='store_true', help='Enforce a ceiling of zero Japanese calques per file')
     mode.add_argument('--update', action='store_true', help='Record current counts, subject to saved ceilings')
     mode.add_argument('--compare-deliverables', nargs=2, type=Path, metavar=('OLD', 'NEW'))
+    parser.add_argument('--genre')
+    parser.add_argument('--profile')
+    parser.add_argument('--intended-conversion', action='store_true')
+    parser.add_argument('--stance', choices=sorted(_STANCE_ENDINGS))
     args = parser.parse_args()
 
     if args.compare_deliverables:
-        print(json.dumps(compare_deliverables(*args.compare_deliverables), ensure_ascii=False))
+        print(json.dumps(compare_deliverables(*args.compare_deliverables, genre=args.genre, profile=args.profile,
+                                              intended_conversion=args.intended_conversion, stance=args.stance), ensure_ascii=False))
         return 0
 
     if args.check_calques:

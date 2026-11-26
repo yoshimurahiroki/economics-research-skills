@@ -1,6 +1,7 @@
 """Generate and lint research skeletons from the shared genre registry."""
 import argparse
 from collections import Counter, defaultdict
+from copy import deepcopy
 from datetime import date
 from functools import lru_cache
 import hashlib
@@ -8,6 +9,7 @@ import importlib.util
 import json
 from pathlib import Path
 import re
+import shlex
 import sys
 import unicodedata
 
@@ -49,7 +51,13 @@ def registry():
     return json.loads(asset("registry/genre_structures.json").read_text(encoding="utf-8"))
 
 
-def genre_entry(genre, research_type):
+def canonical_genre(genre):
+    if not isinstance(genre, str):
+        raise ValueError("Genre must be a registry ID")
+    return genre.replace("-", "_")
+
+
+def _base_genre_entry(genre, research_type):
     try:
         genres = registry()["genres"]
         entries = genres[genre]
@@ -62,6 +70,360 @@ def genre_entry(genre, research_type):
         return entries[research_type] if research_type in entries else entries["general"]
     except KeyError as exc:
         raise ValueError(f"Unknown genre or research type: {genre}/{research_type}") from exc
+
+
+def genre_entry(genre, research_type, *, selection=None):
+    genre = canonical_genre(genre)
+    if selection is not None:
+        return _selection_entry(selection, genre, research_type)
+    return _base_genre_entry(genre, research_type)
+
+
+def identify_genre(genre=None, *, request="", manuscript=""):
+    """Explicit genre wins; contradictory or absent evidence leaves it unknown."""
+    if genre is not None:
+        genre = canonical_genre(genre)
+        if genre not in registry()["genres"]:
+            raise ValueError("Unknown genre: " + genre)
+        return {"genre": genre, "provenance": "explicit", "reason": "explicit genre selection"}
+    evidence = defaultdict(list)
+    source = visible_source(manuscript)
+    marked = False
+    for match in MARKER.finditer(source):
+        if match[1] == "structure":
+            named = json.loads(match[2]).get("genre")
+            if named in registry()["genres"]:
+                evidence[named].append("structure marker")
+                marked = True
+    for name, policy in registry().get("writing_genres", {}).items():
+        for label, value in (("request", request), ("manuscript", source)):
+            if label == "manuscript" and marked:
+                continue
+            if any(re.search(pattern, value, re.I | re.M) for pattern in policy.get(label + "_patterns", [])):
+                evidence[name].append(label)
+    if len(evidence) == 1:
+        name, reasons = next(iter(evidence.items()))
+        return {"genre": name, "provenance": "inferred", "reason": ", ".join(reasons)}
+    return {"genre": None, "provenance": "unknown",
+            "reason": "conflicting genre evidence: " + ", ".join(sorted(evidence)) if evidence else "no genre evidence"}
+
+
+def resolve_stance(stance=None, *, text="", speaker_role=None):
+    """A document can contain several speech acts; a referee cannot issue the editor's decision."""
+    choices = registry().get("stances", {})
+    if stance is not None and stance not in choices:
+        raise ValueError("Unknown stance: " + str(stance))
+    role = (speaker_role or "").casefold()
+    referee = role in {"referee", "reviewer", "査読者"}
+    if stance == "decision" and referee:
+        raise ValueError("A referee recommendation is not an editorial decision")
+    reason = "explicit stance" if stance else "no unambiguous stance evidence"
+    provenance = "explicit" if stance else "unknown"
+    if stance is None:
+        matches = [key for key, value in choices.items()
+                   if isinstance(value, dict) and any(re.search(p, text, re.I | re.M)
+                                                      for p in value.get("patterns", []))]
+        if referee and "decision" in matches:
+            matches.remove("decision")
+        if len(matches) == 1:
+            stance, provenance, reason = matches[0], "inferred", "paragraph speech-act evidence"
+    return {"stance": stance, "provenance": provenance, "reason": reason, "speaker_role": speaker_role}
+
+
+def check_applicability(genre, rule_ids, candidate_counts=None, *, selection=None):
+    """One lookup for prose and structure diagnostics, with auditable exclusions."""
+    genre = canonical_genre(genre) if genre is not None else None
+    if genre is not None and genre not in registry()["genres"]:
+        raise ValueError("Unknown genre: " + genre)
+    rules = list(dict.fromkeys(rule_ids))
+    counts = candidate_counts or {}
+    policy = registry().get("writing_genres", {}).get(genre, {})
+    exempt, applicable = {}, []
+    required = list(dict.fromkeys([*registry().get("protected_checks", []), *policy.get("required_checks", [])]))
+    only = defaultdict(list)
+    for name, rules_for_genre in registry().get("writing_genres", {}).items():
+        for rule in rules_for_genre.get("required_checks", []):
+            only[rule].append(name)
+    if selection is not None:
+        required = list(dict.fromkeys(required + _selection_entry(selection, genre, selection["research_type"])["template_checks"]))
+    for rule in rules:
+        count = counts.get(rule, 0)
+        if type(count) is not int or count < 0:
+            raise ValueError("Candidate counts must be nonnegative integers")
+        reason = policy.get("checks", {}).get(rule)
+        if not reason and genre is not None and rule in only and rule not in required:
+            reason = "Genre-specific check: " + ", ".join(only[rule])
+        if rule not in required and reason:
+            exempt[rule] = {"reason": reason, "count": count}
+        else:
+            applicable.append(rule)
+    return {"genre": genre, "applicable": applicable, "exemptions": exempt, "required_checks": required,
+            "excluded_count": sum(row["count"] for row in exempt.values())}
+
+
+TEMPLATE_FIELDS = {"id", "version", "genre", "research_type", "required_slots", "optional_slots",
+                   "default_order", "headings", "length", "style", "checks", "source_refs"}
+
+
+def _identifier(value):
+    return isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", value)
+
+
+def _short_text(value):
+    return isinstance(value, str) and bool(value.strip()) and len(value) <= 200 and not re.search(
+        r"[\r\n<>\\\x00-\x1f]", value)
+
+
+def _template_root(root):
+    if root is None:
+        return None
+    try:
+        root = Path(root).expanduser().resolve(strict=True)
+    except (OSError, RuntimeError) as exc:
+        raise ValueError("Template root must be an existing directory") from exc
+    if not root.is_dir():
+        raise ValueError("Template root must be a directory")
+    return root
+
+
+def _template_file(root, name):
+    if root is None:
+        return None
+    path = root / (name + ".json")
+    if not path.exists() and not path.is_symlink():
+        return None
+    if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(root):
+        raise ValueError("Template path must be a regular file under its authorized root")
+    return path
+
+
+def _template_entry(template, genre, research_type):
+    """Overlay layout only. Built-in result roles, dependencies and argument slots are immutable."""
+    entry = deepcopy(_base_genre_entry(genre, research_type))
+    if not isinstance(template, dict) or set(template) - TEMPLATE_FIELDS:
+        raise ValueError("Template accepts structure and metadata only, not manuscript text")
+    if not _identifier(template.get("id")) or not _short_text(template.get("version")):
+        raise ValueError("Template requires an ID and version")
+    if canonical_genre(template.get("genre")) != genre or template.get("research_type", research_type) != research_type:
+        raise ValueError("Template genre or research type conflicts with selection")
+    base_required = set(entry["required_slots"])
+    base_optional = set(entry["optional_slots"])
+    permitted = base_required | base_optional
+    result_slots = set(entry.get("result_slots", [slot for slot in entry["default_order"]
+                                                 if registry()["roles"][slot].get("main_results")]))
+    for key in ("required_slots", "optional_slots", "default_order"):
+        value = template.get(key, entry[key])
+        if not ids(value) or len(set(value)) != len(value):
+            raise ValueError("Template requires distinct slot IDs: " + key)
+        entry[key] = list(value)
+    required, optional, order = (set(entry[key]) for key in ("required_slots", "optional_slots", "default_order"))
+    # A requested summary page is an existing role, not a new source of claims.
+    additional = {"summary"} if genre not in ("reading_notes", "reading_deck") else set()
+    if (not base_required <= required or not result_slots <= order or required & optional or required | optional != order
+            or not order <= permitted | additional):
+        raise ValueError("Template must retain built-in required slots, result slots and valid section order")
+    for slot in order:
+        if not set(entry["dependencies"].get(slot, [])) <= order:
+            raise ValueError("Template removes a required slot dependency")
+    original_order = _base_genre_entry(genre, research_type)["default_order"]
+    if entry.get("fixed_order") and [s for s in entry["default_order"] if s in permitted] != [
+            s for s in original_order if s in order]:
+        raise ValueError("Template changes fixed argument order")
+    rank = {slot: i for i, slot in enumerate(entry["default_order"])}
+    if any(rank[dep] > rank[slot] for slot in order for dep in entry["dependencies"].get(slot, [])):
+        raise ValueError("Template changes argument dependency order")
+    if "reading_groups" in entry and order != permitted:
+        raise ValueError("Template must retain the reading groups")
+    if "default_order" in template:
+        entry["fixed_order"] = True
+    headings = template.get("headings", {})
+    if not isinstance(headings, dict) or not set(headings) <= order:
+        raise ValueError("Template headings must map retained slots")
+    for heading in headings.values():
+        if isinstance(heading, dict):
+            valid = bool(heading) and set(heading) <= {"en", "ja"} and all(_short_text(v) for v in heading.values())
+        else:
+            valid = _short_text(heading)
+        if not valid:
+            raise ValueError("Template heading must be short, plain, single-line text")
+    for field in ("checks", "source_refs"):
+        values = template.get(field, [])
+        valid_value = (lambda s: bool(isinstance(s, str) and ID.fullmatch(s))) if field == "checks" else _short_text
+        if (not isinstance(values, list) or not all(valid_value(s) for s in values)
+                or len(values) != len(set(values))):
+            raise ValueError("Template requires distinct metadata references: " + field)
+    if "length" in template:
+        length = template["length"]
+        if (not isinstance(length, dict) or not length or set(length) - {"min", "max", "unit"}
+                or set(length) != {"min", "max", "unit"} or length["unit"] not in {"characters", "words", "pages"}
+                or type(length["min"]) is not int or type(length["max"]) is not int
+                or not 0 <= length["min"] <= length["max"]):
+            raise ValueError("Length must be a numeric min/max range with unit")
+    if "style" in template and not _short_text(template["style"]):
+        raise ValueError("Template style must be a short form convention")
+    entry["headings"] = deepcopy(headings)
+    entry["template_checks"] = list(template.get("checks", []))
+    return entry
+
+
+def _template_digest(template, entry, source):
+    payload = {"template": template, "entry": entry, "source": source,
+               "policy": registry().get("writing_genres", {}).get(canonical_genre(template["genre"]), {}),
+               "protected_checks": registry().get("protected_checks", [])}
+    return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True,
+                                     separators=(",", ":")).encode()).hexdigest()
+
+
+def _template_record(genre, research_type, template, user_root, project_root):
+    name = template if template is not None else genre
+    if not _identifier(name):
+        raise ValueError("Template must be an ID, not a filesystem path")
+    for source, root in (("user", user_root), ("project", project_root)):
+        path = _template_file(_template_root(root), name)
+        if path is not None:
+            record = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(record, dict) or record.get("id") != name:
+                raise ValueError("Template ID differs from its filename")
+            return record, source
+    if name != genre:
+        raise ValueError("Unknown template: " + name)
+    return {"id": genre, "version": str(registry()["schema"]), "genre": genre,
+            "research_type": research_type}, "builtin"
+
+
+def resolve_template(genre=None, research_type="general", *, request="", manuscript="", stance=None,
+                     outlet=None, profile=None, reader=None, template=None, user_root=None, project_root=None,
+                     speaker_role=None):
+    """Return a resolved structure and fields to merge into the W1 writing brief before sealing it."""
+    selected = identify_genre(genre, request=request, manuscript=manuscript)
+    genre = selected["genre"]
+    voice = resolve_stance(stance, speaker_role=speaker_role)
+    brief_fields = {"genre": genre, "genre_provenance": selected["provenance"],
+                    "selection_reason": selected["reason"], "stance": voice["stance"],
+                    "stance_selection": voice, "outlet": outlet, "profile": profile, "reader_selection": reader,
+                    "template_ref": None}
+    if genre is None:
+        if template is not None:
+            raise ValueError("Select a genre to use a template")
+        return {**selected, "template_ref": None, "entry": None, "brief_fields": brief_fields}
+    record, source = _template_record(genre, research_type, template, user_root, project_root)
+    entry = _template_entry(record, genre, research_type)
+    ref = {"id": record["id"], "version": record["version"], "source": source,
+           "digest": _template_digest(record, entry, source)}
+    reason = selected["reason"] + "; " + source + " template " + record["id"]
+    brief_fields.update(template_ref=ref, selection_reason=reason)
+    result = {**selected, "reason": reason, "research_type": research_type, "template_ref": ref,
+              "template": record, "entry": entry, "brief_fields": brief_fields,
+              "template_path": record["id"] + ".json" if source != "builtin" else "registry/genre_structures.json"}
+    result["checks"] = check_applicability(genre, [], selection=result)
+    return result
+
+
+def bind_template(brief, selection):
+    """Merge selection into the existing W1 brief without replacing its reader or constraints."""
+    if selection["genre"] is not None:
+        _selection_entry(selection, selection["genre"], selection["research_type"])
+        if selection["brief_fields"].get("template_ref") != selection["template_ref"]:
+            raise ValueError("Brief template reference differs from resolved selection")
+    result = deepcopy(brief)
+    result.update(deepcopy(selection["brief_fields"]))
+    # Activate W1's existing requirements path even for a legacy minimal brief.
+    result.setdefault("outlet_constraints", [])
+    return result
+
+
+def _selection_entry(selection, genre, research_type):
+    if selection.get("genre") != genre or selection.get("research_type") != research_type:
+        raise ValueError("Selection genre or research type differs")
+    template, ref = selection["template"], selection["template_ref"]
+    entry = _template_entry(template, genre, research_type)
+    if (ref.get("source") not in {"builtin", "user", "project"} or
+            ref.get("id") != template["id"] or ref.get("version") != template["version"] or
+            ref.get("digest") != _template_digest(template, entry, ref["source"]) or selection["entry"] != entry):
+        raise ValueError("Template selection digest differs")
+    return entry
+
+
+def list_templates(genre, research_type="general", *, user_root=None, project_root=None):
+    genre = canonical_genre(genre)
+    names = {genre}
+    seen = set()
+    for root in (user_root, project_root):
+        root = _template_root(root)
+        if root:
+            for path in root.glob("*.json"):
+                if not _identifier(path.stem):
+                    raise ValueError("Invalid template filename: " + path.name)
+                if path.stem in seen:
+                    continue
+                seen.add(path.stem)
+                candidate = _template_file(root, path.stem)
+                record = json.loads(candidate.read_text(encoding="utf-8"))
+                if not isinstance(record, dict) or record.get("id") != path.stem:
+                    raise ValueError("Template ID differs from its filename")
+                if canonical_genre(record.get("genre")) == genre and record.get("research_type", research_type) == research_type:
+                    names.add(path.stem)
+    return [resolve_template(genre, research_type, template=name, user_root=user_root,
+                             project_root=project_root)["template_ref"] for name in sorted(names)]
+
+
+def extract_template(documents, *, template_id, version, genre, research_type="general",
+                     headings, checks=(), style=None, authorized=False):
+    """Extract structure from admitted examples; no paragraph, quote or figure is copied."""
+    if authorized is not True:
+        raise ValueError("Template extraction requires authorized source documents")
+    genre = canonical_genre(genre)
+    base = _base_genre_entry(genre, research_type)
+    if not isinstance(documents, (list, tuple)) or not documents:
+        raise ValueError("Supply at least one authorized source")
+    if not isinstance(headings, dict) or not all(_short_text(h) and _identifier(s) for h, s in headings.items()):
+        raise ValueError("Map explicit source headings to existing slot IDs")
+    order, labels, lengths, refs = [], {}, [], []
+    for document in documents:
+        if not isinstance(document, dict) or set(document) != {"text", "source_ref"} or not _short_text(document["source_ref"]):
+            raise ValueError("Each source requires text and a source reference")
+        source = visible_source(document["text"])
+        source = re.sub(r"(?s)<!--.*?-->|\\begin\{(?:verbatim|lstlisting)\}.*?\\end\{(?:verbatim|lstlisting)\}", "", source)
+        front = re.match(r"\A---\n(.*?)\n---(?:\n|$)", source, flags=re.S)
+        native_abstract = ((front and re.search(r"(?m)^abstract\s*:", front[1]))
+                           or re.search(r"(?m)^\s*\\begin\{abstract\}", source))
+        if front:
+            source = source[front.end():]
+        extracted = [(m.start(), m[1]) for pattern in (
+            r"(?m)^ {0,3}#{1,6}[ \t]+([^\n]+?)\s*#*\s*$",
+            r"(?m)^[ \t]*\\(?:section|subsection|frametitle)\*?\{([^{}\n]+)\}",
+            r"(?m)^[ \t]*\\begin\{frame\}(?:\[[^\n]*?\])?\{([^{}\n]+)\}",
+        ) for m in re.finditer(pattern, source)]
+        if native_abstract:
+            native_label = next((label for label in ("Abstract", "要旨") if headings.get(label) == "abstract"), None)
+            if native_label:
+                extracted.append((-1, native_label))
+        for _, heading in sorted(extracted):
+            heading = re.sub(r"\s+\{[#.][^}]*\}$", "", heading.strip())
+            if heading in headings:
+                slot = headings[heading]
+                if slot not in order:
+                    order.append(slot)
+                    labels[slot] = heading
+        lengths.append(len(document["text"]))
+        refs.append(document["source_ref"])
+    if not set(base["required_slots"]) <= set(order):
+        raise ValueError("Examples do not establish all mandatory argument slots")
+    required = list(base["required_slots"])
+    optional = [s for s in order if s not in required]
+    # Preserve base slots absent in examples as available optional sections.
+    for slot in base["default_order"]:
+        if slot not in order:
+            order.append(slot)
+            optional.append(slot)
+    record = {"id": template_id, "version": version, "genre": genre, "research_type": research_type,
+              "required_slots": required, "optional_slots": optional, "default_order": order, "headings": labels,
+              "length": {"min": min(lengths), "max": max(lengths), "unit": "characters"},
+              "checks": list(checks), "source_refs": list(dict.fromkeys(refs))}
+    if style is not None:
+        record["style"] = style
+    _template_entry(record, genre, research_type)
+    return record
 
 
 def claim_slots(genre, research_type):
@@ -105,9 +467,11 @@ def title_form(entry):
     return registry()["title_forms"].get(entry.get("title_form"))
 
 
-def frame_labels(slot, language):
+def frame_labels(slot, language, heading=None):
     role = registry()["roles"][slot]
     full = role["names"][language]
+    if heading:
+        return heading, heading
     return full, role.get("short_names", {}).get(language, full)
 
 
@@ -125,8 +489,8 @@ def title_width(text, form, language):
     return units * form["font_size_pt"][language] / (1000 * 72.27 / 72)
 
 
-def frame_title(slot, message, form, language, *, measure=None):
-    full, short = frame_labels(slot, language)
+def frame_title(slot, message, form, language, *, measure=None, heading=None):
+    full, short = frame_labels(slot, language, heading)
     if not form or slot in form["exempt_roles"]:
         return full
     message = " ".join(message.split()) or form["draft_message"][language]
@@ -136,9 +500,9 @@ def frame_title(slot, message, form, language, *, measure=None):
     return label + suffix
 
 
-def frame_title_message(title, slot, form, language):
+def frame_title_message(title, slot, form, language, *, heading=None):
     label, _, message = title.partition(form["separator"][language])
-    return message.strip() if label in frame_labels(slot, language) else ""
+    return message.strip() if label in frame_labels(slot, language, heading) else ""
 
 
 def markdown_message(body):
@@ -180,7 +544,7 @@ def validate_storyline(storyline, research_type):
 
 def selected_slots(entry, optional):
     required = entry["required_slots"]
-    unknown = set(optional) - set(entry["optional_slots"])
+    unknown = set(optional) - set(entry["optional_slots"]) - set(required)
     if unknown:
         raise ValueError("Unknown optional slots: " + ", ".join(sorted(unknown)))
     selected = set(required) | set(optional)
@@ -193,8 +557,9 @@ def selected_slots(entry, optional):
     return [slot for slot in entry["default_order"] if slot in selected]
 
 
-def slot_rows(genre, research_type, language, storyline, optional=(), *, long_talk=False):
-    entry = genre_entry(genre, research_type)
+def slot_rows(genre, research_type, language, storyline, optional=(), *, long_talk=False, selection=None):
+    genre = canonical_genre(genre)
+    entry = genre_entry(genre, research_type, selection=selection)
     if language not in ("en", "ja"):
         raise ValueError("Choose language en or ja")
     validate_storyline(storyline, research_type)
@@ -249,6 +614,8 @@ def slot_rows(genre, research_type, language, storyline, optional=(), *, long_ta
             title = definition["names"][language]
             if record and record is not answer:
                 title = localized(record.get("title"), language) or title
+            custom_heading = localized(entry.get("headings", {}).get(slot), language)
+            title = custom_heading or title
             quantity_role = projection["quantity_role"] if projection else (
                 "appendix" if slot == "appendix" else "main")
             if record is not None and not projection:
@@ -263,6 +630,11 @@ def slot_rows(genre, research_type, language, storyline, optional=(), *, long_ta
                 body = localized(record["text"], language)
             else:
                 body = joined((text(field) for field in definition.get("storyline_fields", [])), " ")
+            if genre == "public_column" and slot == "phenomenon" and body and storyline.get("case_kind") in ("actual", "hypothetical"):
+                label = {"en": {"actual": "Actual case: ", "hypothetical": "Hypothetical example: "},
+                         "ja": {"actual": "実例：", "hypothetical": "仮想例："}}[language][storyline["case_kind"]]
+                if not body.startswith(label):
+                    body = label + body
             if form:
                 message = localized(frame_messages.get(message_id), language)
                 message = message or localized((record or {}).get("primary_message"), language)
@@ -275,7 +647,7 @@ def slot_rows(genre, research_type, language, storyline, optional=(), *, long_ta
                         message = next(filter(None, map(text, definition["storyline_fields"])), "")
                     else:
                         message = markdown_message(body) if genre == "research_meeting" else body
-                title = frame_title(slot, message, form, language)
+                title = frame_title(slot, message, form, language, heading=custom_heading)
             if slot == "question_answer" and record is answer:
                 exhibits = list(answer["exhibit_ids"])
             else:
@@ -310,12 +682,15 @@ def marker(kind, data, *, tex=False):
     return f"% ers-{kind} {value}" if tex else f"<!-- ers-{kind} {value} -->"
 
 
-def document_marker(genre, research_type, language, format_name, rows, exhibits=(), *, tex=False, gallery=None):
+def document_marker(genre, research_type, language, format_name, rows, exhibits=(), *, tex=False, gallery=None,
+                    template_ref=None, case=None):
     attached = [key for row in rows for key in row["exhibit_ids"]]
     return marker("structure", {
         "genre": genre, "research_type": research_type, "language": language, "format": format_name,
         "exhibit_ids": list(dict.fromkeys([*exhibits, *attached])),
         **({"gallery": gallery} if gallery else {}),
+        **({"template_ref": template_ref} if template_ref else {}),
+        **(case or {}),
     }, tex=tex)
 
 
@@ -406,23 +781,39 @@ def render_rows(rows, *, tex=False, deck=False, level=1, meeting=False):
     return "\n\n".join(blocks)
 
 
-def skeleton(genre, research_type, language, storyline, format_name, optional=(), *, long_talk=False, gallery=None):
-    entry = genre_entry(genre, research_type)
+def skeleton(genre, research_type, language, storyline, format_name, optional=(), *, long_talk=False, gallery=None,
+             selection=None):
+    genre = canonical_genre(genre)
+    entry = genre_entry(genre, research_type, selection=selection)
     if format_name not in entry["formats"] or format_name == "meeting":
         raise ValueError("Choose a skeleton format from " + ", ".join(entry["formats"]))
-    rows = slot_rows(genre, research_type, language, storyline, optional, long_talk=long_talk)
+    rows = slot_rows(genre, research_type, language, storyline, optional, long_talk=long_talk, selection=selection)
     tex = format_name in ("beamer", "ecta")
     deck = "beamer" in entry["formats"]
     heading = localized(storyline.get("title"), language) or entry["names"][language]
+    case = {}
+    if genre == "public_column":
+        if "case_kind" in storyline:
+            if storyline["case_kind"] not in ("actual", "hypothetical"):
+                raise ValueError("Column case_kind must be actual or hypothetical")
+            case["case_kind"] = storyline["case_kind"]
+        if "experience_source_ids" in storyline:
+            if not ids(storyline["experience_source_ids"]):
+                raise ValueError("Column experience sources must be source IDs")
+            case["experience_source_ids"] = storyline["experience_source_ids"]
     meta = document_marker(genre, research_type, language, format_name, rows, storyline.get("exhibit_ids", []),
-                           tex=tex, gallery=gallery)
+                           tex=tex, gallery=gallery, template_ref=selection["template_ref"] if selection else None,
+                           case=case)
 
     if format_name == "markdown":
         if "reading_groups" in entry:
             groups = []
             for number, group in enumerate(entry["reading_groups"], 1):
-                level = "## " + str(number) + ". " + group["names"][language]
                 group_rows = [row for row in rows if row["slot"] in group["slots"]]
+                group_title = group["names"][language]
+                if number == 1 and group_rows:
+                    group_title = localized(entry.get("headings", {}).get(group_rows[0]["slot"]), language) or group_title
+                level = "## " + str(number) + ". " + group_title
                 blocks = render_rows(group_rows, level=3)
                 if number == 1:
                     blocks = blocks.split("\n\n", 1)[1]
@@ -989,13 +1380,66 @@ def result_layout(title, layout, exhibit_ids):
         return False
 
 
-def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction=None, draft=False):
+def inspect_replication_readme(body, *, config=None, stages=(), records=None, metadata=None):
+    """Inspect the existing reproduction.write_readme output, optionally against its adopted inputs."""
+    entry = _base_genre_entry("replication_readme", "general")
+    labels = {registry()["roles"][slot]["names"]["en"]: slot for slot in entry["default_order"]}
+    headings = list(re.finditer(r"(?m)^## (.+?)\s*$", visible_source(body)))
+    actual = [labels[match[1]] for match in headings if match[1] in labels]
+    errors, information = [], []
+    layout_findings(entry, actual, "replication_readme", errors, information)
+    if config is not None:
+        declared = config.get("documentation", {})
+        conditional = {"data_availability": "data_availability", "rights": "data_access_rights",
+                       "code_license": "code_license", "data_sources": "data_sources",
+                       "exhibits": "exhibit_correspondence"}
+        for field, slot in conditional.items():
+            if declared.get(field) and slot not in actual:
+                errors.append({"code": "readme_documentation_missing", "slot": slot})
+    def section(slot):
+        return next((body[m.end(): headings[i + 1].start() if i + 1 < len(headings) else len(body)]
+                     for i, m in enumerate(headings) if labels.get(m[1]) == slot), "")
+    if metadata is not None and config is not None:
+        included = set(config["allow_inputs"]) & set(metadata["source_map"])
+        found = set(re.findall(r"(?m)^- `([^`\n]+)`\s*$", section("included_inputs")))
+        if found != included:
+            errors.append({"code": "readme_included_inputs"})
+    if records is not None and metadata is not None:
+        program_body = section("programs_saved_results")
+        stage_headings = list(re.finditer(r"(?m)^### ([^\n]+)\s*$", visible_source(program_body)))
+        program_sections = {m[1]: program_body[m.end():stage_headings[i + 1].start()
+                                              if i + 1 < len(stage_headings) else len(program_body)]
+                            for i, m in enumerate(stage_headings)}
+        for stage in stages:
+            sid = stage["id"]
+            if sid not in records:
+                continue
+            argv = records[sid]["execution"].get("argv")
+            command = shlex.join(argv) if isinstance(argv, list) else "Saved template rendering stage"
+            stage_body = program_sections.get(sid, "")
+            if command not in re.findall(r"(?ms)^```sh\n(.*?)\n```\s*$", stage_body):
+                errors.append({"code": "readme_execution", "stage": sid})
+            for name, result in metadata["expected"].get(sid, {}).items():
+                comparison = json.dumps(result["comparison"], ensure_ascii=False).replace("|", r"\|")
+                if f"- [{name}]({result['path']}): `{comparison}`." not in stage_body.splitlines():
+                    errors.append({"code": "readme_expected_result", "stage": sid})
+    return {"genre": "replication_readme", "body_sha256": hashlib.sha256(body.encode()).hexdigest(),
+            "pass": not errors, "errors": errors, "information": information, "slots": actual}
+
+
+def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction=None, draft=False, selection=None):
     """Return findings for a marked source and the outline bound to that body."""
     body = body.rstrip("\r\n")
     source = visible_source(body)
     source_markers = list(MARKER.finditer(source))
     documents = [json.loads(match[2]) for match in source_markers if match[1] == "structure"]
     if not documents:
+        if selection is not None:
+            genre_entry(selection["genre"], selection["research_type"], selection=selection)
+            if selection["genre"] == "replication_readme":
+                return inspect_replication_readme(body)
+            return {"body_sha256": hashlib.sha256(body.encode()).hexdigest(), "pass": False,
+                    "errors": [{"code": "missing_structure_marker"}]}
         if trace is not None and root is not None:
             if str(HERE) not in sys.path:
                 sys.path.insert(0, str(HERE))
@@ -1012,7 +1456,16 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
     metadata = documents[0]
     genre, research_type, language, format_name = (
         metadata[key] for key in ("genre", "research_type", "language", "format"))
-    entry = genre_entry(genre, research_type)
+    template_error = None
+    recorded_ref = metadata.get("template_ref")
+    if selection is None and recorded_ref is not None:
+        if recorded_ref.get("source") == "builtin":
+            selection = resolve_template(genre, research_type)
+        else:
+            template_error = "template_selection_required"
+    if selection is not None and selection.get("template_ref") != recorded_ref:
+        template_error = "template_selection_mismatch"
+    entry = genre_entry(genre, research_type, selection=selection)
     if language not in ("en", "ja") or format_name not in entry["formats"]:
         raise ValueError("Invalid structure language or format")
     deck = "beamer" in entry["formats"]
@@ -1023,6 +1476,19 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
     slots = [(pos, data) for pos, kind, data in markers if kind == "slot"]
     raw_moves = [(pos, data) for pos, kind, data in markers if kind == "move"]
     errors, information, outline, unassigned = [], [], [], []
+    if template_error:
+        errors.append({"code": template_error})
+    if genre == "replication_readme" and not draft:
+        errors.append({"code": "readme_use_reproduction_producer"})
+    if genre == "public_column" and (recorded_ref is not None or "case_kind" in metadata) and not draft:
+        kind = metadata.get("case_kind")
+        sources = metadata.get("experience_source_ids", [])
+        cases = [json.loads(match[2]) for match in source_markers if match[1] == "slot"
+                 and json.loads(match[2]).get("slot") == "phenomenon"]
+        has_reference = any(row.get("source_references") for row in cases)
+        if (kind not in ("actual", "hypothetical") or not ids(sources)
+                or (kind == "actual" and not (sources or has_reference))):
+            errors.append({"code": "case_provenance"})
     quantities = defaultdict(list)
     locations, displayed_rows = [], []
     used_exhibits = set()
@@ -1085,11 +1551,12 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
                 meeting = genre == "research_meeting" and not draft
                 content_slot = slot in entry.get("layers", {}).get("content", [])
                 if form and slot not in form["exempt_roles"]:
+                    custom_heading = localized(entry.get("headings", {}).get(slot), language)
                     plain = re.sub(r"(?<!\\)\$", "", title) if tex else title
                     if tex:
                         plain = re.sub(r"\\([%&#_$}{])", r"\1", plain)
-                    message_text = frame_title_message(plain, slot, form, language)
-                    if (not message_text or message_text in frame_labels(slot, language)
+                    message_text = frame_title_message(plain, slot, form, language, heading=custom_heading)
+                    if (not message_text or message_text in frame_labels(slot, language, custom_heading)
                             or (meeting and content_slot and message_text == form["draft_message"][language])):
                         errors.append({"code": "frame_title_form", "frame": index, "slot": slot})
                     elif title_width(STAT.sub("00000", plain), form, language) > localized(form["title_width_bp"], language):
@@ -1137,6 +1604,15 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
                 else:
                     reading_group = groups[group]
             record_slots(row, block, reading_group)
+            expected_heading = localized(entry.get("headings", {}).get(slot), language)
+            if expected_heading and block != -1 and slot != "abstract":
+                actual_heading = blocks[block][0]
+                if numbered:
+                    actual_heading = re.sub(r"^\d+\.\s+", "", actual_heading)
+                if tex:
+                    actual_heading = re.sub(r"\\([%&#_$}{])", r"\1", actual_heading)
+                if actual_heading != expected_heading:
+                    errors.append({"code": "template_heading", "slot": slot})
             if block == -1:
                 placements(row, slot, *abstract.span(1))
             else:
@@ -1157,6 +1633,11 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
             sentence = module("skills/econ-writing/scripts/exemplars.py").first_sentence
             outline = [sentence(paragraph, language) for paragraph in prose_paragraphs(source, tex)]
     layout_findings(entry, actual, genre, errors, information)
+    if genre == "public_column" and metadata.get("case_kind") in ("actual", "hypothetical") and not draft:
+        label = {"en": {"actual": "Actual case: ", "hypothetical": "Hypothetical example: "},
+                 "ja": {"actual": "実例：", "hypothetical": "仮想例："}}[language][metadata["case_kind"]]
+        if not any(row.get("slot") == "phenomenon" and row["body"].startswith(label) for row in displayed_rows):
+            errors.append({"code": "case_label_missing"})
 
     if trace is not None:
         if str(HERE) not in sys.path:
@@ -1197,6 +1678,8 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
     result = {"genre": genre, "research_type": research_type, "language": language, "body_sha256": body_hash,
               "errors": errors, "information": information, "orphan_exhibits": orphans, "unassigned_frames": unassigned,
               "pass": not (errors or orphans or unassigned)}
+    if recorded_ref is not None:
+        result["template_ref"] = recorded_ref
     if deck or genre in ("paper", "memo"):
         outline_bytes = json.dumps(outline, ensure_ascii=False, separators=(",", ":")).encode()
         result.update(outline=outline, outline_sha256=hashlib.sha256(body_hash.encode() + b"\0" + outline_bytes).hexdigest())

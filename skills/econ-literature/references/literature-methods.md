@@ -148,6 +148,109 @@ For each successive round:
 
 Stop after synchronization when the evidence settles the issue(s), when remaining answers cannot change the decision, when the marginal value falls below the cost, when access prevents further useful authorized search, or when a deadline/budget is reached. State the actual reason, coverage and unresolved issues; an unreachable source, exhausted budget or zero-result search is not evidence fulfillment. For `monitor`, report the current round's coverage and preserve the next scheduled update separately from the current decision. Generate explanations after adoption, using only the determining passages for resolved claims.
 
+### Search events and round comparison
+
+Keep `search_events.jsonl` in the research output directory; `landscape.py` owns its validation, append and projection. The existing ranked table is a view of selected, merged bibliographic candidates, not the search history. Save each provider response under `raw/` and reference its SHA-256 in the event. Keep the raw response even when an index fails or returns no results. Do not discard a hit because it fell below the display limit, is a repeated edition, is unrelated to the inquiry or has incomplete metadata. The request's retrieval bounds (source, date, result cap) still delimit the responses that were actually obtained.
+
+Give all index calls, retrievers and the parent's manual search the same event fields:
+
+| Field | Meaning |
+| --- | --- |
+| `event_id`, `task_id`, `issue_id` | Unique search attempt and the existing research/issue IDs |
+| `route_id`, `round`, `hypothesis_id`, `language` | Search method, round (0 is the initial map), competing explanation, search language |
+| `query`, `actor`, `time`, `derived_from` | Actual query, responsible searcher, timestamp and predecessor event IDs |
+| `status`, `hits`, `response_hash` | Outcome, unabridged returned candidate list, digest referring to the stored response |
+| `known` | Round-start sets: `study_ids`, `author_ids`, `term_ids` |
+
+Use `found` for returned hits, `zero` for a successful empty response, `error` for a failed search (retaining any partial hits), and `not_searched` for a planned route that was not executed. The last status carries neither hits nor a response hash. Return all candidates as JSON with the searched language and original URLs. Use null for unresolved study or edition IDs; do not infer a common study from a title or URL. Keep original bibliographic metadata and distinguish the index identifier of a candidate edition from a corpus document ID verified against the original. A study may have multiple edition IDs; use the existing paper ID once the relationship is established.
+
+Freeze the three known sets before beginning a round (include the parent's previous discoveries). Give identical copies to sequential searchers on comparable routes. Missing start-set information differs from a known empty set. Preserve derived-from references rather than representing second-hand results as independent observations. Compare only within the same task, issue, hypothesis, round, language and start-set. For each route retain the number of distinct identified studies/authors/terms, the number present at round start, their ratio, new terms, unresolved candidates, and the intersection between routes. An empty denominator is undefined. Use 0.70 as a configurable reference for the known proportion; this is not a statistical test, evidence of no effect or an automatic stopping rule. The value of further evidence for the decision, including unresolved identification and institutional scope, still governs the stop.
+
+Project the journal and planned routes to locate unsearched work and errors. Reference its event IDs in the existing exploration record's round/delegation rows; do not copy the search ledger into the issue tree. Reconcile the ledger's found/zero/error/not_searched with the L1 contract's searched/zero/failed/unsearched, respectively (pending remains a contract state before completion). A route's candidate_ids in the contract refer to registered source candidates, not raw hit positions. Retain error/unsearched reasons and the state of any partial candidates when updating the contract. Keep edges and retrieval attempts keyed to the originating search event and study/edition where known. Use normalized URLs as supplementary join evidence; a shared URL does not establish a common edition. Retain earlier failed fetches as well as the last attempt, and distinguish indexed, acquired, inspected and adopted evidence.
+
+To ingest the actual JSON returned by a retriever or by a manual search, save one event object or an array of event objects and append that file without retyping candidate titles. For example (synthetic index results):
+
+```json
+[
+  {
+    "task_id": "T1", "issue_id": "E3", "route_id": "official",
+    "round": 1, "hypothesis_id": "H1", "language": "en",
+    "query": "wage floor eligibility", "actor": "retriever",
+    "status": "found",
+    "known": {"study_ids":["study-a"],"author_ids":["A123"],"term_ids":["term-min-wage"]},
+    "hits": [{"title":"Wage floor eligibility rule","url":"https://example.org/rule",
+              "study_id":null,"edition_id":null,"author_ids":[],"term_ids":[]}],
+    "derived_from": []
+  }
+]
+```
+
+`events-add` supplies missing event IDs, times and the hash/path of the unmodified returned JSON (except for an unsearched event). The parent and the retriever use the same form. For planned routes use JSON or JSONL objects with `task_id`, `issue_id`, `route_id`, `round`, `hypothesis_id`, `language` and, when specified, `query` and `known` matching the event. For existing acquisition receipts supply JSON or JSONL records with `fetch_id`, `event_id`, `status`, edition/candidate ID if known, URL and optional raw hash. The projection joins those receipts without modifying the retrieval records.
+
+```sh
+python3 skills/econ-literature/scripts/landscape.py events-add work/lit/<topic> retriever-return.json
+python3 skills/econ-literature/scripts/landscape.py events-project work/lit/<topic> \
+    --planned planned-routes.json --fetches fetch-receipts.json --threshold 0.7 \
+    > work/lit/<topic>/search-projection.json
+```
+
+The projection includes the original `events`, per-route `routes`, `comparisons`, `planned_states`, `next_candidates`, `edges`, per-hit fetch `histories` and `unmatched_fetches`. Its `identity_aliases` and `identity_conflicts` show when an explicit OpenAlex work identifier and an associated DOI or registered edition pair reconcile previously separate candidates, and when inconsistent identifiers prevent reconciliation. The original event IDs and hit rows remain unchanged. If a fetch URL identifies multiple candidate editions, resolve the edition before attaching its acquisition status.
+
+For a research-specific route, pass the IDs and frozen sets explicitly (the same flags apply to `snowball`, `contexts`, `lookup`, `author`, `neighbors` and `links`). Existing targeted calls remain valid without these flags; their missing comparison information is not a measured empty set. Use a common `--event-dir` when each route has a separate `--output` directory for its ranked table and raw responses. The event-referenced responses are also retained under the common ledger directory.
+
+```sh
+python3 skills/econ-literature/scripts/literature_search.py search --query "minimum wage employment" \
+    --sources openalex --field labor --task-id T1 --issue-id E3 --route-id index \
+    --hypothesis-id H1 --language en --round 1 --actor parent \
+    --known work/lit/<topic>/round1-known.json --output work/lit/<topic>
+```
+
+`round1-known.json` can contain `{"study_ids":["study-a"],"author_ids":["A123"],"term_ids":["term-min-wage"]}`. Supply repeatable `--derived-from EVENT_ID` for dependent searches. An optional `--identities` JSON object maps index keys such as `doi:10.1234/wp.1` or `openalex:W123` to established `{"study_id":"study-a","edition_id":"dp-1"}`; apply the same mapping on each comparable route. Only enter reconciled identities, with working-paper and journal edition IDs distinct. Without such a mapping, index identifiers are discovery identifiers, not a verified cross-edition match.
+
+### Resolve a seed and follow its relations
+
+Use the existing search command's bibliographic records, raw responses and ranking for the seed and subsequent candidates.
+
+- Resolve a DOI or an OpenAlex work ID directly. For a title, search the full title first, retry with a distinctive substring when necessary, and retain all returned candidates. Verify the title, authors, year, affiliation and edition before identifying the intended study. Ranking and partial-title similarity do not determine identity.
+- Resolve authors with ORCID or an OpenAlex author ID. For a name search, compare affiliation, representative papers and IDs before following the works of one person. Apply the requested publication years and topical criteria. Use repeatable `--jel CODE` and `--topic TEXT` as search terms in OpenAlex (field selection continues to govern economic journal ranking). The index does not establish a JEL classification; verify the actual classification from the source.
+- Follow the same issue (journal, volume, issue) and adjacent discussion-paper series numbers when relevant. Distinguish these relations and associated datasets from backward references, forward citations and author-work relations.
+- For a policy document, legislation, dataset or replication repository, record the link in the inspected source, its page/section or other locator, target URL, parent study and child ID. Classify the edge by the relation (policy, data, implementation, law, citation, etc.); being linked does not establish that the child is determining evidence.
+
+Examples (synthetic identifiers; replace them with the actual seed or author and add the round metadata above):
+
+```sh
+python3 skills/econ-literature/scripts/literature_search.py lookup 10.1234/wp.1 --output work/lit/<topic>
+python3 skills/econ-literature/scripts/literature_search.py lookup W123 --output work/lit/<topic>
+python3 skills/econ-literature/scripts/literature_search.py lookup "Identification of wage-floor effects" \
+    --author "A. Sato" --year 2025 --affiliation "Example University" --output work/lit/<topic>
+python3 skills/econ-literature/scripts/literature_search.py author A123 --from 2020 --to 2026 \
+    --topic "minimum wage" --field labor --output work/lit/<topic>
+python3 skills/econ-literature/scripts/literature_search.py neighbors --parent-study-id study-a \
+    --issn 1234-5678 --volume 10 --issue 2 --output work/lit/<topic>
+python3 skills/econ-literature/scripts/literature_search.py neighbors --parent-study-id study-a \
+    --series "Example University Discussion Paper" --number 25 --output work/lit/<topic>
+```
+
+New publications can be indexed before their reference lists or citations are indexed. A zero from a successful citation API describes that index at that time, not necessarily the publication. When the references are empty, read the bibliography in the exact publication edition. Preserve the raw reference string and page/locator, bibliographic match status and candidate identifiers (or null), original edition/hash, and the index event that returned zero. Append these discoveries as a separate search event, with backward-reference edges; do not replace or relabel the index's zero. For each edge retain its `event_id`, `parent_study_id`, `child_id`, `relation`, `source_locator` and `raw_hash` so that the candidate can be traced back to the index response or original passage. Seek the original child through the acquisition procedure before using it as evidence.
+
+For a manual reference or related-material link, use the same journal and preserve the locator from the acquired original. An input JSON array contains rows such as:
+
+```json
+[
+  {
+    "relation": "reference",
+    "source_locator": {"document_id": "dp-1", "raw_sha256": "<original SHA-256>", "page": 18},
+    "raw_text": "A. Sato (2024), Regional wage floors and employment.",
+    "title": "Regional wage floors and employment",
+    "url": "https://example.org/study",
+    "study_id": null,
+    "edition_id": null
+  }
+]
+```
+
+Use `links --parent-study-id study-a --input references.json --index-event-id EVENT_ID --publication-date YYYY-MM-DD --output work/lit/<topic>` for a reference-list follow-up to a zero index response (`EVENT_ID` is that recorded zero). For other linked material omit the index-event argument and choose its typed relation, such as `policy`, `data`, `implementation` or `law`. The original locator belongs to the parent edition; it does not assert that the target was accessed.
+
 ## L3. Read
 
 Complete the [paper-reading sheet](paper-reading.md) and the applicable method checklist for each selected source: [empirical](read-empirical.md), [theory](read-theory.md) or [structural](read-structural.md).

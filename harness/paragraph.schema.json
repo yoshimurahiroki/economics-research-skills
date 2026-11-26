@@ -1081,6 +1081,10 @@
             },
             "argument_comparison": {
               "$ref": "#/$defs/ArgumentReview"
+            },
+            "unit_span_map": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/UnitOutputSpan"}
             }
           },
           "required": [
@@ -1365,6 +1369,16 @@
           "items": {
             "$ref": "#/$defs/MetadataVersion"
           }
+        },
+        "composition_mode": {
+          "enum": [
+            "legacy",
+            "detailed",
+            "import"
+          ]
+        },
+        "sentence_annotations": {
+          "$ref": "#/$defs/SentenceAnnotations"
         }
       },
       "required": [
@@ -2363,6 +2377,364 @@
         "revision",
         "manuscript_sha256"
       ],
+      "additionalProperties": false
+    },
+    "UnitSourceSpan": {
+      "type": "object",
+      "properties": {
+        "start": {"type": "integer", "minimum": 0},
+        "end": {"type": "integer", "minimum": 0},
+        "byte_start": {"type": "integer", "minimum": 0},
+        "byte_end": {"type": "integer", "minimum": 0}
+      },
+      "required": ["start", "end", "byte_start", "byte_end"]
+    },
+    "UnitOutputSpan": {
+      "$ref": "#/$defs/UnitSourceSpan",
+      "properties": {
+        "unit_id": {"type": "string", "minLength": 1},
+        "paragraph_id": {"type": "string", "minLength": 1},
+        "generation": {"type": "integer", "minimum": 1},
+        "kind": {"enum": ["sentence", "display-math", "table", "figure", "code", "quote", "list", "footnote", "heading", "raw"]}
+      },
+      "required": ["unit_id", "paragraph_id", "generation", "kind"]
+    },
+    "SentenceIntent": {
+      "type": "object",
+      "properties": {
+        "unit_id": {"type": "string", "minLength": 1},
+        "reader_gain": {"type": "string", "minLength": 1},
+        "claim_ids": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "anyOf": [{"type": "string", "minLength": 1}, {"type": "object", "properties": {"source_id": {"type": "string", "minLength": 1}}, "required": ["source_id"]}]
+          }
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "intent_version": {"type": "integer", "minimum": 1},
+        "origin": {"const": "prospective"},
+        "binding": {"$ref": "#/$defs/WritingBinding"},
+        "actor": {},
+        "subject": {},
+        "outcome": {},
+        "target": {},
+        "polarity": {},
+        "conditions": {},
+        "scope": {},
+        "certainty": {},
+        "quantities": {},
+        "function": {},
+        "evidence": {},
+        "role": {},
+        "proposition": {},
+        "propositions": {},
+        "estimand": {},
+        "identification": {}
+      },
+      "additionalProperties": false,
+      "required": ["unit_id", "reader_gain", "claim_ids", "source_refs", "depends_on", "intent_version", "origin", "binding"]
+    },
+    "SentenceIntentReceipt": {
+      "type": "object",
+      "properties": {
+        "intent": {"$ref": "#/$defs/SentenceIntent"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "parent_id": {"type": "string", "minLength": 1},
+        "after_id": {
+          "oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]
+        },
+        "revision": {"type": "integer", "minimum": 1},
+        "review": {
+          "type": "object",
+          "properties": {
+            "valid": {"const": true},
+            "target_id": {"type": "string", "minLength": 1},
+            "reason": {"type": "string", "minLength": 1},
+            "candidates": {"type": "array", "items": {"type": "string"}}
+          },
+          "required": ["valid", "target_id", "reason"]
+        }
+      },
+      "required": ["intent", "sha256", "parent_id", "after_id", "revision", "review"]
+    },
+    "ImportedIntent": {
+      "type": "object",
+      "properties": {
+        "origin": {
+          "enum": ["reported", "inferred", "author-stated", "unknown"]
+        },
+        "reporter": {
+          "oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]
+        },
+        "confidence": {
+          "anyOf": [{"type": "string", "minLength": 1}, {"type": "number", "minimum": 0, "maximum": 1}, {"type": "null"}]
+        },
+        "details": {"type": "object"},
+        "report_index": {"type": "integer", "minimum": 0}
+      },
+      "required": ["origin"]
+    },
+    "SentenceDeviation": {
+      "type": "object",
+      "properties": {
+        "intended": {"type": ["string", "object"]},
+        "observed": {"type": ["string", "object"]},
+        "span": {"$ref": "#/$defs/SourceSpan"},
+        "reason": {"type": "string", "minLength": 1},
+        "authority": {"type": "string", "minLength": 1},
+        "claim_update": {"type": "string", "minLength": 1},
+        "next_intent": {"type": ["string", "object", "null"]}
+      },
+      "required": ["intended", "observed", "span", "reason", "authority", "next_intent"]
+    },
+    "UnitTombstone": {
+      "type": "object",
+      "properties": {
+        "reason": {"type": "string", "minLength": 1},
+        "authority": {
+          "oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]
+        },
+        "revision": {"type": "integer", "minimum": 1},
+        "dropped_claim_ids": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "dropped_source_ids": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        }
+      },
+      "required": ["reason", "authority", "revision", "dropped_claim_ids", "dropped_source_ids"]
+    },
+    "ManuscriptUnit": {
+      "type": "object",
+      "properties": {
+        "unit_id": {"type": "string", "minLength": 1},
+        "kind": {
+          "enum": ["sentence", "display-math", "table", "figure", "code", "quote", "list", "footnote", "heading", "raw"]
+        },
+        "generation": {"type": "integer", "minimum": 1},
+        "text": {"type": "string"},
+        "separator": {"type": "string"},
+        "attributes": {
+          "type": "object",
+          "properties": {
+            "footnote_refs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+            "list_item_id": {"type": "string", "minLength": 1}
+          }
+        },
+        "claim_ids": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "anyOf": [{"type": "string", "minLength": 1}, {"type": "object", "properties": {"source_id": {"type": "string", "minLength": 1}}, "required": ["source_id"]}]
+          }
+        },
+        "source_span": {"$ref": "#/$defs/UnitSourceSpan"},
+        "replaces": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "replaced_by": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "tombstone": {
+          "oneOf": [{"$ref": "#/$defs/UnitTombstone"}, {"type": "null"}]
+        },
+        "intent": {
+          "oneOf": [{"$ref": "#/$defs/SentenceIntentReceipt"}, {"$ref": "#/$defs/ImportedIntent"}, {"type": "null"}]
+        },
+        "deviation": {
+          "oneOf": [{"$ref": "#/$defs/SentenceDeviation"}, {"type": "null"}]
+        }
+      },
+      "required": ["unit_id", "kind", "generation", "text", "separator", "attributes", "claim_ids", "source_refs", "replaces", "replaced_by", "tombstone", "intent"],
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "heading"}}}, "then": {"properties": {"attributes": {"type": "object", "properties": {"level": {"type": "integer", "minimum": 1, "maximum": 6}}, "required": ["level"]}}}},
+        {"if": {"properties": {"kind": {"const": "display-math"}}}, "then": {"properties": {"attributes": {"type": "object", "properties": {"label": {"oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]}, "body": {"type": "string"}}, "required": ["body"]}}}},
+        {"if": {"properties": {"kind": {"const": "table"}}}, "then": {"properties": {"attributes": {"type": "object", "properties": {"exhibit_id": {"oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]}, "saved_result_id": {"oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]}}, "required": []}}}},
+        {"if": {"properties": {"kind": {"const": "figure"}}}, "then": {"properties": {"attributes": {"type": "object", "properties": {"exhibit_id": {"oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]}, "saved_result_id": {"oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]}}, "required": []}}}},
+        {"if": {"properties": {"kind": {"const": "code"}}}, "then": {"properties": {"attributes": {"type": "object", "properties": {"artifact_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}, "required": ["artifact_sha256"]}}}},
+        {"if": {"properties": {"kind": {"const": "list"}}}, "then": {"properties": {"attributes": {"type": "object", "properties": {"ordered": {"type": "boolean"}}, "required": ["ordered"]}}}},
+        {"if": {"properties": {"kind": {"const": "footnote"}}}, "then": {"properties": {"attributes": {"type": "object", "properties": {"label": {"type": "string", "minLength": 1}}, "required": ["label"]}}}}
+      ]
+    },
+    "ImportedReport": {
+      "type": "object",
+      "properties": {
+        "paragraph_id": {"type": "string", "minLength": 1},
+        "text": {"type": "string"},
+        "origin": {
+          "enum": ["reported", "inferred", "author-stated", "unknown"]
+        },
+        "reporter": {
+          "oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]
+        },
+        "confidence": {
+          "anyOf": [{"type": "string", "minLength": 1}, {"type": "number", "minimum": 0, "maximum": 1}, {"type": "null"}]
+        },
+        "intent": {"type": "object"},
+        "observed": {},
+        "exact_span_match": {"type": "boolean"},
+        "source_span": {
+          "oneOf": [{"$ref": "#/$defs/UnitSourceSpan"}, {"type": "null"}]
+        },
+        "unit_ids": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        }
+      },
+      "required": ["paragraph_id", "text", "origin", "exact_span_match", "source_span", "unit_ids"]
+    },
+    "ImportedRequirement": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "text": {
+          "oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]
+        },
+        "origin": {
+          "enum": ["reported", "inferred", "author-stated", "unknown"]
+        },
+        "reporter": {
+          "oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]
+        },
+        "confidence": {
+          "anyOf": [{"type": "string", "minLength": 1}, {"type": "number", "minimum": 0, "maximum": 1}, {"type": "null"}]
+        }
+      },
+      "required": ["id", "text", "origin"]
+    },
+    "ManuscriptImport": {
+      "type": "object",
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "paragraphs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "raw_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+              "byte_count": {"type": "integer", "minimum": 0}
+            },
+            "required": ["raw_sha256", "byte_count"]
+          }
+        },
+        "reports": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/ImportedReport"}
+        },
+        "requirements": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/ImportedRequirement"}
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {"type": "string", "minLength": 1},
+              "unit_id": {
+                "oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]
+              }
+            },
+            "required": ["code"]
+          }
+        }
+      },
+      "required": ["path", "paragraphs", "reports", "requirements", "diagnostics"]
+    },
+    "UnitSnapshot": {
+      "type": "object",
+      "properties": {
+        "paragraph_ids": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "units": {
+          "type": "object",
+          "additionalProperties": {"$ref": "#/$defs/ManuscriptUnit"}
+        },
+        "order": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "uniqueItems": true
+          }
+        },
+        "order_generation": {"type": "integer", "minimum": 1},
+        "pending_intent": {
+          "oneOf": [{"$ref": "#/$defs/SentenceIntentReceipt"}, {"type": "null"}]
+        },
+        "import_record": {
+          "oneOf": [{"$ref": "#/$defs/ManuscriptImport"}, {"type": "null"}]
+        }
+      },
+      "required": ["paragraph_ids", "units", "order", "order_generation", "pending_intent", "import_record"],
+      "additionalProperties": false
+    },
+    "UnitVersion": {
+      "type": "object",
+      "properties": {
+        "revision": {"type": "integer", "minimum": 1},
+        "parent_sha256": {
+          "oneOf": [{"type": "string", "pattern": "^[0-9a-f]{64}$"}, {"type": "null"}]
+        },
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "operation": {"type": "object", "required": ["op"], "properties": {"op": {"type": "string", "minLength": 1}}},
+        "operation_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "value": {"$ref": "#/$defs/UnitSnapshot"},
+        "invalidation": {
+          "type": "object",
+          "properties": {
+            "unit_ids": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1},
+              "uniqueItems": true
+            },
+            "paragraph_ids": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1},
+              "uniqueItems": true
+            }
+          },
+          "required": ["unit_ids", "paragraph_ids"]
+        }
+      },
+      "required": ["revision", "parent_sha256", "sha256", "operation", "operation_sha256", "value", "invalidation"],
+      "additionalProperties": false
+    },
+    "SentenceAnnotations": {
+      "type": "object",
+      "properties": {
+        "history": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/UnitVersion"}
+        }
+      },
+      "required": ["history"],
       "additionalProperties": false
     }
   }

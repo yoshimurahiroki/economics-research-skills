@@ -1,11 +1,160 @@
 {
   "schema": "ers-genre-structures-v1",
+  "protected_checks": ["quantity_main_placement", "scalar_trace_binding", "unrecorded_quantity_display", "scientific_conditions", "result_trace", "source_references", "quantity_preservation", "missing_slots", "slot_dependency", "unknown_slot", "unbound_slot", "invalid_exhibit_ids", "unknown_exhibits", "quantity_placement_role"],
+  "stances": {
+    "description": {"definition": "State observed estimates, comparisons or facts with their scope.", "authority": "Evidence and source", "patterns": ["(?im)(?:^|[.!?]\\s+)(?:We (?:estimate[d]?|find|found|observe[d]?)\\b|The (?:estimated coefficient|estimate|standard error|data) (?:is|are|was|were|shows?|indicates?)\\b)", "(?:^|。\\s*)(?:推定値は|標準誤差は|推定した結果|観測値は)"]},
+    "recommendation": {"definition": "Recommend an action conditional on the estimated effect and decision criterion; a referee recommends rather than decides.", "authority": "Advisor or referee", "patterns": ["(?im)(?:^|[.!?]\\s+)(?:As (?:a |the )?referee,\\s*)?(?:We|I) (?:recommend|suggest)\\b", "(?:^|。\\s*)(?:査読者として[^。]{0,40}(?:勧告|推奨)する|[^。]{0,50}(?:を勧告する|を推奨する|を提言する))"]},
+    "rule": {"definition": "State an adopted or legally effective rule with date and applicability.", "authority": "Adopted rule and its issuer", "patterns": ["(?im)(?:^|[.!?]\\s+)(?:The (?:regulation|statute|rule|guideline) (?:requires|prohibits|mandates)\\b|Under (?:the |this )?(?:regulation|statute|rule)[^.!?\\n]{1,100}\\bmust\\b)", "(?:^|。\\s*)(?:法令|規則|規程)[^。]{0,80}(?:義務付ける|義務づける|を禁止する|と定める)"]},
+    "request": {"definition": "Ask another actor for a specified action or decision.", "authority": "Authorized sender", "patterns": ["(?im)(?:^|[.!?]\\s+)(?:Please (?:send|check|confirm|review|revise|provide|compare)\\b|Could you (?:send|check|confirm|review|revise|provide|compare)\\b)", "(?:^|。\\s*)[^。]{0,80}(?:を確認してください|を送ってください|をお願いします|をお願いいたします)"]},
+    "proposition": {"definition": "State a model proposition under its stated assumptions.", "authority": "Proof or theoretical argument", "patterns": ["(?im)^(?:Proposition|Theorem|Lemma)\\s+\\d+(?:\\.\\d+)*\\b", "(?m)^(?:命題|定理|補題)\\s*[0-9０-９一二三四五六七八九十]+"]},
+    "decision": {"definition": "Report an adopted decision as such, with its decision maker (for example the editor, not the referee).", "authority": "Authorized decision maker", "patterns": ["(?im)(?:^|[.!?]\\s+)(?:The editor|The committee|The decision maker) (?:has decided|decided|has adopted|adopted)\\b", "(?:^|。\\s*)(?:編集者|編集委員会|委員会|決定権者)[はが][^。]{0,80}(?:を決定した|と決定した|を採用した|を採択した)"]}
+  },
+  "writing_genres": {
+    "paper": {
+      "request_patterns": ["論文全体|実証論文|理論論文|経済学論文|full paper|empirical paper|theory paper|economics paper"],
+      "manuscript_patterns": ["(?im)^\\\\documentclass(?:\\[[^\\]]*\\])?\\{(?:econsocart|ecta)\\}", "(?ims)^#{1,2}\\s*(?:Introduction|はじめに)\\s*$.*?^#{1,2}\\s*(?:Identification|識別)\\s*$.*?^#{1,2}\\s*(?:Results|Main results|主な結果|結果)\\s*$", "(?is)\\\\section\\*?\\{(?:Identification|識別)\\}.*?\\\\section\\*?\\{(?:Results|Main results|主な結果|結果)\\}"],
+      "audience": "Economics specialists",
+      "checks": {},
+      "required_checks": ["scientific_conditions", "research_question", "identification_or_model", "result_trace", "implication", "unknown_move"]
+    },
+    "abstract": {
+      "request_patterns": ["論文(?:の)?要旨|要旨作成|\\babstract\\b"],
+      "manuscript_patterns": ["(?is)\\A\\s*\\\\begin\\{abstract\\}.*?\\\\end\\{abstract\\}\\s*\\Z", "(?im)\\A\\s*#{1,2}\\s*(?:Abstract|要旨)\\s*$"],
+      "audience": "Journal or conference readers",
+      "checks": {},
+      "required_checks": ["research_question", "identification_or_model", "result_trace", "implication", "outlet_length"]
+    },
+    "seminar": {
+      "request_patterns": ["発表スライド|セミナー|学会発表|seminar deck|conference deck|presentation slides"],
+      "manuscript_patterns": ["(?im)^\\\\documentclass(?:\\[[^\\]]*\\])?\\{beamer\\}", "(?im)^\\s*(?:format:\\s*)?(?:revealjs|beamer):"],
+      "audience": "Seminar or conference participants",
+      "checks": {"ja-list-length": "A frame may contain one or two parallel comparisons supporting one result.", "ja-list-lead": "The labeled primary message supplies the list lead.", "ja-list-item": "Compact quantities and matched labels are valid slide items."},
+      "required_checks": ["one_primary_message", "identification_or_model", "result_trace", "frame_title_form", "frame_title_width", "result_layout", "unknown_message_role"]
+    },
+    "short_talk": {
+      "request_patterns": ["短い発表|short talk"],
+      "manuscript_patterns": [],
+      "audience": "Conference participants",
+      "checks": {"ja-list-length": "A frame may contain one or two parallel comparisons supporting one result.", "ja-list-lead": "The labeled primary message supplies the list lead.", "ja-list-item": "Compact quantities and matched labels are valid slide items."},
+      "required_checks": ["one_primary_message", "result_trace", "frame_title_form", "frame_title_width", "result_layout", "unknown_message_role"]
+    },
+    "research_meeting": {
+      "request_patterns": ["研究会議資料|会議資料|議事録|meeting materials|meeting minutes|research meeting"],
+      "manuscript_patterns": ["(?im)^#{1,2}\\s*(?:Today.s agenda|今日の議題)\\s*$[\\s\\S]*?^#{1,2}\\s*(?:Adopted decisions|採用した判断)\\s*$"],
+      "audience": "Research team",
+      "checks": {"ja-list-length": "A frame may contain one or two parallel comparisons supporting one result.", "ja-list-lead": "The labeled primary message supplies the list lead.", "ja-list-item": "Compact quantities and matched labels are valid slide items.", "ja-ending-run": "Parallel decisions and responsible-owner entries can use the same end form."},
+      "required_checks": ["one_primary_message", "decision_authority", "owner_deadline", "frame_title_form", "frame_title_width", "result_layout", "unknown_message_role", "meeting_next_due", "meeting_discussion", "meeting_premise_classification", "meeting_reading_classification", "meeting_panel"]
+    },
+    "memo": {
+      "request_patterns": ["研究メモ|政策メモ|research memo|policy memo|policy brief"],
+      "manuscript_patterns": ["(?im)^#{1,2}\\s*(?:Decision requested|求める決定)\\s*$[\\s\\S]*?^#{1,2}\\s*(?:Recommendation and magnitude|勧告と効果の大きさ)\\s*$[\\s\\S]*?^#{1,2}\\s*(?:Action and incidence|行動と帰着)\\s*$"],
+      "audience": "Researchers or policy decision makers",
+      "checks": {},
+      "required_checks": ["policy_comparison", "result_trace", "incidence"]
+    },
+    "proposal": {
+      "request_patterns": ["研究提案|政策提案|研究計画書|research proposal|policy proposal"],
+      "manuscript_patterns": ["(?im)^#{1,2}\\s*(?:Alternatives and reasons not adopted|代替案・採否の理由)\\s*$"],
+      "audience": "Research or policy decision makers",
+      "checks": {},
+      "required_checks": ["alternatives", "result_trace", "decision_authority", "owner_deadline"]
+    },
+    "public_column": {
+      "request_patterns": ["一般向けコラム|経済コラム|経済エッセイ|public column|economics essay|economics blog"],
+      "manuscript_patterns": ["(?im)^#{1,2}\\s*(?:Phenomenon|事例・現象)\\s*$"],
+      "audience": "Economically interested nonspecialists",
+      "checks": {},
+      "required_checks": ["case_provenance", "result_trace", "implication"],
+      "narrative_slots": {"case": "phenomenon", "mechanism": "mechanism", "evidence": "results", "implication": "consequence"},
+      "case_kinds": ["actual", "hypothetical"]
+    },
+    "research_update": {
+      "request_patterns": ["研究進捗報告|研究の進捗|research update|research progress report"],
+      "manuscript_patterns": ["(?im)^#\\s*(?:Research update|研究進捗報告)\\s*$", "(?im)^#{1,2}\\s*(?:Subject and purpose|件名・用件)\\s*$[\\s\\S]*?^#{1,2}\\s*(?:Current results|現在の結果)\\s*$[\\s\\S]*?^#{1,2}\\s*(?:Adopted decisions|採用した判断)\\s*$"],
+      "audience": "Research team and decision makers",
+      "checks": {"ja-list-length": "A short set of independent actions or points is valid in this genre."},
+      "required_checks": ["result_trace", "decision_authority", "owner_deadline"]
+    },
+    "coauthor_request": {
+      "request_patterns": ["共同著者への依頼|共同著者宛|共同著者(?:に|への)連絡|request to (?:a )?co[- ]?author|coauthor request|coauthor email"],
+      "manuscript_patterns": ["(?im)^#{1,2}\\s*(?:Recipient and role|宛先・役割)\\s*$[\\s\\S]*?^#{1,2}\\s*(?:Next tasks, owners and due dates|次のTo Do)\\s*$"],
+      "audience": "Coauthor or collaborator",
+      "checks": {"ja-list-length": "A short set of independent actions or points is valid in this genre."},
+      "required_checks": ["recipient_authorization", "owner_deadline"]
+    },
+    "referee_correspondence": {
+      "request_patterns": ["査読回答|査読者への返信|レフリー応答|response to (?:the )?(?:referees?|reviewers?)|referee response|referee correspondence"],
+      "manuscript_patterns": ["(?im)^#{1,2}\\s*(?:Response and revision locations|回答・改稿箇所)\\s*$"],
+      "audience": "Editor and referees",
+      "checks": {"ja-list-length": "A short set of independent actions or points is valid in this genre."},
+      "required_checks": ["response_location", "recipient_authorization", "result_trace"]
+    },
+    "referee_report": {
+      "request_patterns": ["査読報告|査読レポート|レフリーレポート|referee report|reviewer.s report"],
+      "manuscript_patterns": ["(?im)^#{1,2}\\s*(?:Recommendation to the editor|編集者への勧告)\\s*$"],
+      "audience": "Editor and authors",
+      "checks": {},
+      "required_checks": ["decision_authority", "scientific_conditions", "result_trace"]
+    },
+    "institution_note": {
+      "request_patterns": ["制度説明|適用条件の説明|institutional note|institutional explanation"],
+      "manuscript_patterns": ["(?im)^#{1,2}\\s*(?:Effective date and applicability period|適用開始日・有効期間)\\s*$"],
+      "audience": "Affected researchers or policy readers",
+      "checks": {},
+      "required_checks": ["effective_date", "eligibility", "source_references"]
+    },
+    "incident_report": {
+      "request_patterns": ["研究(?:実行)?障害報告|再現障害|research execution incident report|replication incident report"],
+      "manuscript_patterns": ["(?im)^#{1,2}\\s*(?:Observed and expected behavior|実際の結果・期待した結果)\\s*$"],
+      "audience": "Research maintainers and replicators",
+      "checks": {"ja-list-length": "A short set of independent actions or points is valid in this genre."},
+      "required_checks": ["reproduction_steps", "observed_expected", "owner_deadline"]
+    },
+    "replication_readme": {
+      "request_patterns": ["研究再現\\s*README|再現パッケージ(?:の)?\\s*README|replication readme|reproduction readme"],
+      "manuscript_patterns": ["(?im)^##\\s+Computational requirements\\s*$[\\s\\S]*?^##\\s+Instructions to replicators\\s*$"],
+      "audience": "External replicators",
+      "checks": {"ja-list-length": "A short set of independent actions or points is valid in this genre."},
+      "required_checks": ["manifest_binding", "result_trace", "data_access", "citation"]
+    },
+    "data_verification_sheet": {
+      "request_patterns": ["データ確認票|data verification sheet"],
+      "manuscript_patterns": ["(?im)^#{1,2}\\s*(?:Coverage comparison|被覆の比較)\\s*$"],
+      "audience": "Data analysts",
+      "checks": {"ja-list-length": "A short set of independent actions or points is valid in this genre."},
+      "required_checks": ["source_references", "scientific_conditions", "result_trace"]
+    },
+    "research_handback": {
+      "request_patterns": ["研究引継ぎ|研究引き継ぎ|research hand.back"],
+      "manuscript_patterns": ["(?im)^#{1,2}\\s*(?:Verification sheets, tables and source records|確認票・集計表・出典台帳)\\s*$"],
+      "audience": "Research collaborators",
+      "checks": {"ja-list-length": "A short set of independent actions or points is valid in this genre."},
+      "required_checks": ["source_references", "result_trace"]
+    },
+    "reading_notes": {
+      "request_patterns": ["読解資料|論文読解ノート|reading notes"],
+      "manuscript_patterns": ["(?im)^#{1,2}\\s*(?:Publication verdict|掲載の判定)\\s*$"],
+      "audience": "Researchers reading a paper",
+      "checks": {},
+      "required_checks": ["source_references", "scientific_conditions", "result_trace", "slot_order", "reading_group_order", "reading_group_slot", "invalid_supporting_slots"]
+    },
+    "reading_deck": {
+      "request_patterns": ["(?:読解|解説|reading).*?(?:スライド|deck)"],
+      "manuscript_patterns": [],
+      "audience": "Researchers reading a paper",
+      "checks": {"ja-list-length": "A frame may contain one or two parallel comparisons supporting one result.", "ja-list-lead": "The labeled primary message supplies the list lead.", "ja-list-item": "Compact quantities and matched labels are valid slide items."},
+      "required_checks": ["one_primary_message", "source_references", "result_trace", "frame_title_form", "frame_title_width", "result_layout", "unknown_message_role", "slot_order", "reading_group_order", "reading_group_slot", "invalid_supporting_slots"]
+    }
+  },
   "prose_lists": {
     "rule": "runtime/WRITING.md#3-expression-rules",
     "genres": {
       "reading_notes": "prose", "reading_deck": "slide", "research_meeting": "slide",
       "short_talk": "slide", "seminar": "slide", "memo": "prose", "paper": "prose",
-      "public_column": "prose", "work_report": "prose", "handoff": "prose", "policy_brief": "prose"
+      "public_column": "prose", "work_report": "prose", "handoff": "prose", "policy_brief": "prose",
+      "research_update": "prose", "coauthor_request": "prose", "referee_correspondence": "prose",
+      "replication_readme": "prose", "abstract": "prose", "proposal": "prose", "institution_note": "prose",
+      "incident_report": "prose", "referee_report": "prose"
     }
   },
   "route_outputs": {
@@ -19,7 +168,16 @@
       "research_meeting": ["会議資料|meeting materials", "harness/meetings.md#create-a-bundle"],
       "memo": ["(?:研究|政策)メモ|(?:research|policy) memo", "skills/econ-writing/references/artifact-writing.md#s5-other-documents"],
       "public_column": ["一般向けコラム|public column", "skills/econ-writing/references/artifact-writing.md#s5-other-documents"],
-      "paper": ["論文全体|full paper", "skills/econ-writing/references/paper-workflow.md#w2-section-plan"]
+      "paper": ["論文全体|full paper", "skills/econ-writing/references/paper-workflow.md#w2-section-plan"],
+      "research_update": ["研究進捗報告|研究の進捗|research update|research progress report", "skills/econ-writing/references/artifact-writing.md#s5-other-documents"],
+      "coauthor_request": ["共同著者への依頼|共同著者宛|共同著者(?:に|への)連絡|request to (?:a )?co[- ]?author|coauthor request|coauthor email", "skills/econ-writing/references/proposals.md"],
+      "referee_correspondence": ["査読回答|査読者への返信|レフリー応答|response to (?:the )?(?:referees?|reviewers?)|referee response|referee correspondence", "skills/econ-writing/references/proposals.md"],
+      "replication_readme": ["研究再現\\s*README|再現パッケージ(?:の)?\\s*README|replication readme|reproduction readme", "skills/econ-writing/references/artifact-writing.md#s5-other-documents"],
+      "abstract": ["論文(?:の)?要旨|要旨作成|\\babstract\\b", "skills/econ-writing/references/paper-workflow.md"],
+      "proposal": ["研究提案|政策提案|研究計画書|research proposal|policy proposal", "skills/econ-writing/references/proposals.md"],
+      "institution_note": ["制度説明|適用条件の説明|institutional note|institutional explanation", "skills/econ-writing/references/artifact-writing.md#s5-other-documents"],
+      "incident_report": ["研究(?:実行)?障害報告|再現障害|research execution incident report|replication incident report", "skills/econ-writing/references/artifact-writing.md#s5-other-documents"],
+      "referee_report": ["査読報告|査読レポート|レフリーレポート|referee report|reviewer.s report", "skills/econ-writing/references/proposals.md"]
     }
   },
   "outlets": {
@@ -82,7 +240,9 @@
       "economic_consequence": "localized_text",
       "slots": "role ID to localized text or result",
       "frame_messages": "deck genre to primary message ID to localized one-line message",
-      "exhibit_ids": "ordered array of gallery exhibit IDs"
+      "exhibit_ids": "ordered array of gallery exhibit IDs",
+      "case_kind": "actual or hypothetical for public_column",
+      "experience_source_ids": "ordered author experience source IDs admitted in the writing brief"
     },
     "result": {
       "required": ["text", "quantity_ids", "exhibit_ids"],
@@ -265,7 +425,30 @@
     "dataset_comparison": {"names": {"en": "Comparison across data sources", "ja": "データ間の比較"}, "function": "data", "message_role": "comparison"},
     "product_scope": {"names": {"en": "Product and brand coverage", "ja": "製品とブランド範囲"}, "function": "data", "message_role": "definition"},
     "entrants": {"names": {"en": "Entrants", "ja": "新規参入者"}, "function": "data", "message_role": "comparison"},
-    "handback_files": {"names": {"en": "Verification sheets, tables and source records", "ja": "確認票・集計表・出典台帳"}, "function": "conclusion", "message_role": "definition"}
+    "handback_files": {"names": {"en": "Verification sheets, tables and source records", "ja": "確認票・集計表・出典台帳"}, "function": "conclusion", "message_role": "definition"},
+    "subject": {"names": {"en": "Subject and purpose", "ja": "件名・用件"}, "function": "introduction", "message_role": "question"},
+    "addressee": {"names": {"en": "Recipient and role", "ja": "宛先・役割"}, "function": "background", "message_role": "definition"},
+    "correspondence_authority": {"names": {"en": "Author, capacity and send authority", "ja": "発信者・権限・送信許可"}, "function": "management", "message_role": "definition"},
+    "signature": {"names": {"en": "Signature", "ja": "署名"}, "function": "conclusion", "message_role": "definition"},
+    "review_comment": {"names": {"en": "Specific comments and concerns", "ja": "査読の論点"}, "function": "method", "message_role": "comparison"},
+    "reply_change": {"names": {"en": "Response and revision locations", "ja": "回答・改稿箇所"}, "function": "method", "message_role": "comparison"},
+    "editorial_recommendation": {"names": {"en": "Recommendation to the editor", "ja": "編集者への勧告"}, "function": "conclusion", "message_role": "judgment"},
+    "alternatives": {"names": {"en": "Alternatives and reasons not adopted", "ja": "代替案・採否の理由"}, "function": "method", "message_role": "comparison"},
+    "effective_date": {"names": {"en": "Effective date and applicability period", "ja": "適用開始日・有効期間"}, "function": "background", "message_role": "definition"},
+    "eligibility": {"names": {"en": "Eligibility and applicable conditions", "ja": "対象・適用条件"}, "function": "background", "message_role": "definition"},
+    "reproduction_steps": {"names": {"en": "Steps and environment to reproduce", "ja": "再現の手順・環境"}, "function": "method", "message_role": "definition"},
+    "observed_expected": {"names": {"en": "Observed and expected behavior", "ja": "実際の結果・期待した結果"}, "function": "results", "message_role": "comparison", "main_results": true},
+    "replication_overview": {"names": {"en": "Overview", "ja": "研究と再現パッケージの概要"}, "function": "introduction", "message_role": "motivation", "storyline_fields": ["research_question"]},
+    "data_availability": {"names": {"en": "Data availability and provenance", "ja": "データの利用可能性・来歴"}, "function": "data", "message_role": "definition"},
+    "data_access_rights": {"names": {"en": "Data access and redistribution rights", "ja": "データ取得と再配布権限"}, "function": "data", "message_role": "definition"},
+    "code_license": {"names": {"en": "Code license", "ja": "コードのライセンス"}, "function": "background", "message_role": "definition"},
+    "data_sources": {"names": {"en": "Data sources and analysis definitions", "ja": "データの出典・分析変数"}, "function": "data", "message_role": "definition"},
+    "computational_requirements": {"names": {"en": "Computational requirements", "ja": "計算環境と依存関係"}, "function": "method", "message_role": "definition"},
+    "replication_instructions": {"names": {"en": "Instructions to replicators", "ja": "再現コマンド・実行手順"}, "function": "method", "message_role": "definition"},
+    "programs_saved_results": {"names": {"en": "Programs, dependencies and saved results", "ja": "プログラム・依存関係・保存結果"}, "function": "results", "message_role": "estimate", "main_results": true},
+    "included_inputs": {"names": {"en": "Included input files", "ja": "収録入力ファイル"}, "function": "data", "message_role": "definition"},
+    "exhibit_correspondence": {"names": {"en": "Paper and appendix exhibit correspondence", "ja": "論文・付録の図表との対応"}, "function": "results", "message_role": "comparison"},
+    "references": {"names": {"en": "References", "ja": "参考文献・引用"}, "function": "background", "message_role": "definition"}
   },
   "meeting_content": {
     "labels": {
@@ -509,14 +692,114 @@
     "public_column": {
       "outlet": {"doc_name": "一般向けコラム", "clients": ["codex"]},
       "general": {
-        "required_slots": ["phenomenon", "comparison", "results", "consequence"],
-        "optional_slots": ["question", "mechanism"],
-        "default_order": ["phenomenon", "question", "comparison", "results", "mechanism", "consequence"],
-        "dependencies": {},
+        "required_slots": ["phenomenon", "mechanism", "comparison", "results", "consequence"],
+        "optional_slots": ["question"],
+        "default_order": ["phenomenon", "question", "mechanism", "comparison", "results", "consequence"],
+        "dependencies": {"mechanism": ["phenomenon"], "results": ["comparison"], "consequence": ["results"]},
         "names": {
           "en": "Public column",
           "ja": "一般向けコラム"
         },
+        "formats": ["markdown"]
+      }
+    },
+    "research_update": {
+      "outlet": {"doc_name": "研究進捗報告", "clients": ["codex"]},
+      "general": {
+        "required_slots": ["subject", "question", "results", "active", "decisions", "next"],
+        "optional_slots": ["setting", "summary", "previous", "hypotheses", "alternatives"],
+        "default_order": ["subject", "setting", "question", "previous", "summary", "hypotheses", "results", "active", "alternatives", "decisions", "next"],
+        "dependencies": {"decisions": ["results"], "next": ["decisions"]},
+        "names": {"en": "Research update", "ja": "研究進捗報告"},
+        "formats": ["markdown"]
+      }
+    },
+    "coauthor_request": {
+      "outlet": {"doc_name": "共同著者への依頼", "clients": ["codex"]},
+      "general": {
+        "required_slots": ["addressee", "subject", "decision_requested", "setting", "evidence", "correspondence_authority", "next", "signature"],
+        "optional_slots": ["comparison", "alternatives", "sources"],
+        "default_order": ["addressee", "subject", "decision_requested", "setting", "comparison", "evidence", "sources", "alternatives", "correspondence_authority", "next", "signature"],
+        "dependencies": {"next": ["decision_requested", "correspondence_authority"]},
+        "names": {"en": "Request to a coauthor", "ja": "共同著者への依頼"},
+        "formats": ["markdown"]
+      }
+    },
+    "referee_correspondence": {
+      "outlet": {"doc_name": "査読回答", "clients": ["codex"]},
+      "general": {
+        "required_slots": ["addressee", "subject", "review_comment", "reply_change", "evidence", "correspondence_authority", "signature"],
+        "optional_slots": ["sources", "comparison", "next"],
+        "default_order": ["addressee", "subject", "review_comment", "reply_change", "comparison", "evidence", "sources", "correspondence_authority", "next", "signature"],
+        "dependencies": {"reply_change": ["review_comment"], "evidence": ["review_comment"]},
+        "names": {"en": "Response to referees", "ja": "査読回答"},
+        "formats": ["markdown"]
+      }
+    },
+    "replication_readme": {
+      "outlet": {"doc_name": "研究再現README", "clients": ["codex"]},
+      "general": {
+        "required_slots": ["replication_overview", "computational_requirements", "replication_instructions", "programs_saved_results", "included_inputs", "references"],
+        "optional_slots": ["data_availability", "data_access_rights", "code_license", "data_sources", "exhibit_correspondence"],
+        "default_order": ["replication_overview", "data_availability", "data_access_rights", "code_license", "data_sources", "computational_requirements", "replication_instructions", "programs_saved_results", "exhibit_correspondence", "included_inputs", "references"],
+        "dependencies": {"replication_instructions": ["computational_requirements"], "programs_saved_results": ["replication_instructions"]},
+        "names": {"en": "Replication README", "ja": "研究再現README"},
+        "formats": ["markdown"],
+        "producer": "harness/reproduction.py:write_readme"
+      }
+    },
+    "abstract": {
+      "outlet": {"doc_name": "論文要旨", "clients": ["codex"]},
+      "general": {
+        "required_slots": ["question", "intro_method", "results", "consequence"],
+        "optional_slots": ["contribution"],
+        "default_order": ["question", "intro_method", "results", "contribution", "consequence"],
+        "dependencies": {"results": ["intro_method"], "consequence": ["results"]},
+        "names": {"en": "Abstract outline", "ja": "論文要旨"},
+        "formats": ["markdown"]
+      }
+    },
+    "proposal": {
+      "outlet": {"doc_name": "研究提案", "clients": ["codex"]},
+      "general": {
+        "required_slots": ["decision_requested", "question", "recommendation", "comparison", "evidence", "alternatives", "incidence", "next"],
+        "optional_slots": ["setting", "sources", "fiscal"],
+        "default_order": ["decision_requested", "question", "setting", "recommendation", "comparison", "evidence", "sources", "alternatives", "fiscal", "incidence", "next"],
+        "dependencies": {"incidence": ["evidence"], "next": ["decision_requested"]},
+        "names": {"en": "Research proposal", "ja": "研究提案"},
+        "formats": ["markdown"]
+      }
+    },
+    "institution_note": {
+      "outlet": {"doc_name": "制度説明", "clients": ["codex"]},
+      "general": {
+        "required_slots": ["setting", "effective_date", "eligibility", "regulatory_change", "sources"],
+        "optional_slots": ["comparison", "consequence"],
+        "default_order": ["setting", "effective_date", "eligibility", "regulatory_change", "comparison", "consequence", "sources"],
+        "dependencies": {},
+        "names": {"en": "Institutional note", "ja": "制度説明"},
+        "formats": ["markdown"]
+      }
+    },
+    "incident_report": {
+      "outlet": {"doc_name": "研究実行障害報告", "clients": ["codex"]},
+      "general": {
+        "required_slots": ["subject", "active", "reproduction_steps", "observed_expected", "evidence", "next"],
+        "optional_slots": ["sources", "alternatives"],
+        "default_order": ["subject", "active", "reproduction_steps", "observed_expected", "evidence", "sources", "alternatives", "next"],
+        "dependencies": {"observed_expected": ["reproduction_steps"], "next": ["evidence"]},
+        "names": {"en": "Research execution incident report", "ja": "研究実行障害報告"},
+        "formats": ["markdown"]
+      }
+    },
+    "referee_report": {
+      "outlet": {"doc_name": "査読報告", "clients": ["codex"]},
+      "general": {
+        "required_slots": ["question", "design_evaluation", "review_comment", "evidence", "editorial_recommendation", "correspondence_authority"],
+        "optional_slots": ["sources", "comparison"],
+        "default_order": ["question", "design_evaluation", "review_comment", "comparison", "evidence", "sources", "editorial_recommendation", "correspondence_authority"],
+        "dependencies": {"editorial_recommendation": ["design_evaluation", "evidence"]},
+        "names": {"en": "Referee report", "ja": "査読報告"},
         "formats": ["markdown"]
       }
     },

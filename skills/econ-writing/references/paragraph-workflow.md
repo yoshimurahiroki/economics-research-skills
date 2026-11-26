@@ -177,3 +177,150 @@ For an advance or rename, reread the index and pass the exact old entry as --exp
 For drafts use `save_draft(root, relative_path, raw_bytes, revision)`, which creates a new filename ending in -draft-rN without replacing the original or a previous draft. To revise an actual original, pass that exact authorized edit_target and the expected original bytes_sha256. Register a new draft or adopted revision with the same document ID and previous entry. `record_manuscript` appends a version in the run using the previous revision_sha256 as parent; each later revision requires a brief summary and reason. Version titles aid navigation; compare the underlying source and manuscript hashes to assess the change.
 
 Keep title, JEL codes, keywords, authors, acknowledgments, preregistration, disclosure, deadline and visibility outside manuscript prose in `run.update_metadata(metadata, summary=..., reason=...)` (CLI `update --kind metadata --input JSON`, keys metadata, summary and reason). The metadata and body hashes are independent. Retrieve only the fields needed by the selected genre or outlet through `run.submission_metadata(fields=..., revision=...)`. The default blind projection omits authors, acknowledgments, preregistration and disclosures that could identify authors. Use blind=False only for an authorized attributable version. This projects metadata; the substantive anonymous manuscript review must also inspect identifying details in the text.
+
+## G2a. Versioned sentence composition and import (W2)
+
+Use the ordinary G2 route for a short answer or an ordinary paragraph task. For a
+requested sentence-level record or a long manuscript that benefits from one,
+select `composition_mode='detailed'` on `ParagraphRun.create`. Select
+`composition_mode='import'` with `original_paragraphs` when reviewing existing
+text. The run owns the record, checkpoint, lock and design binding; there is no
+second manuscript store. A sentence or non-sentence block has a stable unit ID,
+an integer content generation and an independently versioned order. The
+historical versions are not interchangeable with the current one.
+
+In the detailed path, use this order for each sentence:
+
+1. Read the current paragraph specification, adopted requirements and source
+   spans, preceding units and necessary claim IDs. Decide the gain to the
+   reader, such as identifying the LATE population rather than reporting a
+   result for all residents. Record the claim, actor, outcome, polarity,
+   scope/conditions, certainty, quantities, sources and sentence function as
+   applicable. Record the decided purpose and evidence, not private reasoning
+   or a chain of thought.
+2. Check whether the gain is new and needed by the reader, and whether one
+   sentence has several independent purposes. If the problem belongs to the
+   paragraph design or an assigned requirement, return the finding to G1a.
+   Freeze the selected intent, dependencies and current design/source binding
+   before generating the sentence. An unresolved intent remains pending until
+   its text is confirmed.
+3. Write the sentence, and consume exactly the frozen intent hash on
+   acceptance. Do not replace the intent after seeing the sentence. If the
+   sentence works differently, record the intended and observed function, the
+   exact text span, reason, authority and next intent. A change from LATE to
+   ATE or from association to identified causal effect requires reassessment
+   of the adopted claim, even if the new sentence reads well.
+4. Confirm the next sentence against the updated unit order and paragraph
+   binding. Submit the resulting paragraph through the existing assignment and
+   acceptance path. G3 uses the confirmed unit order and separators to
+   reproduce the manuscript and its unit-to-text spans.
+
+For a Python caller operating on the existing run, the two-phase API is:
+
+```python
+import sentence_annotation as units
+
+state = run.state["sentence_annotations"]
+run.freeze_sentence_intent(
+    "p1", "estimate-1",
+    {"reader_gain": "Identify the effect among compliers.",
+     "claim_ids": ["n1"], "source_refs": ["s1"], "depends_on": [],
+     "intent_version": 1, "estimand": "LATE", "scope": "Compliers"},
+    expected_sha256=units.state_hash(state))
+state = run.state["sentence_annotations"]
+sealed = units.current(state)["pending_intent"]
+run.accept_sentence(
+    "estimate-1", "The IV estimate for compliers is −0.12.",
+    intent_sha256=sealed["sha256"], expected_sha256=units.state_hash(state))
+```
+
+Substitute the paragraph, claim and source IDs and the estimate from the adopted
+run. The wrapper binds the intent to the current W1 contract. An intent cannot
+be consumed by another unit. An abandoned intent is canceled with
+`cancel_sentence_intent(intent_sha256=..., expected_sha256=..., reason=..., authority=...)`;
+the next sealed intent for that ID has the next intent version. Store any
+scientific deviation with its upstream claim-update reference, then adopt the
+revised claim and renew the intent before assigning its paragraph. A reported
+change is not itself an adoption.
+
+Use `apply_unit_change(change, expected_sha256=...)` for order and lineage
+changes. Use `compose_units(paragraph_id, revision=...)` for exact historical
+text and spans, and `unit_diagnostics(revision=...)` for structural findings.
+The W1 design-update path reads the active placement bindings from
+`sentence_unit_bindings()`; the original writing intent keeps its earlier binding.
+The omitted revision selects the current state.
+
+When inserting or moving text, specify existing unit IDs and the current order
+version. A move does not change the moved sentence's text generation; recheck
+its old and new neighbors and both paragraph bindings. When two sentences are
+split or merged, identify their predecessors, create new IDs and retain the
+retired IDs and reasons. Do not use a merge to hide a deletion. Preserve the
+claim and source responsibilities or record the authorized reason for dropping
+them; for the only sentence that supplies an identification assumption or
+evidence, require an alternative or explicit decision by the author. Resume
+interrupted changes using the same prior version and intended change hash,
+rather than overwriting a prior generation.
+
+Numbered paragraphs, lists and quotations can contain sentences. Display math,
+tables, figures, code, headings, footnotes and raw material have their own block
+kinds and attributes: equation label and body, saved-result or exhibit IDs,
+artifact hash, or footnote label, references and claim/source bindings, as
+applicable. Keep each child in one parent and in current order. Resolve
+duplicate and undefined footnote labels and misplaced children; a reference
+looking like a footnote inside code is not a prose reference. Reconstruct an
+older version from its own order and text; do not combine a current order with
+old content. See G3 and the paper workflow for manuscript-level checks.
+
+### Importing an existing manuscript
+
+Keep the supplied Markdown, QMD or TeX manuscript as the original. Retain UTF-8
+byte spans (including line endings, markup, separators and non-prose), and
+verify exact reassembly before reviewing. Use the shared source view in
+`harness/local_checks.py` to resolve displayed spans into the original;
+sentence boundaries should not break abbreviations, decimals, equations or
+quoted text. A report from an author or another AI does not supply missing
+manuscript text.
+
+Keep inferred requirements separate from the user-adopted brief. Preserve the
+origin of each intent: prospective (frozen before generation in this run),
+reported (external account), inferred (reader's interpretation), author-stated
+(author's explanation) or unknown. A matching quoted span establishes only
+that the report addresses that text; it neither verifies the intent was
+recorded before generation nor establishes the correctness of the claim. If
+the quotation differs, retain the mismatch and uncertainty separately rather
+than silently align the report to nearby text. A reader's inferred intent does
+not establish author responsibility or an intent violation.
+
+Use the following prompt when a user can supply the original discussion of an
+external draft. Request only their provided conversation and documents.
+
+> Identify the manuscript by its title, original version or opening sentence.
+> Extract the original request, agreed reader and purpose, admitted sources
+> (including exact passages or saved-result IDs), explicit constraints,
+> adopted claims, estimand, identification assumptions, population, period,
+> units and uncertainty. For each relevant requirement, provide its exact
+> supporting wording and provenance (explicit, quoted, inferred or unknown).
+> For each sentence, quote the exact manuscript text, give its location if
+> available, and state the decided communicative purpose, its source or claim
+> IDs and the evidence for this account. Include the reporting actor and the
+> certainty of each statement, distinguishing a stated purpose from an
+> inference. Mark unavailable information as unknown. If the conversation
+> concerns a different version, say which. Do not recreate internal
+> deliberations, infer an absent result, or rewrite the supplied manuscript.
+
+Pass the account through `import_options={"path": "draft.qmd", "reports": [...],
+"requirements": [...]}` in `ParagraphRun.create`. A report row identifies the
+original `paragraph_id`, exact `text`, `origin`, `reporter`, `confidence` and
+an `intent` containing the communicative purpose and source/claim IDs. A
+requirement row records its own `id`, `text`, provenance (`origin`), reporting
+actor and confidence; it does not replace the adopted brief. Use `unknown` for
+unavailable intent or provenance. The import record retains the original
+byte hash, exact-span matches and discrepancies.
+
+Compare the returned account with the actual original's spans, and attach the
+reported or inferred intent only to a matching complete sentence with its
+provenance. An exact partial span or multi-unit span remains an import finding,
+not a single sentence intent.
+An unmatched reported quotation remains an import finding; a separately
+reported estimate or source is not merged into the manuscript. Use existing
+G1a procedures to adopt any proposed requirement change before editing.

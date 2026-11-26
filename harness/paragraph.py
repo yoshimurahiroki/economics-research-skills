@@ -774,6 +774,15 @@ def _local_io():
     return module
 
 
+@lru_cache(maxsize=1)
+def _sentence_io():
+    spec = importlib.util.spec_from_file_location('paragraph_sentence_annotation',
+                                                 Path(__file__).with_name('sentence_annotation.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def scan_paragraph(text, dictionary):
     require(dictionary.get('rules'), 'lexical dictionary rules are required')
     return _local_io().scan({'paragraph.txt': text.encode('utf-8')}, dictionary)
@@ -948,7 +957,59 @@ def _verify_revision_history(records):
         require(record['revision'] == revision, 'revision history gap or overwrite')
 
 
+def _unit_span_map(annotations, paragraph_ids, revision=None):
+    """Project unit-local spans into the exact joined paragraph manuscript."""
+    spans, char_offset, byte_offset = [], 0, 0
+    for pid in paragraph_ids:
+        part = _sentence_io().compose(annotations, pid, revision=revision)
+        for span in part['spans']:
+            item = {**span, 'paragraph_id': pid}
+            for key in ('start', 'end'):
+                item[key] += char_offset
+            for key in ('byte_start', 'byte_end'):
+                item[key] += byte_offset
+            spans.append(item)
+        char_offset += len(part['text']) + 2
+        byte_offset += len(part['text'].encode('utf-8')) + 2
+    return spans
+
+
+_UNSET = object()
+
+
 def _verify_writing_state(state):
+    annotations = state.get('sentence_annotations')
+    if annotations is not None:
+        require(state.get('composition_mode') in ('detailed', 'import'), 'sentence composition mode differs')
+        units = _sentence_io()
+        units.validate_state(annotations)
+        unit_value = units.current(annotations)
+        require(set(unit_value['paragraph_ids']) == set(state['paragraphs']),
+                'sentence annotation paragraph coverage differs')
+        if 'target' in state:
+            require(unit_value['pending_intent'] is None, 'submitted packet contains an unconsumed sentence intent')
+        for pid, original in state.get('original_paragraphs', {}).items():
+            require(units.compose(annotations, pid, revision=1)['text'] == original,
+                    'imported original paragraph differs: ' + pid)
+        for pid, row in state['paragraphs'].items():
+            if row['status'] in ('drafted', 'locally-reviewed', 'integrated', 'globally-reviewed'):
+                projection = units.compose(annotations, pid)
+                require(projection['text'] == row['text'],
+                        'paragraph text differs from its current units: ' + pid)
+                writer = row.get('writer')
+                if writer and writer.get('execution_kind') != 'preserved-original':
+                    task, _ = _record_parts(writer)
+                    assigned = task['payload'].get('sentence_annotation')
+                    require(task['operation'] == 'writing:paragraph' and isinstance(assigned, dict) and
+                            task['payload'].get('sentence_annotation_sha256') == content_hash(assigned) and
+                            all(assigned.get(key) == val for key, val in projection.items()),
+                            'writer assignment differs from current unit generation or order: ' + pid)
+        for result in [*state.get('sections', {}).values(), state.get('manuscript')]:
+            if result and result.get('status') == 'integrated':
+                require(result.get('unit_span_map') == _unit_span_map(annotations, result['paragraph_ids']),
+                        'integration span map differs from its current units')
+    else:
+        require(state.get('composition_mode', 'legacy') == 'legacy', 'sentence annotation history missing')
     if 'requirements' in state['blueprint'] or state.get('design_history') or state.get('document_id'):
         designs = _design_versions(state)
     else:
@@ -1004,7 +1065,7 @@ class ParagraphRun:
     @classmethod
     def create(cls, *, run_id, request, authority, author_id, operation, blueprint, specifications,
                sources, rules, execution_kind='single-agent-sequential', original_paragraphs=None,
-               editable_ids=None, design_records=(), brief=None):
+               editable_ids=None, design_records=(), brief=None, composition_mode='legacy', import_options=None):
         require(operation in OPERATIONS, 'operation requires a registered writing route')
         require(execution_kind in EXECUTION_KINDS, 'execution kind missing')
         require(all(_text(x) for x in (run_id, request, authority, author_id)), 'run identity or authority missing')
@@ -1024,6 +1085,10 @@ class ParagraphRun:
         require([s.get('paragraph_id') for s in specifications] == ids, 'specification order or coverage differs')
         original = copy.deepcopy(original_paragraphs or {})
         require(set(original) <= set(ids) and all(_text(v) for v in original.values()), 'original paragraph map differs')
+        require(composition_mode in ('legacy', 'detailed', 'import'), 'unknown sentence composition mode')
+        require(composition_mode != 'import' or set(original) == set(ids), 'import requires every original paragraph')
+        require(import_options is None or (composition_mode != 'legacy' and original and
+                isinstance(import_options, dict)), 'import options require an annotated original')
         editable = set(ids if editable_ids is None else editable_ids)
         require(editable <= set(ids), 'edit scope contains another paragraph')
         if operation == 'econ-writing:revise':
@@ -1051,6 +1116,12 @@ class ParagraphRun:
                  'argument_review': None,
                  'manuscript': None, 'events': [], 'lifecycle': 'active',
                  'publication_status': 'incomplete'}
+        if composition_mode != 'legacy':
+            units = _sentence_io()
+            state['composition_mode'] = composition_mode
+            state['sentence_annotations'] = (
+                units.import_paragraphs({pid: original.get(pid, '') for pid in ids}, **(import_options or {}))
+                if original else units.new_state(ids))
         run = cls(state)
         for pid in ids:
             run.source_ready(pid)
@@ -1148,6 +1219,182 @@ class ParagraphRun:
         return {'current': current, 'known_version': current or _known_design_binding(self.state, paragraph_id, binding),
                 'paragraph_id': paragraph_id, 'binding': self.contract_binding(paragraph_id)}
 
+    def compose_units(self, paragraph_id, revision=None):
+        """Restore the text and original-coordinate map of a paragraph's selected unit revision."""
+        require('sentence_annotations' in self.state, 'sentence annotations are not enabled')
+        return _sentence_io().compose(self.state['sentence_annotations'], paragraph_id, revision=revision)
+
+    def unit_diagnostics(self, revision=None):
+        """Report structural correspondence findings for the selected unit version."""
+        require('sentence_annotations' in self.state, 'sentence annotations are not enabled')
+        units = _sentence_io()
+        return units.structure_diagnostics(units.current(self.state['sentence_annotations'], revision))
+
+    def sentence_unit_bindings(self):
+        """Return the W1 placement contract by active unit ID without modifying sealed intents."""
+        if 'sentence_annotations' not in self.state:
+            return {}
+        return {span['unit_id']: self.contract_binding(pid) for pid in self.state['paragraphs']
+                for span in self.compose_units(pid)['spans']}
+
+    def _check_sentence_intent(self, pid, intent):
+        require(pid in self.state['editable_ids'], 'sentence intent is outside the authorized paragraph scope')
+        require(intent.get('binding') == self._binding(pid), 'sentence intent depends on a different contract')
+        require(all(self._current_draft(dep) for dep in self._bp(pid)['depends_on']),
+                'sentence intent requires completed paragraph dependencies')
+        self._check_unit_references(pid, intent)
+
+    def _check_unit_references(self, pid, unit):
+        claims = {claim for row in self.state['paragraphs'].values()
+                  for claim in row['spec']['completion']['mandatory_claims']}
+        require(set(unit.get('claim_ids', [])) <= claims, 'sentence unit references an unadopted claim')
+        for ref in unit.get('source_refs', []):
+            sid = ref.get('source_id') if isinstance(ref, dict) else ref
+            require(sid in self._source_ids(pid), 'sentence unit references an unbound source')
+            if isinstance(ref, dict):
+                require(ref.get('source_sha256', self.state['sources'][sid]['sha256']) ==
+                        self.state['sources'][sid]['sha256'], 'sentence intent source version differs')
+                if {'start', 'end', 'quote'} & set(ref):
+                    _span(ref, self.state['sources'][sid]['text'], 'sentence intent source')
+
+    def apply_unit_change(self, change, *, expected_sha256):
+        """Apply a versioned unit transition through the existing state/checkpoint owner."""
+        self._active()
+        units = _sentence_io()
+        require('sentence_annotations' in self.state, 'sentence annotations are not enabled')
+        prior = self.state['sentence_annotations']
+        candidate = units.apply_change(prior, change, expected_sha256=expected_sha256)
+        if candidate == prior:
+            return copy.deepcopy(prior['history'][-1])
+        before, after = units.current(prior), units.current(candidate)
+        operation = change['op']
+        if operation == 'freeze-intent':
+            pending = after['pending_intent']
+            intent = pending['intent']
+            pid = intent.get('binding', {}).get('paragraph_id')
+            self._check_sentence_intent(pid, intent)
+            parent = pending['parent_id']
+            parents = units._parents(after)
+            while parent in parents:
+                parent = parents[parent]
+            require(parent == pid, 'sentence intent placement differs from its paragraph contract')
+            require(self.state['paragraphs'][pid]['status'] != 'assigned', 'paragraph already has an assigned writer')
+        if operation == 'accept-sentence':
+            intent = before['pending_intent']['intent']
+            self._check_sentence_intent(intent['binding']['paragraph_id'], intent)
+        receipt = candidate['history'][-1]
+        affected = receipt['invalidation']['paragraph_ids']
+        if operation != 'freeze-intent':
+            changed = [pid for pid in affected if units.compose(prior, pid) != units.compose(candidate, pid)]
+            require(set(changed) <= set(self.state['editable_ids']), 'unit change touches a retained paragraph')
+            for pid in changed:
+                for span in units.compose(candidate, pid)['spans']:
+                    uid = span['unit_id']
+                    row = after['units'][uid]
+                    old_row = before['units'].get(uid)
+                    if old_row is None or any(row[key] != old_row[key] for key in ('claim_ids', 'source_refs')):
+                        self._check_unit_references(pid, row)
+            # New AI text must consume a sealed intent; structural edits and existing
+            # supplied material may be recorded without manufacturing prospective evidence.
+            if operation in ('insert', 'update') and self.state['composition_mode'] == 'detailed':
+                uid = change.get('unit_id') or change.get('unit', {}).get('unit_id')
+                new_row = after['units'][uid]
+                old_row = before['units'].get(uid)
+                require(new_row['kind'] != 'sentence' or (old_row is not None and
+                        old_row['text'] == new_row['text']), 'detailed sentence text requires a sealed intent')
+            if operation == 'replace' and self.state['composition_mode'] == 'detailed':
+                old_text = ''.join(before['units'][uid]['text'] + before['units'][uid]['separator']
+                                   for uid in change['unit_ids'])
+                new_text = ''.join(row['text'] + row.get('separator', '') for row in change['units'])
+                if old_text != new_text:
+                    require(_text(change.get('authority')) and all(
+                        row['kind'] != 'sentence' or (row.get('intent') or {}).get('origin') in ('author-stated', 'reported')
+                        for row in change['units']), 'new AI text in a split or merge requires a sealed intent')
+            require(not any(self.state['paragraphs'][pid]['status'] == 'assigned' for pid in affected),
+                    'unit change touches an assigned paragraph')
+        # Invalidate and publish the entire transition in one existing checkpoint.
+        old_state = copy.deepcopy(self.state)
+        checkpoint = self._checkpoint_path
+        self._checkpoint_path = None
+        try:
+            self.state['sentence_annotations'] = candidate
+            if operation != 'freeze-intent' and affected:
+                self.invalidate('text-regeneration', affected, reason=change.get('reason') or 'Unit revision changed.')
+            self._event('sentence-annotation', affected, revision_sha256=receipt['sha256'],
+                        operation=operation, unit_ids=receipt['invalidation']['unit_ids'])
+            if checkpoint is not None:
+                self.save(checkpoint)
+        except Exception:
+            self.state = old_state
+            raise
+        finally:
+            self._checkpoint_path = checkpoint
+        return copy.deepcopy(receipt)
+
+    def freeze_sentence_intent(self, paragraph_id, unit_id, intent, *, expected_sha256, after_id=_UNSET,
+                               review=None, parent_id=None):
+        """Seal a decided communication purpose and W1 binding BEFORE sentence generation."""
+        require(paragraph_id in self.state['paragraphs'], 'sentence intent paragraph absent')
+        change = {'op': 'freeze-intent', 'intent': {**intent, 'unit_id': unit_id,
+                  'origin': 'prospective', 'binding': self.contract_binding(paragraph_id)},
+                  'parent_id': parent_id or paragraph_id}
+        if after_id is not _UNSET:
+            change['after_id'] = after_id
+        if review is not None:
+            change['review'] = review
+        return self.apply_unit_change(change, expected_sha256=expected_sha256)
+
+    def accept_sentence(self, unit_id, text, *, intent_sha256, expected_sha256, separator=_UNSET, deviation=None,
+                        attributes=None, reason=None, authority=None):
+        change = {'op': 'accept-sentence', 'unit_id': unit_id, 'text': text,
+                  'intent_sha256': intent_sha256}
+        if separator is not _UNSET:
+            change['separator'] = separator
+        if deviation is not None:
+            change['deviation'] = deviation
+        if attributes is not None:
+            change['attributes'] = attributes
+        if reason is not None:
+            change['reason'] = reason
+        if authority is not None:
+            change['authority'] = authority
+        return self.apply_unit_change(change, expected_sha256=expected_sha256)
+
+    def cancel_sentence_intent(self, *, intent_sha256, expected_sha256, reason, authority):
+        """Retain the abandoned intent and decision without manufacturing completed text."""
+        return self.apply_unit_change({'op': 'cancel-intent', 'intent_sha256': intent_sha256,
+                                       'reason': reason, 'authority': authority}, expected_sha256=expected_sha256)
+
+    def _annotation_projection(self, pid):
+        """Return the exact annotated draft; an unconsumed memo is not a draft."""
+        annotations = self.state.get('sentence_annotations')
+        if annotations is None:
+            return None
+        value = _sentence_io().current(annotations)
+        require(value['pending_intent'] is None, 'finish the pending sentence intent first')
+        part = self.compose_units(pid)
+        require(_text(part['text']), 'paragraph has no finalized unit text: ' + pid)
+        # The placement binding is renewed for the current paragraph assignment.
+        # Keep the historical pre-writing binding and its status separately, notably
+        # after a move or a change of sources, requirements or dependencies.
+        part['intent_bindings'] = []
+        for span in part['spans']:
+            unit = value['units'][span['unit_id']]
+            sealed = unit['intent']
+            if sealed and 'intent' in sealed:
+                deviation = unit.get('deviation') or {}
+                scientific_fields = ('claim_ids', 'estimand', 'scope', 'polarity', 'identification', 'conditions', 'target')
+                require(not any(isinstance(candidate, dict) and any(
+                    key in candidate and key in sealed['intent'] and candidate[key] != sealed['intent'][key]
+                    for key in scientific_fields)
+                    for candidate in (deviation.get('observed'), deviation.get('next_intent'))),
+                    'scientific deviation requires adoption of the revised claim and a renewed intent')
+                binding = sealed['intent']['binding']
+                part['intent_bindings'].append({'unit_id': span['unit_id'], 'intent_sha256': sealed['sha256'],
+                    'writing_binding': binding, 'placement_binding': self.contract_binding(pid),
+                    'writing_binding_current': self._binding_matches(pid, binding)})
+        return part
+
     def _source_ids(self, pid):
         """Collect every source consumed by the paragraph's current contract."""
         row = self.state['paragraphs'][pid]
@@ -1164,9 +1411,11 @@ class ParagraphRun:
             binding = (row.get('review') or {}).get('binding')
             if binding is None:
                 binding = (row.get('assignment') or {}).get('payload', {}).get('binding')
+        annotations = self.state.get('sentence_annotations')
         return (row['status'] in ('drafted', 'locally-reviewed', 'integrated', 'globally-reviewed') and
                 _text(row['text']) and row['text_sha256'] == sha(row['text']) and
-                row['spec_sha256'] == content_hash(row['spec']) and self._binding_matches(pid, binding))
+                row['spec_sha256'] == content_hash(row['spec']) and self._binding_matches(pid, binding) and
+                (annotations is None or self.compose_units(pid)['text'] == row['text']))
 
     def composition_context(self, paragraph_ids):
         """Retrieve selected completed prose and its current dependencies without mutation."""
@@ -1234,6 +1483,12 @@ class ParagraphRun:
                 continue
             if not all(self._current_draft(dep) for dep in bp['depends_on']):
                 continue
+            annotation = None
+            if 'sentence_annotations' in self.state:
+                units = _sentence_io().current(self.state['sentence_annotations'])
+                if units['pending_intent'] is not None or not _text(self.compose_units(pid)['text']):
+                    continue
+                annotation = self._annotation_projection(pid)
             packet = instruction_packet(self.state['request'], self.state['rules'], paragraph_id=pid, event='worker-start')
             payload = {'run_id': self.state['run_id'], 'original_request': self.state['request'], 'authority': self.state['authority'],
                        'operation': self.state['operation'], 'blueprint': self.state['blueprint'], 'specification': row['spec'],
@@ -1243,6 +1498,10 @@ class ParagraphRun:
                                      if neighbor in self.state['paragraphs']},
                        'binding': self._binding(pid), 'original_text': self.state['original_paragraphs'].get(pid),
                        'required_return': {'paragraph_id': pid, 'text': 'Complete paragraph text', 'binding': self._binding(pid)}}
+            if annotation is not None:
+                payload['sentence_annotation'] = annotation
+                payload['sentence_annotation_sha256'] = content_hash(annotation)
+                payload['required_return']['text'] = annotation['text']
             if 'requirements' in self.state['blueprint']:
                 payload['audience_review'] = audience_review(self.state['blueprint']['requirements'],
                     explanation_reasons=[self._bp(pid)['audience_explanation_reason']]
@@ -1274,6 +1533,11 @@ class ParagraphRun:
         require(value.get('paragraph_id') == pid and value.get('binding') == self._binding(pid), 'draft contract differs')
         require(_text(value.get('text')), 'writer returned no paragraph text')
         require(pid in self.state['editable_ids'], 'writer changed a retained paragraph')
+        annotation = self._annotation_projection(pid)
+        if annotation is not None:
+            require(task['payload'].get('sentence_annotation_sha256') == content_hash(annotation) and
+                    task['payload'].get('sentence_annotation') == annotation and value['text'] == annotation['text'],
+                    'draft differs from finalized sentence annotation')
         row.update({'text': value['text'], 'text_sha256': sha(value['text']), 'writer': record,
                     'status': 'drafted', 'review': None, 'generation': row['generation'] + 1,
                     'binding': copy.deepcopy(value['binding'])})
@@ -1421,6 +1685,8 @@ class ParagraphRun:
         row = self.state['paragraphs'][pid]
         require(row['review'] and not row['review']['result']['passed'], 'paragraph has no failed review to repair')
         require(pid in self.state['editable_ids'], 'repair is outside authorized paragraph scope')
+        require('sentence_annotations' not in self.state,
+                'annotated repair requires a unit revision and renewed paragraph assignment')
         findings = json.loads(row['review']['record']['return_text']).get('findings', [])
         findings += [{'check_id': 'evidence-correspondence', 'problem': error, 'repair': error}
                      for error in row['review']['result'].get('structural_errors', [])]
@@ -1440,6 +1706,10 @@ class ParagraphRun:
         self._active()
         independent = self.state['execution_kind'] == 'independent-subagent'
         require(all(self._current_draft(pid) for pid in ids), 'integration requires current source-bound paragraphs')
+        annotations = self.state.get('sentence_annotations')
+        if annotations is not None:
+            require(_sentence_io().current(annotations)['pending_intent'] is None,
+                    'integration requires all pending sentence intents to be consumed')
         if independent:
             require(all(self.state['paragraphs'][pid]['status'] in ('locally-reviewed', 'integrated') for pid in ids),
                     'selected independent integration requires locally reviewed paragraphs')
@@ -1477,7 +1747,10 @@ class ParagraphRun:
                          'Complete one integrated substantive review of meaning, inference, source/result support, '
                          'paragraph connections and WRITING. Return the completed paragraphs and their joined text, '
                          'the supplied paragraph_hashes and any remaining concrete findings. Repair authorized wording '
-                         'in this return. Preserve the adopted economic specification and uneditable passages.'})},
+                         'in this return. Preserve the adopted economic specification and uneditable passages.'
+                         if annotations is None else
+                         'Review the exact finalized paragraph units. Return the unchanged paragraphs and their joined '
+                         'text, the supplied paragraph_hashes and any findings requiring a new unit revision.'})},
                      instruction_packet(self.state['request'], self.state['rules']))
         value, record = invoke_host(host, task, observe, execution_kind=self.state['execution_kind'])
         require(value.get('paragraph_hashes') == hashes, 'integration input changed')
@@ -1489,6 +1762,7 @@ class ParagraphRun:
             require(isinstance(value.get('findings'), list), 'integration findings missing')
         changed = [pid for pid in ids if value['paragraphs'][pid] != texts[pid]]
         if changed:
+            require(annotations is None, 'integration edit requires a versioned unit change')
             require(set(changed) <= set(self.state['editable_ids']), 'integration changed retained text')
             self.invalidate('integration-edit', changed, reason='Integrator changed paragraph text.')
             for pid in changed:
@@ -1510,6 +1784,8 @@ class ParagraphRun:
         result = {'status': 'integrated' if passed and not value['findings'] else 'failed',
                   'text': manuscript, 'sha256': sha(manuscript), 'paragraph_ids': ids, 'paragraph_hashes': hashes,
                   'execution': record, 'findings': value['findings']}
+        if annotations is not None:
+            result['unit_span_map'] = _unit_span_map(annotations, ids)
         if 'requirements' in self.state['blueprint']:
             result['audience_review'] = self.audience_diagnostics(ids)
         if result['status'] == 'integrated':
@@ -1672,8 +1948,10 @@ class ParagraphRun:
         if blueprint == self.state['blueprint'] and all(s == self.state['paragraphs'][s['paragraph_id']]['spec'] for s in specifications):
             return []
         if 'requirements' in blueprint or 'requirements' in self.state['blueprint']:
+            bindings = self.sentence_unit_bindings()
+            bindings.update(unit_bindings or {})
             return self._update_writing_design(blueprint, specifications, summary=summary, reason=reason,
-                                               unit_bindings=unit_bindings or {})
+                                               unit_bindings=bindings)
         if self.state.get('document_id'):
             self._archive_design()
         affected = self.invalidate('argument-change', ids, reason='Adopted argument and blueprint changed.')
@@ -1855,6 +2133,10 @@ class ParagraphRun:
 
     def packet(self, *, target='message://final', text=None, compact=None):
         require(self.state['manuscript'] is not None, 'global integration missing')
+        if 'sentence_annotations' in self.state:
+            require(_sentence_io().current(self.state['sentence_annotations'])['pending_intent'] is None,
+                    'publication requires consumption of the pending sentence intent')
+            _verify_writing_state(self.state)
         manuscript = self.state['manuscript']['text']
         require(text is None or text == manuscript, 'candidate differs from integrated manuscript')
         result = copy.deepcopy(self.state)
@@ -1882,6 +2164,11 @@ class ParagraphRun:
                 for key in ('design_history', 'manuscript_versions', 'metadata_versions'):
                     history = prior['state'].get(key, [])
                     require(self.state.get(key, [])[:len(history)] == history, 'immutable history overwritten: ' + key)
+                if 'sentence_annotations' in prior['state']:
+                    history = prior['state']['sentence_annotations']['history']
+                    require(self.state.get('composition_mode') == prior['state']['composition_mode'] and
+                            self.state.get('sentence_annotations', {}).get('history', [])[:len(history)] == history,
+                            'immutable sentence annotation history overwritten')
                 if 'requirements' in prior['state']['blueprint'] or prior['state'].get('document_id'):
                     previous_design = _current_design(prior['state'])
                     require(previous_design == _current_design(self.state) or

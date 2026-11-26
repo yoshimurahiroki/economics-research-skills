@@ -3473,20 +3473,22 @@ def table_rows(text):
     return "\n".join(lines)
 
 
-def quantity_unit(text):
-    for unit, pattern in UNITS.items():
+def quantity_unit(text, units=UNITS):
+    for unit, pattern in units.items():
         if text and re.fullmatch(pattern, text, re.I):
             return unit
     return "unitless"
 
 
-def quantities(answer, outcomes):
+def quantities(answer, outcomes, *, view=None):
     """Associate each signed quantity with the closest registered label in its clause.
 
     Quantity-free clauses earlier on the same line extend the label window of a clause that opens with its
     quantity ("Binding pair slope — A–B, +68 pp"). A Markdown table row's first cell, without its numbers, labels
     each later cell of the row.
     """
+    if outcomes is None:
+        return revision_quantities(answer, view=view)
     # A fall of JPY 2,000 in out-of-pocket costs gives JPY 2,000 in net relief.
     label_patterns = {key: re.compile(row["labels"], re.I) for key, row in outcomes.items()}
     owner = {key: key for key in outcomes}
@@ -3586,6 +3588,497 @@ def quantities(answer, outcomes):
     return {key: {"pass": len(matches) == 1, "occurrences": matches} for key, matches in found.items()}
 
 
+# Revision quantities use the registered quantity vocabulary, with additional
+# units that occur in manuscripts but need not have a saved outcome label.
+REVISION_UNITS = {**UNITS,
+    'bp': r'basis[ -]points?|bps?\b|ベーシスポイント',
+    'log-point': r'log[ -]points?|対数ポイント',
+    'USD': r'USD\b|dollars?\b|ドル', 'EUR': r'EUR\b|euros?\b|ユーロ',
+    'GBP': r'GBP\b|pounds?\b|ポンド',
+    'year': r'years?\b|年度?|年', 'month': r'months?\b|ヶ?か?月',
+    'day': r'days?\b|日', 'hour': r'hours?\b|時間', 'week': r'weeks?\b|週(?:間)?',
+    'persons-10000': r'万人', 'persons-1000': r'千人',
+    **{'unknown:' + unit.lower(): re.escape(unit) + r'\b' for unit in ('kg', 'km', 'kWh', 'MWh', 'GWh', 'ha', 'mm', 'cm', 'ms', 'm²', 'm³', 'tCO2e')},
+}
+# Longest phrases first where one registered unit is a suffix of another.
+REVISION_UNITS = {unit: pattern.replace(r'\b', r'(?![A-Za-z0-9_])') for unit, pattern in REVISION_UNITS.items()}
+REVISION_UNIT = '|'.join(REVISION_UNITS.values())
+KANJI_DIGITS = dict(zip('零〇一二三四五六七八九', (0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9)))
+KANA_NUMBERS = dict(zip('ぜろ いち に さん よん ご ろく なな はち きゅう じゅう'.split(), range(11)))
+_KANA_DIGITS = list(KANA_NUMBERS)[:10]
+KANA_NUMBERS.update({('' if tens == 1 else _KANA_DIGITS[tens]) + 'じゅう' + ('' if ones == 0 else _KANA_DIGITS[ones]): tens * 10 + ones
+                     for tens in range(1, 10) for ones in range(10)})
+JAPANESE_NUMBER = r'[零〇一二三四五六七八九十百千万億兆]+(?:点[零〇一二三四五六七八九]+)?'
+REVISION_NUMBER = rf'(?:{NUMBER}|\.\d+)(?:[eE][+-]?\d+|[ \t]*[×x][ \t]*10\^[+-]?\d+)?|{JAPANESE_NUMBER}|(?:{"|".join(sorted(KANA_NUMBERS, key=len, reverse=True))})'
+_BOUND = r'<=|>=|≤|≥|<|>|=|\\le(?:q)?\b|\\ge(?:q)?\b'
+_REVISION_TOKEN = re.compile(
+    rf'(?:(?P<operator>{_BOUND})|(?<![A-Za-z0-9_.]))[ \t]*(?P<approx>約|およそ|概ね|about\b|approximately\b|roughly\b|at least\b|at most\b|more than\b|less than\b)?'
+    rf'[ \t]*(?P<currency>[$¥€£])?[ \t]*(?P<sign>[+\-▲△])?[ \t]*(?P<number>{REVISION_NUMBER})'
+    rf'(?:[ \t]*(?P<unit>{REVISION_UNIT}))?'
+    rf'(?P<qualifier>[ \t]*(?:以上|以下|未満|超(?:える)?|ほど|程度|前後|までに|以内|必着))?'
+    rf'(?![A-Za-z0-9_]|\.\d)', re.I)
+# Dates are captured before decimals or ranges, and times before bare numbers.
+_DATETIME_TOKEN = re.compile(r'(?<!\d)\d{4}-\d{1,2}-\d{1,2}[T ]\d{1,2}:\d{2}(?::\d{2})?(?:[ \t]*(?:Z|UTC|JST|[+-]\d{2}:?\d{2}))?(?!\d)', re.I)
+_DATE_TOKEN = re.compile(r'(?<!\d)(\d{4})(?:[-/.]|年)(\d{1,2})(?:[-/.]|月)(\d{1,2})日?(?!\d)')
+_TIME_TOKEN = re.compile(r'(?<!\d)(?:(午前|午後)[ \t]*)?(\d{1,2})(?::(\d{2})(?::(\d{2}))?|時(?:(\d{1,2})分)?)(?:[ \t]*(am|pm)\b)?(?:[ \t]*(Z|UTC|JST|[+-]\d{2}:?\d{2}))?(?!\d)', re.I)
+_RANGE_JOIN = re.compile(r'\s*(?:[–—~〜～-]|to\b|から|,|、)\s*', re.I)
+_SCOPE_TERMS = {
+    'group': {'treated': r'処置群|treated(?: group)?\b|treatment group', 'control': r'対照群|control(?: group)?\b|comparison group',
+              'all': r'全標本|全サンプル|full sample|all (?:firms|observations|households|workers)|overall sample',
+              'compliers': r'compliers?\b|遵守者', 'eligible': r'\beligible\b|有資格者', 'ineligible': r'\bineligible\b|無資格者'},
+    'statistic': {'coefficient': r'coefficient|係数|推定値|\bATT\b|\bATE\b|\bLATE\b',
+                  'se': r'standard errors?|\bSE\b|標準誤差', 'ci': r'confidence interval|\bCI\b|信頼区間',
+                  'sample_size': r'\bn\s*=|observations|sample size|標本数', 'baseline': r'baseline|基準値', 'welfare': r'welfare|厚生'},
+    'period': {'pre': r'pre[- ](?:treatment|policy)|事前|政策前', 'post': r'post[- ](?:treatment|policy)|事後|政策後'},
+    'event': {'publication': r'公表|発表|publish(?:ed|ing)?|publication|release',
+              'effective': r'発効|施行|effective|implementation date', 'observation': r'観測|調査|observation|survey',
+              'deadline': r'期限|締切|必着|までに|deadline|due\b|by\s+\d', 'event': r'event time|イベント時刻'},
+}
+
+
+def revision_decimal(text):
+    """Return a finite Decimal from a single locally normalized quantity."""
+    text = text.replace(',', '').replace(' ', '').replace('\t', '')
+    if text in KANA_NUMBERS:
+        return Decimal(KANA_NUMBERS[text])
+    if re.fullmatch(JAPANESE_NUMBER, text):
+        def integer(part):
+            if all(char in KANJI_DIGITS for char in part):
+                return int(''.join(str(KANJI_DIGITS[char]) for char in part) or '0')
+            total = section = digit = 0
+            for char in part:
+                if char in KANJI_DIGITS:
+                    digit = KANJI_DIGITS[char]
+                elif char in '十百千':
+                    section += (digit or 1) * {'十': 10, '百': 100, '千': 1000}[char]
+                    digit = 0
+                else:
+                    total += (section + digit or 1) * {'万': 10**4, '億': 10**8, '兆': 10**12}[char]
+                    section = digit = 0
+            return total + section + digit
+        whole, _, fraction = text.partition('点')
+        return Decimal(str(integer(whole)) + ('.' + ''.join(str(KANJI_DIGITS[c]) for c in fraction) if fraction else ''))
+    value = Decimal(re.sub(r'[×x]10\^', 'e', text))
+    if not value.is_finite() or abs(value.adjusted()) > 10000:
+        raise InvalidOperation
+    return value
+
+
+def _normalized_quantity_source(raw):
+    chars, offsets = [], []
+    for index, char in enumerate(raw):
+        normalized = unicodedata.normalize('NFKC', char).translate(str.maketrans({'−': '-', '﹣': '-', '～': '〜'}))
+        chars.append(normalized)
+        offsets.extend([index] * len(normalized))
+    return ''.join(chars), offsets
+
+
+def _revision_location(view, start, end):
+    location = {**view.location(*view.normalized_span(start, end)), 'raw_start': start, 'raw_end': end}
+    # Section labels can contain a corresponding author's contact data. Keep
+    # location references usable without reproducing those identifiers.
+    if location['section']:
+        for pattern in _CONTACT_PATTERNS.values():
+            location['section'] = re.sub(pattern, '[masked]', location['section'])
+    return location
+
+
+def _overlaps(start, end, records):
+    return any(start < right and end > left for left, right in records)
+
+
+def _raw_range(offsets, span):
+    start, end = span
+    return offsets[start], offsets[end - 1] + 1
+
+
+def _table_quantity_cells(view):
+    """Use the R1 table blocks, retaining stable row/column labels and positions."""
+    for block in view.blocks:
+        if block['kind'] != 'table':
+            continue
+        source = view.raw[block['raw_start']:block['raw_end']]
+        header = None
+        for line in re.finditer(r'[^\n]+', source):
+            delimiter = '|' if '|' in line[0] else '&' if '&' in line[0] else None
+            if delimiter is None:
+                continue
+            edges = [-1] + [m.start() for m in re.finditer(re.escape(delimiter), line[0])] + [len(line[0])]
+            fields = [(left + 1, right) for left, right in zip(edges, edges[1:])]
+            if not line[0][:fields[0][1]].strip():
+                fields.pop(0)
+            if fields and not line[0][fields[-1][0]:].strip():
+                fields.pop()
+            cells = [line[0][a:b].strip().rstrip('\\').strip() for a, b in fields]
+            if len(cells) < 2 or all(re.fullmatch(r'[:\-\s]+', cell) for cell in cells):
+                continue
+            if header is None:
+                header = cells
+                continue
+            for i, (a, b) in enumerate(fields):
+                if i == 0:
+                    continue
+                left = block['raw_start'] + line.start() + a
+                yield left, left + b-a, {'row': cells[0], 'column': header[i] if i < len(header) else str(i), 'table': block['section']}
+
+
+def _quantity_scope(raw, start, end, tables):
+    for left, right, scope in tables:
+        if left <= start and end <= right:
+            return dict(scope)
+    # Look within the surrounding sentence or Japanese clause only.
+    line_start = raw.rfind('\n', 0, start) + 1
+    line_end = raw.find('\n', end)
+    if line_end < 0:
+        line_end = len(raw)
+    sentence_breaks = [m.start() + line_start for m in re.finditer(r'[。！？!?;；、]|\.(?=\s|$)', raw[line_start:line_end])]
+    left = max((p + 1 for p in sentence_breaks if p < start), default=line_start)
+    right = min((p for p in sentence_breaks if p >= end), default=line_end)
+    fragment = raw[left:right]
+    scope = {}
+    for name, patterns in _SCOPE_TERMS.items():
+        matches = [(min(abs(left + m.end() - start), abs(left + m.start() - end)), left + m.start() > start, label)
+                   for label, pattern in patterns.items() for m in re.finditer(pattern, fragment, re.I)]
+        if matches:
+            scope[name] = min(matches)[2]
+    if label := re.match(r'\s*([\w][^:\n：=]{0,45})[:：]\s*', fragment):
+        if left + label.end() <= start:
+            scope['label'] = label[1].strip()
+    if len(years := [m[0] for m in re.finditer(r'(?<!\d)(?:19|20)\d{2}(?!\d)', raw[left:start])]) == 1:
+        scope['year'] = years[0]
+    return scope
+
+
+def _quantity_bound(operator, qualifier, approx):
+    aliases = {'以上': '>=', '以下': '<=', '未満': '<', '超': '>', '超える': '>', 'at least': '>=',
+               'at most': '<=', 'more than': '>', 'less than': '<', '≤': '<=', '≥': '>=',
+               r'\le': '<=', r'\leq': '<=', r'\ge': '>=', r'\geq': '>='}
+    return aliases.get(qualifier) or aliases.get(approx) or aliases.get(operator, operator or '=')
+
+
+def _canonical_measure(number, unit, notation):
+    factor, canonical = {'bp': (Decimal('.01'), 'pp'), '万円': (10000, 'JPY'), '億円': (10**8, 'JPY'),
+                         'persons-10000': (10000, 'persons'), 'persons-1000': (1000, 'persons')}.get(unit, (1, unit))
+    if unit == 'JPY':
+        for marker, scale in (('billion', 10**9), ('million', 10**6), ('thousand', 1000), ('兆', 10**12), ('億', 10**8), ('万', 10**4), ('千', 1000)):
+            if marker in notation.lower():
+                factor = scale
+                break
+    with localcontext() as context:
+        context.prec = max(context.prec, len(number.as_tuple().digits) + 16)
+        return number * factor, canonical, str(factor)
+
+
+def revision_quantities(raw, *, view=None):
+    """Extract unregistered quantities with Decimal values and raw positions.
+
+    Return serializable decimal strings; `unitless` is an unasserted unit, not
+    an implicit conversion to any other unit. Registered outcomes retain the
+    existing label-and-direction interpretation in quantities().
+    """
+    from datetime import date, time, datetime, timezone, timedelta
+    import slop
+    view = view or slop.source_view(raw)
+    text, offsets = _normalized_quantity_source(raw)
+    protected = [(r['raw_start'], r['raw_end']) for r in view.protected_ranges
+                 if r['reason'] in ('citation', 'url', 'doi', 'link_metadata', 'backticks', 'code', 'fence', 'html_code', 'identifier', 'quote', 'block_quote', 'footnote_ref', 'html_tag', 'html_comment', 'tex_comment', 'header')
+                 or r['reason'] == 'tex_hidden' and re.match(r'\\(?:\w*cite\w*|\w*ref|label)\b', raw[r['raw_start']:r['raw_end']])]
+    protected.extend((r['raw_start'], r['raw_end']) for r in revision_contacts(view))
+    protected.extend((b['raw_start'], b['raw_end']) for b in view.blocks if b['kind'] == 'quote')
+    tables = list(_table_quantity_cells(view))
+    found = []
+
+    def append(match, data):
+        start, end = _raw_range(offsets, match.span())
+        start += len(raw[start:end]) - len(raw[start:end].lstrip())
+        end -= len(raw[start:end]) - len(raw[start:end].rstrip())
+        if _overlaps(start, end, protected):
+            return False
+        found.append({**_revision_location(view, start, end), 'raw': raw[start:end],
+                      'scope': _quantity_scope(raw, start, end, tables), **data})
+        return True
+
+    for pattern, kind in ((_DATETIME_TOKEN, 'datetime'), (_DATE_TOKEN, 'date'), (_TIME_TOKEN, 'time')):
+        for match in pattern.finditer(text):
+            try:
+                if kind == 'datetime':
+                    datetime_text = re.sub(r'\s*(Z|UTC|JST)$', lambda m: '+09:00' if m[1].upper() == 'JST' else '+00:00', match[0], flags=re.I)
+                    stamp = datetime.fromisoformat(datetime_text)
+                    iso, zone = stamp.isoformat(), stamp.strftime('%z') or None
+                    if zone:
+                        zone = zone[:3] + ':' + zone[3:]
+                    canonical = stamp.astimezone(timezone.utc).isoformat() if stamp.tzinfo else iso
+                elif kind == 'date':
+                    iso, zone = date(*(int(match[i]) for i in (1, 2, 3))).isoformat(), None
+                    canonical = iso
+                else:
+                    hour, minute, second = int(match[2]), int(match[3] or match[5] or 0), int(match[4] or 0)
+                    meridiem = (match[1] or match[6] or '').lower()
+                    if meridiem:
+                        if not 1 <= hour <= 12:
+                            continue
+                        hour = hour % 12 + (12 if meridiem in ('午後', 'pm') else 0)
+                    zone = (match[7] or '').upper() or None
+                    zone = {'UTC': '+00:00', 'Z': '+00:00', 'JST': '+09:00'}.get(zone, zone)
+                    if zone and len(zone) == 5:
+                        zone = zone[:3] + ':' + zone[3:]
+                    iso = time(hour, minute, second).isoformat() + (zone or '')
+                    canonical = iso
+                    if zone:
+                        sign = 1 if zone[0] == '+' else -1
+                        delta = timedelta(hours=int(zone[1:3]), minutes=int(zone[4:6])) * sign
+                        canonical = datetime(2000, 1, 1, hour, minute, second, tzinfo=timezone(delta)).astimezone(timezone.utc).time().isoformat() + '+00:00'
+            except ValueError:
+                continue
+            if append(match, {'kind': kind, 'value': iso, 'canonical_value': canonical, 'unit': kind, 'canonical_unit': kind, 'timezone': zone,
+                              'bound': '=', 'approximate': False, 'deadline': bool(re.match(r'\s*(?:までに|以内|必着)', raw[_raw_range(offsets, match.span())[1]:]))}):
+                protected.append(_raw_range(offsets, match.span()))
+    for match in _REVISION_TOKEN.finditer(text):
+        # Bare Japanese numerals embedded in words are not measurements.
+        token = match['number']
+        if (token[0] in KANJI_DIGITS or token in KANA_NUMBERS or re.fullmatch(JAPANESE_NUMBER, token)) and not (match['unit'] or match['qualifier'] or match['operator']):
+            continue
+        try:
+            value = revision_decimal(token)
+        except (InvalidOperation, ValueError):
+            continue
+        unit_text = match['unit'] or ''
+        unit = quantity_unit(unit_text, REVISION_UNITS)
+        if match['currency']:
+            unit = {'$': 'USD', '¥': 'JPY', '€': 'EUR', '£': 'GBP'}[match['currency']]
+        # Accounting triangles are a negative sign only next to a number.
+        if match['sign'] in ('-', '▲', '△'):
+            value = -value
+        qualifier, approx = (match['qualifier'] or '').strip(), (match['approx'] or '').lower()
+        canonical, canonical_unit, factor = _canonical_measure(value, unit, unit_text)
+        append(match, {'kind': 'number', 'value': str(value), 'canonical_value': str(canonical), 'unit': unit,
+                       'canonical_unit': canonical_unit, 'unit_text': unit_text, 'unit_status': 'unspecified' if unit == 'unitless' else 'unknown' if unit.startswith('unknown:') else 'known', 'conversion_factor': factor,
+                       'bound': _quantity_bound(match['operator'], qualifier, approx), 'approximate': approx in ('約', 'およそ', '概ね', 'about', 'approximately', 'roughly') or qualifier in ('ほど', '程度', '前後'),
+                       'deadline': qualifier in ('までに', '以内', '必着')})
+    found.sort(key=lambda row: row['raw_start'])
+    # Classify ranges without confusing numeric citation markers or comma-separated prose.
+    for first, last in zip(found, found[1:]):
+        gap = raw[first['raw_end']:last['raw_start']]
+        joined_minus = not gap and last['kind'] == 'number' and last['raw'].startswith('-')
+        if first['kind'] == last['kind'] and (_RANGE_JOIN.fullmatch(gap) or joined_minus):
+            if joined_minus:
+                last['value'] = str(abs(Decimal(last['value'])))
+                last['canonical_value'] = str(abs(Decimal(last['canonical_value'])))
+            before, after = raw[max(0, first['raw_start'] - 1):first['raw_start']], raw[last['raw_end']:last['raw_end'] + 1]
+            if gap.strip() in (',', '、') and (before not in '[(' or after not in '])'):
+                continue
+            first['range_endpoint'], last['range_endpoint'] = 'lower', 'upper'
+            first['inclusive'] = before != '('
+            last['inclusive'] = after != ')'
+            if first['unit'] == 'unitless' and last['unit'] != 'unitless':
+                first.update(unit=last['unit'], canonical_unit=last['canonical_unit'], conversion_factor=last.get('conversion_factor', '1'), unit_status=last['unit_status'])
+                with localcontext() as context:
+                    context.prec = max(context.prec, len(Decimal(first['value']).as_tuple().digits) + 16)
+                    first['canonical_value'] = str(Decimal(first['value']) * Decimal(first['conversion_factor']))
+    return found
+
+
+def _candidate(kind, subkind, old, new, basis, severity='review', **extra):
+    return dict(kind=kind, subkind=subkind, old=old, new=new, basis=basis, severity=severity, **extra)
+
+
+def _pair_revision_records(old, new, identity, value, *, fallback=None):
+    """Match records by identity+value first, then by identity and remaining value."""
+    from collections import defaultdict, deque
+    remaining = set(range(len(new)))
+    matching = {}
+    for key in (lambda row: (identity(row), value(row)), identity, value):
+        index = defaultdict(deque)
+        for j in sorted(remaining):
+            index[key(new[j])].append(j)
+        for i, row in enumerate(old):
+            if i not in matching and index[key(row)]:
+                j = index[key(row)].popleft()
+                matching[i] = j
+                remaining.remove(j)
+    if fallback is not None:
+        # When both scope and unit change, a unique equal amount in the same
+        # section is still a review correspondence, never a confirmed identity.
+        unused = [defaultdict(list), defaultdict(list)]
+        for i, row in enumerate(old):
+            if i not in matching:
+                unused[0][fallback(row)].append(i)
+        for j in sorted(remaining):
+            unused[1][fallback(new[j])].append(j)
+        for key, indices in unused[0].items():
+            if len(indices) == 1 and len(unused[1][key]) == 1:
+                i, j = indices[0], unused[1][key][0]
+                matching[i] = j
+                remaining.remove(j)
+    return [(row, new[matching[i]] if i in matching else None) for i, row in enumerate(old)] + [(None, new[j]) for j in sorted(remaining)]
+
+
+def compare_revision_quantities(old, new):
+    def identity(row):
+        return row['kind'], tuple(sorted(row['scope'].items())), row.get('range_endpoint')
+
+    def value(row):
+        return (Decimal(row['canonical_value']) if row['kind'] == 'number' else row['canonical_value'], row['canonical_unit'])
+
+    candidates, equivalents = [], []
+    def amount_in_section(row):
+        return row['kind'], row['section'], row.get('range_endpoint'), value(row)[0]
+
+    for left, right in _pair_revision_records(old, new, identity, value, fallback=amount_in_section):
+        if left is None or right is None:
+            candidates.append(_candidate('quantity', 'added' if left is None else 'removed', left, right, 'unregistered occurrence'))
+            continue
+        changes = [field for field in ('scope', 'kind', 'canonical_unit', 'bound', 'approximate', 'deadline', 'range_endpoint', 'inclusive')
+                   if left.get(field) != right.get(field)]
+        if value(left)[0] != value(right)[0]:
+            changes.append('value')
+            if left.get('timezone') != right.get('timezone'):
+                changes.append('timezone')
+        if changes:
+            candidates.append(_candidate('quantity', changes[0], left, right, 'quantity fields changed', fields=changes))
+        elif left['raw'] != right['raw']:
+            equivalents.append({'old': left, 'new': right, 'basis': 'same normalized value, unit and scope'})
+    return {'candidates': candidates, 'equivalents': equivalents, 'old': old, 'new': new}
+
+
+_CONTACT_PATTERNS = {
+    'email': r'(?<![\w.])[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}(?!\w)',
+    'orcid': r'(?:https?://orcid\.org/)?\b\d{4}-\d{4}-\d{4}-\d{3}[\dX]\b',
+    'addressee': r'(?im)^[ \t]*(?:Dear\s+[^\n,]+|(?:宛先|宛名)[:：][^\n]+|[^\n]{1,60}(?:先生|様|御中))[ \t]*[,，]?[ \t]*$',
+    'affiliation': r'(?im)^[ \t]*(?:Affiliation|Institution|Corresponding author|所属|著者|連絡著者)[:：][^\n]+',
+}
+
+
+def revision_contacts(view):
+    """Return masked positions; comparison uses the underlying private draft."""
+    return [{**_revision_location(view, *match.span()), 'kind': kind, 'raw': '[masked]'}
+            for kind, pattern in _CONTACT_PATTERNS.items() for match in re.finditer(pattern, view.raw)]
+
+
+def revision_protections(view, citations=None):
+    """Derive protected items from R1's lexical and block ranges."""
+    citations = citations or {}
+    items = []
+    contacts = revision_contacts(view)
+    contact_ranges = [(r['raw_start'], r['raw_end']) for r in contacts]
+    for record in view.protected_ranges:
+        reason = record['reason']
+        start, end = record['raw_start'], record['raw_end']
+        text = view.raw[start:end]
+        if _overlaps(start, end, contact_ranges):
+            continue
+        if reason == 'tex_hidden' and re.match(r'\\(?:\w*cite\w*|\w*ref|label)\b', text):
+            reason = 'citation' if re.match(r'\\\w*cite', text) else 'reference'
+        elif reason == 'dollars' and text.endswith('$'):
+            reason = 'math'
+        elif reason in ('fence', 'backticks', 'html_code'):
+            reason = 'code'
+        elif reason == 'block_quote':
+            reason = 'quote'
+        if reason not in ('math', 'reference', 'citation', 'doi', 'url', 'code', 'quote', 'footnote_ref'):
+            continue
+        # R1 may return an enclosing code/quote range and individual lines.
+        if any(item['kind'] == reason and item['raw_start'] <= start and end <= item['raw_end'] for item in items):
+            continue
+        canonical = text
+        source = citations.get(text)
+        if source is not None:
+            source = {'source_id': source} if isinstance(source, str) else dict(source)
+            if reason in ('citation', 'url', 'doi', 'reference'):
+                reason, canonical = 'citation', source['source_id']
+        if source is None and reason in ('doi', 'url') and (doi := re.search(r'10\.\d{4,9}/[^\s<>]+', text, re.I)):
+            reason, canonical = 'doi', doi[0].rstrip('.,;').lower()
+        elif reason == 'math':
+            # Whitespace in TeX text arguments is significant. Keep it intact.
+            canonical = text if re.search(r'\\(?:text|mbox|hbox|mathrm|operatorname)\b', text) else tuple(re.findall(r'\\[A-Za-z]+|\\.|[^\s]', text))
+        elif reason == 'quote':
+            # Remove only syntactic quote delimiters, not words or punctuation within the quotation.
+            canonical = re.sub(r'(?m)^\s*>[ \t]?', '', text)
+            pairs = {'「': '」', '『': '』', '“': '”', '‘': '’', '"': '"', "'": "'"}
+            if canonical and pairs.get(canonical[0]) == canonical[-1]:
+                canonical = canonical[1:-1]
+        elif reason == 'citation' and source is None:
+            canonical = re.sub(r'\s+', ' ', text).strip()
+            if match := re.fullmatch(r'(?:\\\w*cite\w*\{([^}]+)\}|\[@([^\]]+)\])', canonical):
+                canonical = match[1] or match[2]
+        items.append({**_revision_location(view, start, end), 'kind': reason, 'raw': text,
+                      'canonical': canonical, 'source': source})
+    # Markdown quote blocks can be visible even when the policy requires attribution.
+    for block in view.blocks:
+        if block['kind'] == 'quote' and not any(row['kind'] == 'quote' and row['raw_start'] <= block['raw_start'] < row['raw_end'] for row in items):
+            text = view.raw[block['raw_start']:block['raw_end']]
+            items.append({**_revision_location(view, block['raw_start'], block['raw_end']), 'kind': 'quote', 'raw': text,
+                          'canonical': re.sub(r'(?m)^\s*>[ \t]?', '', text), 'source': citations.get(text)})
+    return items
+
+
+def _bold_problems(view):
+    for block in view.blocks:
+        if block['kind'] not in ('body', 'list', 'heading'):
+            continue
+        text = view.raw[block['raw_start']:block['raw_end']]
+        excluded = [(row['raw_start'], row['raw_end']) for row in view.protected_ranges if row['reason'] != 'quantity']
+        contacts = [(row['raw_start'], row['raw_end']) for row in revision_contacts(view)]
+        for marker in ('**', '__'):
+            runs = [m for m in re.finditer(r'(?<!\\)' + re.escape(marker), text)
+                    if not _overlaps(block['raw_start'] + m.start(), block['raw_start'] + m.end(), excluded)]
+            for i in range(0, len(runs), 2):
+                start = runs[i].start()
+                end = runs[i + 1].end() if i + 1 < len(runs) else runs[i].end()
+                value = text[start:end]
+                if i + 1 >= len(runs) or value[2:-2].strip() != value[2:-2]:
+                    replacement = None
+                    if i + 1 < len(runs) and value[2:-2].strip():
+                        inner = value[2:-2]
+                        replacement = inner[:len(inner)-len(inner.lstrip())] + marker + inner.strip() + marker + inner[len(inner.rstrip()):]
+                    raw_start, raw_end = block['raw_start'] + start, block['raw_start'] + end
+                    if _overlaps(raw_start, raw_end, contacts):
+                        value, replacement = '[masked]', None
+                    yield {**_revision_location(view, raw_start, raw_end), 'raw': value, 'repair': replacement}
+
+
+def compare_revision_protections(old_view, new_view, *, old_citations=None, new_citations=None, anonymized=False):
+    old, new = revision_protections(old_view, old_citations), revision_protections(new_view, new_citations)
+    candidates, equivalents = [], []
+    for left, right in _pair_revision_records(old, new, lambda row: row['kind'], lambda row: row['canonical']):
+        if left is None or right is None or left['canonical'] != right['canonical'] or left['kind'] != right['kind'] or left['source'] != right['source']:
+            kind = (left or right)['kind']
+            candidates.append(_candidate('protected', kind, left, right, 'protected range or source identity changed'))
+        elif left['raw'] != right['raw']:
+            equivalents.append({'old': left, 'new': right, 'basis': 'same protected content or canonical source identity'})
+    contacts = [revision_contacts(view) for view in (old_view, new_view)]
+    # Compare private strings only in memory, never store them in candidate records.
+    contact_rows = [[{**row, '_private': view.raw[row['raw_start']:row['raw_end']]} for row in rows]
+                    for view, rows in zip((old_view, new_view), contacts)]
+    for left, right in _pair_revision_records(*contact_rows, lambda row: row['kind'], lambda row: row['_private']):
+        if left is None or right is None or left['_private'] != right['_private']:
+            for row in (left, right):
+                if row:
+                    row.pop('_private')
+            candidate = _candidate('protected', 'contact', left, right, 'masked contact changed', contact_type=(left or right)['kind'])
+            if anonymized and right is None:
+                candidate.update(severity='info', basis='explicit anonymization', intentional=True)
+            candidates.append(candidate)
+    old_bold = {row['raw'] for row in _bold_problems(old_view)}
+    for row in _bold_problems(new_view):
+        if row['raw'] not in old_bold:
+            candidates.append(_candidate('protected', 'bold_boundary', None, row, 'emphasis delimiters need review'))
+    return {'old': old, 'new': new, 'masked_ranges': {'old': contacts[0], 'new': contacts[1]},
+            'candidates': candidates, 'equivalents': equivalents}
+
+
+def compare_revision_artifacts(original, revised, contract=None, *, old_view=None, new_view=None,
+                               old_citations=None, new_citations=None, anonymized=False):
+    """Compare quantity and protected-range observations using the same input views."""
+    import slop
+    old_view, new_view = old_view or slop.source_view(original), new_view or slop.source_view(revised)
+    numeric = compare_revision_quantities(*(quantities(body, None, view=view) for body, view in ((original, old_view), (revised, new_view))))
+    protected = compare_revision_protections(old_view, new_view, old_citations=old_citations, new_citations=new_citations, anonymized=anonymized)
+    registered = revision_details(original, revised, contract, old_view=old_view, new_view=new_view) if contract is not None else None
+    return {'quantities': numeric, 'protected': protected, 'registered': registered,
+            'candidates': numeric['candidates'] + protected['candidates'] + (registered['candidates'] if registered else [])}
+
+
 def decision_record(record, answer):
     """Verify the best feasible value and match the recorded action to the published decision."""
     try:
@@ -3626,27 +4119,84 @@ def effect_record(record, answer):
         return False
 
 
-def revision_matches(original, revised, contract):
-    """Compare named quantities and fixed quotations or equations across two drafts."""
+def revision_details(original, revised, contract, *, old_view=None, new_view=None, include_location=True):
+    """Explain the same fixed and registered-result checks used by revision_matches.
+
+    Missing bindings and invalid registrations are distinguished from known
+    contradictions; only contradictions against a valid registration block.
+    Optional rounding tolerance applies to the detailed numeric check only;
+    the legacy verdict remains exactly the previous comparison.
+    """
+    if include_location:
+        import slop
+        old_view, new_view = old_view or slop.source_view(original), new_view or slop.source_view(revised)
+    candidates = []
+    legacy_pass = True
+
+    def locate(view, occurrence):
+        if occurrence is None or view is None:
+            return None
+        start = view.raw.find(occurrence)
+        if start < 0:
+            return None
+        end = start + len(occurrence)
+        masked = _overlaps(start, end, [(r['raw_start'], r['raw_end']) for r in revision_contacts(view)])
+        return {**_revision_location(view, start, end), 'raw': '[masked]' if masked else occurrence}
+
     try:
         outcomes = {row['id']: row for row in contract.get('results', [])}
+        fixed = contract.get('fixed', [])
         left, right = (quantities(body, outcomes) for body in (original, revised))
         for key, row in outcomes.items():
-            if not all(re.search(row[field], text) for field in ('population', 'period') for text in (original, revised)):
-                return False
-            bindings = [value[key] for value in (left, right)]
-            if not all(value['pass'] for value in bindings):
-                return False
-            if any(bindings[0]['occurrences'][0][field] != bindings[1]['occurrences'][0][field]
-                   for field in ('values', 'unit')):
-                return False
-        for fixed in contract.get('fixed', []):
-            quote = fixed['text']
-            if not quote or hashlib.sha256(quote.encode('utf-8')).hexdigest() != fixed['sha256'] or original.count(quote) != revised.count(quote) or quote not in original:
-                return False
-        return bool(outcomes or contract.get('fixed'))
-    except (KeyError, ValueError, TypeError, re.error):
-        return False
+            old, new = left[key], right[key]
+            locations = [locate(view, item['occurrences'][0]['occurrence']) if item['pass'] else None
+                         for view, item in ((old_view, old), (new_view, new))]
+            for field in ('population', 'period'):
+                bindings = [bool(re.search(row[field], body)) for body in (original, revised)]
+                if not all(bindings):
+                    legacy_pass = False
+                    candidates.append(_candidate('registered', field, *locations, 'registered scope expression missing',
+                                                 'block' if bindings[0] else 'review', result_id=key, bindings=bindings))
+            if not (old['pass'] and new['pass']):
+                legacy_pass = False
+                candidates.append(_candidate('registered', 'quantity_binding', *locations, 'registered quantity missing or ambiguous',
+                                             'review', result_id=key,
+                                             counts=[len(old['occurrences']), len(new['occurrences'])]))
+                continue
+            a, b = old['occurrences'][0], new['occurrences'][0]
+            if any(a[field] != b[field] for field in ('values', 'unit')):
+                legacy_pass = False
+                if not include_location:
+                    continue
+                tolerance = Decimal(str(row.get('rounding_tolerance', 0)))
+                values = [[Decimal(number.replace(',', '')) for number in item['values']] for item in (a, b)]
+                equivalent = (a['unit'] == b['unit'] and len(values[0]) == len(values[1]) and tolerance.is_finite() and tolerance >= 0
+                              and all(abs(x-y) <= tolerance for x, y in zip(*values)))
+                candidates.append(_candidate('registered', 'quantity_value', *locations,
+                                             'registered rounding tolerance' if equivalent and tolerance else 'registered quantity changed',
+                                             'info' if equivalent else 'block', result_id=key, values=[a['values'], b['values']],
+                                             units=[a['unit'], b['unit']], rounding_tolerance=str(tolerance)))
+        for record in fixed:
+            quote = record['text']
+            valid = bool(quote) and hashlib.sha256(quote.encode('utf-8')).hexdigest() == record['sha256']
+            counts = [body.count(quote) if quote else 0 for body in (original, revised)]
+            if not valid or not counts[0] or counts[0] != counts[1]:
+                legacy_pass = False
+                candidates.append(_candidate('registered', 'fixed', locate(old_view, quote) if counts[0] else None,
+                                             locate(new_view, quote) if counts[1] else None,
+                                             'registered fixed text count changed' if valid else 'invalid fixed text registration',
+                                             'block' if valid and counts[0] and counts[0] != counts[1] else 'review',
+                                             fixed_id=record.get('id'), counts=counts))
+        legacy_pass = bool(legacy_pass and (outcomes or fixed))
+    except (KeyError, ValueError, TypeError, re.error, InvalidOperation, AttributeError):
+        legacy_pass = False
+        candidates.append(_candidate('registered', 'invalid_contract', None, None, 'registration cannot be interpreted'))
+    return {'legacy_pass': legacy_pass, 'candidates': candidates}
+
+
+def revision_matches(original, revised, contract):
+    """Compare named quantities and fixed quotations or equations (legacy bool)."""
+    return revision_details(original, revised, contract, include_location=False)['legacy_pass']
 
 
 def compact_model_trace(trace):

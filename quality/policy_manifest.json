@@ -43,11 +43,11 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "7476c4eaa4d1436e6d99be1d8c57a2d10e98bc62ac2b8bcf8ca7bec3aee27759"
+      "sha256": "f9951678525eeea2c052afec978c233f12610001c0631d87e9e389d652c5ea30"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",
-      "sha256": "19b7a7573836b7203a9c1db6d206b8ff810283caf15333958a4c053074ef5c8a"
+      "sha256": "8970d56c2f96ff212d6cc12d03aeadeffadab1c4d252c2d7b06d90d12973da49"
     },
     "registry_operations": {
       "path": "registry/operations.json",
@@ -87,7 +87,7 @@
     },
     "resource:conduct-tool": {
       "path": "hooks/conduct.py",
-      "sha256": "907c8f1e2276ed408238a82f79c36000e54c8e0c38f7acdb0673f4e45c36339c"
+      "sha256": "794a36df5d87bba5b9c32bdda7b169c6e97f83b5d88fc896b77c21c5b148a4bd"
     },
     "resource:config-template-codex-example-toml": {
       "path": "docs/ai/config-templates/codex.example.toml",

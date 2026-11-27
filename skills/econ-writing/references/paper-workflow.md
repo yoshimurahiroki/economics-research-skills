@@ -46,6 +46,8 @@ python3 skills/econ-writing/scripts/exemplars.py outline --lang en --function in
 python3 skills/econ-writing/scripts/exemplars.py outline --lang en --function results --query "<topic words>"
 ```
 
+Use the closest design precedent selected at exploration intake and the [storyline and exhibits table](../../project-work/templates/storyline-exhibits.md). Establish each claim's question, primary specification, data, placement reason and storyline-change condition before running the candidate analyses. Adopt and place the main-text exhibits by claim in A5 of the [analysis sequence](../../econ-data/references/workflow.md#six-stages-of-data-analysis), then select inference and the minimum robustness work needed for those claims in A6.
+
 Fill one line per section and per paragraph:
 
 ```
@@ -99,11 +101,11 @@ interpretations from the current worksheet and saved results.
 
 **Discussion and conclusion.** Use the registry’s conclusion projection for the answer and its economic consequence. Record quantities displayed again with their conclusion role.
 
-**Appendix.** Proofs, measurement details, extra exhibits and computational definitions, each linked to its use in the main text, with the same symbols and labels.
+**Appendix.** Select each proof, measurement detail, extra exhibit and computational definition by the claim it supports and why the storyline needs it. Give each appendix item a placement reason and link to its main-text use, with the same symbols and labels. Keep other executed analyses in the work record. Select appendix robustness exhibits after the main-text storyline and exhibits are settled.
 
 ## W4. Exhibits
 
-Record the question and saved result IDs for each figure or table. Select figures under [data preparation P8](../../econ-data/references/data-preparation.md#p8-figures) and apply the outlet’s table settings for orientation, column count and placement.
+Use the storyline and exhibits table to record the claim, question, primary specification, data, placement and adoption reason for each figure or table. Draw each exhibit's numbers from one saved result file and give its result ID. Present result tables and figures in English in the paper's format. Select figures under [data preparation P8](../../econ-data/references/data-preparation.md#p8-figures) and apply the outlet’s table settings for orientation, column count and placement.
 
 ## W5. Integrate and revise
 

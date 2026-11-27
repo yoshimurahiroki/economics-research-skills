@@ -5,6 +5,7 @@ Use to turn saved results into tables, figures, numerical text and slides: regis
 Contents:
 
 - [Artifact scope](#artifact-scope)
+- [Research memos and paper exhibits](#research-memos-and-paper-exhibits)
 - [Save displays at analysis or registration](#save-displays-at-analysis-or-registration)
 - [Publish figures from saved coordinates](#publish-figures-from-saved-coordinates)
 - [Browse compare and edit saved results](#browse-compare-and-edit-saved-results)
@@ -17,6 +18,85 @@ Contents:
 - [Interface: Default LaTeX family](#interface-default-latex-family)
 - [Interface: Adopt an artifact specification](#interface-adopt-an-artifact-specification)
 - [Interface: Claims, coverage and requested re-review](#interface-claims-coverage-and-requested-re-review)
+
+## Research memos and paper exhibits
+
+The Markdown research memo uses the following defaults:
+
+- Write the main text as slide bullets. State the finding first and give the comparison, magnitude and economic interpretation in the bullets that follow.
+- Present explanatory tables in concise Japanese and empirical result tables and figures in English, using economics journal conventions.
+- Give a concrete example of the observation unit (e.g., Cook County, Illinois, or ZIP code 60601) and identify the sample, period, outcome units and inference method for each exhibit.
+- Present event studies and group trends in level and log panels with one saved confidence interval per plotted estimate and line styles and markers readable in black-and-white print.
+
+Select the result files that answer the adopted storyline. Use the existing result registration and provenance paths for registered displays. For a saved CSV or TSV, the following templates produce paper exhibits directly from its rows. Keep the source result and its definitions alongside the published exhibit. Give every display label, caption and note in English. Set the confidence interval label to its actual level and type, such as `95% simultaneous CI`.
+
+### Paper tables
+
+[paper_table.py](../templates/paper_table.py) produces a Markdown table and a LaTeX table with booktabs rules from the same input. Each row in the input identifies a term and a model. The first appearance of each term and model sets the displayed order.
+
+| Column | Saved value |
+| --- | --- |
+| `term` | English outcome or coefficient label |
+| `model` | English specification or group label |
+| `estimate` | Coefficient or descriptive statistic |
+| `se` | Standard error |
+| `ci_low`, `ci_high` | Lower and upper endpoints of the selected interval |
+| `n` | Observation count for the model |
+| `baseline_mean` | Baseline outcome mean for the model |
+
+The renderer places the estimate, standard error in parentheses, confidence interval in brackets, observations and baseline mean in paper-table order. Empty numeric cells preserve absent quantities; supply interval endpoints as a pair. Repeat model-level statistics with the same values across terms, or supply them on one row for that model. In descriptive tables, use the statistic or variable name as the term and the comparison group as the model. Supply saved means, medians or standard deviations as estimates with their corresponding term labels.
+
+Example input (illustrative DiD estimates):
+
+```csv
+term,model,estimate,se,ci_low,ci_high,n,baseline_mean
+Post x Treated,Level,-0.640,0.460,-1.540,0.260,1200,54.200
+Post x Treated,Log,-0.0126,0.0104,-0.0330,0.0077,1200,3.990
+```
+
+Run from the ERS root:
+
+```sh
+pixi run --locked python skills/econ-writing/templates/paper_table.py analysis/att.csv \
+  --output outputs/table-att --caption "Effects on the outcome" \
+  --interval-label "95% CI" --digits 4 \
+  --note "County-year observations; standard errors clustered by state."
+```
+
+The command writes `outputs/table-att.md` and `outputs/table-att.tex`. Load `booktabs` in the LaTeX preamble. The table's caption, notes and model labels supply the outcome scale, units, sample and inference definition.
+
+### Paper figures
+
+[paper_figure.py](../templates/paper_figure.py) produces PDF and PNG figures with panels A (level) and B (log) from the saved coordinates. Supply the same fields for an event study and a group trend:
+
+| Column | Saved value |
+| --- | --- |
+| `scale` | `level` or `log` |
+| `x` | Numeric event time or calendar time |
+| `series` | English series name |
+| `estimate` | Estimate or group mean on the saved scale |
+| `ci_low`, `ci_high` | Endpoints of one saved interval, or two empty cells for a descriptive point |
+
+Supply both scales from the producing analysis. A row with empty estimate and interval cells marks an unestimated period and starts a gap in the plotted line. The figure draws the stored intervals and retains each series' line style and marker across panels. In event-study figures, the horizontal reference line is zero and the vertical event line defaults to event time zero. Supply the event time used in the result. For group trends, the horizontal axis defaults to calendar year.
+
+Example input (illustrative quarterly event-study estimates):
+
+```csv
+scale,x,series,estimate,ci_low,ci_high
+level,-1,ATT,0,,
+level,0,ATT,-0.6,-1.5,0.3
+log,-1,ATT,0,,
+log,0,ATT,-0.01,-0.03,0.01
+```
+
+```sh
+pixi run --locked python skills/econ-writing/templates/paper_figure.py analysis/event.csv \
+  --output outputs/figure-event --kind event-study --event-time 0 \
+  --xlabel "Quarters since ruling" --level-label "Prescriptions per 1,000 residents" \
+  --log-label "Log prescriptions" --interval-label "95% simultaneous CI"
+```
+
+Use `--kind group-trends --xlabel Year` for saved means by group and time. The command writes the figure to `outputs/figure-event.pdf` and `outputs/figure-event.png`. Give the population, period, weights and inference method in the accompanying figure caption.
 
 ## Artifact scope
 

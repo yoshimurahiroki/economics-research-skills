@@ -1,4 +1,4 @@
-"""Audit a received table and check joins before any cleaning (data preparation steps P1-P2, P5).
+"""Audit a received table and check joins before any cleaning (data preparation steps P1-P2, P4a, P5).
 
 Copy to work/<topic>_audit.py, set READ, KEY and CODEBOOK for the table, and run:
 
@@ -12,6 +12,10 @@ with deliberate problems, so the checks can be seen working.
 
 The helpers `strict_numeric`, `checked_merge` and `adjacent_lag` replace the unchecked
 pandas calls that cause most silent data errors.
+
+Before estimation, use `missingness_table` on the documented population and call
+`detect_outcome_selection` and `detect_reference_period_use` on the declared
+sample, weight and type definitions (P4a).
 """
 import hashlib
 import json
@@ -33,6 +37,7 @@ CODEBOOK = {
 }
 NUMERIC = ['sales', 'employees']          # columns that must parse as numbers
 QUANTILES = [0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99]
+OBSERVATION_STATES = ('observed', 'suppressed', 'zero', 'not_listed', 'not_reported', 'unknown')
 
 
 def sha256(path):
@@ -147,6 +152,87 @@ def check_wide_long_roundtrip(wide, long, restored, *, key, period, mapping):
                                .sort_values(key).reset_index(drop=True))
     pd.testing.assert_frame_equal(canonical(wide), canonical(restored))
     return counts
+
+
+def missingness_table(frame, group, period, status):
+    """Count each observation state by group and period, including zero counts.
+
+    Supply the full eligible population with absent unit-period rows made explicit.
+    Classify one outcome's states from the provider's documentation before calling:
+    observed (published nonzero), suppressed, zero (observed zero), not_listed,
+    not_reported, or unknown (the source cannot distinguish states).
+    The denominator is every row in each group-period, including all missing states.
+    """
+    fields = [group, period, status]
+    if len(set(fields)) != 3 or {group, period} & {'status', 'count', 'total', 'share'}:
+        raise ValueError('Use distinct group, period and status columns and unique output names')
+    if not frame.columns.is_unique or not set(fields) <= set(frame.columns):
+        raise ValueError('The population table needs unique group, period and status columns')
+    if (frame[fields].isna() | frame[fields].eq('')).any().any():
+        raise ValueError('Classify every row and supply its group and period')
+    if not frame[status].isin(OBSERVATION_STATES).all():
+        raise ValueError(f'Use the documented observation states: {OBSERVATION_STATES}')
+    records = []
+    for (group_value, period_value), rows in frame.groupby([group, period], sort=False, observed=True):
+        total = len(rows)
+        counts = rows[status].value_counts()
+        for state in OBSERVATION_STATES:
+            count = int(counts.get(state, 0))
+            records.append({group: group_value, period: period_value, 'status': state,
+                            'count': count, 'total': total, 'share': count / total})
+    return pd.DataFrame.from_records(records, columns=[group, period, 'status', 'count', 'total', 'share'])
+
+
+def _definition_rules(rules):
+    """Read declared dependencies, including source columns of derived variables."""
+    for rule in rules:
+        for field in ('name', 'role'):
+            if not isinstance(rule.get(field), str) or not rule[field]:
+                raise ValueError(f'Each definition needs a {field}')
+        columns, periods = rule.get('columns'), rule.get('periods')
+        if not isinstance(columns, (list, tuple)) or any(
+                not isinstance(column, str) or not column for column in columns):
+            raise ValueError(f'{rule["name"]}: declare the input columns')
+        if not isinstance(periods, (list, tuple)) or any(pd.isna(p) for p in periods):
+            raise ValueError(f'{rule["name"]}: declare the measurement periods')
+        yield rule
+
+
+def detect_outcome_selection(rules, outcomes):
+    """Return FLAG records for sample conditions that depend on declared outcomes.
+
+    Include the source columns of derived outcome measures and observation-status
+    indicators in the declarations. This checks dependencies, including
+    eligibility thresholds and complete-case conditions, rather than parsing code.
+    """
+    if isinstance(outcomes, str):
+        raise ValueError('Supply outcome column names as a collection')
+    outcomes = set(outcomes)
+    flags = []
+    for rule in _definition_rules(rules):
+        columns = sorted(outcomes.intersection(rule['columns']))
+        if rule['role'] == 'sample' and columns:
+            flags.append({'code': 'OUTCOME_SELECTED_SAMPLE', 'level': 'FLAG',
+                          'rule': rule['name'], 'role': rule['role'], 'columns': columns,
+                          'message': 'Sample selection uses the outcome; review the target population and selection.'})
+    return flags
+
+
+def detect_reference_period_use(rules, reference_period):
+    """Return FLAG records for sample, weight or type definitions using the event-study reference period.
+
+    Specify periods on the same calendar or event-time scale as reference_period.
+    A rule for normalization of the regression has a distinct role.
+    """
+    if pd.isna(reference_period):
+        raise ValueError('Declare the event-study reference period')
+    flags = []
+    for rule in _definition_rules(rules):
+        if rule['role'] in ('sample', 'weight', 'type') and reference_period in rule['periods']:
+            flags.append({'code': 'REFERENCE_PERIOD_USE', 'level': 'FLAG',
+                          'rule': rule['name'], 'role': rule['role'], 'reference_period': reference_period,
+                          'message': 'Definition uses the event-study reference period; review selection or weighting around the reference.'})
+    return flags
 
 
 def audit(frame, key, codebook, numeric):

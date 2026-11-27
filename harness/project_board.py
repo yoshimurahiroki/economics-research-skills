@@ -11,9 +11,9 @@ from pathlib import Path
 import re
 import tempfile
 
-from research_task import (BOARD_COLUMNS, HYPOTHESIS_COLUMNS, OPEN_IDEAS, SCORES, board_cells,
+from research_task import (BOARD_COLUMNS, BOARD_STATES, HYPOTHESIS_COLUMNS, OPEN_IDEAS, SCORES, board_cells,
                            board_purpose, board_section, board_sections, board_title, board_value,
-                           markdown_table, score_key, validate_board, validate_exploration)
+                           markdown_table, score_key, validate_board as validate_base_board, validate_exploration)
 from state import content_hash, locked, relative, save
 
 RECORDS = 'project-board.md'
@@ -26,6 +26,8 @@ INPUT = '## フィードバック（ここに書く）'
 HELP = '> 入力例 `- W1 やり直し: 指示`、`- W1 修正: 指示`、`図1の集計値を確認する`。'
 FEEDBACK = re.compile(r'([A-Za-z][A-Za-z0-9_-]*)\s+(やり直し|修正)\s*[:：]\s*(.*)')
 LANES = ('実行中', '差し戻し', '待ち', '完了')
+WORK_PLAN_STATES = (*BOARD_STATES, '停止')
+OPTIONAL_LANES = ('停止', '打切り')
 LINK = re.compile(r'\]\((?!(?:[A-Za-z][A-Za-z0-9+.-]*:|[/#]))(?=[^\s)])')
 IDEA_LIMIT = 15
 EXPLORE_LIST = '探索記録'
@@ -114,6 +116,37 @@ def feedback_context(root, cwd):
     return f'未対応フィードバック {count}件｜{os.path.relpath(root / OVERALL, cwd)}'
 
 
+def validate_board(body, path=None):
+    """Validate the board before publishing, preserving explicitly stopped tasks."""
+    lines, headings = board_sections(body)
+    block = board_section(lines, headings, 'ワークプラン')
+    plan = markdown_table(block, BOARD_COLUMNS['ワークプラン'], 'ワークプラン')
+    for row in plan:
+        if row['状態'] not in WORK_PLAN_STATES:
+            raise ValueError(f'{path or RECORDS}: ワークプラン {row["ID"]}: '
+                             f'状態 {row["状態"]!r} は無効です。許容値: {", ".join(WORK_PLAN_STATES)}')
+    stopped = {row['ID'] for row in plan if row['状態'] == '停止'}
+    if not stopped:
+        return validate_base_board(body, path)
+
+    # The shared validator treats a dropped task as inactive. Use that state
+    # for its structural and priority checks, then restore the original status.
+    heading = next(h for h in headings if h['level'] == 2 and h['title'] == 'ワークプラン')
+    indices = [i for i in range(heading['start'], heading['end'])
+               if lines[i].strip().startswith('|') and lines[i].strip().endswith('|')]
+    column = [value.strip('`') for value in board_cells(lines[indices[0]])].index('状態')
+    for i, row in zip(indices[2:], plan):
+        if row['状態'] == '停止':
+            cells = board_cells(lines[i])
+            cells[column] = '打切り'
+            lines[i] = '| ' + ' | '.join(cells) + ' |\n'
+    tables = validate_base_board(''.join(lines), path)
+    for row in tables['ワークプラン']:
+        if row['ID'] in stopped:
+            row['状態'] = '停止'
+    return tables
+
+
 def apply_reports(root, tasks):
     findings = {}
     for task in tasks:
@@ -129,7 +162,7 @@ def apply_reports(root, tasks):
         count = re.fullmatch(r'([0-9]+)\s*(?:件|items?)', count_line, flags=re.I)
         if not count:
             raise ValueError(f'{path}: {remaining_title} needs a count')
-        if task['状態'] != '差し戻し':
+        if task['状態'] not in ('差し戻し', '停止'):
             task['状態'] = '実行中' if int(count[1]) else '完了'
         learning = next((line.partition('→')[2].strip() for line in remaining if '→' in line), '') or next(
             (line.strip()[2:] for line in remaining if line.lstrip().startswith('- ')), '')
@@ -311,7 +344,7 @@ def render(title, purpose, sections, when, batch, backlink=''):
 
 def kanban(tasks):
     lanes = []
-    lanes_to_show = (*LANES, '打切り') if any(row['状態'] == '打切り' for row in tasks) else LANES
+    lanes_to_show = (*LANES, *(lane for lane in OPTIONAL_LANES if any(row['状態'] == lane for row in tasks)))
     for lane in lanes_to_show:
         group = [row for row in tasks if row['状態'] == lane]
         heading = f'### {lane}（{len(group)}件）'
@@ -434,7 +467,7 @@ def render_boards(body, tables, rows, when, findings, discoveries=None, explorat
         path = f'board/{key}.md'
         mine = [row for row in tasks if row['観点'] == key]
         active = [row for row in running if row['観点'] == key]
-        pending = active or [row for row in mine if row['状態'] != '完了' and row['論点ID'] in open_issues]
+        pending = active or [row for row in mine if row['状態'] not in ('完了', '停止') and row['論点ID'] in open_issues]
         ids = {row['ID'] for row in mine}
         issue_ids = {item.strip() for item in view['論点ID'].split(',')}
         my_ideas = [row for row in ideas if row['観点'] == key]

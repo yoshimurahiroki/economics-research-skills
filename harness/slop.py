@@ -45,7 +45,7 @@ TOKEN = re.compile(
     r'|(?P<identifier>(?<![A-Za-z0-9_])(?-i:[A-Za-z_][A-Za-z0-9_]*(?:[./][A-Za-z0-9_]+)+'
     r'|[A-Za-z0-9]*_[A-Za-z0-9_]+|[a-z]+[A-Z][A-Za-z0-9]*|[A-Z][a-z]+[A-Z][A-Za-z0-9]*'
     r'|[A-Z]{2,}[a-z][A-Za-z0-9]*)(?![A-Za-z0-9_]))'
-    r'|(?P<quote>[“‘「『«‹"]|(?<!\w)\x27)'
+    r'|(?P<quote>[“‘「『«‹＂＇"]|(?<!\w)\x27)'
     r'|(?P<quantity>(?<![0-9A-Za-z_])(?:[$¥￥€£][ \t]*[−+-]?\d[\d,.]*\d|[$¥￥€£][ \t]*[−+-]?\d'
     r'|[−+-]?\d(?:[\d,]*\d)?(?:[.．]\d+)?[ \t]*(?:万億円|兆円|億円|万円|円|銭|万人|千人|人|件|個|'
     r'年度|年|か月|ヶ月|月|週間|週|日|時間|分|秒|倍|割|万|億|兆|[%％‰‱]|°[CF]|'
@@ -65,7 +65,7 @@ ACADEMIC_TOKEN = re.compile(TOKEN.pattern.replace(r'|(?P<url>',
     r'|(?P<footnote_ref>\[\^[^\]\r\n]+\])|(?P<url>'), TOKEN.flags)
 ACADEMIC_ENVIRONMENT = re.compile(ENVIRONMENT.pattern.replace('minted)',
     'minted|tabularx?|longtable|table|quote|quotation)'))
-QUOTES = {'“': '”', '‘': '’', '「': '」', '『': '』', '«': '»', '‹': '›', '"': '"', "'": "'"}
+QUOTES = {'“': '”', '‘': '’', '「': '」', '『': '』', '«': '»', '‹': '›', '＂': '＂', '＇': '＇', '"': '"', "'": "'"}
 
 
 @lru_cache(maxsize=1)
@@ -181,7 +181,16 @@ def token_end(source, token, *, academic=False):
         return tex_end(source, start, end, academic=academic)
     if kind == 'quote':
         closer = re.escape(QUOTES[value])
-        if value in ("'", '"'):
+        # A quoted legal or empirical criterion can itself contain a quoted
+        # term. Match paired delimiters at their nesting depth.
+        if value in ('「', '『', '“', '‘', '«', '‹'):
+            depth = 1
+            for mark in re.finditer(re.escape(value) + '|' + closer, source[end:]):
+                depth += 1 if mark[0] == value else -1
+                if depth == 0:
+                    return end + mark.end()
+            return start
+        if value in ("'", '"', '＂', '＇'):
             # An ASCII single quote closing a quotation cannot be an apostrophe.
             close = re.compile(r'(?<!\\)' + closer + (r'(?!\w)' if value == "'" else ''))
         else:
@@ -572,6 +581,19 @@ ACADEMIC_MAGNITUDE = re.compile(
     r'[−+\-]?[0-9０-９]+(?:[.．][0-9０-９]+)?[ \t]*(?:[%％]|ポイント|倍|割|円|万円|億円|人|件|単位)|'
     r'(?:係数|効果量|推定値|標準誤差|差|ATT|ATE|ITT|LATE)[ \t]*(?:は|が|[:：=＝])?[ \t]*[−+\-]?[0-9０-９]+(?:[.．][0-9０-９]+)?|'
     r'[0-9０-９]+[.．][0-9０-９]+[ \t]*(?:から|に|だけ|の差)')
+# Results require a measured quantity, not merely a date, table number or
+# sample size. Decimal estimates, test values and outcome units are clues
+# to the presence of numerical evidence; the check does not validate them.
+RESULT_NUMBER = re.compile(
+    r'(?:\b(?:p(?:[ -]?value)?|t|F|z|SE|ATT|ATE|ITT|LATE|RMSE)\s*[=:：<≤>≥＝]\s*'
+    r'[−+\-]?[0-9０-９]+(?:[.．][0-9０-９]+)?'
+    r'|(?:推定値|係数|効果量|標準誤差|検定値|変化幅|変化率|差)\s*(?:は|が|[:：=＝])?\s*'
+    r'[−+\-]?[0-9０-９]+(?:[.．][0-9０-９]+)?'
+    r'|[−+\-]?[0-9０-９]+[.．][0-9０-９]+'
+    r'|[−+\-]?[0-9０-９]+\s*(?:[%％]|ポイント|pp\b|円|ドル|日(?:分|間)?|倍|割|'
+    r'percentage points?\b|days?\b|percent\b)'
+    r'|[0-9０-９]+\s*(?:から|→|to\s+)[ \t]*[0-9０-９]+)', re.I)
+
 ACADEMIC_COMPARISON = re.compile(
     r'より|比べ|比較|に対し|対照群|処置群|基準(?:年|値)|前年比|前期比|差は|差が|'
     r'増(?:加|え)|減(?:少|っ)|低下|上昇|高(?:い|く|ま)|下(?:が|げ)|上(?:が|げ)|'
@@ -739,6 +761,14 @@ class AcademicLexicalContext:
                 if (ACADEMIC_POLITE.fullmatch(sentence.strip()) or courtesy
                         or ACADEMIC_RESEARCH_OFFER.search(sentence)):
                     return 'courtesy or actual research offer in correspondence'
+        elif selector == 'result_judgment':
+            measured = re.sub(r'\d{4}年(?:\d{1,2}月(?:\d{1,2}日)?)?|\d{4}[-/]\d{1,2}[-/]\d{1,2}', '', sentence)
+            # Inline math is evidence for this rule, but leave the shared
+            # context and its protections unchanged for other lexical rules.
+            math = [self.source[a:b] for a, b in self.spans
+                    if left <= a and b <= right and re.fullmatch(r'\$[^$\n]+\$', self.source[a:b])]
+            if RESULT_NUMBER.search(measured) or any(RESULT_NUMBER.search(value) for value in math):
+                return 'measured result or test statistic in the same sentence'
         elif selector == 'hedge':
             if (ACADEMIC_CLASSIFICATION.search(claim_before.rstrip(' \t、，')) or
                     re.search(r'(?:法令|法|制度|規則|分類)(?:上|の)[^。．！？]{1,80}'
@@ -1623,8 +1653,13 @@ THIN_COPULA = re.compile(rf'(?:{THIN_LABELS})(?:は|とは)[、，,]?.*(?:であ
 THIN_ADVICE = 'Give the sentence its reason, size or condition in one clause, or set parallel items as a bullet list.'
 
 
+NUMBER_ENUMERATION = re.compile(
+    r'第[ \t]*\d+(?:[ \t]*[・、，,／/][ \t]*(?:第[ \t]*)?\d+)+'
+    r'|(?<!\d)\d+(?:[ \t]*[・、／][ \t]*\d+)+')
+
+
 def noun_chains(source, limit=NOUN_CHAIN, *, list_exempt=None):
-    """Flag runs of at least `limit` nouns, affixes and list separators (「・」「、」「／」) outside code."""
+    """Flag runs of at least `limit` nouns, affixes and list separators outside code and number enumerations."""
     tagger, mode = japanese_tokenizer()
     found = []
     visible = masked_prose(source, {'allowlist': [], 'sourced_block_quotes': True})
@@ -1634,7 +1669,10 @@ def noun_chains(source, limit=NOUN_CHAIN, *, list_exempt=None):
     for paragraph in chain(ja_paragraphs(visible), items):
         for number, sentence in paragraph:
             run = longest = 0
+            enumerations = [match.span() for match in NUMBER_ENUMERATION.finditer(sentence)]
             for token in tagger.tokenize(sentence, mode):
+                if any(left <= token.begin() and token.end() <= right for left, right in enumerations):
+                    continue
                 pos = token.part_of_speech()
                 if pos[0] in ('名詞', '接尾辞', '接頭辞') or token.surface() in ('・', '、', '／'):
                     run += 1

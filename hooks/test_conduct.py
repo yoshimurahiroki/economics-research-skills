@@ -266,6 +266,28 @@ def main():
     quoted = brief.replace('> 実証経済学', '> 必要なら念のため実証経済学')
     assert conduct.lint_brief(quoted) == [], conduct.lint_brief(quoted)
     assert any(p.get('line') == 2 for p in conduct.lint_brief(quoted.replace('出典：ユーザー（2026-11-20）', '')))
+    quote_line = next(line for line in brief.splitlines() if line.startswith('> '))
+    for quotation in ('> なんで7巡回区が比較から外れるの？',
+                      '> なぜ処方日数が変化したのか。',
+                      '> 処方日数は増えたか。',
+                      '> 第7巡回区は比較群ですか？処方日数は増えましたか？'):
+        assert 'GOAL_QUESTION_ONLY' in codes(conduct.lint_brief(brief.replace(quote_line, quotation)))
+    for quotation in ('> 第7巡回区の割り当てを調べ直してください。',
+                      '> なぜ第7巡回区が比較から外れるの？ 判例を調べ直してください。',
+                      '> 第7巡回区を調べ直してください。\n> 処方日数は増えましたか？'):
+        assert 'GOAL_QUESTION_ONLY' not in codes(conduct.lint_brief(brief.replace(quote_line, quotation)))
+    en_brief = '\n\n'.join('## ' + name + '\n' + ('> Why did dispensing days change?\n\nSource: user (2026-11-27)' if name == 'Goal' else 'Text') for name in conduct.BRIEF['en'])
+    assert 'GOAL_QUESTION_ONLY' in codes(conduct.lint_brief(en_brief))
+    assert 'GOAL_QUESTION_ONLY' not in codes(conduct.lint_brief(en_brief.replace('Why did dispensing days change?', 'Estimate the change in dispensing days.')))
+    caveats = ('- この分解から因果効果は言えない。\n'
+               '- 医師の意思決定は分からない。')
+    findings = ('- 処置群の平均調剤日数は0.2日増えた。\n'
+                '- 比較群の平均調剤日数は0.1日減った。')
+    assert 'conversation-caveat-run' in codes(conduct.caveat_list_problems(caveats))
+    assert not conduct.caveat_list_problems(findings)
+    assert not conduct.caveat_list_problems(caveats.splitlines()[0] + '\n' + findings + '\n' + caveats.splitlines()[1])
+    blocked_caveats = conduct.stop(caveats, root, {'start': time.time() + 60})
+    assert 'conversation-caveat-run' in codes(json.loads(blocked_caveats['reason'])['problems'])
     assert 'HYPOTHESIS_TEST' in codes(conduct.lint_brief(brief.replace('判定条件', '条件')))
     inputs_name, inputs_body = sections[4]
     source_items = brief.replace(f'## {inputs_name}\n{inputs_body}',

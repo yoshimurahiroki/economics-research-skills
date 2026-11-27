@@ -61,7 +61,7 @@ Run retrieval sequentially. Papers use 「，．」, conversational answers 「�
 | `〜しうる`、`〜こともある` | 動詞で言い切るか，理論が予測する関係を述べる。 |
 | 値や推定についての`動かす` | `変える`または`変わる`を使う。 |
 
-For the magnitude of an empirical result, give the signed estimate and its standard error in the table. In prose, state the direction of the point estimate and explain the magnitude in the outcome’s terms.
+For the magnitude of an empirical result, give the signed estimate and its standard error in the table. In prose, state the direction of the point estimate and explain the magnitude in the outcome’s terms. Give the measured change, estimate or test statistic in the sentence that describes an empirical series as flat or an effect as disappearing. For example, report the change in dispensing days or the p value of the joint pre-trend test.
 
 ### Native Japanese composition
 
@@ -101,11 +101,11 @@ New calques go to the lexicon with advice and a pair of fixtures. Measure the co
 
 ## 4. Form
 
-Use the [Japanese](../profiles/academic-ja/PROFILE.md) or [English](../profiles/top-five-en/PROFILE.md) profile for document form and the matching template in `tex/`. A conversation follows the user’s requested length and headings. Lead with the answer and end with the last finding, reason or action. Profiles and templates specify presentation.
+Use the [Japanese](../profiles/academic-ja/PROFILE.md) or [English](../profiles/top-five-en/PROFILE.md) profile for document form and the matching template in `tex/`. A conversation follows the user’s requested length and headings. Give the answer in one line, then give the evidence with the decisive procedure and actual quantities, then state the next action that follows from the finding. End with the finding when the answer completes the request. Present a necessary identifying condition with the result it qualifies. Each section of a reply states a finding with its evidence; scientific conditions and measured precision sit inside the evidence they qualify. Profiles and templates specify presentation.
 
 In the work report and handoff brief, use prose lists with lead sentences for parallel findings within an issue. The report's operation log uses its table. The report and brief keep the entries required by their forms.
 
-For a short reply, state the requested result in the first sentence. Give the evidence that determines the result or the path to the deliverable in the next sentence. Use the freeform finish in section 5 when the request calls for a short prose draft.
+For a short reply, give the result, its determining evidence or the path to the deliverable, and the resulting action in that order. Use the freeform finish in section 5 when the request calls for a short prose draft.
 
 ## 5. Finish
 

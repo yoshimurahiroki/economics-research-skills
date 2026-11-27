@@ -8,7 +8,7 @@ Prioritize economic impact on the user's original question; evident-error repair
 
 ## Requested work
 
-The user's requested deliverable selects the executed analysis. Use the adopted theorem and its sufficient conditions to derive the economic result. An explicit user request activates diagnostics, sensitivity analyses, premise tests or confirmations, robustness exercises and explanations of routine procedure. Requested implementation uses the adopted variable and estimator contracts. A reference supplies scientific content and available methods; the requested task selects its outputs. A design review delivers the strongest substantive judgment on the submitted design and its determining economic reason. Show which additional economic settings support the conclusion or which stronger substantive statement follows. Keep mathematical conditions and measurement mappings in the worksheet. Treat stated model premises as inputs to that derivation. Repair evident errors established by the actual inputs, source or calculation and complete the answer.
+The user's requested deliverable selects the executed analysis. Use the adopted theorem and its sufficient conditions to derive the economic result. For a new data analysis, follow the six stages below; the final stage selects inference and the minimum robustness work needed for the adopted claims. An explicit user request activates its requested diagnostics, sensitivity analyses, premise tests or confirmations, robustness exercises and explanations of routine procedure. Requested implementation uses the adopted variable and estimator contracts. A reference supplies scientific content and available methods; the requested task selects its outputs. A design review delivers the strongest substantive judgment on the submitted design and its determining economic reason. Show which additional economic settings support the conclusion or which stronger substantive statement follows. Keep mathematical conditions and measurement mappings in the worksheet. Treat stated model premises as inputs to that derivation. Repair evident errors established by the actual inputs, source or calculation and complete the answer.
 
 ## Anti-defensive conduct and minimal checking
 
@@ -27,6 +27,19 @@ Keep all seven worksheet headings. Use the existing fields in stages 1–6 to ci
 In each field, give the path and the section or result ID that determines the decision. For example, a request to run an adopted specification cites its estimand and inputs in stage 4 and starts at stage 5. A request to write up a saved result also cites the run in stage 5 and the adopted result in stage 6, then starts at stage 7.
 
 Start at the first stage the request still needs. Carry forward the records that still apply and update the fields affected by a change in the question, inputs or specification.
+
+## Data analysis sequence
+
+Apply the [six stages of data analysis](../skills/econ-data/references/workflow.md#six-stages-of-data-analysis) within the seven worksheet stages. Work in this order:
+
+1. Set the issues, hypotheses and storyline (worksheet stages 1–3).
+2. Run systematic conditional descriptive statistics and time-series or other comparisons tied to the storyline; update it as the comparisons arrive.
+3. Reconsider the issues, hypotheses and storyline before completing worksheet stage 4.
+4. Specify the analyses needed to substantiate the storyline and complete the claim-to-exhibit table before running candidates (worksheet stage 4). Reserve inference and robustness for the last analysis stage.
+5. Run the candidates, record every run, adopt analyses by claim and exhibit, and place the main-text exhibits (worksheet stage 5).
+6. Determine inference for the adopted analyses and the minimum robustness, sensitivity and placebo comparisons needed by the claims (worksheet stage 6).
+
+For a routine request, reuse the adopted records of earlier stages and execute the requested stage. For a change in a claim, return to the affected stage and update the dependent records and exhibits.
 
 ## 1. Situation and stakes
 
@@ -49,11 +62,11 @@ Reviews reconstruct the submitted claim and its determining result through [revi
 
 ## 4. Estimand and identification
 
-Derive the answer to the original question under Economic priority. For empirical work, use [designs](../skills/econ-design/references/designs.md#choose-the-estimand-and-method), its method card and [implementation engine](../skills/econ-data/references/implementation-engines.md) to identify the requested effect with the weakest sufficient restriction. Use the design's transformations to remove dispensable restrictions and extend the supported interpretation. Record the assignment variable, cutoff, treatment date, population and unit before choosing the comparison. For score thresholds use the [RD method card](../skills/econ-design/references/causal-models/rd-iv-experiments.md#regression-discontinuity). Record the quantity, comparison, identifying restriction and specification. Formulation uses [G10–G11](../skills/econ-design/references/formulation.md#g10g11--estimand-and-identification) for researchable propositions and the packet.
+Derive the answer to the original question under Economic priority. For empirical work, complete the descriptive comparisons and reconsider the storyline under analysis stages A1–A3 before specifying analyses in A4. Use [designs](../skills/econ-design/references/designs.md#choose-the-estimand-and-method), its method card and [implementation engine](../skills/econ-data/references/implementation-engines.md) to identify the requested effect with the weakest sufficient restriction. Use the design's transformations to remove dispensable restrictions and extend the supported interpretation. Record the assignment variable, cutoff, treatment date, population and unit before choosing the comparison. For score thresholds use the [RD method card](../skills/econ-design/references/causal-models/rd-iv-experiments.md#regression-discontinuity). Record the quantity, comparison, identifying restriction and specification in the [storyline and exhibits table](../skills/project-work/templates/storyline-exhibits.md) with the placement reason and condition for changing the storyline. Formulation uses [G10–G11](../skills/econ-design/references/formulation.md#g10g11--estimand-and-identification) for researchable propositions and the packet.
 
 ## 5. Execution
 
-Run the required derivation, estimation or calculation with the existing implementation and follow the [language and engine selection procedure](../skills/econ-data/references/implementation-engines.md#estimator-engine-and-algorithm-selection). [Empirical work](../skills/econ-data/references/empirical.md) uses the supplied data; [econ-data](../skills/econ-data/SKILL.md) owns execution. Save results with their inputs, units and specification. Execute the derivation or calculation selected by Requested work; repair evident producing errors within that scope. Reuse saved results.
+Run the required derivation, estimation or calculation with the existing implementation and follow the [language and engine selection procedure](../skills/econ-data/references/implementation-engines.md#estimator-engine-and-algorithm-selection). [Empirical work](../skills/econ-data/references/empirical.md) uses the supplied data; [econ-data](../skills/econ-data/SKILL.md) owns execution. Save every candidate result or failure with its inputs, units and specification. Adopt analyses by claim and exhibit and place the adopted exhibits under A5; retain the earlier results and adoption decisions. Execute the derivation or calculation selected by Requested work; repair evident producing errors within that scope. Reuse saved results.
 
 For synchronous commands, use the exit code to determine the result. When execution returns control before it finishes, wait for completion on the same execution ID and record the exit code.
 
@@ -62,6 +75,8 @@ For synchronous commands, use the exit code to determine the result. When execut
 Solve the case's model analytically through [modeling](../skills/econ-design/references/modeling.md). Use numerical work when the determining result requires it. Record the choices, constraints and result that select the action.
 
 ## 6. Interpretation
+
+For data analysis, complete A6 after adopting the main analyses and exhibits: determine inference and select the minimum robustness checks, sensitivity analyses and placebo comparisons that affect the claims. Save the final measures of precision with their adopted results. Reconsider claims whose interpretation changes.
 
 A direction question gets one signed answer with a magnitude for the case the question names. When the weakest sufficient restriction leaves the sign open, adopt the standard parameter values for that case from the knowledge units or literature (cost share, pass-through, elasticity), compute the net effect and state the signed number.
 

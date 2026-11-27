@@ -26,7 +26,8 @@ def reject(record, message):
     try:
         claim_record.validate(record)
     except ValueError as exc:
-        assert message in str(exc), str(exc)
+        messages = (message,) if isinstance(message, str) else message
+        assert any(m in str(exc) for m in messages), str(exc)
     else:
         raise AssertionError(f'Accepted invalid record: {message}')
 
@@ -688,7 +689,8 @@ def fw7_round3():
 
     for cells in cases['imprecise_rows']:
         table['rows'] = [cells]
-        reject(record, 'ja-reading-imprecision')
+        # An imprecise cell that also calls the series flat meets the unmeasured-judgment rule first.
+        reject(record, ('ja-reading-imprecision', 'ja-unmeasured-result-judgment'))
     assert not slop.prose_problems(cases['precise_cell'])
     table['rows'] = [[*cases['imprecise_rows'][0][:-1], cases['precise_magnitude']]]
     claim_record.validate(record)

@@ -10,6 +10,8 @@ The lead owns the question, specification, adoption and integration. Delegate a 
 
 Give each worker a brief in the form of [HANDOFF](HANDOFF.md): the user's request verbatim, settled decisions, inputs, owned scope, operations and done-when checks. Check it with `python3 hooks/conduct.py brief FILE`. Use one writer per file or owned region. Workers consult the current-stage procedure and reuse supplied source bodies. Preserve others' edits.
 
+Start the assignment and register its completion notification or wait in the same operation. Use the host's completion event or wait interface with the assignment ID. Receive the result when the assignment ends and integrate it before advancing to the dependent operation. When reporting that a task is being delegated, start it first and report its actual running state. Report a completed assignment with its result.
+
 ## Return and integration
 
 The worker reports a work report in the form of [REPORT](REPORT.md), with commits, paths and run receipts as evidence and the remaining operations counted. The lead checks it with `python3 hooks/conduct.py report FILE --repo DIR` before integration. The lead reconciles it with the original request and completes the answer using the returned work. Keep bulk artifacts in their owned paths.

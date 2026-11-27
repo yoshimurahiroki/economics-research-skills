@@ -2,6 +2,29 @@
 
 Method cards for the difference-in-differences, event-study and synthetic-control methods run by `python3 skills/econ-data/scripts/research_causal.py run SPEC.json --output RESULT.json`. The shared specification fields are in [specification and result](contract.md#specification-and-result); R methods take `inference={"type":"official"}` and supply native arguments through `options.args`. Each card gives when to use the method, its comparison with related methods, the estimand, the identifying conditions, the runner call and options (checked against the code), the native arguments that change the result, the outputs, the checks before reporting, documented pitfalls and sources.
 
+## Analysis sequence
+
+Apply the six stages of the [empirical workflow](../../../econ-data/references/empirical.md) to DiD and synthetic control.
+
+1. Develop the research question, hypotheses and storyline. Define the treatment, comparison group and economic outcome.
+2. Compare group means, time series and conditional descriptive statistics, and update the storyline as the comparisons reveal changes in composition and trends.
+3. Reconsider the question, hypotheses and storyline in light of the descriptive evidence.
+4. Choose the candidate specifications that identify the effects needed for the storyline. Set the population, outcome scale, weights, reference period, comparison groups and covariates. Follow the [response to pre-treatment trends](#response-to-pre-treatment-trends).
+5. Run the candidate analyses, retain the results in the work record and adopt specifications for the corresponding claims and exhibits. Arrange the adopted results in the storyline.
+6. After placing the main results in the exhibits, conduct [inference](#inference) and the minimum [sensitivity analysis](#sensitivity-to-parallel-trends) needed to support the conclusions.
+
+**Reference-period selection warning.** Defining the sample, weights or unit types from the outcome or outcome-related values in the event-study reference period can pull the coefficients into a V-shaped pattern with a trough at the reference period. A transitory low group difference in that period raises the measured differences on both sides after normalization. Use an earlier predetermined date or a justified multi-period pre-treatment measure for these definitions, fix them across event times and compare the group series under the adopted definitions. For example, with treatment in 2022 and 2021 as the reference year, selecting units by their 2021 outcome, weighting by 2021 outcome-related counts or classifying unit types by 2021 outcomes couples all three definitions to the reference. Use earlier information or pre-treatment averages and examine coverage under the resulting sample rules.
+
+## Response to pre-treatment trends
+
+When the treatment and comparison groups have differential pre-treatment trends, use the following order. The first step guides specification choice in stage 4; the second and third steps belong to inference and sensitivity in stage 6.
+
+1. **Conditional parallel trends.** Select covariates that explain differences in untreated outcome changes or treatment assignment. Fix their values before treatment and the anticipation window. Compare unconditional and conditional pre-treatment group trends and assess overlap, then estimate the conditional ATT using regression adjustment, IPW or doubly robust estimation. [Baker et al. (2026), §5.1.2, p. 531](https://doi.org/10.1257/jel.20251650): “When pre-trends suggest that Assumption PT-ES fails, a way forward is to assume that it holds only after conditioning on covariates and proceeding similarly to Section 4.4; we discuss this path in detail in Section 5.1.4.” In §5.1.4, p. 533: “Figure 4 shows weighted event study estimates using our three preferred covariate strategies: regression adjustment, inverse propensity weighting, or doubly-robust estimation.”
+2. **Rambachan–Roth sensitivity analysis.** When differential pre-treatment trends remain after conditioning, use both smoothness (SD) and relative magnitudes (RM) with the adopted event-study coefficients and their full covariance. Choose economically relevant bounds and report robust confidence sets for the target ATT. [Baker et al. (2026), §5.1.2, p. 530](https://doi.org/10.1257/jel.20251650): “Rambachan and Roth (2023) develop inference methods for an approach that bounds the ATT(t)s under assumptions about the maximum size of parallel trends violations based on pretreatment periods (see also Manski and Pepper 2018).” See the [HonestDiD card](#honest_did) for both restrictions.
+3. **Unit-specific linear trends.** Present linear trend extrapolation as an alternative identification restriction alongside the SD case M=0, which fixes the slope of the untreated group gap across periods. [Baker et al. (2026), §5.1.2, p. 531](https://doi.org/10.1257/jel.20251650): “We note, however, that the practice of using unit-specific linear trends deviates from the standard DiD procedures: It relies on alternative identification assumptions involving an explicit parametric model for unit-specific trends.” The next sentence recommends sensitivity analysis: “We also note that sensitivity analysis procedures that do not rely on such models are available—Rambachan and Roth (2023) is one example—and we encourage practitioners to consider them.” SD M=0 imposes linearity on the untreated group gap; unit-specific linear regressions impose a parametric restriction at the unit level. State the extrapolated counterfactual, the fitting period, and the target and weights for each reported result.
+
+For example, condition on a predetermined policy status or baseline characteristic that predicts the outcome trend. When the adjusted group gap continues to slope before treatment, retain the adopted estimates and assess SD and RM bounds in stage 6, with linear extrapolation displayed alongside SD M=0.
+
 ## Which method
 
 | Treatment pattern and target | Method |
@@ -16,10 +39,10 @@ Method cards for the difference-in-differences, event-study and synthetic-contro
 | Treatment switches on and off, or is non-binary | `did_multiplegt_dyn`; `nonabs_did` to compare estimators |
 | Fixed continuous dose per unit | `continuous_did` |
 | Effects on quantiles or the whole distribution | `quantile_did` (parallel trends in quantiles); `changes_in_changes` (monotone outcome model) |
-| Sensitivity of an event study to violations of parallel trends | `honest_did` |
 | One treated unit, donor pool, long pre-period | `synthetic_control`; `scm_diagnostics` for fit and placebo checks |
 | A treated block adopting at one date, many controls | `synthdid` |
 | Several treated units, different dates, factor structure | `generalized_synth` |
+| Sensitivity of an event study to violations of parallel trends | `honest_did` |
 
 ## Two-period and multiple-treatment designs
 
@@ -41,7 +64,7 @@ Method cards for the difference-in-differences, event-study and synthetic-contro
 
 For the panel ATT IPW score, fit the weighted propensity p(X); the comparison-unit weights are proportional to the target weights times p(X)/(1−p(X)), normalized within the comparison group. Normalize the treated target weights within the treated group. Record the unit weights defining the target and the propensity weights used to achieve covariate balance. ([Baker et al. 2026, Section 4.4](https://doi.org/10.1257/jel.20251650)).
 
-State the working models for untreated outcome changes and the propensity score. Choose flexibility based on sample size and knowledge of untreated changes and treatment selection, and account for nuisance estimation in inference. Prefer doubly robust estimation; under the identifying conditions, consistency requires correct specification of at least one of the two working models for the customary parametric DR score. ([Baker et al. 2026, Section 4.4](https://doi.org/10.1257/jel.20251650)).
+State the working models for untreated outcome changes and the propensity score. Choose flexibility based on sample size and knowledge of untreated changes and treatment selection. Prefer doubly robust estimation; under the identifying conditions, consistency requires correct specification of at least one of the two working models for the customary parametric DR score. ([Baker et al. 2026, Section 4.4](https://doi.org/10.1257/jel.20251650)).
 
 **Native arguments that change the result.** `covariates` and `i.weights` set the propensity-score and outcome-model covariates and normalized sampling weights through `options.args` (default none), using the pre period for panel data and each observation’s own period for repeated cross sections; `boot` (Bootstrap standard errors; default FALSE; via options.args); `boot.type` (Weighted or multiplier bootstrap; default weighted; via options.args); `nboot` (Number of bootstrap replications when enabled; default NULL; via options.args); `trim.level` (Propensity-score overlap trimming cutoff; default 0.995; via options.args). Use predetermined covariates for the baseline-conditioned ATT, holding their pre-anticipation values fixed across periods when the native route takes period-specific covariates. For a time-varying covariate, justify its evolution as exogenous to treatment. Treat variables affected by treatment as outcomes or mechanisms in the analysis of the total ATT. ([Baker et al. 2026, Sections 4.1 and 4.3](https://doi.org/10.1257/jel.20251650)).
 
@@ -113,13 +136,9 @@ Choose group-time comparisons for PT-GT-NEV or PT-GT-NYT, saturated cohort-by-ev
 
 **Outputs.** `att`: Estimated ATT(g,t) by cohort and period; `overall.att`: Overall aggregated average treatment effect; `egt`: Relative treatment times for dynamic aggregation.
 
-**Checks before reporting.** Under no anticipation, common-base pre-treatment coefficients measure differences in untreated outcome changes between groups. Interpret their magnitude and precision using the adoption mechanism and the relevance of the preperiods to post-treatment untreated trends; the identifying restriction concerns the post-treatment counterfactual. ([Baker et al. 2026, Section 5.1.2](https://doi.org/10.1257/jel.20251650)). A large pretrend-test p-value indicates compatibility of the preperiod evidence with flat pretrends; post-treatment counterfactual trends require their own justification.
+**Checks before reporting.** Under no anticipation, common-base pre-treatment coefficients measure differences in untreated outcome changes between groups. Interpret their magnitude using the adoption mechanism and the relevance of the preperiods to post-treatment untreated trends; the identifying restriction concerns the post-treatment counterfactual. ([Baker et al. 2026, Section 5.1.2](https://doi.org/10.1257/jel.20251650)). Follow the [response to pre-treatment trends](#response-to-pre-treatment-trends) in selecting the specification.
 
 Set `base_period="universal"` for event-study coefficients relative to g−1 (the last unaffected period before anticipation in designs with anticipation). The direct runner uses the universal reference by default for dynamic aggregation and varying for other aggregations. The varying reference supplies adjacent-period pretreatment diagnostics; post-treatment comparisons use the last unaffected baseline in either mode. ([Baker et al. 2026, Section 5.1.2](https://doi.org/10.1257/jel.20251650)).
-
-Report the magnitude and precision of preperiod contrasts against economically relevant trend deviations. Choose the sample and main specification on substantive grounds before the pretrend test; a selection rule based on its p-value can exacerbate bias. ([Baker et al. 2026, Section 5.1.2](https://doi.org/10.1257/jel.20251650)). Report the comparison group, base period and pre-treatment test p-value from att_gt.
-
-For dynamic aggregation with more than two observed periods, the direct runner defaults to `bstrap=true` and `cband=true` when inference options are omitted. For joint inference on the event-study curve, set both to true, supply a seed and bind the adopted cluster labels when clustering is used. Report the pointwise intervals and simultaneous bands with their respective coverage targets. ([Baker et al. 2026, Sections 5.1.3 and 5.2.4](https://doi.org/10.1257/jel.20251650)).
 
 **Pitfalls.** Conventional TWFE comparisons to already-treated cohorts mix changes in treatment effects with newly treated cohort effects. See the [Bacon card](#bacon) for the weights.
 
@@ -271,7 +290,7 @@ For dynamic aggregation with more than two observed periods, the direct runner d
 
 **Native arguments that change the result.** `effects` (Number of post-switch horizons estimated; default 1; via options.args); `placebo` (Number of pre-switch placebo estimates; default 0; via options.args); `normalized` (Normalize effects by treatment-dose changes; default FALSE; via options.args); `controls` (Time-varying control variables; default NULL; via options.args); `only_never_switchers` (Restrict controls to units with a constant treatment; default FALSE; via options.args); `cluster` (Cluster variable; default NULL; via options.args); `same_switchers` (Use same switcher sample at all horizons; default FALSE; via options.args).
 
-**Checks before reporting.** Pre-switch placebo tests: Placebo event-time estimates are compared with zero, the identifying restriction.
+**Checks before reporting.** Compare pre-switch placebo event-time estimates with zero in the final [inference stage](#inference).
 
 **Sources.** https://cran.r-project.org/web/packages/DIDmultiplegtDYN/refman/DIDmultiplegtDYN.html.
 
@@ -347,32 +366,6 @@ For dynamic aggregation with more than two observed periods, the direct runner d
 
 **Sources.** https://cran.r-project.org/web/packages/qte/refman/qte.html, https://doi.org/10.1111/j.1468-0262.2006.00668.x.
 
-## Sensitivity to parallel trends
-
-### `honest_did`
-
-**Use when.** An event study is estimated and the conclusion must be checked against bounded violations of parallel trends.
-
-**Versus.** `staggered_did`: Constructs sensitivity confidence sets from existing event-study coefficients. Staggered DiD estimates ATT(g,t) from panel observations.
-
-**Estimand.** Scalar target theta = l_vec'tau with robust confidence sets under Delta^RM(Mbar) or Delta^SDRM(Mbar) restrictions.
-
-**Identification.** Post-treatment parallel-trends violations are constrained relative to pre-treatment differences by the chosen Delta set.
-
-**Run.** `method="honest_did"` → `HonestDiD::createSensitivityResults_relativeMagnitudes` (0.2.8). Input is the saved event-study coefficients with their full covariance; from staggered_did they require base_period="universal".
-
-**Options.** Required: `post_terms`, `pre_terms`, `restriction`. Optional: `args`, `columns`, `definitions`, `seed`.
-
-**Native arguments that change the result.** `bound` (Use deviations from parallel or linear trends; default deviation from parallel trends; via options.args); `method` (Robust interval construction method; default C-LF; via options.args); `Mbarvec` (Sensitivity bounds to evaluate; default NULL; via options.args); `l_vec` (Linear combination of post-treatment effects defining target parameter; default first basis vector; via options.args); `monotonicityDirection` (Optional monotonicity restriction on deviations; default NULL; via options.args); `biasDirection` (Optional sign restriction on deviations; default NULL; via options.args); `alpha` (Complement of confidence coverage for robust sets; default 0.05; via options.args).
-
-**Outputs.** `lb`: Lower bound of robust confidence interval; `ub`: Upper bound of robust confidence interval; `M`: Corresponding sensitivity magnitude.
-
-**Checks before reporting.** Sensitivity breakdown over Mbar: Find the values of Mbar at which the robust interval reaches or spans the null value.
-
-**Pitfalls.** Linear-trend-deviation bounds require more than one pre-treatment period.
-
-**Sources.** https://cran.r-project.org/web/packages/HonestDiD/refman/HonestDiD.html.
-
 ## Synthetic control
 
 ### `synthetic_control`
@@ -391,7 +384,7 @@ For dynamic aggregation with more than two observed periods, the direct runner d
 
 **Native arguments that change the result.** `X0` (Donor-unit pre-intervention predictor matrix; default none; built by the runner from the panel); `X1` (Treated-unit pre-intervention predictor vector; default none; built by the runner from the panel); `Z0` (Donor-unit pre-intervention outcomes; default none; built by the runner from the panel); `Z1` (Treated-unit pre-intervention outcomes; default none; built by the runner from the panel); `custom_V` (User-specified predictor importance matrix; default None; fixed by the runner (data-driven V)).
 
-**Checks before reporting.** Pre-intervention donor fit: Compare preintervention treated outcomes with the synthetic control. Treated unit and donor pool fixed before estimation, with each omitted donor and its reason saved in `definitions`. Use placebos run with `scm_diagnostics` (in-space and in-time) for inference.
+**Checks before reporting.** Pre-intervention donor fit: Compare preintervention treated outcomes with the synthetic control. Treated unit and donor pool fixed before estimation, with each omitted donor and its reason saved in `definitions`. See [inference](#inference) for placebos.
 
 **Sources.** https://sdfordham.github.io/pysyncon/synth.html.
 
@@ -411,7 +404,7 @@ For dynamic aggregation with more than two observed periods, the direct runner d
 
 **Native arguments that change the result.** `method` (Select classic synthetic control; default classic; via options.args); `treatment_time` (Intervention onset separating pre- and post-treatment observations; default none; top-level option); `covariates` (Optional outcome-predictor covariate list; default none; via options.args).
 
-**Checks before reporting.** Pre-treatment RMSPE: Poor fit flagged when pre-treatment RMSPE exceeds post-treatment effect. Placebo inference: Placebo p-value >= 0.1 triggers AssumptionWarning even with visible gap. Treated unit and donor pool fixed before estimation, with each omitted donor and its reason saved in `definitions`. In-space placebos (`args.placebo_units`) and an in-time placebo (`args.placebo_time`, a false treatment date inside the pre-period) are both reported, with leave-one-out donors (`args.loo`). Save the donor weights and the pre-treatment fit statistics. Conformal inference requires a separate implementation.
+**Checks before reporting.** Pre-treatment RMSPE: Poor fit flagged when pre-treatment RMSPE exceeds post-treatment effect. Treated unit and donor pool fixed before estimation, with each omitted donor and its reason saved in `definitions`. Save the donor weights and the pre-treatment fit statistics.
 
 **Pitfalls.** Classic SCM is listed for one treated unit, few pre-periods, and good donor fit.
 
@@ -435,7 +428,7 @@ For dynamic aggregation with more than two observed periods, the direct runner d
 
 **Outputs.** `estimate`: Average treatment effect estimate over treated block; `weights`: Unit and time weights attached as estimate attributes; `setup`: Panel matrix and treatment-block structure attached as attributes.
 
-**Checks before reporting.** Pre-treatment fit of the weighted controls. Treated unit and donor pool fixed before estimation, with each omitted donor and its reason saved in `definitions`. Set the variance in `options.variance` (`method` placebo, bootstrap or jackknife, and `replications`) and report both; placebo variance needs more control units than treated units. The saved effect curve reports period-specific results. Joint bands require cross-period covariance.
+**Checks before reporting.** Pre-treatment fit of the weighted controls. Treated unit and donor pool fixed before estimation, with each omitted donor and its reason saved in `definitions`. The saved effect curve reports period-specific results.
 
 **Pitfalls.** panel.matrices requires a balanced panel and simultaneous treatment adoption.
 
@@ -459,8 +452,50 @@ For dynamic aggregation with more than two observed periods, the direct runner d
 
 **Outputs.** `att.avg`: Overall average treatment effect on treated units; `att`: Estimated treated-group effects by time; `Y.ct`: Estimated untreated counterfactual outcomes for treated units; `r.cv`: Selected or supplied number of factors.
 
-**Checks before reporting.** Pre-treatment fit of the imputed counterfactual for treated units at the chosen number of factors. Sensitivity of the ATT to the number of factors (rerun with factors one lower and one higher). Treated unit and donor pool fixed before estimation, with each omitted donor and its reason saved in `definitions`.
+**Checks before reporting.** Pre-treatment fit of the imputed counterfactual for treated units at the chosen number of factors. Treated unit and donor pool fixed before estimation, with each omitted donor and its reason saved in `definitions`.
 
 **Pitfalls.** The runner rejects panels with fewer than five common pretreatment periods before calling the native estimator.
 
 **Sources.** https://cran.r-project.org/web/packages/gsynth/refman/gsynth.html.
+
+## Inference
+
+Conduct the inference below in stage 6, after the selection and placement of the main specifications and exhibits. Native runners can return standard errors during estimation; choose and evaluate the inferential procedures for the adopted results at this final stage.
+
+**Conditional DiD.** Account for nuisance estimation in inference.
+
+**Staggered DiD.** Report the magnitude and precision of preperiod contrasts against economically relevant trend deviations. Choose the sample and main specification on substantive grounds before the pretrend test; a selection rule based on its p-value can exacerbate bias. ([Baker et al. 2026, Section 5.1.2](https://doi.org/10.1257/jel.20251650)). Report the comparison group, base period and pre-treatment test p-value from att_gt. A large pretrend-test p-value indicates compatibility of the preperiod evidence with flat pretrends; post-treatment counterfactual trends require their own justification.
+
+For dynamic aggregation with more than two observed periods, the direct runner defaults to `bstrap=true` and `cband=true` when inference options are omitted. For joint inference on the event-study curve, set both to true, supply a seed and bind the adopted cluster labels when clustering is used. Report the pointwise intervals and simultaneous bands with their respective coverage targets. ([Baker et al. 2026, Sections 5.1.3 and 5.2.4](https://doi.org/10.1257/jel.20251650)).
+
+**Switching treatments.** Compare pre-switch placebo event-time estimates with zero, the identifying restriction.
+
+**Synthetic control.** Use `scm_diagnostics` for in-space placebos (`args.placebo_units`) and in-time placebos (`args.placebo_time`, a false treatment date inside the pre-period). Report the relevant placebo distribution and, when needed, leave-one-out donors (`args.loo`). Placebo p-value >= 0.1 triggers AssumptionWarning even with a visible gap. Conformal inference requires a separate implementation.
+
+For `synthdid`, set the variance in `options.variance` (`method` placebo, bootstrap or jackknife, and `replications`) and report both; placebo variance needs more control units than treated units. Joint bands require cross-period covariance. For `generalized_synth`, assess sensitivity of the ATT to the number of factors (one lower and one higher) when the conclusion depends on that choice.
+
+## Sensitivity to parallel trends
+
+### `honest_did`
+
+**Use when.** An event study is estimated and the conclusion must be checked against bounded violations of parallel trends.
+
+**Versus.** `staggered_did`: Constructs sensitivity confidence sets from existing event-study coefficients. Staggered DiD estimates ATT(g,t) from panel observations.
+
+**Estimand.** Scalar target theta = l_vec'tau with robust confidence sets under smoothness (SD) or relative magnitudes (RM) restrictions.
+
+**Identification.** SD bounds the change in the slope of the untreated group gap between successive periods by M. At M=0 the gap is linear over time. RM bounds each post-treatment period-to-period change in the untreated gap by Mbar times the largest absolute pre-treatment period-to-period change.
+
+**Run.** `method="honest_did"` → `HonestDiD::createSensitivityResults` for `restriction="smoothness"` (SD); `HonestDiD::createSensitivityResults_relativeMagnitudes` for `restriction="relative_magnitudes"` (RM; version 0.2.8 for both). Use the saved event-study coefficients with their full joint covariance, ordered from pre-treatment through post-treatment; from staggered_did they require `base_period="universal"`.
+
+**Options.** Required: `post_terms`, `pre_terms`, `restriction`. Optional: `args`, `columns`, `definitions`, `seed`.
+
+**Native arguments that change the result.** `Mvec` (SD bounds; via options.args; evaluate M=0 and positive bounds); `bound` (Use deviations from parallel or linear trends; default deviation from parallel trends; via options.args); `method` (Robust interval construction method; default C-LF; via options.args); `Mbarvec` (Sensitivity bounds to evaluate; default NULL; via options.args); `l_vec` (Linear combination of post-treatment effects defining target parameter; default first basis vector; via options.args); `monotonicityDirection` (Optional monotonicity restriction on deviations; default NULL; via options.args); `biasDirection` (Optional sign restriction on deviations; default NULL; via options.args); `alpha` (Complement of confidence coverage for robust sets; default 0.05; via options.args).
+
+**Outputs.** `lb`: Lower bound of robust confidence interval; `ub`: Upper bound of robust confidence interval; `M`: Corresponding sensitivity magnitude.
+
+**Checks before reporting.** For the adopted target and economically relevant regions of the SD and RM grids, find the M and Mbar values at which the robust confidence interval reaches or spans the null value. Report the bounds, their units and the intervals. Present linear trend extrapolation alongside SD M=0 under the [identifying restriction above](#response-to-pre-treatment-trends).
+
+**Pitfalls.** Linear-trend-deviation bounds require more than one pre-treatment period.
+
+**Sources.** https://cran.r-project.org/web/packages/HonestDiD/refman/HonestDiD.html.

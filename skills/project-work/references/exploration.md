@@ -18,6 +18,15 @@ Use the [exploration record](../templates/exploration-record.md) in this order.
 2. In the issue tree and candidate approaches, write the questions that could change that decision and compare how to answer them. Use sections 2–4 to rank the questions before choosing the first comparison.
 3. In the execution and tree updates, record what the comparison showed, revise the ranking when the evidence changes it, and choose the next comparison under sections 5–6.
 
+### Available literature and closest precedent
+
+At the start of research exploration, make an inventory of all papers and other research documents in the project’s local literature collection, inherited sources and other available records. Give each item one row with its path or source ID, citation and edition, question, data, design and role in the current research. Record the number listed and the number available; record an unread item's status while retrieving its content. Select the one precedent closest in research design, comparing the assignment or variation, estimand and observation unit across the inventory. Read the relevant pages; record the exact edition, page locators, structure of the argument, main exhibits and what their comparisons establish. Use this precedent before choosing the paper's storyline and exhibit order. For an empty collection, record a count of zero and use the literature procedure below to obtain a precedent. The [exploration record](../templates/exploration-record.md) supplies the tables.
+
+### Data analysis sequence
+
+For data analysis, organize the exploration record around the [six stages](../../econ-data/references/workflow.md#six-stages-of-data-analysis). Set issues, hypotheses and an initial storyline in A1. In A2, plan conditional descriptive statistics and time-series or other comparisons by issue and hypothesis, run them systematically and record each storyline update. In A3, reconsider the issues, hypotheses and storyline using the descriptive record. In A4, fill the [storyline and exhibits table](../templates/storyline-exhibits.md) for each claim and proposed exhibit before executing candidate specifications. In A5, record all runs and adopt analyses and place exhibits by claim and exhibit. In A6, select inference and the minimum robustness, sensitivity and placebo comparisons required by the adopted claims.
+
+
 ## 2. Issue tree
 
 Split the question that determines the decision into a tree with at least two levels. Select a partition criterion so sibling questions are mutually exclusive and jointly cover their parent. At each leaf, record what the answer will decide. Put operations such as investigating missingness or comparing estimators under verification methods.
@@ -38,11 +47,11 @@ Score `影響` for how much the answer can change the decision, `不確実性` f
 
 ## 5. First step
 
-Choose the smallest operation that can resolve the top issue and record the prediction before running it. List the anticipated results and the next step for each. Update those branches before each subsequent operation.
+Choose the smallest operation that can resolve the top issue and record the prediction before running it. In descriptive exploration, start with the conditional or temporal comparison for which the rival hypotheses predict different patterns. List the anticipated results and the next step for each. Update those branches before each subsequent operation.
 
 ## 6. Execution and updates
 
-For each round, save the observation and source, the number of changes to the tree, the effect on the decision and the next step. Write one row for each new issue, priority change, closed issue or hypothesis verdict. After two rounds with zero changes, switch evidence families or revisit the partition criterion at a higher level. Record the evidence family and criterion used in the next round and why the search widened.
+For each round, save the observation and source, the number of changes to the tree, the effect on the decision and the next step. Record how each data comparison changes the storyline; record descriptive comparisons under A2, main analyses under A5 and inference and robustness under A6. Write one row for each new issue, priority change, closed issue or hypothesis verdict. After two rounds with zero changes, switch evidence families or revisit the partition criterion at a higher level. Record the evidence family and criterion used in the next round and why the search widened.
 
 Use `追加` when adding an issue, `順位変更` when changing its rank and `打切り` when closing it. For a verdict, select `仮説支持`, `仮説修正` or `仮説棄却` and name the hypothesis in the details column. Use the same column to give the reason for closing an issue.
 

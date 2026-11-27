@@ -1489,6 +1489,18 @@
       "deployment_path": ".agents/skills/project-work/templates/exploration-record.md",
       "export_alias": "EXPLORATION_RECORD.md"
     },
+    "project-storyline-exhibits": {
+      "deployment_path": ".agents/skills/project-work/templates/storyline-exhibits.md",
+      "export_alias": "STORYLINE_EXHIBITS.md"
+    },
+    "writing-paper-table": {
+      "deployment_path": ".agents/skills/econ-writing/templates/paper_table.py",
+      "export_alias": "paper_table.py"
+    },
+    "writing-paper-figure": {
+      "deployment_path": ".agents/skills/econ-writing/templates/paper_figure.py",
+      "export_alias": "paper_figure.py"
+    },
     "japanese-check-tool": {
       "deployment_path": ".agents/harness/japanese_check.py",
       "export_alias": "japanese_check.py"

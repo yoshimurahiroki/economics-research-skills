@@ -336,8 +336,44 @@
       "language": "ja",
       "action": "flag",
       "delivery_only": true,
-      "pattern": "ゼロ(?:付近|周辺|に(?:近い|近づ(?:く|き|いて)|収束))|ばらつき(?:がも?|も)大きい|推定のばらつき|推定上は横ばい|明瞭な(?:変化|効果)が見られ|ほぼ(?:横ばい|変わらな|同じ|ゼロ)|ほとんど(?:変わ|差が)|ほぼ差がな",
+      "pattern": "ゼロ(?:付近|周辺|に(?:近い|近づ(?:く|き|いて)|収束))|ばらつき(?:がも?|も)大きい|推定のばらつき|明瞭な(?:変化|効果)が見られ|ほぼ(?:変わらな|同じ|ゼロ)|ほとんど(?:変わ|差が)|ほぼ差がな",
       "advice": "推定値と標準誤差を表に示し，文では点推定値の方向を述べる。図では描いた量を述べ，その変化が問いにどう答えるかを示す。"
+    },
+    {
+      "id": "ja-conversation-caveat",
+      "language": "ja",
+      "action": "flag",
+      "category": "caveat_notice",
+      "academic_context": "lexical",
+      "pattern": "言えないこと|(?:この|その)(?:分解|比較|推定|分析|結果)から[^。．！？\\n]{0,40}?(?:言えない|言えません|言うことはできない)|(?:ただし|但し)[^。．！？\\n]{0,60}?(?:ではない|ではありません|とは言えない|できない|できません)|(?m:^[ \\t]*(?:#{1,6}[ \\t]+)?(?:\\*\\*)?(?:留保|限界|注意点|注意事項|注意)(?:[・、，](?:留保|限界|注意点|注意事項|注意))*(?:\\*\\*)?[：:]?[ \\t]*$)",
+      "advice": "結論とその根拠を述べ、識別条件は該当する根拠とともに示す。"
+    },
+    {
+      "id": "en-conversation-caveat",
+      "language": "en",
+      "action": "flag",
+      "category": "caveat_notice",
+      "academic_context": "lexical",
+      "pattern": "\\bwhat (?:we|this (?:analysis|decomposition|comparison)) (?:cannot|can't) (?:say|tell|conclude|infer)\\b|\\b(?:this|the) (?:decomposition|comparison|analysis) (?:cannot|can't) (?:tell|say|establish|identify|show)\\b",
+      "advice": "State the supported finding and the identifying condition with its evidence."
+    },
+    {
+      "id": "ja-unmeasured-result-judgment",
+      "language": "ja",
+      "action": "flag",
+      "category": "significance",
+      "academic_context": "result_judgment",
+      "pattern": "(?:推定上は|ほぼ)?横ばい|平ら(?:だった|である|です|だ|になる|になった|に見える|(?=[。．！？、，\\n]|$))|(?:効果|係数|差|傾き|トレンド|増加|減少|相関|関係|変化|格差)(?:が|は|も)[ \\t]*(?:ほぼ)?消え(?:る|た|ている|ました|ます|てしまう|てしまった)",
+      "advice": "判定と同じ文に変化の大きさ、推定値または検定値を示す。"
+    },
+    {
+      "id": "en-unmeasured-result-judgment",
+      "language": "en",
+      "action": "flag",
+      "category": "significance",
+      "academic_context": "result_judgment",
+      "pattern": "\\b(?:remains?|remained|stays?|stayed|is|are|was|were|looks?|looked) (?:nearly |roughly |essentially )?flat\\b|\\b(?:effect|coefficient|difference|gap|trend|slope|correlation)s? (?:almost |largely )?disappear(?:s|ed)?\\b",
+      "advice": "Give the change, estimate, or test statistic in the same sentence."
     },
     {
       "id": "en-reading-imprecision",
@@ -345,7 +381,7 @@
       "language": "en",
       "action": "flag",
       "delivery_only": true,
-      "pattern": "\\b(?:(?:near|around|close to|in the vicinity of) (?:zero|0)|(?:estimates?|coefficients?) (?:are|were|remain(?:ed)?) (?:highly )?(?:imprecise|variable|flat)|(?:estimates?|coefficients?) (?:vary|varied|fluctuate[sd]?) (?:widely|substantially)|(?:substantial|large|wide) (?:dispersion|variation) (?:in|across) (?:the )?(?:estimates?|coefficients?)|(?:dispersion|variation) (?:in|across) (?:the )?estimates? (?:is|was) large|no (?:clear|discernible|apparent) (?:change|effect)|(?:clear|discernible) (?:change|effect) (?:is|was) not (?:seen|observed|apparent))\\b",
+      "pattern": "\\b(?:(?:near|around|close to|in the vicinity of) (?:zero|0)|(?:estimates?|coefficients?) (?:are|were|remain(?:ed)?) (?:highly )?(?:imprecise|variable)|(?:estimates?|coefficients?) (?:vary|varied|fluctuate[sd]?) (?:widely|substantially)|(?:substantial|large|wide) (?:dispersion|variation) (?:in|across) (?:the )?(?:estimates?|coefficients?)|(?:dispersion|variation) (?:in|across) (?:the )?estimates? (?:is|was) large|no (?:clear|discernible|apparent) (?:change|effect)|(?:clear|discernible) (?:change|effect) (?:is|was) not (?:seen|observed|apparent))\\b",
       "advice": "Give the size and direction against the comparison baseline. Name what the figure plots and how its pattern answers the question."
     },
     {

@@ -1,12 +1,38 @@
 # Execution procedure
 
-Step 5 of the [economist's procedure](../../../runtime/ECONOMIST.md): turn the adopted design into saved results. Work through the steps in order; each ends with a block in section 5 of the worksheet `work/<topic>.md`. Save every result with its inputs before reuse. Source each number in an answer, table or slide from a saved result.
+The six stages below govern data analysis under the [economist's procedure](../../../runtime/ECONOMIST.md). For a fixed calculation, estimate, reproduction or diagnostic, cite the adopted records and resume at the stage the request needs. Use X1–X7 for execution and record the operations in section 5 of the worksheet `work/<topic>.md`.
 
 Three rules hold throughout:
 
 1. **Existing paths first.** Use the existing scripts, runners and official package calls. New code covers data preparation and case-specific models outside the existing script coverage.
-2. **Determining results.** Save the inputs, specification and result needed for the answer; select additional operations by ECONOMIST Economic priority.
-3. **One source of numbers.** Tables, figures and text loads the same saved result file.
+2. **Determining results.** Save every analysis run with its inputs, specification and result or failure. Retain unsuccessful fits and unused candidates in the work record. Select additional operations by ECONOMIST Economic priority.
+3. **One source of numbers.** Each result exhibit draws its numbers from one saved result file; text citing that exhibit uses the same values. Source each numerical finding in the answer from a saved result.
+
+## Six stages of data analysis
+
+### A1. Issues, hypotheses and storyline
+
+Set the economic question, competing hypotheses, their predicted observations and the sequence of claims that would answer the question. Identify the comparison that separates each pair of predictions. Open the [exploration record](../../project-work/references/exploration.md#1-purpose-and-decision) for an open research question. Inventory all available literature and select the closest precedent in research design with its page locators before choosing the paper's structure.
+
+### A2. Systematic descriptive comparisons
+
+Follow the [descriptive exploration procedure](exploration.md). For each issue and hypothesis, compare outcomes by relevant groups, periods, economic characteristics and composition; use conditional descriptive statistics, time paths and other comparisons dictated by the question. Record the denominators, sample, weights and saved results. Update the storyline and the next comparisons as observations arrive.
+
+### A3. Reconsider issues, hypotheses and storyline
+
+Review the full set of descriptive comparisons. Record which hypotheses the observations support or revise, which questions remain and the corresponding revised sequence of claims. Establish the storyline that the main analysis must substantiate.
+
+### A4. Specify analyses for the storyline
+
+Before running candidate analyses, complete the [storyline and exhibits table](../../project-work/templates/storyline-exhibits.md) by claim and exhibit: claim, exhibit, question, primary specification, data, placement reason and condition for changing the storyline. Record the candidate specifications and the substantive comparison each supplies. Specify estimands, identifying restrictions, measures, samples, weights and models. Reserve inference, robustness checks, sensitivity analysis and placebo comparisons for A6.
+
+### A5. Run candidates and place exhibits
+
+Execute the candidate specifications using X1–X7. Record every run with the inputs, specification, result file and adoption decision by exhibit. Select the analysis that answers the exhibit's question for its intended claim, using the criteria recorded in A4. A result that meets the recorded condition for changing the storyline sends the work back to A3 and A4. Preserve the earlier storyline, specifications and results. Arrange the adopted exhibits in the order of the claims they establish; use one saved result file per exhibit. Present result tables and figures in English in the paper's format.
+
+### A6. Inference and minimum robustness
+
+With the storyline, primary specifications and main-text exhibit placements settled, determine inference for the adopted analyses. Select the minimum robustness checks, sensitivity analyses or placebo comparisons that substantively affect the claims, plus those requested by the user. Save the resulting estimates, covariance and intervals. Evidence that changes a claim calls for revision of the affected storyline and exhibits through A3–A5; retain the history. Report the result and the precision that the final analysis establishes.
 
 ## X1. Kind of execution
 
@@ -59,7 +85,7 @@ Treated / control:      counts by period
 
 ## X4. Estimation and solution
 
-1. Match the adopted parameter to the official call in the [implementation table](implementation-engines.md#estimator-engine-and-algorithm-selection); carry sample, weights, fixed effects and covariance into the call. Add a feature after confirming the package omits it.
+1. Match the adopted parameter to the official call in the [implementation table](implementation-engines.md#estimator-engine-and-algorithm-selection); carry sample, weights, fixed effects and model terms into the call. Save any covariance and intervals returned by the estimator; select inference in A6. For a fixed estimate, carry the adopted covariance specification into the call. Add a feature after confirming the package omits it.
 2. Structural work: estimate the primitives once, then solve baseline and intervention from the same fitted primitives; save prices, quantities, policies, profits and welfare for each scenario together.
 3. Multi-stage projects run through `python3 harness/research.py --root . research.json`, which records sources, scripts, environment and specifications and reuses stages whose inputs are unchanged ([research runner](../../../harness/research.md)).
 4. Record in the worksheet:
@@ -69,7 +95,7 @@ Command:                <command and arguments>
 Saved result:           <path>
 Package and version:    <name version>
 Convergence / residual: <value against tolerance>
-Diagnostics:            <result of an explicitly requested diagnostic, when selected>
+Diagnostics:            <saved result of a diagnostic selected in A6 or explicitly requested>
 Seed:                   <seed>
 ```
 
@@ -86,7 +112,7 @@ Match the data-generating process, assignment, dependence and test to the estima
 
 ## X7. Specification search
 
-Freeze the target, population, sample, evaluator, inference and the discovery, validation and holdout roles before searching. Run the declared finite grid, keep the failed candidates and their results, and execute the selected branch. The adopted identifying restriction selects a causal specification. Diagnostic branches serve explicit requests under ECONOMIST Requested work.
+In A4, fix the target, population, sample, substantive selection criteria and, for a predictive search, the discovery, validation and holdout roles. In A5, run the declared finite grid and keep each candidate, its saved result or failure, and the exhibit-level reason for adoption. The adopted identifying restriction selects a causal specification. The criterion is the claim and the comparison needed to establish it; a contrary sign is evidence about the claim. Select inference and diagnostic branches in A6. Run explicitly requested diagnostics at the requested stage.
 
 ## Adapted working principles
 

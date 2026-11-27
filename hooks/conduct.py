@@ -378,6 +378,33 @@ def conduct_rules():
     return json.loads(source.read_text(encoding='utf-8'))['rules']
 
 
+def caveat_list_problems(text):
+    """Find runs of two or more adjacent caveat bullets in a final reply."""
+    slop = load_component('slop')
+    policy = slop.dictionary()
+    patterns = [re.compile(rule['pattern'], re.I) for rule in policy['rules']
+                if rule['id'] in ('ja-conversation-caveat', 'en-conversation-caveat')]
+    # Also detect caveat items phrased as standalone negative conclusions.
+    negative = re.compile(
+        r'(?:言えない|言えません|分からない|分かりません|識別できない|識別できません|'
+        r'判断できない|判断できません|(?:因果効果|因果関係|証明|結論)(?:で|と)は(?:ない|ありません))[。．]?$'
+        r'|^(?:cannot|we cannot|this does not|it does not)\b', re.I)
+    visible = slop.masked_prose(text, {**policy, 'sourced_block_quotes': True})
+    problems = []
+    for _, items in slop.bullet_lists(visible):
+        run = []
+        for number, item in items:
+            if any(pattern.search(item) for pattern in patterns) or negative.search(item):
+                run.append(number)
+                if len(run) == 2:
+                    problems.append({'code': 'PROSE', 'rule': 'conversation-caveat-run',
+                                     'category': 'caveat_notice', 'line': run[0],
+                                     'text': 'Consecutive caveat bullets; state the finding and attach its identifying condition.'})
+            else:
+                run.clear()
+    return problems
+
+
 def prose_problems(text, *, list_sections=(), dated_list_section=None):
     """Regulated expressions (quality/slop_rules.json) and conduct phrases (quality/conduct_rules.json)."""
     slop = load_component('slop')
@@ -603,16 +630,37 @@ def lint_report(text, cwd, since=0.0, *, state=None, repository=None, runs=None)
     decisions = body.get(decisions_name, '')
     items = [line for line in decisions.split('\n') if ITEM.match(line)]
     problems += [{'code': 'DECISION_RECOMMEND', 'text': line.strip()} for line in items if not RECOMMEND.search(line)]
-    return problems + prose_problems(text, list_sections=(findings_name, remaining_name, decisions_name))
+    return problems + prose_problems(text, list_sections=(findings_name, remaining_name, decisions_name)) + caveat_list_problems(text)
+
+
+GOAL_QUOTATION = re.compile(
+    r'^\s*>\s*\S[^\n]*\n(?:\s*>[^\n]*\n)*(?:[ \t]*\n)?\s*(?:出典|Source)[:：]\s*\S', re.M)
+QUESTION_END = re.compile(
+    r'[？?]$|(?:ですか|ますか|でしょうか|だろうか|なのか|のか|[たるうくぐすつぬぶむい]か|だか|'
+    r'(?:なぜ|どう|どれ|何|いくつ|どの|なんで|いかに|いつ|誰)[^。．！？\n]*か)[。．.]?$')
+
+
+def question_only_goal(quotation):
+    """Check the quoted request, rather than the lead's following explanation."""
+    slop = load_component('slop')
+    lines = [re.sub(r'^\s*>[ \t]*', '', line).strip()
+             for line in quotation.splitlines() if line.lstrip().startswith('>')]
+    # Inspect each quoted line and sentence. Blanks do not supply an action.
+    statements = [sentence.rstrip('」』”’\"\'').strip()
+                  for line in lines for _, _, sentence, _ in slop.sentence_spans(line)]
+    return bool(statements) and all(QUESTION_END.search(statement) for statement in statements)
 
 
 def lint_brief(text):
     found = sections(text)
     lang, body, problems = structure(found, BRIEF)
     goal, mode, issues, _, inputs, _, operation, done, returned = BRIEF[lang]
-    if not re.search(r'^\s*>\s*\S[^\n]*\n(?:\s*>[^\n]*\n)*(?:[ \t]*\n)?\s*(?:出典|Source)[:：]\s*\S',
-                     body.get(goal, '') + '\n', re.M):
+    quotation = GOAL_QUOTATION.search(body.get(goal, '') + '\n')
+    if not quotation:
         problems.append({'code': 'GOAL_QUOTE', 'expected': 'the user request in a block quote followed by the source line in the matching brief language'})
+    elif question_only_goal(quotation[0]):
+        problems.append({'code': 'GOAL_QUESTION_ONLY',
+                         'expected': 'quote the user instruction to perform the work, rather than a question alone'})
     routine, exploration = BRIEF_MODE[lang]
     mode_row = re.fullmatch(rf'(?:- )?({routine}|{exploration})[：:][ \t]*([^\s\n][^\n]*)', body.get(mode, ''))
     issue_text = body.get(issues, '')
@@ -827,7 +875,7 @@ def stop(message, cwd, state):
     if changed or ran or headed or state.get('completion_conditions') or CLAIM.search(message):
         problems = lint_report(message, cwd, since=since, state=state, repository=repository, runs=runs)
     else:
-        problems = prose_problems(message)
+        problems = prose_problems(message) + caveat_list_problems(message)
     counts = state.setdefault('conduct', {})
     if blocked := scope_stop(message, root or Path(cwd).resolve(), state):
         return blocked

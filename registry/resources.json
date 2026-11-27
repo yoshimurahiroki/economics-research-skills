@@ -2329,6 +2329,18 @@
         "data-intake-project"
       ]
     },
+    "project-storyline-exhibits": {
+      "source_path": "skills/project-work/templates/storyline-exhibits.md",
+      "resource_kind": "support"
+    },
+    "writing-paper-table": {
+      "source_path": "skills/econ-writing/templates/paper_table.py",
+      "resource_kind": "support"
+    },
+    "writing-paper-figure": {
+      "source_path": "skills/econ-writing/templates/paper_figure.py",
+      "resource_kind": "support"
+    },
     "japanese-check-tool": {
       "source_path": "harness/japanese_check.py",
       "resource_kind": "support"

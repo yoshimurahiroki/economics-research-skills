@@ -88,6 +88,17 @@ r-tinytex = "*"
 r-yaml = "*"
 openpyxl = ">=3.1.5,<4"
 feedparser = ">=6.0.11,<7"
+r-did = ">=2.5.1,<3"
+r-drdid = ">=1.4.1,<2"
+r-cvxr = ">=1.9.3,<2"
+r-lpsolveapi = ">=5.5.2.0_17.15,<6"
+r-pracma = ">=2.4.4,<3"
+r-rglpk = ">=0.6_5.1,<0.7"
+r-mvtnorm = ">=1.4_2,<2"
+r-foreach = ">=1.5.2,<2"
+r-latex2exp = ">=0.9.8,<0.10"
+r-matrixstats = ">=1.5.0,<2"
+r-ecosolver = ">=0.6.2,<0.7"
 
 [tool.pixi.pypi-dependencies]
 # Saved-result viewing and figure editing.
@@ -116,3 +127,5 @@ research-ui = "python -m marimo run harness/research_gallery.py"
 quarto-check = "quarto check --no-strict"
 check-pkg-config = "pkg-config --cflags --libs libxml-2.0"
 check-r-build-infra = "R -q -e 'library(curl); library(xml2); library(pbdZMQ); library(data.table); sessionInfo()'"
+# CRAN-only R packages without conda-forge builds; their dependencies are pinned above.
+r-cran-extras = "Rscript -e 'options(repos=\"https://cloud.r-project.org\"); for (p in c(\"TruncatedNormal\", \"HonestDiD\")) if (!requireNamespace(p, quietly=TRUE)) install.packages(p)'"

@@ -123,6 +123,10 @@ def select_request_route(root, prompt, *, continued=()):
                if re.search(pattern, prompt, re.I | re.S)]
     owners = {row[0] for row in matches}
     if len(owners) == 1:
+        if matches[0][0].startswith('project-work:'):
+            # A meeting or board request can also match ordinary progress
+            # management. Keep its more specific conditions in the same route.
+            return [matches[0][0], *dict.fromkeys(cid for row in matches for cid in row[1:])]
         return matches[0]
     return ['econ-workflow'] if boundary or owners else []
 
@@ -267,8 +271,20 @@ def select_reading_sections(routes, manifest, stage, role=None, reader_id=None, 
         seen.add(key)
     whole = {row['resource_id'] for row in result
              if routes['sections'][row['resource_id']][row['section_id']].get('whole_resource')}
-    return [row for row in result if row['resource_id'] not in whole
-            or routes['sections'][row['resource_id']][row['section_id']].get('whole_resource')]
+    # Several established rule IDs may refer to a single actual heading (or
+    # whole body). Deliver that range once, retaining every named rule.
+    ranges = {}
+    for row in result:
+        rid = row['resource_id']
+        locator = routes['sections'][rid][row['section_id']]
+        if rid in whole and not locator.get('whole_resource'):
+            continue
+        key = (rid, None if locator.get('whole_resource') else locator['heading'])
+        if key in ranges:
+            ranges[key]['rule_ids'] = list(dict.fromkeys(ranges[key]['rule_ids'] + row['rule_ids']))
+        else:
+            ranges[key] = row
+    return list(ranges.values())
 
 
 
@@ -422,6 +438,7 @@ def read_selected(routes, root, selector, *, layout='source', mode=None, conditi
     if selector in routes['rules']:
         active, selection = required_closure(routes, [selector], conditions, selector)
     else:
+        conditions = tuple(dict.fromkeys([*conditions, *routes.get('genre_conditions', {}).get(genre, ())]))
         default_profile = 'default-micro'
         if language:
             language_profile = {'ja': 'academic-ja', 'en': 'top-five-en'}[language]
@@ -1033,6 +1050,7 @@ def load_registry(root, layout='source'):
               'examples': resource_data.get('examples', {}),
               'aliases': op_data.get('aliases', {}), 'operations': [],
               'condition_definitions': op_data.get('conditions', {}),
+              'genre_conditions': op_data.get('genre_conditions', {}),
               'reading_stages': resource_data.get('reading_stages', {}),
               'registry_source_paths': names,
               'placements': {k: v for k, v in placement_data.items() if k not in ('schema_version', 'resources')}}
@@ -1324,6 +1342,9 @@ def output_genre(root, layout, *, genre=None, prompt=''):
     if not genre:
         genre = requested[1] if requested else next(
             (key for key, (pattern, _) in outputs['requested'].items() if re.search(pattern, prompt, re.I)), 'freeform')
+        if not requested and genre == 'freeform' and re.search(
+                r'スライド(?:を作|にして)|\binto a slide deck\b', prompt, re.I):
+            genre = 'seminar'
     if genre != 'freeform' and genre not in data['genres'] and genre not in data.get('outlets', {}):
         raise ValueError('Unknown genre: ' + genre)
     return dict(genre=genre, reference=outputs.get(genre) or outputs['requested'].get(genre, ('', outputs['document']))[1])
@@ -1405,6 +1426,9 @@ def main(argv=None, *, routes=None):
             output = output_genre(root, args.layout, genre=args.genre, prompt=prompt)
             output['language'] = output_language(args.language, args.manuscript_language, prompt)
             options.update(language=output['language'], genre=output['genre'])
+            if args.operation == 'econ-writing:convert' and re.search(r'研究サイトを作|\bresearch site\b', prompt, re.I):
+                options['conditions'] = list(dict.fromkeys([*args.condition, 'research_site_requested',
+                                                            'artifact_rendering_requested']))
         if outlet_context_needed and hook:
             context = reader if args.session else {}
             role = context.get('scope', 'research')

@@ -2,6 +2,7 @@
 """Generate and retrieve bounded, versioned economics knowledge units."""
 import argparse
 import ast
+from collections import Counter
 from contextlib import redirect_stdout
 import hashlib
 import importlib.util
@@ -72,6 +73,15 @@ ALIASES = (
     ('current account', '経常収支'), ('consumption', '消費'), ('exchange rate', '為替'),
     ('医師', '医療提供者'), ('処方', '診療'), ('炭素価格', '排出'),
     ('株式価値', '株主価値'),
+    ('physician', '医師'), ('doctor', '医師'), ('patient', '患者'),
+    ('prescription', '処方'), ('prescribing', '処方'), ('referral', '紹介'),
+    ('substitution', '代替'), ('restriction', '制約'), ('enforcement', '取締り'),
+    ('buyer', '買い手'), ('seller', '売り手'), ('supply', '供給'),
+    ('diversion ratio', 'diversion'), ('diversion ratio', '転換率'),
+    ('elasticity', '弾力性'), ('baseline', '基準期'), ('trend', 'トレンド'),
+    ('confounding', '交絡'), ('confounded', '交絡'), ('commuting', '通勤'),
+    ('measurement', '測定'), ('causal', '因果'), ('selection', '選択'),
+    ('income', '所得'), ('employment', '雇用'), ('population', '人口'),
 )
 
 
@@ -97,12 +107,12 @@ def contains_term(text, term):
         start = position + 1
 
 
-def lexical_words(text):
+def lexical_terms(text):
     """Normalize English inflections without conflating distinct concept labels."""
     stop = {'a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'can', 'do', 'does',
             'for', 'from', 'how', 'in', 'is', 'it', 'of', 'on', 'or', 'that',
             'the', 'their', 'to', 'under', 'using', 'what', 'when', 'which', 'with'}
-    words = set()
+    words = []
     for word in re.findall(r'[a-z0-9]+(?:-[0-9]+)?', text):
         if word in stop or len(word) < 2:
             continue
@@ -112,8 +122,12 @@ def lexical_words(text):
             word = word[:-2]
         elif len(word) > 3 and word.endswith('s') and not word.endswith(('ss', 'is', 'us')):
             word = word[:-1]
-        words.add(word)
+        words.append(word)
     return words
+
+
+def lexical_words(text):
+    return set(lexical_terms(text))
 
 
 def matched_jel_codes(query, codes):
@@ -159,6 +173,108 @@ def lexical_scores(query, texts):
         scores.append(score)
     return scores
 
+
+
+def normalized_text(text):
+    return unicodedata.normalize('NFKC', text).casefold()
+
+
+def query_groups(query, matched_labels):
+    """Use authored aliases and concepts as alternatives to a query term."""
+    words = lexical_words(query)
+    groups = {word: {word} for word in sorted(words)}
+    for segment in re.findall(r'[一-龯ぁ-ゖァ-ヺー]+', query):
+        if len(segment) > 1:
+            groups[segment] = {segment}
+    for left, right in ALIASES:
+        for source, target in ((left, right), (right, left)):
+            if not contains_term(query, source) and source not in words:
+                continue
+            groups.setdefault(source, {source}).add(target)
+            # A recognized Japanese term may be embedded in a longer query.
+            if not source.isascii():
+                for term, alternatives in groups.items():
+                    if source in term:
+                        alternatives.add(target)
+    # Reuse one additional lexical link (an English term, its translation, then a related term).
+    for alternatives in groups.values():
+        known = set(alternatives)
+        alternatives.update(target for left, right in ALIASES
+                            for source, target in ((left, right), (right, left)) if source in known)
+    for labels in matched_labels:
+        terms = [term for term in labels if contains_term(query, term)]
+        if terms:
+            groups.setdefault(max(terms, key=len), set()).update(labels)
+    return {term: sorted(values) for term, values in groups.items()}
+
+
+def section_index(body, title, path, digest):
+    """Index consecutive Markdown sections using the original body's line numbers."""
+    lines = body.splitlines()
+    headings = [(i, match.group(1).strip()) for i, line in enumerate(lines)
+                if (match := re.match(r'^#{2,6}\s+(.+?)\s*$', line))]
+    if not headings or headings[0][0] > 0:
+        # A unit's anchor precedes its title; retain that prefix with the first section.
+        if headings and not any(line.strip() and not line.startswith('<a ') for line in lines[:headings[0][0]]):
+            headings[0] = (0, headings[0][1])
+        else:
+            headings.insert(0, (0, title))
+    sections = []
+    for (start, heading), (end, _) in zip(headings, [*headings[1:], (len(lines), '')]):
+        text = '\n'.join(lines[start:end])
+        normalized = normalized_text(text)
+        counts = Counter(lexical_terms(normalized))
+        sections.append({'heading': heading, 'path': path, 'sha256': digest,
+                         'start_line': start + 1, 'end_line': end, 'text': text,
+                         'normalized': normalized, 'counts': counts,
+                         'length': max(1, sum(counts.values()) + len(re.findall(r'[一-龯ぁ-ゖァ-ヺー]', normalized)) / 3)})
+    return sections
+
+
+def section_scores(query, groups, sections):
+    """BM25 over section text, with alternatives counted once per query term."""
+    if not sections:
+        return []
+    average = sum(row['length'] for row in sections) / len(sections)
+    scores = [0.0] * len(sections)
+    matches = [set() for _ in sections]
+    for term, alternatives in groups.items():
+        def frequency(row):
+            return max((row['counts'].get(value, 0) if value.isascii() and value.isalnum()
+                        else row['normalized'].count(value) if contains_term(row['normalized'], value) else 0
+                        for value in alternatives), default=0)
+        frequencies = [frequency(row) for row in sections]
+        df = sum(value > 0 for value in frequencies)
+        weight = math.log(1 + (len(sections) - df + .5) / (df + .5))
+        for i, (row, count) in enumerate(zip(sections, frequencies)):
+            if count:
+                scores[i] += weight * count * 2.2 / (count + 1.2 * (.25 + .75 * row['length'] / average))
+                matches[i].add(term)
+    # Retain the existing compound Japanese matching (including partial words).
+    japanese = ' '.join(term for term in groups if not term.isascii())
+    if japanese:
+        for i, score in enumerate(lexical_scores(japanese, [row['normalized'] for row in sections])):
+            scores[i] += score / 4
+    return [(score, contains_term(normalized_text(row['heading']), query), found)
+            for score, row, found in zip(scores, sections, matches)]
+
+
+def section_locator(row, groups, matched):
+    lines = row['text'].splitlines()
+    terms = {value for term in (matched or groups) for value in groups[term]}
+    def relevance(line):
+        text = normalized_text(line)
+        return sum(contains_term(text, value) for value in terms)
+    scores = [relevance(line) for line in lines]
+    if lines and not any(scores):
+        scores = lexical_scores(' '.join(groups), [normalized_text(line) for line in lines])
+    position = max(range(len(lines)), key=lambda i: scores[i], default=0)
+    snippet = lines[position].strip() if lines else ''
+    hits = [normalized_text(snippet).find(term) for term in terms if contains_term(normalized_text(snippet), term)]
+    offset = max(0, min(hits, default=0) - 60)
+    return {**{key: row[key] for key in ('heading', 'path', 'sha256', 'start_line', 'end_line')},
+            'matched_terms': sorted(matched), 'snippet_line': row['start_line'] + position,
+            'snippet': snippet[offset:offset + 240]}
 
 def encoded(value):
     return (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + '\n').encode()
@@ -721,6 +837,7 @@ class Reader:
         self.digests = {}
         self.semantic_views = {}
         self._visible_concepts = None
+        self._search_sections = {}
         self.manifest = json.loads(self.read('manifest.json'))
         self.spec_version = self.manifest['spec_version']
         if self.spec_version not in (SPEC_VERSION, SEMANTIC_VERSION):
@@ -808,6 +925,18 @@ class Reader:
                 'manifest_sha256': self.digests['manifest.json'],
                 'catalog_sha256': self.manifest['catalog_sha256']}
 
+    def search_report(self):
+        report = self.report()
+        # The manifest identifies the indexed bodies. Report their aggregate
+        # size rather than sending hundreds of file records with every query.
+        indexed_paths = {self.manifest['units'][item]['path'] for item, sections in self._search_sections.items()
+                         if sections is not None and item in self.manifest['units']}
+        indexed = [row for row in report['files'] if row['path'] in indexed_paths]
+        if indexed:
+            report['files'] = [row for row in report['files'] if row['path'] not in indexed_paths]
+            report['body_index'] = {'files': len(indexed), 'bytes': sum(row['bytes'] for row in indexed)}
+        return report
+
     def domains(self):
         listing = json.loads(self.read('domains.json', self.manifest['domain_listing_sha256']))
         if listing['spec_version'] != self.spec_version:
@@ -817,7 +946,38 @@ class Reader:
             listing['domains'] = [row for row in listing['domains'] if row['domain'] in available]
         return {**listing, **self.report()}
 
-    def search(self, domain, query, limit, *, include_report=True):
+    def search_sections(self, item):
+        if item not in self._search_sections:
+            if item in self.external:
+                source = self.external[item]['value']
+                body, path, digest = source['body'], source['locator'], source['body_sha256']
+            else:
+                info = self.manifest['units'][item]
+                path, digest = info['path'], info['sha256']
+                try:
+                    body = self.read(path, digest).decode('utf-8')
+                except FileNotFoundError:
+                    self._search_sections[item] = None
+                    return None
+                except ValueError:
+                    if path not in self.digests or self.digests[path] == digest:
+                        raise
+                    self._search_sections[item] = None
+                    return None
+            self._search_sections[item] = section_index(body, self.metadata(item)['title'], path, digest)
+        return self._search_sections[item]
+
+    def search_plan(self, item):
+        if self.spec_version != SEMANTIC_VERSION:
+            return {'read_ids': [item]}
+        plan = self.plan([item])
+        return {'selected_ids': plan['selected_ids'], 'required_ids': plan['required_ids'],
+                'contract_ids': [contract['id'] for contract in plan['contracts']],
+                'unresolved_conditions': [edge['id'] for edge in plan['unresolved_conditions']],
+                'unavailable_ids': [row['id'] for row in plan['locators'] if not row['body_readable']],
+                'application_cycles': plan['application_cycles']}
+
+    def search(self, domain, query, limit, *, include_report=True, metadata_only=False):
         if not 1 <= limit <= 20 or not query.strip(): raise ValueError('Use a nonempty query and limit 1..20')
         normalized = unicodedata.normalize('NFKC', query).casefold()
         exact_ids = {term.upper() for term in re.findall(r'[a-z0-9]+(?:-[0-9]+)?', normalized)
@@ -883,13 +1043,108 @@ class Reader:
                             bool(matched_codes), primary > 0,
                             primary, defining, field_score),
                            {**u, 'matched_jel_codes': matched_codes}))
-        candidates = [u for rank, u in sorted(ranked, key=lambda row: (row[0], row[1]['id']), reverse=True)
-                      if any(rank)]
-        return {'domain': domain, 'query': query, 'candidates': candidates[:limit],
+        if metadata_only or exact_ids or exact_contract_ids or jel_matches:
+            candidates = [u for rank, u in sorted(ranked, key=lambda row: (row[0], row[1]['id']), reverse=True)
+                          if any(rank)]
+            search_details = {'search_mode': 'metadata', 'truncated': len(candidates) > limit}
+        else:
+            labels = [concept_labels[cid] for cid in matched_concepts]
+            candidates, search_details = self.rank_sections(normalized, ranked, labels, concept_labels, limit)
+        return {'domain': domain, 'query': query, 'candidates': candidates[:limit], **search_details,
                 'matched_concepts': list(matched_concepts.values()),
                 'matched_classifications': list(matched_classifications.values()),
                 'matched_jel_codes': sorted(jel_matches),
-                'truncated': len(candidates) > limit, **(self.report() if include_report else {})}
+                **(self.search_report() if include_report else {})}
+
+    def rank_sections(self, query, ranked, labels, concept_labels, limit):
+        groups = query_groups(query, labels)
+        expanded = ' '.join(dict.fromkeys(value for term, values in groups.items()
+                                          for value in values if value != term))
+        units = [unit for _, unit in ranked]
+        ids = {unit['id'] for unit in units}
+        sections, owners, unavailable = [], [], []
+        for unit in units:
+            rows = self.search_sections(unit['id'])
+            if rows is None:
+                unavailable.append(unit['id'])
+            else:
+                sections.extend(rows)
+                owners.extend([unit['id']] * len(rows))
+        best = {}
+        for row, item, (score, exact_heading, matched) in zip(sections, owners, section_scores(query, groups, sections)):
+            if score or exact_heading:
+                rank = (exact_heading, score)
+                if item not in best or rank > best[item][0]:
+                    best[item] = (rank, row, matched)
+        # The authored fields supply independent evidence about the actors,
+        # mechanism, measured outcomes and identification or implementation.
+        axes = {
+            'subject': [' '.join((u['title'], u['domain'], u['subdomain'],
+                                *(label for cid in u.get('concept_ids', []) for label in concept_labels.get(cid, [])))) for u in units],
+            'mechanism': [' '.join((u['topic'], u['use_when'])) for u in units],
+            'target': [' '.join((*u['inputs'], *u['outputs'])) for u in units],
+            'design': [' '.join((*u.get('contract_ids', []), u['use_when'], *u['inputs'])) for u in units],
+        }
+        def scaled(values):
+            peak = max(values, default=0) or 1
+            return {unit['id']: value / peak for unit, value in zip(units, values)}
+        axis_scores = {}
+        for axis, texts in axes.items():
+            texts = [normalized_text(text) for text in texts]
+            scores = lexical_scores(query, texts)
+            if expanded:
+                scores = [a + .6 * b for a, b in zip(scores, lexical_scores(expanded, texts))]
+            axis_scores[axis] = scaled(scores)
+        metadata = scaled([rank[3] + .2 * rank[5] for rank, _ in ranked])
+        body = scaled([best[u['id']][0][1] if u['id'] in best else 0 for u in units])
+        direct = {item: .65 * body[item] + .20 * metadata[item]
+                  + .15 * max(scores[item] for scores in axis_scores.values()) for item in ids}
+        related = {}
+        if self.spec_version == SEMANTIC_VERSION:
+            seeds = set(sorted(ids, key=lambda item: (-direct[item], item))[:min(6, limit)])
+            for edge in self.semantic('relations.json')['relations']:
+                if edge['type'] not in ('related', 'alternative_under'):
+                    continue
+                for source, target in ((edge['source'], edge['target']), (edge['target'], edge['source'])):
+                    if source in seeds and target in ids and direct[source] > 0:
+                        related.setdefault(target, []).append((direct[source], edge, source))
+        score = {item: direct[item] + .24 * max((value for value, _, _ in related.get(item, [])), default=0)
+                 for item in ids}
+        # Select the strongest answer first, then reward still-unrepresented
+        # query terms and authored search axes within the same result budget.
+        remaining = {item for item in ids if score[item] > 0 or item in best}
+        by_id = {unit['id']: unit for unit in units}
+        seen_terms, seen_axes, seen_domains = set(), set(), set()
+        selected = []
+        truncated = len(remaining) > limit
+        while remaining and len(selected) < limit:
+            def priority(item):
+                matched = best[item][2] if item in best else set()
+                axes = {axis for axis, scores in axis_scores.items() if scores[item] >= .65}
+                bonus = (.10 * len(matched - seen_terms) / max(1, len(groups))
+                         + .025 * len(axes - seen_axes)
+                         + .035 * (by_id[item]['domain'] not in seen_domains))
+                return (best[item][0][0] if item in best else False, score[item] + bonus, item)
+            item = max(remaining, key=priority)
+            remaining.remove(item)
+            unit = by_id[item]
+            axes = {axis for axis, scores in axis_scores.items() if scores[item] >= .65}
+            result = {**unit, 'match_axes': sorted(axes), 'plan': self.search_plan(item)}
+            seen_axes.update(axes)
+            seen_domains.add(unit['domain'])
+            if item in best:
+                _, row, matched = best[item]
+                result['matched_section'] = section_locator(row, groups, matched)
+                result['matched_section']['contract_ids'] = [cid for cid in unit.get('contract_ids', [])
+                                                             if cid in row['text']]
+                seen_terms.update(matched)
+            if item in related:
+                result['related_from'] = [{'id': source, 'relation_id': edge['id'], 'type': edge['type'],
+                                           'when': edge['when']} for _, edge, source in sorted(
+                                               related[item], key=lambda value: (-value[0], value[1]['id']))[:3]]
+            selected.append(result)
+        return selected, {'search_mode': 'body', 'body_unavailable_ids': sorted(unavailable),
+                          'truncated': truncated}
 
     def semantic(self, name):
         if self.spec_version != SEMANTIC_VERSION:
@@ -1433,7 +1688,7 @@ def main():
     sub = parser.add_subparsers(dest='action', required=True)
     sub.add_parser('build')
     sub.add_parser('domains')
-    s = sub.add_parser('search'); s.add_argument('--domain'); s.add_argument('--query', required=True, action='append', help='Repeat to rank each question separately'); s.add_argument('--limit', type=int, default=8)
+    s = sub.add_parser('search'); s.add_argument('--domain'); s.add_argument('--query', required=True, action='append', help='Repeat to rank each question separately'); s.add_argument('--limit', type=int, default=8); s.add_argument('--metadata-only', action='store_true', help='Search the compact metadata and concept indexes without reading bodies')
     r = sub.add_parser('read'); r.add_argument('ids', nargs='+')
     r.add_argument('--restore', action='store_true', help='Output saved full bodies without updating task outputs')
     r.add_argument('--as-sources', action='store_true', help='Output the original bodies in argument.source_catalog form')
@@ -1486,10 +1741,10 @@ def main():
         if a.action == 'domains': result = reader.domains()
         elif a.action == 'search':
             if len(a.query) == 1:
-                result = reader.search(a.domain, a.query[0], a.limit)
+                result = reader.search(a.domain, a.query[0], a.limit, metadata_only=a.metadata_only)
             else:
-                searches = [reader.search(a.domain, query, a.limit, include_report=False) for query in a.query]
-                result = {'searches': searches, **reader.report()}
+                searches = [reader.search(a.domain, query, a.limit, include_report=False, metadata_only=a.metadata_only) for query in a.query]
+                result = {'searches': searches, **reader.search_report()}
         elif a.action == 'concepts': result = reader.concepts(a.query, a.limit)
         elif a.action == 'relations': result = reader.relations(a.ids, a.type, parse_context(a.context))
         elif a.action == 'method':

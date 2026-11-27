@@ -1,12 +1,13 @@
 """Bounded citation discovery and local source-corpus analysis.
 
-The caller supplies existing source I/O owners; this module creates no database.
+The caller supplies existing source I/O owners; the derived cross-research index uses the exemplar FTS owner.
 """
 import hashlib
 import codecs
 import copy
 import json
 import math
+import os
 import re
 import subprocess
 import tempfile
@@ -1283,8 +1284,254 @@ def design_proposition(claim):
     return {'id': claim['document_id'] + ':' + claim['id'], 'dimensions': dimensions}
 
 
-def corpus(owner, spec, directory, reuse=None, *, as_of=None):
-    """Extract source passages and rank selected, attributed economic propositions."""
+def _corpus_text_owner():
+    directory = Path(__file__).resolve().parents[2] / 'econ-writing' / 'scripts'
+    if str(directory) not in sys.path:
+        sys.path.insert(0, str(directory))
+    import exemplars
+    return exemplars
+
+
+def _index_key(*parts):
+    return hashlib.sha256(json.dumps(parts, sort_keys=True, ensure_ascii=False,
+                                     separators=(',', ':')).encode()).hexdigest()
+
+
+def corpus_extraction_key(kind, raw_hash, options, context, extractor_version=EXTRACTOR_VERSION):
+    """Extraction identity independent of the research's document ID and bibliographic version."""
+    return _index_key(kind, raw_hash, options, context, extractor_version)
+
+
+class CorpusIndex:
+    """Derived cross-research search index; source records remain the owners of their claims."""
+
+    def __init__(self, path):
+        self.text = _corpus_text_owner()
+        self.db = self.text.connect_corpus_index(path)
+        self.db.executescript('''
+            create table if not exists corpus_sources(
+                alias text primary key, registration text not null, text_key text not null,
+                research_id text not null, source text not null);
+            create index if not exists corpus_sources_text on corpus_sources(text_key);
+            create index if not exists corpus_sources_registration on corpus_sources(registration);
+            create table if not exists corpus_registrations(
+                id text primary key, digest text not null, documents integer not null);
+            create table if not exists corpus_claims(
+                text_key text primary key, alias text not null, claim text not null);
+            create index if not exists corpus_claims_alias on corpus_claims(alias);
+        ''')
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.db.close()
+
+    def _complete_key(self, key):
+        row = self.db.execute('select extraction from corpus_texts where key=?', (key,)).fetchone()
+        return row is not None and bool(json.loads(row[0]).get('complete'))
+
+    def _searchable_key(self, key):
+        if self._complete_key(key):
+            return key
+        # A partial extraction still has usable search text. Preserve its quality
+        # flags and avoid re-running the same failed page extraction in each study.
+        row = self.db.execute('''select t.key from corpus_texts t where t.key glob ?
+            and exists (select 1 from corpus_pages p where p.key=t.key and length(p.text)>0)
+            order by t.key limit 1''', (key + ':*',)).fetchone()
+        return row[0] if row else None
+
+    def cached_extraction(self, key):
+        row = self.text.load_corpus_text(self.db, key)
+        if row is not None and row[1].get('complete'):
+            checked_page_rows(row[0])
+            return row
+        return None
+
+    def _store(self, key, pages, extraction):
+        # Partial page text is reusable for discovery, with the original quality flags;
+        # the canonical corpus extraction cache selects complete results.
+        if not extraction.get('complete'):
+            key += ':' + extraction_digest(extraction, pages)
+        elif self._complete_key(key):
+            # Independent retained records can differ (e.g. an OCR engine upgrade).
+            # Do not attach one record's locators to another record's derived text.
+            old_pages, old_extraction = self.text.load_corpus_text(self.db, key)
+            if extraction_digest(old_extraction, old_pages) != extraction_digest(extraction, pages):
+                key += ':' + extraction_digest(extraction, pages)
+        return key, self.text.store_corpus_text(self.db, key, pages, extraction)
+
+    @staticmethod
+    def _counts(**values):
+        return {**dict.fromkeys(('extracted', 'reused', 'indexed', 'unchanged'), 0), **values}
+
+    def _set_source(self, registration, key, source, claims):
+        alias = _index_key(registration, source['document_id'])
+        source['proposition_ids'] = []
+        # The original claim text is a search unit; returned coordinates always belong to its evidence page.
+        spans = []
+        self.db.execute('delete from corpus_claims where alias=?', (alias,))
+        if isinstance(claims, dict):
+            claims = [{'id': ident, 'claim': claim['claim'], 'evidence': [claim]}
+                      for ident, claim in claims.items()]
+        for claim in claims:
+            ident = source['document_id'] + ':' + claim['id']
+            evidence = [{k: e[k] for k in ('page', 'start', 'end')} for e in claim.get('evidence', [])]
+            if not evidence:
+                continue
+            spans.extend({**e, 'proposition_id': ident} for e in evidence)
+            row = {'id': ident, 'text': claim['claim'], 'evidence': evidence}
+            claim_key = 'claim:' + _index_key(alias, key, row)
+            self.text.store_corpus_text(self.db, claim_key, [page_text(1, row['text'], 'proposition')],
+                                        {'complete': True})
+            self.db.execute('insert into corpus_claims values(?,?,?)',
+                            (claim_key, alias, json.dumps(row, ensure_ascii=False)))
+        source['proposition_spans'] = spans
+        self.db.execute('insert or replace into corpus_sources values(?,?,?,?,?)',
+                        (alias, registration, key, source['research_id'], json.dumps(source, ensure_ascii=False)))
+
+    def _clear_registration(self, registration):
+        self.db.execute('delete from corpus_claims where alias in (select alias from corpus_sources where registration=?)',
+                        (registration,))
+        self.db.execute('delete from corpus_sources where registration=?', (registration,))
+
+    def register_corpus(self, path, expected_sha256=None, *, research_id=None):
+        path = Path(path).resolve()
+        research_id = str(research_id or path.parent)
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if expected_sha256 is not None and digest != expected_sha256:
+            raise ValueError('corpus source record hash differs from the adopted hash')
+        registration = _index_key('corpus', str(path), research_id)
+        prior = self.db.execute('select digest, documents from corpus_registrations where id=?', (registration,)).fetchone()
+        if prior and prior[0] == digest:
+            return self._counts(unchanged=prior[1])
+        record, _ = verified_corpus_record(path, digest)
+        counts = self._counts()
+        with self.db:
+            self._clear_registration(registration)
+            for doc in record['documents']:
+                if not doc.get('raw_sha256') or not doc.get('pages'):
+                    continue
+                checked_page_rows(doc['pages'])
+                key = corpus_extraction_key(doc['format'], doc['raw_sha256'], doc.get('extraction_options', {}),
+                                            doc.get('extraction_context', {}), doc.get('extractor_version'))
+                extraction = doc.get('extraction', {'complete': True, 'evidence_allowed': True})
+                key, inserted = self._store(key, doc['pages'], extraction)
+                counts['indexed'] += int(inserted)
+                counts['reused'] += int(not inserted)
+                source = {'document_id': doc['id'], 'research_id': research_id, 'record_path': str(path),
+                          'record_sha256': digest, 'path': doc.get('path'), 'paper_id': doc.get('paper_id'),
+                          'version': doc.get('version'), 'raw_sha256': doc['raw_sha256'],
+                          'extractor_version': doc.get('extractor_version'), 'format': doc['format']}
+                self._set_source(registration, key, source, doc.get('propositions', []))
+            self.db.execute('insert or replace into corpus_registrations values(?,?,?)',
+                            (registration, digest, len(record['documents'])))
+        return counts
+
+    def register_file(self, path, *, document_id=None, research_id=None, kind=None, version=None,
+                      options=None, context=None):
+        path = Path(path).resolve()
+        research_id = str(research_id or path.parent)
+        document_id = str(document_id or path.name)
+        if path.stat().st_size > MAX_BYTES:
+            raise ValueError('document exceeds size limit')
+        raw = path.read_bytes()
+        raw_hash = hashlib.sha256(raw).hexdigest()
+        kind = kind or {'.pdf': 'pdf', '.html': 'html', '.htm': 'html', '.xml': 'xml', '.jats': 'jats',
+                        '.vtt': 'vtt'}.get(path.suffix.lower(), 'text')
+        if kind in ('txt', 'md', 'qmd', 'tex'):
+            kind = 'text'
+        options = extraction_options(options)
+        context = {'source_url': None, 'content_type': None, 'expected_doi': None, **(context or {})}
+        key = corpus_extraction_key(kind, raw_hash, options, context)
+        registration = _index_key('file', str(path), research_id, document_id)
+        prior = self.db.execute('select digest from corpus_registrations where id=?', (registration,)).fetchone()
+        cached = self._searchable_key(key)
+        if prior and cached and prior[0] == _index_key(cached, version):
+            return self._counts(unchanged=1)
+        if not cached:
+            extraction = extract_source(raw, kind, options=options, **context)
+            pages = extraction.pop('pages')
+            extraction.pop('text')
+        with self.db:
+            if cached:
+                key, inserted = cached, False
+            else:
+                key, inserted = self._store(key, pages, extraction)
+            self._clear_registration(registration)
+            self._set_source(registration, key, {'document_id': document_id, 'research_id': research_id,
+                'path': str(path), 'version': version, 'raw_sha256': raw_hash,
+                'extractor_version': EXTRACTOR_VERSION, 'format': kind, 'record_path': None}, [])
+            self.db.execute('insert or replace into corpus_registrations values(?,?,1)', (registration, _index_key(key, version)))
+        return self._counts(extracted=int(not cached), reused=int(cached is not None), indexed=int(inserted))
+
+    @staticmethod
+    def _source_range(source, page, start, end):
+        result = {k: v for k, v in source.items() if k != 'proposition_spans'}
+        result['source_id'] = hashlib.sha256((source['document_id'] + '\0' + str(page)).encode()).hexdigest()
+        result['proposition_ids'] = sorted({e['proposition_id'] for e in source['proposition_spans']
+                                          if e['page'] == page and e['start'] < end and e['end'] > start})
+        return result
+
+    def search(self, queries, *, research_ids=None, limit=20, context_chars=250):
+        if isinstance(queries, str):
+            queries = [queries]
+        query_filter = ''
+        params = []
+        if research_ids:
+            query_filter = ' where research_id in (' + ','.join('?' for _ in research_ids) + ')'
+            params = list(research_ids)
+        by_text, aliases = {}, {}
+        for alias, key, source in self.db.execute('select alias,text_key,source from corpus_sources' + query_filter +
+                                                 ' order by research_id, alias', params):
+            aliases[alias] = (key, json.loads(source))
+            by_text.setdefault(key, []).append(aliases[alias][1])
+        claims = {key: (alias, json.loads(claim)) for key, alias, claim in
+                  self.db.execute('select text_key,alias,claim from corpus_claims') if alias in aliases}
+        if not by_text:
+            return []
+        hits = self.text.search_corpus_text(self.db, queries, keys=[*by_text, *claims], limit=limit,
+                                           context_chars=context_chars)
+        result = []
+        for hit in hits:
+            key = hit['key']
+            if key in claims:
+                alias, claim = claims[key]
+                page_key, source = aliases[alias]
+                pages, extraction = self.text.load_corpus_text(self.db, page_key)
+                for e in claim['evidence']:
+                    page = pages[e['page'] - 1]
+                    start, end = e['start'], e['end']
+                    if not 0 <= start < end <= len(page['text']):
+                        continue
+                    result.append({**{k: v for k, v in hit.items() if k not in ('key', 'text', 'page', 'start', 'end', 'locators', 'quality', 'text_sha256', 'matches')},
+                        'document_id': source['document_id'], 'page': page['page'], 'start': start, 'end': end,
+                        'text': page['text'][start:end], 'text_sha256': page['text_sha256'], 'quality': page['quality'],
+                        'locators': [loc for loc in page['locators'] if loc['start'] < end and loc['end'] > start],
+                        'evidence_allowed': page_evidence_allowed(extraction, page), 'match_kind': 'proposition',
+                        'proposition_ids': [claim['id']], 'matched_proposition': claim['text'],
+                        'sources': [self._source_range(source, page['page'], start, end)]})
+                    if len(result) >= limit:
+                        return result
+                continue
+            page, start, end = hit['page'], hit['start'], hit['end']
+            sources = [self._source_range(source, page, start, end) for source in by_text[key]]
+            extraction = json.loads(self.db.execute('select extraction from corpus_texts where key=?', (key,)).fetchone()[0])
+            result.append({**{k: v for k, v in hit.items() if k != 'key'},
+                'evidence_allowed': page_evidence_allowed(extraction, {'quality': hit['quality'], 'text': hit['text']}),
+                'document_id': sources[0]['document_id'], 'raw_sha256': sources[0]['raw_sha256'],
+                'sources': sources, 'match_kind': 'page',
+                'proposition_ids': sorted({ident for source in sources for ident in source['proposition_ids']})})
+            if len(result) >= limit:
+                break
+        return result
+
+
+def corpus(owner, spec, directory, reuse=None, *, as_of=None, index=None):
+    """Extract and rank propositions, sharing pages through an explicit index or ERS_CORPUS_INDEX."""
+    if index is None and os.environ.get('ERS_CORPUS_INDEX'):
+        with CorpusIndex(os.environ['ERS_CORPUS_INDEX']) as shared:
+            return corpus(owner, spec, directory, reuse, as_of=as_of, index=shared)
     required = {'query', 'documents', 'limit'}
     if not isinstance(spec, dict) or not required <= set(spec) or set(spec) - required - {'selection', 'search_priority'}:
         raise ValueError('corpus requires query, documents and limit, with optional selection')
@@ -1382,11 +1629,15 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
                     options.pop('video_checks', None)
                 same_original = False
         key = (doc['format'], raw_hash, json.dumps(options, sort_keys=True), json.dumps(context, sort_keys=True))
-        reused = key in old_extractions
+        index_key = corpus_extraction_key(doc['format'], raw_hash, options, context)
+        cached = index.cached_extraction(index_key) if index is not None and not missing and key not in old_extractions else None
+        reused = key in old_extractions or cached is not None
         if missing:
             page_rows = []
             extraction = {'document_validity': None, 'issues': ['original_missing'], 'complete': False,
                           'evidence_allowed': False}
+        elif cached is not None:
+            page_rows, extraction = copy.deepcopy(cached)
         elif reused:
             old = old_extractions[key]
             page_rows = copy.deepcopy(old['pages'])
@@ -1407,6 +1658,8 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
             raise ValueError('changed document or extraction requires explicit propositions, relations and uses')
         retain_pages(owner, directory, page_rows, ident)
         extraction_sha256 = extraction_digest(extraction, page_rows)
+        if index is not None and not missing and cached is None:
+            index._store(index_key, page_rows, extraction)
         history = copy.deepcopy(previous.get('extraction_history', []) if previous else [])
         if previous and previous.get('raw_sha256') is not None and extraction_sha256 != previous.get('extraction_sha256'):
             history.append({'extractor_version': previous.get('extractor_version'), 'raw_sha256': previous['raw_sha256'],
@@ -1800,6 +2053,8 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None):
     if priority_result is not None:
         record['search_priority'] = priority_result
     owner.save_record(directory, record)
+    if index is not None:
+        index.register_corpus(Path(directory) / 'source_record.json')
     return record
 
 

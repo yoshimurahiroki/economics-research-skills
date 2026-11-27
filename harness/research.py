@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import uuid
 import zipfile
 
@@ -381,51 +382,65 @@ def interruption_signals():
             signal.signal(signum, handler)
 
 
-def run_process(argv, *, cwd=None, env=None, observation=None, stdout_limit=65536,
-                complete_stdout=False, started=None):
-    """Drain both pipes with bounded diagnostics and stop the child group on interruption."""
-    observation = {} if observation is None else observation
-    streams = {'stdout': bytearray(), 'stderr': bytearray()}
-    counts = {'stdout': 0, 'stderr': 0}
-    log = bytearray()
-    process = subprocess.Popen(argv, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                               start_new_session=os.name == 'posix')
-    observation.update(launched=True, pid=process.pid, process_group=process.pid if os.name == 'posix' else None)
-    try:
-        if started is not None:
-            started(observation)
-        with selectors.DefaultSelector() as selector:
-            selector.register(process.stdout, selectors.EVENT_READ, 'stdout')
-            selector.register(process.stderr, selectors.EVENT_READ, 'stderr')
-            while selector.get_map():
-                for key, _ in selector.select():
-                    chunk = os.read(key.fileobj.fileno(), 65536)
-                    if not chunk:
-                        selector.unregister(key.fileobj)
-                        continue
-                    name = key.data
-                    counts[name] += len(chunk)
-                    buffer = streams[name]
-                    buffer.extend(chunk)
-                    limit = stdout_limit if name == 'stdout' else 65536
-                    if len(buffer) > limit:
-                        del buffer[:len(buffer) - limit]
-                    log.extend(chunk)
-                    if len(log) > 65536:
-                        del log[:len(log) - 65536]
-        process.wait()
-    except BaseException:
-        if os.name == 'posix':
-            try:
-                os.killpg(process.pid, signal.SIGTERM)
-            except ProcessLookupError:
-                pass
-        elif process.poll() is None:
-            process.terminate()
+class ProcessCapture:
+    """Read a child incrementally so the runner can service several children."""
+
+    def __init__(self, argv, *, cwd=None, env=None, observation=None, stdout_limit=65536,
+                 complete_stdout=False, started=None):
+        self.argv = argv
+        self.closed = False
+        self.observation = {} if observation is None else observation
+        self.stdout_limit = stdout_limit
+        self.complete_stdout = complete_stdout
+        self.streams = {'stdout': bytearray(), 'stderr': bytearray()}
+        self.counts = {'stdout': 0, 'stderr': 0}
+        self.log = bytearray()
+        self.selector = selectors.DefaultSelector()
         try:
-            process.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            process.kill()
+            self.process = subprocess.Popen(argv, cwd=cwd, env=env, stdout=subprocess.PIPE,
+                                            stderr=subprocess.PIPE, start_new_session=os.name == 'posix')
+        except BaseException:
+            self.selector.close()
+            raise
+        process = self.process
+        try:
+            self.observation.update(launched=True, pid=process.pid,
+                                    process_group=process.pid if os.name == 'posix' else None)
+            if started is not None:
+                started(self.observation)
+            self.selector.register(process.stdout, selectors.EVENT_READ, 'stdout')
+            self.selector.register(process.stderr, selectors.EVENT_READ, 'stderr')
+        except BaseException:
+            self.abort()
+            raise
+
+    def close(self):
+        if self.closed:
+            return
+        self.closed = True
+        self.selector.close()
+        self.process.stdout.close()
+        self.process.stderr.close()
+        count = sum(self.counts.values())
+        self.observation.update(returncode=self.process.returncode, log=self.log.decode('utf-8', errors='replace'),
+                                output_bytes=count, log_truncated=count > len(self.log))
+
+    def abort(self):
+        if self.closed:
+            return
+        process = self.process
+        try:
+            if os.name == 'posix':
+                try:
+                    os.killpg(process.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+            elif process.poll() is None:
+                process.terminate()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
         finally:
             if os.name == 'posix':
                 try:
@@ -433,16 +448,47 @@ def run_process(argv, *, cwd=None, env=None, observation=None, stdout_limit=6553
                 except ProcessLookupError:
                     pass
             process.wait()
+            self.close()
+
+    def poll(self, timeout=0):
+        for key, _ in self.selector.select(timeout):
+            chunk = os.read(key.fileobj.fileno(), 65536)
+            if not chunk:
+                self.selector.unregister(key.fileobj)
+                continue
+            name = key.data
+            self.counts[name] += len(chunk)
+            buffer = self.streams[name]
+            buffer.extend(chunk)
+            limit = self.stdout_limit if name == 'stdout' else 65536
+            if len(buffer) > limit:
+                del buffer[:len(buffer) - limit]
+            self.log.extend(chunk)
+            if len(self.log) > 65536:
+                del self.log[:len(self.log) - 65536]
+        if self.selector.get_map() or self.process.poll() is None:
+            return None
+        self.close()
+        if self.complete_stdout and self.counts['stdout'] > self.stdout_limit:
+            fail('Command response exceeds the supported size: ' + str(self.argv[0]))
+        return subprocess.CompletedProcess(self.argv, self.process.returncode,
+            self.streams['stdout'].decode('utf-8', errors='replace'),
+            self.streams['stderr'].decode('utf-8', errors='replace'))
+
+
+def run_process(argv, *, cwd=None, env=None, observation=None, stdout_limit=65536,
+                complete_stdout=False, started=None):
+    """Drain both pipes with bounded diagnostics and stop the child group on interruption."""
+    capture = ProcessCapture(argv, cwd=cwd, env=env, observation=observation,
+                             stdout_limit=stdout_limit, complete_stdout=complete_stdout, started=started)
+    try:
+        while True:
+            result = capture.poll(0.1)
+            if result is not None:
+                return result
+    except BaseException:
+        capture.abort()
         raise
-    finally:
-        process.stdout.close()
-        process.stderr.close()
-        observation.update(returncode=process.returncode, log=log.decode('utf-8', errors='replace'),
-                           output_bytes=sum(counts.values()), log_truncated=sum(counts.values()) > len(log))
-    if complete_stdout and counts['stdout'] > stdout_limit:
-        fail('Command response exceeds the supported size: ' + str(argv[0]))
-    return subprocess.CompletedProcess(argv, process.returncode,
-        streams['stdout'].decode('utf-8', errors='replace'), streams['stderr'].decode('utf-8', errors='replace'))
 
 
 def load(root, store):
@@ -728,7 +774,7 @@ def validate(root, manifest, profile=None):
         fail('Stages must be a nonempty list')
     by_id = {}
     for s in stages:
-        if not isinstance(s, dict) or set(s) - {'id', 'inputs', 'depends', 'outputs', 'argv', 'env', 'inherit_env', 'executables', 'render', 'select', 'when', 'checks', 'grid_meta', 'learn', 'runtime', 'reviewed_results', 'adaptive', 'final'}:
+        if not isinstance(s, dict) or set(s) - {'id', 'inputs', 'depends', 'outputs', 'argv', 'env', 'inherit_env', 'executables', 'render', 'select', 'when', 'checks', 'grid_meta', 'learn', 'runtime', 'reviewed_results', 'adaptive', 'final', 'resources'}:
             fail('Invalid stage fields')
         key = s.get('id', '')
         if not NAME.fullmatch(key) or key in by_id:
@@ -754,6 +800,12 @@ def validate(root, manifest, profile=None):
             output_paths.append(p)
         if len(set(output_paths)) != len(output_paths) or any(a in b.parents for a in output_paths for b in output_paths):
             fail('Output paths must be distinct files')
+        if 'resources' in s:
+            resources = s['resources']
+            if ('argv' not in s or not isinstance(resources, dict) or set(resources) - {'cpus', 'memory_mb'}
+                    or type(resources.get('cpus', 1)) is not int or resources.get('cpus', 1) < 1
+                    or type(resources.get('memory_mb', 0)) is not int or resources.get('memory_mb', 0) < 0):
+                fail('Stage resources require a command, positive CPU count and nonnegative memory MiB')
         validate_checks(s)
         if sum(k in s for k in ('argv', 'render', 'select', 'adaptive')) != 1:
             fail('Choose argv, render, select or adaptive for each stage')
@@ -1596,8 +1648,98 @@ def recovery_attempt(root, tasks, prefix, parent, profile, stage_id, evidence):
     return attempt
 
 
-def run(root, store, manifest, parent=None, retry_failed=None, retry_reason=None, retry_evidence=None, profile=None):
+def available_resources(device, requested_workers, memory_per_worker_mb, minimum_memory_mb):
+    if device not in ('cpu', 'gpu') or type(requested_workers) is not int or requested_workers < 1:
+        fail('Device and positive requested worker count are required')
+    if (type(memory_per_worker_mb) is not int or memory_per_worker_mb < 0
+            or type(minimum_memory_mb) is not int or minimum_memory_mb < 0):
+        fail('Memory requirements must be nonnegative MiB')
+    cpus = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count()
+    if cpus is None or cpus < 1:
+        fail('Available CPU count cannot be established')
+    quota_path = Path('/sys/fs/cgroup/cpu.max')
+    if quota_path.is_file():
+        quota, period = quota_path.read_text().split()
+        if quota != 'max':
+            cpus = min(cpus, max(1, int(quota)//int(period)))
+    available = None
+    meminfo = Path('/proc/meminfo')
+    if meminfo.is_file():
+        fields = dict(line.split(':', 1) for line in meminfo.read_text().splitlines() if ':' in line)
+        if 'MemAvailable' in fields:
+            available = int(fields['MemAvailable'].split()[0])*1024
+    limit = Path('/sys/fs/cgroup/memory.max'); used = Path('/sys/fs/cgroup/memory.current')
+    if limit.is_file() and used.is_file() and limit.read_text().strip() != 'max':
+        remaining = max(0, int(limit.read_text())-int(used.read_text()))
+        available = remaining if available is None else min(available, remaining)
+    if available is None:
+        try:
+            available = os.sysconf('SC_AVPHYS_PAGES') * os.sysconf('SC_PAGE_SIZE')
+        except (AttributeError, OSError, ValueError):
+            pass
+    if minimum_memory_mb or memory_per_worker_mb:
+        if available is None:
+            fail('Available memory cannot be established')
+        if available < minimum_memory_mb*1024*1024:
+            fail('Available memory is below the requested minimum')
+    workers = min(requested_workers, cpus)
+    if memory_per_worker_mb:
+        workers = min(workers, available//(memory_per_worker_mb*1024*1024))
+    if workers < 1:
+        fail('Available memory cannot support one requested worker')
+    return {'device': device, 'available_cpus': cpus, 'available_memory_bytes': available,
+            'minimum_memory_mb': minimum_memory_mb, 'memory_per_worker_mb': memory_per_worker_mb,
+            'requested_workers': requested_workers, 'bounded_workers': workers}
+
+
+WORKER_THREAD_VARS = ('RESEARCH_WORKERS', 'OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS',
+                      'MKL_NUM_THREADS', 'NUMEXPR_NUM_THREADS', 'VECLIB_MAXIMUM_THREADS',
+                      'BLIS_NUM_THREADS', 'JULIA_NUM_THREADS')
+
+
+def worker_environment(environment, enabled):
+    return {name: '1' for name in WORKER_THREAD_VARS if enabled and name not in environment}
+
+
+def stage_resources(stage, memory_per_worker_mb):
+    """Estimate the slots used by declared inner workers and numerical thread pools."""
+    environment = {name: os.environ.get(name) for name in stage.get('inherit_env', [])}
+    environment.update(stage.get('env', {}))
+    def count(name):
+        value = environment.get(name) or '1'
+        # OpenMP permits comma-separated nested thread counts.
+        values = value.split(',')
+        if any(not item.strip().isdigit() or int(item) < 1 for item in values):
+            fail('Declare a positive numerical thread count for parallel execution: ' + name)
+        return math.prod(int(item) for item in values)
+    threads = max(count(name) for name in WORKER_THREAD_VARS[1:])
+    requirement = count('RESEARCH_WORKERS') * threads
+    declared = stage.get('resources', {})
+    cpus = declared.get('cpus', requirement)
+    if cpus < requirement:
+        fail('Stage CPU allocation is smaller than its worker/thread settings: ' + stage['id'])
+    return cpus, declared.get('memory_mb', memory_per_worker_mb) * 1024 * 1024
+
+
+def run(root, store, manifest, parent=None, retry_failed=None, retry_reason=None, retry_evidence=None,
+        profile=None, *, workers=None, memory_per_worker_mb=0, minimum_memory_mb=0):
     stages = validate(root, manifest, profile)
+    bounded = workers is not None or memory_per_worker_mb or minimum_memory_mb
+    if bounded or any('resources' in stage for stage in stages):
+        resources = available_resources('cpu', 1 if workers is None else workers,
+                                        0, minimum_memory_mb)
+        worker_limit = resources['bounded_workers']
+        cpu_limit = resources['available_cpus']
+        memory_limit = resources['available_memory_bytes']
+        if type(memory_per_worker_mb) is not int or memory_per_worker_mb < 0:
+            fail('Memory requirements must be nonnegative MiB')
+        costs = {stage['id']: stage_resources(stage, memory_per_worker_mb)
+                 for stage in stages if 'argv' in stage}
+        for sid, (cpus, memory) in costs.items():
+            if cpus > cpu_limit or (memory and (memory_limit is None or memory > memory_limit)):
+                fail('Available resources cannot support stage: ' + sid)
+    else:
+        worker_limit, cpu_limit, memory_limit, costs = 1, 1, None, {}
     by_id = {stage['id']: stage for stage in stages}
     protected = {stage['id']: set() for stage in stages}
     for selector in stages:
@@ -1625,6 +1767,12 @@ def run(root, store, manifest, parent=None, retry_failed=None, retry_reason=None
         if retry_failed:
             fail('Retry requires the state store that recorded the failure: ' + str(store))
         call(root, store, 'init')
+    if worker_limit > 1:
+        saved_state = json.loads((root / store).read_text())
+        limit = saved_state.get('limits', {}).get('max_active')
+        if limit is not None:
+            running = sum(task['status'] == 'running' for task in saved_state['tasks'].values())
+            worker_limit = min(worker_limit, max(1, limit - running))
     selected, results, excluded = {}, {}, set()
     stopped_signum = None
     prefix = 'research-' + manifest['pipeline'] + '-' + (profile + '-' if profile is not None else '')
@@ -1659,20 +1807,21 @@ def run(root, store, manifest, parent=None, retry_failed=None, retry_reason=None
         call(root, store, 'transition', task_id, 'completed')
         return load(root, store)[task_id]
 
-    for stage in stages:
+    def run_stage(stage):
+        nonlocal stopped_signum
         sid = stage['id']
         if stopped_signum is not None:
             results[sid] = {'status': 'blocked', 'reason': 'Pipeline interrupted', 'signal': stopped_signum}
-            continue
+            return
         if 'when' in stage:
             w = stage['when']
             if w['stage'] not in selected:
                 results[sid] = {'status': 'blocked', 'reason': 'selector incomplete'}
-                continue
+                return
             decision = read_json(selected[w['stage']]['paths'][w['output']])
             if decision['selected'] != w['equals']:
                 results[sid] = {'status': 'skipped', 'selector': selected[w['stage']]['id'], 'selected': decision['selected']}
-                continue
+                return
         selection = protocol(root, stage) if 'select' in stage else None
         failed_candidates = {}
         if selection:
@@ -1685,7 +1834,7 @@ def run(root, store, manifest, parent=None, retry_failed=None, retry_reason=None
         failed_stages = {stage['select']['candidates'][name]['stage'] for name in failed_candidates} if selection else set()
         if any(dep not in selected and dep not in failed_stages for dep in stage['depends']):
             results[sid] = {'status': 'blocked', 'reason': 'dependency incomplete'}
-            continue
+            return
         deps = {(d, n): selected[d]['paths'][n] for d, names in stage['depends'].items() if d in selected for n in names}
         try:
             stage = execution_stage(root, stage, deps)
@@ -1693,12 +1842,12 @@ def run(root, store, manifest, parent=None, retry_failed=None, retry_reason=None
                 fail('Candidate or its ancestor references a held-out input')
         except (ValueError, OSError, KeyError, TypeError) as exc:
             results[sid] = {'status': 'blocked', 'reason': str(exc)}
-            continue
+            return
         stale = [f'{d}:{n}' for d, names in stage.get('reviewed_results', {}).items()
                  for n, digest in names.items() if (d, n) not in deps or state.digest(deps[(d, n)]) != digest]
         if stale:
             results[sid] = {'status': 'blocked', 'reason': 'Reviewed result changed: ' + ', '.join(stale)}
-            continue
+            return
         consumes = []
         tasks = load(root, store)
         for d, names in stage['depends'].items():
@@ -1718,6 +1867,8 @@ def run(root, store, manifest, parent=None, retry_failed=None, retry_reason=None
                               json.dumps(r['definition_versions'], sort_keys=True)) for r in consumes}
         try:
             environment = execution_environment(root, stage)
+            defaults = worker_environment(environment, bounded and 'argv' in stage)
+            environment.update(defaults)
             executable = resolve_executable(stage['argv'][0], environment) if 'argv' in stage else None
             executables = {name: resolve_executable(name, environment) for name in stage.get('executables', [])}
             runtime_identity = None
@@ -1725,13 +1876,15 @@ def run(root, store, manifest, parent=None, retry_failed=None, retry_reason=None
                 runtime_identity = probe_runtime(root, stage, environment, executable)
         except (ValueError, OSError) as exc:
             results[sid] = {'status': 'blocked', 'reason': str(exc)}
-            continue
+            return
         signature = {'stage': {k: v for k, v in stage.items() if k != 'learn'},
                      'environment_sha256': environment_hashes(environment),
                      'executable': executable,
                      'runner_sha256': state.digest(Path(__file__)),
                      'state_sha256': state.digest(Path(state.__file__)),
                      'state_io_sha256': state.digest(Path(state.gate.__file__))}
+        if defaults:
+            signature['worker_environment'] = defaults
         if 'final' in stage:
             chosen = read_json(root / stage['final']['protocol'])
             signature['final_holdout'] = {name:state.digest(root/name) for name in chosen['holdout']}
@@ -1755,10 +1908,10 @@ def run(root, store, manifest, parent=None, retry_failed=None, retry_reason=None
             task_id, task = match
             mapping = task['outputs']['research:outputs']['value']
             accept(stage, task_id, task, mapping, 'reused', selection, failed_stages)
-            continue
+            return
         if retry_failed and sid not in retry_stages:
             results[sid] = {'status': 'skipped', 'reason': 'Outside retry scope; no current output to reuse'}
-            continue
+            return
         pending = [(k, t) for k, t in tasks.items() if k.startswith(prefix + sid + '-') and t.get('parent') == parent and t['status'] in {'running', 'blocked'}
                    and t.get('outputs', {}).get('research:signature', {}).get('value', {}).get('profile') == profile]
         if pending:
@@ -1766,7 +1919,7 @@ def run(root, store, manifest, parent=None, retry_failed=None, retry_reason=None
             if (not state.constraints_current(root, tasks, task)
                     or task.get('blocked_reason') in {'permission', 'user_hold'}):
                 results[sid] = {'status': 'blocked', 'task': task_id, 'reason': 'Resolve the recorded hold before resuming'}
-                continue
+                return
             prepared = task['outputs'].get('research:prepared', {})
             execution = task['outputs'].get('research:execution', {})
             matching = any(k == task_id for k, _ in previous)
@@ -1777,11 +1930,11 @@ def run(root, store, manifest, parent=None, retry_failed=None, retry_reason=None
                 if task['status'] == 'running':
                     call(root, store, 'transition', task_id, 'blocked', '--reason', 'interrupted', '--next', 'Reconcile the unfinished command and its actual return')
                 results[sid] = {'status': 'blocked', 'task': task_id, 'reason': 'Reconcile the unfinished command and its actual return'}
-                continue
+                return
             if (state.input_changes(root, task) or state.context_changes(root, task)
                     or not state.constraints_current(root, tasks, task) or not state.consumed_current(root, tasks, task)):
                 results[sid] = {'status': 'blocked', 'task': task_id, 'reason': 'Reconcile changed inputs, context, holds or dependencies'}
-                continue
+                return
             saved = prepared['value'] if prepared else {**receipt, 'execution_sha256': execution['version']}
             generation = '.agents/research/' + manifest['pipeline'] + '/' + task_id
             gen = root / path(root, generation, exists=False)
@@ -1795,12 +1948,12 @@ def run(root, store, manifest, parent=None, retry_failed=None, retry_reason=None
                     or execution.get('value', {}).get('returncode') != 0
                     or any(not target.is_file() for target in destinations.values())):
                 results[sid] = {'status': 'blocked', 'task': task_id, 'reason': 'Reconcile missing or changed terminal evidence'}
-                continue
+                return
             for target in destinations.values():
                 path(root, target.relative_to(root).as_posix())
             if any(state.digest(target) != saved['hashes'][name] for name, target in destinations.items()):
                 results[sid] = {'status': 'blocked', 'task': task_id, 'reason': 'Reconcile changed prepared outputs'}
-                continue
+                return
             output_checks(stage, destinations)
             if task['status'] == 'running':
                 call(root, store, 'transition', task_id, 'blocked', '--reason', 'interrupted', '--next', 'Resume the completed stage return')
@@ -1809,7 +1962,7 @@ def run(root, store, manifest, parent=None, retry_failed=None, retry_reason=None
                 call(root, store, 'output', task_id, 'research:prepared', '--kind', 'object', '--value', json.dumps(saved))
             task = publish_prepared(task_id, source, gen, saved)
             accept(stage, task_id, task, saved['outputs'], 'recovered', selection, failed_stages)
-            continue
+            return
         if 'final_holdout' in signature:
             consumed_holdout = any(
                 t.get('outputs',{}).get('research:signature',{}).get('value',{}).get('final_holdout') == signature['final_holdout']
@@ -1817,7 +1970,7 @@ def run(root, store, manifest, parent=None, retry_failed=None, retry_reason=None
                 for t in tasks.values())
             if consumed_holdout:
                 results[sid] = {'status':'blocked', 'reason':'Held-out data have already been evaluated; adopt a fresh holdout for a changed search'}
-                continue
+                return
         failures = [(k, t) for k, t in previous if t['status'] == 'failed'
                     and not t.get('outputs', {}).get('research:execution', {}).get('value', {}).get('interrupted')
                     and not state.changed(root, {p: t['consumed_inputs'][p] for p in stage['inputs']})
@@ -1829,16 +1982,16 @@ def run(root, store, manifest, parent=None, retry_failed=None, retry_reason=None
             recorded = task.get('outputs', {}).get('research:execution', {}).get('value', {})
             if type(recorded.get('returncode')) is not int and recorded.get('launched') is not False:
                 results[sid] = {'status': 'blocked', 'task': task_id, 'reason': 'Reconcile the missing command return before retrying'}
-                continue
+                return
         retry = retry_failed == sid and bool(retry_attempt or failures)
         if retry_failed == sid and not retry:
             results[sid] = {'status': 'blocked', 'reason': 'No matching failure; use JSON evidence to identify a repaired attempt'}
-            continue
+            return
         if failures and not retry:
             task_id, task = max(failures, key=lambda item: item[1]['updated'])
             error = task.get('outputs', {}).get('research:execution', {}).get('value', {}).get('error', 'Previous terminal failure')
             results[sid] = {'status': 'failed', 'task': task_id, 'error': error}
-            continue
+            return
         task_id = prefix + sid + '-' + uuid.uuid4().hex
         generation = '.agents/research/' + manifest['pipeline'] + '/' + task_id
         gen = root / path(root, generation, exists=False)
@@ -1846,7 +1999,9 @@ def run(root, store, manifest, parent=None, retry_failed=None, retry_reason=None
         destinations = {name: work / target for name, target in stage['outputs'].items()}
         mapping = {n: (gen / stage['outputs'][n]).relative_to(root).as_posix() for n in destinations}
         required = [json.dumps({'role': n, 'kind': 'file', 'target': p}) for n, p in mapping.items()]
-        args = ['add', task_id, '--owner', 'research-runner', '--scope', gen.parent.relative_to(root).as_posix(), '--next', 'Execute the adopted stage']
+        args = ['add', task_id, '--owner', 'research-runner',
+                '--scope', gen.relative_to(root).as_posix(), '--scope', work.relative_to(root).as_posix(),
+                '--next', 'Execute the adopted stage']
         if parent:
             args += ['--parent', parent]
         for item in required:
@@ -1907,9 +2062,9 @@ def run(root, store, manifest, parent=None, retry_failed=None, retry_reason=None
                     fail('Invalid placeholder in argv')
                 argv[0] = executable['path']
                 execution['argv'] = argv
-                proc = run_process(argv, cwd=work, env=environment, observation=execution,
-                    started=lambda observed: call(root, store, 'output', task_id, 'research:execution',
-                                                  '--kind', 'object', '--value', json.dumps(observed)))
+                proc = yield (argv, {'cwd': work, 'env': environment, 'observation': execution,
+                    'started': lambda observed: call(root, store, 'output', task_id, 'research:execution',
+                                                    '--kind', 'object', '--value', json.dumps(observed))})
                 returncode = proc.returncode
                 call(root, store, 'output', task_id, 'research:execution', '--kind', 'object', '--value', json.dumps(execution))
                 if returncode:
@@ -1983,6 +2138,96 @@ def run(root, store, manifest, parent=None, retry_failed=None, retry_reason=None
                     work.unlink()
                 elif work.exists():
                     shutil.rmtree(work)
+    # All state transitions and output adoption run in the owning thread. Each stage
+    # suspends only while its independent child process is executing.
+    waiting = list(stages)
+    active = {}
+
+    def advance(generator, result=None, error=None):
+        try:
+            return generator.throw(error) if error is not None else generator.send(result)
+        except StopIteration:
+            return None
+
+    def complete(generator, capture):
+        try:
+            result = capture.poll()
+        except (ValueError, OSError) as exc:
+            capture.abort()
+            advance(generator, error=exc)
+            return True
+        if result is None:
+            return False
+        advance(generator, result)
+        return True
+
+    def fits(stage):
+        cpus, memory = costs.get(stage['id'], (1, 0))
+        occupied = [costs.get(sid, (1, 0)) for sid in active]
+        return (len(active) < worker_limit and sum(c for c, _ in occupied) + cpus <= cpu_limit
+                and (memory_limit is None or sum(m for _, m in occupied) + memory <= memory_limit))
+
+    try:
+        while waiting or active:
+            if stopped_signum is not None:
+                break
+            progressed = False
+            for sid, (generator, capture) in list(active.items()):
+                if complete(generator, capture):
+                    del active[sid]
+                    progressed = True
+                if stopped_signum is not None:
+                    break
+            if stopped_signum is not None:
+                break
+            for stage in list(waiting):
+                if not set(stage['depends']) <= results.keys():
+                    continue
+                concurrent = worker_limit > 1 and 'argv' in stage and not {'learn', 'final'}.intersection(stage)
+                if not concurrent and active:
+                    break
+                if concurrent and not fits(stage):
+                    continue
+                waiting.remove(stage)
+                generator = run_stage(stage)
+                request = advance(generator)
+                progressed = True
+                if request is not None:
+                    argv, kwargs = request
+                    if concurrent:
+                        try:
+                            capture = ProcessCapture(argv, **kwargs)
+                        except (ValueError, OSError, KeyboardInterrupt) as exc:
+                            advance(generator, error=exc)
+                        else:
+                            active[stage['id']] = (generator, capture)
+                    else:
+                        try:
+                            result = run_process(argv, **kwargs)
+                        except (ValueError, OSError, KeyboardInterrupt) as exc:
+                            advance(generator, error=exc)
+                        else:
+                            advance(generator, result)
+                if stopped_signum is not None or len(active) >= worker_limit:
+                    break
+            if not progressed and active:
+                time.sleep(0.01)
+    except KeyboardInterrupt as exc:
+        stopped_signum = getattr(exc, 'signum', signal.SIGINT)
+    finally:
+        for sid, (generator, capture) in active.items():
+            # The currently executing process may have finished just before a signal.
+            if sid not in results:
+                capture.abort()
+                if stopped_signum is not None:
+                    advance(generator, error=ResearchInterrupted(stopped_signum))
+                else:
+                    generator.close()
+    if stopped_signum is not None:
+        for stage in stages:
+            results.setdefault(stage['id'], {'status': 'blocked', 'reason': 'Pipeline interrupted',
+                                             'signal': stopped_signum})
+    results = {stage['id']: results[stage['id']] for stage in stages}
     return results, any(row['status'] in {'failed', 'blocked'} and key not in excluded
                         for key, row in results.items() if not retry_failed or key in retry_stages)
 
@@ -2003,6 +2248,9 @@ def main(argv=None):
     parser.add_argument('--retry-failed', help='ID of the terminally failed stage to retry')
     parser.add_argument('--retry-reason', help='Reason that the specific retry is justified')
     parser.add_argument('--retry-evidence', help='Root-relative file recording the actual repair or transient evidence')
+    parser.add_argument('--workers', type=int, help='Maximum number of concurrent numerical stages')
+    parser.add_argument('--memory-per-worker-mb', type=int, default=0, help='Default memory allocation per stage in MiB')
+    parser.add_argument('--minimum-memory-mb', type=int, default=0, help='Minimum available memory in MiB')
     parser.add_argument('--require-output', action='append', default=[], metavar='STAGE:NAME',
                         help='Require the named output of a completed stage in this run')
     parser.add_argument('manifest')
@@ -2020,7 +2268,9 @@ def main(argv=None):
                 fail('A retry requires its stage, reason and saved evidence')
             path(root, args.retry_evidence)
         with interruption_signals():
-            result, failed = run(root, args.store, manifest, args.parent, args.retry_failed, args.retry_reason, args.retry_evidence, args.profile)
+            result, failed = run(root, args.store, manifest, args.parent, args.retry_failed, args.retry_reason, args.retry_evidence, args.profile,
+                                 workers=args.workers, memory_per_worker_mb=args.memory_per_worker_mb,
+                                 minimum_memory_mb=args.minimum_memory_mb)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     if any('signal' in row for row in result.values()):
         return 128 + next(row['signal'] for row in result.values() if 'signal' in row)

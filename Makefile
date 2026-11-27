@@ -1,5 +1,5 @@
 # Explicit project operations.
-.PHONY: check curate export slop-update status exemplars help prepare-pixi sync lexicon-deps setup-extensions register-kernels format clean r-install r-plan build-paper build-slides quarto-html qmd-pdf slides-pdf quarto-pdf quarto-reveal
+.PHONY: check check-plan curate export slop-update status exemplars help prepare-pixi sync lexicon-deps setup-extensions register-kernels format clean r-install r-plan build-paper build-slides quarto-html qmd-pdf slides-pdf quarto-pdf quarto-reveal
 
 PIXI ?= pixi
 PIXI_RUN = $(PIXI) run --locked
@@ -35,6 +35,7 @@ help:
 	@echo "Verification and delivery"
 	@echo "check: generated entries, hook tests, JSON parsing and slop calibration"
 	@echo "check also runs the academic literature, revision and manuscript unittest suite."
+	@echo "check-plan: show cached and pending stages without running checks."
 	@echo "Isolated check: set CHECK_PIXI_MANIFEST to the existing pyproject.toml and CHECK_NLTK_DATA to a shared model cache."
 	@echo "Deno comes from the active Pixi environment. Set CHECK_DENO to select its executable."
 	@echo "export: regenerate and check the source distribution"
@@ -139,6 +140,10 @@ unexport PROJECT
 curate:
 	$(PIXI_PYTHON) harness/research_curation.py curate --root "$$CURATION_PROJECT"
 
+check-plan: export CHECK_PY = $(CHECK_PYTHON)
+check-plan:
+	@python3 harness/check_cache.py plan
+
 check: PIXI_PYTHON = $(CHECK_PYTHON)
 check: export CHECK_PY = $(CHECK_PYTHON)
 check: SHELL := ./harness/promotion.py
@@ -147,30 +152,7 @@ check:
 	result_file=$$(mktemp "$(CHECK_RESULT).XXXXXX"); trap 'rm -f -- "$$result_file"' EXIT; \
 	if python3 scripts/export_project.py --generate-entries >/dev/null && python3 scripts/export_project.py --generate-manifest >/dev/null \
 	  && python3 harness/check_cache.py warm \
-	  && { python3 harness/check_cache.py hit-all || { true \
-	  && { python3 harness/check_cache.py hit export || { $(PIXI_PYTHON) scripts/export_project.py --check && python3 harness/check_cache.py save export; }; } \
-	  && { python3 harness/check_cache.py hit hook-tests || { env -u ERS_HARNESS_ROLE $(PIXI_PYTHON) -I -c 'import sys,runpy; sys.path.insert(0,"."); runpy.run_path("hooks/test_check.py", run_name="__main__")' && python3 harness/check_cache.py save hook-tests; }; } \
-	  && { python3 harness/check_cache.py hit conduct-tests || { env -u ERS_HARNESS_ROLE $(PIXI_PYTHON) -I hooks/test_conduct.py && python3 harness/check_cache.py save conduct-tests; }; } \
-	  && { python3 harness/check_cache.py hit academic-tests || { $(PIXI_PYTHON) -m unittest discover -s harness/tests -p 'test_*.py' && python3 harness/check_cache.py save academic-tests; }; } \
-	  && { python3 harness/check_cache.py hit explore || { $(PIXI_PYTHON) harness/research_task.py explore --check && python3 harness/check_cache.py save explore; }; } \
-	  && { python3 harness/check_cache.py hit board || { $(PIXI_PYTHON) harness/project_board.py check && python3 harness/check_cache.py save board; }; } \
-	  && { python3 harness/check_cache.py hit json || { $(PIXI_PYTHON) -c 'import json; from pathlib import Path; [json.loads(path.read_text()) for directory in ("registry", "quality") for path in sorted(Path(directory).glob("*.json"))]' && python3 harness/check_cache.py save json; }; } \
-	  && { python3 harness/check_cache.py hit regulated-prose || { $(PIXI_PYTHON) harness/regulated_prose.py --check && python3 harness/check_cache.py save regulated-prose; }; } \
-	  && { python3 harness/check_cache.py hit japanese || { python3 harness/japanese_check.py && python3 harness/check_cache.py save japanese; }; } \
-	  && { python3 harness/check_cache.py hit claim-record || { $(PIXI_PYTHON) harness/check_claim_record.py && python3 harness/check_cache.py save claim-record; }; } \
-	  && { python3 harness/check_cache.py hit data-intake || { $(PIXI_PYTHON) harness/check_data_intake.py && python3 harness/check_cache.py save data-intake; }; } \
-	  && { python3 harness/check_cache.py hit figures || { $(PIXI_PYTHON) harness/check_figures.py && python3 harness/check_cache.py save figures; }; } \
-	  && { python3 harness/check_cache.py hit dashboard || { $(PIXI_PYTHON) harness/check_dashboard.py && python3 harness/check_cache.py save dashboard; }; } \
-	  && { python3 harness/check_cache.py hit empirical-analysis || { $(PIXI_PYTHON) harness/check_empirical_analysis.py && python3 harness/check_cache.py save empirical-analysis; }; } \
-	  && { python3 harness/check_cache.py hit empirical-study || { $(PIXI_PYTHON) harness/check_empirical_study.py && python3 harness/check_cache.py save empirical-study; }; } \
-	  && { python3 harness/check_cache.py hit formulation || { $(PIXI_PYTHON) harness/check_formulation.py && python3 harness/check_cache.py save formulation; }; } \
-	  && { python3 harness/check_cache.py hit publication || { $(PIXI_PYTHON) harness/check_research_publication.py && python3 harness/check_cache.py save publication; }; } \
-	  && { python3 harness/check_cache.py hit publication-curation || { $(PIXI_PYTHON) harness/check_research_publication.py --curation && python3 harness/check_cache.py save publication-curation; }; } \
-	  && { python3 harness/check_cache.py hit replication || { $(PIXI_PYTHON) harness/check_replication_and_tasks.py && python3 harness/check_cache.py save replication; }; } \
-	  && { python3 harness/check_cache.py hit promotion-test || { $(PIXI_PYTHON) harness/tests/test_promotion.py && python3 harness/check_cache.py save promotion-test; }; } \
-	  && { python3 harness/check_cache.py hit exemplars || { $(PIXI_PYTHON) skills/econ-writing/scripts/test_exemplars.py && python3 harness/check_cache.py save exemplars; }; } \
-	  && { python3 harness/check_cache.py hit templates || { $(PIXI_PYTHON) -I skills/econ-design/templates/test_simulate_model.py && python3 harness/check_cache.py save templates; }; } \
-	  && { python3 harness/check_cache.py hit task-board || { $(PIXI_PYTHON) harness/research_task.py board --check && python3 harness/check_cache.py save task-board; }; }; }; }; then \
+	  && python3 harness/check_cache.py run-misses; then \
 		result=0; printf '%s\n' 'make check: passed' > "$$result_file"; \
 	else \
 		result=$$?; printf 'make check: failed (exit %s)\n' "$$result" > "$$result_file"; \

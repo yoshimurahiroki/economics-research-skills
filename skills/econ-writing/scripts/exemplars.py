@@ -45,6 +45,7 @@ import statistics
 import tempfile
 import unicodedata
 from collections import Counter
+from contextlib import nullcontext
 from functools import lru_cache
 from itertools import pairwise
 from pathlib import Path
@@ -85,6 +86,33 @@ def project_library_path(value=None):
     return path
 
 
+def _create_trigram_index(db, table, column):
+    index = table + '_fts'
+    try:
+        db.executescript(f'''
+            create virtual table if not exists {index} using fts5(
+                {column}, content='{table}', content_rowid='rowid', tokenize='trigram');
+            create trigger if not exists {table}_insert after insert on {table} begin
+                insert into {index}(rowid, {column}) values(new.rowid, new.{column});
+            end;
+            create trigger if not exists {table}_delete after delete on {table} begin
+                insert into {index}({index}, rowid, {column}) values('delete', old.rowid, old.{column});
+            end;
+            create trigger if not exists {table}_update after update on {table} begin
+                insert into {index}({index}, rowid, {column}) values('delete', old.rowid, old.{column});
+                insert into {index}(rowid, {column}) values(new.rowid, new.{column});
+            end;''')
+    except sqlite3.OperationalError as exc:
+        db.close()
+        if 'no such module' in str(exc) or 'no such tokenizer' in str(exc):
+            raise SystemExit('SQLite with FTS5 and the trigram tokenizer is required.') from exc
+        raise
+
+
+def _literal_fts_expression(terms):
+    return ' OR '.join('"' + term.replace('"', '""') + '"' for term in terms)
+
+
 def connect(path):
     path = Path(path).resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -112,25 +140,7 @@ def connect(path):
         create table if not exists exemplar_meta(key text primary key, value text);''')
     if 'genre' not in {row[1] for row in db.execute('pragma table_info(docs)')}:
         db.execute("alter table docs add column genre text not null default ''")
-    try:
-        db.executescript('''
-            create virtual table if not exists units_fts using fts5(
-                text, content='units', content_rowid='rowid', tokenize='trigram');
-            create trigger if not exists units_insert after insert on units begin
-                insert into units_fts(rowid, text) values(new.rowid, new.text);
-            end;
-            create trigger if not exists units_delete after delete on units begin
-                insert into units_fts(units_fts, rowid, text) values('delete', old.rowid, old.text);
-            end;
-            create trigger if not exists units_update after update on units begin
-                insert into units_fts(units_fts, rowid, text) values('delete', old.rowid, old.text);
-                insert into units_fts(rowid, text) values(new.rowid, new.text);
-            end;''')
-    except sqlite3.OperationalError as exc:
-        db.close()
-        if 'no such module' in str(exc) or 'no such tokenizer' in str(exc):
-            raise SystemExit('SQLite with FTS5 and the trigram tokenizer is required.') from exc
-        raise
+    _create_trigram_index(db, 'units', 'text')
     with db:
         if not db.execute("select 1 from exemplar_meta where key='search_index'").fetchone():
             db.execute("insert into units_fts(units_fts) values('rebuild')")
@@ -143,6 +153,152 @@ def connect(path):
                 store_sentences(db, doc, seq, lang, kind, text)
             db.execute("insert into exemplar_meta values('sentence_index','v1')")
     return db
+
+
+def connect_corpus_index(path):
+    """Open the full-page text cache, stored beside the writing exemplar library."""
+    path = Path(path).expanduser().resolve()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(path, timeout=60)
+    db.execute('pragma foreign_keys=on')
+    db.executescript('''
+        create table if not exists corpus_texts(
+            key text primary key, extraction text not null);
+        create table if not exists corpus_pages(
+            key text not null references corpus_texts(key) on delete cascade,
+            page integer not null, text text not null, searchable text not null,
+            attributes text not null, unique(key, page));''')
+    _create_trigram_index(db, 'corpus_pages', 'searchable')
+    return db
+
+
+def _corpus_search_text(text):
+    # Layout whitespace can split a phrase across several lines or cells.
+    return ' '.join(text.casefold().split())
+
+
+def store_corpus_text(db, key, pages, extraction):
+    """Store a shared extraction once, retaining each canonical page and its metadata."""
+    with (nullcontext() if db.in_transaction else db):
+        added = db.execute('insert or ignore into corpus_texts values(?,?)',
+                           (key, json.dumps(extraction, ensure_ascii=False))).rowcount
+        if not added:
+            return False
+        db.executemany('insert into corpus_pages values(?,?,?,?,?)',
+                       ((key, p['page'], p['text'], _corpus_search_text(p['text']),
+                         json.dumps({k: v for k, v in p.items() if k not in ('text', 'page')},
+                                    ensure_ascii=False)) for p in pages))
+    return True
+
+
+def load_corpus_text(db, key):
+    """Return the saved canonical pages and extraction metadata for this key."""
+    row = db.execute('select extraction from corpus_texts where key=?', (key,)).fetchone()
+    if row is None:
+        return None
+    pages = [{**json.loads(attrs), 'page': page, 'text': text}
+             for page, text, attrs in db.execute(
+                 'select page,text,attributes from corpus_pages where key=? order by page', (key,))]
+    return pages, json.loads(row[0])
+
+
+def _corpus_offsets(text, spans):
+    """Map case-folded, space-normalized ranges back to exact Unicode page offsets."""
+    # Mapping covers the endpoints of matched phrases; avoid retaining an offset
+    # for every character of a long page (HTML/JATS can contain an entire article).
+    boundaries = sorted({point for start, end in spans for point in (start, end - 1)})
+    offsets = {}
+    position, previous_end, index = 0, None, 0
+    for token in re.finditer(r'\S+', text):
+        if previous_end is not None:
+            if boundaries[index] == position:
+                offsets[position] = (previous_end, token.start())
+                index += 1
+                if index == len(boundaries):
+                    break
+            position += 1
+        for raw, char in enumerate(token.group(), token.start()):
+            width = len(char.casefold())
+            while index < len(boundaries) and boundaries[index] < position + width:
+                offsets[boundaries[index]] = (raw, raw + 1)
+                index += 1
+            if index == len(boundaries):
+                break
+            position += width
+        if index == len(boundaries):
+            break
+        previous_end = token.end()
+    return [(offsets[start][0], offsets[end-1][1]) for start, end in spans]
+
+
+def search_corpus_text(db, queries, *, keys=None, limit=20, context_chars=250):
+    """Find full-page literal phrases, ranked by term coverage and FTS5 BM25.
+
+    The returned text and locators refer to original page offsets. A page hit
+    holds a bounded window around the first match; page_matched_queries
+    records other terms on the same page, outside the returned window.
+    """
+    if isinstance(queries, str):
+        queries = [queries]
+    terms = {}
+    for query in queries:
+        normalized = _corpus_search_text(query)
+        if normalized:
+            terms.setdefault(normalized, query)
+    if not terms or limit <= 0:
+        return []
+    if context_chars < 0:
+        raise ValueError('context_chars must be nonnegative')
+    keys = list(dict.fromkeys(keys)) if keys is not None else None
+    if keys == []:
+        return []
+    scope = '' if keys is None else ' and p.key in (' + ','.join('?' for _ in keys) + ')'
+    params = keys or []
+    coverage = '+'.join('(instr(p.searchable,?)>0)' for _ in terms)
+    long_terms = [t for t in terms if len(t) >= 3]
+    short_terms = [t for t in terms if len(t) < 3]
+    matches = {}
+    sort = ' order by coverage desc,score,p.key,p.page limit ?'
+    if long_terms:
+        matches.update((row[0], (-row[1], *row[2:])) for row in db.execute(
+            f'''select p.rowid,({coverage}) as coverage,bm25(corpus_pages_fts) as score,p.key,p.page
+                from corpus_pages p join corpus_pages_fts on corpus_pages_fts.rowid=p.rowid
+                where corpus_pages_fts match ?{scope}{sort}''',
+            [*terms, _literal_fts_expression(long_terms), *params, limit]) if row[1])
+    if short_terms:
+        condition = ' or '.join('instr(p.searchable,?)>0' for _ in short_terms)
+        for row in db.execute(
+                f'''select p.rowid,({coverage}) as coverage,0.0 as score,p.key,p.page
+                    from corpus_pages p where ({condition}){scope}{sort}''',
+                [*terms, *short_terms, *params, limit]):
+            matches.setdefault(row[0], (-row[1], *row[2:]))
+    results = []
+    for rowid, rank in sorted(matches.items(), key=lambda row: row[1])[:limit]:
+        key, page, text, searchable, attrs = db.execute(
+            'select key,page,text,searchable,attributes from corpus_pages where rowid=?',
+            (rowid,)).fetchone()
+        # Locate phrases in the returned pages; search itself uses the index.
+        found = []
+        for term, query in terms.items():
+            position = searchable.find(term)
+            if position >= 0:
+                found.append((position, position + len(term), query))
+        found.sort()
+        spans = _corpus_offsets(text, [(start, end) for start, end, _ in found])
+        first_start, first_end = spans[0]
+        start = max(0, first_start - context_chars)
+        end = min(len(text), first_end + context_chars)
+        hits = [{'query': query, 'start': a, 'end': b}
+                for (_, _, query), (a, b) in zip(found, spans) if start <= a and b <= end]
+        attributes = json.loads(attrs)
+        results.append({'key': key, 'page': page, 'start': start, 'end': end, 'text': text[start:end],
+                        'matched_queries': [hit['query'] for hit in hits],
+                        'page_matched_queries': [query for _, _, query in found], 'matches': hits,
+                        'text_sha256': attributes.get('text_sha256'), 'quality': attributes.get('quality'),
+                        'locators': [loc for loc in attributes.get('locators', [])
+                                     if loc['start'] < end and loc['end'] > start],
+                        'bm25': rank[1]})
+    return results
 
 
 _FORM_SLOT = re.compile(r'\{[\w-]+\}')
@@ -839,7 +995,7 @@ def candidates(args, db):
     long_terms, short_terms = [t for t in terms if len(t) >= 3], [t for t in terms if len(t) < 3]
     scored = []
     if long_terms:
-        expression = ' OR '.join('"' + term.replace('"', '""') + '"' for term in long_terms)
+        expression = _literal_fts_expression(long_terms)
         scored = db.execute(select + ',bm25(units_fts)' + source +
                             ' join units_fts on units_fts.rowid=u.rowid' + sql + ' and units_fts match ?',
                             [*params, expression]).fetchall()

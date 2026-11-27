@@ -1,0 +1,216 @@
+"""Series tickets and brief generation for the delegation CLI."""
+
+import csv
+import importlib.util
+import io
+import json
+from pathlib import Path, PurePosixPath
+import re
+import subprocess
+import sys
+from itertools import combinations
+
+COLUMNS = ('package', 'stage', 'title', 'files', 'tests', 'depends')
+STATE_COLUMNS = ('package', 'state', 'pid', 'attempt', 'exit', 'started', 'ended', 'reason')
+IDENTIFIER = re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]*')
+
+
+def split_list(value):
+    return [item.strip() for item in value.split(';') if item.strip()]
+
+
+def owned_paths(row):
+    paths = []
+    for value in split_list(row['files']):
+        path = PurePosixPath(value)
+        if path.is_absolute() or '..' in path.parts or '\\' in value or not path.parts:
+            raise ValueError(f"{row['package']}: use ERS-relative file paths: {value}")
+        paths.append(path)
+    return paths
+
+
+def load_packages(directory):
+    """Read and validate a complete series before a package is selected."""
+    table = Path(directory) / 'packages.tsv'
+    raw = table.read_bytes()
+    if b'\r' in raw:
+        raise ValueError(f'{table}: use LF line endings (CRLF found)')
+    reader = csv.DictReader(io.StringIO(raw.decode('utf-8')), delimiter='\t', strict=True)
+    if tuple(reader.fieldnames or ()) != COLUMNS:
+        raise ValueError(f'{table}: expected columns {", ".join(COLUMNS)}')
+    rows = {}
+    ownership = {}
+    for row in reader:
+        if None in row or any(value is None for value in row.values()):
+            raise ValueError(f'{table}:{reader.line_num}: expected {len(COLUMNS)} fields')
+        row = {key: value.strip() for key, value in row.items()}
+        package = row['package']
+        if not IDENTIFIER.fullmatch(package) or package in rows:
+            raise ValueError(f'{table}:{reader.line_num}: invalid or duplicate package {package!r}')
+        if not row['stage'] or not row['title']:
+            raise ValueError(f'{package}: stage and title are required')
+        if not row['tests']:
+            raise ValueError(f'{package}: tests is empty; name the acceptance command')
+        ownership[package] = owned_paths(row)
+        rows[package] = row
+    for left, right in combinations(rows, 2):
+        if rows[left]['stage'] != rows[right]['stage']:
+            continue
+        for a in ownership[left]:
+            for b in ownership[right]:
+                if a == b or a in b.parents or b in a.parents:
+                    raise ValueError(f'stage {rows[left]["stage"]}: {left} ({a}) overlaps {right} ({b})')
+    for package, row in rows.items():
+        for dependency in split_list(row['depends']):
+            if dependency not in rows:
+                raise ValueError(f'{package}: unknown dependency {dependency}')
+    visited, active = set(), set()
+
+    def visit(package):
+        if package in active:
+            raise ValueError(f'{package}: circular dependency')
+        if package not in visited:
+            active.add(package)
+            for dependency in split_list(rows[package]['depends']):
+                visit(dependency)
+            active.remove(package)
+            visited.add(package)
+
+    for package in rows:
+        visit(package)
+    return rows
+
+
+def occupied(directory):
+    if directory.exists() or directory.is_symlink():
+        return True
+    # The flat layout used package IDs such as R1-prompt.md in the parent.
+    pattern = re.compile(re.escape(directory.name) + r'[0-9]+(?:[a-z])?-prompt\.md')
+    return directory.parent.is_dir() and any(pattern.fullmatch(path.name) for path in directory.parent.iterdir())
+
+
+def new_series(directory):
+    directory = Path(directory).absolute()
+    if not IDENTIFIER.fullmatch(directory.name):
+        raise ValueError(f'invalid series name: {directory.name}')
+    if occupied(directory):
+        number = 2
+        while occupied(directory.with_name(f'{directory.name}-{number}')):
+            number += 1
+        raise ValueError(f'{directory} already used; available: {directory.name}-{number}')
+    directory.mkdir(parents=True)
+    for name in ('impl', 'reports', 'status'):
+        (directory / name).mkdir()
+    (directory / 'packages.tsv').write_text('\t'.join(COLUMNS) + '\n', encoding='utf-8')
+    return directory
+
+
+def find_repo(directory):
+    """Locate the ERS worktree associated with this series, not the CLI checkout."""
+    directory = Path(directory).resolve()
+    for ancestor in (directory, *directory.parents):
+        for candidate in (ancestor / 'ers', ancestor):
+            if (candidate / 'hooks/conduct.py').is_file() and (candidate / 'runtime/HANDOFF.md').is_file():
+                return candidate
+    raise ValueError(f'ERS worktree not found for {directory}; supply --repo')
+
+
+def load_conduct(repo):
+    location = repo / 'hooks/conduct.py'
+    spec = importlib.util.spec_from_file_location('delegate_conduct', location)
+    if spec is None or spec.loader is None:
+        raise ValueError(f'cannot load {location}')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def render_brief(directory, package, repo=None):
+    directory = Path(directory).resolve()
+    rows = load_packages(directory)
+    if package not in rows:
+        raise ValueError(f'unknown package: {package}')
+    row = rows[package]
+    repo = Path(repo).resolve() if repo is not None else find_repo(directory)
+    conduct = load_conduct(repo)
+    plan = directory / f'{package}.md'
+    common = directory / 'common.md'
+    sources = ([common] if common.is_file() else []) + [plan]
+    bodies = {}
+    known = set().union(*map(set, conduct.BRIEF.values()))
+    for source in sources:
+        seen = set()
+        for name, body in conduct.sections(source.read_text(encoding='utf-8')):
+            if name in known:
+                if name in seen:
+                    raise ValueError(f'{source}: duplicate section {name}')
+                seen.add(name)
+                bodies[name] = body
+    language = next((lang for lang, names in conduct.BRIEF.items() if names[0] in bodies), None)
+    if language is None:
+        raise ValueError(f'{plan}: supply a Goal or its Japanese counterpart')
+    names = conduct.BRIEF[language]
+    goal, _, _, _, inputs, scope, operation, done, returned = names
+    required = [name for name in names if name not in (scope, returned)]
+    missing = [name for name in required if not bodies.get(name)]
+    if missing:
+        raise ValueError(f'{plan}: missing sections: {", ".join(missing)}')
+    if set(bodies) - set(names):
+        raise ValueError(f'{plan}: use one brief language')
+    impl = directory / 'impl' / package
+    progress = directory / f'{package}-progress.md'
+    report = directory / 'reports' / f'{package}.md'
+    tests = row['tests']
+    dependencies = split_list(row['depends'])
+    paths = [repo / path for path in owned_paths(row)] + [impl, progress, report]
+    bodies[scope] = '\n'.join(f'- `{path}`' for path in paths)
+    bodies[inputs] += '\n\n' + '\n'.join(f'- `{source}`' for source in sources)
+    if dependencies:
+        bodies[inputs] += '\n' + '\n'.join(
+            f'- `{directory / "reports" / (dep + ".md")}`' for dep in dependencies)
+    if language == 'ja':
+        bodies[goal] += f'\n\n{package}：{row["title"]}'
+        steps = [
+            f'`{repo}` で `{tests}` を実行し、出力を `{impl / "tests.log"}` に保存する。',
+            f'マイルストーンごとに `- HH:MM | いまやっていること | 分かったこと | 次に分かること` の形の1行を `{progress}` の末尾に書く。時刻は環境のタイムゾーンに従う。',
+            f'報告を `{report}` に書く。']
+
+        bodies[done] += f'\n- 作業票のテストが終了コード0で終わり、`{report}` がある。'
+        return_path = f'`{report}`、`runtime/REPORT.md` の形式。'
+    else:
+        bodies[goal] += f'\n\n{package}: {row["title"]}'
+        steps = [
+            f'Run `{tests}` in `{repo}` and save the output to `{impl / "tests.log"}`.',
+            f'Append milestone progress to `{progress}` using the environment time zone.',
+            f'Write the report to `{report}`.']
+
+        bodies[done] += f'\n- The ticket test exits 0 and `{report}` exists.'
+        return_path = f'`{report}`, in the form of `runtime/REPORT.md`.'
+    previous = re.findall(r'^([0-9]+)\. ', bodies[operation], re.M)
+    start = int(previous[-1]) + 1 if previous else 1
+    bodies[operation] += '\n' + '\n'.join(f'{i}. {step}' for i, step in enumerate(steps, start))
+    bodies[returned] = return_path + ('\n' + bodies[returned] if bodies.get(returned) else '')
+    return '\n\n'.join(f'## {name}\n{bodies[name]}' for name in names) + '\n'
+
+
+def brief(directory, package, repo=None):
+    directory = Path(directory).resolve()
+    repo = Path(repo).resolve() if repo is not None else find_repo(directory)
+    text = render_brief(directory, package, repo)
+    target = directory / f'{package}-prompt.md'
+    for path in (directory / 'impl' / package, directory / 'reports', directory / 'status'):
+        path.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding='utf-8')
+    print(target, flush=True)
+    return subprocess.run([sys.executable, str(repo / 'hooks/conduct.py'), 'brief', str(target)],
+                          cwd=repo).returncode
+
+
+def status(directory):
+    directory = Path(directory)
+    if not directory.is_dir():
+        raise ValueError(f'series directory not found: {directory}')
+    print('\t'.join(STATE_COLUMNS))
+    for path in sorted((directory / 'status').glob('*.json')):
+        record = json.loads(path.read_text(encoding='utf-8'))
+        print('\t'.join('' if record[key] is None else str(record[key]) for key in STATE_COLUMNS))

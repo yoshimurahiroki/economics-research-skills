@@ -2390,6 +2390,31 @@
         "research-sources",
         "equity-sources"
       ]
+    },
+    "docs-ai-delegation": {
+      "source_path": "docs/ai/delegation.md",
+      "resource_kind": "rule"
+    },
+    "harness-delegate": {
+      "source_path": "harness/delegate.py",
+      "resource_kind": "support"
+    },
+    "harness-delegate-gate": {
+      "source_path": "harness/delegate_gate.py",
+      "resource_kind": "support"
+    },
+    "harness-delegate-run": {
+      "source_path": "harness/delegate_run.py",
+      "resource_kind": "support"
+    },
+    "harness-delegate-ticket": {
+      "source_path": "harness/delegate_ticket.py",
+      "resource_kind": "support"
+    },
+    "harness-register-changes": {
+      "source_path": "harness/register_changes.py",
+      "resource_kind": "support",
+      "source_distribution_only": true
     }
   },
   "sections": {
@@ -2663,28 +2688,28 @@
         "whole_resource": true
       },
       "establish-the-argument-from-the-research": {
-        "whole_resource": true
+        "heading": "W1. Argument sheet"
       },
       "design-the-papers-argument": {
-        "whole_resource": true
+        "heading": "W2. Section plan"
       },
       "compose-the-requested-section": {
         "heading": "W3. Compose section by section"
       },
       "choose-and-explain-descriptive-exhibits": {
-        "whole_resource": true
+        "heading": "W4. Exhibits"
       },
       "example-draw-an-already-calculated-group-share": {
-        "whole_resource": true
+        "heading": "W4. Exhibits"
       },
       "connect-the-prose": {
-        "whole_resource": true
+        "heading": "W3. Compose section by section"
       },
       "revise-the-integrated-manuscript": {
-        "whole_resource": true
+        "heading": "W5. Integrate and revise"
       },
       "execute-the-paragraph-architecture": {
-        "whole_resource": true
+        "heading": "W5. Integrate and revise"
       },
       "versioned-editorial-revision": {
         "heading": "Versioned editorial revision"
@@ -3712,40 +3737,40 @@
         "heading": "Run the weekly research meeting"
       },
       "connect-the-current-case": {
-        "whole_resource": true
+        "heading": "P2. Project decision"
       },
       "complete-the-assigned-contribution": {
-        "whole_resource": true
+        "heading": "P5. Contribute"
       },
       "manage-the-case": {
-        "whole_resource": true
+        "heading": "P6. Manage: work and allocation"
       },
       "resources-and-dates": {
-        "whole_resource": true
+        "heading": "P7. Manage: changes, dates and recovery"
       },
       "change-and-recovery": {
-        "whole_resource": true
+        "heading": "P7. Manage: changes, dates and recovery"
       },
       "discussion-and-interviews": {
-        "whole_resource": true
+        "heading": "P8. Manage: discussion, contact, artifacts and handover"
       },
       "contact-drafts": {
-        "whole_resource": true
+        "heading": "P8. Manage: discussion, contact, artifacts and handover"
       },
       "artifacts-and-integration": {
-        "whole_resource": true
+        "heading": "P8. Manage: discussion, contact, artifacts and handover"
       },
       "outcomes-and-handover": {
-        "whole_resource": true
+        "heading": "P8. Manage: discussion, contact, artifacts and handover"
       },
       "all": {
         "whole_resource": true
       },
       "define-the-task": {
-        "whole_resource": true
+        "heading": "P3. Clarify"
       },
       "write-the-execution-prompt": {
-        "whole_resource": true
+        "heading": "P4. Prompt"
       }
     },
     "policy-codex-agent-lead": {
@@ -3993,25 +4018,31 @@
         "whole_resource": true
       },
       "generate-articles-and-slides-from-results": {
-        "whole_resource": true
+        "heading": "S4. Results-based materials"
       },
       "compose-a-talk": {
-        "whole_resource": true
+        "heading": "S1. Talk plan"
       },
       "compose-a-research-site": {
-        "whole_resource": true
+        "heading": "S5. Other documents"
       },
       "render-the-requested-artifact": {
-        "whole_resource": true
+        "heading": "S6. Render and read"
       },
       "execute-paragraph-and-argument-contracts": {
-        "whole_resource": true
+        "heading": "S0. Choose the genre and its template"
       },
       "compose-for-the-medium-and-language": {
-        "whole_resource": true
+        "heading": "S0. Choose the genre and its template"
       },
       "render-from-the-adopted-result-or-a-dated-release": {
         "heading": "Render from the adopted result or a dated release"
+      },
+      "compose-slides": {
+        "heading": "S2. Compose slides"
+      },
+      "type-sizes-and-templates": {
+        "heading": "S3. Type sizes and templates"
       }
     },
     "paper-empirical": {
@@ -4872,6 +4903,9 @@
     "project-exploration": {
       "all": {
         "whole_resource": true
+      },
+      "classification": {
+        "heading": "0. Classification"
       }
     },
     "revision-diff": {
@@ -5165,11 +5199,7 @@
       "resource_id": "econ-writing",
       "section_id": "all",
       "requires": [
-        "prose.select-the-economic-argument",
-        "prose.connect-the-explanation",
-        "prose.select-the-profile",
-        "prose.finish-the-passage",
-        "econ-writing.compose-for-the-medium-and-language"
+        "prose.common-output"
       ]
     },
     "econ-writing.compose": {
@@ -5823,7 +5853,13 @@
     },
     "econ-writing.compose-a-talk": {
       "resource_id": "writing-artifacts",
-      "section_id": "compose-a-talk"
+      "section_id": "compose-a-talk",
+      "requires": [
+        "econ-writing.compose-for-the-medium-and-language",
+        "writing-artifacts.compose-slides",
+        "writing-artifacts.type-sizes-and-templates",
+        "writing-artifacts.generate-articles-and-slides-from-results"
+      ]
     },
     "econ-writing.compose-a-research-site": {
       "resource_id": "writing-artifacts",
@@ -5831,7 +5867,10 @@
     },
     "econ-writing.render-the-requested-artifact": {
       "resource_id": "writing-artifacts",
-      "section_id": "render-the-requested-artifact"
+      "section_id": "render-the-requested-artifact",
+      "requires": [
+        "writing-artifacts.render-from-the-adopted-result-or-a-dated-release"
+      ]
     },
     "integration.distribution-and-settings-contract": {
       "resource_id": "integration",
@@ -5972,7 +6011,7 @@
     },
     "econ-writing.execute-paragraph-and-argument-contracts": {
       "resource_id": "writing-artifacts",
-      "section_id": "execute-paragraph-and-argument-contracts",
+      "section_id": "compose-for-the-medium-and-language",
       "conditional_requires": [
         {
           "when": "paragraph_execution_requested",
@@ -6518,7 +6557,10 @@
     },
     "project-work.all": {
       "resource_id": "project-work",
-      "section_id": "all"
+      "section_id": "all",
+      "requires": [
+        "project-exploration.classification"
+      ]
     },
     "project-practice.connect-the-current-case": {
       "resource_id": "project-practice",
@@ -6539,7 +6581,7 @@
     },
     "project-practice.change-and-recovery": {
       "resource_id": "project-practice",
-      "section_id": "change-and-recovery"
+      "section_id": "resources-and-dates"
     },
     "project-practice.discussion-and-interviews": {
       "resource_id": "project-practice",
@@ -6547,15 +6589,15 @@
     },
     "project-practice.contact-drafts": {
       "resource_id": "project-practice",
-      "section_id": "contact-drafts"
+      "section_id": "discussion-and-interviews"
     },
     "project-practice.artifacts-and-integration": {
       "resource_id": "project-practice",
-      "section_id": "artifacts-and-integration"
+      "section_id": "discussion-and-interviews"
     },
     "project-practice.outcomes-and-handover": {
       "resource_id": "project-practice",
-      "section_id": "outcomes-and-handover"
+      "section_id": "discussion-and-interviews"
     },
     "project-practice.all": {
       "resource_id": "project-practice",
@@ -8346,7 +8388,7 @@
       "requires": [
         "project-board.all",
         "report-form.all",
-        "project-exploration.all"
+        "project-exploration.classification"
       ]
     },
     "econ-exploration.all": {
@@ -8480,6 +8522,26 @@
     "literature-methods.handoff": {
       "resource_id": "literature-methods",
       "section_id": "handoff"
+    },
+    "project-exploration.classification": {
+      "resource_id": "project-exploration",
+      "section_id": "classification"
+    },
+    "writing-artifacts.compose-slides": {
+      "resource_id": "writing-artifacts",
+      "section_id": "compose-slides"
+    },
+    "writing-artifacts.type-sizes-and-templates": {
+      "resource_id": "writing-artifacts",
+      "section_id": "type-sizes-and-templates"
+    },
+    "writing-artifacts.all": {
+      "resource_id": "writing-artifacts",
+      "section_id": "all"
+    },
+    "writing-artifacts.other-documents": {
+      "resource_id": "writing-artifacts",
+      "section_id": "compose-a-research-site"
     }
   },
   "examples": {},
@@ -8566,6 +8628,9 @@
       ],
       "config-template-readme-md": [
         "native-delegation-limits"
+      ],
+      "project-exploration": [
+        "classification"
       ]
     },
     "contract": {
@@ -8721,9 +8786,6 @@
       "project-task-card": [
         "all"
       ],
-      "project-task-validator": [
-        "all"
-      ],
       "source-discovery": [
         "source-scope",
         "select-a-field-and-retain-its-ranking",
@@ -8763,9 +8825,9 @@
         "run-the-weekly-research-meeting",
         "manage-the-case",
         "resources-and-dates",
-        "write-the-execution-prompt",
         "connect-the-current-case",
-        "define-the-task"
+        "define-the-task",
+        "write-the-execution-prompt"
       ],
       "top-five-en": [
         "all"
@@ -9118,8 +9180,9 @@
       "writing-artifacts": [
         "compose-for-the-medium-and-language",
         "compose-a-talk",
+        "compose-slides",
+        "type-sizes-and-templates",
         "compose-a-research-site",
-        "execute-paragraph-and-argument-contracts",
         "generate-articles-and-slides-from-results",
         "render-the-requested-artifact",
         "render-from-the-adopted-result-or-a-dated-release"
@@ -9148,8 +9211,6 @@
       "project-practice": [
         "complete-the-assigned-contribution",
         "discussion-and-interviews",
-        "contact-drafts",
-        "artifacts-and-integration",
         "write-the-execution-prompt",
         "manage-the-case"
       ],
@@ -9360,8 +9421,8 @@
         "all"
       ],
       "project-practice": [
-        "change-and-recovery",
-        "outcomes-and-handover"
+        "resources-and-dates",
+        "discussion-and-interviews"
       ],
       "econ-knowledge": [
         "return"
@@ -9399,7 +9460,7 @@
         "deliver-the-reproduced-result"
       ],
       "project-practice": [
-        "outcomes-and-handover"
+        "discussion-and-interviews"
       ],
       "state-contract": [
         "all",

@@ -104,7 +104,9 @@
         "prose.select-the-economic-argument",
         "prose.connect-the-explanation",
         "prose.revise-for-the-requested-language",
-        "prose.finish-the-passage"
+        "prose.finish-the-passage",
+        "prose.select-the-profile",
+        "econ-writing.compose-for-the-medium-and-language"
       ],
       "uses_profile": true,
       "default": true,
@@ -127,7 +129,9 @@
         "prose.finish-the-passage",
         "writing-revise.meaning-comparison",
         "writing-revise.evidence-and-review-record",
-        "writing-revise.genre-specific-preservation"
+        "writing-revise.genre-specific-preservation",
+        "prose.select-the-profile",
+        "econ-writing.compose-for-the-medium-and-language"
       ],
       "uses_profile": true,
       "purpose_conditions": [
@@ -147,7 +151,9 @@
         "prose.select-the-economic-argument",
         "prose.connect-the-explanation",
         "prose.revise-for-the-requested-language",
-        "prose.finish-the-passage"
+        "prose.finish-the-passage",
+        "prose.select-the-profile",
+        "econ-writing.compose-for-the-medium-and-language"
       ],
       "uses_profile": true
     },
@@ -163,7 +169,9 @@
         "prose.select-the-economic-argument",
         "prose.connect-the-explanation",
         "prose.revise-for-the-requested-language",
-        "prose.finish-the-passage"
+        "prose.finish-the-passage",
+        "prose.select-the-profile",
+        "econ-writing.compose-for-the-medium-and-language"
       ],
       "uses_profile": true
     },
@@ -179,7 +187,9 @@
         "prose.select-the-economic-argument",
         "prose.connect-the-explanation",
         "prose.revise-for-the-requested-language",
-        "prose.finish-the-passage"
+        "prose.finish-the-passage",
+        "prose.select-the-profile",
+        "econ-writing.compose-for-the-medium-and-language"
       ],
       "explicit_profile_allowed": true
     },
@@ -195,7 +205,9 @@
         "prose.select-the-economic-argument",
         "prose.connect-the-explanation",
         "prose.revise-for-the-requested-language",
-        "prose.finish-the-passage"
+        "prose.finish-the-passage",
+        "prose.select-the-profile",
+        "econ-writing.compose-for-the-medium-and-language"
       ],
       "uses_profile": true
     },
@@ -211,7 +223,9 @@
         "prose.select-the-economic-argument",
         "prose.connect-the-explanation",
         "prose.revise-for-the-requested-language",
-        "prose.finish-the-passage"
+        "prose.finish-the-passage",
+        "prose.select-the-profile",
+        "econ-writing.compose-for-the-medium-and-language"
       ]
     },
     {
@@ -284,6 +298,7 @@
         "project-work.all",
         "project-practice.connect-the-current-case",
         "project-practice.complete-the-assigned-contribution",
+        "project-work.write-and-run-one-research-task-card",
         "state-contract.project-work",
         "prose.select-the-economic-argument",
         "prose.connect-the-explanation",
@@ -292,7 +307,9 @@
       ],
       "default": true,
       "purpose_conditions": [
-        "literature_landscape"
+        "literature_landscape",
+        "research_task_card",
+        "project_exploration"
       ]
     },
     {
@@ -303,10 +320,10 @@
       "required_rules": [
         "kernel.all",
         "project-work.all",
-        "project-exploration.all",
-        "project-work.maintain-the-project-boards",
         "project-practice.connect-the-current-case",
         "project-practice.manage-the-case",
+        "project-practice.resources-and-dates",
+        "project-practice.discussion-and-interviews",
         "state-contract.project-work",
         "prose.select-the-economic-argument",
         "prose.connect-the-explanation",
@@ -314,7 +331,11 @@
         "prose.finish-the-passage"
       ],
       "purpose_conditions": [
-        "literature_landscape"
+        "literature_landscape",
+        "research_task_card",
+        "project_board",
+        "weekly_research_meeting",
+        "project_exploration"
       ]
     },
     {
@@ -325,12 +346,16 @@
       "required_rules": [
         "kernel.all",
         "project-work.all",
-        "project-exploration.all",
+        "project-practice.connect-the-current-case",
         "project-practice.define-the-task",
         "prose.select-the-economic-argument",
         "prose.connect-the-explanation",
         "prose.revise-for-the-requested-language",
         "prose.finish-the-passage"
+      ],
+      "purpose_conditions": [
+        "research_task_card",
+        "project_exploration"
       ]
     },
     {
@@ -341,12 +366,16 @@
       "required_rules": [
         "kernel.all",
         "project-work.all",
-        "project-exploration.all",
+        "project-practice.connect-the-current-case",
         "project-practice.write-the-execution-prompt",
         "prose.select-the-economic-argument",
         "prose.connect-the-explanation",
         "prose.revise-for-the-requested-language",
         "prose.finish-the-passage"
+      ],
+      "purpose_conditions": [
+        "research_task_card",
+        "project_exploration"
       ]
     },
     {
@@ -3114,6 +3143,25 @@
       "applies_to": [
         "econ-writing:revise"
       ]
+    },
+    "project_board": {
+      "description": "Maintain the project board, update work status, or act on recorded feedback.",
+      "required_rules": [
+        "project-work.maintain-the-project-boards"
+      ],
+      "applies_to": [
+        "project-work:contribute",
+        "project-work:manage",
+        "project-work:clarify",
+        "project-work:prompt"
+      ]
+    },
+    "writing_document": {
+      "description": "Compose or revise a research memo, report, correspondence or other prose document.",
+      "required_rules": [
+        "writing-artifacts.other-documents"
+      ],
+      "applies_to": "*"
     }
   },
   "request_signals": {
@@ -3155,8 +3203,9 @@
     ["スキル.*手順.*登録|分析手順を.*スキルとして登録|スキルに.*記録方法を追加|\\bupdate the ERS skill\\b", ["project-work:skill"]],
     ["作業用のリポジトリ.*整え|共同研究を始めるため.*作業環境を作|\\bset up a new repository\\b.*\\bresearch project\\b", ["project-work:init"]],
     ["目録.*比べ.*割り振", ["project-exploration.all"]],
+    ["(?:プロジェクト|研究|進捗)ボード.*(?:更新|管理|確認)|(?:update|maintain) (?:the )?project board", ["project-work:manage", "project_board"]],
     ["再実行.*カード", ["project-work:prompt", "research_task_card"]],
-    ["(?:今週の|週次)研究会議.*資料|今週の研究会議.*保留中の判断.*進捗をまとめ", ["project-work:manage", "weekly_research_meeting"]],
+    ["(?:今週の|週次)研究会議.*資料|今週の研究会議.*保留中の判断.*進捗をまとめ|weekly research meeting", ["project-work:manage", "weekly_research_meeting"]],
     ["伏せた原稿.*再現", ["econ-data:run", "masked_manuscript_replication"]],
     ["パネル.*コードブック", ["econ-data:execute", "data_intake_normalization_and_codebook"]],
     ["記述分析.*予測.*標本", ["econ-data:execute", "empirical_data_analysis", "empirical_prediction", "empirical_causal_design"]],
@@ -3204,5 +3253,69 @@
     "explain-before-shorten": {
       "operation_id": "econ-writing:revise"
     }
+  },
+  "genre_conditions": {
+    "seminar": [
+      "talk_requested",
+      "artifact_rendering_requested"
+    ],
+    "short_talk": [
+      "talk_requested",
+      "artifact_rendering_requested"
+    ],
+    "reading_deck": [
+      "talk_requested",
+      "artifact_rendering_requested"
+    ],
+    "research_meeting": [
+      "talk_requested",
+      "weekly_research_meeting",
+      "artifact_rendering_requested"
+    ],
+    "paper": [
+      "whole_paper_abstract_introduction_or_section_architecture"
+    ],
+    "abstract": [
+      "whole_paper_abstract_introduction_or_section_architecture"
+    ],
+    "memo": [
+      "writing_document"
+    ],
+    "public_column": [
+      "writing_document"
+    ],
+    "research_update": [
+      "writing_document"
+    ],
+    "coauthor_request": [
+      "writing_document"
+    ],
+    "referee_correspondence": [
+      "writing_document"
+    ],
+    "replication_readme": [
+      "writing_document"
+    ],
+    "proposal": [
+      "writing_document"
+    ],
+    "institution_note": [
+      "writing_document"
+    ],
+    "incident_report": [
+      "writing_document"
+    ],
+    "referee_report": [
+      "writing_document"
+    ],
+    "data_verification_sheet": [
+      "writing_document"
+    ],
+    "research_handback": [
+      "writing_document"
+    ],
+    "reading_notes": [
+      "writing_document"
+    ]
   }
 }

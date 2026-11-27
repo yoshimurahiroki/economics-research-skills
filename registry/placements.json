@@ -1528,6 +1528,30 @@
     "literature-watch": {
       "deployment_path": ".agents/skills/econ-literature/scripts/literature_watch.py",
       "export_alias": "literature_watch.py"
+    },
+    "docs-ai-delegation": {
+      "deployment_path": "docs/ai/delegation.md",
+      "export_alias": "delegation.md"
+    },
+    "harness-delegate": {
+      "deployment_path": ".agents/harness/delegate.py",
+      "export_alias": "delegate.py"
+    },
+    "harness-delegate-gate": {
+      "deployment_path": ".agents/harness/delegate_gate.py",
+      "export_alias": "delegate_gate.py"
+    },
+    "harness-delegate-run": {
+      "deployment_path": ".agents/harness/delegate_run.py",
+      "export_alias": "delegate_run.py"
+    },
+    "harness-delegate-ticket": {
+      "deployment_path": ".agents/harness/delegate_ticket.py",
+      "export_alias": "delegate_ticket.py"
+    },
+    "harness-register-changes": {
+      "deployment_path": "harness/register_changes.py",
+      "export_alias": "register_changes.py"
     }
   },
   "deployed": {

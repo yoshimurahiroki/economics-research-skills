@@ -11,7 +11,7 @@ environment names must be approved. `verify` checks the inventory; `environment`
 reports selected runtime closures and resource bounds; `restore` creates an isolated
 Python environment from pinned inputs and recorded versions; `reproduce` replays
 into a temporary project or a new persistent `--output` directory. `--python`
-selects the restored interpreter and `--workers` bounds common thread settings.
+selects the restored interpreter and `--workers` budgets concurrent DAG stages.
 For coauthor review, `writing-build` selects a registered manuscript revision
 and an explicit paragraph and source scope. `verify` checks writing bundles
 with the same inventory; `restore --root` receives a verified copy under work/.
@@ -583,6 +583,8 @@ def selected(root, store, config):
         require(state.output_current(root, tasks, task_id, 'research:execution') and type(execution.get('returncode')) is int
                 and (failed or execution['returncode'] == 0), 'Execution receipt is stale: ' + sid)
         environment = research.execution_environment(root, stage)
+        worker_environment = signature.get('worker_environment', {})
+        environment.update(worker_environment)
         require(research.environment_hashes(environment) == _environment_record(signature)['environment_sha256'],
                 'Stage environment changed: ' + sid)
         exe = signature.get('executable')
@@ -594,6 +596,9 @@ def selected(root, store, config):
             require(research.probe_runtime(root, stage, environment, exe)
                     == _environment_record(signature.get('runtime')) == _environment_record(execution.get('runtime')),
                     'Runtime changed: ' + sid)
+        if worker_environment:
+            # Preserve effective thread defaults even when replay uses the serial runner.
+            adopted['env'] = {**adopted.get('env', {}), **worker_environment}
         context_hashes = []
         ancestor = task
         while ancestor:
@@ -689,6 +694,8 @@ def write_readme(package, config, stages, records, metadata):
               '  --python /path/to/python --output ../reproduction-env',
               'python project/harness/reproduction.py reproduce . \\',
               '  --python ../reproduction-env/bin/python --output ../reproduced-project', '```', '',
+              'Use `--workers N` to run independent stages concurrently within the available CPU and memory budget. '
+              'Use `--memory-per-worker-mb M` for their default memory requirement.', '',
               'R and Julia stages use the selected project environment files included below.', '',
               '## Programs, dependencies and saved results', '']
     for stage in stages:
@@ -837,7 +844,7 @@ def build(root, store, config, target):
         metadata = {'source_map': source_map, 'expected': expected, 'provenance': provenance,
                     'manifest_sha256': manifest_hash,
                     'profile': config.get('profile'), 'git_revision': state.revision(root),
-                    'config_sha256': state.content_hash(config)}
+                    'config_sha256': state.content_hash(config), 'parallel_stages': True}
         (temp / 'metadata.json').write_bytes(dump(metadata))
         write_readme(temp, config, stages, records, metadata)
         inventory = package_inventory(temp)
@@ -867,42 +874,7 @@ def value_at(data, keys):
 
 
 def available_resources(device, requested_workers, memory_per_worker_mb, minimum_memory_mb):
-    require(device in ('cpu', 'gpu') and type(requested_workers) is int and requested_workers > 0,
-            'Device and positive requested worker count are required')
-    require(type(memory_per_worker_mb) is int and memory_per_worker_mb >= 0 and
-            type(minimum_memory_mb) is int and minimum_memory_mb >= 0, 'Memory requirements must be nonnegative MiB')
-    cpus = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count()
-    require(cpus is not None and cpus > 0, 'Available CPU count cannot be established')
-    quota_path = Path('/sys/fs/cgroup/cpu.max')
-    if quota_path.is_file():
-        quota, period = quota_path.read_text().split()
-        if quota != 'max':
-            cpus = min(cpus, max(1, int(quota)//int(period)))
-    available = None
-    meminfo = Path('/proc/meminfo')
-    if meminfo.is_file():
-        fields = dict(line.split(':', 1) for line in meminfo.read_text().splitlines() if ':' in line)
-        if 'MemAvailable' in fields:
-            available = int(fields['MemAvailable'].split()[0])*1024
-    limit = Path('/sys/fs/cgroup/memory.max'); used = Path('/sys/fs/cgroup/memory.current')
-    if limit.is_file() and used.is_file() and limit.read_text().strip() != 'max':
-        remaining = max(0, int(limit.read_text())-int(used.read_text()))
-        available = remaining if available is None else min(available, remaining)
-    if available is None:
-        try:
-            available = os.sysconf('SC_AVPHYS_PAGES') * os.sysconf('SC_PAGE_SIZE')
-        except (AttributeError, OSError, ValueError):
-            pass
-    if minimum_memory_mb or memory_per_worker_mb:
-        require(available is not None, 'Available memory cannot be established')
-        require(available >= minimum_memory_mb*1024*1024, 'Available memory is below the requested minimum')
-    workers = min(requested_workers, cpus)
-    if memory_per_worker_mb:
-        workers = min(workers, available//(memory_per_worker_mb*1024*1024))
-    require(workers > 0, 'Available memory cannot support one requested worker')
-    return {'device': device, 'available_cpus': cpus, 'available_memory_bytes': available,
-            'minimum_memory_mb': minimum_memory_mb, 'memory_per_worker_mb': memory_per_worker_mb,
-            'requested_workers': requested_workers, 'bounded_workers': workers}
+    return research.available_resources(device, requested_workers, memory_per_worker_mb, minimum_memory_mb)
 
 
 def environment(package, device='cpu', workers=1, memory_per_worker_mb=0, minimum_memory_mb=0, python=None,
@@ -911,9 +883,18 @@ def environment(package, device='cpu', workers=1, memory_per_worker_mb=0, minimu
     require(verify(package).get('kind') != 'writing', 'Writing bundles have no executable research environment')
     root = package/'project'; manifest = json.loads(read(root, 'manifest.json'))
     metadata = json.loads(read(package, 'metadata.json'))
-    resources = available_resources(device, workers, memory_per_worker_mb, minimum_memory_mb)
+    stages = research.validate(root, manifest)
+    smallest_worker_mb = memory_per_worker_mb
+    if metadata.get('parallel_stages'):
+        require(type(memory_per_worker_mb) is int and memory_per_worker_mb >= 0, 'Memory requirements must be nonnegative MiB')
+        # The smallest stage gives an upper bound on concurrency. The runner
+        # allocates the actual CPU and memory totals for the ready stages.
+        smallest_worker_mb = min((stage.get('resources', {}).get('memory_mb', memory_per_worker_mb)
+                                  for stage in stages if 'argv' in stage), default=0)
+    resources = available_resources(device, workers, smallest_worker_mb, minimum_memory_mb)
+    resources['memory_per_worker_mb'] = memory_per_worker_mb
     runtimes = {}; requirements = {}; git_sources = {}; gpu_seen = False
-    for stage in research.validate(root, manifest):
+    for stage in stages:
         if 'runtime' not in stage or stage['id'] not in metadata['provenance']:
             continue
         recorded = metadata['provenance'].get(stage['id'], {}).get('restore_runtime') or metadata['provenance'].get(stage['id'], {}).get('runtime')
@@ -1034,20 +1015,28 @@ def reproduce(package, destination=None, python=None, device='cpu', workers=None
     try:
         root = target/'project'
         shutil.copytree(package/'project', root)
-        if python is not None or workers is not None or device == 'gpu':
+        parallel_stages = metadata.get('parallel_stages', False)
+        legacy_workers = workers is not None and not parallel_stages
+        if python is not None or legacy_workers or device == 'gpu':
             replay_manifest = json.loads(read(root, 'manifest.json'))
             for index, stage in enumerate(replay_manifest['stages']):
                 if python is not None and stage.get('runtime', {}).get('language') == 'python' and stage['id'] in plan['runtimes']:
                     recorded = plan['runtimes'].get(stage['id'], {}).get('recorded')
                     stage = with_interpreter(stage, python, recorded)
                     replay_manifest['stages'][index] = stage
-                if workers is not None and 'argv' in stage:
+                if legacy_workers and 'argv' in stage:
                     stage.setdefault('env', {}).update({key: str(plan['resources']['bounded_workers']) for key in
                         ('RESEARCH_WORKERS', 'OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'NUMEXPR_NUM_THREADS')})
                 if device == 'gpu' and stage.get('runtime', {}).get('language') == 'python' and 'jax' in stage['runtime'].get('packages', {}):
                     stage.setdefault('env', {})['JAX_PLATFORMS'] = 'gpu'
             (root/'manifest.json').write_bytes(dump(replay_manifest))
-        proc = research.run_process([sys.executable, str(root/'harness/research.py'), '--root', str(root), 'manifest.json'],
+        command = [sys.executable, str(root/'harness/research.py'), '--root', str(root)]
+        if parallel_stages and (workers is not None or memory_per_worker_mb or minimum_memory_mb):
+            if workers is not None:
+                command.extend(['--workers', str(workers)])
+            command.extend(['--memory-per-worker-mb', str(memory_per_worker_mb),
+                            '--minimum-memory-mb', str(minimum_memory_mb)])
+        proc = research.run_process([*command, 'manifest.json'],
                                     stdout_limit=8 * 1024 * 1024, complete_stdout=True)
         require(proc.returncode == 0, 'Research runner failed: '+proc.stderr+proc.stdout)
         results = json.loads(proc.stdout)
@@ -1105,7 +1094,8 @@ def main():
     v = sub.add_parser('verify'); v.add_argument('package', type=Path)
     r = sub.add_parser('reproduce'); r.add_argument('package', type=Path); r.add_argument('--output', type=Path)
     r.add_argument('--python', type=Path); r.add_argument('--device', choices=('cpu', 'gpu'), default='cpu')
-    r.add_argument('--workers', type=int); r.add_argument('--memory-per-worker-mb', type=int, default=0)
+    r.add_argument('--workers', type=int, help='Concurrent DAG stage budget (thread count in legacy packages)')
+    r.add_argument('--memory-per-worker-mb', type=int, default=0)
     r.add_argument('--minimum-memory-mb', type=int, default=0)
     e = sub.add_parser('environment'); e.add_argument('package', type=Path)
     e.add_argument('--device', choices=('cpu', 'gpu'), default='cpu'); e.add_argument('--workers', type=int, default=1)

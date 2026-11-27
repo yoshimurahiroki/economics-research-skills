@@ -872,6 +872,98 @@ def literature_audit(root, config):
     return output
 
 
+CORPUS_FILE_KINDS = {
+    '.pdf': 'pdf', '.txt': 'text', '.md': 'text', '.qmd': 'text', '.tex': 'text',
+    '.html': 'html', '.htm': 'html', '.xml': 'xml', '.jats': 'jats', '.vtt': 'vtt',
+}
+
+
+def corpus_index_path(root, path):
+    """Resolve local references or explicitly named paths in another project."""
+    path = Path(path).expanduser()
+    return path.resolve() if path.is_absolute() else local(root, path.as_posix())
+
+
+def corpus_index_location(root, config, index_path=None):
+    return corpus_index_path(root, index_path or config.get('corpus_index', {}).get(
+        'path', os.environ.get('ERS_CORPUS_INDEX') or '.agents/state/corpus-index.sqlite'))
+
+
+def corpus_index_entries(root, config):
+    """Use existing registered source records and named holdings, plus curated readings."""
+    spec = config.get('corpus_index', {})
+    corpora, files = {}, []
+    for entry in spec.get('corpora', []):
+        entry = {'path': entry} if isinstance(entry, str) else dict(entry)
+        path = corpus_index_path(root, entry.pop('path'))
+        if 'sha256' in entry:
+            entry['expected_sha256'] = entry.pop('sha256')
+        corpora[path, entry.get('research_id')] = entry
+    for study in config.get('literature_audit', []):
+        research_id = study['research_id']
+        for name in study.get('source_records', []):
+            path = local(root, name, exists=True)
+            key = (path, research_id)
+            if key not in corpora and read(path, {}).get('kind') == 'local_corpus':
+                corpora[key] = {'research_id': research_id}
+    for entry in spec.get('files', []):
+        entry = {'path': entry} if isinstance(entry, str) else dict(entry)
+        path = corpus_index_path(root, entry.pop('path'))
+        if path.is_dir():
+            for document in sorted(path.rglob('*')):
+                kind = CORPUS_FILE_KINDS.get(document.suffix.lower())
+                if document.is_file() and kind:
+                    options = dict(entry)
+                    options.setdefault('kind', kind)
+                    if 'document_id' in options:
+                        options['document_id'] += '/' + document.relative_to(path).as_posix()
+                    files.append((document, options))
+        else:
+            entry.setdefault('kind', CORPUS_FILE_KINDS.get(path.suffix.lower()))
+            files.append((path, entry))
+    for doc in materials(root, config) if 'documents' in config else ():
+        if valid(doc.header) and doc.header['kind'] == 'readings':
+            if doc.header['status'] != 'superseded':
+                files.append((local(root, doc.path, exists=True),
+                              {'document_id': doc.header['id'], 'research_id': root.name, 'kind': 'text'}))
+    return [(path, entry) for (path, _), entry in corpora.items()], files
+
+
+def corpus_index_owner():
+    sys.path.insert(0, str(PACKAGE / 'skills/econ-literature/scripts'))
+    try:
+        from research_search import CorpusIndex
+    finally:
+        sys.path.pop(0)
+    return CorpusIndex
+
+
+def build_corpus_index(root, config, *, index_path=None):
+    """Import canonical corpora before holdings, so registered extraction can be reused."""
+    root = Path(root).resolve()
+    path = corpus_index_location(root, config, index_path)
+    corpora, files = corpus_index_entries(root, config)
+    totals = Counter()
+    with corpus_index_owner()(path) as index:
+        for record, options in corpora:
+            totals.update(index.register_corpus(record, **options))
+        for source, options in files:
+            totals.update(index.register_file(source, **options))
+    return {'index_path': str(path), 'corpus_records': len(corpora), 'files': len(files),
+            'counts': dict(totals)}
+
+
+def search_corpus_index(root, config, queries, *, index_path=None, research_ids=None, limit=20, context_chars=250):
+    """Return original source ranges across the named research collection."""
+    root = Path(root).resolve()
+    path = corpus_index_location(root, config, index_path)
+    if not path.is_file():
+        raise ValueError(f'Build the corpus index first: {path}')
+    with corpus_index_owner()(path) as index:
+        matches = index.search(queries, research_ids=research_ids, limit=limit, context_chars=context_chars)
+    return {'index_path': str(path), 'matches': matches}
+
+
 def audit_summary(output):
     return (len(output['studies']), sum(bool(row['missing_metrics']) for row in output['studies']),
             len(output['invalid_events']), sum(row['reason'] not in ('match',
@@ -1189,8 +1281,13 @@ def check(root, *, queue=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation', choices=('check', 'curate', 'audit'))
+    parser.add_argument('operation', choices=('check', 'curate', 'audit', 'corpus-index', 'corpus-search'))
     parser.add_argument('--root', type=Path, default=Path.cwd())
+    parser.add_argument('--index', type=Path, help='Corpus index path (default: corpus_index.path or ERS_CORPUS_INDEX)')
+    parser.add_argument('--query', action='append', help='Full-text query; repeat to search for several terms')
+    parser.add_argument('--research-id', action='append', help='Filter search by registered research ID')
+    parser.add_argument('--limit', type=int, default=20, help='Maximum corpus search results')
+    parser.add_argument('--context-chars', type=int, default=250, help='Characters of context around matches')
     args = parser.parse_args()
     root = args.root.resolve()
     try:
@@ -1203,6 +1300,18 @@ def main():
         elif args.operation == 'curate':
             refresh(root, force=True)
             print(f'Curator report: {root / REPORT}')
+        elif args.operation == 'corpus-index':
+            config = read(root / CONFIG)
+            if config is None:
+                raise ValueError('Set corpus_index or literature_audit in curation.json')
+            result = build_corpus_index(root, config, index_path=args.index)
+            print(json.dumps(result, ensure_ascii=False))
+        elif args.operation == 'corpus-search':
+            if not args.query:
+                parser.error('corpus-search requires --query')
+            result = search_corpus_index(root, read(root / CONFIG, {}), args.query, index_path=args.index,
+                                         research_ids=args.research_id, limit=args.limit, context_chars=args.context_chars)
+            print(json.dumps(result, ensure_ascii=False))
         else:
             problems = check(root)
             for path, findings in problems.items():

@@ -2,15 +2,21 @@
 
 ## Native model roles
 
-The lead, implementer, retriever, specialist and reviewer inherit the client's model and reasoning settings. Explicit assignments can select supported overrides. Run delegations one at a time and reserve the lead's work for design and integration.
+The lead, implementer, retriever, specialist and reviewer inherit the client's model and reasoning settings. Explicit assignments can select supported overrides. Run independent delegations concurrently and reserve the lead's work for design and integration.
 
-The lead owns the question, specification, adoption and integration. Assign each operation by the decision it serves and the evidence it must obtain. Give the most consequential open comparison priority. Delegate a bounded operation when its benefit exceeds coordination cost. Apply the supported model fields and the user's tighter settings. [Native limits](../docs/ai/config-templates/README.md#native-delegation-limits) govern host capacity.
+The lead owns the question, specification, adoption and integration. Assign each operation by the decision it serves and the evidence it must obtain. Give the most consequential open comparison priority. Delegate a bounded operation when its benefit exceeds coordination cost. Apply the supported model fields and the user's tighter settings. Use the available child slots under the [native limits](../docs/ai/config-templates/README.md#native-roles-and-model-selection), the user's concurrency and sequential-execution instructions, and any recorded resource or active-task limits. A single available slot gives sequential delegation. On a host with delegation disabled, the lead executes the operations.
 
 ## Shared work
 
 Give each worker a brief in the form of [HANDOFF](HANDOFF.md): the user's request verbatim, settled decisions, inputs, owned scope, operations and done-when checks. Check it with `python3 hooks/conduct.py brief FILE`. Use one writer per file or owned region. Workers consult the current-stage procedure and reuse supplied source bodies. Preserve others' edits.
 
-Start the assignment and register its completion notification or wait in the same operation. Use the host's completion event or wait interface with the assignment ID. Receive the result when the assignment ends and integrate it before advancing to the dependent operation. When reporting that a task is being delegated, start it first and report its actual running state. Report a completed assignment with its result.
+## Parallel delegation
+
+Order the work by result dependencies and write scope. Share fixed inputs for concurrent reading. Assign precedence when one operation writes an input of another, when write scopes overlap, or when operations change the same external target. For persistent project work, select eligible tasks through [the existing state and project views](../harness/state.md#dispatch-and-completion); for ordinary work, use the ordered assignments in the worksheet and briefs.
+
+1. Fill the available child slots in priority order with eligible independent assignments. Start each assignment through the native host and register its completion notification in the same operation, or retain its ID for the host's wait interface. Retain each assignment's owned scope. After filling the slots, the lead advances its own independent design or interpretation while the children work. When it needs a child result or has completed its independent work, wait for any active assignment to finish through the host's event or wait interface.
+2. On each completion event or returned wait result, receive that assignment's report, release its slot through the host's completion interface and use its result to update the comparison. Restore any interrupted assignment through Resumption. Reconsider the next operations using the received evidence and the remaining active assignments. Start newly eligible work as slots become available; work that depends on the result just received becomes eligible at that point. Other independent children continue running.
+3. Repeat until the requested results and their dependent operations are complete. Preserve the completed results for reuse and perform the final comparison and adoption. When reporting that a task is being delegated, start it first and report its actual running state. Report a completed assignment with its result.
 
 ## Return and integration
 
@@ -27,6 +33,8 @@ Recover the original request, fixed inputs, completed work and next authorized a
 Find the existing assignment by task ID in the worksheet, project board or saved task state. Check its owner, status and approved scope against the current request.
 
 Resume an open assignment with its recorded owner and next authorized action. Use the saved result for a completed assignment. Create a new assignment when the approved operation needs a new owner or scope, using the handoff brief to record that change.
+
+For concurrent assignments, restore their running IDs from the host and existing task records, receive available completed results and refill the freed slots through Parallel delegation.
 
 ## Requested usage accounting
 

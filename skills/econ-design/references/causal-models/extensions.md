@@ -39,6 +39,7 @@ Use for the StatsPAI-based extensions: DiD and synthetic-control variants, media
 - LP-DiD requires a balanced consecutive-integer panel with absorbing binary adoption.
 - `args.horizons=[-3,5]` spans the normalized -1 reference and horizon zero.
 - `clean_controls` chooses `not_yet_treated` or `never_treated`, and `time_fe` selects calendar effects.
+- At stage 4 require eligible controls unaffected over each horizon, including any anticipation window. At stage 5 save cohort/horizon membership and counts, native weights and unsupported horizons with their reasons; an empty clean comparison set leaves the horizon unidentified. Use the native support and restrict the input/comparison when anticipation makes a unit ineligible. Source: Roth et al. (2023), pp. 2224, 2226–2229.
 - Controls carry their adopted pretreatment information set.
 - StatsPAI 1.43.1's constructed horizon rows contain the entity identifier and omit a separately named cluster; this binding uses entity clustering.
 - Negative-horizon coefficients, reference rows and nonnegative effects retain distinct roles.
@@ -49,10 +50,10 @@ Use for the StatsPAI-based extensions: DiD and synthetic-control variants, media
 - Group/contrast weights, already-treated control shares and covariate-adjusted within/between terms are saved directly.
 - Its main quantity is a TWFE projection decomposition, and the result uses `inference.type="none"`.
 
-- Classic SCM uses one treated unit and at least two eligible untreated donors.
+- Classic SCM uses one treated unit and at least two eligible untreated donors. At stage 4 select comparable, unaffected donors and the first potentially affected date; use sufficient unaffected pre-intervention data and predeclared fit criteria. Record omitted donors and reasons. See [synthetic control](did.md#synthetic_control).
 - ASCM also accepts `treated` as a list with a common treatment date.
 - Both require a complete balanced panel.
-- Classic SCM forwards official `args.loo`, `placebo_time`, `placebo_cutoff`, `placebo_units`, `pre_periods`, `post_periods`, predictor-importance and optimizer settings.
+- Classic SCM fixes `method="classic"` and passes the predictor list from `spec.regressors`. It forwards native `pre_periods`, `post_periods`, predictor-importance and optimizer settings for the adopted fit. At stage 6 request `args.loo`, `placebo_time`, `placebo_cutoff` or `placebo_units` for consequential diagnostics.
 - Native LOO removes donors with fitted weight at least 0.0005.
 - The native fit reports its actual selected donor/time sample.
 - `scm_trajectory` and `scm_gap` consume its saved coordinates.
@@ -61,7 +62,7 @@ Use for the StatsPAI-based extensions: DiD and synthetic-control variants, media
 - ASCM saves the native placebo-ATT standard deviation, rank p value and normal-reference interval.
 - `inference.type="none"` supplies `placebo=false`.
 - `args.ridge_lambda`, `progfunc`, `scm` and `fixedeff` select the ASCM outcome model and weighting rule; native augmented weights can be negative.
-- The existing `synthetic_control` method keeps its training/held-out-validation contrast and fitted-weight inference.
+- The existing `synthetic_control` method fits donor weights on training outcomes with fixed V=1 and reports the raw gaps and the post-minus-validation mean gap contrast. Its HC1 fitted-weight inference concerns that scalar; a classic SCM placebo from StatsPAI uses a different estimator. At stage 6 use the same statistic and estimating procedure across assignments, with a justified assignment set and fit adjustment. See [SCM inference](did.md#inference). Source: Abadie (2021), pp. 396–397, 402–405.
 
 Sources: [LP-DiD implementation](https://github.com/brycewang-stanford/StatsPAI/blob/ddb3b45f2d3fc649ea794aa15f8989bb10f8e543/src/statspai/did/lp_did.py), [Bacon implementation](https://github.com/brycewang-stanford/StatsPAI/blob/ddb3b45f2d3fc649ea794aa15f8989bb10f8e543/src/statspai/did/bacon.py), [classic SCM](https://github.com/brycewang-stanford/StatsPAI/blob/ddb3b45f2d3fc649ea794aa15f8989bb10f8e543/src/statspai/synth/scm.py), [native placebo/LOO reports](https://github.com/brycewang-stanford/StatsPAI/blob/ddb3b45f2d3fc649ea794aa15f8989bb10f8e543/src/statspai/synth/_classic_report.py), and [ASCM](https://github.com/brycewang-stanford/StatsPAI/blob/ddb3b45f2d3fc649ea794aa15f8989bb10f8e543/src/statspai/synth/augsynth.py).
 

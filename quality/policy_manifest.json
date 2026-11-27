@@ -19,7 +19,7 @@
     },
     "core": {
       "path": "runtime/ECONOMIST.md",
-      "sha256": "227dd4d80a33ae86b2814bf5938576f720d60c4bef8380f49c83c229c2125c33"
+      "sha256": "c9b5bc09fb733143e123335eb70828b9d501325e23011405f50f533523b27f2f"
     },
     "dictionary": {
       "path": "quality/slop_rules.json",
@@ -115,11 +115,11 @@
     },
     "resource:data-empirical": {
       "path": "skills/econ-data/references/empirical.md",
-      "sha256": "a3ebf7b72c5b75a262b0ec3cdc0901ee21bb1d7b206d414a493b2e4d8837808e"
+      "sha256": "b770535466c3f28a91f6f1efa843e69b3170e46cda9acb0e7a675d7e8ee0ca43"
     },
     "resource:data-engine-selection": {
       "path": "skills/econ-data/references/implementation-engines.md",
-      "sha256": "b410562770fa4a10a3e580288715d864986bbbba63118afbd6b69fafcbb0238c"
+      "sha256": "07ee2204723c979349fd08af30bc9ae8acf0c307a1bb4d3b5fa743bfabc5c67a"
     },
     "resource:data-estimate-template": {
       "path": "skills/econ-data/templates/estimate_ladder.py",
@@ -191,7 +191,7 @@
     },
     "resource:data-workflow": {
       "path": "skills/econ-data/references/workflow.md",
-      "sha256": "a861612ca8601f59f919783203434f78aea0a1ed99683ee93ae36f6a842494cc"
+      "sha256": "0e08520c637959282077d750d132c6501e4633c7bbb12ef269f841008f9f67d9"
     },
     "resource:default-micro": {
       "path": "profiles/default-micro/PROFILE.md",
@@ -203,7 +203,7 @@
     },
     "resource:design-methods": {
       "path": "skills/econ-design/references/designs.md",
-      "sha256": "8197c38ad3439cb754f5caf5db16ecdf525929f32db9b87009b3cbc881305595"
+      "sha256": "508cfb20bfde48eb944107616fd26c5374678cfb4dcb5683274925f28971c160"
     },
     "resource:design-modeling": {
       "path": "skills/econ-design/references/modeling.md",
@@ -247,7 +247,7 @@
     },
     "resource:empirical-analysis": {
       "path": "skills/econ-data/references/empirical-analysis.md",
-      "sha256": "1230264ce71f8ed51f2f335d00dbbcf5c5cdb6926932322d79674404d7e5f9c7"
+      "sha256": "e9c0d4b4cd42860301bee1a9712f515f4b06b4ecd8bdbcdee8e76d2b18cf60bf"
     },
     "resource:empirical-analysis-display": {
       "path": "skills/econ-data/templates/empirical-analysis-display.json",
@@ -539,7 +539,7 @@
     },
     "resource:models-causal-continuous-did": {
       "path": "skills/econ-design/references/causal-models/continuous-did.md",
-      "sha256": "9d097977934792a84489db7d3efa3ce45ade607420dddd08dbf5d400f06bad28"
+      "sha256": "f7cea2dc495bf6f79069cdb2c637a78524aa7c841c07e6747fae0ddf4051124c"
     },
     "resource:models-causal-contract": {
       "path": "skills/econ-design/references/causal-models/contract.md",
@@ -551,15 +551,15 @@
     },
     "resource:models-causal-did-cards": {
       "path": "skills/econ-design/references/causal-models/did.md",
-      "sha256": "dc7839762b66a3d1803ae6ada2a5d6be709be99120190f5d69b3b6731a7ee4d4"
+      "sha256": "f7bc26e6b384d806ddcadc04d7f196a3e9216b6dc5cf3cee10fdef870f23be52"
     },
     "resource:models-causal-extensions": {
       "path": "skills/econ-design/references/causal-models/extensions.md",
-      "sha256": "b7d044b929ec75ab4ac0d786fad1eb8ff36e03644bda671890399b1a444b3a7b"
+      "sha256": "f1d6a65f1c123c85cb0c6048e88c10eb21b099c0c74a3a9254d0f8f8a65c1949"
     },
     "resource:models-causal-heterogeneity": {
       "path": "skills/econ-design/references/causal-models/heterogeneity.md",
-      "sha256": "3518950046ffbe2e4ea1cacee4e9a74ee6cdb80b10e1642042bd584cb5c58cdb"
+      "sha256": "b97d8d01db5b55885eb85e2a89883a63fc774d9d5b00e45be9c0c5545c07328b"
     },
     "resource:models-causal-implementation": {
       "path": "skills/econ-design/references/causal-models/implementation.md",
@@ -567,11 +567,11 @@
     },
     "resource:models-causal-inference": {
       "path": "skills/econ-design/references/causal-models/inference.md",
-      "sha256": "85fa825051c3a0ff56417c1f6ec530a594548a58181169fc157c718ecd912b5b"
+      "sha256": "112780f5c881011d8837364b9cb9898a3a15069cd0698c72090cf5bcef85e2fb"
     },
     "resource:models-causal-ml-cards": {
       "path": "skills/econ-design/references/causal-models/ml-heterogeneity.md",
-      "sha256": "ef99054ff2a88293ece83ab547d28d52f983038b4809053c1602d48295ffb91b"
+      "sha256": "b89aebd8fceabaebd5f2c4af3d23ca0291e5166d3d89e14107a5453c94e454e9"
     },
     "resource:models-causal-native": {
       "path": "skills/econ-design/references/causal-models/native.md",
@@ -603,7 +603,7 @@
     },
     "resource:models-causal-rdiv-cards": {
       "path": "skills/econ-design/references/causal-models/rd-iv-experiments.md",
-      "sha256": "8c382d1ed185eddb791a5871bc8ce6c4c71e3548b409d42dfe19faf6e730faf9"
+      "sha256": "5f0e70934f0264a035db11070836cb32c350a65a9c58c69a7327591cb94a0c75"
     },
     "resource:models-causal-regression-cards": {
       "path": "skills/econ-design/references/causal-models/regression-engines.md",
@@ -655,7 +655,7 @@
     },
     "resource:models-markets": {
       "path": "skills/econ-design/references/market-models.md",
-      "sha256": "795140c3a8c2c03cedf9f4f0c81a9bd40b1b880f99b80345e23dd56e2d76c11b"
+      "sha256": "4b75559364b4b5a5659500d1ee8e95ea4d6d6e3fb35fad335be0e650ea6eaa93"
     },
     "resource:models-numerics": {
       "path": "skills/econ-design/references/numerical-models.md",
@@ -927,7 +927,7 @@
     },
     "resource:research-causal": {
       "path": "skills/econ-data/scripts/research_causal.py",
-      "sha256": "7cef321163ff31734fabf67de005b890244154c09906ed5f80fc6bdf140682f4"
+      "sha256": "cc3d388655513359cb67b3bd72d4a886c23b1cc5a009aca679d3de5ea8f5a975"
     },
     "resource:research-causal-dependencies": {
       "path": "skills/econ-data/scripts/requirements-causal.txt",
@@ -935,7 +935,7 @@
     },
     "resource:research-causal-r": {
       "path": "skills/econ-data/scripts/research_causal.R",
-      "sha256": "7244a918e77e21e802954ffcb52b5e32086af96fa068b557494b072354d0f066"
+      "sha256": "88cf3d1dbaa61af3dc41d7a525091cc981cdcd48f323c03351a17c0deca9289a"
     },
     "resource:research-causal-r-dependencies": {
       "path": "skills/econ-data/scripts/requirements-causal-r.json",
@@ -975,7 +975,7 @@
     },
     "resource:research-design": {
       "path": "skills/econ-design/scripts/research_design.py",
-      "sha256": "7312acd095b7d50be1746ea0b9c64371c1cb0386bd1237aec819323a115ef213"
+      "sha256": "7ed1cb1395d922ebf82d36cfec996a03408a86055ab17d865a1c72b9f1de97c4"
     },
     "resource:research-dolo-dependencies": {
       "path": "skills/econ-data/scripts/requirements-dolo.txt",

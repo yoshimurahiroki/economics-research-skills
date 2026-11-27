@@ -96,6 +96,172 @@ class AnalysisSequence(unittest.TestCase):
         self.assertIn("Select inference and diagnostic branches in A6", search)
         self.assertNotIn("evaluator, inference", search)
 
+    def test_design_information_and_estimation_precede_selected_inference(self):
+        workflow = read(WORKFLOW)
+        a2 = section(workflow, "### A2. Systematic descriptive comparisons")
+        a4 = section(workflow, "### A4. Specify analyses for the storyline")
+        a5 = section(workflow, "### A5. Run candidates and place exhibits")
+        a6 = section(workflow, "### A6. Inference and minimum robustness")
+        for term in ("assignment histories", "missing observations", "comparison support",
+                     "observed first stage"):
+            self.assertIn(term, a2)
+        self.assertIn("formal tests of identifying restrictions belong to A6", a2)
+        for term in ("sampling, assignment and shock dependence structure",
+                     "training, validation or cross-fitting design",
+                     "substantive adoption criteria"):
+            self.assertIn(term, a4)
+        for term in ("retain failures", "covariance or intervals returned by the estimator",
+                     "held-out prediction error"):
+            self.assertIn(term, a5)
+        for term in ("estimands, estimation samples and dependence structure",
+                     "minimum robustness checks", "question, comparison, result and implication",
+                     "reference distribution", "A3–A5", "complete A6 for the revised analyses"):
+            self.assertIn(term, a6)
+        self.assertNotIn("held-out prediction error", a6)
+        economist = section(read("runtime/ECONOMIST.md"), "## Data analysis sequence")
+        self.assertIn("retain prior results and decisions", economist)
+
+    def test_prescribing_panel_records_treatment_history_and_support(self):
+        # Synthetic county prescribing rates; missing cells differ from a zero
+        # treatment. A fixed dose is a unit attribute; switching and changing
+        # dose require a path-based comparison.
+        panel = {
+            "control": (0, 0, 0),
+            "absorbing": (0, 1, 1),
+            "fixed-dose": (0, 2, 2),
+            "switching": (0, 2, 1),
+            "missing": (0, None, 0),
+        }
+        outcome = {
+            "control": (10, 9, 8), "absorbing": (10, 9, 6),
+            "fixed-dose": (10, 9, 5), "switching": (10, 7, 8),
+            "missing": (10, None, 8),
+        }
+        counts = [(sum(path[t] == 0 for path in panel.values()),
+                   sum(path[t] is not None and path[t] > 0 for path in panel.values()),
+                   sum(path[t] is None for path in panel.values())) for t in range(3)]
+        self.assertEqual(counts, [(5, 0, 0), (1, 3, 1), (2, 3, 0)])
+        self.assertEqual([statistics.mean(row[t] for row in outcome.values() if row[t] is not None)
+                          for t in range(3)], [10, 8.5, 7])
+        self.assertEqual(len({v for v in panel["fixed-dose"] if v}), 1)
+        self.assertEqual(len({v for v in panel["switching"] if v}), 2)
+        # A6: a selected held-out comparison uses untreated cells; A5
+        # estimator training and its validation criterion have different roles.
+        untreated = {(unit, t) for unit, path in panel.items()
+                     for t, dose in enumerate(path) if dose == 0}
+        held_out = {("absorbing", 0), ("fixed-dose", 0)}
+        training = untreated - held_out
+        self.assertTrue(held_out <= untreated)
+        self.assertTrue(training.isdisjoint(held_out))
+        self.assertNotIn(("missing", 1), training)
+        self.assertTrue(all(panel[unit][t] == 0 for unit, t in training))
+        ci = [(-.1, .2), (-.3, .1)]
+        self.assertAlmostEqual(max(abs(bound) for interval in ci for bound in interval), .3)
+        self.assertFalse(all(-.25 < lo and hi < .25 for lo, hi in ci))
+
+        empirical = read(EMPIRICAL)
+        e2 = section(empirical, "## Step E2. Data audit")
+        e3 = section(empirical, "## Step E3. Raw facts")
+        self.assertIn("unit-by-period treatment and missing cells", e2)
+        self.assertIn("threshold assignment and actual receipt separately", e2)
+        self.assertIn("formal assignment, balance, density and instrument-strength tests belong to E6", e3)
+        e4 = section(empirical, "## Step E4. Design and method: decision rules")
+        _, routes = first_table(e4)
+        by_design = {r["Design"]: r["Estimator references"] for r in routes}
+        self.assertIn("contdid", by_design["fixed-dose continuous DiD"])
+        self.assertIn("DIDmultiplegtDYN", by_design["treatment paths"])
+        self.assertNotIn("contdid", by_design["treatment paths"])
+        self.assertIn("FEct", by_design["panel counterfactual imputation"])
+        local = next(r for r in routes if r["Design"] == "local-randomization RD")
+        self.assertIn("finite window", local["Variation"])
+        self.assertIn("supported random assignment mechanism", local["Variation"])
+        self.assertIn("rdd_localrand", local["Estimator references"])
+        e5 = section(empirical, "## Step E5. Specification ladder")
+        e6 = section(empirical, "## Step E6. Diagnostics")
+        self.assertIn("held-out untreated cells belongs to estimation in E5", e5)
+        self.assertIn("leave-one-relative-period-out", e6)
+        self.assertIn("carryover", e6)
+        self.assertIn("A3–A5", e6)
+        self.assertIn("Fuzzy placebo comparisons group by threshold assignment", e6)
+        # Under the two-comparison-group bounding assumption, the untreated
+        # trend of treated counties lies between 1 and 3.
+        treated_change, comparison_changes = 5, (1, 3)
+        self.assertEqual((treated_change - max(comparison_changes),
+                          treated_change - min(comparison_changes)), (2, 4))
+        self.assertIn("ATT set", e6)
+
+    def test_iv_assignment_and_shock_dependence_contract(self):
+        empirical = read(EMPIRICAL)
+        e2 = section(empirical, "## Step E2. Data audit")
+        e3 = section(empirical, "## Step E3. Raw facts")
+        e4 = section(empirical, "## Step E4. Design and method: decision rules")
+        e5 = section(empirical, "## Step E5. Specification ladder")
+        e6 = section(empirical, "## Step E6. Diagnostics")
+        self.assertIn("outcome missingness and the first-stage sample", e2)
+        self.assertIn("exposure-weighted distribution of shifts", e3)
+        self.assertIn("first-stage differences", e3)
+        _, routes = first_table(e4)
+        for variation, expected in (
+            ("One excluded IV for one endogenous coefficient", "2SLS"),
+            ("Overidentified linear IV", "LIML"),
+            ("Conditional binary IV and treatment", "standardized Wald ratio"),
+            ("Externally assigned decision-maker propensity", "UJIVE"),
+            ("Exposure built from shares and shocks as excluded IV", "2SLS"),
+            ("Exposure built from shares and shocks as the treatment", "OLS"),
+        ):
+            with self.subTest(variation=variation):
+                row = next(r for r in routes if r["Variation"] == variation)
+                self.assertIn(expected, row["Estimator references"])
+        self.assertIn("leave out the independent assignment group", e4)
+        self.assertIn("common estimation sample", e5)
+        self.assertIn("regardless of the observed F or conventional Wald p value", e6)
+        self.assertIn("independent shifts", e6)
+        self.assertIn("group or time-series level", e6)
+        self.assertIn("same UJIVE specification", e6)
+
+        # Two patients in one assignment group share their prescriber's
+        # assignment. Changes within that group leave its leave-group-out
+        # receipt propensity unchanged; individual leave-out would not.
+        receipt = {"group-a": [1, 1], "group-b": [0, 1], "group-c": [0, 0]}
+        def other_groups_rate(group):
+            return statistics.mean(value for g, values in receipt.items()
+                                   if g != group for value in values)
+        self.assertEqual(other_groups_rate("group-a"), .25)
+        individual_leave_out = statistics.mean([receipt["group-a"][1]]
+                                                + receipt["group-b"] + receipt["group-c"])
+        receipt["group-a"][1] = 0
+        self.assertEqual(other_groups_rate("group-a"), .25)
+        self.assertNotEqual(individual_leave_out,
+                            statistics.mean([receipt["group-a"][1]]
+                                            + receipt["group-b"] + receipt["group-c"]))
+        # Four shifts can represent four independent shocks or two shared
+        # sector shocks. Their exposure vectors are unchanged; the independent
+        # information for the A6 inference differs.
+        exposures = (.4, .3, .2, .1)
+        self.assertAlmostEqual(sum(exposures), 1)
+        self.assertEqual(len(set(range(len(exposures)))), 4)
+        self.assertEqual(len(set(("sector-1", "sector-1", "sector-2", "sector-2"))), 2)
+
+    def test_cluster_selection_follows_adopted_claim_and_dependence(self):
+        empirical = read(EMPIRICAL)
+        e4 = section(empirical, "## Step E4. Design and method: decision rules")
+        e6 = section(empirical, "## Step E6. Diagnostics")
+        self.assertIn("Record the assignment, sampling and common-shock structure", e4)
+        for term in ("CV3 with t(G−1)", "null-restricted wild cluster bootstrap",
+                     "CR2 with coefficient-specific Satterthwaite df",
+                     "Conley–Taber", "actual strata, counts and probabilities",
+                     "cluster estimates", "rank of their covariance"):
+            self.assertIn(term, e6)
+            self.assertNotIn(term, e4)
+
+        analysis = read("skills/econ-data/references/empirical-analysis.md")
+        example = section(analysis, "## BK-24, OT-23, OT-26 Inference units and intervals")
+        # Distinct dependence structures for repeated district observations.
+        for term in ("district-by-month cells", "Crossed district and month clustering",
+                     "G/(G−1)", "t(G−1)", "negative eigenvalues", "G*_j(0)",
+                     "rank h", "bootstrap cluster ID"):
+            self.assertIn(term, example)
+
     def test_exploration_and_available_literature(self):
         project = section(read(PROJECT_EXPLORATION),
                           "### Available literature and closest precedent")

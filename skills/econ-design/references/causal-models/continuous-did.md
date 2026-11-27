@@ -1,6 +1,6 @@
 ## Fixed-dose continuous DID
 
-Use when every unit keeps a fixed dose and adoption is common or staggered. Choose ATT(d) for level effects under parallel trends; ACRT(d) requires strong parallel trends.
+Use when every unit keeps a fixed dose and adoption is common or staggered. Choose ATT(d) for level effects under parallel trends; ACRT(d) requires strong parallel trends. In stage 4 distinguish the fixed dose column (constant even before adoption) from the realized treatment path. A dose column (2, 2, 2) with a separate adoption cohort is eligible for fixed-dose analysis when the other conditions hold; a realized changing dose (0, 2, 1) calls for an explicitly defined path contrast via [did_multiplegt_dyn](did.md#did_multiplegt_dyn). Binary absorbing adoption targets cohort-time ATT via [staggered_did](did.md#staggered_did). Roth et al. (2023), pp. 2223, 2228, describes extensions to multi-valued and continuous treatment; the dedicated source below defines ATT(d) and ACRT(d).
 
 - `continuous_did` calls the authors' `contdid::cont_did()` 0.1.2 through the existing official R execution path.
 - Select `design="continuous_did"`, or `design="did"` with `treatment_pattern="fixed_dose_common"` / `"fixed_dose_staggered"`.
@@ -57,7 +57,7 @@ Use when every unit keeps a fixed dose and adoption is common or staggered. Choo
 
 - `dose_est_method="parametric"` uses B-splines with native defaults `degree=3`, `num_knots=0`, `alp=.05`, `cband=false` and `biters=1000`.
 - An explicit `dvals` contains at least two increasing finite positive doses; omission uses the native positive-dose percentiles from .10 through .99 in .01 increments.
-- The native estimate and its SE come from the selected package.
+- The native estimate and its SE come from the selected package. Retain the returned uncertainty in stage 5; evaluate inference and any necessary sensitivity to the adopted result in stage 6.
 - Saved pointwise endpoints use its normal critical value; uniform endpoints use the returned bootstrap critical value.
 - ATT and ACRT uniform bands form separate curve families.
 - The result records the effective repetition counts by component. The native group-time bootstrap uses a fixed 1,000 draws.

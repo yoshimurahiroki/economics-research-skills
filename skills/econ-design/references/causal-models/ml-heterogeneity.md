@@ -2,15 +2,22 @@
 
 Method cards for orthogonal-score (DoubleML), generalized-random-forest, meta-learner, TMLE, policy-learning and post-estimation methods run by `python3 skills/econ-data/scripts/research_causal.py run SPEC.json --output RESULT.json`. The shared specification fields are in [specification and result](contract.md#specification-and-result); runner details are in [heterogeneity](heterogeneity.md), [policy](policy.md) and [extensions](extensions.md). Each card gives when to use the method, its comparison with related methods, the estimand, the identifying conditions, the runner call and options (checked against the code), the native arguments that change the result and how they are set, the results, the checks before reporting, documented pitfalls and sources.
 
-DoubleML reports the score estimate (`coef`), standard error (`se`), p value (`pval`) and confidence interval at the requested level (`confint()`).
+## DoubleML analysis sequence
 
-Rules shared by every DoubleML card (`dml_*`):
+Follow the [six stages](../../../econ-data/references/workflow.md#six-stages-of-data-analysis) when selecting and using a DoubleML score (`dml_*`). [Ahrens et al. (2026), arXiv:2504.08324v2](https://arxiv.org/abs/2504.08324), p. 6: “with a well-defined target parameter and corresponding identifying assumptions, DML can aid in obtaining estimates of the target parameter in the presence of complex data structures”.
 
-- `inference` is `{"type":"official"}` or `{"type":"cluster","cluster":...}` (one or two cluster columns). Quantile and tail models and the nonignorable selection score refuse clustering, and the multiplier `bootstrap` requires independent observations.
-- `regressors` lists the pre-treatment covariates and requires at least one covariate. `learners` maps each nuisance name (`ml_l`, `ml_m`, `ml_g`, `ml_r`, `ml_pi`, as the card lists) to `{"type": ..., "params": {...}}` with type `linear`, `ridge`, `lasso`, `logistic`, `random_forest_regressor`, `random_forest_classifier`, `hist_gradient_boosting_regressor` or `hist_gradient_boosting_classifier`; `seed` sets their `random_state`.
-- Fix the score and target before choosing learners. Folds follow the unit of independent sampling or assignment: with cluster inference DoubleML splits by cluster. Learner hyperparameters are set inside the training folds (native `params`).
-- `n_folds` is at least 2; `joint=true` needs `bootstrap={"method":"normal"|"Bayes"|"wild","n_rep_boot":...}`.
-- `dml_plr` and `dml_pliv` take the treatment from `endogenous`; the other models take it from `options.treatment` and need it coded 0/1, except `dml_apo`.
+1. **A1.** Define the economic question, hypothesis, target population and contrast. Establish the source of identifying variation in the research design.
+2. **A2.** Compare treatment, outcome, pre-treatment covariates and their joint support across eligible comparison groups. Assess the amount and complexity of covariate variation: nonlinearities and interactions among a few covariates can require flexible nuisance functions (Ahrens et al., pp. 3–5).
+3. **A3.** Reconsider the hypothesis and storyline using those comparisons.
+4. **A4.** Choose the target and identifying conditions, then the orthogonal score, then the nuisance learners and their adoption criteria. Use DML when flexible nuisance estimation serves the selected target; a credible parametric specification can serve as the main estimate. Neyman orthogonality reduces first-order regularization bias; cross-fitting separates nuisance fitting from evaluation to reduce own-observation overfitting bias (Ahrens et al., p. 4: “using Neyman orthogonal scores to alleviate regularization bias and using cross-fitting to alleviate overfitting bias”). Strong identification requires a unique moment solution and a regular, nonsingular Jacobian. The adopted score also needs its model-specific moment, overlap and nuisance-rate conditions. An L2 nuisance error of `o_p(n^−1/4)` is a representative sufficient rate for a quadratic remainder; consult the score-specific product-rate conditions (pp. 9–10, 15–17, 22, 41–42).
+   - `regressors` lists pre-treatment covariates and requires at least one covariate. Specify each nuisance function's prediction target, loss (e.g. squared error for conditional means, Brier loss for probabilities), candidate families and selection criterion. Consider linear or logistic benchmarks, regularized regression and tree-based candidates. The runner maps each nuisance name (`ml_l`, `ml_m`, `ml_g`, `ml_r`, `ml_pi`, as required by the score) to `{"type": ..., "params": {...}}`: `linear`, `ridge`, `lasso`, `logistic`, `random_forest_regressor`, `random_forest_classifier`, `hist_gradient_boosting_regressor` or `hist_gradient_boosting_classifier`. `seed` supplies omitted stochastic `random_state` values. Neural networks and XGBoost require a direct research-specific fitting route.
+   - Choose folds by independent sampling or assignment units; retain all periods of a fixed-T panel unit and all observations of a cluster together. Within each repetition, fit each nuisance and any learned feature transformation or data-driven hyperparameter choice on the training data, then predict the held-out fold. Fixed constructor `params` specify learner settings; adaptive tuning requires an actual inner training-fold procedure outside the evaluation fold, through a supported learner or direct fitting route. See [Official DoubleML fits](heterogeneity.md#official-doubleml-fits).
+   - Ahrens et al. (p. 40): “choices like K = 5 or 10 work well in many settings.” Choose 5 or 10 folds as practical candidates, with larger K for small samples when feasible; choose multiple cross-fitting repetitions for main DML estimates (e.g. 5). The native defaults remain `n_folds=5` and `n_rep=1`; the runner requires `n_folds` at least 2 and an explicit seed. Record folds, repetitions and the actual dependence structure.
+   - `dml_pliv` and `dml_iivm` take treatment from `endogenous`; the other models use `options.treatment`. The runner requires binary treatment except for PLR, PLIV and APO. Record the eligible comparison support for the adopted score.
+5. **A5.** Run specified candidates and save nuisance predictions, score elements, effective learner settings, actual fold and cluster IDs, repeat-specific estimates and standard errors, and the native aggregate result. Select nuisance learners by the specified prediction loss for each nuisance function. Select the main result against the target and exhibit's adoption criteria and place the exhibits. Retain native estimates, standard errors and intervals returned by the fit.
+6. **A6.** After placing the main exhibits, choose inference and the minimum robustness and sensitivity exercises that affect the claim. Evaluate the adopted fit's `coef`, `se`, `pval` and `confint()` for the applicable sampling design. `inference` is `{"type":"official"}` or `{"type":"cluster","cluster":...}` (one cluster column; use `clusters` for two). Quantile and tail models and nonignorable selection require independent rows; the multiplier `bootstrap` also requires independent observations. `joint=true` needs `bootstrap={"method":"normal"|"Bayes"|"wild","n_rep_boot":...}`. For fixed-T panels and clusters, use the supported independent-unit score variance and assess the effective number of independent units.
+   - Assess relevant overlap and extreme weights using saved out-of-fold predictions (`diagnostics.nuisance_predictions` where available). Clipping changes probabilities in a score; trimming restricts the sample and can change the target population. For a needed threshold comparison, report the thresholds, affected observations, population and target. The guide recommends examining overlap and split variability (pp. 12, 32, 40–41); thresholds follow the research setting.
+   - Examine prediction losses, split variability, alternative learners or K when the adopted result's interpretation depends on those choices. Predictive loss measures nuisance prediction performance; identification and convergence rates follow from the design and score-specific conditions. Compare a credible parametric fit and DML for the same target when functional form affects the claim. Use the score's weak-identification procedure when relevance is weak (see IIVM and PLIV below). Revisit A3–A5 and retain the history when A6 changes a claim.
 
 GRF cards (`grf*`) take `inference={"type":"official"}`, native arguments through `options.args`, and column bindings through `options.columns`.
 
@@ -18,12 +25,12 @@ GRF cards (`grf*`) take `inference={"type":"official"}`, native arguments throug
 
 | Treatment, target and data | Method |
 | --- | --- |
-| One slope of a continuous or binary treatment, many controls | `dml_plr` |
-| Binary treatment, average effect or effect on the treated, many controls | `dml_irm` |
+| One partially linear slope of a continuous or binary treatment with flexible covariate adjustment | `dml_plr` |
+| Binary treatment, population average effect or effect on the treated with flexible covariate adjustment | `dml_irm` |
 | Mean outcome at one level of a multivalued treatment | `dml_apo` |
 | Binary instrument and binary take-up; complier effect | `dml_iivm` |
-| Continuous instrument, partially linear structural slope | `dml_pliv` |
-| Two periods, parallel trends conditional on many covariates | `dml_did` |
+| Binary, continuous or multivalued instrument, partially linear structural slope | `dml_pliv` |
+| Two periods of the same units, parallel trends conditional on covariates | `dml_did` |
 | Effects on quantiles of the outcome distribution | `dml_qte`; one arm's quantile `dml_pq`; upper-tail mean `dml_cvar` |
 | Outcomes observed through selection into a group | `dml_ssm` |
 | How the effect varies with covariates; binary or continuous treatment | `grf` (R, full options); `causal_forest` (Python, fixed settings) |
@@ -36,39 +43,41 @@ GRF cards (`grf*`) take `inference={"type":"official"}`, native arguments throug
 | Rules over several arms, with costs or constraints, and their value | `policy_learning` |
 | Slopes, predictions or contrasts on the outcome scale from a fitted model | `marginaleffects` |
 
+For group-time ATT under staggered adoption, see [DiD](did.md#staggered_did) and the two-period card below. Average structural derivatives for continuous D and fixed-effect partially linear slopes based on within-unit differences have their own scores (Ahrens et al., Table 1, p. 19 and Appendix C, pp. 50–51). Use a separately specified research fitting route for these targets; the registered PLR coefficient and two-period ATT have the contracts below.
+
 ## Orthogonal scores (DoubleML)
 
 ### `dml_plr`
 
-**Use when.** Effect of a continuous or binary policy variable (training hours, a tax rate, a subsidy amount) with many controls, under selection on observables, when one slope is the target: the high-dimensional version of regression with controls.
+**Use when.** One partially linear slope for a continuous or binary policy variable (training hours, a tax rate, a subsidy amount), with flexible adjustment for covariates.
 
-**Versus.** `dml_irm`: Restricts the conditional outcome to a constant additive coefficient on D. `dml_pliv`: Uses conditional exogeneity E(ζ|D,X)=0. PLIV obtains variation from an excluded instrument Z.
+**Versus.** `dml_irm` targets the population or treated-group mean of heterogeneous effects. PLR adopts a partially linear coefficient. `dml_pliv` identifies a structural slope through excluded instrument variation.
 
 **Estimand.** Y = D θ₀ + g₀(X) + ζ; D = m₀(X) + V.
 
-**Identification.** E(ζ|D,X) = 0. E(V|X) = 0.
+**Identification.** The statistical PLR coefficient follows from E[Dζ]=E[ζ|X]=0 and E[Var(D|X)]>0 (Ahrens et al., p. 11, Eq. 6). For a causal constant slope under selection on observables, establish the conditional exogeneity restriction E[ζ|D,X]=0 and the causal treatment model. E[V|X]=0 by construction.
 
 **Run.** `method="dml_plr"` → `DoubleML` `doubleml.DoubleMLPLR` (0.11.4).
 
-**Options.** Required: `learners`, `n_folds`, `score`, `seed`. Optional: `bootstrap`, `confidence_level`, `definitions`, `joint`, `n_rep`, `sample_splitting`.
+**Options.** Required: `learners`, `n_folds`, `score`, `seed`, `treatment`. Optional: `bootstrap`, `confidence_level`, `definitions`, `joint`, `n_rep`, `sample_splitting`.
 
 **Native arguments that change the result.** `n_folds` (Number of cross-fitting folds; default 5; top-level `n_folds` (at least 2)); `n_rep` (Repeated sample splittings; default 1; top-level `n_rep`); `score` (Orthogonal score construction: partialling out or IV-type; default partialling out; top-level `score`: `partialling out` or `IV-type` (the latter adds `learners.ml_g`)); `ml_l` (Estimator of E[Y|X]; default none; `learners.ml_l`); `ml_m` (Estimator of E[D|X]; default none; `learners.ml_m`); `ml_g` (Outcome learner required for IV-type scoring; default None; `learners.ml_g`).
 
-**Checks before reporting.** Nuisance fit: compare out-of-fold loss of at least two learner types from the saved predictions; an estimate that moves with the learner is reported with both. With `n_rep` above 1, report the spread of the estimate across sample splits. Covariates in `regressors` are measured before treatment.
+**Checks before reporting.** A4 uses pre-treatment covariates. A6 follows the [DoubleML analysis sequence](#doubleml-analysis-sequence) for the adopted slope.
 
-**Pitfalls.** With heterogeneous effects θ is a weighted average with weights proportional to the conditional variance of treatment. For a binary treatment and the population average effect, use `dml_irm`.
+**Pitfalls.** For binary treatment with heterogeneous conditional effects, θ is their average weighted by Var(D|X). Use `dml_irm` for the population ATE or ATTE. For a general continuous treatment, the PLR coefficient is a partially linear projection; the average structural derivative uses its own score (Ahrens et al., p. 19).
 
 **Sources.** https://docs.doubleml.org/stable/api/generated/doubleml.plm.DoubleMLPLR.html, https://doi.org/10.1111/ectj.12097.
 
 ### `dml_irm`
 
-**Use when.** Binary treatment (a programme, a policy adoption) with many covariates and unit-level effect heterogeneity; the target is the average effect (`ATE`) or the effect on the treated (`ATTE`).
+**Use when.** Binary treatment (a programme, a policy adoption) with flexible covariate adjustment and unit-level effect heterogeneity; the target is the average effect (`ATE`) or the effect on the treated (`ATTE`).
 
 **Versus.** `dml_plr`: Allows fully heterogeneous treatment effects. PLR uses a constant D coefficient. `dml_apo`: ATE subtracts two potential outcome means; APO targets a specified potential outcome level.
 
-**Estimand.** θ₀ = E[g₀(1,X) − g₀(0,X)].
+**Estimand.** With g₀(d,X)=E[Y|D=d,X], `ATE`: θ₀ = E[g₀(1,X) − g₀(0,X)]; `ATTE`: θ₀ = E[g₀(1,X) − g₀(0,X)|D=1].
 
-**Identification.** E(U|X,D) = 0. E(V|X) = 0. Overlap: 0 < P(D = 1 | X) < 1.
+**Identification.** Conditional exchangeability (Y(1),Y(0)) independent of D given X. For ATE, strong overlap requires ε ≤ P(D=1|X) ≤ 1−ε for some ε>0 throughout the target population. ATTE requires positive probability of treatment overall and comparison support with P(D=1|X) bounded away from one on the treated population (Ahrens et al., pp. 12, 48). See the [ATE AIPW moment](heterogeneity.md#official-doubleml-fits).
 
 **Run.** `method="dml_irm"` → `DoubleML` `doubleml.DoubleMLIRM` (0.11.4).
 
@@ -76,7 +85,7 @@ GRF cards (`grf*`) take `inference={"type":"official"}`, native arguments throug
 
 **Native arguments that change the result.** `n_folds` (Number of cross-fitting folds; default 5; top-level `n_folds` (at least 2)); `n_rep` (Repeated sample splittings; default 1; top-level `n_rep`); `score` (ATE or ATTE target score; default ATE; top-level `score`: `ATE` or `ATTE`); `ml_g` (Outcome regression learner E[Y|D,X]; default none; `learners.ml_g`); `ml_m` (Propensity score classifier E[D|X]; default none; `learners.ml_m`); `weights` (Optional score weights for ATE; default None; top-level `weights` (for the ATE score)); `normalize_ipw` (Normalize inverse propensity weights; default False; top-level `normalize_ipw`); `trimming_threshold` (Propensity-score truncation threshold; deprecated; default 0.01; top-level; deprecated in favour of `ps_processor_config`).
 
-**Checks before reporting.** Overlap: report the range of the saved out-of-fold propensities (`diagnostics.nuisance_predictions`); many values near 0 or 1 mean the estimate rests on few units, and trimming to [0.1, 0.9] is run as a labelled sensitivity. Nuisance fit: compare out-of-fold loss of at least two learner types from the saved predictions; an estimate that moves with the learner is reported with both. With `n_rep` above 1, report the spread of the estimate across sample splits.
+**Checks before reporting.** A6 follows the [DoubleML analysis sequence](#doubleml-analysis-sequence) for overlap, weight and learner comparisons relevant to the adopted ATE or ATTE.
 
 **Pitfalls.** The trimming_rule and trimming_threshold arguments are deprecated; ps_processor_config replaces them.
 
@@ -98,7 +107,7 @@ GRF cards (`grf*`) take `inference={"type":"official"}`, native arguments throug
 
 **Native arguments that change the result.** `n_folds` (Number of cross-fitting folds; default 5; top-level `n_folds` (at least 2)); `n_rep` (Repeated sample splittings; default 1; top-level `n_rep`); `treatment_level` (Observed treatment value defining the potential outcome; default none; top-level `treatment_level`); `ml_g` (Learner for conditional outcome regression; default none; `learners.ml_g`); `ml_m` (Learner for treatment propensity; default none; `learners.ml_m`); `weights` (Optional weighting scheme; default None; top-level `weights`); `normalize_ipw` (Normalize inverse propensity weights; default False; top-level `normalize_ipw`).
 
-**Checks before reporting.** Overlap: report the range of the saved out-of-fold propensities (`diagnostics.nuisance_predictions`); many values near 0 or 1 mean the estimate rests on few units, and trimming to [0.1, 0.9] is run as a labelled sensitivity. Nuisance fit: compare out-of-fold loss of at least two learner types from the saved predictions; an estimate that moves with the learner is reported with both.
+**Checks before reporting.** A6 follows the [DoubleML analysis sequence](#doubleml-analysis-sequence) for overlap and learner comparisons relevant to the selected level.
 
 **Sources.** https://docs.doubleml.org/stable/api/generated/doubleml.irm.DoubleMLAPO.html, https://doi.org/10.1111/ectj.12097.
 
@@ -110,7 +119,7 @@ GRF cards (`grf*`) take `inference={"type":"official"}`, native arguments throug
 
 **Estimand.** θ₀ = {E[g₀(1,X)] − E[g₀(0,X)]}/{E[r₀(1,X)] − E[r₀(0,X)]}.
 
-**Identification.** E(ν|Z,X) = 0; E(U|Z,X) = 0; E(V|X) = 0. Conditional instrument propensity is bounded between ε and 1−ε. Monotonicity: treatment status is weakly increasing in the instrument.
+**Identification.** Conditional instrument independence of potential outcomes and potential take-up, exclusion (Z affects Y through D), monotonicity D(1)≥D(0), instrument overlap ε ≤ P(Z=1|X) ≤ 1−ε and a nonzero average first stage E[E[D|Z=1,X]−E[D|Z=0,X]]>0 (Ahrens et al., p. 49).
 
 **Run.** `method="dml_iivm"` → `DoubleML` `doubleml.DoubleMLIIVM` (0.11.4). Requires one endogenous treatment and exactly one 0/1 instrument. `normalize_ipw=true` is refused on DoubleML 0.11.4 (a documented normalization error).
 
@@ -118,9 +127,9 @@ GRF cards (`grf*`) take `inference={"type":"official"}`, native arguments throug
 
 **Native arguments that change the result.** `n_folds` (Number of cross-fitting folds; default 5; top-level `n_folds` (at least 2)); `n_rep` (Repeated sample splittings; default 1; top-level `n_rep`); `ml_g` (Learner for E[Y|Z,X]; default none; `learners.ml_g`); `ml_m` (Learner for E[Z|X]; default none; `learners.ml_m`); `ml_r` (Learner for E[D|Z,X]; default none; `learners.ml_r`); `subgroups` (Restrictions concerning always-takers and never-takers; default None; top-level `subgroups`); `normalize_ipw` (Normalize inverse propensity weights; default False; top-level; refused as true on 0.11.4); `trimming_threshold` (Propensity-score truncation threshold; deprecated; default 0.01; top-level; deprecated in favour of `ps_processor_config`).
 
-**Outputs.** `robust_confset()` gives a confidence set robust to weak instruments.
+**Outputs.** For A6, the official fitted IIVM object provides `robust_confset()` for weak instruments via the direct DoubleML route; the runner saves native `confint()` and score components.
 
-**Checks before reporting.** First stage: the estimated difference in take-up between instrument arms; a small difference is a weak-identification risk, with `robust_confset()` reported. Nuisance fit: compare out-of-fold loss of at least two learner types from the saved predictions; an estimate that moves with the learner is reported with both. With `n_rep` above 1, report the spread of the estimate across sample splits.
+**Checks before reporting.** A6 evaluates the adopted first stage. For weak instruments, use the direct fitted IIVM `robust_confset()` under its applicable sampling conditions. Apply the [DoubleML analysis sequence](#doubleml-analysis-sequence) for remaining needed checks.
 
 **Pitfalls.** Trimming arguments are deprecated in favor of ps_processor_config.
 
@@ -128,13 +137,13 @@ GRF cards (`grf*`) take `inference={"type":"official"}`, native arguments throug
 
 ### `dml_pliv`
 
-**Use when.** A continuous or multivalued excluded instrument, many controls, and one structural slope as the target.
+**Use when.** A binary, continuous or multivalued excluded instrument, flexible covariate adjustment and one partially linear structural slope as the target.
 
-**Versus.** `dml_plr`: Relies on E(ζ|Z,X)=0 with Z serving as the excluded instrument. PLR uses E(ζ|D,X)=0. `dml_iivm`: Partially linear effect coefficient allows instruments beyond binary encouragement.
+**Versus.** `dml_plr` uses the residualized treatment as its own instrument under the adopted exogeneity restriction. PLIV uses excluded instrument variation to identify the structural coefficient. `dml_iivm` targets the complier LATE with binary encouragement and take-up.
 
 **Estimand.** Y − D θ₀ = g₀(X) + ζ; Z = m₀(X) + V.
 
-**Identification.** E(ζ|Z,X) = 0. E(V|X) = 0.
+**Identification.** For the given instruments Z, E[Zζ]=E[ζ|X]=0 and E[Cov(Z,D|X)] has full column rank (nonzero for scalar Z,D). E[V|X]=0 by construction. A flexible generated instrument such as E[D|Z,X] requires the stronger conditional mean E[ζ|Z,X]=0 and positive residualized first-stage variance E[Var(E[D|Z,X]|X)]>0. That generated-instrument score is a separate fitting specification (Ahrens et al., pp. 49–50).
 
 **Run.** `method="dml_pliv"` → `DoubleML` `doubleml.DoubleMLPLIV` (0.11.4). Requires one endogenous treatment and at least one instrument.
 
@@ -142,13 +151,13 @@ GRF cards (`grf*`) take `inference={"type":"official"}`, native arguments throug
 
 **Native arguments that change the result.** `n_folds` (Number of cross-fitting folds; default 5; top-level `n_folds` (at least 2)); `n_rep` (Repeated sample splittings; default 1; top-level `n_rep`); `ml_l` (Learner for E[Y|X]; default none; `learners.ml_l`); `ml_m` (Learner for E[Z|X]; default none; `learners.ml_m`); `ml_r` (Learner for E[D|X]; default none; `learners.ml_r`); `score` (Partialling-out or IV-type orthogonal score; default partialling out; top-level `score`: `partialling out` or `IV-type`); `ml_g` (Outcome regression learner for IV-type score; default None; `learners.ml_g`).
 
-**Checks before reporting.** First-stage strength of the residualized instrument. Nuisance fit: compare out-of-fold loss of at least two learner types from the saved predictions; an estimate that moves with the learner is reported with both. With `n_rep` above 1, report the spread of the estimate across sample splits.
+**Checks before reporting.** A6 assesses residualized instrument strength. Weak relevance calls for an applicable weak-IV-robust inference procedure through a research-specific route; the registered PLIV fit provides conventional native intervals. Apply the [DoubleML analysis sequence](#doubleml-analysis-sequence) for remaining needed checks.
 
 **Sources.** https://docs.doubleml.org/stable/api/generated/doubleml.plm.DoubleMLPLIV.html, https://doi.org/10.1111/ectj.12097.
 
 ### `dml_did`
 
-**Use when.** Two periods, treated and comparison groups, parallel trends after conditioning on many covariates; the target is the effect on the treated in the post period.
+**Use when.** Two periods of the same units, treated and comparison groups, parallel trends after flexible adjustment for pre-treatment covariates; the target is the effect on the treated in the post period.
 
 **Versus.** `dml_irm`: Two-period changes identify the treated-group post-period effect. IRM targets an outcome-level ATE.
 
@@ -158,11 +167,13 @@ GRF cards (`grf*`) take `inference={"type":"official"}`, native arguments throug
 
 **Run.** `method="dml_did"` → `DoubleML` `doubleml.did.DoubleMLDID` (0.11.4). One row per unit, with the post outcome as `outcome` and the pre outcome in `outcome_pre`; the runner supplies their difference.
 
+**Staggered adoption.** For each group-time ATT, use the treated cohort and eligible never-treated or not-yet-treated comparison units, outcomes differenced from the last period unaffected by treatment or anticipation, and pre-treatment covariates in an orthogonal AIPW score. Aggregate using the adopted group-time weights. The registered two-period runner estimates a single ATT; `staggered_did` with `est_method="dr"` implements its own doubly robust group-time estimator. A full staggered DML fit requires a research-specific procedure. Specify common unit-level folds in A4 and fit the common group-time comparisons in A5. In A6, use joint group-time score covariance with the adopted aggregation weights (Ahrens et al., pp. 30–35); see [DiD](did.md#staggered_did).
+
 **Options.** Required: `learners`, `n_folds`, `outcome_pre`, `score`, `seed`, `treatment`. Optional: `bootstrap`, `clipping_threshold`, `confidence_level`, `definitions`, `in_sample_normalization`, `joint`, `n_rep`, `sample_splitting`.
 
 **Native arguments that change the result.** `n_folds` (Number of cross-fitting folds; default 5; top-level `n_folds` (at least 2)); `n_rep` (Repeated sample splittings; default 1; top-level `n_rep`); `score` (Observational or experimental DID orthogonal score; default observational; top-level `score`: `observational` or `experimental`); `ml_g` (Learner for E[Y₁−Y₀|D=d,X]; default none; `learners.ml_g`); `ml_m` (Treatment propensity learner under observational score; default None; `learners.ml_m`); `in_sample_normalization` (Normalize treatment propensity weighting in sample; default True; top-level; runner keeps true); `clipping_threshold` (Propensity clipping threshold; default 0.01; top-level; runner default 0.01).
 
-**Checks before reporting.** Covariates in `regressors` are measured before treatment. Overlap: report the range of the saved out-of-fold propensities (`diagnostics.nuisance_predictions`); many values near 0 or 1 mean the estimate rests on few units, and trimming to [0.1, 0.9] is run as a labelled sensitivity. Nuisance fit: compare out-of-fold loss of at least two learner types from the saved predictions; an estimate that moves with the learner is reported with both.
+**Checks before reporting.** A4 uses pre-treatment covariates and eligible comparison support. A6 follows the [DoubleML analysis sequence](#doubleml-analysis-sequence) for the adopted ATT.
 
 **Sources.** https://docs.doubleml.org/stable/api/generated/doubleml.did.DoubleMLDID.html, https://doi.org/10.1111/ectj.12097.
 
@@ -182,7 +193,7 @@ GRF cards (`grf*`) take `inference={"type":"official"}`, native arguments throug
 
 **Native arguments that change the result.** `n_folds` (Number of cross-fitting folds; default 5; top-level `n_folds` (at least 2)); `n_rep` (Repeated sample splittings; default 1; top-level `n_rep`); `quantiles` (Quantile levels to estimate; default 0.5; top-level `quantiles`); `score` (Potential-quantile, local-potential-quantile, or CVaR scoring; default PQ; top-level `score`: `PQ`, `LPQ` or `CVaR`); `normalize_ipw` (Normalize inverse propensity weights; default True; top-level `normalize_ipw`); `kde` (Kernel density estimator for score derivative; default None; package default); `trimming_threshold` (Propensity-score threshold; deprecated; default 0.01; top-level; deprecated in favour of `ps_processor_config`).
 
-**Checks before reporting.** Compute quantile effects as differences of marginal quantiles. Overlap: report the range of the saved out-of-fold propensities (`diagnostics.nuisance_predictions`); many values near 0 or 1 mean the estimate rests on few units, and trimming to [0.1, 0.9] is run as a labelled sensitivity. Use pointwise intervals for individual quantile effects; a joint statement needs `joint=true` with `bootstrap`.
+**Checks before reporting.** Compute quantile effects as differences of marginal quantiles. A6 uses pointwise intervals for individual quantile effects; a joint statement needs `joint=true` with `bootstrap`. Select needed overlap diagnostics under the [DoubleML analysis sequence](#doubleml-analysis-sequence).
 
 **Pitfalls.** Trimming parameters are deprecated in favor of ps_processor_config.
 
@@ -204,7 +215,7 @@ GRF cards (`grf*`) take `inference={"type":"official"}`, native arguments throug
 
 **Native arguments that change the result.** `n_folds` (Number of cross-fitting folds; default 5; top-level `n_folds` (at least 2)); `n_rep` (Repeated sample splittings; default 1; top-level `n_rep`); `treatment` (Potential outcome treatment level, zero or one; default 1; top-level `treatment_level` (0 or 1)); `quantile` (Potential outcome quantile level; default 0.5; top-level `quantile`); `normalize_ipw` (Normalize inverse propensity weights; default True; top-level `normalize_ipw`); `kde` (Kernel density estimator for score derivative; default None; package default); `trimming_threshold` (Propensity-score threshold; deprecated; default 0.01; top-level; deprecated in favour of `ps_processor_config`).
 
-**Checks before reporting.** Overlap: report the range of the saved out-of-fold propensities (`diagnostics.nuisance_predictions`); many values near 0 or 1 mean the estimate rests on few units, and trimming to [0.1, 0.9] is run as a labelled sensitivity.
+**Checks before reporting.** A6 follows the [DoubleML analysis sequence](#doubleml-analysis-sequence) for overlap and other checks relevant to the selected quantile.
 
 **Sources.** https://docs.doubleml.org/stable/api/generated/doubleml.irm.DoubleMLPQ.html, https://doi.org/10.1111/ectj.12097.
 
@@ -224,7 +235,7 @@ GRF cards (`grf*`) take `inference={"type":"official"}`, native arguments throug
 
 **Native arguments that change the result.** `n_folds` (Number of cross-fitting folds; default 5; top-level `n_folds` (at least 2)); `n_rep` (Repeated sample splittings; default 1; top-level `n_rep`); `treatment` (Selected potential outcome treatment state; default 1; top-level `treatment_level` (0 or 1)); `quantile` (Tail quantile level; default 0.5; top-level `quantile`); `normalize_ipw` (Normalize inverse propensity weights; default True; top-level `normalize_ipw`); `trimming_threshold` (Propensity-score threshold; deprecated; default 0.01; top-level; deprecated in favour of `ps_processor_config`).
 
-**Checks before reporting.** Overlap: report the range of the saved out-of-fold propensities (`diagnostics.nuisance_predictions`); many values near 0 or 1 mean the estimate rests on few units, and trimming to [0.1, 0.9] is run as a labelled sensitivity.
+**Checks before reporting.** A6 follows the [DoubleML analysis sequence](#doubleml-analysis-sequence) for overlap and other checks relevant to the upper-tail mean.
 
 **Sources.** https://docs.doubleml.org/stable/api/generated/doubleml.irm.DoubleMLCVAR.html, https://doi.org/10.1111/ectj.12097.
 
@@ -244,7 +255,7 @@ GRF cards (`grf*`) take `inference={"type":"official"}`, native arguments throug
 
 **Native arguments that change the result.** `n_folds` (Number of cross-fitting folds; default 5; top-level `n_folds` (at least 2)); `n_rep` (Repeated sample splittings; default 1; top-level `n_rep`); `score` (Missing-at-random or nonignorable selection score; default missing-at-random; top-level `score`); `ml_g` (Learner for E[Y|S,D,X]; default none; `learners.ml_g`); `ml_m` (Learner for P(D=1|X); default none; `learners.ml_m`); `ml_pi` (Learner for P(S=1|D,X); default none; `learners.ml_pi`); `normalize_ipw` (Normalize inverse propensity weights; default False; top-level; refused as true on 0.11.4); `trimming_threshold` (Propensity-score threshold; deprecated; default 0.01; top-level; deprecated in favour of `ps_processor_config`).
 
-**Checks before reporting.** Selection overlap: range of the saved selection probabilities. Overlap: report the range of the saved out-of-fold propensities (`diagnostics.nuisance_predictions`); many values near 0 or 1 mean the estimate rests on few units, and trimming to [0.1, 0.9] is run as a labelled sensitivity. Nuisance fit: compare out-of-fold loss of at least two learner types from the saved predictions; an estimate that moves with the learner is reported with both.
+**Checks before reporting.** A6 evaluates selection overlap using the saved selection probabilities and selects treatment-overlap and learner checks under the [DoubleML analysis sequence](#doubleml-analysis-sequence).
 
 **Sources.** https://docs.doubleml.org/stable/api/generated/doubleml.irm.DoubleMLSSM.html, https://doi.org/10.1111/ectj.12097.
 
@@ -412,7 +423,7 @@ GRF cards (`grf*`) take `inference={"type":"official"}`, native arguments throug
 
 **Outputs.** `estimate`: TMLE parameter estimate; `se`: Influence-function or bootstrap standard error; `ci`: Confidence interval; `model_info`: Nuisance models and targeting metadata.
 
-**Checks before reporting.** Propensity clipping fraction: Warning when propensity truncation affects more than 5% of observations. Report the share of propensities truncated at the bounds; above 5% the estimate depends on the bounds. Overlap: report the range of the saved out-of-fold propensities; many values near 0 or 1 mean the estimate rests on few units, and trimming to [0.1, 0.9] is run as a labelled sensitivity.
+**Checks before reporting.** Propensity clipping fraction: Warning when propensity truncation affects more than 5% of observations. Report the share of propensities truncated at the bounds; above 5% the estimate depends on the bounds. In A6 assess overlap and compare thresholds when the adopted effect depends on extreme propensities; report any changed sample and target.
 
 **Pitfalls.** Extreme estimated propensities are truncated to propensity_bounds.
 

@@ -33,13 +33,13 @@ Start at the first stage the request still needs. Carry forward the records that
 Apply the [six stages of data analysis](../skills/econ-data/references/workflow.md#six-stages-of-data-analysis) within the seven worksheet stages. Work in this order:
 
 1. Set the issues, hypotheses and storyline (worksheet stages 1–3).
-2. Run systematic conditional descriptive statistics and time-series or other comparisons tied to the storyline; update it as the comparisons arrive.
+2. Run systematic conditional descriptive statistics and time-series or other comparisons tied to the storyline and describe observed design support as relevant; update it as the comparisons arrive.
 3. Reconsider the issues, hypotheses and storyline before completing worksheet stage 4.
-4. Specify the analyses needed to substantiate the storyline and complete the claim-to-exhibit table before running candidates (worksheet stage 4). Reserve inference and robustness for the last analysis stage.
-5. Run the candidates, record every run, adopt analyses by claim and exhibit, and place the main-text exhibits (worksheet stage 5).
-6. Determine inference for the adopted analyses and the minimum robustness, sensitivity and placebo comparisons needed by the claims (worksheet stage 6).
+4. Specify the analyses needed to substantiate the storyline and complete the claim-to-exhibit table before running candidates (worksheet stage 4). Record the identifying restrictions, sampling and assignment structure, dependence and estimation criteria. Reserve inference and robustness for the last analysis stage.
+5. Run the candidates, record every run, its result or failure and any estimator-returned covariance and intervals, adopt analyses by the specified substantive and estimation criteria for each claim and exhibit, and place the main-text exhibits (worksheet stage 5).
+6. Determine inference for the adopted analyses and the minimum robustness, sensitivity and placebo comparisons needed by the claims (worksheet stage 6). Record the result and implication of each selected exercise.
 
-For a routine request, reuse the adopted records of earlier stages and execute the requested stage. For a change in a claim, return to the affected stage and update the dependent records and exhibits.
+For a routine request, reuse the adopted records of earlier stages and execute the requested stage. For evidence that changes a claim or its identifying restrictions in A6, return to A3–A5, retain prior results and decisions, and complete A6 for the revised analyses.
 
 ## 1. Situation and stakes
 

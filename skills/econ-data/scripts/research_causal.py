@@ -1290,7 +1290,9 @@ def _doubleml(spec, data, cluster_columns, input_rows):
     diagnostics = {'score':fit.score,'n_folds':fit.n_folds,'n_rep':fit.n_rep,
         'folds_per_cluster':opt['n_folds'] if cluster_columns else None,
         'cluster_columns':cluster_columns,'cluster_counts':{col:int(frame[col].nunique()) for col in cluster_columns},
-        'effective_learners':effective_learners,'all_coef':fit.all_coef.tolist(),'all_se':fit.all_se.tolist(),
+        'effective_learners':effective_learners,
+        'learner_parameter_selection':'declared constructor parameters; no runner hyperparameter search',
+        'all_coef':fit.all_coef.tolist(),'all_se':fit.all_se.tolist(),
         'array_order':{'nuisance_predictions':['included_id','repetition','treatment'],
             'score_elements':['included_id','repetition','treatment'],'all_coef':['treatment','repetition']},
         'official_interface':{'data_constructor':str(inspect.signature(data_class)),
@@ -2035,7 +2037,8 @@ def _inference_extensions(spec, spec_path):
             functions = [bartik]
             share_frame = d[opt['shares']]; shock_series = pd.Series(opt['shocks'],index=opt['shares'],dtype=float)
             if (share_frame.to_numpy()<0).any() or not np.allclose(share_frame.sum(axis=1),1,atol=1e-8,rtol=0):
-                raise ValueError('this shift-share contract requires nonnegative shares summing to one')
+                raise ValueError('this shift-share contract requires nonnegative shares summing to one; '
+                    'for incomplete shares, use a constructed IV and control for total share when required')
             args = {'y':spec['outcome'],'x':treatment,'controls':controls,'cluster':opt.get('cluster'),
                 'alpha':alpha,'weights':opt.get('weights'),'identification_basis':opt['identification_basis']}
             decomposition = bartik(d,y=spec['outcome'],endog=treatment,shares=share_frame,shocks=shock_series,
@@ -3650,7 +3653,11 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
         coef=pd.Series(vals,index=names,dtype=float); cov=pd.DataFrame(covariance,index=names,columns=names,dtype=float); se=pd.Series(np.sqrt(np.diag(cov)),index=names)
         if not np.allclose(se.to_numpy(),np.atleast_1d(values['engine_se']),rtol=1e-7,atol=1e-9): raise ArithmeticError('bootstrap covariance does not match gsynth standard errors')
         pv=pd.Series(2*norm.sf(np.abs(coef/se)),index=names); ci=pd.DataFrame({0:coef-norm.ppf(.975)*se,1:coef+norm.ppf(.975)*se}); reference='normal'; engine='R gsynth::gsynth'
-        diagnostics={'factors':rank,'bootstraps':boots,'bootstrap':'parametric','seed':seed,'force':'two-way','cross_validation':False,'rmse':values['rmse'],'iterations':values['iterations'],'treated_units':int(values['treated']),'control_units':int(values['controls'])}
+        diagnostics={'factors':rank,'native_factors':values['rank'],'bootstraps':boots,
+            'bootstrap':'parametric','seed':seed,'force':'two-way','cross_validation':False,
+            'common_treatment_start':int(grid[starts[0]]),'pretreatment_periods':starts[0],
+            'rmse':values['rmse'],'iterations':values['iterations'],
+            'treated_units':int(values['treated']),'control_units':int(values['controls'])}
     elif method == 'staggered_did':
         from scipy.stats import norm
         did_values = _staggered_did(spec, d, p)
@@ -3734,7 +3741,16 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
         held=validation|post; hold_gap=gaps[held]; post_indicator=np.asarray(post[held],dtype=float); XX=pd.DataFrame({'const':1.0,'post':post_indicator})
         fit=sm.OLS(hold_gap,XX).fit(cov_type='HC1'); fit_n=len(hold_gap); coef=fit.params; cov=fit.cov_params(); se=fit.bse; pv=fit.pvalues; ci=fit.conf_int(); reference='normal'; engine='pysyncon.Synth + statsmodels.OLS'
         training=d.loc[d[time]<=end,spec['id']].astype(str).tolist(); d=d.loc[d[time]>end].copy()
-        diagnostics={'donor_weights':dict(zip(donor_names,[float(x) for x in weights])),'training_rmspe':float(np.sqrt(np.mean(gaps[tr]**2))),'validation_rmspe':float(np.sqrt(np.mean(gaps[validation]**2))),'period_gap':[{'time':float(t),'gap':float(g)} for t,g in zip(matrix.index,gaps)],'inference':'HC1 across held-out time gaps, conditional on training weights','training_periods':int(tr.sum()),'validation_periods':int(validation.sum()),'post_periods':int(post.sum())}
+        diagnostics={'donor_weights':dict(zip(donor_names,[float(x) for x in weights])),
+            'weight_selection':'fixed equal V on training outcomes',
+            'training_rmspe':float(np.sqrt(np.mean(gaps[tr]**2))),
+            'validation_rmspe':float(np.sqrt(np.mean(gaps[validation]**2))),
+            'period_gap':[{'time':float(t),'gap':float(g)} for t,g in zip(matrix.index,gaps)],
+            'post_mean_gap':float(gaps[post].mean()),
+            'validation_mean_gap':float(gaps[validation].mean()),
+            'validation_adjusted_post_mean_gap':float(gaps[post].mean()-gaps[validation].mean()),
+            'inference':'HC1 across held-out time gaps, conditional on training weights',
+            'training_periods':int(tr.sum()),'validation_periods':int(validation.sum()),'post_periods':int(post.sum())}
     elif method == 'dynamic_panel':
         import re
         from importlib.metadata import version
@@ -3809,7 +3825,11 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
         from linearmodels.iv import IV2SLS
         versions['linearmodels']=linearmodels.__version__
         shocks=opt['shocks']; shares=d[opt['shares']].to_numpy(dtype=float)
-        if any(isinstance(v,bool) or not isinstance(v,(int,float)) or not np.isfinite(v) for v in shocks) or len(set(shocks))<2 or (shares<0).any() or not np.allclose(shares.sum(axis=1),1,atol=1e-8): raise ValueError('shares must be nonnegative, sum to one and pair with distinct finite shocks')
+        if any(isinstance(v,bool) or not isinstance(v,(int,float)) or not np.isfinite(v) for v in shocks) or len(set(shocks))<2:
+            raise ValueError('shift-share requires distinct finite shocks')
+        if (shares<0).any() or not np.allclose(shares.sum(axis=1),1,atol=1e-8,rtol=0):
+            raise ValueError('shares must be nonnegative and sum to one; '
+                'for incomplete shares, use a constructed IV and control for total share when required')
         instrument=pd.DataFrame({'shift_share':shares@np.asarray(shocks)},index=d.index)
         fit=IV2SLS(d[spec['outcome']],X,d[spec['endogenous']],instrument).fit(cov_type='clustered' if groups is not None else 'robust',debiased=True,**({'clusters':groups} if groups is not None else {}))
         coef=fit.params; cov=fit.cov; se=fit.std_errors; pv=fit.pvalues; ci=fit.conf_int(); reference='Student t'; engine='linearmodels.iv.IV2SLS'
@@ -3903,7 +3923,36 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
         fit=rdrobust(d[spec['outcome']].to_numpy(),d[running].to_numpy(),c=cutoff,fuzzy=fuzzy,p=1,q=2,kernel='tri',bwselect='mserd',h=None if bandwidth=='mserd' else bandwidth,vce='nn',all=True)
         name='treatment_effect'; coef=pd.Series([float(fit.coef.loc['Robust'].iloc[0])],index=[name]); se=pd.Series([float(fit.se.loc['Robust'].iloc[0])],index=[name]); cov=pd.DataFrame([[float(se.iloc[0]**2)]],index=[name],columns=[name]); pv=pd.Series([float(fit.pv.loc['Robust'].iloc[0])],index=[name]); ci=pd.DataFrame([fit.ci.loc['Robust'].to_numpy()],index=[name]); reference='normal'; engine='rdrobust.rdrobust'
         left=float(fit.bws.loc['h','left']); right=float(fit.bws.loc['h','right']); running_values=d[running].to_numpy(); local=(running_values >= cutoff-left) & (running_values <= cutoff+right)
-        diagnostics={'bandwidths':{'left':left,'right':right},'bias_bandwidths':{'left':float(fit.bws.loc['b','left']),'right':float(fit.bws.loc['b','right'])},'effective_counts':[int(v) for v in fit.N_h],'local_ids':d.loc[local,spec['id']].astype(str).tolist(),'conventional_estimate':float(fit.coef.loc['Conventional'].iloc[0]),'conventional_se':float(fit.se.loc['Conventional'].iloc[0]),'polynomial_order':1,'bias_order':2,'kernel':'triangular','variance':'nearest neighbor'}
+        diagnostics={'bandwidths':{'left':left,'right':right},
+            'bias_bandwidths':{'left':float(fit.bws.loc['b','left']),'right':float(fit.bws.loc['b','right'])},
+            'effective_counts':[int(v) for v in fit.N_h],
+            'local_ids':d.loc[local,spec['id']].astype(str).tolist(),
+            'conventional_estimate':float(fit.coef.loc['Conventional'].iloc[0]),
+            'conventional_se':float(fit.se.loc['Conventional'].iloc[0]),
+            'rbc_center':float(coef.iloc[0]),'rbc_se':float(se.iloc[0]),
+            'rbc_p_value':float(pv.iloc[0]),'rbc_confidence_interval':ci.iloc[0].tolist(),
+            'side_counts':[int(v) for v in fit.N],
+            'side_unique_counts':[int(v) for v in fit.M],
+            'bias_effective_counts':[int(v) for v in fit.N_b],
+            'polynomial_order':1,'bias_order':2,'kernel':'triangular','variance':'nearest neighbor'}
+        if fuzzy is not None:
+            assigned=running_values>=cutoff
+            diagnostics['side_receipt_rates']={'left':float(fuzzy[~assigned].mean()),
+                'right':float(fuzzy[assigned].mean())}
+            diagnostics['outcome_discontinuity']={'conventional_estimate':float(fit.tau_cl[1]-fit.tau_cl[0]),
+                'bias_corrected_estimate':float(fit.tau_bc[1]-fit.tau_bc[0]),
+                'bandwidths':diagnostics['bandwidths'],'bias_bandwidths':diagnostics['bias_bandwidths']}
+            if getattr(fit,'tau_T',None) is not None:
+                diagnostics['first_stage']={
+                    'conventional_estimate':float(fit.tau_T.loc['Conventional'].iloc[0]),
+                    'conventional_se':float(fit.se_T.loc['Conventional'].iloc[0]),
+                    'bias_corrected_estimate':float(fit.tau_T.loc['Bias-Corrected'].iloc[0]),
+                    'rbc_estimate':float(fit.tau_T.loc['Robust'].iloc[0]),
+                    'rbc_se':float(fit.se_T.loc['Robust'].iloc[0]),
+                    'rbc_p_value':float(fit.pv_T.loc['Robust'].iloc[0]),
+                    'rbc_confidence_interval':fit.ci_T.loc['Robust'].tolist(),
+                    'bandwidths':diagnostics['bandwidths'],'bias_bandwidths':diagnostics['bias_bandwidths'],
+                    'effective_counts':diagnostics['effective_counts']}
     elif method == 'rdd_localrand':
         from scipy.stats import permutation_test
         nperm=opt['permutations']; seed=opt['seed']
@@ -3913,7 +3962,13 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
         test=permutation_test((treated,control),lambda a,b,axis: np.mean(a,axis=axis)-np.mean(b,axis=axis),n_resamples=nperm,alternative='two-sided',rng=np.random.default_rng(seed))
         rx=pd.DataFrame({'const':np.ones(len(d)),'assignment':assigned.to_numpy()},index=d.index); fit=sm.OLS(d[spec['outcome']],rx).fit(cov_type='HC1')
         coef=fit.params; cov=fit.cov_params(); se=fit.bse; pv=fit.pvalues; ci=fit.conf_int(); reference='normal'; engine='statsmodels.OLS + scipy.stats.permutation_test'
-        diagnostics={'randomization_test':{'sharp_null':'zero individual treatment effects','assignment':'complete randomization within fixed window conditional on observed arm counts','p_value':float(test.pvalue),'statistic':float(test.statistic),'actual_permutations':int(len(test.null_distribution)),'treated':len(treated),'control':len(control)}}
+        diagnostics={'randomization_test':{'sharp_null':'zero individual treatment effects',
+            'assignment':'complete randomization within fixed window conditional on observed arm counts',
+            'p_value':float(test.pvalue),'statistic':float(test.statistic),
+            'actual_permutations':int(len(test.null_distribution)),'treated':len(treated),'control':len(control)},
+            'window':{'lower':opt['cutoff']-opt['bandwidth'],'upper':opt['cutoff']+opt['bandwidth'],
+                      'assignment':'running variable >= cutoff'},
+            'mean_difference_interval':'HC1 regression, normal reference'}
     elif method == 'rct':
         from scipy.stats import permutation_test
         treatment=opt['treatment']; nperm=opt['permutations']; seed=opt['seed']
@@ -3975,13 +4030,52 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
                 intervals=[{'lower':roots[0],'upper':roots[1]}] if A>0 else [{'lower':None,'upper':roots[0]},{'lower':roots[1],'upper':None}]
         fit=IV2SLS(d[spec['outcome']],X,d[spec['endogenous']],d[spec['instruments']]).fit(cov_type='unadjusted',debiased=True)
         engine='linearmodels.iv.IV2SLS + statsmodels.OLS + scipy.stats.f'; coef=fit.params; cov=fit.cov; se=fit.std_errors; pv=fit.pvalues; ci=fit.conf_int(); reference='Student t'
-        diagnostics={'anderson_rubin':{'confidence_level':1-alpha,'intervals':intervals,'null_endpoint':'unbounded','f_critical':crit,'numerator_df':q,'denominator_df':int(df),'quadratic':[A,B,C]}}
+        full_X=pd.concat([X,d[spec['instruments']]],axis=1)
+        first_stage=sm.OLS(end,full_X).fit()
+        reduced_form=sm.OLS(y,full_X).fit()
+        restriction=np.column_stack([np.zeros((q,X.shape[1])),np.eye(q)])
+        stage_test=first_stage.f_test(restriction)
+        diagnostics={'anderson_rubin':{'confidence_level':1-alpha,'intervals':intervals,
+            'null_endpoint':'unbounded','f_critical':crit,'numerator_df':q,'denominator_df':int(df),
+            'quadratic':[A,B,C]},
+            'first_stage':{'coefficients':first_stage.params.to_dict(),'standard_errors':first_stage.bse.to_dict(),
+                'f_statistic':float(stage_test.fvalue) if np.isfinite(stage_test.fvalue) else None,'f_definition':'homoskedastic joint F for excluded instruments',
+                'f_numerator_df':q,'f_denominator_df':int(df)},
+            'reduced_form':{'coefficients':reduced_form.params.to_dict(),'standard_errors':reduced_form.bse.to_dict()},
+            'iv_sample_ref':'sample.included_ids','iv_controls':spec['regressors'],'iv_weights':'unweighted'}
     elif method=='iv_gmm':
         import linearmodels
-        from linearmodels.iv import IVGMM
+        from linearmodels.iv import IVGMM, IV2SLS
+        from linearmodels.iv.gmm import OneWayClusteredWeightMatrix
         versions['linearmodels']=linearmodels.__version__
-        fit=IVGMM(d[spec['outcome']],X,d[spec['endogenous']],d[spec['instruments']],weight_type='robust').fit(cov_type='clustered' if groups is not None else 'robust',debiased=True,**({'clusters':groups} if groups is not None else {}))
-        engine='linearmodels.iv.IVGMM'; coef=fit.params; cov=fit.cov; se=fit.std_errors; pv=fit.pvalues; ci=fit.conf_int(); reference='Student t'; diagnostics={'iterations':int(fit.iterations),'j_statistic':float(fit.j_stat.stat) if np.isfinite(fit.j_stat.stat) else None,'j_degrees_of_freedom':int(fit.j_stat.df)}
+        y=d[spec['outcome']]; endog=d[spec['endogenous']]; instruments=d[spec['instruments']]
+        cov_type=weight_type='clustered' if groups is not None else 'robust'
+        cluster_options={'clusters':groups} if groups is not None else {}
+        moment_count=X.shape[1]+instruments.shape[1]
+        cluster_count=None
+        moment_rank=None
+        if groups is not None:
+            cluster_count=int(groups.nunique())
+            if cluster_count<=moment_count:
+                raise ValueError(f'clustered IV GMM requires more clusters ({cluster_count}) than moments ({moment_count}); '
+                    'consider partialling out exogenous variables or 2SLS')
+            # The first GMM step is 2SLS; use the native cluster score covariance
+            # at that step to check rank before the second-step inversion.
+            initial=IV2SLS(y,X,endog,instruments).fit(cov_type='unadjusted')
+            x=np.column_stack((X,endog)); z=np.column_stack((X,instruments))
+            weight_cov=OneWayClusteredWeightMatrix(clusters=groups.to_numpy()).weight_matrix(
+                x,z,initial.resids.to_numpy().reshape(-1,1))
+            moment_rank=int(np.linalg.matrix_rank(weight_cov))
+            if moment_rank!=moment_count:
+                raise ValueError(f'clustered IV GMM moment covariance rank {moment_rank} is less than {moment_count}; '
+                    'consider partialling out exogenous variables or 2SLS')
+        fit=IVGMM(y,X,endog,instruments,weight_type=weight_type,**cluster_options).fit(
+            cov_type=cov_type,debiased=True,**cluster_options)
+        engine='linearmodels.iv.IVGMM'; coef=fit.params; cov=fit.cov; se=fit.std_errors; pv=fit.pvalues; ci=fit.conf_int(); reference='Student t'
+        diagnostics={'iterations':int(fit.iterations),'weight_type':weight_type,'cov_type':cov_type,
+            'cluster_count':cluster_count,'moment_count':moment_count,'moment_covariance_rank':moment_rank,
+            'j_statistic':float(fit.j_stat.stat) if np.isfinite(fit.j_stat.stat) else None,
+            'j_degrees_of_freedom':int(fit.j_stat.df)}
     else:
         import linearmodels
         from linearmodels.panel import PanelOLS
@@ -4013,6 +4107,11 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
     result = {'method':method,'engine':engine,'versions':versions,'options':opt,'adopted':{k:spec[k] for k in ('population','period','unit','estimand','identification','assignment','inference')},'sample':{'id_column':spec['id'],'included_ids':d[spec['id']].astype(str).tolist(),'excluded_incomplete_ids':excluded,'excluded_outside_window_ids':outside,'training_ids':training,'excluded_initial_lag_ids':initial_lags,'input_rows':int(input_rows),'observations':int(fit_n)},'coefficients':dict(zip(names,vals)),'standard_errors':dict(zip(names,std)),'covariance_kind':'upper bound on scalar variance' if method=='causal_forest' else 'estimator covariance','covariance':{a:{b:None if method=='dml_qte' and a!=b else float(cov.loc[a,b]) for b in names} for a in names},'inference':{'reference':reference,'p_values':{k:float(pv.loc[k]) for k in names},'confidence_level':confidence_level,'confidence_intervals':{k:[float(x) for x in ci.loc[k]] for k in names}},'diagnostics':diagnostics,'statistics':stats,'provenance':{'data_path':str(p),'data_sha256':_hash(p),'spec_path':str(spec_path.resolve()),'spec_sha256':_hash(spec_path)}}
     if confidence_level == 0.95:
         result['inference']['confidence_intervals_95'] = result['inference']['confidence_intervals']
+    if method in ('rdd_sharp','rdd_fuzzy'):
+        result['inference'].update(interval_type='robust bias-corrected',center='RBC center')
+    if method == 'rdd_localrand':
+        result['inference'].update(interval_type='HC1 regression interval for mean difference',
+            randomization_test_ref='diagnostics.randomization_test')
     if method == 'distribution_effect':
         result.update(unit='probability', outcome=spec['outcome'], outcome_unit=spec['unit'],
                       threshold=float(threshold), threshold_unit=spec['unit'],
@@ -4073,6 +4172,9 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
             standard_error_method='official clustered score variance' if dml_clusters else 'official score variance',
             repetitions=fit.n_rep, coefficient_aggregation='median over sample-splitting repetitions',
             interval_aggregation='official median of repetition-specific endpoints')
+        if versions['doubleml'] == '0.11.4':
+            result['inference']['standard_error_aggregation'] = (
+                '(median(theta_rep + 1.96 * se_rep) - median(theta_rep)) / 1.96')
         targets = {
             'dml_plr':('partial_linear_slope','E[(D-m(X))*(Y-D*theta-g(X))]=0' if opt['score']=='IV-type'
                 else 'E[(D-m(X))*(Y-l(X)-theta*(D-m(X)))]=0'),
@@ -4190,12 +4292,16 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
             'sample':{k:v for k,v in result['sample'].items() if not isinstance(v,list)}}}
     result['result_format_version'] = 1
     if method == 'synthetic_control':
+        result['inference'].update(interval_type='conditional HC1 interval for validation-adjusted mean gap',
+            standard_error_method='HC1 conditional on training weights across held-out time gaps')
         treatment_time = float(matrix.index[post][0])
         metadata = {'population':spec['population'],'period':spec['period'],'unit':spec['unit'],
             'treatment':treated,'control_group':donor_names,'treatment_time':treatment_time,
             'training_end':end,'validation_end':pre,'weights':diagnostics['donor_weights'],
             'observation_unit':entity,'time_variable':time,'engine':engine,
             'effect_estimand':spec['estimand'],'inference':spec['inference'],
+            'scalar_estimand':'post mean gap minus validation mean gap',
+            'weight_selection':diagnostics['weight_selection'],
             'producer':{'function':engine,'versions':versions},
             'interval_type':'none','result_format_version':1}
         series_rows = [{'time':float(t),'estimate':float(value),'component':component}
@@ -4208,6 +4314,10 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
             'metadata':{**metadata,'estimand':'Treated-minus-synthetic outcome gap'}}}
     if method == 'iv_ar':
         ar = diagnostics['anderson_rubin']
+        result['inference'].update(interval_type='conventional 2SLS interval',
+            confidence_sets={spec['endogenous'][0]:ar['intervals']},
+            confidence_set_type='Anderson-Rubin test inversion',
+            confidence_set_level=ar['confidence_level'])
         ar_rows = [{'term':spec['endogenous'][0],**interval,
                     'lower_unbounded':interval['lower'] is None,
                     'upper_unbounded':interval['upper'] is None,

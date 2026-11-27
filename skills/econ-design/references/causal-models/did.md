@@ -6,12 +6,12 @@ Method cards for the difference-in-differences, event-study and synthetic-contro
 
 Apply the six stages of the [empirical workflow](../../../econ-data/references/empirical.md) to DiD and synthetic control.
 
-1. Develop the research question, hypotheses and storyline. Define the treatment, comparison group and economic outcome.
-2. Compare group means, time series and conditional descriptive statistics, and update the storyline as the comparisons reveal changes in composition and trends.
+1. Develop the research question, hypotheses and storyline. Define the treatment, comparison group and economic outcome, the population, treatment history and counterfactual history, and the effect size relevant to the research question. For interference, define own treatment and exposure to other units, the direct and spillover effects and the relevant exposure comparison.
+2. Compare group means, time series and conditional descriptive statistics, and update the storyline as the comparisons reveal changes in composition and trends. Save a unit-by-time treatment-status plot (untreated, treated, missing), outcome trajectories, adoption and reversal dates, untreated support, covariate support, observation windows and outcome scale. For synthetic control, compare common and unit-specific fluctuations, denominators, aggregation units and the expected effect with the outcome variation.
 3. Reconsider the question, hypotheses and storyline in light of the descriptive evidence.
-4. Choose the candidate specifications that identify the effects needed for the storyline. Set the population, outcome scale, weights, reference period, comparison groups and covariates. Follow the [response to pre-treatment trends](#response-to-pre-treatment-trends).
-5. Run the candidate analyses, retain the results in the work record and adopt specifications for the corresponding claims and exhibits. Arrange the adopted results in the storyline.
-6. After placing the main results in the exhibits, conduct [inference](#inference) and the minimum [sensitivity analysis](#sensitivity-to-parallel-trends) needed to support the conclusions.
+4. Choose the candidate specifications that identify the effects needed for the storyline. Set the population, outcome scale, weights, reference period, comparison groups and covariates. Define the last unaffected period, anticipation window, treatment history and clean comparison support. Ordinary ATT comparisons require that other units’ treatment leaves each unit’s potential outcomes unchanged; with spillovers, use an exposure comparison and account for contaminated controls. See [Networks and spillovers](../designs.md#networks-and-spillovers). Prespecify economic equivalence margins and fit criteria for the relevant candidates. Follow the [response to pre-treatment trends](#response-to-pre-treatment-trends).
+5. Run the candidate analyses, retain the results in the work record and adopt specifications for the corresponding claims and exhibits. Arrange the adopted results in the storyline. Save identified cells, actual weights and horizon counts, excluded coordinates and reasons, and prediction fit or cross-validation choices required to estimate the adopted model.
+6. After placing the main results in the exhibits, conduct [inference](#inference) and the minimum [sensitivity analysis](#sensitivity-to-parallel-trends) needed to support the conclusions. If the evidence changes the identifying argument or the target, retain the original results and return to stages 3–5 before repeating stage 6.
 
 **Reference-period selection warning.** Defining the sample, weights or unit types from the outcome or outcome-related values in the event-study reference period can pull the coefficients into a V-shaped pattern with a trough at the reference period. A transitory low group difference in that period raises the measured differences on both sides after normalization. Use an earlier predetermined date or a justified multi-period pre-treatment measure for these definitions, fix them across event times and compare the group series under the adopted definitions. For example, with treatment in 2022 and 2021 as the reference year, selecting units by their 2021 outcome, weighting by 2021 outcome-related counts or classifying unit types by 2021 outcomes couples all three definitions to the reference. Use earlier information or pre-treatment averages and examine coverage under the resulting sample rules.
 
@@ -29,20 +29,28 @@ For example, condition on a predetermined policy status or baseline characterist
 
 | Treatment pattern and target | Method |
 | --- | --- |
-| Two periods, one treated group, panel; ATT with covariates | `drdid_panel` |
+| Two periods, one treated group, panel; ATT with covariates | `drdid_panel`; [`dml_did`](ml-heterogeneity.md#dml_did) for flexible nuisance functions |
 | Two periods, one treated group, repeated cross sections | `drdid_rc` |
 | Two periods, several treatments switched on together | `multitreatment_did` |
-| Staggered, absorbing, binary; cohort-time ATT(g,t) and aggregations | `staggered_did` (headline); `did_imputation` or `did2s` (imputation-based); `sunab` (fixest regression) |
+| Staggered, absorbing, binary; cohort-time ATT(g,t) and aggregations | `staggered_did` for PT-GT-NEV/NYT; `did_imputation` or `did2s` for PT-GT-ALL; `sunab` with eligible reference cohorts |
 | Several of these estimators side by side on one event-time axis | `fixes_event_study` |
 | Horizon-specific effects using a clean control group at each horizon | `lp_did` |
 | Where an inherited TWFE coefficient comes from | `bacon` (coefficient diagnostic) |
-| Treatment switches on and off, or is non-binary | `did_multiplegt_dyn`; `nonabs_did` to compare estimators |
-| Fixed continuous dose per unit | `continuous_did` |
+| Reversal or changing dose; effect of the observed path relative to the baseline dose | `did_multiplegt_dyn` (first-switch path effect); `nonabs_did` DCDH for binary switches |
+| General binary panel, including reversals; treated-cell ATT | `nonabs_did` FE/IFE/MC; see the counterfactual models below |
+| Fixed continuous dose per unit with common or staggered adoption | [`continuous_did`](continuous-did.md#fixed-dose-continuous-did): ATT(d) or ACRT(d) under their respective restrictions |
 | Effects on quantiles or the whole distribution | `quantile_did` (parallel trends in quantiles); `changes_in_changes` (monotone outcome model) |
-| One treated unit, donor pool, long pre-period | `synthetic_control`; `scm_diagnostics` for fit and placebo checks |
+| One treated aggregate unit, comparable eligible donors and sufficient unaffected pre-period data | `synthetic_control` (held-out contrast); `scm_diagnostics` (classic SCM) |
+| Several treated units; separate case comparisons or common-onset block | Individual SCMs with explicit aggregation weights; [augmented SCM](extensions.md#did-and-synthetic-controls), `synthdid` or a factor model according to their assumptions |
 | A treated block adopting at one date, many controls | `synthdid` |
-| Several treated units, different dates, factor structure | `generalized_synth` |
-| Sensitivity of an event study to violations of parallel trends | `honest_did` |
+| Several treated units, common absorbing adoption date, balanced consecutive integer panel, never-treated donors, at least five unaffected pre-periods, factor structure | `generalized_synth` (fixed rank) |
+| Stage 6: Sensitivity of an adopted event study to violations of parallel trends | `honest_did` |
+
+In stage 4 choose Callaway–Sant’Anna (CS) when the last unaffected period supports PT-GT-NEV or PT-GT-NYT. Borusyak–Jaravel–Spiess (BJS) imputation or two-stage estimation can improve precision when PT-GT-ALL holds and serial correlation is weak. With strong serial correlation or doubtful trends over long horizons, CS uses the more local baseline comparison. Save cohort, horizon, comparison support and aggregation weights for either choice.
+
+Use the assignment mechanism to select other designs. If adoption timing is random or quasi-random, a design-based estimator can exploit that stronger assignment assumption for efficiency; its inference belongs to stage 6. When past outcomes affect future treatment, consider a history-conditional design under sequential unconfoundedness. For triple differences (DDD), define the outcome as the difference between the target and comparison strata. Parallel trends must hold for that untreated difference; the estimand is the difference in stratum effects. A zero effect in the comparison stratum identifies the target stratum effect. For example, DiDs of 4 and 1 in two strata identify a difference of 3. These are design candidates; use a research-specific implementing method where the corresponding official runner is unavailable.
+
+Sources: Roth et al. (2023), pp. 2221–2222, 2224, 2227–2228, 2240: “We note, however, that DDD can often be cast as a DiD with a transformed outcome.”
 
 ## Two-period and multiple-treatment designs
 
@@ -56,6 +64,10 @@ For example, condition on a predetermined policy status or baseline characterist
 
 **Identification.** Conditional parallel trends for the untreated potential outcome, no anticipation and strong overlap: the weighted treatment propensity is uniformly bounded away from zero and one over the covariate support ([Baker et al. 2026, Section 4.2](https://doi.org/10.1257/jel.20251650)).
 
+For nonparametric ATT identification, require positive treated probability and p(X) ≤ 1−ε on the treated support. The two-sided strong overlap condition used above is sufficient. Weak overlap produces extreme IPW/DR weights; outcome regression is a candidate if the economic model supports extrapolation. Where the comparison group has zero support for treated covariate values, retain the original ATT as unidentified absent an additional extrapolation restriction, or redefine the supported target explicitly.
+
+In a two-period comparison with the baseline outcome in X, conditional parallel trends becomes conditional mean independence of the untreated post-period outcome given X (the baseline cancels). Choose that restriction using the economic account of treatment selection and regression to the mean. Source: Roth et al. (2023), pp. 2230–2232, 2235.
+
 **Run.** `method="drdid_panel"` → `DRDID::drdid_panel` (1.4.0).
 
 **Options.** Required: `entity`, `post`, `pre`, `time`, `treatment`. Optional: `args`, `columns`, `definitions`, `seed`.
@@ -64,7 +76,7 @@ For example, condition on a predetermined policy status or baseline characterist
 
 For the panel ATT IPW score, fit the weighted propensity p(X); the comparison-unit weights are proportional to the target weights times p(X)/(1−p(X)), normalized within the comparison group. Normalize the treated target weights within the treated group. Record the unit weights defining the target and the propensity weights used to achieve covariate balance. ([Baker et al. 2026, Section 4.4](https://doi.org/10.1257/jel.20251650)).
 
-State the working models for untreated outcome changes and the propensity score. Choose flexibility based on sample size and knowledge of untreated changes and treatment selection. Prefer doubly robust estimation; under the identifying conditions, consistency requires correct specification of at least one of the two working models for the customary parametric DR score. ([Baker et al. 2026, Section 4.4](https://doi.org/10.1257/jel.20251650)).
+State the working models for untreated outcome changes and the propensity score. Choose flexibility based on sample size and knowledge of untreated changes and treatment selection. When flexible nuisance functions are justified, consider the two-period panel [DML DiD card](ml-heterogeneity.md#dml_did). Prefer doubly robust estimation; under the identifying conditions, consistency requires correct specification of at least one of the two working models for the customary parametric DR score. ([Baker et al. 2026, Section 4.4](https://doi.org/10.1257/jel.20251650)).
 
 **Native arguments that change the result.** `covariates` and `i.weights` set the propensity-score and outcome-model covariates and normalized sampling weights through `options.args` (default none), using the pre period for panel data and each observation’s own period for repeated cross sections; `boot` (Bootstrap standard errors; default FALSE; via options.args); `boot.type` (Weighted or multiplier bootstrap; default weighted; via options.args); `nboot` (Number of bootstrap replications when enabled; default NULL; via options.args); `trim.level` (Propensity-score overlap trimming cutoff; default 0.995; via options.args). Use predetermined covariates for the baseline-conditioned ATT, holding their pre-anticipation values fixed across periods when the native route takes period-specific covariates. For a time-varying covariate, justify its evolution as exogenous to treatment. Treat variables affected by treatment as outcomes or mechanisms in the analysis of the total ATT. ([Baker et al. 2026, Sections 4.1 and 4.3](https://doi.org/10.1257/jel.20251650)).
 
@@ -128,6 +140,12 @@ The direct runner requires `control_group` (`nevertreated` or `notyettreated`). 
 
 Choose group-time comparisons for PT-GT-NEV or PT-GT-NYT, saturated cohort-by-event-time interactions with never-treated references for PT-GT-NEV, and standard additive untreated-outcome imputation or extended regression with post-treatment cohort-time interactions for PT-GT-ALL. Match covariate specifications, comparison and target weights to the identifying restrictions of the adopted estimator. ([Baker et al. 2026, Section 5.2.3](https://doi.org/10.1257/jel.20251650)).
 
+For PT-GT-NYT at each post-treatment t, use controls that remain unaffected through t, including the anticipation window. Once the eligible comparison group is empty, ATT(g,t) lacks point identification under the group-time design. Save each unidentified (g,t) coordinate and the reason, eligible controls, cohort and horizon counts and the actual aggregation weights on supported cells. Apply the one-sided treated-support condition in the panel card to each comparison; the stated two-sided condition is sufficient.
+
+For flexible nuisance models at stage 4, form one comparison per (g,t) between cohort g and eligible never-treated or not-yet-treated units. Use the outcome difference from the last unaffected baseline, predetermined covariates and an orthogonal AIPW ATT score. Aggregate these same group-time effects with adopted target weights. Set common unit-level folds in the candidate DML estimation so individual units retain the same fold across group-time comparisons. At stage 5 the current `dml_did` runner covers a two-period same-unit panel; the full staggered group-time DML and aggregation route is a separate research-specific implementation. The `staggered_did` option `est_method="dr"` supplies ordinary DR DiD. See [DML DiD](ml-heterogeneity.md#dml_did) and the stage 6 inference rules.
+
+Sources: Roth et al. (2023), pp. 2224, 2226–2229, 2230; Ahrens et al. (2026), Section 5, PDF pp. 29–35.
+
 **Run.** `method="staggered_did"` → `did::att_gt; aggte` (2.5.1).
 
 **Options.** Required: `cohort`, `control_group`, `entity`, `time`. Optional: `aggregation`, `allow_unbalanced_panel`, `alp`, `anticipation`, `base_period`, `biters`, `bstrap`, `cband`, `clustervars`, `est_method`, `faster_mode`, `fix_weights`, `panel`, `seed`, `weightsname`.
@@ -154,11 +172,13 @@ Set `base_period="universal"` for event-study coefficients relative to g−1 (th
 
 **Identification.** For PT-GT-NEV use the never-treated reference cohort and saturated cohort-by-event-time interactions with g−1 as the baseline. The regression identifies each ATT(g,t) under no anticipation and the corresponding post-treatment parallel trends restriction; recover the adopted aggregation with its target weights ([Baker et al. 2026, Section 5.2.3](https://doi.org/10.1257/jel.20251650)).
 
+When never-treated units are absent, the last-to-be-treated cohort can serve as reference only while it is unaffected, including its anticipation window. Restrict the comparison to those calendar periods, preserve its actual adoption date in the work record, and exclude unsupported (g,t) coordinates from the aggregate. The runner recodes the input `options.never_treated` (default 0) to max(time)+1 and accepts native reference cohorts and periods through `options.sunab` (including `ref.c` and `ref.p`). For a sample ending before the reference cohort is affected, set `options.never_treated` to its original cohort code (the runner recodes it beyond the observed time range), and save the actual date, retained sample and aggregation. Source: Roth et al. (2023), p. 2228.
+
 **Run.** `method="sunab"` → `fixest::feols; sunab` (0.14.2).
 
 **Options.** Required: `cohort`, `entity`, `time`. Optional: `aggregation`, `args`, `columns`, `confidence_level`, `definitions`, `fixed_effects`, `never_treated`, `seed`, `sunab`.
 
-**Native arguments that change the result.** `ref.c` (Reference cohorts omitted from interaction dummies; default NULL; via options.args); `ref.p` (Reference relative periods; default -1; via options.args); `bin.rel` (Bin relative periods into specified categories; default none; via options.args); `att` (Aggregate event-study effects into an ATT; default FALSE; via options.args); `no_agg` (Output raw cohort-by-period interaction coefficients; default FALSE; via options.args).
+**Native arguments that change the result.** `ref.c` (Reference cohorts omitted from interaction dummies; default NULL; via options.sunab); `ref.p` (Reference relative periods; default -1; via options.sunab); `bin.rel` (Bin relative periods into specified categories; default none; via options.sunab); `att` (Aggregate event-study effects into an ATT; default FALSE; via options.sunab, requires aggregation=att); `no_agg` (Output raw cohort-by-period interaction coefficients; default FALSE; the aggregate runner requires FALSE).
 
 **Outputs.** `coef`: Cohort-period or aggregated event-time coefficients in the fitted feols object.
 
@@ -176,6 +196,8 @@ Set `base_period="universal"` for event-study coefficients relative to g−1 (th
 
 **Identification.** The model fitted on untreated observations identifies the mean untreated outcome for treated observations. The standard additive untreated-outcome imputation and two-stage models use PT-GT-ALL: untreated mean trends are common across all cohorts and all periods. Using multiple pretreatment periods as baselines relies on this stronger restriction. Specify the untreated-outcome model and its restrictions on covariate effects. ([Baker et al. 2026, Sections 5.2.2 and 5.2.3](https://doi.org/10.1257/jel.20251650)).
 
+With weak serial correlation, additional unaffected periods can improve precision. With strong serial correlation or uncertainty about long-run parallel trends, prefer the CS comparison when its more local restriction holds. Save the supported treated cells and their target weights; time effects require untreated support at the corresponding times. Source: Roth et al. (2023), pp. 2227–2228.
+
 **Run.** `method="did_imputation"` → `didimputation::did_imputation` (0.6.0).
 
 **Options.** Required: `cohort`, `entity`, `time`. Optional: `args`, `columns`, `definitions`, `seed`.
@@ -184,7 +206,7 @@ Set `base_period="universal"` for event-study coefficients relative to g−1 (th
 
 **Outputs.** `term`: Relative-time or aggregate treatment effect label; `estimate`: Imputation-based treatment effect estimate; `std.error`: Standard error of estimated treatment effect.
 
-**Checks before reporting.** The pretrends option runs a pre-trend regression and preserves the primary estimates.
+**Checks before reporting.** At stage 6 the pretrends option runs a pre-trend regression and preserves the primary estimates.
 
 **Sources.** https://kylebutts.r-universe.dev/didimputation/doc/manual.html.
 
@@ -240,7 +262,7 @@ Set `base_period="universal"` for event-study coefficients relative to g−1 (th
 
 **Estimand.** Horizon-specific local-projection difference-in-differences treatment effects based on clean treated-control comparisons.
 
-**Identification.** Clean controls must remain untreated over the horizon of each comparison.
+**Identification.** Clean controls must remain unaffected over the horizon of each comparison, including the anticipation window, and provide support for the same long-difference comparison. Save the horizon sample sizes and eligible groups; unsupported horizons have no identified effect in this design. See the [extension contract](extensions.md#did-and-synthetic-controls).
 
 **Run.** `method="lp_did"` → `StatsPAI` `statspai.did.lp_did.lp_did` (git:ddb3b45f2d3fc649ea794aa15f8989bb10f8e543).
 
@@ -278,11 +300,11 @@ Set `base_period="universal"` for event-study coefficients relative to g−1 (th
 
 **Use when.** Treatment that is non-binary or switches on and off; the target is the effect of the first treatment change at each horizon among switchers.
 
-**Versus.** `nonabs_did`: Direct DCDH estimator for first-switch designs; nonabs_did also wraps PanelMatch and fect estimators. `staggered_did`: Allows nonbinary and nonabsorbing treatments alongside staggered absorbing adoption.
+**Versus.** `nonabs_did`: Direct DCDH estimator for first-switch designs; nonabs_did also wraps PanelMatch and fect estimators. `staggered_did` covers binary absorbing adoption; [`continuous_did`](continuous-did.md#fixed-dose-continuous-did) covers a fixed dose with a separate adoption cohort.
 
-**Estimand.** Horizon-specific intertemporal average treatment effects of a first treatment change, among switchers.
+**Estimand.** Horizon-specific intertemporal average treatment effects of the observed path after the first change relative to keeping the baseline dose, among eligible switchers. A normalized effect scales the path contrast by accumulated dose changes; it has a different target from the unnormalized path ATT or an immediate effect of current treatment.
 
-**Identification.** Parallel trends for untreated potential outcomes within the relevant treatment-history comparison groups.
+**Identification.** Use parallel trends for potential outcomes under continuation of the baseline dose across eligible treatment-history comparison groups, and unaffected comparison units with the same baseline dose. Allow effects to depend on the entire treatment history. A comparison that identifies the immediate effect of current treatment requires an additional no-carryover restriction. For a path (0, 2, 1), the second post-change outcome can reflect the earlier dose of 2, so the baseline-path effect differs from the effect of dose 1 alone. Source: Roth et al. (2023), p. 2228.
 
 **Run.** `method="did_multiplegt_dyn"` → `DIDmultiplegtDYN::did_multiplegt_dyn` (2.4.0).
 
@@ -296,23 +318,29 @@ Set `base_period="universal"` for event-study coefficients relative to g−1 (th
 
 ### `nonabs_did`
 
-**Use when.** Binary treatment that switches on and off; one estimator at a time (DCDH, PanelMatch, IFE, FE, MC) on a common event-time axis.
+**Use when.** A binary longitudinal panel, including reversals; choose one estimator at a time (DCDH, PanelMatch, IFE, FE, MC) and its target. The general counterfactual estimators accommodate balanced or unbalanced panels with sufficient unaffected support; confirm the native engine’s actual sample and eligibility.
 
 **Versus.** `did_multiplegt_dyn`: Dispatches among several distinct estimators; did_multiplegt_dyn uses the DCDH event-study estimator.
 
-**Estimand.** Event-time estimates from a selected DCDH, PanelMatch, or fect estimator, harmonized to one relative-time scale.
+**Estimand.** DCDH estimates the first-switch baseline-path contrast described above. PanelMatch uses its history-matched comparison. For FE/IFE/MC (fect), estimate the average of observed minus predicted untreated outcomes over treated cells of units that change treatment status, or the average over treated cells at each consecutive treatment duration. Exclude always-treated units. Equal treated-cell weights, equal unit weights and equal duration weights generally define different targets. The event-time axis harmonizes presentation; the selected engines retain distinct estimands.
 
-**Identification.** Underlying identification assumptions depend on the selected DCDH, PanelMatch, or fect estimator.
+**Identification.** For FE/IFE/MC, write untreated outcomes as a function of exogenous covariates and additive unit/time effects (FEct), or those effects plus low-rank time-varying common factors and unit loadings (IFEct/MC). Require strict exogeneity of the error conditional on the full treatment, covariate and latent-factor histories; rule out interference, anticipation and feedback from past outcomes to future treatment. For reversals require no carryover into untreated cells, or exclude the economically justified contamination window. Require sufficient untreated support for unit/time effects and the chosen factor structure; exclude always-treated units and unsupported periods. Use untreated cells to learn Y(0), impute it for treated cells and average the differences. The factor structure is an identifying assumption about confounding; predictive fit alone establishes prediction quality. If treatment responds to past outcomes, consider a history-conditional design under sequential unconfoundedness. DCDH retains its baseline-dose history conditions; use PanelMatch with its history-matched identifying restrictions.
+
+**Counterfactual model choice (stages 4–5).** Start with FEct as the additive candidate. With an economic reason for time-varying latent confounding captured by a low-rank structure, compare IFEct (retain rank r, the largest r singular values) and MC (nuclear-norm penalty shrinking singular values by λ). Few strong factors favor IFEct; MC can be useful with more diffuse factors. Rank zero or a sufficiently large penalty recovers FEct. Prespecify the prediction-loss comparison at stage 4. At stage 5, k-fold cross-validation holds out blocks of three consecutive untreated cells of the same eventually treated unit to preserve temporal correlations, fits on the remaining untreated cells and compares prediction error to select r or λ. Save the mask, remaining support, losses and chosen value. If contiguous untreated blocks are unavailable, record the support limitation. This model-fitting operation is distinct from the stage 6 holdout placebo diagnostic.
+
+Sources: Liu et al. (2024), pp. 160–166, 171–172, 175: “Start with the simplest estimator, FEct”.
 
 **Run.** `method="nonabs_did"` → `nonabsdid::nabs_event_study` (0.4.1.9000).
 
 **Options.** Required: `entity`, `estimator`, `time`, `treatment`. Optional: `args`, `columns`, `definitions`, `seed`.
 
-**Native arguments that change the result.** `method` (Choose DCDH, PanelMatch, IFE, FE, or MC estimation; default DCDH; via options.args); `lags` (Number of periods after treatment transition; default 6; via options.args); `leads` (Number of periods before treatment transition; default 8; via options.args); `controls` (Optional covariates passed to compatible underlying estimators; default NULL; via options.args); `cluster` (Variable for clustered standard errors; default unit; via options.args).
+**Native arguments that change the result.** `estimator` (Choose DCDH, PanelMatch, IFE, FE, or MC estimation; required top-level option); `lags` (Number of periods after treatment transition; default 6; via options.args); `leads` (Number of periods before treatment transition; default 8; via options.args); `controls` (Optional covariates passed to compatible underlying estimators; default NULL; via options.args); `cluster` (Variable for clustered standard errors; default unit; via options.args).
 
-**Outputs.** `time`: Unified relative event time; `estimate`: Underlying estimator treatment-effect estimate; `std.error`: Estimated standard error.
+**Outputs.** `time`: Unified relative event time; `estimate`: Underlying estimator treatment-effect estimate; `std.error`: Estimated standard error. The current runner extracts the native `fit$tidy` curve and point intervals. The native engine sample and aggregation differ by estimator. Obtain treated-cell weights/counts, selected rank/penalty/CV losses and holdout diagnostics from the appropriate official fit when required; these quantities need dedicated extraction beyond the current curve output. The general FEct/IFEct/MC procedure is described by Liu et al. (2024) for fect and panelView.
 
-**Pitfalls.** Use the selected method's estimand, comparison group and cohort coverage. Pin versions to retain the matching estimator output structure.
+**Checks before reporting (stage 5).** Record the event-time convention (Liu et al. use duration s=1 for the first treated period, corresponding to event_time=0 under that convention), consecutive treatment spells including repeat adoption, left/right censoring, actual horizon membership and counts. Map the native axis to this definition before comparing estimates. For counterfactual estimators the reference is the predicted untreated outcome; the preperiod residual mean is on this same zero scale, unlike a TWFE omitted period. The average residual curve reports the mean effect at each duration. Distinguish residuals for untreated cells used in fitting from predictions for held-out untreated cells. See stage 6 for specification diagnostics. Sources: Liu et al. (2024), pp. 161, 163–168.
+
+**Pitfalls.** Use the selected method’s estimand, comparison group and cohort coverage. In particular, assign the first-switch path and normalized dose targets to DCDH, and the treated-cell or spell-duration ATT to FE/IFE/MC. Pin versions to retain the matching estimator output structure.
 
 **Sources.** https://takuma1102.r-universe.dev/nonabsdid/doc/manual.html, https://takuma1102.github.io/nonabsdid/.
 
@@ -370,43 +398,47 @@ Set `base_period="universal"` for event-study coefficients relative to g−1 (th
 
 ### `synthetic_control`
 
-**Use when.** One treated unit, a donor pool and a long pre-period; the target is the post-treatment gap between the treated unit and its synthetic control.
+**Use when.** One treated aggregate unit, comparable untreated donors, sufficient unaffected pre-intervention information and adequate post-intervention coverage. At stage 2 compare trajectories, scale and denominator, common variation and unit-specific noise against the expected effect; substantial unit-specific noise or a short pre-period increases the risk of overfitting. Strong unaffected predictors can reduce that risk. Prespecify any filtering rule for all units and justify the resulting outcome scale at stage 4.
 
-**Versus.** `generalized_synth`: Uses donor-weighted synthetic control for a single treated unit. Generalized synthetic control fits interactive fixed effects for several treated units.
+**Versus.** `scm_diagnostics` fits classic SCM with StatsPAI. The single-treated-unit runner below estimates a held-out-validation contrast. For a few treated units consider individual classic SCMs with explicit target weights, common-onset synthetic DiD, [augmented SCM](extensions.md#did-and-synthetic-controls) with an additional outcome model, or a factor model with its own assumptions and supported panel. Choose the aggregation and inference for the actual multiple-treatment design. Penalized SCM and general matrix completion are distinct extensions.
 
-**Estimand.** Treated-minus-synthetic-control outcome gap using a convex combination of untreated donor units.
+**Estimand.** Classic SCM estimates each period’s raw gap g(t)=Y₁t−ΣⱼwⱼYⱼt, with wⱼ≥0 and Σⱼwⱼ=1. The current `synthetic_control` runner saves this raw gap trajectory and reports a different scalar: mean(g(t) in post) − mean(g(t) in validation). Its causal interpretation requires a stable additive counterfactual prediction bias across the untreated validation and post periods; keep its target distinct from the ordinary post-period mean raw gap.
 
-**Identification.** A weighted combination of untreated donors approximates treated-unit preintervention predictors and outcomes.
+**Identification (stage 4).** Explain why the donor combination can reproduce untreated outcome dynamics, for example through comparable common-factor loadings and stable structure. Adequate pre-intervention fit and convex-hull proximity provide evidence for this comparison; causal interpretation requires the economic restrictions on common factors, stability and idiosyncratic shocks. Select comparable donors on institutional and pre-intervention information; exclude other interventions, large idiosyncratic shocks, noncomparable and spillover-exposed units with reasons. If retaining an exposed donor, record its effect on the target and the signed bias −Σⱼwⱼ(spilloverⱼ). Determine the first potentially affected period from announcement, anticipation and adoption; only unaffected periods enter training and validation. A false intervention date for inference belongs to stage 6. Use a common outcome scale and aggregation unit; if levels fit poorly, define the different counterfactual for a change, growth rate or demeaned outcome and justify its dynamics and noise before choosing it.
 
-**Run.** `method="synthetic_control"` → `pysyncon; statsmodels` `Synth.fit; OLS.fit` (pysyncon=1.7.0; statsmodels=0.14.6). The runner splits the pre-period into training (up to training_end) and validation (up to pre_end) for the predictor weights.
+Prespecify unaffected outcome and other predictor measurement windows, training/validation split, transformations, donors and fit criteria in outcome units. Where structure changes, justify weighting recent information or a restricted window. Source: Abadie (2021), pp. 395–401, 405–413.
 
-**Options.** Required: `entity`, `pre_end`, `time`, `training_end`, `treated`. Optional: None.
+**Run.** `method="synthetic_control"` → `pysyncon; statsmodels` `Synth.fit; OLS.fit` (pysyncon=1.7.0; statsmodels=0.14.6). The runner uses training up to training_end, validation after training_end through pre_end and post after pre_end, with at least four observed periods in each partition, one treated unit and at least two balanced donors. Its regressors consist of the time column. Abadie’s training/validation procedure compares candidate predictor weights V on validation loss and refits W using the selected V; this runner instead fits W once on training outcomes with fixed V=1 and uses the validation period for prediction gaps and the baseline of the gap regression.
 
-**Native arguments that change the result.** `X0` (Donor-unit pre-intervention predictor matrix; default none; built by the runner from the panel); `X1` (Treated-unit pre-intervention predictor vector; default none; built by the runner from the panel); `Z0` (Donor-unit pre-intervention outcomes; default none; built by the runner from the panel); `Z1` (Treated-unit pre-intervention outcomes; default none; built by the runner from the panel); `custom_V` (User-specified predictor importance matrix; default None; fixed by the runner (data-driven V)).
+**Options.** Required: `entity`, `pre_end`, `time`, `training_end`, `treated`. Optional: None. Set `inference={"type":"synthetic_holdout"}`.
 
-**Checks before reporting.** Pre-intervention donor fit: Compare preintervention treated outcomes with the synthetic control. Treated unit and donor pool fixed before estimation, with each omitted donor and its reason saved in `definitions`. See [inference](#inference) for placebos.
+**Native arguments that change the result.** `X0` (Donor-unit pre-intervention predictor matrix; default none; built by the runner from the panel); `X1` (Treated-unit pre-intervention predictor vector; default none; built by the runner from the panel); `Z0` (Donor-unit pre-intervention outcomes; default none; built by the runner from the panel); `Z1` (Treated-unit pre-intervention outcomes; default none; built by the runner from the panel); `custom_V` (User-specified predictor importance matrix; default None; fixed by the runner as `custom_V=np.ones(...)` on training outcomes).
+
+**Checks before reporting (stage 5).** Save donor weights, pre-intervention predictor differences, training and validation trajectories and RMSPE, and the raw gap and validation-adjusted scalar. Adopt classic SCM as a main specification when the unaffected data meet the prespecified fit and support criteria. Consider an alternative target or model at stages 3–4. Interpret post-treatment effect sizes and precision after selection. With exact predictor balance, weights can be nonunique or combine distant donors (e.g., predictors 0 and 10 match 5); assess individual donor characteristics and interpolation bias. At stage 6 assess sensitivity to plausible alternative combinations when consequential. Source: Abadie (2021), pp. 399–408, 411–413, 416–419.
+
+**Outputs.** The period gap is in `displays.scm_gap`; the adopted scalar is the post coefficient from OLS of held-out gaps on a post indicator and intercept. Training and validation RMSPE and donor weights are saved in diagnostics. HC1 inference concerns that regression conditional on the fitted weights; see stage 6.
 
 **Sources.** https://sdfordham.github.io/pysyncon/synth.html.
 
 ### `scm_diagnostics`
 
-**Use when.** A single treated unit and the question is whether the synthetic control fit and placebo distribution support the estimated gap.
+**Use when.** A single treated unit, sufficient unaffected periods and eligible untreated donors; use the classic fit with `inference.type="none"` in stage 5 and request native placebo diagnostics in stage 6 as needed.
 
 **Versus.** `synthetic_control`: Uses StatsPAI classic synthetic control and native placebo diagnostics; synthetic_control fits pysyncon donor weights.
 
 **Estimand.** Post-treatment treated-minus-synthetic-control gap for a single treated unit.
 
-**Identification.** Classic synthetic control requires a credible donor-weighted pre-treatment match.
+**Identification.** Apply the classic SCM donor selection, unaffected-period and fit criteria in the [synthetic control card](#synthetic_control).
 
 **Run.** `method="scm_diagnostics"` → `StatsPAI` `statspai.synth.scm.synth` (git:ddb3b45f2d3fc649ea794aa15f8989bb10f8e543).
 
 **Options.** Required: `entity`, `time`, `treated`, `treatment_time`. Optional: `args`, `definitions`, `weights`.
 
-**Native arguments that change the result.** `method` (Select classic synthetic control; default classic; via options.args); `treatment_time` (Intervention onset separating pre- and post-treatment observations; default none; top-level option); `covariates` (Optional outcome-predictor covariate list; default none; via options.args).
+**Native arguments that change the result.** `method` (classic synthetic control; fixed to classic by the runner); `treatment_time` (Intervention onset separating pre- and post-treatment observations; default none; top-level option); `covariates` (Outcome-predictor covariate list; supplied by spec.regressors).
 
-**Checks before reporting.** Pre-treatment RMSPE: Poor fit flagged when pre-treatment RMSPE exceeds post-treatment effect. Treated unit and donor pool fixed before estimation, with each omitted donor and its reason saved in `definitions`. Save the donor weights and the pre-treatment fit statistics.
+**Checks before reporting (stage 5).** Save the donor weights, pre-intervention fit and omitted-donor reasons in the work record. Use the prespecified pre-intervention fit criteria for adoption. The native warning comparing pre-treatment RMSPE with the post-treatment effect gives interpretive information for stage 6.
 
-**Pitfalls.** Classic SCM is listed for one treated unit, few pre-periods, and good donor fit.
+**Pitfalls.** With few unaffected pre-periods and transient shocks, close fit can arise by chance. Prefer sufficiently long, stable pre-intervention trajectories and informative unaffected predictors. Source: Abadie (2021), pp. 400–401, 413.
 
 **Sources.** https://brycewang-stanford.github.io/StatsPAI/guides/synth/.
 
@@ -414,7 +446,7 @@ Set `base_period="universal"` for event-study coefficients relative to g−1 (th
 
 **Use when.** A block of treated units adopting at one date, a balanced panel, and many control units and pre-periods; the target is the average effect over the treated block.
 
-**Versus.** `generalized_synth`: Requires simultaneous adoption in treated block; generalized_synth accommodates multiple treatment-onset dates. `synthetic_control`: Combines control-unit and pre-period time weights. Synthetic control uses donor-unit weights.
+**Versus.** `generalized_synth`: Requires simultaneous adoption in treated block; the current generalized_synth runner also requires one absorbing adoption date, a balanced consecutive integer panel, at least five common unaffected pre-periods and never-treated donors. `synthetic_control`: Combines control-unit and pre-period time weights. Synthetic control uses donor-unit weights.
 
 **Estimand.** Average treatment effect over the treated unit-by-post-period block using synthetic difference-in-differences.
 
@@ -436,15 +468,15 @@ Set `base_period="universal"` for event-study coefficients relative to g−1 (th
 
 ### `generalized_synth`
 
-**Use when.** Treated units share one absorbing adoption date and have at least five pretreatment periods, the balanced consecutive panel has never-treated donors, and untreated outcomes are driven by a few common factors; the target is the ATT from interactive-fixed-effects imputation.
+**Use when.** Treated units share one absorbing adoption date and have at least five pretreatment periods, the balanced consecutive integer panel has never-treated donors, and untreated outcomes are driven by a few common factors; the target is the ATT from interactive-fixed-effects imputation.
 
 **Versus.** `synthdid`: Both use a common adoption date. `synthetic_control`: Uses donor weights for a single treated unit. Generalized synthetic control imputes untreated outcomes using interactive fixed effects.
 
 **Estimand.** Average treatment effect on treated units from observed outcomes minus interactive-fixed-effects counterfactual predictions.
 
-**Identification.** Untreated potential outcomes follow a linear interactive-fixed-effects model.
+**Identification.** Untreated potential outcomes follow a linear interactive-fixed-effects model with strict exogeneity of errors given the full histories of treatment, covariates and latent factors; unaffected outcomes require no anticipation or interference and no feedback from lagged outcomes to treatment. See the [counterfactual model choice](#nonabs_did) for rank truncation, matrix completion, untreated support and the distinct FEct benchmark. Generalized SCM is a special case of counterfactual factor imputation on staggered or simultaneous absorbing designs in the literature; the present runner implements the common-date contract above. Source: Liu et al. (2024), pp. 160–166.
 
-**Run.** `method="generalized_synth"` → `gsynth::gsynth` (1.4.0). The runner calls gsynth with force="two-way", CV=FALSE, r=options.factors, se=TRUE, inference="parametric" and nboots=options.bootstraps.
+**Run.** `method="generalized_synth"` → `gsynth::gsynth` (1.4.0); set `inference={"type":"gsynth"}`. The runner calls gsynth with force="two-way", CV=FALSE, r=options.factors, se=TRUE, inference="parametric" and nboots=options.bootstraps.
 
 **Options.** Required: `bootstraps`, `entity`, `factors`, `seed`, `time`, `treatment`. Optional: None.
 
@@ -454,7 +486,7 @@ Set `base_period="universal"` for event-study coefficients relative to g−1 (th
 
 **Checks before reporting.** Pre-treatment fit of the imputed counterfactual for treated units at the chosen number of factors. Treated unit and donor pool fixed before estimation, with each omitted donor and its reason saved in `definitions`.
 
-**Pitfalls.** The runner rejects panels with fewer than five common pretreatment periods before calling the native estimator.
+**Pitfalls.** The runner requires at least five common pretreatment periods, a common absorbing date, never-treated donors and a balanced consecutive integer panel. Fixed rank with CV=FALSE differs from prediction-based IFEct/MC rank or penalty selection. General fect procedures can accommodate unbalanced support under their own restrictions. The gsynth runner uses a fixed parametric bootstrap; its inference differs from fect unit-level block resampling.
 
 **Sources.** https://cran.r-project.org/web/packages/gsynth/refman/gsynth.html.
 
@@ -462,19 +494,39 @@ Set `base_period="universal"` for event-study coefficients relative to g−1 (th
 
 Conduct the inference below in stage 6, after the selection and placement of the main specifications and exhibits. Native runners can return standard errors during estimation; choose and evaluate the inferential procedures for the adopted results at this final stage.
 
-**Conditional DiD.** Account for nuisance estimation in inference.
+**Conditional DiD.** Account for nuisance estimation in inference. Ordinary bootstrap is generally invalid for nearest-neighbor matching with a fixed number of matches; use inference that accounts for matching or an appropriate ATT score. For separately implemented staggered DML, use common unit-level folds across group-time comparisons and the joint covariance of the scores with the adopted aggregation weights. The aggregation requires the off-diagonal covariances as well as the two-period variances. Compare the same target with parametric AIPW when the conclusion depends on nuisance flexibility. Sources: Roth et al. (2023), pp. 2230–2232; Ahrens et al. (2026), PDF pp. 29–35.
 
 **Staggered DiD.** Report the magnitude and precision of preperiod contrasts against economically relevant trend deviations. Choose the sample and main specification on substantive grounds before the pretrend test; a selection rule based on its p-value can exacerbate bias. ([Baker et al. 2026, Section 5.1.2](https://doi.org/10.1257/jel.20251650)). Report the comparison group, base period and pre-treatment test p-value from att_gt. A large pretrend-test p-value indicates compatibility of the preperiod evidence with flat pretrends; post-treatment counterfactual trends require their own justification.
 
+Assess the power against an economically relevant pretrend departure (e.g., a pretrends calculation), or use a non-inferiority/equivalence test with a margin set in stage 4. Larger standard errors reduce power at a given departure and make equivalence harder to establish. A successful equivalence test speaks to the preperiod and does not guarantee a valid post-treatment ATT interval. Apply these stage 6 calculations to the adopted specification. Source: Roth et al. (2023), pp. 2233–2236.
+
 For dynamic aggregation with more than two observed periods, the direct runner defaults to `bstrap=true` and `cband=true` when inference options are omitted. For joint inference on the event-study curve, set both to true, supply a seed and bind the adopted cluster labels when clustering is used. Report the pointwise intervals and simultaneous bands with their respective coverage targets. ([Baker et al. 2026, Sections 5.1.3 and 5.2.4](https://doi.org/10.1257/jel.20251650)).
 
-**Switching treatments.** Compare pre-switch placebo event-time estimates with zero, the identifying restriction.
+**Cluster inference.** Distinguish assignment-based, sampling-based and model-based variation. Cluster at the independent assignment level for assignment-based uncertainty, the independent sampling level for sampling uncertainty, and account for dependent shocks in model-based inference. With many independently treated and untreated clusters, ordinary cluster-robust inference can use the corresponding large-cluster approximation. With few treated or control clusters, especially unequal size or atypical leverage, wild cluster bootstrap and CR2 require applicable small-sample assumptions. For example, two independently treated regions and many unequal-sized control regions require more justification than clustering by individual observations.
 
-**Synthetic control.** Use `scm_diagnostics` for in-space placebos (`args.placebo_units`) and in-time placebos (`args.placebo_time`, a false treatment date inside the pre-period). Report the relevant placebo distribution and, when needed, leave-one-out donors (`args.loo`). Placebo p-value >= 0.1 triggers AssumptionWarning even with a visible gap. Conformal inference requires a separate implementation.
+With many controls and few treated clusters consider Conley–Taber under comparable shock distributions or Ferman–Pinto under a justified model of heteroskedasticity; Donald–Lang requires homogeneous Gaussian shocks for its small-sample reference. With an exchangeable assignment mechanism use a randomization test reproducing the actual assignment for a sharp null (every individual effect zero), which differs from a zero average ATT. Long time-series approaches require restrictions on serial dependence; fixed cluster shocks can motivate sensitivity to deviations from parallel trends. The [inference card](inference.md) gives the compatible saved-model routes. These conditional alternatives require their own implementation where the current estimator binding lacks them. For fect consider unit-block bootstrap or jackknife under independently sampled/assigned units (jackknife is a candidate with few treated units); account for the relevant assignment level if different. gsynth uses its distinct parametric bootstrap. Sources: Roth et al. (2023), pp. 2236–2239; Liu et al. (2024), pp. 166, 172.
+
+**Switching treatments.** Compare DCDH pre-switch placebo estimates with zero as a test of the design's implications. For counterfactual models, a preperiod residual curve from fitted cells measures in-sample fit; departures in a holdout curve may reflect model misspecification, anticipation, confounding or feedback. Use the adoption mechanism and outcome model to assess the cause.
+
+**Counterfactual-model diagnostics (stage 6).** Select the minimum diagnostics that can change the conclusion. Refit the adopted estimator on the remaining unaffected training cells and save separate diagnostic results. Holdout tests require an additional procedure beyond the current `nonabs_did` curve extraction.
+
+- Hold out S unaffected periods immediately before treatment onset, refit on the remaining untreated cells and predict the hidden Y(0). Save the mask, S, remaining support and fake ATT (observed minus predicted). This assesses out-of-sample prediction, distinct from a SCM false intervention date.
+- Use a leave-one-period-out approach over all pretreatment event periods to detect cyclic departures. Save each held-out period's prediction error and use a joint F test or two one-sided tests (TOST) as appropriate. An equality test has a zero-difference null; TOST tests nonequivalence outside the economic margin θ set in stage 4. At 5%, equivalence requires the corresponding 90% confidence interval inside (−θ, θ). The infimum symmetric margin for all preperiods is the maximum absolute endpoint across the intervals (e.g., intervals [−0.1, 0.2] and [−0.3, 0.1] give 0.3, so θ=0.25 is insufficient). Liu et al. illustrate 0.36 times the residual SD from an untreated-only TWFE fit; choose an economic margin for the study.
+- For reversals, hold out S periods immediately after treatment ends, refit and estimate the residual effect using a difference in means or TOST. If persistence contaminates learning cells, retain the old results, return to stages 3–5, exclude an economically defined contamination window, extend the treatment spell or redefine the design as ever-treated with the changed target, and repeat stage 6. Absorbing designs have no post-exit comparison; their effects can include persistent responses to earlier treatment.
+
+Sources: Liu et al. (2024), pp. 167–173, 175.
+
+**Synthetic control (stage 6).** Choose the inferential framework for the adopted effect and assignment. For in-space placebos use the same donor eligibility rules, training windows, predictors, weight-selection procedure and statistic for each hypothetical assignment. Adjust for differing pre-intervention fit with the ratio of post/pre RMSPE over the same windows, or a predeclared poor-fit exclusion rule; report the zero-denominator rule and eligible assignments. For zero pre-RMSPE and positive post-RMSPE the ratio is infinite; predeclare how to handle a zero/zero ratio and apply the rule symmetrically across assignments. Under uniform assignment among J+1 eligible units including the treated one, p equals the count with statistics at least as large as the observed statistic (including ties) divided by J+1. The minimum p is 1/(J+1); with five eligible units it is 0.2. For observational assignment, interpret the rank as a benchmark comparison. A randomization-test interpretation requires the appropriate assignment mechanism. A native AssumptionWarning at p≥0.1 gives rank/precision information without establishing an identification failure or directing adoption.
+
+Use `scm_diagnostics` for its classic SCM in-space placebos (`args.placebo_units`), in-time placebo (`args.placebo_time`, a false date wholly inside unaffected periods) and, when consequential, leave-one-out donors (`args.loo`). A StatsPAI classic SCM placebo distribution has a different estimator from the pysyncon held-out-validation scalar. Recompute the same held-out estimator and statistic for each assignment when drawing inference for that scalar; otherwise label the classic placebo as a separate analysis. The current pysyncon runner supplies HC1 over held-out time gaps, conditional on fixed training weights; its approximate interval depends on time-gap dependence and omits training-weight uncertainty. Ordinary SCM intervals require an adopted assignment-model test inversion or an applicable time-series inference method; unavailable intervals require a separate implementation.
+
+For minimum sensitivity, consider false intervention dates, removing one positively weighted donor at a time, or changing predictors/importance weights. Assess how fit and estimates change; a large change after removal motivates investigating donor-specific shocks and estimate direction. If the evidence changes the conclusion, retain the original result and return to stages 3–5. Sources: Abadie (2021), pp. 397, 402–405, 414–416, 421–422.
 
 For `synthdid`, set the variance in `options.variance` (`method` placebo, bootstrap or jackknife, and `replications`) and report both; placebo variance needs more control units than treated units. Joint bands require cross-period covariance. For `generalized_synth`, assess sensitivity of the ATT to the number of factors (one lower and one higher) when the conclusion depends on that choice.
 
 ## Sensitivity to parallel trends
+
+At stage 6 consider partial identification when two credible comparison groups bracket the untreated trend of the treated group; the restriction also applies with few preperiods. For treated change ΔY_T and comparison changes ΔY_Ca and ΔY_Cb, the ATT lies in [ΔY_T−max(ΔY_Ca, ΔY_Cb), ΔY_T−min(ΔY_Ca, ΔY_Cb)] under that bracketing restriction. For changes 5, 1 and 3 the identification interval is [2, 4]. Justify the ordering economically and use inference for the bounds under the chosen method; the bounds alone are an identification interval. Source: Roth et al. (2023), p. 2235.
 
 ### `honest_did`
 

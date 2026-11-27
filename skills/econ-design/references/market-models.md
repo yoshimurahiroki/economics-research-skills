@@ -20,19 +20,48 @@ Contents:
 
 ## Differentiated demand and supply
 
+### A1–A4. Target, descriptive comparisons and model selection
+
+- A1: Define the outcome of interest (choice probabilities, substitution, price responses, or a policy counterfactual), the population and the hypotheses about consumers and firms.
+- A2: Compare prices, characteristics, product counts, ownership, inside and outside shares, and the variation in proposed demand and cost shifters across markets. Define potential market size and each market's choice set with its outside option.
+- A3: Revise the hypotheses about substitution and firm behavior using these comparisons.
+- A4: Choose the demand model from the substitution pattern and the moments that identify its parameters.
+
+| Model | Substitution and identifying variation |
+| --- | --- |
+| Logit | Proportional substitution with independent taste shocks; observe prices, market shares and valid instruments for endogenous characteristics. |
+| Nested logit | Within-category substitution; identify the within-nest correlation with variation in the composition and size of nests. |
+| Random-coefficients logit (RC) | Substitution varies with consumer tastes for product attributes; identify the taste dispersion and demographic interactions from the corresponding variation in choice and product composition. |
+| Random-coefficients nested logit (RCNL) | Both within-category substitution and taste heterogeneity matter; identify the nesting parameter and taste dispersion with the corresponding distinct moments. |
+
+- Use demand alone when the target is identified by demand moments. Add supply when firm conduct and the marginal-cost function have economic support and the supply moments inform the target. An unsupported supply restriction changes the demand estimate through the common parameters.
 - Utility for consumer i and product j in market t is `delta_jt + mu_ijt + epsilon_ijt`. Outside utility is epsilon_0 and `delta = X1 beta + xi`.
 - Heterogeneity is `mu = X2 (Sigma nu + Pi d)` with integration nodes `nu`, individual demographic characteristics `d` and integration weights.
 - Independent extreme-value errors give conditional logit probabilities; integrating them gives shares.
 - Nested logit adds within-group correlation rho.
-- Recover delta with `delta <- delta + log(s_observed) - log(s_model)` until simulated and observed shares agree.
+- Invert shares market by market. For logit, `delta_jt = log(S_jt) - log(S_0t)`. For simple nested logit, `delta_jt = log(S_jt) - log(S_0t) - rho * log(S_j|ht)`, where `S_j|ht` is product j's observed share within nest h.
+- For nonnested RC logit, iterate `delta <- delta + log(s_observed) - log(s_model)`. For RCNL, use `delta <- delta + (1 - rho) * (log(s_observed) - log(s_model))` (within-nest rho when nests have distinct correlations). Both maps target equality of observed and simulated shares.
 - Excluded instruments Z satisfy `E[Z'xi]=0`; for endogenous characteristics, use distinct excluded instruments with variation that shifts those characteristics and is independent of xi.
 - Supply instruments satisfy the analogous cost-error restriction.
-- GMM minimizes the quadratic form of sample moments using the supplied weighting and nonlinear optimization settings.
-- Identification of each endogenous characteristic, heterogeneity parameter, demographic interaction and nesting correlation requires independent moment variation; choose instruments and integration using the research design.
+- GMM minimizes `g(theta)' W g(theta)`, with the separate demand and supply moments stacked when supply is specified. In the nested fixed-point algorithm (NFXP), each nonlinear trial uses share inversion and linear IV-GMM to concentrate out eligible linear coefficients. With supply, retain the endogenous price coefficient in the nonlinear search because it determines markups and recovered marginal costs.
+- Use two-step GMM (`solve.method="2s"`) as a candidate: an initial fit supplies a consistent weighting matrix and the second fit uses it. Record the weighting type and justification for one-step GMM when adopted. Estimation weighting (`W_type`, `W`) determines the point estimate; A6 addresses the covariance of the adopted estimate.
+- State the fixed effects required by the economic model and the variation left for identification. The runner accepts formulation strings; high-dimensional absorption uses direct `pyblp.Formulation(..., absorb=...)` in the official route.
+- Identification of each endogenous characteristic, heterogeneity parameter, demographic interaction and nesting correlation requires independent moment variation. Specify the demand and cost shifters, exclusion restrictions, relevance and local rank for the moment map.
+- Candidate instruments are local and quadratic differentiation instruments (the numbers of nearby products and squared distances in exogenous characteristic space, separated by own firm and rival firms), expected price from a first stage using exogenous variables when relevant, and counts of products in the same nest. Justify the exogeneity of the product characteristics, placement and shifters. The direct `pyblp.build_differentiation_instruments` route or data preparation creates explicit instrument columns; the JSON runner consumes those columns.
+- Consider feasible approximate optimal instruments as an estimation candidate when the exclusion restrictions and the model behind the conditional expectations have economic support. With supply, expected prices can come from solving the adopted pricing model; with demand alone, use a first-stage prediction of expected prices from exogenous variables.
+
+### A4. Numerical specification
+
+- Configure share inversion through `solve.iteration` with `squarem` as the main candidate. For a difficult inversion, consider `lm`; use direct `pyblp.Iteration("lm", method_options, compute_jacobian=True)` when adopting its analytic Jacobian. The guide uses an infinity-norm tolerance of `1e-14` to `1e-12` for inversion; select the tolerance and limits for the model and record the actual options.
+- Specify economically grounded bounds on price coefficients, taste dispersion, nesting correlations and other nonlinear coefficients. Consider analytic-gradient `l-bfgs-b` with tight stopping tolerances and several starting values. Use the official stable log-sum-exp evaluation and define which solution properties qualify a candidate for adoption.
+- For a few continuous random coefficients, consider a high-order Gauss-Hermite product rule (`integration.method="product"`). For higher dimensions, consider sparse grids (`grid`) or scrambled Halton draws (`halton`); set the quadrature order or draw count and, for stochastic construction, the seed. Keep the resulting nodes and weights fixed across evaluations, candidate fits using the same rule and counterfactuals. Some numerical quadrature weights are negative; observed population weights in `agent_data` represent nonnegative masses.
+- Choose whether marginal costs vary with quantity. With a quantity term in the cost function, give the units and functional forms of marginal cost and total variable cost, and identify the endogenous quantity using additional instrumental variation under the exclusion restriction. Specify whether the pricing first-order conditions account for quantity dependence and how costs respond to counterfactual quantities.
+
+### A4. Economic quantities and runner specification
 
 - For single-product prices, own and cross derivatives form D, with `D_jk = ds_j/dp_k`.
 - The elasticity is `D_jk p_k / s_j`; diversion from j to k is `-D_kj / D_jj`.
-- Multi-product firm f chooses prices to maximize `sum_{j in f} (p_j-c_j)s_j`; the ownership-adjusted derivative matrix gives the first-order markup vector and marginal cost.
+- With constant marginal costs, multi-product firm f chooses prices to maximize `sum_{j in f} (p_j-c_j)s_j`; the ownership-adjusted derivative matrix gives the first-order markup vector and marginal cost. For quantity-dependent marginal costs derived from total costs, define profit using revenue less those total costs.
 - With price-affine quasilinear utility `v_ij - alpha_i p_j`, each agent's `alpha_i > 0` is common across products.
 - Divide each agent's expected log sum by that agent's alpha, then integrate.
 - Multiply shares, per-consumer profit and consumer surplus by market population when reporting aggregate amounts.
@@ -67,13 +96,21 @@ Contents:
 - Supply every nonlinear-characteristic node column, even for columns fixed to zero in sigma.
 - Weights are finite, nonnegative and sum to one within each market, with absolute tolerance `1e-10`.
 - `solve.pi` and its native bounds use nonlinear product characteristics in rows and formulated demographic columns in columns.
-- The official GMM response supplies each interaction's estimate, standard error, fixed/estimated status and labels.
+- The official GMM response supplies each interaction's estimate, standard error, fixed/estimated status and labels; use its standard error in A6.
 - `agent_population` saves the effective market and agent IDs, nodes, weights, demographic labels and evaluated demographic matrix in native row order.
 - Attribute definitions, units, source population and their relation to identifying market variation belong in the adopted specification and sources.
+
+### A5. Candidate estimation and counterfactuals
+
+- Execute the adopted candidates with the same sample, moments, weight matrix, objective scaling and integration nodes across starting values for a given GMM step. Save the weight matrix, objective, projected gradient, reduced Hessian eigenvalues, share inversion convergence, log-share residuals, effective numerical settings and failed attempts. The saved `native_fit` contains the official result and its Hessian and weighting information; JSON summaries give `objective`, `gradient_norm` and `share_max_abs_error`. Calculate the log-share residual using saved fitted and observed shares. The runner raises on numerical errors or failed convergence and on a share error above `1e-8`.
+- Adopt the candidate with the lowest objective among comparable valid solutions: a small projected gradient, a positive semidefinite reduced Hessian within tolerance, and converged share inversion. Repair numerical errors such as near-singular linear systems and retry the calculation before admission. Save each failure with its actual error. Local rank and numerical convergence qualify the fit; A6 addresses statistical weakness of the identifying variation.
+- For the optimal-instrument candidate, start with a valid initial `ProblemResults`, call `result.compute_optimal_instruments(method="approximate")`, construct the updated problem with `opt.to_problem()`, and call `solve` on that problem with the adopted settings. Retain the initial and updated fits, moments, instruments and objective scaling. The flag `optimal_instruments=true` in the JSON runner computes and saves the instrument matrices; re-estimation uses the direct official route. Use the prediction of expected prices specified in A4 for the specification with demand moments alone.
+- Save the effective integration nodes and weights with each fit. Repair integration errors that prevent a valid solution. Save the adopted estimates and economic quantities for the main tables and figures; proceed to A6 with that fitted result.
 
 - Set counterfactual `costs` to `null` for an ownership or exit scenario that holds each retained incumbent's fitted marginal cost constant.
 - The runner selects those costs from the same `ProblemResults.compute_costs()` result in the retained product order, then solves the new equilibrium once through `Simulation.replace_endogenous`.
 - Explicit arrays specify an adopted change in marginal costs.
+- For quantity-dependent marginal costs, use the direct official quantity-updating price solver or simulation (`constant_costs=False`, with the corresponding supply formulation and cost function) under the pricing conditions specified in A4. Save costs evaluated at the new quantity and verify its price-setting conditions. The current JSON `costs` array supplies fixed marginal costs for the scenario.
 - An entry scenario supplies costs for every retained product and entrant.
 - Saved `cost_source` identifies the selected cost assumption, and the returned prices, shares, profits and welfare all use that scenario's equilibrium.
 - These operations follow the [official simulation interface](https://pyblp.readthedocs.io/en/stable/_api/pyblp.Simulation.replace_endogenous.html).
@@ -114,6 +151,26 @@ Contents:
 - The original demographic labels and baseline row order accompany both scenarios.
 - The same nodes and attributes identify each type before and after the intervention; aggregate their surplus with the saved weights.
 - Group membership and its population denominator follow the adopted attribute definitions and weighting map.
+
+### A6. Inference and interpretation of the adopted fit
+
+- Estimate the covariance of the adopted GMM moments using the independent sampling or shock units, allowing for the specified dependence (for example, common market shocks). `solve.se_type` sets official inference; `W_type` and `W` set the estimation weights. Report the coefficient standard errors and intervals for the economic quantities at issue. For clustering, supply the corresponding `clustering_ids`. When a weight update changes the point estimate, return to A4–A5 and retain the adopted specification and result history.
+- When the supply restriction determines the substantive conclusion, compare demand moments alone with the joint specification. For a GMM objective-difference test, use valid nested moment sets on the same sample, compatible efficient weighting and common objective scaling, and the null hypothesis's appropriate degrees of freedom. State which demand or supply exclusion and common-parameter restrictions the test evaluates (eq. (32), p. 1130).
+- When weak identification of a price coefficient or a taste parameter affects the conclusion, profile the GMM objective by fixing the parameter on an economically relevant grid and optimizing over the remaining parameters; relate the resulting fit and elasticities or policy quantities to the hypothesis. Use a weak-identification-robust inference procedure valid for the adopted target. The guide's objective profiles describe parametric identification; select a confidence-set procedure from its own methodological basis.
+- When the conclusion depends on integration error, fix the adopted parameter values, recover mean utilities with a high-precision integration rule, then compare simulated share errors under the candidate integration rules at those mean utilities. Compare the corresponding elasticity or policy quantity at the same coefficient values. When multiple valid local solutions, alternative numerical precision or equilibrium selection affect the conclusion, compare the relevant alternatives here. Changes to the hypothesis or main estimate lead back to A3–A5.
+
+Sources: [Conlon and Gortmaker (2020)](https://doi.org/10.1111/1756-2171.12352), RAND Journal of Economics, printed pp. 1108–1161 (PDF page 1 corresponds to p. 1108). The following passages identify the guidance above:
+
+- Model selection (pp. 1114–1116): “the most important set of characteristics governing substitution is categorical” (p. 1115); choose the supply side from information about conduct and marginal costs (p. 1114).
+- Inversion (p. 1116, eq. (15)): “the contraction must be dampened”. The simple nested-logit formula is on p. 1112, n. 10.
+- GMM and fixed effects (pp. 1113–1117, 1133, 1151–1152): “Once to obtain a consistent estimate for W and a second time to obtain the efficient GMM estimator.” (p. 1114); “the within transform can be used to absorb a single-dimensional fixed effect.” (p. 1117).
+- Inversion algorithms and numerical evaluation (pp. 1118–1122, 1132–1136): “we find the SQUAREM to be the fastest and most reliable accelerated fixed point approach” (p. 1120); “a protected version of the log-sum-exp function” (p. 1121).
+- Optimization (pp. 1120–1121, 1143–1145): “placing box constraints on parameters, using gradient-based optimization routines, and setting tight optimization tolerances” (p. 1143).
+- Integration (pp. 1122–1125, 1137–1138, 1154–1155): “use product rules to a relatively high degree of polynomial accuracy” (p. 1125); compare integration error in Figure 1 (p. 1138).
+- Instruments and inference (pp. 1126–1132, 1138–1143): “Both the supply and demand moments are informative for the θ2 parameters.” (p. 1128); “The differentiation IV come in two flavors: Local and Quadratic.” (p. 1132); “Updating results with optimal instruments in PyBLP requires only the last two lines of code in Figure 6.” (p. 1129). “weak identification” arises when “the objective function becomes flat with respect to the parameters” (p. 1142, n. 93).
+- Quantity-dependent costs (pp. 1152–1153, Appendix A.3): “log q_jt is endogenous in that it depends on (ξ_t, ω_t)” (p. 1152, notation rendered inline).
+
+See the [structural execution reference](../../econ-data/references/implementation-structural.md#blp-estimation-and-equilibrium-counterfactuals) for the existing official PyBLP call sequence. The market requirements pin PyBLP 1.3.0. The guide supplies methodological recommendations; the research design records the adopted choices and numerical options. The runner retains its versioned input and output contract.
 
 - `model: equity` delegates its baseline directly to `equity.fit`; the `scenario` is null and the adopted equity counterfactual belongs in that specification.
 - The same owner supports estimated demand, PyBLP simulations, and `model: cournot`.

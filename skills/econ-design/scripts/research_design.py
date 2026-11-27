@@ -1277,6 +1277,20 @@ def _select_method(request, *, spec_path=None):
     did_design_inputs = []
     did_parallel_trends = None
     did_inference_framework = None
+    nonabs_estimator = None
+    nonabs_fect = False
+    iv_ar_recommendation = None
+    if design in ('iv','instrumental_variables','weak_instrument_inference'):
+        iv_dependence_supported = (request['dependence'] in
+            ('independent','iid','homoskedastic','heteroskedastic','robust','cluster','clustered')
+            or cluster_columns is not None) and requested_inference.get('type') in (
+            None,'robust','cluster','homoskedastic','official')
+        exact_ar = (facts.get('homoskedastic_normal_errors') is True
+            and request['dependence'] in ('independent','iid','homoskedastic') and cluster_columns is None
+            and requested_inference.get('type') not in ('cluster','robust','official')
+            and not any(key in forward_options for key in ('args','fixed_effects'))
+            and proposed_contract.get('weights') is None)
+        ar_method = 'iv_ar' if exact_ar and adopted != 'iv_ar_robust' else 'iv_ar_robust'
     alternatives = []
     required_native_options = {}
     external_implementation = None
@@ -1750,8 +1764,6 @@ def _select_method(request, *, spec_path=None):
         required_inputs = ['entity, time, pre and post periods','at least two post-period treatment columns with zero pretreatment exposure',
             'pretreatment covariates','independent units or one cluster partition']
     elif design == 'did':
-        if facts.get('parallel_trends') is False:
-            raise ValueError('Set the adopted identifying comparison in the method specification')
         estimator = facts.get('estimator', 'group_time')
         if pattern == 'absorbing_staggered':
             candidates = {'group_time':'staggered_did','cohort_interaction':'sunab',
@@ -1774,17 +1786,45 @@ def _select_method(request, *, spec_path=None):
                 did_design_inputs.append('conditions.parallel_trends_assumption: PT-GT-NEV, PT-GT-NYT or PT-GT-ALL')
             method_quantity = 'ATT(g,t)=E[Y_t(g)-Y_t(0)|G=g], aggregated over the adopted cohorts and event times'
         elif pattern in ('reversals','changing_dose','treatment_histories','continuous'):
-            if target_kind == 'dose_response' and facts.get('effect_normalization') != 'per_unit_dose':
-                raise ValueError('dose_response requires the adopted per_unit_dose normalization and dose-response restrictions')
             method = 'nonabs_did' if estimator == 'nonabsdid' else 'did_multiplegt_dyn'
             if estimator not in ('group_time','switcher','nonabsdid'):
                 raise ValueError('changing treatment histories require switcher or nonabsdid estimator conditions')
-            method_quantity = ('weighted current and lagged per-unit dose effects' if facts.get('effect_normalization') == 'per_unit_dose'
-                else 'switcher effect of the realized treatment path relative to maintaining the baseline dose')
-            normalized = facts.get('effect_normalization') == 'per_unit_dose'
-            if method == 'nonabs_did' and normalized:
-                required_native_options['estimator'] = 'DCDH'
-            if method == 'did_multiplegt_dyn' or normalized or forward_options.get('estimator') == 'DCDH':
+            native_normalized = forward_options.get('args', {}).get('normalized')
+            if native_normalized is not None and not isinstance(native_normalized, bool):
+                raise ValueError('options.args.normalized must be boolean')
+            normalized = (facts['effect_normalization'] == 'per_unit_dose' if 'effect_normalization' in facts
+                else native_normalized is True)
+            if native_normalized is not None and native_normalized != normalized:
+                raise ValueError('options.args.normalized must match the adopted effect_normalization')
+            if method == 'nonabs_did':
+                nonabs_estimator = forward_options.get('estimator', 'DCDH')
+                if nonabs_estimator not in ('DCDH','PanelMatch','FE','IFE','MC'):
+                    raise ValueError('nonabsdid estimator must be DCDH, PanelMatch, FE, IFE or MC')
+                nonabs_fect = nonabs_estimator in ('FE','IFE','MC')
+                required_native_options['estimator'] = nonabs_estimator
+                # Liu et al. (2024), pp. 161-165: fit the untreated outcomes
+                # and impute counterfactuals for the treated observations.
+                if nonabs_fect:
+                    if structure != 'panel' or pattern in ('changing_dose','continuous'):
+                        raise ValueError('FE/IFE/MC in nonabs_did require a binary treatment panel')
+                    if facts.get('no_interference') is False:
+                        raise ValueError('FE/IFE/MC require the untreated outcome under the adopted exposure mapping; specify the interference design')
+                    if normalized or target_kind == 'dose_response':
+                        raise ValueError('FE/IFE/MC estimate treated-cell ATT; use DCDH for the normalized dose-response target')
+                    if native_normalized is not None:
+                        raise ValueError('options.args.normalized belongs to DCDH, not FE/IFE/MC')
+                    if target_kind == 'att':
+                        raise ValueError('the nonabs_did FE/IFE/MC event-study output supplies event_time_att; pooled treated-cell ATT requires the native aggregate')
+                    method_quantity = 'treated-cell ATT by consecutive treatment duration: average treated minus imputed untreated outcomes among eligible switchers at each event time'
+                elif nonabs_estimator == 'PanelMatch':
+                    if normalized or target_kind == 'dose_response' or native_normalized is not None:
+                        raise ValueError('PanelMatch estimates matched treatment-history effects; use DCDH for normalized dose effects')
+                    method_quantity = 'effect of treatment transitions at the adopted horizons relative to matched treatment histories'
+            if method == 'did_multiplegt_dyn' or nonabs_estimator == 'DCDH':
+                if target_kind == 'dose_response' and not normalized:
+                    raise ValueError('dose_response requires the adopted per_unit_dose normalization and dose-response restrictions')
+                method_quantity = ('weighted current and lagged per-unit dose effects' if normalized
+                    else 'switcher effect of the realized treatment path relative to maintaining the baseline dose')
                 required_native_options['args.normalized'] = normalized
         elif pattern == 'two_period':
             if structure == 'panel': method = 'drdid_panel'
@@ -1797,6 +1837,8 @@ def _select_method(request, *, spec_path=None):
                     (level is not None and abs(level - .95) > 1e-12)):
                 method = 'staggered_did'
         else: raise ValueError('DID treatment_pattern must identify two_period, absorbing_staggered, reversals, changing_dose or treatment_histories')
+        if facts.get('parallel_trends') is False and not nonabs_fect:
+            raise ValueError('Set the adopted identifying comparison in the method specification')
         # Baker et al. (2026), Section 3.3: sampling varies sampled units,
         # design varies assignments, and model-based inference varies shocks.
         did_inference_framework = requested_inference.get('framework')
@@ -1808,6 +1850,17 @@ def _select_method(request, *, spec_path=None):
         required_inputs = ['entity and time','cohort or complete treatment history','eligible control population',
             'anticipation periods','outcome and pretreatment covariates','event window and base period',
             'aggregation weights and population at each horizon','sampling, assignment or model-based uncertainty and independent units']
+        if nonabs_fect:
+            conditions = ['binary treatment and strictly exogenous untreated outcome errors given covariate, treatment and latent-factor histories',
+                'no interference, anticipation or carryover in untreated learning cells',
+                'eligible switching units and identified untreated counterfactual components',
+                'untreated-cell learning with additive fixed effects (FE) or justified low-rank factors (IFE/MC)',
+                'adopted independent inference units and interval family']
+            required_inputs = ['unit-period outcome, binary treatment histories and covariates',
+                'untreated support by unit and time; exclude always-treated units and contaminated untreated cells',
+                'treated-cell counts and relative time since the start of each consecutive treatment spell',
+                'chosen untreated outcome model and its held-out prediction fit',
+                'sampling, assignment or model-based uncertainty and independent units']
         if pattern == 'absorbing_staggered':
             if did_parallel_trends is not None:
                 conditions.append('adopted ' + did_parallel_trends)
@@ -1883,18 +1936,33 @@ def _select_method(request, *, spec_path=None):
     elif design == 'rd_power':
         method = 'rdpower'; conditions = ['adopted alternative effect, sample size and bandwidth', 'same RD estimator and dependence as the research design']
     elif design in ('iv','instrumental_variables'):
-        method = 'iv_ar' if facts.get('weak_instruments') or target_kind == 'confidence_set' else 'iv_gmm'
+        endogenous = request.get('endogenous', adopted_spec.get('endogenous'))
+        instruments = request.get('instruments', adopted_spec.get('instruments'))
+        single_iv = isinstance(endogenous, list) and len(endogenous) == 1 and isinstance(instruments, list) and len(instruments) == 1
+        # Lee and Porter (2026), pp. 200-203: retain the IV coefficient and
+        # report the AR confidence set. Instrument strength neither changes
+        # the point target nor selects its reference distribution.
+        explicit_ar = (target_kind == 'confidence_set' or adopted in ('iv_ar','iv_ar_robust')
+            or target_kind is None and (exact_ar and requested_inference.get('type') == 'homoskedastic'
+                or 'alpha' in forward_options
+                or any(key in forward_options.get('args',{}) for key in ('CI','alpha'))))
+        method = ar_method if explicit_ar else 'iv_gmm'
+        if single_iv and iv_dependence_supported:
+            iv_ar_recommendation = ar_method
         conditions = ['specified endogenous regressors and excluded instruments', 'instrument exclusion and rank identify the adopted moment coefficient', 'robust or adopted cluster covariance and the same moment weighting']
-        method_quantity = 'linear IV moment coefficient estimated by two-step GMM'
+        method_quantity = ('just-identified linear IV coefficient (Wald/2SLS, equal to two-step GMM)' if single_iv
+            else 'linear IV moment coefficient estimated by two-step GMM')
         if method == 'iv_gmm' and (request.get('implementation') == 'FixedEffectModels.jl' or adopted == 'fixed_effects_julia'):
             method = 'fixed_effects_julia'
             method_quantity = 'linear IV coefficient estimated by official FixedEffectModels two-stage least squares'
             conditions = ['adopted linear IV model, instrument exclusion and rank',
                 'same fixed effects, analytic weights and independent inference units',
                 'official two-stage least squares in CPU Float64']
-        if method == 'iv_ar':
-            if facts.get('homoskedastic_normal_errors') is not True or request['dependence'] in ('cluster','clustered','heteroskedastic','robust'):
-                method = 'iv_ar_robust'
+        if method in ('iv_ar','iv_ar_robust'):
+            if not iv_dependence_supported:
+                raise ValueError('Anderson-Rubin runner requires independent observations or an adopted independent cluster partition')
+            if isinstance(endogenous, list) and len(endogenous) != 1:
+                raise ValueError('Anderson-Rubin confidence-set inversion requires one endogenous regressor')
             conditions = ['one endogenous regressor','instrument exclusion',
                 'independent homoskedastic normal errors with fixed instruments' if method=='iv_ar' else 'independent observations or the adopted independent clusters',
                 'inversion of the adopted Anderson-Rubin test']
@@ -1917,7 +1985,12 @@ def _select_method(request, *, spec_path=None):
              'data_fit':{'required':['one endogenous regressor, instruments, controls and any adopted cluster/weight columns']},
              'inference':{'procedure':'official ivDiag::AR_test confidence-set inversion'}}]
     elif design == 'weak_instrument_inference':
-        method = ('iv_ar' if facts.get('homoskedastic_normal_errors') is True and request['dependence'] not in ('cluster','clustered','heteroskedastic','robust') else 'iv_ar_robust')
+        if not iv_dependence_supported:
+            raise ValueError('Anderson-Rubin runner requires independent observations or an adopted independent cluster partition')
+        method = ar_method
+        endogenous = request.get('endogenous', adopted_spec.get('endogenous'))
+        if isinstance(endogenous, list) and len(endogenous) != 1:
+            raise ValueError('Anderson-Rubin confidence-set inversion requires one endogenous regressor')
         conditions = ['one endogenous regressor and the adopted excluded instruments',
             'independent homoskedastic normal errors with fixed instruments' if method=='iv_ar' else 'independent observations or the adopted independent clusters',
             'adopted alpha and inversion of the Anderson-Rubin test']
@@ -1926,7 +1999,8 @@ def _select_method(request, *, spec_path=None):
         method = 'synthdid' if facts.get('counterfactual_model') == 'synthetic_did' or target_kind == 'treated_block_att' else 'synthetic_control'
         if facts.get('counterfactual_model') == 'interactive_fixed_effects': method = 'generalized_synth'
         conditions = ['one treated unit and at least two balanced eligible donors', 'adopted training, untreated validation and post-treatment periods', 'nonnegative donor weights summing to one and held-out gap inference']
-        method_quantity = 'post-treatment treated-minus-synthetic gap relative to its held-out untreated validation mean'
+        method_quantity = ('treated-minus-synthetic trajectory (raw time-specific gaps); '
+            'scalar post-treatment mean gap minus the untreated validation mean')
         if method == 'synthdid':
             if facts.get('common_treatment_block') is False:
                 raise ValueError('synthdid requires a common treated block')
@@ -1938,7 +2012,7 @@ def _select_method(request, *, spec_path=None):
         required_inputs = ['treated units','eligible donors','pre/post periods','balanced outcome panel','target aggregation and inference method']
         alternatives = [
             {'method':'synthetic_control','difference':'convex donor combination learned on pretreatment outcomes',
-             'estimand':'post-treatment gap relative to its held-out untreated validation mean',
+             'estimand':'raw treated-minus-synthetic trajectory and post-treatment mean gap minus the untreated validation mean',
              'conditions':['eligible untreated donors','stable expected untreated gaps','independent held-out time errors for the implemented covariance'],
              'data_fit':{'required':['one treated unit, balanced donors and distinct training/validation/post periods'], 'data_structures':['panel']},
              'inference':{'procedure':'HC1 covariance across held-out time gaps conditional on trained donor weights'}},
@@ -2719,12 +2793,15 @@ def _select_method(request, *, spec_path=None):
             if alpha is not None and abs(alpha-(1-level))>1e-12:
                 raise ValueError('inference.alpha and comparison.confidence_level must agree')
             alpha = 1-level
-        if alpha is None: alpha = forward_options.get('args',{}).get('alpha',.05)
+        if alpha is None: alpha = forward_options.get('args',{}).get('alpha',forward_options.get('alpha',.05))
         if isinstance(alpha,bool) or not isinstance(alpha,(int,float)) or not 0<alpha<1:
             raise ValueError('the selected AR alpha must be between zero and one')
         native_alpha = forward_options.get('args',{}).get('alpha')
         if native_alpha is not None and abs(native_alpha-alpha)>1e-12:
             raise ValueError('options.args.alpha must agree with the selected inference level')
+        legacy_alpha = forward_options.get('alpha')
+        if legacy_alpha is not None and abs(legacy_alpha-alpha)>1e-12:
+            raise ValueError('options.alpha must agree with the selected inference level')
         required_native_options = {'args.CI':True,'args.alpha':alpha}
     if method == 'fixes_event_study' and target_kind == 'att':
         method = 'fixes_att'; owner = 'external official R entry: fixes::att'
@@ -2748,7 +2825,8 @@ def _select_method(request, *, spec_path=None):
         'did2s':{'att','event_time_att'},'did_imputation':{'att','event_time_att'},
         'fixes_event_study':{'event_time_att'},'fixes_att':{'att'},
         'did_multiplegt_dyn':{'treatment_path_effect','dose_response'},
-        'nonabs_did':{'treatment_path_effect','dose_response'},
+        'nonabs_did':({'event_time_att'} if nonabs_fect else {'treatment_path_effect'}
+            if nonabs_estimator == 'PanelMatch' else {'treatment_path_effect','dose_response'}),
         'rdrobust_r':{'local_effect','late'} if facts.get('discontinuity')=='fuzzy' else {'local_effect'},
         'rdd_localrand':{'local_effect','ate','itt'},'rddensity':{'density_discontinuity'},'rdpower':{'power'},
         'iv_gmm':{'structural_parameter','late'},'iv_ar':{'confidence_set','structural_parameter','late'},'iv_ar_robust':{'confidence_set','structural_parameter','late'},
@@ -2978,6 +3056,8 @@ def _select_method(request, *, spec_path=None):
         if not isinstance(selected_options['consumer_options'],dict):
             raise ValueError('consumer_options must be an object of native HARK arguments')
     option_changes = []
+    if method == 'iv_ar_robust' and 'alpha' in selected_options:
+        option_changes.append({'field':'options.alpha','supplied':selected_options.pop('alpha'),'selected':None})
     if method in GRF_METHODS:
         for argument in ('clusters', 'sample.weights'):
             if 'columns.' + argument in required_native_options and argument in selected_options.get('args', {}):
@@ -3181,6 +3261,8 @@ def _select_method(request, *, spec_path=None):
             if not (native.get('cluster') or selected_options.get('columns', {}).get('cluster') or
                     isinstance(vcov, str) and '~' in vcov):
                 unbound_inputs.append('inference.cluster/clusters or an explicit native cluster binding')
+    elif method == 'iv_ar_robust' and requested_inference.get('type') == 'cluster' and not selected_options.get('args', {}).get('cl'):
+        unbound_inputs.append('inference.cluster/clusters or options.args.cl')
     if method == 'rdrobust_r' and facts.get('discontinuity') == 'fuzzy' and not (
             selected_options.get('columns', {}).get('fuzzy') or selected_options.get('args', {}).get('fuzzy') is not None):
         unbound_inputs.append('options.columns.fuzzy: actual treatment-receipt column')
@@ -3276,6 +3358,11 @@ def _select_method(request, *, spec_path=None):
         'family':comparison.get('inference_family',comparison.get('family',
             requested_inference.get('inference_family',requested_inference.get('family')))),
         'official_output_required':True}
+    if iv_ar_recommendation is not None and method not in ('iv_ar','iv_ar_robust'):
+        inference_contract.update(recommended_stage='A6', recommended_method=iv_ar_recommendation,
+            recommendation_basis='one endogenous regressor and one excluded instrument, regardless of first-stage strength',
+            recommended_confidence_level=level or .95,
+            recommended_procedure='invert the Anderson-Rubin test on the same sample, controls, weights and dependence; retain the confidence-set pieces separately from the point estimator and its conventional covariance')
     if design == 'did':
         # Baker et al. (2026), Section 3.3: record the source of randomness
         # separately from the treatment-assignment and analysis units.
@@ -3360,8 +3447,11 @@ def _select_method(request, *, spec_path=None):
         inference_contract.update(procedure='sampleSelection native iid covariance and Student-t coefficient inference',
             interval_type='pointwise',confidence_level=selected_options['confidence_level'],
             estimation_method=selected_options['estimation_method'])
-    elif method == 'iv_ar_robust':
-        inference_contract['confidence_level'] = 1-alpha
+    elif method in ('iv_ar','iv_ar_robust'):
+        inference_contract.update(stage='A6',
+            confidence_level=1-alpha if method == 'iv_ar_robust' else 1-selected_options.get('alpha',.05),
+            procedure='Anderson-Rubin test inversion',
+            interval_type='confidence_set')
     elif method == 'policy_tree':
         policy = selected_options.get('policy',{})
         inference_contract.update(confidence_level=level or .95,
@@ -3491,6 +3581,8 @@ def _select_method(request, *, spec_path=None):
         fit['basis'] = 'declared specification'
         fit['data_inspected'] = False
         candidate_targets = compatible.get(candidate['method'])
+        if candidate['method'] in ('iv_ar','iv_ar_robust'):
+            candidate_targets = {'confidence_set'}
         candidate['target_comparison'] = {'requested':target or {'expression':request['estimand']},
             'candidate_estimand':candidate['estimand'],
             'supported_kinds':sorted(candidate_targets) if candidate_targets is not None else None,
@@ -3504,6 +3596,10 @@ def _select_method(request, *, spec_path=None):
             exclusions.append(f'target.kind={target_kind} is outside the candidate estimand')
         if candidate['method'] == 'iv_ar' and facts.get('homoskedastic_normal_errors') is False:
             exclusions.append('exact F inversion requires explicit independent homoskedastic normal errors')
+        if candidate['method'] in ('iv_ar','iv_ar_robust'):
+            candidate_endogenous = request.get('endogenous', adopted_spec.get('endogenous'))
+            if isinstance(candidate_endogenous, list) and len(candidate_endogenous) != 1:
+                exclusions.append('the implemented confidence-set inversion requires one endogenous regressor')
         if candidate['method'] == 'synthdid' and facts.get('common_treatment_block') is False:
             exclusions.append('the observed treatment histories do not form a common treated block')
         if candidate['method'] in ('did_imputation','did2s') and did_parallel_trends not in (None, 'PT-GT-ALL'):
@@ -3857,6 +3953,17 @@ def _select_method(request, *, spec_path=None):
             execution_spec['inference'] = {'type':'did'}
         elif method == 'iv_ar':
             execution_spec['inference'] = {'type':'homoskedastic'}
+        elif method == 'iv_gmm' and design in ('iv','instrumental_variables'):
+            if cluster_columns:
+                if len(cluster_columns) != 1:
+                    raise ValueError('the existing IV GMM runner uses one independent cluster column')
+                execution_spec['inference'] = {'type':'cluster','cluster':cluster_columns[0]}
+            elif request['dependence'] in ('cluster','clustered') or requested_inference.get('type') == 'cluster':
+                unbound_inputs.append('inference.cluster: independent cluster column')
+            elif not iv_dependence_supported:
+                unbound_inputs.append('inference: the existing IV GMM covariance requires independent observations or one independent cluster partition')
+            else:
+                execution_spec['inference'] = {'type':'robust'}
         elif method == 'quantile':
             execution_spec['inference'] = {'type':'robust'}
         elif method == 'survival':

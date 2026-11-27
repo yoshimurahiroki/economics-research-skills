@@ -19,6 +19,85 @@ invoke <- function(f, a, additional=character(), call_name=NULL) {
   if(length(unknown)) stop(paste('Unsupported official option:',paste(unknown,collapse=', ')))
   if(is.null(call_name)) do.call(f,a) else do.call(call_name,a,envir=asNamespace(pkg))
 }
+# Extract native fields without replacing the estimator or its output object.
+fect_result_fields <- function(native, tidy, confidence_level) {
+  pos <- match(tidy$time,native$time)
+  if(anyNA(pos) || anyDuplicated(native$time)) stop('fect event-time coordinates do not match the wrapper output')
+  estimates <- data.frame(term=as.character(tidy$time),estimate=tidy$estimate,
+    se=tidy$std.error,event_time=tidy$time,ci_low=NA_real_,ci_high=NA_real_,
+    event_time_zero_based=tidy$time-1L,count=native$count[pos],
+    role=ifelse(tidy$time<=0,'pre_diagnostic','att'))
+  # fect 2.4.5's att.bound is the narrower equivalence-test interval.
+  # Use the two-sided est.att interval at the requested confidence level.
+  tab <- native$est.att
+  if(!is.null(tab)) {
+    if(nrow(tab)!=length(native$time) || !all(c('S.E.','CI.lower','CI.upper','p.value') %in% colnames(tab)))
+      stop('Unexpected fect two-sided interval table')
+    estimates$se <- tab[pos,'S.E.']
+    estimates$ci_low <- tab[pos,'CI.lower']
+    estimates$ci_high <- tab[pos,'CI.upper']
+    estimates$p_value <- tab[pos,'p.value']
+  }
+  mode <- if(isTRUE(native$placeboTest)) 'placebo' else if(isTRUE(native$carryoverTest)) 'carryover' else if(isTRUE(native$loo)) 'leave-one-period-out' else 'main'
+  # In a diagnostic run the curve belongs to the refitted model, not the main fit.
+  if(mode!='main') estimates$role <- rep('diagnostic',nrow(estimates))
+  common <- c('att.avg','att.avg.unit','est.avg','est.avg.unit','r.cv','lambda.cv','lambda.norm',
+    'CV.out.ife','CV.out.mc','D','I','II','id','rawtime','T.on','T.off','eff','Y.ct',
+    'obs.missing','remove.id','hasRevs','W.in.fit','W.in.agg','W.est.col','W.agg.col',
+    'eff.pre','rmse','att.bound','time.off','att.off','count.off','est.att.off',
+    'placeboTest','placebo.period','att.placebo','est.placebo',
+    'carryoverTest','carryover.period','carryover.rm','att.carryover','est.carryover',
+    'loo','pre.est.att','pre.att.bound','test.out','loo.test.out','pre.periods','tost.threshold',
+    'niter','method','force','time.component.from','cl.label','vartype')
+  saved <- native[intersect(common,names(native))]
+  # Preserve table column labels in JSON and list-valued fold indices even for singleton folds.
+  for(field in intersect(c('est.avg','est.avg.unit','CV.out.ife','CV.out.mc','est.att.off',
+                           'est.placebo','est.carryover','pre.est.att','eff.pre'),names(saved)))
+    if(is.matrix(saved[[field]])) saved[[field]] <- as.data.frame(saved[[field]])
+  for(field in c('rmCV','estCV'))
+    if(!is.null(native[[field]])) saved[[field]] <- lapply(native[[field]],as.list)
+  saved$mode <- mode
+  saved$estimand <- if(isTRUE(native$W.in.agg)) 'aggregation-weighted treated-cell ATT' else 'equal-weight treated-cell ATT'
+  saved$event_time_convention <- 'native first treated period = 1; event_time_zero_based = native time - 1'
+  saved$matrix_indexing <- 'retained-panel rows rawtime, columns id; CV indices use R one-based column-major order'
+  # The native support map has its own coordinates, including removed units.
+  if(!is.null(native$obs.missing)) {
+    saved$support_map_coordinates <- list(time=as.list(rownames(native$obs.missing)),
+      unit=as.list(colnames(native$obs.missing)))
+    saved$support_map_codes <- list(treated=1L,untreated=2L,missing=3L,removed=4L,held_out=5L,carryover=6L)
+  }
+  saved$cv_index_definition <- 'rmCV: masked cells; estCV: scored subset (buffers and discarded future cells are masked only)'
+  saved$fit_mask_definition <- 'I: observed cell; D: native treatment status; II: cells retained for untreated outcome fit'
+  saved$pre_residual_definition <- 'pre-period residuals in the main fit may be in-sample; explicit placebo/loo refits assess held-out prediction'
+  saved$equivalence_confidence_level <- 2*confidence_level-1
+  if(!is.null(native$II) && !is.null(native$D) && !is.null(native$I)) {
+    saved$training_cells <- sum(native$II==1,na.rm=TRUE)
+    saved$treated_cells <- sum(native$D==1 & native$I==1,na.rm=TRUE)
+    saved$untreated_support_by_period <- data.frame(time=native$rawtime,training_count=rowSums(native$II==1,na.rm=TRUE))
+  }
+  list(estimates=estimates,diagnostics=saved)
+}
+rdrobust_result_fields <- function(fit) {
+  list(conventional_estimate=fit$coef['Conventional',1],conventional_se=fit$se['Conventional',1],
+    bias_corrected_estimate=fit$coef['Bias-Corrected',1],rbc_estimate=fit$coef['Robust',1],
+    rbc_se=fit$se['Robust',1],rbc_p_value=fit$pv['Robust',1],rbc_confidence_interval=unname(fit$ci['Robust',]),
+    bandwidth_selector=fit$bwselect,bias_effective_counts=fit$N_b,
+    side_unique_counts=if(fit$masspoints %in% c('check','adjust')) fit$M else NULL)
+}
+iv_stage_fields <- function(stage_fit, clustered) {
+  selected <- if(clustered) 'F.cluster' else 'F.robust'
+  list(first_stage_tests=as.list(stage_fit$F_stat),
+    first_stage_test_definitions=list(
+      F.standard='excluded-instrument Wald quadratic divided by instrument count, homoskedastic covariance',
+      F.robust='excluded-instrument Wald quadratic divided by instrument count, heteroskedastic-robust covariance',
+      F.cluster='excluded-instrument Wald quadratic divided by instrument count, cluster-robust covariance',
+      F.effective='Montiel Olea-Pflueger effective F from residualized weighted instrument Gram matrix and score covariance; native ivDiag::eff_F'),
+    selected_first_stage_test=selected,
+    selected_first_stage_f=unname(stage_fit$F_stat[selected]),
+    first_stage_t_squared=if(stage_fit$p_iv==1L) unname((stage_fit$est_fs[1,'Coef']/stage_fit$est_fs[1,'SE'])^2) else NULL,
+    instrument_count=stage_fit$p_iv,
+    inference_selection='Anderson-Rubin inversion at any first-stage strength')
+}
 if(!is.null(o$seed)) set.seed(o$seed)
 if(method=='wild_cluster_bootstrap' && !is.null(o$seed)) dqrng::dqset.seed(o$seed)
 postprocess <- method %in% c('honest_did','wild_cluster_bootstrap','club_sandwich','marginaleffects')
@@ -388,6 +467,12 @@ if(method=='heckman') {
     if(isTRUE(call_args$graph_off)) stop('nonabsdid DCDH extraction requires the official plot data')
     if(is.null(call_args$ci_level)) call_args$ci_level <- 100*call_args$conf.level
     if(call_args$ci_level != 100*call_args$conf.level) stop('DCDH ci_level must match conf.level')
+  } else if(o$estimator %in% c('FE','IFE','MC')) {
+    if(!is.numeric(call_args$conf.level) || length(call_args$conf.level)!=1L ||
+       !is.finite(call_args$conf.level) || call_args$conf.level<=0 || call_args$conf.level>=1)
+      stop('fect conf.level must be between zero and one')
+    if(is.null(call_args$alpha)) call_args$alpha <- 1-call_args$conf.level
+    if(!isTRUE(all.equal(call_args$alpha,1-call_args$conf.level))) stop('fect alpha must match conf.level')
   }
   kind <- 'event-study'
 } else if(method=='synthdid') {
@@ -843,6 +928,29 @@ if(method=='heckman') {
   display_metadata$reference_event_time <- if(o$estimator=='DCDH') -1 else NULL
   display_metadata$aggregation <- list(engine=o$estimator,method='native estimator aggregation')
   display_metadata$event_time_convention <- if(o$estimator=='DCDH') 'native DIDmultiplegtDYN Time minus one' else 'native engine event time'
+  if(o$estimator %in% c('FE','IFE','MC')) {
+    extracted <- fect_result_fields(fit$fit,tab,confidence_level)
+    estimates <- extracted$estimates
+    diagnostics$fect <- extracted$diagnostics
+    # nonabsdid preflight integer-codes nonnumeric unit labels before fitting.
+    unit_labels <- d[[o$entity]]
+    labels <- if(is.numeric(unit_labels)) sort(unique(unit_labels)) else levels(factor(unit_labels))
+    diagnostics$fect$unit_map <- data.frame(unit=as.character(labels),
+      native_id=if(is.numeric(unit_labels)) labels else seq_along(labels))
+    diagnostics$sample_mapping <- 'fect exports its fitted unit/time grid and masks; see diagnostics.fect and unit_map'
+    diagnostics$observations <- if(is.null(fit$fit$I)) NULL else sum(fit$fit$I==1,na.rm=TRUE)
+    display_metadata$aggregation <- list(engine=o$estimator,method=diagnostics$fect$estimand)
+    display_metadata$event_time_convention <- diagnostics$fect$event_time_convention
+    display_metadata$interval_type <- if(is.null(fit$fit$est.att)) 'none' else 'pointwise'
+    display_metadata$diagnostic_mode <- diagnostics$fect$mode
+    # Native call records wrapper-expanded arguments (excluding panel data).
+    native_call <- as.list(fit$fit$call)[-1L]
+    native_call$data <- NULL
+    diagnostics$effective_options <- lapply(native_call,function(x) paste(deparse(x),collapse=' '))
+    diagnostics$effective_options$cv_mask_available <- !is.null(fit$fit$rmCV) && !is.null(fit$fit$estCV)
+    diagnostics$effective_options$native_function <- 'fect::fect'
+    diagnostics$effective_options$native_signature <- names(formals(fect::fect))
+  }
   if(o$estimator=='DCDH') {
     diagnostics$official_covariance <- fit$fit$coef$vcov
     if(is.null(call_args$bootstrap) && !is.null(fit$fit$coef$vcov)) {
@@ -1029,6 +1137,18 @@ if(method=='heckman') {
   diagnostics <- list(bandwidths=fit$bws,effective_counts=fit$N_h,observations=sum(fit$N),side_counts=fit$N,
     bandwidth_input_ids=I(ids[which(local)]),input_ids=I(ids),input_rows=length(ids),
     sample_mapping='official rdrobust reports post-preprocessing side counts; fitted row identities are not exported')
+  diagnostics <- c(diagnostics,rdrobust_result_fields(fit))
+  display_metadata$point_estimate_row <- 'Robust'
+  display_metadata$interval_type <- 'robust bias-corrected'
+  if(!is.null(fit$tau_T)) {
+    diagnostics$first_stage <- list(
+      conventional_estimate=fit$tau_T[1],bias_corrected_estimate=fit$tau_T[2],rbc_estimate=fit$tau_T[3],
+      conventional_se=fit$se_T[1],rbc_se=fit$se_T[3],rbc_p_value=fit$pv_T[3],
+      rbc_confidence_interval=unname(fit$ci_T[3,]),bandwidths=fit$bws,
+      effective_counts=fit$N_h,bias_effective_counts=fit$N_b)
+    diagnostics$outcome_discontinuity <- list(conventional_estimate=diff(fit$tau_cl),
+      bias_corrected_estimate=diff(fit$tau_bc),bandwidths=fit$bws,effective_counts=fit$N_h)
+  }
   if('plot' %in% names(o)) {
     plot_fun <- getExportedValue('rdrobust','rdplot')
     shared <- intersect(names(call_args),c('weights','covs','subset'))
@@ -1099,7 +1219,7 @@ if(method=='heckman') {
   diagnostics$cluster_columns <- call_args$cl
   diagnostics$cluster_counts <- setNames(lapply(call_args$cl,function(column) length(unique(d[[column]]))),call_args$cl)
   diagnostics$stages <- stage_fit
-  diagnostics$first_stage_tests <- as.list(stage_fit$F_stat)
+  diagnostics <- c(diagnostics,iv_stage_fields(stage_fit,!is.null(call_args$cl)))
   diagnostics$stage_function <- 'ivDiag::ivDiag'
   diagnostics$stage_arguments <- stage_args[setdiff(names(stage_args),'data')]
   for(stage in c('first_stage','reduced_form','2sls')) {
@@ -1113,7 +1233,8 @@ if(method=='heckman') {
       rows=stage_rows,metadata=list(stage=stage,unit=stage_unit,confidence_level=.95,interval_type='conventional Wald',
         estimand=switch(stage,first_stage=paste('First-stage linear-projection coefficients for',s$endogenous[[1]]),
           reduced_form=paste('Reduced-form linear-projection coefficients for',s$outcome),`2sls`=paste('2SLS coefficient on',s$endogenous[[1]])),
-        interval_constant=1.96,instruments=I(s$instruments),outcome=if(stage=='first_stage') s$endogenous[[1]] else s$outcome,
+        interval_constant=1.96,instruments=I(s$instruments),fitted_instruments=I(rownames(stage_fit$est_fs)),
+        outcome=if(stage=='first_stage') s$endogenous[[1]] else s$outcome,
         estimator=if(stage=='2sls') '2SLS' else 'OLS',engine='ivDiag::ivDiag',
         producer=list(`function`='ivDiag::ivDiag',version=as.character(packageVersion('ivDiag')),signature=names(formals(ivDiag::ivDiag))),
         effective_options=diagnostics$stage_arguments,

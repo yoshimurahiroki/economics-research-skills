@@ -15,6 +15,9 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 from scipy.stats import t
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
+from statsmodels.stats.sandwich_covariance import cov_cluster, cov_cluster_2groups
 
 import research_artifacts as artifacts
 from project_board import verification_key
@@ -137,6 +140,181 @@ def check_descriptive(d, result, fit):
     assert (panel['entities'], panel['periods']) == (8, 12)
 
 
+
+def cluster_score_covariance(fit, codes, *, corrected=True):
+    """Independent OLS score-sum calculation for the official covariance calls."""
+    x = np.asarray(fit.model.exog)
+    u = np.asarray(fit.resid)
+    groups = np.unique(codes)
+    bread = np.linalg.inv(x.T @ x)
+    scores = np.array([x[codes == g].T @ u[codes == g] for g in groups])
+    covariance = bread @ scores.T @ scores @ bread
+    if corrected:
+        n, k = x.shape
+        g = len(groups)
+        covariance *= g / (g - 1) * (n - 1) / (n - k)
+    return covariance
+
+
+def partial_leverage(x, j, codes):
+    """Coefficient-specific information in an unweighted, full-rank OLS design."""
+    z = np.delete(x, j, axis=1)
+    residual = x[:, j] - z @ np.linalg.lstsq(z, x[:, j], rcond=None)[0]
+    denominator = residual @ residual
+    assert denominator > 0
+    shares = np.array([np.sum(residual[codes == g] ** 2) / denominator for g in np.unique(codes)])
+    assert math.isclose(shares.sum(), 1)
+    return shares, 1 / (shares @ shares)
+
+
+def check_cluster_contract(d, result):
+    """Reconstruct A6 covariance and diagnostics from the adopted fitted sample."""
+    cluster = result['cluster']
+    saved = result['fits']['clustered']
+    common = d.loc[cluster['ids']]
+    assert common.index.tolist() == saved['ids']
+    assert cluster['finite_sample_correction']
+    fit = smf.ols(saved['formula'], common).fit()
+    assert fit.model.data.row_labels.tolist() == saved['ids']
+    assert fit.model.exog_names == saved['terms']
+    np.testing.assert_allclose(fit.params, saved['beta'])
+    district = common.district.to_numpy()
+    month = common.month.to_numpy()
+    cell = pd.factorize(pd.MultiIndex.from_arrays([district, month]))[0]
+    x = fit.model.exog
+    j = saved['terms'].index('x:program')
+    covariances = []
+    expected = [(8, 10, 12, 11.50, 12, 7.97),
+                (12, 6, 8, 7.67, 8, 11.21),
+                (92, 1, 1, 1.00, 1, 52.83)]
+    hats = np.einsum('ij,jk,ik->i', x, np.linalg.inv(x.T @ x), x)
+    for codes, target in zip((district, month, cell), expected):
+        official = cov_cluster(fit, codes, use_correction=True)
+        np.testing.assert_allclose(official, cluster_score_covariance(fit, codes), atol=1e-12)
+        covariances.append(official)
+        groups, sizes = np.unique(codes, return_counts=True)
+        shares, effective = partial_leverage(x, j, codes)
+        leverages = [hats[codes == g].sum() for g in groups]
+        assert math.isclose(sum(leverages), x.shape[1])
+        assert len(shares) == len(groups)
+        assert (len(groups), sizes.min(), sizes.max(), round(sizes.mean(), 2),
+                np.median(sizes), round(effective, 2)) == target
+        assert sizes.sum() == saved['n']
+    assert common.groupby('district').program.nunique().eq(1).all()
+    assert common.groupby('district').program.first().value_counts().to_dict() == {0: 4, 1: 4}
+    both, first, second = cov_cluster_2groups(fit, district, month, use_correction=True)
+    np.testing.assert_allclose(first, covariances[0])
+    np.testing.assert_allclose(second, covariances[1])
+    np.testing.assert_allclose(both, covariances[0] + covariances[1] - covariances[2], atol=1e-12)
+    np.testing.assert_allclose(both, cluster['raw_covariance'], atol=1e-12)
+
+    # Singleton intersection equals HC1 in the example; nesting collapses to the coarser region.
+    np.testing.assert_allclose(covariances[2], fit.cov_HC1, atol=1e-12)
+    region = district // 2
+    nested, _, coarse = cov_cluster_2groups(fit, district, region, use_correction=True)
+    np.testing.assert_allclose(nested, coarse, atol=1e-12)
+    np.testing.assert_allclose(coarse, cluster_score_covariance(fit, region), atol=1e-12)
+    # Conventional one-way reference: same fitted coefficient and corrected covariance, t(G-1).
+    one_way = fit.get_robustcov_results(cov_type='cluster', groups=district, use_t=True,
+                                        use_correction=True, df_correction=True)
+    assert one_way.df_resid_inference == len(np.unique(district)) - 1
+    np.testing.assert_allclose(one_way.params, fit.params)
+    np.testing.assert_allclose(one_way.cov_params(), covariances[0])
+    critical = t.ppf(.975, one_way.df_resid_inference)
+    np.testing.assert_allclose(one_way.conf_int(), np.column_stack(
+        [one_way.params - critical * one_way.bse, one_way.params + critical * one_way.bse]))
+
+    # The saved two-way joint Wald calculation uses the projected covariance.
+    r = np.eye(len(saved['terms']))[[j, saved['terms'].index('x:prior')]]
+    rvrt = r @ np.asarray(saved['covariance']) @ r.T
+    assert np.linalg.matrix_rank(rvrt) == r.shape[0] == 2
+    rb = r @ np.asarray(saved['beta'])
+    assert math.isclose(result['groups']['joint_wald']['statistic'], rb @ np.linalg.solve(rvrt, rb))
+
+
+def check_prescription_did_clusters():
+    """A balanced prescription-policy panel and a sole-treated-district design."""
+    districts = np.repeat(np.arange(8), 4)
+    dates = np.tile(np.arange(4), 8)
+    panel = pd.DataFrame({'district': districts, 'month': dates})
+    panel['policy'] = ((districts % 2 == 1) & (dates >= 2)).astype(float)
+    panel['prescriptions'] = 20 + districts + dates - 2 * panel.policy + (districts * dates % 5)
+
+    # Same within and explicit fixed-effect coefficients and covariance with the same correction.
+    explicit = smf.ols('prescriptions ~ policy + C(district) + C(month)', panel).fit()
+    outcome = panel.prescriptions.to_numpy()
+    treatment = panel.policy.to_numpy()
+    index = explicit.model.exog_names.index('policy')
+    x = explicit.model.exog
+    fe = np.delete(x, index, axis=1)
+    partial = lambda value: value - fe @ np.linalg.lstsq(fe, value, rcond=None)[0]
+    within = sm.OLS(partial(outcome), partial(treatment)).fit()
+    np.testing.assert_allclose(within.params[0], explicit.params.policy)
+    explicit_v = cov_cluster(explicit, districts, use_correction=False)[index, index]
+    within_v = cov_cluster(within, districts, use_correction=False)[0, 0]
+    correction = 8 / 7
+    np.testing.assert_allclose(explicit_v * correction, within_v * correction, atol=1e-12)
+    # A full-covariance Wald test has insufficient rank even though the fitted design has full rank.
+    full_cov = cov_cluster(explicit, districts)
+    assert np.linalg.matrix_rank(full_cov, tol=1e-10) <= 7 < len(explicit.params)
+    _, effective = partial_leverage(x, index, districts)
+    assert math.isclose(effective, 8)
+
+    # Identical cluster sizes with concentrated treatment variation give a smaller effective G.
+    sole = panel.assign(policy=((districts == 0) & (dates >= 2)).astype(float))
+    sole_fit = smf.ols('prescriptions ~ policy + C(district) + C(month)', sole).fit()
+    sole_x = sole_fit.model.exog
+    sole_index = sole_fit.model.exog_names.index('policy')
+    _, sole_effective = partial_leverage(sole_x, sole_index, districts)
+    assert sole_effective < 2
+    omitted = sole.loc[sole.district.ne(0)]
+    assert omitted.policy.eq(0).all()  # sole treated district removed: coefficient is unidentified
+    singular = smf.ols('prescriptions ~ policy + C(district) + C(month)', omitted)
+    assert np.linalg.matrix_rank(singular.exog) < singular.exog.shape[1]
+
+    # Leave-one-district-out reprocesses the fixed effects on each estimation sample.
+    leave_out, within_leave_out = [], []
+    for g in np.unique(districts):
+        subset = panel.loc[panel.district.ne(g)]
+        reduced = smf.ols('prescriptions ~ policy + C(district) + C(month)', subset).fit()
+        reduced_index = reduced.model.exog_names.index('policy')
+        reduced_x = reduced.model.exog
+        assert np.linalg.matrix_rank(reduced_x) == reduced_x.shape[1]
+        other = np.delete(reduced_x, reduced_index, axis=1)
+        y = reduced.model.endog
+        p = reduced_x[:, reduced_index]
+        y = y - other @ np.linalg.lstsq(other, y, rcond=None)[0]
+        p = p - other @ np.linalg.lstsq(other, p, rcond=None)[0]
+        leave_out.append(reduced.params.policy)
+        within_leave_out.append(p @ y / (p @ p))
+    np.testing.assert_allclose(leave_out, within_leave_out)
+    cv3 = correction ** -1 * np.sum((np.asarray(leave_out) - explicit.params.policy) ** 2)
+    independent_cv3 = (7 / 8) * np.sum((np.asarray(within_leave_out) - within.params[0]) ** 2)
+    assert cv3 > 0 and math.isclose(cv3, independent_cv3)
+
+
+def check_cluster_pairs(d, boot):
+    """Reconstruct the saved pairs resamples with independent IDs for replicated districts."""
+    blocks = dict(tuple(d.groupby('district')))
+    duplicate_draw = False
+    for sampled, saved in zip(boot['sampled_clusters'], boot['draws']):
+        pieces = [blocks[g].assign(bootstrap_district=i) for i, g in enumerate(sampled)]
+        sample = pd.concat(pieces, ignore_index=True)
+        assert sample.bootstrap_district.nunique() == 8
+        duplicate_draw |= len(set(sampled)) < 8
+        for i, g in enumerate(sampled):
+            assert sample.loc[sample.bootstrap_district.eq(i), 'month'].tolist() == blocks[g].month.tolist()
+        common = sample.dropna(subset=['capacity'])
+        assert common.bootstrap_district.nunique() == 8
+        y = common.wage.to_numpy()
+        base = np.column_stack([np.ones(len(common)), common.x, common.program])
+        adjusted = np.column_stack([base, common.capacity])
+        assert np.linalg.matrix_rank(adjusted) == adjusted.shape[1]
+        difference = np.linalg.lstsq(adjusted, y, rcond=None)[0][1] - np.linalg.lstsq(base, y, rcond=None)[0][1]
+        assert math.isclose(difference, saved, abs_tol=1e-10)
+    assert duplicate_draw
+
+
 def check_models(d, result):
     fits = result['fits']
     assert fits['baseline']['ids'] == d.index.tolist()
@@ -170,6 +348,7 @@ def check_models(d, result):
     assert min(eigenvalues) < 0
     np.testing.assert_allclose(np.linalg.eigvalsh(adopted_cov), np.maximum(eigenvalues, 0), atol=1e-12)
     np.testing.assert_allclose(np.asarray(fits['clustered']['se'])**2, adopted_cov.diagonal(), atol=1e-12)
+    check_cluster_contract(d, result)
     for contrast, fit in [(contrast, fits['clustered']), (q['slope_5'], fits['quadratic']),
                           (result['binary']['slope'], fits['logit']), (result['poisson']['contrast'], fits['poisson'])]:
         jac = np.array(contrast['gradient'])
@@ -196,6 +375,7 @@ def check_models(d, result):
     assert all(len(sample) == 8 and set(sample) <= set(range(8))
                and sum(district % 2 for district in sample) == 4 for sample in boot['sampled_clusters'])
     np.testing.assert_allclose(boot['ci'], np.quantile(boot['draws'], [.025, .975]))
+    check_cluster_pairs(d, boot)
     assert groups['paired']['n'] == 8 and groups['welch']['n'] == [4, 4]
     assert all(p <= adjusted <= 1 for p, adjusted in zip(groups['holm']['p'], groups['holm']['adjusted']))
 
@@ -558,6 +738,8 @@ def main():
         for job in jobs:
             job.result()
     check_empirical_sources()
+    check_prescription_did_clusters()
+    print('cluster inference: one-way, crossed, nested, projected covariance, effective counts, rank, leave-out fixed effects and paired resampling passed')
     print('empirical analysis: variables, fitted descriptions, shape, covariance, calendar, vintage forecast, Gallery outputs passed')
     print('empirical workflows: store-month specifications, source index and decision records passed')
 

@@ -1,6 +1,6 @@
 # Empirical analysis, step by step
 
-Follow the [six stages of data analysis](workflow.md#six-stages-of-data-analysis): E1 sets the hypotheses and storyline (A1), E2–E3 establish the descriptive comparisons and reconsider the storyline (A2–A3), E4 specifies the analyses (A4), E5 and E6b execute and adopt them by exhibit (A5), and E6 determines inference and minimum robustness (A6). E7 reports the saved result. For a fixed estimate, reproduction or diagnostic, cite the adopted records and start at the requested operation. A review of saved evidence follows [review R2–R3](../../econ-review/references/review.md).
+Follow the [six stages of data analysis](workflow.md#six-stages-of-data-analysis): E1 sets the hypotheses and storyline (A1), E2–E3 establish the descriptive comparisons and reconsider the storyline (A2–A3), E4 specifies the analyses (A4), E5 and E6b execute and adopt them by exhibit (A5), and E6 determines inference and minimum robustness (A6). E7 derives the economic interpretation of the saved result. For a fixed estimate, reproduction or diagnostic, cite the adopted records and start at the requested operation. A review of saved evidence follows [review R2–R3](../../econ-review/references/review.md).
 
 ## Step E1. Estimand
 
@@ -153,17 +153,21 @@ Evidence that changes the claim or identifying design calls for revision through
 
 ## Step E7. Interpretation
 
-For completed estimation, fill the actual saved numeric values below. A design review delivers its strongest substantive judgment on the original question and its determining economic reason. Routine reporting arrangements stay in the worksheet.
+Complete the economic interpretation in [stage 6](../../../runtime/ECONOMIST.md#6-interpretation) using the current adopted result, its E4 comparison and its E6 inference. For completed estimation, take the actual numeric values from the same adopted result.
 
 ```
-Headline estimate:     <value> (SE <value>), 95% interval [<low>, <high>], <units>, <population>, <period>
-Magnitude:             relative to the baseline mean, per unit of treatment, elasticity, cost per outcome
+Headline estimate:     <value> (SE <value>), <adopted confidence level and interval or set>, <units>, <population>, <period>
+Magnitude:             value and unit against a sourced baseline, counterfactual, treatment intensity, economic threshold or relevant range
 Specification changes: number after the first result, each with its class (E6b) and reason
-Against predictions:   which mechanism of section 3 the estimate supports and which it rejects
-Decision:              the requested estimate, or the action supported by the result
+Against predictions:   source of the comparison; which predictions the evidence supports or contradicts and which explanations predict the same observation
+Decision:              what the result establishes about the original question, and the claim or action it selects
 Switches when:         changed economic setting, induced response and different action; optional for estimates
 ```
 
-For IV, preserve the point estimate and SE together with the actual shape of the adopted AR confidence set and its reference procedure. Describe disconnected, unbounded or empty sets using their saved representation.
+- Give the numerator, denominator, sample, weights and period of a relative magnitude. For a relative difference use the matching nonzero baseline. Distinguish differences in levels, percentage points and percent changes. For a difference in mean log outcomes, the corresponding ratio of geometric means is the exponential of the difference; choose the transformation suited to the target (e.g. a ratio of geometric means and a ratio of arithmetic means answer different questions). Preserve the scale in the result record. A zero or incomparable denominator calls for a level comparison or a meaningful range.
+- Compare the adopted interval or identification set with the economic threshold that bears on the claim. A confidence interval containing zero can also contain effects that change the decision. State the sizes excluded by the applicable confidence set under its identifying conditions and inference procedure. Keep the bounds of distinct sensitivity conditions with their respective conditions; use their own sets for comparisons. For IV, preserve the point estimate and SE together with the actual shape of the adopted AR confidence set and its reference procedure. Describe disconnected, unbounded or empty sets using their saved representation.
+- For heterogeneous results, compare relevant groups using their baseline quantities, relative effects, weights and contribution to the aggregate change. Explain what each weighting scheme estimates and how the sample or composition changes the comparison. A group's contribution to an aggregate is an accounting result; an identified difference in behavior requires evidence from the comparison that identifies it.
+- Compare the predictions derived in E1 and updated in E3 with the adopted observations. For an increase in sales, expanded customer contact and a higher conversion rate can yield the same sales change. A comparison of contact counts and conditional conversion rates distinguishes their observed contributions; identifying either as a causal mechanism requires the corresponding design. Use existing contrasts that change the economic interpretation; select further analysis under A6 and Requested work. Distinguish descriptive patterns, causal effects, model predictions and the identified mechanisms.
+- Select the main result and the results that alter its interpretation. Keep the full specification ladder and failures in the work record. Explain what the comparison establishes for the original question in Decision, using the applicable evidence and economic conditions. For a request for the estimate alone, give the recorded value and specification. A design review derives its strongest substantive judgment from the submitted design.
 
-Copy these lines into section 6 of the worksheet.
+Carry the relevant entries into the existing fields of section 6 of the worksheet. Pass the adopted judgment, determining comparison, magnitude and interpretation to WRITING.

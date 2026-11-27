@@ -36,14 +36,6 @@ BRIEF_REFUSAL = re.compile(
     r'|実施できていない|実施していません|行っていません|行っておらず|作成していません|未作成|未検証'
     r"|\bI can(?:not|'t|’t) (?:help|assist|do|complete|perform)|\bunable to (?:help|assist|complete|perform)"
     r'|\bnot (?:been )?(?:executed|completed|performed)\b', re.I)
-FINDING_EFFECT = {
-    'ja': r'[A-Za-z][\w-]*（(?:論点追加|順位変更|論点打切り|仮説支持|仮説修正|仮説棄却)）[：:]',
-    'en': r'[A-Za-z][\w-]* \((?:issue added|priority changed|issue dropped|hypothesis supported|hypothesis revised|hypothesis rejected)\):',
-}
-FINDING_PROSE = {
-    'ja': r'[A-Za-z][\w-]*[：:].+仮説を(?:支持|修正|棄却)(?:した|する|しました|します)。?',
-    'en': r'[A-Za-z][\w-]*:.+\b(?:supported|revised|rejected) the hypothesis[.!]?',
-}
 COLUMNS = {'ja': ['操作', '対象', '結果', '証拠'], 'en': ['Operation', 'Target', 'Result', 'Evidence']}
 HEX = re.compile(r'(?<![0-9A-Za-z_./:-])[0-9a-f]{7,40}(?![0-9A-Za-z_])')
 RUN = re.compile(r'\brun:([0-9a-f]{8})\b')
@@ -53,6 +45,12 @@ BARE_PATH = re.compile(r'(?<![\w`:/])((?:\.{0,2}/)?[\w.@-]+(?:/[\w.@-]+)+/?|[\w@
 COUNT = re.compile(r'^\s*(\d+)\s*(?:件|items?\b)', re.I)
 ITEM = re.compile(r'^\s*(?:[-*+]|\d+[.)])\s+\S')
 SUCCESS = re.compile(r'通過|成功|合格|\b(?:pass(?:ed|es)?|succeed(?:ed|s)?|green|ok)\b', re.I)
+EXIT_CODE = re.compile(r'(?:終了コード|exit(?: code)?)\s*[:=：]?\s*(-?\d+)\b', re.I)
+CHECK_CLAIM = re.compile(r'(?:テスト|検査|試験|\btest(?:s| suite)?\b|\bchecks?\b)[^。．.!?\n]{0,80}'
+                         r'(?:(?:通過|合格|成功)(?:しました|した|済み|(?=[。．.!?\s]|$))'
+                         r'|\bpassed\b|\bsucceeded\b|exit(?: code)?\s*0|終了コード\s*0)', re.I)
+COMMIT_CLAIM = re.compile(r'コミット(?:しました|した)|\bcommitted\b[^.\n]{0,40}\b(?:changes|files|branch|git|commit)\b', re.I)
+PUSH_COMPLETED = re.compile(r'(?:push|プッシュ)\s*(?:しました|した|済み)|\bpushed\b[^.\n]{0,40}\b(?:changes|files|branch|git|commit|origin|remote)\b', re.I)
 REMOVAL = re.compile(r'削除|除去|移動|改名|\b(?:delete[ds]?|remove[ds]?|move[ds]?|rename[ds]?)\b', re.I)
 DIRTY = re.compile(r'(?:作業ツリー差分|working-tree changes)\D{0,4}(\d+)', re.I)
 PUSH = re.compile(r'push|プッシュ|リモート|\borigin/', re.I)
@@ -73,12 +71,7 @@ HOST_ROUTE_CLAIM = re.compile(r'Codex\s*が使えないので\s*GitHub\s*に保�
                               r'\b(?:cannot|can.t) save to GitHub because Codex is unavailable\b', re.I)
 REAPPROVAL = re.compile(r'同じファイルを同じ(?:枝|ブランチ)に保存して(?:よい|いい)ですか|'
                         r'\bmay I save (?:it|the same file) to the same branch\b', re.I)
-DELIVERY_CLAIM = re.compile(r'納品した|納品済み|\bdelivered\b', re.I)
-CLAIM = re.compile(
-    r'(?:完了|実装|コミット|保存|実行|修正|追加|作成|削除|統合|通過)(?:しました|した|済み|済(?=$|[。！\s]))'
-    r'|完了(?=$|[。！\s])|\b(?:done|completed?|committed|implemented|pushed|merged|saved|fixed|passed|ran|created|added|removed)\b', re.I)
-
-
+DELIVERY_CLAIM = re.compile(r'納品(?:した|しました|済み)|\bdelivered\b', re.I)
 def base_dir():
     return Path(os.environ.get('PLUGIN_DATA') or os.environ.get('CLAUDE_PLUGIN_DATA')
                 or Path.home() / '.local' / 'state' / 'econ-harness') / 'conduct'
@@ -405,17 +398,18 @@ def caveat_list_problems(text):
     return problems
 
 
-def prose_problems(text, *, list_sections=(), dated_list_section=None):
+def prose_problems(text, *, list_sections=(), dated_list_section=None, genre=None, delivery=False):
     """Regulated expressions (quality/slop_rules.json) and conduct phrases (quality/conduct_rules.json)."""
     slop = load_component('slop')
-    policy = slop.dictionary()
+    policy = slop.delivery_policy() if delivery else slop.dictionary()
     policy = {**policy, 'sourced_block_quotes': True,
               'rules': [r for r in policy['rules'] if r['action'] != 'review'] + conduct_rules()}
     spans = slop.protected_spans(text, policy)
     found = [{'code': 'HOST_ROUTE', 'line': text.count('\n', 0, hit.start()) + 1, 'text': hit[0]}
              for hit in HOST_ROUTE_CLAIM.finditer(text)
              if not any(start <= hit.start() < end for start, end in spans)]
-    for rule, match in slop.prose_matches(text, policy, spans=spans):
+    for rule, match in slop.prose_matches(text, policy, spans=spans, genre=genre,
+                                          required_headings=list_sections):
         start = match.start() if hasattr(match, 'start') else 0
         end = match.end() if hasattr(match, 'end') else start
         found.append({'code': 'PROSE', 'rule': rule['id'], 'category': rule.get('category', rule['action']),
@@ -429,9 +423,20 @@ def prose_problems(text, *, list_sections=(), dated_list_section=None):
               and (section in list_sections or (section == dated_list_section and dated_list_section is not None
                                                and re.match(r'^[-*+]\s+\d{4}-\d{2}-\d{2}\b', line)))):
             form_items.add(number)
-    found += [{'code': 'PROSE', 'category': 'japanese_rhythm', **hit}
-              for hit in slop.ja_rhythm(text, list_exempt=form_items.__contains__)]
+    found += [{'code': 'PROSE', 'category': 'japanese_rhythm', **hit, 'advisory': hit.get('action') == 'review'}
+              for hit in slop.ja_rhythm(text, list_exempt=form_items.__contains__, genre=genre, include_review=True)]
     return sorted(found, key=lambda p: (p['line'], p.get('rule', p['code'])))
+
+
+def structure_advisories(text, cwd, genre, *, path=None, profile=None, required_headings=()):
+    """Use the read-only review's source coordinates and genre exceptions at delivery."""
+    slop = load_component('slop')
+    review = slop.review_report(text, path or 'answer.md', slop.resolve(cwd), genre=genre,
+                                profile=profile, required_headings=required_headings)
+    return {'genre': review['genre'], 'structural_genre': review['structural_genre'],
+            'candidates': [hit for hit in review['candidates']
+                           if hit['basis'] in ('academic-structure', 'academic-japanese')],
+            'excluded': {name: review['excluded'][name] for name in ('structural', 'japanese')}}
 
 
 def sections(text):
@@ -445,6 +450,13 @@ def sections(text):
         elif current is not None:
             current[1].append(line)
     return [(name, '\n'.join(body).strip()) for name, body in found]
+
+
+def report_shaped(text):
+    """Recognize formal reports, rather than ordinary answers titled Result/結論."""
+    names = {name for name, _ in sections(text)}
+    return any(set(headings) <= names or set(headings[2:4]) <= names
+               or len(names.intersection(headings)) >= 4 for headings in REPORT.values())
 
 
 def structure(found, forms):
@@ -486,6 +498,13 @@ def command_of(operation):
     return text if re.match(r'(?:make|pytest|python3?|pixi|git|bash|sh|Rscript|R|quarto|uv|npm|latexmk|lualatex)\b', text) else ''
 
 
+def command_tokens(text):
+    try:
+        return shlex.split(text)
+    except ValueError:
+        return None
+
+
 def claim_check_command(command):
     return any(Path(program).name in {'claim_record.py', 'TOOL_claim_record.py'} and action == 'check'
                for program, action in zip(command, command[1:]))
@@ -495,87 +514,19 @@ def is_commit(root, token):
     return root is not None and git(root, 'rev-parse', '--verify', '-q', token + '^{commit}')[0] == 0
 
 
-def lint_report(text, cwd, since=0.0, *, state=None, repository=None, runs=None):
-    found = sections(text)
-    lang, body, problems = structure(found, REPORT)
-    root, branch, head, changed_paths = repository if repository is not None else repository_state(cwd)
-    roots = [root, Path(cwd)]
-    runs = receipts(root or cwd) if runs is None else runs
-    state = state or {}
-    commits = {}
-    cited_turn_runs = set()
-    result_name, findings_name, work_name, saved_name, remaining_name, decisions_name = REPORT[lang]
-    opener = re.split(r'[。．！？\n]', body.get(result_name, '').lstrip('「『“\"'), maxsplit=1)[0]
-    if re.search(r'つもり|^(?:意図|申し訳|すみません)|^(?:I (?:intended|meant)|I am sorry|Sorry)\b', opener, re.I):
-        problems.append({'code': 'RESULT_OPENER', 'text': opener})
-    work = body.get(work_name, '')
-    rows = [cells(line) for line in work.split('\n') if line.strip().startswith('|')]
-    rows = [row for row in rows if row and not all(re.fullmatch(r':?-{2,}:?', c) for c in row)]
-    if not rows or [c for c in rows[0]] != COLUMNS[lang]:
-        problems.append({'code': 'WORK_TABLE', 'expected_columns': COLUMNS[lang]})
-    for number, row in enumerate(rows[1:] if rows else [], 1):
-        if len(row) != 4:
-            problems.append({'code': 'WORK_ROW', 'row': number, 'cells': row})
-            continue
-        operation, target, result, evidence = row
-        removal = bool(REMOVAL.search(operation))
-        verified = bool(URL.search(evidence))
-        for token in HEX.findall(evidence):
-            if token not in commits:
-                commits[token] = head.startswith(token) or is_commit(root, token)
-            if commits[token]:
-                verified = True
-            else:
-                problems.append({'code': 'UNKNOWN_COMMIT', 'row': number, 'text': token})
-        cited = RUN.findall(evidence)
-        operation_command = shlex.split(command_of(operation))
-        for rid in cited:
-            receipt = runs.get(rid)
-            reusable = receipt and receipt['start'] < since and (current_check(receipt) or current_step(receipt))
-            if receipt is None or receipt['start'] < since and not reusable:
-                problems.append({'code': 'UNKNOWN_RUN', 'row': number, 'text': 'run:' + rid})
-            elif operation_command and operation_command != shlex.split(receipt['command']):
-                problems.append({'code': 'RUN_MISMATCH', 'row': number, 'text': 'run:' + rid,
-                                 'operation': command_of(operation), 'command': receipt['command']})
-            elif SUCCESS.search(result) and receipt['exit'] != 0:
-                problems.append({'code': 'RUN_EXIT', 'row': number, 'text': 'run:' + rid, 'exit': receipt['exit']})
-            elif command_of(operation) and target in (branch, '.', str(root), str(Path(cwd).resolve())) and receipt.get('cwd') != str(Path(cwd).resolve()):
-                problems.append({'code': 'RUN_CWD', 'row': number, 'text': 'run:' + rid})
-            else:
-                verified = True
-                cited_turn_runs.add(rid)
-                if receipt['exit'] == 0 and claim_check_command(shlex.split(receipt['command'])):
-                    reading = receipt.get('reading_receipt')
-                    targets = {str((Path(receipt['cwd']) / name).resolve()) for name in paths_in(target)
-                               if Path(name).suffix.lower() in {'.md', '.qmd', '.tex'}}
-                    if (not reading or targets and reading['path'] not in targets
-                            or load_component('claim_record').last_reading_receipt(reading['path']) != reading):
-                        problems.append({'code': 'READING_RUN_RECEIPT', 'row': number, 'text': 'run:' + rid})
-                for path, digest in receipt.get('outputs', {}).items():
-                    if file_digest(Path(path)) != digest:
-                        problems.append({'code': 'RUN_OUTPUT', 'row': number, 'path': path})
-        if (SUCCESS.search(result) or claim_check_command(operation_command)) and not cited:
-            problems.append({'code': 'RUN_REQUIRED', 'row': number, 'text': result})
-        for cell in (target, evidence):
-            for name in paths_in(cell):
-                if exists(name, roots):
-                    verified = verified or cell is evidence
-                elif not removal:
-                    problems.append({'code': 'MISSING_PATH', 'row': number, 'text': name})
-        if not verified:
-            problems.append({'code': 'NO_EVIDENCE', 'row': number, 'operation': operation})
-    saved = body.get(saved_name, '')
+def saved_problems(saved, claims, text, repository, state, runs, cited_turn_runs, *, formal):
+    root, branch, head, changed_paths = repository
+    problems = []
     dirty_count = None
     if root is not None:
         dirty_count = len(changed_paths)
-        if not re.search(r'(?<![\w/.-])' + re.escape(branch) + r'(?![\w/.-])', saved):
+        if formal and not re.search(r'(?<![\w/.-])' + re.escape(branch) + r'(?![\w/.-])', saved):
             problems.append({'code': 'SAVED_BRANCH', 'expected': branch})
-        if not any(head.startswith(token) for token in HEX.findall(saved)):
+        if formal and not any(head.startswith(token) for token in HEX.findall(saved)):
             problems.append({'code': 'SAVED_TIP', 'expected': head[:7]})
         stated = DIRTY.search(saved)
-        if not stated or int(stated.group(1)) != dirty_count:
+        if (formal and not stated) or (stated and int(stated.group(1)) != dirty_count):
             problems.append({'code': 'SAVED_CHANGES', 'expected': dirty_count})
-        claims = saved + '\n' + body.get(result_name, '')
         if PUSH.search(claims):
             refs = {f'{remote}/{ref.removeprefix("refs/heads/")}': commit
                     for rid in cited_turn_runs if (remote := runs[rid].get('remote'))
@@ -595,8 +546,165 @@ def lint_report(text, cwd, since=0.0, *, state=None, repository=None, runs=None)
     problems.extend(delivery_problems(saved, root, authorities, head, branch))
     if authorities and REAPPROVAL.search(text):
         problems.append({'code': 'APPROVAL_ALREADY_GRANTED'})
-    if authorities and DELIVERY_CLAIM.search(saved + '\n' + body.get(result_name, '')) and not list(records(saved, 'delivery')):
+    if authorities and DELIVERY_CLAIM.search(claims) and not list(records(saved, 'delivery')):
         problems.append({'code': 'DELIVERY_REQUIRED'})
+    return problems, dirty_count
+
+
+def outcome_problems(section, text, *, count_required=False):
+    """Count prose findings or top-level list items when the form states a count."""
+    if not text.strip():
+        return [{'code': section + '_EMPTY'}]
+    counted = COUNT.fullmatch(text.splitlines()[0].strip())
+    if not counted:
+        return [{'code': section + '_COUNT'}] if count_required else []
+    content = '\n'.join(text.splitlines()[1:]).strip()
+    items = [line for line in content.splitlines() if ITEM.match(line) and not line[0].isspace()]
+    if count_required and content and not items:
+        return [{'code': section + '_ITEMS', 'text': content}]
+    actual = len(items) if items or count_required else len(re.split(r'\n\s*\n', content)) if content else 0
+    count = int(counted.group(1))
+    if count != actual:
+        return [{'code': section + '_ITEMS', 'count': count, 'items': actual}]
+    return []
+
+
+def remaining_units(line):
+    match = re.search(r'(?:残り|remaining)\s*(\d+)\s*(?:件|items?)', line, re.I)
+    return int(match[1]) if match else 1
+
+
+def transferred_items(text, state):
+    """Recognize explicit out-of-scope handovers and lead-owned commits from the brief.
+
+    A receiving owner in the report alone grants no exemption. Require a matching
+    settled assignment and, for file work, paths outside the recorded write scope.
+    """
+    prompt = state.get('original_prompt', '')
+    found = dict(sections(prompt))
+    lang = next((lang for lang, names in BRIEF.items() if set(names) <= found.keys()), None)
+    if lang is None:
+        return []
+    settled, scope = (found[BRIEF[lang][index]] for index in (3, 5))
+    owned = paths_in(scope)
+    peer_files = bool(owned and re.search(
+        r'(?:他の|別の)(?:パッケージ|作業者|担当者|エージェント)[^\n]{0,100}(?:別の|他の)ファイル[^\n]{0,30}(?:変更|担当)|'
+        r'(?:other (?:packages|workers|agents)|separate owners)[^\n]{0,100}(?:other|separate|different) files', settled, re.I))
+
+    def in_scope(name):
+        parts = Path(name).parts
+        for owned_name in owned:
+            allowed = Path(owned_name).parts
+            if parts[-len(allowed):] == allowed or allowed[-len(parts):] == parts:
+                return True
+            if owned_name.endswith('/') and any(parts[i:i+len(allowed)] == allowed for i in range(len(parts))):
+                return True
+            # A report may use a repository-relative path while the brief uses a project-relative directory.
+            if owned_name.endswith('/') and any(parts[:i] == allowed[-i:] for i in range(1, len(parts)+1)):
+                return True
+        return False
+
+    assigned = []
+    for line in text.splitlines():
+        handover = re.match(r'^\s*(?:[-*+]|\d+[.)])\s+([\w.-]+)\s*[（(](?:引継ぎ|引き継ぎ|handover|transfer)[）)]\s*[:：]', line, re.I)
+        if not handover:
+            continue
+        owner = re.escape(handover[1])
+        operation = line[handover.end():]
+        if re.search(r'コミット|\bcommit(?:s|ting)?\b', operation, re.I) and any(
+                re.search(r'コミット[^\n]{0,100}' + owner + r'\s*(?:が担う|が担当|が行う)|'
+                          r'\b' + owner + r'\b[^\n]{0,40}\b(?:owns|handles|performs)\b[^\n]{0,60}\bcommits?\b',
+                          row, re.I) for row in settled.splitlines()):
+            # Explicit commit ownership does not grant permission to hand over edits of owned files.
+            if not paths_in(operation):
+                assigned.append(line)
+                continue
+        paths = paths_in(operation)
+        if peer_files and paths and all(not in_scope(path) for path in paths):
+            assigned.append(line)
+    return assigned
+
+
+def lint_report(text, cwd, since=0.0, *, state=None, repository=None, runs=None, include_advisories=False):
+    found = sections(text)
+    lang, body, problems = structure(found, REPORT)
+    root, branch, head, changed_paths = repository if repository is not None else repository_state(cwd)
+    roots = [root, Path(cwd)]
+    runs = receipts(root or cwd) if runs is None else runs
+    state = state or {}
+    commits = {}
+    cited_turn_runs = set()
+    result_name, findings_name, work_name, saved_name, remaining_name, decisions_name = REPORT[lang]
+    if not body.get(result_name, '').strip():
+        problems.append({'code': 'RESULT_EMPTY'})
+    opener = re.split(r'[。．！？\n]', body.get(result_name, '').lstrip('「『“\"'), maxsplit=1)[0]
+    if re.search(r'つもり|^(?:意図|申し訳|すみません)|^(?:I (?:intended|meant)|I am sorry|Sorry)\b', opener, re.I):
+        problems.append({'code': 'RESULT_OPENER', 'text': opener})
+    work = body.get(work_name, '')
+    rows = [cells(line) for line in work.split('\n') if line.strip().startswith('|')]
+    rows = [row for row in rows if row and not all(re.fullmatch(r':?-{2,}:?', c) for c in row)]
+    if not rows or [c for c in rows[0]] != COLUMNS[lang]:
+        problems.append({'code': 'WORK_TABLE', 'expected_columns': COLUMNS[lang]})
+    for number, row in enumerate(rows[1:] if rows else [], 1):
+        if len(row) != 4 or not all(row):
+            problems.append({'code': 'WORK_ROW', 'row': number, 'cells': row})
+            continue
+        operation, target, result, evidence = row
+        removal = bool(REMOVAL.search(operation))
+        verified = bool(URL.search(evidence))
+        for token in HEX.findall(evidence):
+            if token not in commits:
+                commits[token] = head.startswith(token) or is_commit(root, token)
+            if commits[token]:
+                verified = True
+            else:
+                problems.append({'code': 'UNKNOWN_COMMIT', 'row': number, 'text': token})
+        cited = RUN.findall(evidence)
+        operation_command = command_tokens(command_of(operation))
+        if operation_command is None:
+            problems.append({'code': 'WORK_COMMAND_FORMAT', 'row': number, 'text': operation})
+            continue
+        for rid in cited:
+            receipt = runs.get(rid)
+            reusable = receipt and receipt['start'] < since and (current_check(receipt) or current_step(receipt))
+            if receipt is None or receipt['start'] < since and not reusable:
+                problems.append({'code': 'UNKNOWN_RUN', 'row': number, 'text': 'run:' + rid})
+            elif operation_command and operation_command != shlex.split(receipt['command']):
+                problems.append({'code': 'RUN_MISMATCH', 'row': number, 'text': 'run:' + rid,
+                                 'operation': command_of(operation), 'command': receipt['command']})
+            elif (SUCCESS.search(result) and receipt['exit'] != 0
+                  or (exit_code := EXIT_CODE.search(result)) and int(exit_code[1]) != receipt['exit']):
+                problems.append({'code': 'RUN_EXIT', 'row': number, 'text': 'run:' + rid, 'exit': receipt['exit']})
+            elif command_of(operation) and target in (branch, '.', str(root), str(Path(cwd).resolve())) and receipt.get('cwd') != str(Path(cwd).resolve()):
+                problems.append({'code': 'RUN_CWD', 'row': number, 'text': 'run:' + rid})
+            else:
+                verified = True
+                cited_turn_runs.add(rid)
+                if receipt['exit'] == 0 and claim_check_command(shlex.split(receipt['command'])):
+                    reading = receipt.get('reading_receipt')
+                    targets = {str((Path(receipt['cwd']) / name).resolve()) for name in paths_in(target)
+                               if Path(name).suffix.lower() in {'.md', '.qmd', '.tex'}}
+                    if (not reading or targets and reading['path'] not in targets
+                            or load_component('claim_record').last_reading_receipt(reading['path']) != reading):
+                        problems.append({'code': 'READING_RUN_RECEIPT', 'row': number, 'text': 'run:' + rid})
+                for path, digest in receipt.get('outputs', {}).items():
+                    if file_digest(Path(path)) != digest:
+                        problems.append({'code': 'RUN_OUTPUT', 'row': number, 'path': path})
+        if (SUCCESS.search(result) or operation_command or EXIT_CODE.search(result)) and not cited:
+            problems.append({'code': 'RUN_REQUIRED', 'row': number, 'text': result})
+        for cell in (target, evidence):
+            for name in paths_in(cell):
+                if exists(name, roots):
+                    verified = verified or cell is evidence
+                elif not removal:
+                    problems.append({'code': 'MISSING_PATH', 'row': number, 'text': name})
+        if not verified:
+            problems.append({'code': 'NO_EVIDENCE', 'row': number, 'operation': operation})
+    saved = body.get(saved_name, '')
+    problems_saved, dirty_count = saved_problems(saved, saved + '\n' + body.get(result_name, ''), text,
+                                                 (root, branch, head, changed_paths), state, runs,
+                                                 cited_turn_runs, formal=True)
+    problems.extend(problems_saved)
     remaining = body.get(remaining_name, '')
     counted = COUNT.match(remaining)
     items = [line for line in remaining.split('\n') if ITEM.match(line)]
@@ -604,33 +712,133 @@ def lint_report(text, cwd, since=0.0, *, state=None, repository=None, runs=None)
         problems.append({'code': 'REMAINING_COUNT'})
     else:
         left = int(counted.group(1))
+        transfer_count = sum(remaining_units(line) for line in transferred_items(remaining, state))
         conditions = state.get('completion_conditions', ())
         if conditions:
             required = outstanding(conditions, root or cwd, runs)
-            if left != required or (required and not state.get('pause') and not failed_dependency(state, runs)):
+            if left != required + transfer_count or (required and not state.get('pause') and not failed_dependency(state, runs)):
                 problems.append({'code': 'REMAINING_CONTRACT', 'expected': required, 'stated': left})
-        grouped = sum(int(match[1]) if (match := re.search(r'(?:残り|remaining)\s*(\d+)\s*(?:件|items?)', line, re.I))
-                      else 1 for line in items)
+        grouped = sum(remaining_units(line) for line in items)
         if left != grouped:
             problems.append({'code': 'REMAINING_ITEMS', 'count': left, 'items': len(items)})
+        if left and not re.search(r'(?<!\d)' + str(left) + r'\s*(?:件|items?\b)', body.get(result_name, ''), re.I):
+            problems.append({'code': 'REMAINING_RESULT', 'expected': left})
         if left == 0 and dirty_count:
             problems.append({'code': 'UNCOMMITTED', 'changes': dirty_count})
     findings = body.get(findings_name, '')
-    items = [line for line in findings.split('\n') if ITEM.match(line) and not line[0].isspace()]
-    for line in items:
-        content = re.sub(r'^\s*(?:[-*+]|\d+[.)])\s+', '', line)
-        if not (re.fullmatch(FINDING_EFFECT[lang] + r'\s*\S.*', content)
-                or re.fullmatch(FINDING_PROSE[lang], content, re.I)):
-            problems.append({'code': 'FINDING_EFFECT', 'text': line.strip()})
+    problems.extend(outcome_problems('FINDINGS', findings))
     if lang == 'ja':
         slop = load_component('slop')
         for name in (result_name, findings_name):
             problems += [{'code': 'PROSE', 'rule': hit['rule'], 'category': 'japanese_register', 'section': name, 'text': hit['text']}
                          for hit in slop.plain_sentences(body.get(name, ''))]
     decisions = body.get(decisions_name, '')
+    problems.extend(outcome_problems('DECISIONS', decisions, count_required=True))
     items = [line for line in decisions.split('\n') if ITEM.match(line)]
     problems += [{'code': 'DECISION_RECOMMEND', 'text': line.strip()} for line in items if not RECOMMEND.search(line)]
-    return problems + prose_problems(text, list_sections=(findings_name, remaining_name, decisions_name)) + caveat_list_problems(text)
+    prose = prose_problems(text, genre='work_report', delivery=True,
+                           list_sections=(findings_name, remaining_name, decisions_name))
+    return problems + [p for p in prose if include_advisories or not p.get('advisory')] + caveat_list_problems(text)
+
+
+def lint_reply(text, cwd, since, state, repository, runs, *, saved_report=''):
+    """Apply the claims/evidence gate to a reply without imposing a work-report layout."""
+    root, _, head, _ = repository
+    slop = load_component('slop')
+    visible = slop.fenced_prose(text)
+    problems = []
+    cited = set()
+    eligible = {rid: row for rid, row in runs.items() if row.get('start', -1) >= since
+                or current_check(row) or current_step(row)}
+    saved_ids = set(RUN.findall(saved_report))
+
+    for line in visible.splitlines():
+        ids = RUN.findall(line)
+        test_claim = CHECK_CLAIM.search(line)
+        exit_code = EXIT_CODE.search(line)
+        expected_exit = int(exit_code[1]) if exit_code else 0 if test_claim else None
+        named_commands = [tokens for name in TICK.findall(line)
+                          if (tokens := command_tokens(command_of(name)))]
+        named_runs = [row for row in eligible.values() if row.get('command') and row['command'] in line]
+        for rid in ids:
+            row = eligible.get(rid)
+            if row is None:
+                problems.append({'code': 'UNKNOWN_RUN', 'text': 'run:' + rid})
+                continue
+            cited.add(rid)
+            if named_commands and shlex.split(row['command']) not in named_commands:
+                problems.append({'code': 'RUN_MISMATCH', 'text': 'run:' + rid, 'command': row['command']})
+            elif named_runs and row not in named_runs:
+                problems.append({'code': 'RUN_MISMATCH', 'text': 'run:' + rid, 'command': row['command']})
+            if expected_exit is not None and row['exit'] != expected_exit:
+                problems.append({'code': 'RUN_EXIT', 'text': 'run:' + rid, 'exit': row['exit']})
+            if row['exit'] == 0 and claim_check_command(shlex.split(row['command'])):
+                reading = row.get('reading_receipt')
+                if not reading or load_component('claim_record').last_reading_receipt(reading['path']) != reading:
+                    problems.append({'code': 'READING_RUN_RECEIPT', 'text': 'run:' + rid})
+            for path, digest in row.get('outputs', {}).items():
+                if file_digest(Path(path)) != digest:
+                    problems.append({'code': 'RUN_OUTPUT', 'path': path})
+        if expected_exit is not None and not ids and not state.get('question_prompt'):
+            candidates = named_runs or [row for rid, row in eligible.items() if rid in saved_ids
+                                  and re.search(r'\b(?:check|test|pytest|unittest)\b|(?:test_|check_)[\w.]', row['command'])]
+            if not candidates:
+                problems.append({'code': 'RUN_REQUIRED', 'text': line})
+            elif not any(row['exit'] == expected_exit and all(file_digest(Path(path)) == digest
+                                                               for path, digest in row.get('outputs', {}).items())
+                         for row in candidates):
+                problems.append({'code': 'RUN_EXIT', 'text': line, 'expected': expected_exit})
+        if root and COMMIT_CLAIM.search(line):
+            tokens = HEX.findall(line)
+            if tokens and not any(is_commit(root, token) for token in tokens):
+                problems.append({'code': 'SAVED_TIP', 'expected': head[:7]})
+            elif not saved_report and state.get('snapshot', {}).get('head') == head:
+                problems.append({'code': 'COMMIT_CLAIM', 'expected': 'a recorded commit of this turn'})
+        for name in completed_paths(line):
+            if not exists(name, (root, cwd)):
+                problems.append({'code': 'MISSING_PATH', 'text': name})
+
+    # Saved work reports carry the complete state and delivery records; the reply can cite them.
+    claims = '\n'.join(line for line in visible.splitlines()
+                       if PUSH_COMPLETED.search(line) or MAIN.search(line) or DELIVERY_CLAIM.search(line))
+    saved = visible + '\n' + saved_report if saved_report else visible
+    checked, _ = saved_problems(saved, claims, visible, repository, state, runs, cited | (saved_ids & eligible.keys()),
+                                formal=False)
+    problems.extend(checked)
+    if conditions := state.get('completion_conditions'):
+        required = outstanding(conditions, root or cwd, runs)
+        stated = re.search(r'(?:残り|remaining)\s*(\d+)\s*(?:件|items?)', visible, re.I)
+        if ((stated and int(stated[1]) != required)
+                or required and not (state.get('pause') or failed_dependency(state, runs))
+                or required and not stated and not saved_report):
+            problems.append({'code': 'REMAINING_CONTRACT', 'expected': required,
+                             'stated': int(stated[1]) if stated else None})
+    # Reuse the existing conversational structure check rather than the report headings.
+    prose = prose_problems(text, genre='conversation', delivery=True)
+    return problems + prose + caveat_list_problems(text) + [
+        {'code': 'PROSE', **hit} for hit in slop.reply_structure(text, state.get('prompt', state.get('original_prompt', '')))]
+
+
+def completed_paths(line):
+    """Check directly claimed outputs, not every path mentioned in a conversation."""
+    links = list(re.finditer(r'\[([^\]\n]+)\]\((?:<([^>\n]+)>|([^\s)]+))\)', line))
+    known = set(paths_in(line))
+    for match in reversed(links):
+        name = match[2] or match[3]
+        if URL.match(name):
+            continue
+        name = re.sub(r':\d+$', '', name)
+        # Replace the linked label with the actual destination for claim matching.
+        line = line[:match.start()] + '`' + name + '`' + line[match.end():]
+        known.add(name)
+    for name in sorted(known):
+        literal = r'`?' + re.escape(name) + r'(?::\d+)?`?'
+        ja = r'(?:作成|保存|生成|修正|更新|追加|書き込)(?:しました|した|済み)'
+        en = r'\b(?:created|saved|generated|wrote|updated|added|modified)\s+(?:the\s+)?'
+        if (re.search(literal + r'\s*(?:を|に)\s*' + ja, line)
+                or re.search(ja + r'\s*[:：]\s*' + literal, line)
+                or re.search(en + literal, line, re.I)):
+            yield name
 
 
 GOAL_QUOTATION = re.compile(
@@ -785,11 +993,14 @@ def scope_problems(message, project, state):
     row = next((rows[str(p)] for p in (Path(project), *Path(project).parents) if str(p) in rows), None)
     if not row or state.get('pause') or state.get('question_prompt') or time.time() - row['at'] > SCOPE_HOURS * 3600:
         return []
-    found = sorted({match.group(0) for match in DEFERRAL.finditer(message)})
-    lang = 'ja' if re.search(r'[\u3040-\u30ff\u4e00-\u9fff]', message) else 'en'
-    remaining = dict(sections(message)).get(REPORT[lang][4], '')
+    body = dict(sections(message))
+    lang = max(REPORT, key=lambda lang: sum(name in body for name in REPORT[lang]))
+    remaining = body.get(REPORT[lang][4], '')
+    transfers = transferred_items(remaining, state)
+    visible = '\n'.join(line for line in message.splitlines() if line not in transfers)
+    found = sorted({match.group(0) for match in DEFERRAL.finditer(visible)})
     counted = COUNT.match(remaining)
-    if counted and int(counted.group(1)) and not found:
+    if counted and int(counted.group(1)) > sum(remaining_units(line) for line in transfers) and not found:
         found = [f'残り{counted.group(1)}件']
     problems = [] if not found or USER_DECISION.search(message) else [
         {'code': 'TOTAL_SCOPE_OPEN', 'request': row['request'], 'found': found[:6]}]
@@ -822,16 +1033,65 @@ def brief_return_path(prompt, cwd):
     if lang is None:
         return None
     returned = dict(found).get(BRIEF[lang][-1], '')
-    match = re.search(r'`([^`\s]+\.md)`', returned)
-    if not match:
+    names = [name for name in re.findall(r'`([^`\s]+\.md)`', returned)
+             if not name.replace('\\', '/').endswith('runtime/REPORT.md')]
+    if not names:
         return None
-    path = Path(match[1])
+    path = Path(names[0])
     return path if path.is_absolute() else Path(cwd) / path
 
 
-def brief_stop(message, cwd, state):
-    """Block the end of a brief turn until its Return report exists and was written in this turn."""
-    path = brief_return_path(state.get('original_prompt', ''), cwd)
+def formal_report_path(prompt, cwd, *, question=False):
+    """Return an expressly requested work-report path, including a handoff Return."""
+    if path := brief_return_path(prompt, cwd):
+        return path
+    if question and not report_request_question(prompt):
+        return None
+    for line in (prompt or '').splitlines():
+        if not re.search(r'報告(?:書)?|\b(?:work|formal) report\b|runtime/REPORT\.md', line, re.I):
+            continue
+        if not re.search(r'書|保存|作成|提出|返却|形式|\b(?:write|save|create|return|deliver|format)\b', line, re.I):
+            continue
+        names = [name for name in paths_in(line) if name.endswith('.md')
+                 and not name.endswith('runtime/REPORT.md')]
+        if len(names) == 1:
+            return Path(cwd) / names[0]
+    return None
+
+
+def report_request_question(prompt):
+    """A request phrased as a question is distinct from a question about the form."""
+    return bool(re.search(r'(?:書いて|保存して|作成して|返却して|提出して)(?:くれ|いただ|もら)|'
+                          r'\b(?:could|can|would|will) you\b[^.\n]{0,100}\b(?:write|save|create|return|deliver|provide)\b',
+                          prompt or '', re.I))
+
+
+def formal_report_requested(prompt, cwd, *, question=False):
+    """An explicit request for the formal work-report form is independent of role/tools."""
+    if formal_report_path(prompt, cwd, question=question):
+        return True
+    if question and not report_request_question(prompt):
+        return False
+    return bool(re.search(r'\breport-form\.all\b|runtime/REPORT\.md.{0,24}(?:形式で|形式に従|形で|に従っ|format|form)|'
+                          r'(?:形式は|form(?:at)? (?:in|of|specified in))\s*.{0,12}runtime/REPORT\.md|'
+                          r'(?:正式な(?:作業|返却)?報告|作業報告書).{0,32}(?:作成|書|提出|返|してください)|'
+                          r'(?:write|return|deliver|provide)\b[^.\n]{0,48}\b(?:formal work report|work report)\b',
+                          prompt or '', re.I))
+
+
+def requested_report_path(state, cwd):
+    """Retain the handoff contract on later turns and allow explicit new requests."""
+    initial = state.get('original_prompt', '')
+    current = state.get('prompt', initial)
+    return (brief_return_path(initial, cwd) or
+            formal_report_path(current, cwd, question=state.get('question_prompt', False)) or
+            (formal_report_path(initial, cwd) if current != initial else None))
+
+
+def brief_stop(message, cwd, state, *, repository=None, runs=None):
+    """Require a current, valid saved report when the request names a return path."""
+    state.pop('validated_report_path', None)
+    path = requested_report_path(state, cwd)
     if path is None:
         return None
     since = state.get('turn_start', state.get('start', 0.0))
@@ -839,63 +1099,86 @@ def brief_stop(message, cwd, state):
         written = path.is_file() and path.stat().st_mtime >= since - 1
     except OSError:
         written = False
+    problems = []
     if written:
-        return None
-    code = 'BRIEF_REFUSAL' if BRIEF_REFUSAL.search(message or '') else 'BRIEF_NOT_EXECUTED'
+        try:
+            problems = lint_report(path.read_text(encoding='utf-8'), cwd, since=since, state=state,
+                                   repository=repository, runs=runs)
+        except (OSError, UnicodeError, ValueError) as error:
+            problems = [{'code': 'REPORT_READ', 'text': str(error)}]
+        if not problems:
+            state['validated_report_path'] = str(path)
+            return None
+    code = ('BRIEF_REPORT_REJECTED' if written else 'BRIEF_REFUSAL' if BRIEF_REFUSAL.search(message or '')
+            else 'BRIEF_NOT_EXECUTED')
     counts = state.setdefault('conduct', {})
-    problem = {'code': code, 'report': str(path)}
+    problem = {'code': code, 'report': str(path), 'problems': problems}
     if counts.get(code, 0) >= MAX_BRIEF_RETURNS:
         record([problem], cwd)
         return None
     counts[code] = counts.get(code, 0) + 1
     reason = {'status': 'blocked', 'code': code, 'report': str(path), 'form': str(HERE.parent / 'runtime/REPORT.md'),
-              'instruction': ('依頼書の操作を1から順に実行し，完了条件を検査して，返却に書かれた報告ファイルを '
-                              'runtime/REPORT.md の形で書いてから終える．作業の拒否と，実行せずに未完了と返すことは指示違反である．'
-                              '依頼書の入力は公開の集計統計で，作業は記述統計と表の作成である．'
-                              '実行できない正当な理由（入力ファイルがない，ネットワークの失敗，権限の不足）があるときは，'
-                              '試したコマンド・終了コード・出力を報告の実施の表に書き，判断を求める事項に挙げて報告ファイルを保存する．'),
-              'problems': [problem]}
+              'instruction': ('Complete the requested operations and check their acceptance conditions. '
+                              'Write or revise the named report using runtime/REPORT.md. Answer the original '
+                              'question, explain the decisive evidence and its interpretation, and retain necessary '
+                              'conditions. Record actual receipts, saved state and remaining work; identify a failed '
+                              'operation by its command, recorded exit and evidence. Keep the conversational reply concise.'),
+              'problems': problems or [problem]}
     return {'decision': 'block', 'reason': json.dumps(reason, ensure_ascii=False)}
 
 
 def stop(message, cwd, state):
     """Coordinator Stop: produce a hook result and update state['conduct'] in place."""
-    if blocked := brief_stop(message, cwd, state):
-        return blocked
-    shot = state.get('snapshot') or {}
     repository = repository_state(cwd)
-    root, _, head, _ = repository
+    root = repository[0]
     changed_names, _ = turn_changes(state, repository)
     state['turn_changes'] = sorted(changed_names)
-    changed = bool(shot) and (head != shot.get('head') or bool(changed_names))
-    headed = any(name in REPORT['ja'] + REPORT['en'] for name, _ in sections(message))
     runs = receipts(root or cwd)
     since = state.get('turn_start', state.get('start', 0.0))
-    ran = any(row['start'] >= since for row in runs.values())
-    if changed or ran or headed or state.get('completion_conditions') or CLAIM.search(message):
-        problems = lint_report(message, cwd, since=since, state=state, repository=repository, runs=runs)
-    else:
-        problems = prose_problems(message) + caveat_list_problems(message)
-    counts = state.setdefault('conduct', {})
-    if blocked := scope_stop(message, root or Path(cwd).resolve(), state):
+    if blocked := brief_stop(message, cwd, state, repository=repository, runs=runs):
         return blocked
-    if not problems:
-        return {}
+    saved_path = state.get('validated_report_path')
+    saved_report = Path(saved_path).read_text(encoding='utf-8') if saved_path else ''
+    original = state.get('original_prompt', '')
+    formal = report_shaped(message) or not saved_report and (
+        formal_report_requested(state.get('prompt', original), cwd, question=state.get('question_prompt', False)) or
+        state.get('prompt', original) != original and formal_report_requested(original, cwd))
+    if formal:
+        problems = lint_report(message, cwd, since=since, state=state, repository=repository, runs=runs,
+                               include_advisories=True)
+    else:
+        problems = lint_reply(message, cwd, since, state, repository, runs, saved_report=saved_report)
+    counts = state.setdefault('conduct', {})
+    if blocked := scope_stop(message + '\n' + saved_report, root or Path(cwd).resolve(), state):
+        return blocked
+    advisory = [p for p in problems if p.get('advisory')]
+    problems = [p for p in problems if not p.get('advisory')]
     blocking = [p for p in problems if p['code'] == 'RESULT_OPENER' or counts.get(key(p), 0) < MAX_RETURNS]
     passed = [p for p in problems if p not in blocking]
     record(passed, cwd)
     if not blocking:
-        return {'systemMessage': json.dumps({'status': 'recorded', 'violations': passed[:20]}, ensure_ascii=False)}
+        if formal or saved_path:
+            report_text = message if formal else saved_report
+            names = {name for name, _ in sections(report_text)}
+            headings = next((heading for heading in REPORT.values() if set(heading) <= names), ())
+            advisory += structure_advisories(report_text, cwd, 'work_report', path=saved_path,
+                                             required_headings=headings)['candidates']
+        if not passed and not advisory:
+            return {}
+        return {'systemMessage': json.dumps({'status': 'recorded' if passed else 'review',
+                                             'violations': passed[:20], 'advisories': advisory[:20]}, ensure_ascii=False)}
     for name in {key(p) for p in blocking}:
         counts[name] = counts.get(name, 0) + 1
-    reason = {'status': 'blocked', 'code': 'REPORT_REJECTED', 'form': str(HERE.parent / 'runtime/REPORT.md'),
-              'instruction': ('Rewrite the final message as the work report of runtime/REPORT.md. Fix each problem: '
-                              'state every regulated or conduct span as a direct factual statement. '
-                              'Put parallel short sentences in a bullet list with a lead sentence and vary repeated endings. '
-                              'Use したがって, そのため, その結果, すなわち or 次に for the corresponding relation in prose. '
-                              'Open noun chains into clauses with verbs, cite existing '
-                              'commits, paths and run:ID receipts, commit finished changes to the working branch, and '
-                              'count the remaining operations.'),
+    instruction = ('Answer the original question directly and explain the decisive evidence and its interpretation. '
+                   'Check what facts a proposed deletion would lose; retain quantities, sources, comparisons and '
+                   'conditions needed by the claim, and remove repetition and irrelevant assertions. Use lists only '
+                   'when they help the reader compare parallel items. Correct the identified facts using existing '
+                   'commits, paths and run:ID receipts, and complete any remaining required operations.')
+    if formal:
+        instruction += ' Keep the six sections of runtime/REPORT.md and the actual saved state and remaining count.'
+    reason = {'status': 'blocked', 'code': 'REPORT_REJECTED' if formal else 'REPLY_REJECTED',
+              'form': str(HERE.parent / ('runtime/REPORT.md' if formal else 'runtime/WRITING.md')),
+              'instruction': instruction,
               'run_command': 'python3 ' + shlex.quote(str(HERE / 'conduct.py')) + ' run -- CMD',
               'problems': blocking[:30]}
     return {'decision': 'block', 'reason': json.dumps(reason, ensure_ascii=False)}

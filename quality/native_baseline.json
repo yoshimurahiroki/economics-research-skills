@@ -9,5 +9,33 @@
     "passive_ending": 0.0788,
     "copular_ending": 0.1338,
     "past_ending": 0.1236
+  },
+  "population": "Japanese sentences of at least 15 characters in the exemplar library, from documents with fewer than 15% polite-style endings. The document count is the number examined by the existing builder.",
+  "diagnostic": {
+    "genres": [
+      "paper",
+      "reading_notes"
+    ],
+    "minimum_sentences": 20,
+    "minimum_sentence_characters": 15,
+    "maximum_polite_share": 0.15,
+    "maximum_labelled_share": 0.3,
+    "thresholds": {
+      "author_opening": {
+        "maximum": 0.1
+      },
+      "connective_opening": {
+        "minimum": 0.03
+      },
+      "passive_ending": {
+        "minimum": 0.02
+      },
+      "copular_ending": {
+        "minimum": 0.08
+      },
+      "past_ending": {
+        "minimum": 0.08
+      }
+    }
   }
 }

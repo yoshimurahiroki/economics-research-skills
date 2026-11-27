@@ -5,7 +5,8 @@
 - The `data.columns` object maps every semantic field below to its actual table column.
 - Column names must be unique; missing entries, invalid numbers, duplicate panel keys and inconsistent transitions stop the run.
 - Results preserve the source path, SHA-256, row count, column map, model-specific IDs and their SHA-256, the specification hash and the producer hash.
-- The policy scenario uses the estimated parameters and the supplied change.
+- The policy scenario uses the primary estimator's parameters and the supplied change. For reset-to-zero replacement and discrete entry, name it with `options.estimation_method`; optional `options.comparison_methods` lists additional estimators. The method selector’s `options.estimation_component` field is also accepted and must agree with `estimation_method` when both are supplied. A comparison does not replace the estimator used for the baseline and scenario. The result records the primary method and actual comparison methods.
+- Distinguish the state observed by each decision maker from the state recorded by the researcher. An unrecorded persistent state common to firms can correlate their choices and future transitions conditional on the recorded state. In that case the recorded state alone generally does not satisfy the Markov or conditional-independence restriction. Add observations that identify the latent state or specify its initial distribution, transition probabilities and history likelihood in a specialized implementation.
 - The continuous-time and capacity-product games also accept calibrated primitives for data-free simulations.
 
 - Optional `data_record:{path,sha256}` record the [existing construction record](../../../econ-data/references/research-data.md#constructed-variables-and-analysis-samples).
@@ -27,6 +28,7 @@
 - Each ID has unique consecutive nonnegative integer periods; action 0 maintains and advances state to `min(state+1,S-1)`, and action 1 replaces and resets to 0.
 - The next row for an ID must begin in the preceding row's next state.
 - The latent model requires a balanced panel with common observed periods.
+- For discrete entry, `options.estimation_method` selects `"epl"` (default), `"npl"`, `"slc"` or `"bbl"` (also accepted as `"moment_inequalities"`). The finite-deviation BBL scenario evaluates the recorded representative cost; it reports the sample set separately.
 - The discrete entry game requires `id`, `period`, `state`, `action_1`, `action_2`, and `next_state`; states index activity pairs `(0,0),(0,1),(1,0),(1,1)`, and the next-state index is `2*action_1+action_2`.
 - Each firm's action is its next active status.
 - The same panel key, timing and next-state checks apply.
@@ -46,7 +48,7 @@ For example, a replacement specification is:
 {
   "model": "replacement",
   "data": {"path": "panel.csv", "columns": {"id": "bus", "period": "month", "state": "mileage", "action": "replace", "next_state": "next_mileage"}},
-  "options": {"discount_factor": 0.9, "states": 5, "initial_costs": [0.2, 1.6], "finite_horizon": 8, "replacement_cost_change": 0.5},
+  "options": {"estimation_method": "nfxp", "discount_factor": 0.9, "states": 5, "initial_costs": [0.2, 1.6], "finite_horizon": 8, "replacement_cost_change": 0.5},
   "adopted": {"source": "describe the observed panel and sampling design"},
   "scenario": {"description": "replacement cost rises by 0.5 utility units"}
 }

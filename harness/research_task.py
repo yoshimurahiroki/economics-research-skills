@@ -882,20 +882,35 @@ def check_exploration():
     repository = root, 'round4', '3dd81fb', {}
     runs = {'5f0c2a91': {'start': 0, 'exit': 0, 'command': 'make check', 'cwd': str(root)}}
     assert not conduct.lint_report(report, root, repository=repository, runs=runs)
-    for effect in ('論点追加', '順位変更', '論点打切り', '仮説支持', '仮説修正', '仮説棄却'):
-        fixture = report.replace('原票8行を3表から全行再現できたので、結合で行が落ちるという仮説を棄却しました。', {
-            '論点追加': '原票を照合すると集計単位が混在していたため、店舗単位で集計できるかを論点に加えます。',
-            '順位変更': '原票を照合すると集計単位が混在していたため、店舗別集計の検証を第1位に繰り上げます。',
-            '論点打切り': '原票8行を3表から全行再現したため、結合で行が落ちたという論点を打ち切ります。',
-            '仮説支持': '共通店舗の差はすべて正だったため、差の符号が店舗の選び方で保たれるという仮説を支持します。',
-            '仮説修正': '店舗を二つ除いた場合も差は正だったため、比較対象を二つの州から各一店舗を除く場合に広げます。',
-            '仮説棄却': '原票8行を3表から再現したため、結合で行が落ちたという仮説を棄却します。',
-        }[effect]).replace('L2（仮説棄却）', f'L2（{effect}）')
-        assert not conduct.lint_report(fixture, root, repository=repository, runs=runs), effect
-    missing = report.replace('L2（仮説棄却）：原票8行を3表から全行再現できたので、結合で行が落ちるという仮説を棄却しました。',
-                             'L2：原票8行を3表から再現しました。')
-    assert 'FINDING_EFFECT' in {row['code'] for row in conduct.lint_report(missing, root, repository=repository, runs=runs)}
-    print('PX1 conduct: exploratory briefs and all six report effects')
+    def with_finding(finding):
+        fixture, count = re.subn(r'(?s)(## 分かったこと\n).*?(?=\n## 実施)',
+                                 lambda match: match[1] + finding + '\n', report)
+        assert count == 1 and fixture != report
+        return fixture
+
+    effects = {
+        '論点追加': '原票を照合すると集計単位が混在していたため、店舗単位で集計できるかを論点に加えます。',
+        '順位変更': '原票を照合すると集計単位が混在していたため、店舗別集計の検証を第1位に繰り上げます。',
+        '論点打切り': '原票8行を3表から全行再現したため、結合で行が落ちたという論点を打ち切ります。',
+        '仮説支持': '共通店舗の差はすべて正だったため、差の符号が店舗の選び方で保たれるという仮説を支持します。',
+        '仮説修正': '店舗を二つ除いた場合も差は正だったため、比較対象を二つの州から各一店舗を除く場合に広げます。',
+        '仮説棄却': '原票8行を3表から再現したため、結合で行が落ちるという仮説を棄却します。',
+    }
+    for effect, finding in effects.items():
+        fixture = with_finding(f'1件\n- L2（{effect}）：{finding}')
+        problems = conduct.lint_report(fixture, root, repository=repository, runs=runs)
+        assert not problems, (effect, problems)
+    # Effect labels remain available to exploration reports; prose findings
+    # and routine reports do not require them.
+    unlabelled = with_finding('原票8行を3表から再現しました。結合による行の欠落はありません。')
+    assert not conduct.lint_report(unlabelled, root, repository=repository, runs=runs)
+    for finding, expected in (
+        ('', 'FINDINGS_EMPTY'),
+        ('2件\n- 原票8行を3表から再現しました。', 'FINDINGS_ITEMS'),
+    ):
+        problems = conduct.lint_report(with_finding(finding), root, repository=repository, runs=runs)
+        assert expected in {row['code'] for row in problems}, problems
+    print('PX1 conduct: exploratory briefs, six optional report effects, unlabelled findings and finding counts')
 
 
 def check_board():

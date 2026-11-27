@@ -4,9 +4,9 @@ Talks, meeting materials, research sites and the rendering of every artifact. Th
 
 ## S0. Choose the genre and its template
 
-For a new artifact or the revision of an existing manuscript, select the genre, research type, author stance, outlet, writing profile, reader and template separately. An empirical paper can describe an estimate in one paragraph and recommend a policy in another. Keep the policy brief genre when economists are the intended readers.
+For a new artifact or the revision of an existing manuscript, select the genre, research type, author stance, outlet, writing profile, reader and template separately. An empirical paper can describe an estimate in one paragraph and recommend a policy in another. Keep the policy brief genre when economists are the intended readers. Choose the form by what the reader needs to know or decide; use [REPORT](../../../runtime/REPORT.md) for the operation record and handover.
 
-Use `resolve_template` in [genre_structures.py](../../../harness/genre_structures.py) with the request, the existing manuscript and any stated genre. A stated genre takes precedence over clues in the request and manuscript; otherwise record the inferred genre with its reason. Interpret LaTeX and Quarto markers and headings as evidence of genre in light of the intended use. When the genre lookup returns `genre=None`, retain the original structure and use ordinary revision. Obtain journal submission requirements and saved template names from the specified instructions or template reference.
+Use `resolve_template` in [genre_structures.py](../../../harness/genre_structures.py) with the request, the existing manuscript and any stated genre. A stated genre takes precedence over clues in the request and manuscript; otherwise record the inferred genre with its reason. Interpret LaTeX and Quarto markers and headings as evidence of genre in light of the intended use. When the genre lookup returns `genre=None`, retain the original structure and use ordinary revision. Choose `memo` with research type `research` for a finding-led research memo; use the policy memo structure for a policy choice. Use the selected genre and brief to review the argument in an unmarked research memo or supplied manuscript as well as in a generated skeleton. Pass the resolved selection and current storyline to `inspect_structure` when available; the returned outline and review guidance serve the reader’s review. Obtain journal submission requirements and saved template names from the specified instructions or template reference.
 
 Use `resolve_stance(stance, text=paragraph, speaker_role=role)` to record the stance of each paragraph where its speech act matters: description, recommendation, rule, request, proposition or decision. Preserve the condition of an economic proposition. Classify the statement of an estimated effect as a description, and a proposed action as a recommendation. A referee recommends; the editor decides. Establish the speaker's authority from the brief. Apply the reader and credited author contract of [G1a](paragraph-workflow.md#g1a-versioned-writing-requirements-w1) for the source of author experiences and the authority to send material.
 
@@ -33,13 +33,15 @@ Use `check_applicability(genre, rule_ids, candidate_counts=..., selection=select
 
 ## S1. Talk plan
 
-Inspect the sequence of a strong talk of the same type:
+Compare the outlines of two strong talks of the same type when available. Retrieve candidates, choose two distinct document IDs, and use `exemplars.py layout DOC_ID` to read the sequence of titles, exhibits and interpretation:
 
 ```sh
 python3 skills/econ-writing/scripts/exemplars.py find --lang en --kind slide --query "<topic words>" --limit 3
 ```
 
 Generate the draft from one `ers-storyline-v1` JSON record using the [genre registry](../../../registry/genre_structures.json). It carries the research question, answer and quantity IDs, identification or driving assumptions, ordered results with quantity and exhibit IDs, mechanism, contribution and economic consequence.
+
+Start from [W1–W2](paper-workflow.md#w1-argument-sheet) and the adopted main-text results in A5 of the [analysis sequence](../../econ-data/references/workflow.md#six-stages-of-data-analysis). Select final inference and minimum robustness for those claims in A6. When new evidence changes an answer, revise the relevant claims and exhibits before composing. Plan each frame by the question it answers, the role of its answer in the argument, the saved evidence and the reason the next frame follows. Keep the comparisons and conditions that determine the answer together; give auxiliary results a place near the conclusion they qualify. Reserve backup slides for supporting detail needed in discussion and the work record for other runs.
 
 ```sh
 python3 harness/genre_structures.py skeleton --genre seminar --research-type empirical \
@@ -50,16 +52,16 @@ Use the same storyline and slot IDs in both languages. The registry supplies a r
 
 ## S2. Compose slides
 
-1. Assign one `primary_message_id` to each body frame. Use the registry’s `label_message` form. Join the localized role label and the storyline’s concrete primary message with `: ` in English or `：` in Japanese. Use the registry’s short label when the full label exceeds the one-line width. The title page, references, appendix dividers and backup frames are exempt. Use the registry’s density ranges by function and let every exhibit and bullet serve the same message. Record the main placement and any re-display with the registry’s quantity roles.
-2. **Japanese wording** follows the Japanese passages selected under WRITING section 2. Put parallel short statements in bullets under the frame's message. Use the slide profile's density and S3 type sizes. Use Markdown bullets in Quarto and editable meeting bodies. Use the native `itemize` environment when editing the generated Beamer source.
-3. Where an exhibit needs interpretation, give the reader the comparison and its magnitude in the text, caption, title or exhibit. Register a display’s supported interpretation to `metadata.public_claims` when the display carries it.
+1. Assign one reader question, answer and `primary_message_id` to each body frame. Use the registry’s `label_message` form. Join the localized role label and the storyline’s concrete primary message with `: ` in English or `：` in Japanese. Give a data, model or identification frame the proposition it establishes, and a result frame its finding. Use the registry’s short label when the full label exceeds the one-line width. The title page, references, appendix dividers and backup frames are exempt. Record the main placement and any re-display with the registry’s quantity roles.
+2. **Japanese wording** follows the Japanese passages selected under WRITING section 2. Use a single line when the reader needs one relation, and bullets for parallel facts or comparisons. Use the slide profile and S3 type sizes. The registry’s density counts by function locate frames for review; judge readability and scientific content at presentation size. Remove auxiliary content or divide the comparison at the same type size. Use Markdown bullets in Quarto and editable meeting bodies. Use the native `itemize` environment when editing the generated Beamer source.
+3. Give the exhibit the area it needs to show the decisive comparison. Put the shortest useful interpretation next to it: the relevant series or panel, magnitude in economic units, and the condition or mechanism that determines the finding. For an exhibit used on several frames, give each re-display a different comparison and corresponding title. Register a display’s supported interpretation to `metadata.public_claims` when the display carries it.
 4. **Layout from an exemplar slide.** For each slide type (title, claim with figure, claim with table, equation, summary), take the slide of the same function from the S1 exemplar and inspect its geometry:
 
    ```sh
    python3 skills/econ-writing/scripts/exemplars.py layout DOC_ID --page N
    ```
 
-   It outputs the title, text and exhibit geometry, body font size and saved PNG. Use the arrangement that fits the selected content and template. Record the DOC_ID and page per slide type in the worksheet line "Exemplars used".
+   It outputs the title, text and exhibit geometry, body font size and saved PNG. Use the arrangement that fits the selected content and template. Compare reading order, figure and text proximity, emphasis, whitespace and actual legibility with that exemplar. Record the DOC_ID and page per slide type in the worksheet line "Exemplars used".
    **Meeting-bundle layouts**: `stack` for a claim with a wide table; `figure-left` for a figure beside its interpretation; `figures` for comparable panels on common scales. Population, period and units sit beside the exhibit. Dense content is split across slides at the same type size.
 5. **Theory and econometrics talks** select the research type in the registry. Meeting bundles place saved displays by their Gallery IDs.
 
@@ -77,7 +79,7 @@ Templates: paper `tex/paper/ecta_template.tex` (econsocart; registry slots for s
 
 Compose text and slide bodies with named statistic tokens and project their numerical draft through the scalar input contract, caller command and completion criterion in [Artifact scope](result-artifacts.md#artifact-scope) before finish. Register saved displays and generate tables and figures through the existing [result artifacts](result-artifacts.md) producers and research DAG. Meeting materials come from saved displays and progress records ([meetings](../../../harness/meetings.md)), with editable Markdown, Quarto rendering and native Google Slides editions.
 
-For a research meeting, write the summary and story, build the skeleton from the claim titles, then place exhibits. Open with the prior agreement, new fact, meeting question and current answer. Give each hypothesis a decision criterion and verification status. Close with the seven items in the [meeting models](models/README.md). Choose the panel by what the audience needs to follow the claim (reference §8.5).
+For a research meeting, write the summary and story, build the skeleton from the claim titles, then place exhibits. Open with the prior agreement, new fact, meeting question and current answer. Select the most consequential change, its supporting comparison and how it changes the research decision. Give each hypothesis a decision criterion and verification status. Close with the seven items in the [meeting models](models/README.md). Choose the panel by what the audience needs to follow the claim (reference §8.5).
 
 | Panel | Condition |
 |---|---|
@@ -93,7 +95,9 @@ For a research meeting, write the summary and story, build the skeleton from the
 
 Decision proposals and pre-analysis plans follow [proposals](proposals.md). Research sites, progress reviews and meeting records take their structure from exemplars of the same purpose and their content from the worksheet and project records: decisions, basis, responsibility, timing and dependencies.
 
-In memos, public columns and meeting documents, apply the [bullet rule](../../../runtime/WRITING.md#3-expression-rules) within each issue. State the claim in a lead sentence and put its parallel findings, steps or conditions in Markdown bullets.
+For a research memo or update, open with the research answer or decision and the evidence that determines it. Use the [memo procedure](result-artifacts.md#research-memos-and-paper-exhibits) and [W1–W2](paper-workflow.md#w1-argument-sheet); organize the body by comparison and economic interpretation. In an institution note, first show the rule and comparison that determine the economic classification, then give the primary sources that establish it. Keep complete source and run inventories in the work record. The [REPORT](../../../runtime/REPORT.md) format serves operation records, test results and handovers, and cites the scientific document. When the user requests completion status, those records supply the answer.
+
+In memos, public columns and meeting documents, use a lead proposition for each issue. Write the dependencies of a causal, theoretical or institutional argument in prose; use the [bullet rule](../../../runtime/WRITING.md#3-expression-rules) for parallel findings, steps or conditions.
 
 ### Academic documents and research correspondence
 
@@ -128,11 +132,12 @@ Run `inspect_replication_readme(body, config=config, stages=stages, records=reco
 
 ## S6. Render and read
 
-Build through the existing path (`make build-slides`, `make slides-pdf QMD=...`, `make build-paper`, `harness/research.py meeting render`) . On explicit user instruction or to repair an evident rendering error, inspect the affected pages at presentation size:
+Build through the existing path (`make build-slides`, `make slides-pdf QMD=...`, `make build-paper`, `harness/research.py meeting render`). Inspect new and changed slides at their actual projection size, and other new or changed exhibits at their published size. Also inspect affected rendered pages on explicit user instruction or when an evident rendering error is observed:
 
 ```
-Page <n>:   title and claim match the plan; numbers match the saved result; symbols, labels and intervals legible;
-            rendered body size (pdffonts or measurement) as in S3
+Page <n>:   title and central claim match the adopted plan; decisive evidence and interpretation are adjacent;
+            comparison, numbers and conditions match the saved result; labels and intervals legible;
+            evidence prominence, reading order and rendered body size (pdffonts or measurement) as in S3
 ```
 
 Repair at the producer (text, layout or result), rebuild, and inspect the affected pages again. Compare total duration with speaking time when the user requests that check.
@@ -148,11 +153,11 @@ Choose a format from the comparison in the saved result and its `kind` and `coor
 | Estimated effects with intervals or geographic levels | `fig-coefficients`, `fig-event` or `fig-regions` |
 | Summary statistics or estimates in a table | Descriptive table or `tab-regression` |
 
-Give each presentation slide one result and state that result in its title. Use the adopted display's units, sample and intervals in the exhibit or its notes.
+Choose the result that answers the slide’s question and state the answer in its title. Use the adopted display’s units, sample and intervals in the exhibit or its notes. Devote space to the primary contrast and place the alternative scale or specification beside it when that comparison changes the conclusion. An empirical paper can retain a detailed multipanel exhibit while a talk shows the decisive panels and explains the remaining comparisons in nearby frames. Keep each series, identifying condition and interval paired.
 
 Use the [saved-coordinate renderer](result-artifacts.md#publish-figures-from-saved-coordinates) for both media. Place the 6.3×3.9 inch paper PDF at its published width and inspect its labels at 11 pt. For a 16:9 projection, place the 12.8×7.2 inch SVG on a single slide and inspect it in projection view at the 28 pt baseline. Check Japanese glyphs, minus signs, ticks, legends, line types and point shapes. Check the PDF page dimensions, SVG viewBox and PNG pixel dimensions against the preset. In the [employment example](models/figure-tables/figure-table-examples.md), trace the line endpoints and missing years, the plot's N and the saved interval endpoints to the result rows, then check the attached figure and table references in the QMD.
 
-Inspect the final pages for fit, clipping, numbering and the placement of each exhibit. Save the result ID, exhibit ID, preset, document path and rerun command with the delivery record. Sources are H §22.9 and §28.6.
+Inspect the final pages for fit, clipping, numbering and the placement of each exhibit. Read the title, main display and explanation as a reader would: recover the comparison and its implication, then compare that reading with the adopted claim and source. Use W5 to correct a mismatch in content or prominence. Save the result ID, exhibit ID, preset, document path and rerun command with the delivery record. Sources are H §22.9 and §28.6.
 
 ### Render from the adopted result or a dated release
 

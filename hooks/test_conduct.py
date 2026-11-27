@@ -85,11 +85,26 @@ def main():
         'SAVED_TIP': report(head, good).replace(f'`work` {head}', '`work` abcdef1'),
         'REMAINING_ITEMS': report(head, good, remaining='2件\n- 監査361件 → 違反件数が確定する'),
         'SECTIONS': report(head, good).replace('## 残り\n0件\n', ''),
+        'RESULT_EMPTY': report(head, good, conclusion=' ').replace('## 結論\n \n', '## 結論\n'),
+        'FINDINGS_EMPTY': report(head, good).replace('1件\n- L1：取込処理は1行を出力するので、仮説を支持します。', ''),
+        'FINDINGS_ITEMS': report(head, good).replace('1件\n- L1', '2件\n- L1'),
+        'DECISIONS_ITEMS': report(head, good).replace('## 判断を求める事項\n0件', '## 判断を求める事項\n1件'),
         'PUSH_CLAIM': report(head, good, conclusion=f'取込処理を実装し、{head} を push しました。'),
         'MAIN_CLAIM': report(head, good, conclusion=f'取込処理を実装し、{head} を main に統合しました。'),
     }
     for code, text in cases.items():
         assert code in codes(conduct.lint_report(text, root)), (code, conduct.lint_report(text, root))
+
+    observation = '集計表の対象数はA群で13人、B群で10人でした。B群を基準にするとA群は30%多くなります。'
+    routine = report(head, good).replace('1件\n- L1：取込処理は1行を出力するので、仮説を支持します。', observation)
+    assert not conduct.lint_report(routine, root)
+    counted_routine = routine.replace(observation, '1件\n- ' + observation)
+    assert not conduct.lint_report(counted_routine, root)
+    assert 'FINDINGS_ITEMS' in codes(conduct.lint_report(counted_routine.replace('1件\n- ', '2件\n- '), root))
+    assert not conduct.lint_report(routine.replace(observation, '1件\n' + observation), root)
+    qualified = routine.replace(observation,
+        '推定値は2円です。標本の選択が無作為という仮定の下で、母集団の平均差を表します。')
+    assert not conduct.lint_report(qualified, root), conduct.lint_report(qualified, root)
 
     for opener in ('解説を直すつもりでした。', '意図をお伝えします。', '申し訳ありません。', 'すみません。'):
         text = report(head, good, conclusion=opener)
@@ -192,9 +207,15 @@ def main():
     probes = json.loads((HERE.parent / 'harness/tests/regulated_probes.json').read_text(encoding='utf-8'))
     for case in probes['delivery_pairs']:
         findings = slop.prose_problems(case['fail'])
-        assert any(hit['rule'] == case['rule'] and hit.get('advice') for hit in findings), (case, findings)
+        if case['rule'] == 'ja-reading-imprecision':
+            assert not findings, (case, findings)
+            review = slop.review_report(case['fail'], 'memo.md', slop.resolve(root), genre='memo')
+            assert any(hit['rule_id'] == case['rule'] and hit['action'] == 'review'
+                       for hit in review['candidates']), (case, review['candidates'])
+        else:
+            assert any(hit['rule'] == case['rule'] and hit.get('advice') for hit in findings), (case, findings)
         assert not (findings := slop.prose_problems(case['pass'])), (case, findings)
-    print(f"FW8 delivery probes: {len(probes['delivery_pairs'])} rejected and {len(probes['delivery_pairs'])} accepted")
+    print(f"FW8 delivery probes: {len(probes['delivery_pairs'])} diagnosed and repaired examples accepted")
     assert 'ja-read-calque' in codes(conduct.prose_problems('市場が織り込む前提を読む。'))
     assert 'ja-read-calque' not in codes(conduct.prose_problems('指定された論文の本文を読む。'))
     run = codes(conduct.prose_problems('取込処理を追加した。キーの検査を照合した。標本の脱落数を更新した。'))
@@ -231,7 +252,7 @@ def main():
     bullets = fixture['bullets']
     assert not conduct.prose_problems(lead + '\n\n' + bullets)
     assert 'ja-list-lead' in codes(conduct.prose_problems(bullets))
-    assert 'ja-list-length' in codes(conduct.prose_problems(lead + '\n\n' + bullets.rsplit('\n', 1)[0]))
+    assert 'ja-list-length' not in codes(conduct.prose_problems(lead + '\n\n' + bullets.rsplit('\n', 1)[0]))
     assert 'ja-ending-run' in codes(conduct.prose_problems(lead + '\n\n' + fixture['same_ending']))
     for rule, item in fixture['bad_items'].items():
         passage = lead + '\n\n- ' + item + bullets[bullets.index('\n'):]
@@ -254,7 +275,49 @@ def main():
     third = conduct.stop(message, root, state)
     assert 'decision' not in third and json.loads(third['systemMessage'])['status'] == 'recorded', third
     assert conduct.stop('最適価格は704円である。', root, {'start': time.time() + 60}) == {}
-    assert 'SECTIONS' in codes(json.loads(conduct.stop('最適価格は704円である。', root, {'start': 0.0})['reason'])['problems'])
+    assert conduct.stop('最適価格は704円である。', root, {'start': 0.0}) == {}
+    assert conduct.stop('## 結論\n最適価格は704円です。', root, {'start': 0.0}) == {}
+    assert conduct.formal_report_requested('runtime/REPORT.md の形式で返却してください。', root)
+    assert conduct.formal_report_requested('report-form.all', root)
+    assert conduct.formal_report_requested('Could you write a formal work report to `report.md`?', root, question=True)
+    assert conduct.formal_report_path('Could you write a formal work report to `report.md`?', root, question=True) == root / 'report.md'
+    assert not conduct.formal_report_requested('runtime/REPORT.md の形式を説明して？', root, question=True)
+    assert not conduct.report_shaped('## 結論\n最適価格は704円です。')
+    formal_state = {'original_prompt': 'runtime/REPORT.md の形式で返却してください。', 'start': 0.0}
+    assert 'SECTIONS' in codes(json.loads(conduct.stop('最適価格は704円です。', root, formal_state)['reason'])['problems'])
+    changed_state = {'snapshot': conduct.snapshot(root), 'turn_start': time.time()}
+    (root / 'src/build.py').write_text('print(3)\n')
+    accepted = conduct.stop('取込処理を修正しました。', root, changed_state)
+    assert accepted.get('decision') != 'block', accepted
+    false_save = conduct.stop('取込処理をコミットしました。', root, changed_state)
+    assert 'COMMIT_CLAIM' in codes(json.loads(false_save['reason'])['problems'])
+    false_count = conduct.stop('作業ツリー差分 0件です。', root, changed_state)
+    assert 'SAVED_CHANGES' in codes(json.loads(false_count['reason'])['problems'])
+    assert conduct.stop('Updated `src/build.py`.', root, changed_state).get('decision') != 'block'
+    missing_output = conduct.stop('Created `missing.md`.', root, changed_state)
+    assert 'MISSING_PATH' in codes(json.loads(missing_output['reason'])['problems'])
+    linked_output = conduct.stop('Created [result.md](' + str(root / 'absent.md') + ').', root, changed_state)
+    assert 'MISSING_PATH' in codes(json.loads(linked_output['reason'])['problems'])
+    assert conduct.stop('The cited study discusses `source.md`.', root, changed_state).get('decision') != 'block'
+    sh(root, 'git', 'restore', 'src/build.py')
+    check_state = {'turn_start': time.time()}
+    earned = receipt(root, 'true')
+    failed = receipt(root, 'false')
+    passed = conduct.stop(f'検査は通過しました。{earned}', root, check_state)
+    assert passed.get('decision') != 'block', passed
+    false_test = conduct.stop(f'検査は通過しました。{failed}', root, check_state)
+    assert 'RUN_EXIT' in codes(json.loads(false_test['reason'])['problems'])
+    mismatched = conduct.stop(f'`make check` passed. {earned}', root, check_state)
+    assert 'RUN_MISMATCH' in codes(json.loads(mismatched['reason'])['problems'])
+    fictitious = conduct.stop('検査は通過しました。run:00000000', root, {'start': 0.0})
+    assert 'UNKNOWN_RUN' in codes(json.loads(fictitious['reason'])['problems'])
+    completion_state = {'completion_conditions': [{'count': 1, 'command': 'never-run'}]}
+    incomplete = conduct.stop('指定の処理を終えました。', root, completion_state)
+    assert 'REMAINING_CONTRACT' in codes(json.loads(incomplete['reason'])['problems'])
+    false_delivery = conduct.stop('納品しました。', root, {'delivery_authorities': [authority]})
+    assert 'DELIVERY_REQUIRED' in codes(json.loads(false_delivery['reason'])['problems'])
+    restated = conduct.stop('ご質問は価格の決まり方です。', root, {'prompt': '価格の決まり方を教えてください。'})
+    assert 'reply-restatement' in codes(json.loads(restated['reason'])['problems'])
 
     brief = (HERE.parent / 'runtime/HANDOFF.md').read_text(encoding='utf-8').split('```markdown\n', 1)[1].split('\n```', 1)[0]
     sections = list(conduct.sections(brief))
@@ -263,10 +326,10 @@ def main():
     assert brief_with_list != brief and not (brief_problems := conduct.lint_brief(brief_with_list)), brief_with_list
     assert 'GOAL_QUOTE' in codes(conduct.lint_brief(brief.replace('> ', '')))
     assert 'GOAL_QUOTE' in codes(conduct.lint_brief(brief.replace('出典：ユーザー（2026-11-20）', '')))
-    quoted = brief.replace('> 実証経済学', '> 必要なら念のため実証経済学')
+    quote_line = next(line for line in brief.splitlines() if line.startswith('> '))
+    quoted = brief.replace(quote_line, '> 必要なら念のため' + quote_line[2:])
     assert conduct.lint_brief(quoted) == [], conduct.lint_brief(quoted)
     assert any(p.get('line') == 2 for p in conduct.lint_brief(quoted.replace('出典：ユーザー（2026-11-20）', '')))
-    quote_line = next(line for line in brief.splitlines() if line.startswith('> '))
     for quotation in ('> なんで7巡回区が比較から外れるの？',
                       '> なぜ処方日数が変化したのか。',
                       '> 処方日数は増えたか。',
@@ -310,6 +373,18 @@ def main():
     assert conduct.scope_problems('cross_check の後半を読み、類似度の閾値を直した。', root, {}) == []
     assert conduct.scope_problems(deferred, root / 'src', {})
     assert conduct.scope_stop(deferred, root, {})['decision'] == 'block'
+    transfer_brief = '\n\n'.join('## ' + name + '\n' + ({
+        '確定事項': '他のパッケージは別のファイルを変更します。コミットは lead が担う。',
+        '担当範囲': '- `src/build.py`', '返却': '`reports/result.md`、`runtime/REPORT.md` の形式。',
+    }.get(name, '本文')) for name in conduct.BRIEF['ja'])
+    transfer_state = {'original_prompt': transfer_brief}
+    transferred = ('## 残り\n2件\n- N1（引継ぎ）：`runtime/REPORT.md` を変更します。\n'
+                   '- lead（引継ぎ）：コミットと統合を担当します。')
+    assert not conduct.scope_problems(transferred, root, transfer_state)
+    assert conduct.scope_problems(transferred, root, {})
+    assert conduct.scope_problems(transferred.replace('runtime/REPORT.md', 'src/build.py'), root, transfer_state)
+    assert conduct.scope_problems(transferred.replace('lead（引継ぎ）', 'someone（引継ぎ）'), root, transfer_state)
+    assert conduct.scope_problems(transferred.replace('2件', '3件'), root, transfer_state)
     assert [p['code'] for p in conduct.scope_problems('全部確認しました。', root, {})] == ['TOTAL_SCOPE_COVERAGE']
     assert conduct.scope_problems('全部確認しました。外した検査は20件中20件です。', root, {}) == []
     assert conduct.scope_problems('All checks were verified: 12/12.', root, {}) == []
@@ -330,6 +405,7 @@ def main():
     assert conduct.brief_return_path(brief_text, work) == work / 'reports/T1.md'
     assert conduct.brief_return_path('作業を進めてください。', work) is None
     state = {'original_prompt': brief_text, 'turn_start': time.time()}
+    assert conduct.requested_report_path(dict(state, prompt='続けてください。'), work) == work / 'reports/T1.md'
     refused = conduct.brief_stop('この作業には対応できません。', work, state)
     assert refused['decision'] == 'block' and 'BRIEF_REFUSAL' in refused['reason'], refused
     idle = conduct.brief_stop('現時点では未着手のまま終えます。', work, state)
@@ -337,7 +413,40 @@ def main():
     assert conduct.stop('この作業には対応できません。', work, state)['decision'] == 'block'
     (work / 'reports').mkdir()
     (work / 'reports/T1.md').write_text('## 結論\n済み\n', encoding='utf-8')
+    invalid_saved = conduct.brief_stop('報告を書きました。', work, state)
+    assert invalid_saved['decision'] == 'block' and 'SECTIONS' in codes(json.loads(invalid_saved['reason'])['problems'])
+    (work / 'data.csv').write_text('group,count\nA,13\nB,10\n', encoding='utf-8')
+    good_saved = '''## 結論
+A群の対象人数はB群を3人上回りました。
+
+## 分かったこと
+A群は13人、B群は10人であり、B群を基準とした相対差は30%です。
+
+## 実施
+| 操作 | 対象 | 結果 | 証拠 |
+|---|---|---|---|
+| 集計 | `data.csv` | 群別の対象人数を取得 | `data.csv` |
+
+## 保存
+`data.csv`
+
+## 残り
+0件
+
+## 判断を求める事項
+0件
+'''
+    (work / 'reports/T1.md').write_text(good_saved, encoding='utf-8')
     assert conduct.brief_stop('報告を書きました。', work, state) is None
+    assert conduct.stop('A群はB群より3人多くなります。', work, state).get('decision') != 'block'
+    explicit = '正式な報告を `reports/T1.md` に保存してください。'
+    assert conduct.formal_report_path(explicit, work) == work / 'reports/T1.md'
+    explicit_state = {'original_prompt': explicit, 'turn_start': time.time()}
+    (work / 'reports/T1.md').write_text(good_saved.replace('`data.csv` |\n', '`absent.csv` |\n'), encoding='utf-8')
+    rejected = conduct.stop('報告を保存しました。', work, explicit_state)
+    assert rejected['decision'] == 'block' and 'MISSING_PATH' in codes(json.loads(rejected['reason'])['problems'])
+    (work / 'reports/T1.md').write_text(good_saved, encoding='utf-8')
+    assert conduct.stop('A群はB群より3人多くなります。', work, explicit_state).get('decision') != 'block'
     old = {'original_prompt': brief_text, 'turn_start': time.time() + 120}
     assert conduct.brief_stop('報告は前の回のものです。', work, old)['decision'] == 'block'
     capped = {'original_prompt': brief_text, 'turn_start': time.time() + 120,

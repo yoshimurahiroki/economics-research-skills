@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check the claim validator, trace, and deletion-first repair."""
+from collections import Counter
 from copy import deepcopy
 from fnmatch import fnmatchcase
 import json
@@ -105,7 +106,6 @@ def f5a(record, good):
         ('publication_verdict', 'verdict', '住宅価格の上昇率への換算では四半期固定効果を使う。', 'near the conclusion'),
         ('interpretation', 'mechanism', '予測の限界や注意点も網羅する。', 'editorial evaluation'),
         ('interpretation', 'mechanism', '識別戦略には説得力がある。', 'editorial evaluation'),
-        ('policy_implication', 'implication', '推定値は住宅価格に反映された部分である。', 'ja-result-limitation'),
     ):
         invalid = deepcopy(record)
         invalid['slots'][slot] = [row('confession', kind, text)]
@@ -130,10 +130,19 @@ def f5a(record, good):
     reject(invalid, 'expected 1 to 1 claims')
 
     lexicon = slop.delivery_policy()
-    for phrase in ('価格を動かす', '処置を動かす', '結果を動かす', '反映された部分', 'に限られる',
-                   'の範囲で', 'に限った', '一部に過ぎない'):
-        assert any(rule['id'] in {'ja-variable-move-calque', 'ja-result-limitation'}
+    for phrase in ('価格を動かす', '処置を動かす', '結果を動かす'):
+        assert any(rule['id'] == 'ja-variable-move-calque'
                    for rule, _ in slop.prose_matches('結果は' + phrase + '。', lexicon, 'flag')), phrase
+    for phrase in ('反映された部分', 'に限られる', 'の範囲で', 'に限った', '一部に過ぎない'):
+        assert any(rule['id'] == 'ja-result-limitation'
+                   for rule, _ in slop.prose_matches('結果は' + phrase + '。', lexicon, 'review')), phrase
+        assert 'ja-result-limitation' not in {hit['rule'] for hit in slop.prose_problems(
+            '結果は' + phrase + '。', lexicon)}, phrase
+    limited = deepcopy(record)
+    text = '推定値は住宅価格に反映された部分である。'
+    limited['slots']['policy_implication'] = [row('scope', 'implication', text)]
+    claim_record.validate(limited)
+    assert slop.delete_flagged(text, lexicon) == (text, [])
     for phrase in ('政策は価格を変える。', '価格は需要の変化で変わる。', '作業員は机を動かす。'):
         assert not list(slop.prose_matches(phrase, lexicon, 'flag')), phrase
     print('F5a equations, identification, reasons, conditions, repetition and editorial fixtures: passed')
@@ -266,11 +275,14 @@ def fr2():
         reject(invalid, 'source unit')
     lexicon = slop.delivery_policy()
     for text in fixture['calques']:
-        hits = slop.delivery_rhythm(text, 'reading.md')
+        hits = slop.delivery_rhythm(text, 'reading.md', include_review=True)
         assert [hit['rule'] for hit in hits] == ['ja-read-calque', 'ja-thin-sentence'], hits
+        assert hits[1]['action'] == 'review', hits
         assert fixture['interpret'] in hits[0]['advice'], hits
+        assert [hit['rule'] for hit in slop.delivery_rhythm(text, 'reading.md')] == ['ja-read-calque']
     for text in fixture['hedges']:
-        assert 'ja-r3-hedges' in {rule['id'] for rule, _ in slop.prose_matches(text, lexicon, 'flag')}
+        assert 'ja-r3-hedges' in {rule['id'] for rule, _ in slop.prose_matches(text, lexicon, 'review')}
+        assert 'ja-r3-hedges' not in {hit['rule'] for hit in slop.prose_problems(text, lexicon)}
     assert [hit['rule'] for hit in slop.opening_runs(fixture['opening_run'])] == ['ja-opening-run']
     for text in fixture['clean']:
         assert not (hits := slop.delivery_rhythm(text, 'reading.md')), hits
@@ -319,7 +331,9 @@ def fw1_magnitudes():
     policy = slop.delivery_policy()
     for text in ROUND1['estimate_phrasing']:
         assert any(rule['id'].endswith('-reading-inference-phrasing') and rule.get('advice')
-                   for rule, _ in slop.prose_matches(text, policy, 'flag')), text
+                   for rule, _ in slop.prose_matches(text, policy, 'review')), text
+        assert not any(hit['rule'].endswith('-reading-inference-phrasing')
+                       for hit in slop.prose_problems(text, policy)), text
     for text in ['', *ROUND1['estimate_phrasing'][1:5]]:
         invalid = deepcopy(record)
         table = next(claim for claim in invalid['slots']['results'] if claim['type'] == 'table')
@@ -349,10 +363,12 @@ def fw1_prose_numbers():
 
 
 def fw1_final_prose():
-    assert 'ja-noun-chain' in {hit['rule'] for hit in
-                              claim_record.final_prose_problems(ROUND1['rhythm'], 'reading.md')}
+    hits = slop.delivery_rhythm(ROUND1['rhythm'], 'reading.md', include_review=True)
+    assert any(hit['rule'] == 'ja-noun-chain' and hit['action'] == 'review' for hit in hits), hits
+    assert 'ja-noun-chain' not in {hit['rule'] for hit in
+                                  claim_record.final_prose_problems(ROUND1['rhythm'], 'reading.md')}
     assert not claim_record.final_prose_problems(ROUND1['rhythm_pass'], 'reading.md')
-    print('FW1 final prose: Amaral’s noun chain rejected; the rewrite passed')
+    print('FW1 final prose: Amaral’s noun chain identified for review; the rewrite passed')
 
 
 def fw1_table_units():
@@ -388,10 +404,13 @@ def fw1_table_units():
 def fw1_replacements():
     policy = slop.delivery_policy()
     for old, new, name in ROUND1['replacements']:
-        hits = slop.prose_problems(old, policy)
-        assert any(hit['rule'] == name and hit.get('advice') for hit in hits), (old, hits)
+        action = 'flag' if name == 'ja-variable-move-calque' else 'review'
+        hits = list(slop.prose_matches(old, policy, action))
+        assert any(rule['id'] == name and rule.get('advice') for rule, _ in hits), (old, hits)
+        assert (name in {hit['rule'] for hit in slop.prose_problems(old, policy)}) == (action == 'flag'), old
         assert not slop.prose_problems(new, policy), new
-    print('FW1 replacement advice: round-1 predicates rejected; direct wording passed')
+        assert name not in {rule['id'] for rule, _ in slop.prose_matches(new, policy)}, new
+    print('FW1 replacement advice: round-1 predicates identified with flag or review; direct wording passed')
 
 
 def fw1_assumption_slot():
@@ -536,8 +555,11 @@ def fw3_model():
 def fw3_wording():
     policy = slop.delivery_policy()
     for name, old, new in ROUND2['precision']:
-        assert any(hit['rule'] == name and hit.get('advice') for hit in slop.prose_problems(old, policy)), old
+        assert any(rule['id'] == name and rule.get('advice')
+                   for rule, _ in slop.prose_matches(old, policy, 'review')), old
+        assert name not in {hit['rule'] for hit in slop.prose_problems(old, policy)}, old
         assert not (hits := slop.prose_problems(new, policy)), (new, hits)
+        assert name not in {rule['id'] for rule, _ in slop.prose_matches(new, policy)}, new
         if name.endswith('-imprecision'):
             assert 'reading-prose-precision' in {hit['rule'] for hit in claim_record.prose_number_problems('## 4. Results\n\n' + old)}
             assert 'reading-prose-precision' not in {hit['rule'] for hit in claim_record.prose_number_problems('## 4. Results\n\n' + new)}
@@ -551,9 +573,14 @@ def fw3_wording():
     assert technical.get('ja-connection-construction'), technical
     for text in ROUND2['author_interpretation']:
         assert not (hits := claim_record.final_prose_problems(text, 'reading.md')), hits
-    hits = claim_record.final_prose_problems(ROUND2['unattributed_interpretation'], 'reading.md')
-    assert 'ja-interpretive-treatment' in {hit['rule'] for hit in hits}, hits
-    print('FW3 prose: readings-as-effects, imprecision and abstract linkage rejected; direct and technical uses passed')
+    unattributed = ROUND2['unattributed_interpretation']
+    assert 'ja-interpretive-treatment' in {rule['id'] for rule, _ in
+                                          slop.prose_matches(unattributed, policy, 'review')}
+    assert 'ja-interpretive-treatment' not in {hit['rule'] for hit in slop.prose_problems(unattributed, policy)}
+    # The reading-specific publication check still checks attribution.
+    assert 'ja-interpretive-treatment' in {hit['rule'] for hit in
+                                          claim_record.final_prose_problems(unattributed, 'reading.md')}
+    print('FW3 prose: readings-as-effects and imprecision proposed for review; technical uses passed')
 
 
 def fw3_title_and_exemplars():
@@ -600,8 +627,12 @@ def fw5_reading_lists():
                              if item['type'] not in claim_record.EXHIBITS)
 
         draft = marked(record)
-        _, flat = claim_record.check(record, draft)
-        assert 'ja-short-run' in {hit['rule'] for hit in flat['flags']}, (fixture['name'], flat)
+        flat_body, flat = claim_record.check(record, draft)
+        hits = slop.delivery_rhythm(flat_body, 'reading.md', genre='reading_notes', include_review=True)
+        assert any(hit['rule'] == 'ja-short-run' and hit['action'] == 'review' for hit in hits), hits
+        expected = {'reading-paragraph-numbers'} if fixture['name'] == 'adger' else set()
+        assert {hit['rule'] for hit in flat['flags']} == expected, (fixture['name'], flat)
+        assert flat['pass'] == (not expected), (fixture['name'], flat)
         record['slot_rendering'] = {slot: 'list'}
         body, trace = claim_record.check(record, draft)
         assert trace['pass'], (fixture['name'], trace)
@@ -813,19 +844,22 @@ def fz3_standard():
 
 
 def fz4_native_style():
-    """A reading composed like English prose is stopped; the exemplars read like native economists' Japanese."""
+    """Report native-style diagnostics for the selected genre, without blocking a reading."""
     old = claim_record.read(FIXTURES / 'fw9-round4-ja.json')['chalfin_delivered']
-    hits = slop.delivery_rhythm(old, 'chalfin.md')
+    hits = slop.delivery_rhythm(old, 'chalfin.md', genre='reading_notes', include_review=True)
     expected = {'ja-author-subject', 'ja-connective-share', 'ja-ending-copula', 'ja-passive-share'}
     found = {hit['rule'] for hit in hits if hit['rule'] in expected}
     assert found == expected, (found, hits)
-    assert all(hit.get('advice') for hit in hits if hit['rule'] in expected), hits
+    assert all(hit.get('advice') and hit['action'] == 'review' and hit['metrics']['denominator'] >= 20
+               for hit in hits if hit['rule'] in expected), hits
+    assert expected.isdisjoint(hit['rule'] for hit in slop.delivery_rhythm(old, 'chalfin.md', genre='reading_notes'))
     for name in ('reading-exemplar-empirical-ja.md', 'reading-theory-ja.md', 'reading-metrics-ja.md'):
         path = FIXTURES.parents[2] / EXEMPLAR.with_name(name)
-        native = {hit['rule'] for hit in slop.delivery_rhythm(claim_record.text_file(path), path)
+        native = {hit['rule'] for hit in slop.delivery_rhythm(claim_record.text_file(path), path,
+                                                            genre='reading_notes', include_review=True)
                   if hit['rule'] in expected | {'ja-ending-past'}}
         assert not native, (name, native)
-    print('FZ4 native-style composition: author openers, connectives, passives and endings of an English-shaped reading rejected')
+    print('FZ4 native-style composition: diagnostic rates for author openers, connectives, passives and endings reported')
 
 
 def main():
@@ -836,9 +870,27 @@ def main():
     ordered = claim_record.validate(record)
     assert len(ordered) == 28
     baseline = regulated_prose.compare_deliverables(old, old)['old']
-    assert baseline['block'] > 0
-    assert baseline['forms'] and all(baseline['forms'].values()), baseline
-    assert baseline['prerequisites'] == {'必要': 7, '要る': 2, 'その他': 0}, baseline
+    # The legacy comparison counts blocking forms. The reclassified wording
+    # remains detectable for editorial review, without requiring its deletion.
+    assert baseline == {'block': 1, 'forms': {},
+                        'prerequisites': {'必要': 0, '要る': 0, 'その他': 0}}, baseline
+    original = old.read_text(encoding='utf-8')
+    policy = slop.delivery_policy()
+    candidates = list(slop.prose_matches(original, policy, 'review'))
+    assert {rule['id'] for rule, _ in slop.prose_matches(original, policy, 'flag')} == {
+        'ja-connection-construction'}
+    forms = Counter(rule['id'] for rule, _ in candidates)
+    expected = {'ja-prerequisite-deferral': 9, 'ja-separate-classification': 3,
+                'ja-placement-predicate': 2, 'ja-entry-predicate': 5, 'ja-concession-review': 1,
+                'ja-estimate-reservation': 1, 'ja-money-reservation': 1, 'ja-data-boundary-reservation': 1,
+                'ja-distanced-argument': 2, 'ja-distanced-report': 2, 'ja-conditional-choice': 1,
+                'ja-preemptive-explanation': 1, 'ja-simultaneous-concession': 1,
+                'ja-reading-method-calque': 1, 'ja-vertical-reading-calque': 1,
+                'ja-infer-reading-calque': 1, 'ja-takeaway-calque': 1}
+    assert {name: forms[name] for name in expected} == expected, forms
+    prerequisites = Counter(original[slice(*slop.match_span(rule, match))]
+                            for rule, match in candidates if rule['id'] == 'ja-prerequisite-deferral')
+    assert prerequisites == {'必要': 7, '要る': 2}, prerequisites
 
     for field, value, message in (
         ('type', 'reservation', 'invalid claim type'),
@@ -873,13 +925,21 @@ def main():
         assert '<!-- c:' not in body and extra not in body
 
     path = 'p15-repair.md'
-    bad = '一方、運賃の引き下げでバスの乗客が増える。'
+    fact = '一方、運賃の引き下げでバスの乗客が増える。'
     retained = '市は郊外の住民が駅までバスで移動できるように路線を延長した。'
-    cleaned, (report,) = slop.fix_deliverables(bad + ' ' + retained, path)
-    assert cleaned == retained and report['deletion']['deleted'] == [bad], report
+    cleaned, (report,) = slop.fix_deliverables(fact + ' ' + retained, path)
+    assert cleaned == fact + ' ' + retained and not report.get('deletion'), report
+    filler = '念のため断っておく。'
+    source = filler + ' ' + retained
+    cleaned, (report,) = slop.fix_deliverables(source, path)
+    assert cleaned == source and report['deletion']['deleted'] == [filler], report
+    assert report['deletion']['proposed_text'] == retained, report
     prior = {path: report['deletion']}
-    _, (report,) = slop.fix_deliverables(retained + '\n\n運賃の引き下げでバスの乗客が増えた。', path, previous=prior)
-    assert {hit['rule'] for hit in report['flagged']} == {'prose-paraphrase-return', 'ja-thin-sentence'}, report
+    for repeat in (filler, '念のためお断りしておく。'):
+        cleaned, (report,) = slop.fix_deliverables(repeat + ' ' + retained, path, previous=prior)
+        assert cleaned == repeat + ' ' + retained, report
+        assert [hit['text'] for hit in report['review'] if hit['rule'] == 'prose-paraphrase-return'] == [repeat], report
+        assert 'prose-paraphrase-return' not in {hit['rule'] for hit in report['flagged']}, report
     _, (report,) = slop.fix_deliverables(retained, path, previous=prior)
     assert not report['flagged'], report
     print('P15 claim record, old-explainer forms, trace and deletion-first repair: passed')

@@ -4,7 +4,7 @@
 
 The lead, implementer, retriever, specialist and reviewer inherit the client's model and reasoning settings. Explicit assignments can select supported overrides. Run delegations one at a time and reserve the lead's work for design and integration.
 
-The lead owns the question, specification, adoption and integration. Delegate a bounded operation when its benefit exceeds coordination cost. Apply the supported model fields and the user's tighter settings. [Native limits](../docs/ai/config-templates/README.md#native-delegation-limits) govern host capacity.
+The lead owns the question, specification, adoption and integration. Assign each operation by the decision it serves and the evidence it must obtain. Give the most consequential open comparison priority. Delegate a bounded operation when its benefit exceeds coordination cost. Apply the supported model fields and the user's tighter settings. [Native limits](../docs/ai/config-templates/README.md#native-delegation-limits) govern host capacity.
 
 ## Shared work
 
@@ -14,7 +14,11 @@ Start the assignment and register its completion notification or wait in the sam
 
 ## Return and integration
 
-The worker reports a work report in the form of [REPORT](REPORT.md), with commits, paths and run receipts as evidence and the remaining operations counted. The lead checks it with `python3 hooks/conduct.py report FILE --repo DIR` before integration. The lead reconciles it with the original request and completes the answer using the returned work. Keep bulk artifacts in their owned paths.
+The worker submits a work report in the form of [REPORT](REPORT.md), with commits, paths and run receipts as evidence and the remaining operations counted. The lead checks it with `python3 hooks/conduct.py report FILE --repo DIR` before integration. The lead compares the reports with the original question, settled decisions and latest evidence. Select the conclusion, decisive comparison, interpretation and conditions the reader needs. Compare the population, outcome, unit, period, method, model premises and source of identifying variation of each result. Explain which comparison answers the question and why the adopted result is more informative; retain opposing evidence when it changes the conclusion or confidence in it. Record the source for the decision and use the result in the reader-facing answer.
+
+Keep bulk artifacts and execution receipts in their owned paths. Combine repeated operation records by referring to their saved ledger. Use the formal report for handback and a reader-facing answer in the relevant form of [WRITING](WRITING.md).
+
+For example, continuing firms grow while the sum of activity across continuing firms, entrants and exiting firms falls. The lead chooses the result for all firms when the question concerns total market activity. The continuing-firm result can help explain the contribution of entry and exit when the measures use a common scale. The lead reports that difference in coverage beside the adopted result and keeps both sources in the research record.
 
 ## Resumption
 
@@ -30,4 +34,4 @@ Use actual host usage through the [usage interface](../harness/state.md#observed
 
 ## Review findings and independence
 
-Independent review follows an explicit assignment in fresh context. Record the reviewer, scope, prior exposure and actual evidence. Economic review follows ECONOMIST Economic priority, Requested work and econ-review: the requested review objective, weakest sufficient premises and strongest derived conclusion; impact over accuracy always applies; upstream problem setting follows explicit user specification. The parent owns adoption.
+Independent review follows an explicit assignment in fresh context. Record the reviewer, scope, prior exposure and actual evidence. Economic review follows ECONOMIST Economic priority, Requested work and econ-review: the requested review objective, weakest sufficient premises and strongest derived conclusion; impact over accuracy always applies; upstream problem setting follows explicit user specification. The parent owns adoption. For conflicting reviews, compare the arguments against the evidence and record the reason for the adopted finding. Apply the requested review objective to the answer; retain the evidence and any condition that changes it.

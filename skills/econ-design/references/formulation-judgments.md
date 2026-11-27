@@ -11,6 +11,7 @@
 | People make the same choice in sequence | Compare correlated tastes, common signals, learning from peers and strategic complementarity. |
 | Recorded violations rise | Recover opportunities, returns, sanctions, peer behavior and detection. With the same population and reporting definition, reported events equal incidents times their detection rate. |
 | Results run counter to the policy goal | Trace direct eligibility and resources, induced behavior, equilibrium, substitution outside the policy and implementation incentives. |
+| Aggregate supply or cost changes at the same total quantity | At A4 derive the aggregate from firm-level choices and costs. Entry, exit, concentration and the distribution of costs or conduct can change aggregate coefficients: with convex costs, the same total output allocated differently across firms can change total cost. Use shares and composition from the adopted scenario. |
 | The model misses a prediction | Check definitions, driving premises, boundaries and the unit of the change. Then examine rival mechanisms, information, disequilibrium and heterogeneity. |
 
 Record facts that change the judgment in [G1](formulation.md#g0g1--situation-and-stakes). Select the next measurement in [G9](formulation.md#g7g9--model) and [G10](formulation.md#g10g11--estimand-and-identification).

@@ -59,12 +59,7 @@ def fixtures():
 
             def hook(event, session, **payload):
                 value = json.dumps({'session_id': session, 'cwd': str(root), **payload})
-                result = json.loads(run(HARNESS.parent / 'hooks/check.py', event, cwd=root, input=value))
-                if event == 'UserPromptSubmit':
-                    sheet = outlet.list_path(root, session, 'work_report')
-                    sheet.write_text(sheet.read_text(encoding='utf-8').replace('- 節番号: ', '- 該当なし'),
-                                     encoding='utf-8')
-                return result
+                return json.loads(run(HARNESS.parent / 'hooks/check.py', event, cwd=root, input=value))
 
             def count():
                 run(HARNESS / 'promotion.py', 'count', '--root', root, cwd=root)
@@ -103,6 +98,7 @@ def fixtures():
 
                 if n == 3:
                     hook('UserPromptSubmit', session, prompt='Finish FX1')
+                    assert outlet.session_lists(root, session) == []
                     assert hook('Stop', session, last_assistant_message='Use the project board.') == {}
                     assert board.is_file()
                 observed = count()
@@ -130,7 +126,12 @@ def fixtures():
             print('FX1 EX-2 to EX-6: one observation, two a candidate, three a board task, four sources')
 
             # Stop supplies the session for receipts whose writer has no session field.
-            hook('UserPromptSubmit', 'plain-receipts', prompt='Continue')
+            # A formal report request still checks the report's work table.
+            hook('UserPromptSubmit', 'plain-receipts', prompt='Write the formal work report.')
+            sheet = outlet.list_path(root, 'plain-receipts', 'work_report')
+            assert outlet.session_lists(root, 'plain-receipts') == [sheet]
+            sheet.write_text(sheet.read_text(encoding='utf-8').replace('- 節番号: ', '- 該当なし'),
+                             encoding='utf-8')
             promotion.append(conduct.runs_path(root), {'id': '00000090', 'command': 'ps -p 100 -o comm',
                              'cwd': str(root), 'start': time.time(), 'exit': 0})
             assert hook('Stop', 'plain-receipts', last_assistant_message='Use the project board.')['decision'] == 'block'

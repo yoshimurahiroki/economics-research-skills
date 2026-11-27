@@ -31,6 +31,32 @@ def story():
     )
 
 
+def adopted_story():
+    st = story()
+    st["answer"]["support_result_ids"] = ["iv-result", "first-stage"]
+    st["main_results"][0].update(adoption="adopted", result_role="central", revision="v2",
+                                placement="body", exhibit_ids=["employment-table"],
+                                text="Table 2 reports LATE −0.12 (SE 0.04).",
+                                primary_message="Employment falls by 0.12 among compliers.")
+    st["main_results"].extend([
+        dict(id="first-stage", claim_id="first-stage-claim", adoption="adopted",
+             result_role="essential", revision="v1", placement="body",
+             text="The reform raises take-up by 20 percentage points.",
+             quantity_ids=["first-stage"], exhibit_ids=[]),
+        dict(id="firm-size", claim_id="firm-size-claim", adoption="adopted",
+             result_role="interpretation", revision="v1", placement="body",
+             text="The response is larger among small firms.",
+             quantity_ids=["size-contrast"], exhibit_ids=[]),
+        dict(id="denominator", claim_id="denominator-claim", adoption="adopted",
+             result_role="interpretation", revision="v1", placement="appendix",
+             placement_reason="Shows how the population changes under the alternative denominator.",
+             text="Table A1 reports the alternative sample.",
+             quantity_ids=["appendix-size"], exhibit_ids=["sample-table"]),
+    ])
+    st["exhibit_numbers"] = {"employment-table": "Table 2", "sample-table": "Table A1"}
+    return st
+
+
 def brief():
     return dict(original_request="Explain the local effect of the payroll tax.",
                 authority="Use the saved IV estimate.", purpose="Explain the estimate.",
@@ -58,6 +84,118 @@ def erase_slot(body, slot):
 
 
 class WritingGenresTests(unittest.TestCase):
+    def test_current_storyline_projection_by_genre(self):
+        st = adopted_story()
+        for genre, kind, fmt in (("memo", "research", "markdown"),
+                                 ("paper", "empirical", "quarto"),
+                                 ("short_talk", "empirical", "quarto")):
+            with self.subTest(genre=genre):
+                rows = g.slot_rows(genre, kind, "en", st)
+                ids = {ref["id"] for row in rows if row.get("result_usage") == "evidence"
+                       for ref in row["result_refs"]}
+                self.assertEqual(ids, {"iv-result", "first-stage", "firm-size"})
+                self.assertEqual([ref["id"] for row in rows if row.get("result_usage") == "evidence"
+                                  for ref in row["result_refs"]],
+                                 ["iv-result", "first-stage", "firm-size"])
+                answer_rows = [row for row in rows if row.get("result_usage") == "answer"]
+                self.assertTrue(answer_rows)
+                self.assertEqual([ref["id"] for ref in answer_rows[0]["result_refs"]],
+                                 st["answer"]["support_result_ids"])
+                if genre == "short_talk":
+                    self.assertEqual(len(rows), 3)
+                    self.assertEqual(rows[0]["body"].split("\n\n")[0], st["answer"]["text"])
+                    self.assertNotIn("sample-table", {key for row in rows for key in row["exhibit_ids"]})
+                else:
+                    appendix = next(row for row in rows if row["slot"] == "appendix")
+                    self.assertEqual(appendix["result_usage"], "appendix")
+                    self.assertEqual(appendix["quantities"][0]["role"], "appendix")
+                body = g.skeleton(genre, kind, "en", st, fmt)
+                report = g.inspect_structure(body, storyline=st, draft=True)
+                self.assertTrue(report["pass"], report["errors"])
+
+    def test_current_storyline_rejects_unadopted_roles_and_stale_references(self):
+        st = adopted_story()
+        for mutation in ("blank", "candidate", "record-only", "missing-support", "appendix-role",
+                         "appendix-reason", "unsupported-exhibit", "missing-number"):
+            bad = copy.deepcopy(st)
+            if mutation == "blank":
+                bad["answer"]["text"] = " "
+            elif mutation == "candidate":
+                bad["main_results"][0]["adoption"] = "considered"
+            elif mutation == "record-only":
+                bad["main_results"][0]["placement"] = "record"
+            elif mutation == "missing-support":
+                bad["answer"]["support_result_ids"] = ["firm-size"]
+            elif mutation == "appendix-role":
+                bad["main_results"][-1]["result_role"] = "essential"
+            elif mutation == "appendix-reason":
+                bad["main_results"][-1].pop("placement_reason")
+            elif mutation == "unsupported-exhibit":
+                bad["answer"]["exhibit_ids"] = ["sample-table"]
+            else:
+                del bad["exhibit_numbers"]["employment-table"]
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                g.validate_storyline(bad, "empirical")
+        body = g.skeleton("paper", "empirical", "en", st, "quarto")
+        current = copy.deepcopy(st)
+        current["main_results"][0]["revision"] = "v3"
+        report = g.inspect_structure(body, storyline=current, draft=True)
+        self.assertIn("stale_storyline_contract", {row["code"] for row in report["errors"]})
+        # The document metadata remains correct but a particular result reference is old.
+        bad = body.replace('"revision":"v2"', '"revision":"v1"', 1)
+        report = g.inspect_structure(bad, draft=True)
+        self.assertIn("invalid_adopted_result_reference", {row["code"] for row in report["errors"]})
+        bad = body.replace("Table 2 reports LATE", "Table 3 reports LATE")
+        report = g.inspect_structure(bad, draft=True)
+        self.assertIn("exhibit_number_reference", {row["code"] for row in report["errors"]})
+        bad = body.replace("The reform raises take-up", "Table 989 shows the reform raises take-up")
+        self.assertIn("exhibit_number_reference",
+                      {row["code"] for row in g.inspect_structure(bad, draft=True)["errors"]})
+        # Explicit additional references, including Japanese display labels, bind
+        # to an existing ID without adding a second exhibit.
+        st["main_results"][1]["text"] = "表2 reports the first stage."
+        st["main_results"][1]["exhibit_references"] = {"employment-table": "Table 2"}
+        linked = g.skeleton("paper", "empirical", "en", st, "quarto")
+        self.assertTrue(g.inspect_structure(linked, draft=True)["pass"])
+        cited = linked.replace("表2 reports the first stage.",
+                               "表2 reports the first stage. Table 12 in [@example] reports the earlier sample.")
+        self.assertTrue(g.inspect_structure(cited, draft=True)["pass"])
+        self.assertEqual(g.exhibit_number_key("図Ａ.１"), g.exhibit_number_key("Figure A.1"))
+        bad = body.replace('"result_usage":"appendix"', '"result_usage":"evidence"')
+        report = g.inspect_structure(bad, draft=True)
+        self.assertIn("result_placement", {row["code"] for row in report["errors"]})
+
+    def test_unmarked_selected_memo_and_unknown_conversation(self):
+        body = "# Employment after the reform\n\nThe IV estimate is −0.12 among compliers.\n\n## Comparison\n\nThe reform date provides identifying variation."
+        selected = g.resolve_template("memo", "research", request="Write a research memo on employment.")
+        self.assertEqual(selected["research_type"], "research")
+        self.assertEqual(selected["entry"]["default_order"][0], "question_answer")
+        report = g.inspect_structure(body, selection=selected, storyline=adopted_story())
+        self.assertTrue(report["pass"])
+        self.assertIn("The IV estimate is −0.12 among compliers.", report["outline"])
+        self.assertIn("adopted_storyline_review", {row["code"] for row in report["information"]})
+        unknown = g.resolve_template(request="What is the estimate?")
+        self.assertIsNone(g.inspect_structure("−0.12 among compliers.", selection=unknown))
+        inferred = g.resolve_template(request="Write a research memo on employment.", research_type="empirical")
+        self.assertEqual(inferred["research_type"], "empirical")
+        self.assertTrue(g.inspect_structure(body, selection=inferred)["pass"])
+        policy = g.resolve_template(request="Write a policy memo.", research_type="empirical")
+        self.assertEqual(policy["entry"]["default_order"][0], "decision_requested")
+
+    def test_slide_density_is_advice_and_method_label_needs_message(self):
+        st = adopted_story()
+        body = g.skeleton("short_talk", "empirical", "en", st, "quarto")
+        report = g.inspect_structure(body, draft=True)
+        self.assertTrue(report["pass"], report["errors"])
+        dense = body.replace("The response is larger among small firms.", "\n".join(
+            ["- The response is larger among small firms."] * 12))
+        report = g.inspect_structure(dense, draft=True)
+        self.assertTrue(report["pass"], report["errors"])
+        self.assertTrue(any(row.get("outside_pooled_range") and row.get("advisory")
+                            for row in report["information"]))
+        bad = re.sub(r"(?m)^# Comparison: .*", "# Comparison", body)
+        self.assertIn("frame_title_form", {row["code"] for row in g.inspect_structure(bad, draft=True)["errors"]})
+
     def test_genre_inference_and_independent_axes(self):
         inferred = g.resolve_template(request="Revise this policy memo about payroll taxes.")
         self.assertEqual((inferred["genre"], inferred["provenance"]), ("memo", "inferred"))

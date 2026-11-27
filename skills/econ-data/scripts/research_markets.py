@@ -108,20 +108,49 @@ def auction_fit(s):
     if max(observed) <= 0: raise ValueError('recovered values must contain a positive value')
     location, upper = uniform.fit(observed, floc=0.)
     if location != 0 or not math.isfinite(upper) or upper <= 0: raise ArithmeticError('uniform fit failed')
-    reserve = _num(s['counterfactual_reserve'], 'counterfactual reserve')
-    if not 0 <= reserve < upper: raise ValueError('counterfactual reserve must be below estimated support')
-    normalized = auction({'n':n,'format':fmt,'information':'private','reserve':reserve/upper,'bids':[]})
-    return {'observations':len(observed),'auction_count':len(allocations), 'support_upper_mle':float(upper),
+    fitted = {'observations':len(observed),'auction_count':len(allocations), 'support_upper_mle':float(upper),
             'support_upper_unbiased':float(upper*(len(observed)+1)/len(observed)),
             'valuation_location':0., 'recovered_auctions':allocations,
             'mean_observed_payment':float(np.mean([row['payment'] for row in allocations])),
+            'fit_format':fmt}
+    return _auction_policy(fitted, n, fmt, s['counterfactual_reserve'])
+
+
+def _auction_policy(fitted, n, fmt, reserve):
+    """Change the institution at a fitted value distribution, holding participation fixed."""
+    upper = fitted['support_upper_mle']
+    reserve = _num(reserve, 'counterfactual reserve')
+    if not 0 <= reserve < upper: raise ValueError('counterfactual reserve must be below estimated support')
+    normalized = auction({'n':n,'format':fmt,'information':'private','reserve':reserve/upper,'bids':[]})
+    return {**fitted, 'counterfactual_format':fmt,
             'counterfactual_reserve':reserve,'counterfactual_expected_revenue':upper*normalized['expected_revenue'],
             'counterfactual_expected_total_surplus':upper*normalized['expected_total_surplus'],
             'counterfactual_expected_bidder_surplus':upper*normalized['expected_bidder_surplus'],
             'optimal_reserve':upper*normalized['optimal_reserve'], 'optimal_revenue':upper*normalized['optimal_revenue']}
 
 
+def auction_fit_scenarios(baseline, scenario):
+    """Estimate once for a counterfactual; separately fit explicitly descriptive samples."""
+    _keys(scenario, {'counterfactual_reserve'}, {'mode','n','format','records'})
+    mode = scenario.get('mode', 'counterfactual')
+    if mode == 'descriptive_comparison':
+        sample = {k: v for k, v in scenario.items() if k != 'mode'}
+        return auction_fit(baseline), auction_fit(sample), 'executed', mode
+    if mode != 'counterfactual':
+        raise ValueError('auction_fit scenario mode must be counterfactual or descriptive_comparison')
+    for k in ('n', 'records'):
+        if k in scenario and scenario[k] != baseline[k]:
+            raise ValueError('auction_fit counterfactual holds the observed records and bidder count fixed; use mode=descriptive_comparison for a separate fit')
+    base = auction_fit(baseline)
+    changed = _auction_policy(base, baseline['n'], scenario.get('format', baseline['format']),
+                              scenario['counterfactual_reserve'])
+    return base, changed, 'reused', mode
+
+
 def search(s):
+    """Calculate sequential search with a supplied cost, rather than estimate costs."""
+    if isinstance(s, dict) and ('records' in s or 'search_cost' not in s):
+        raise ValueError('search computes outcomes from a supplied search_cost; estimate costs from histories with the specialist engine in implementation-structural.md')
     _keys(s, {'offers', 'search_cost', 'outside_option'})
     n, c, outside = s['offers'], _num(s['search_cost'], 'search_cost'), _num(s['outside_option'], 'outside_option')
     if isinstance(n, bool) or not isinstance(n, int) or n < 1 or not 0 <= c <= .5 or not 0 <= outside <= 1:
@@ -195,6 +224,9 @@ def matching(s):
 
 def blp(s, *, fitted_result=None):
     """Estimate observed differentiated demand/supply and solve a new product market."""
+    if isinstance(s, dict) and ('micro_moments' in s or
+                                isinstance(s.get('solve'), dict) and 'micro_moments' in s['solve']):
+        raise ValueError('agent_data supplies integration nodes and weights; use the direct PyBLP MicroDataset, MicroPart and MicroMoment route in implementation-structural.md for choice moments')
     _keys(s, {'products','linear','nonlinear','supply','integration','solve','counterfactual','optimal_instruments','add_exogenous'},
           {'market_sizes', 'report_agent_surplus', 'agent_formulation', 'agent_data'})
     import pandas as pd
@@ -226,7 +258,9 @@ def blp(s, *, fitted_result=None):
     report_agents = s.get('report_agent_surplus', False)
     if not isinstance(report_agents, bool):
         raise ValueError('report_agent_surplus must be boolean')
-    if (data.prices <= 0).any() or (data.shares <= 0).any() or (data.groupby('market_ids').shares.sum() >= 1).any():
+    if (data.shares == 0).any():
+        raise ValueError('BLP requires positive shares: distinguish unavailable products from finite-sample zeros and endogenous availability before choosing an estimator')
+    if (data.prices <= 0).any() or (data.shares < 0).any() or (data.groupby('market_ids').shares.sum() >= 1).any():
         raise ValueError('prices and shares must be positive with positive outside shares')
     if not any(c.startswith('demand_instruments') for c in data): raise ValueError('excluded demand instruments required')
     forms = (pyblp.Formulation(s['linear']), pyblp.Formulation(s['nonlinear']) if s['nonlinear'] else None,
@@ -628,12 +662,15 @@ def blp_displays(result, specification, unit):
 
 
 def solve(spec, *, fitted_result=None):
+    """Run a documented market model; specialist estimators use the existing analysis entry."""
     _keys(spec, {'model','baseline','scenario','unit','sources'})
     model = spec['model']; methods = {'auction':auction, 'search':search, 'bargaining':bargain, 'platform':platform, 'matching':matching, 'equity':None, 'blp':blp, 'auction_fit':auction_fit}
     if fitted_result is not None and model != 'blp':
         raise ValueError('native BLP reuse requires model=blp')
-    if model not in methods or not isinstance(spec['unit'], str) or not spec['unit'] or not isinstance(spec['sources'], list) or not spec['sources']:
-        raise ValueError('supply a supported model, unit and sources')
+    if model not in methods:
+        raise ValueError('model must name a supported market model; production-function, search-cost and general auction estimation use a specialist engine via the existing analysis entry in implementation-structural.md')
+    if not isinstance(spec['unit'], str) or not spec['unit'] or not isinstance(spec['sources'], list) or not spec['sources']:
+        raise ValueError('supply a unit and sources')
     if any(not isinstance(x, dict) or not (x.get('description') or x.get('path') or x.get('url')) for x in spec['sources']): raise ValueError('each source requires description, path or URL')
     if model == 'equity':
         import equity
@@ -649,10 +686,13 @@ def solve(spec, *, fitted_result=None):
         if spec['scenario'] is not None: raise ValueError('BLP counterfactual belongs in baseline.counterfactual')
         base, changed = blp(spec['baseline'], fitted_result=fitted_result), None
         key, indicator = 'objective', base['objective']
+    elif model == 'auction_fit':
+        base, changed, scenario_estimation, comparison = auction_fit_scenarios(spec['baseline'], spec['scenario'])
+        key, indicator = 'support_upper_mle', base['support_upper_mle']
     else:
         if not isinstance(spec['scenario'], dict): raise ValueError('scenario must be a complete model specification')
         base, changed = methods[model](spec['baseline']), methods[model](spec['scenario'])
-        key = ({'search':'expected_net_surplus', 'bargaining':'total_surplus', 'platform':'social_welfare', 'matching':'total_welfare', 'auction_fit':'support_upper_mle'}[model] if model != 'auction' else ('expected_revenue' if spec['baseline']['information'] == 'private' else 'bid_slope'))
+        key = ({'search':'expected_net_surplus', 'bargaining':'total_surplus', 'platform':'social_welfare', 'matching':'total_welfare'}[model] if model != 'auction' else ('expected_revenue' if spec['baseline']['information'] == 'private' else 'bid_slope'))
         indicator = base[key]
     statistic_unit = 'dimensionless' if key in {'objective', 'gmm_objective', 'bid_slope'} else spec['unit']
     if model == 'equity' and key == 'best_response_error':
@@ -661,6 +701,8 @@ def solve(spec, *, fitted_result=None):
                                       'matching.games.StableMarriage.solve' if model == 'matching' else 'numpy/scipy'),
             'adopted': {'unit':spec['unit'], 'sources':spec['sources']}, 'options': {'baseline':spec['baseline'], 'scenario':spec['scenario']},
             'statistics': {key:{'value':float(indicator),'unit':statistic_unit}}, 'baseline':base, 'scenario':changed}
+    if model == 'auction_fit':
+        output['execution'] = {'estimation':'executed', 'scenario_estimation':scenario_estimation, 'comparison':comparison}
     if model == 'blp':
         if 'native_fit' in base:
             output['native_fit'] = base.pop('native_fit')

@@ -12,14 +12,14 @@
       ["appendix", "Check that proofs, definitions and additional exhibits in the appendix are connected to their uses in the text.", "human", "appendix", ["body", "design"], false],
       ["exhibits", "Compare displayed table and figure values, units and captions with adopted results and exhibits.", "human", "table", ["body", "sources"], false],
       ["terms", "Check whether economic terms have a consistent definition and appropriate language.", "human", "all", ["body", "rules"], true],
-      ["coherence", "Check each paragraph's proposition, connections, conditions and reader's question.", "human", "all", ["body", "design"], true]
+      ["coherence", "Recover the reader's answer from the title, section order and decisive evidence. Compare the claims, importance, economic interpretation, competing explanation and conditions with adopted results before editing wording.", "human", "all", ["body", "design"], true]
     ],
     "genre": {
       "paper": [
         ["argument", "Compare abstract, introduction, results and conclusion with the adopted research question and answer.", "human", "all", ["body", "design", "sources"], true]
       ],
       "memo": [
-        ["policy", "Check the policy comparison, incidence, decision maker and action.", "human", "all", ["body", "design", "sources"], true]
+        ["policy", "Check the finding first, magnitude against a benchmark and evidence that changes the reader's decision. For policy memos, recover the policy comparison, incidence, decision maker and action.", "human", "all", ["body", "design", "sources"], true]
       ],
       "referee_report": [
         ["review", "Tie each criticism and recommendation to the paper's design, result or evidence.", "human", "all", ["body", "sources", "design"], true]
@@ -296,7 +296,8 @@
       "answer": "result",
       "identification": "localized_text",
       "driving_assumptions": "localized_text",
-      "main_results": "ordered result array",
+      "main_results": "ordered adopted result array; order follows dependence and the weight of the answer",
+      "exhibit_numbers": "optional current exhibit ID to displayed number (e.g. Table 2); bind text references, captions and notes to the same ID",
       "mechanism": "localized_text",
       "contribution": "localized_text",
       "economic_consequence": "localized_text",
@@ -309,26 +310,42 @@
     "result": {
       "required": ["text", "quantity_ids", "exhibit_ids"],
       "main_results_required": ["id"],
-      "optional": ["redisplay_role", "title", "primary_message", "slot", "claim_id", "source_references", "decision_id"],
+      "optional": ["redisplay_role", "title", "primary_message", "slot", "claim_id", "source_references", "decision_id", "support_result_ids", "result_role", "adoption", "revision", "placement", "placement_reason", "exhibit_references"],
       "quantity_roles": ["main", "summary", "conclusion", "comparison", "appendix"]
+    },
+    "adopted_result_fields": ["claim_id", "result_role", "adoption", "revision", "placement"],
+    "result_roles": ["central", "essential", "interpretation"],
+    "result_placements": ["body", "appendix"],
+    "selection": "Answer.support_result_ids links the answer to adopted body results. Use current result IDs and revisions, preserve the main_results order, and give each appendix result a placement_reason. Candidates, rejected and record-only results remain in A4–A6.",
+    "research_review": {
+      "memo": "Find the answer, comparison, scale and evidence that could change the decision in the opening and its supporting passages. Use the policy order when the reader needs a policy choice.",
+      "paper": "Recover the motivation, contribution and main findings from the introduction; follow the dependencies to evidence, decisive interpretation, counterevidence and conclusion. Preserve the reader's required conditions.",
+      "seminar": "Read each body frame's question, answer and supporting exhibit at presentation size. Put the decisive comparison close to its interpretation.",
+      "short_talk": "Use the question and answer, decisive comparison, then consequence; retain the adopted result IDs when compressing.",
+      "research_meeting": "Distinguish settled economic findings, open questions and requested decisions; give each result the comparison and conditions that determine it.",
+      "research_update": "Lead with the changed research finding and the decision it implies; distinguish the result and its scientific conditions from executed work."
     }
   },
   "projections": {
     "preview": {
       "fields": ["answer"],
-      "quantity_role": "summary"
+      "quantity_role": "summary",
+      "result_binding": "answer_support"
     },
     "summary": {
       "fields": ["answer", "economic_consequence"],
-      "quantity_role": "summary"
+      "quantity_role": "summary",
+      "result_binding": "answer_support"
     },
     "abstract": {
       "fields": ["motivation", "identification", "driving_assumptions", "answer", "economic_consequence"],
-      "quantity_role": "summary"
+      "quantity_role": "summary",
+      "result_binding": "answer_support"
     },
     "conclusion": {
       "fields": ["answer", "economic_consequence"],
-      "quantity_role": "conclusion"
+      "quantity_role": "conclusion",
+      "result_binding": "answer_support"
     }
   },
   "result_layout": {"max_exhibit_gap_fraction": 0.25},
@@ -337,6 +354,7 @@
       "separator": {"en": ": ", "ja": "："},
       "title_width_bp": {"en": 920, "ja": 817.7777777778},
       "font_size_pt": {"en": 32, "ja": 32},
+      "message": "For each body frame, state its answer or what the definition, data, model or identifying comparison establishes. Use the shorter registered role label when needed.",
       "draft_message": {"en": "[State the primary message]", "ja": "［主メッセージを記入］"},
       "exempt_roles": ["appendix"],
       "exempt_headings": {
@@ -352,6 +370,7 @@
   },
   "density": {
     "baseline": "S8 §1.2, 14,847 body slides from 352 English decks; P10–P90 is pooled.",
+    "use": "Advisory comparison with the observed corpus; read the actual frame at presentation size, including the 28pt body, legend and notes. The importance and readability of a comparison determine the amount of text.",
     "bullets": [0, 10],
     "words": [7, 107],
     "function_quartiles": {
@@ -402,7 +421,7 @@
     }
   },
   "roles": {
-    "motivation": {"names": {"en": "Motivation", "ja": "研究の動機"}, "short_names": {"en": "Motivation", "ja": "動機"}, "function": "introduction", "message_role": "motivation"},
+    "motivation": {"names": {"en": "Motivation", "ja": "研究の動機"}, "short_names": {"en": "Motivation", "ja": "動機"}, "function": "introduction", "message_role": "motivation", "storyline_fields": ["motivation"]},
     "question": {"names": {"en": "Research question", "ja": "研究課題"}, "short_names": {"en": "Question", "ja": "問い"}, "function": "introduction", "message_role": "question", "storyline_fields": ["research_question"]},
     "question_answer": {"names": {"en": "Question and answer", "ja": "問いと答え"}, "short_names": {"en": "Answer", "ja": "答え"}, "function": "introduction", "message_role": "answer", "storyline_fields": ["research_question", "answer"], "main_results": true},
     "preview": {"names": {"en": "Results preview", "ja": "主な結果の予告"}, "short_names": {"en": "Preview", "ja": "結果予告"}, "function": "results", "message_role": "answer", "projection": "preview"},
@@ -550,6 +569,7 @@
   "genres": {
     "seminar": {
       "outlet": {"doc_name": "スライド", "clients": ["codex"]},
+      "adopted_preview_slot": "preview",
       "empirical": {
         "required_slots": ["motivation", "question", "data", "identification", "results", "conclusion"],
         "optional_slots": ["preview", "literature", "contribution", "roadmap", "setting", "model", "mechanism", "robustness", "summary", "appendix"],
@@ -604,6 +624,7 @@
     },
     "short_talk": {
       "outlet": {"doc_name": "スライド", "clients": ["codex"]},
+      "adopted_result_slot": "comparison",
       "research_types": ["empirical", "theory", "econometrics"],
       "structure": {
         "required_slots": ["question_answer", "comparison", "consequence"],
@@ -739,6 +760,15 @@
     },
     "memo": {
       "outlet": {"doc_name": "メモ", "clients": ["codex"]},
+      "research": {
+        "required_slots": ["question_answer", "comparison", "evidence", "consequence"],
+        "optional_slots": ["mechanism", "appendix"],
+        "default_order": ["question_answer", "comparison", "evidence", "mechanism", "consequence", "appendix"],
+        "dependencies": {},
+        "result_slots": ["evidence"],
+        "names": {"en": "Research memo", "ja": "研究メモ"},
+        "formats": ["markdown"]
+      },
       "general": {
         "required_slots": ["decision_requested", "recommendation", "comparison", "evidence", "incidence"],
         "optional_slots": ["fiscal", "summary"],
@@ -767,6 +797,7 @@
     },
     "research_update": {
       "outlet": {"doc_name": "研究進捗報告", "clients": ["codex"]},
+      "adopted_answer_slot": "subject",
       "general": {
         "required_slots": ["subject", "question", "results", "active", "decisions", "next"],
         "optional_slots": ["setting", "summary", "previous", "hypotheses", "alternatives"],

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create, check and discard the required cautions for a deliverable."""
+"""Audit supplementary checks and references to evidence kept in the deliverable."""
 import argparse
 from dataclasses import dataclass
 from functools import cached_property
@@ -27,9 +27,14 @@ TITLE = '要注意点一覧（提出必須）'
 PREFIX = '要注意点一覧-'
 EMPTY = '- 該当なし'
 ITEM = re.compile(r'-\s+([^:：]+)[:：]\s*(\S.*)')
+REFERENCE = '本文参照'
+REFERENCE_ITEM = re.compile(r'-\s+(.+?)[:：]\s*' + REFERENCE)
 THRESHOLD = 0.45
+STRONG_THRESHOLD = 0.60
 INSTRUCTION = ('要注意点一覧 `{path}` に，確認，頑健性，仮定，断り書き，代替説明，未確認の事項を節ごとに記入する．'
-               '一覧に入れた事項と同旨・類似の記述は，{doc_name} に入れない．一覧は提出必須の書類である．')
+               '{doc_name} の主張を支える比較，識別条件，推定精度，競合説明は本文に残す．'
+               '補助事項は一覧に記入し，本文に根拠がある項目は `- 本文の見出しまたは図表の識別子: 本文参照` と記す．'
+               '記述が重複する場合は，読者の判断に要る情報を本文に残す．')
 ATTACHMENTS = ('.docx', '.pptx', '.xlsx', '.pdf')
 SUFFIXES = slop.PROSE | set(ATTACHMENTS)
 
@@ -128,6 +133,8 @@ def entries(path):
         elif line.startswith('## '):
             heading = line[3:].strip()
             category = heading if heading in rows else None
+        elif category and (match := REFERENCE_ITEM.fullmatch(line)) and match[1].strip():
+            rows[category].append((line, REFERENCE))
         elif category and (match := ITEM.fullmatch(line)) and match[1].strip():
             rows[category].append((line, match[2]))
         elif category and line == EMPTY:
@@ -201,6 +208,49 @@ def document_text(path):
         raise ValueError(f'{path}: {error}') from error
 
 
+FIGURE_LABEL = re.compile(r'^(図|表|figure|table)\s*([a-z]?\d+(?:[.-]\d+)*)(?=$|[\s:：.．。])')
+SECTION_LABEL = re.compile(r'^(第\s*\d+\s*節|\d+(?:\.\d+)*)(?=$|[\s:：.．。])')
+
+
+def locator(text):
+    text = re.sub(r'\s*\{#[^}]+\}\s*$', '', text)
+    return ' '.join(unicodedata.normalize('NFKC', plain(text)).casefold().split())
+
+
+def locators(body):
+    """Recognize visible headings, numbered captions and explicit source labels."""
+    body = slop.fenced_prose(re.sub(r'<!--.*?-->', '', body, flags=re.S))
+    found = set()
+    for line in body.splitlines():
+        heading = re.fullmatch(r'\s{0,3}#{1,6}\s+(.+?)(?:\s+#+)?\s*', line)
+        pieces = [heading[1] if heading else line.strip().removeprefix(': ').removeprefix('：')]
+        pieces.extend(re.findall(r'!\[([^\]\n]+)\]', line))
+        pieces.extend(re.findall(r'\\(?:sub)*section\*?\{([^{}]+)\}|\\caption\*?\{([^{}]+)\}', line))
+        for piece in pieces:
+            if isinstance(piece, tuple):
+                piece = next(part for part in piece if part)
+            label = locator(piece)
+            if label:
+                # Text extracted from slides and other files may lack heading markup.
+                found.add(label)
+            if match := FIGURE_LABEL.match(label):
+                found.add(''.join(match.groups()))
+            if heading and (match := SECTION_LABEL.match(label)):
+                found.add(match[1].replace(' ', ''))
+        for label in re.findall(r'\\label\{([^{}]+)\}|\{#([^\s}]+)', line):
+            found.add(locator(next(part for part in label if part)))
+    return found
+
+
+def reference_exists(reference, locations):
+    key = locator(reference)
+    if match := FIGURE_LABEL.fullmatch(key):
+        key = ''.join(match.groups())
+    elif match := SECTION_LABEL.fullmatch(key):
+        key = match[1].replace(' ', '')
+    return key in locations
+
+
 @dataclass
 class Passage:
     text: str
@@ -210,9 +260,25 @@ class Passage:
         return unicodedata.normalize('NFKC', self.text).casefold()
 
     @cached_property
+    def compact(self):
+        return ''.join(char for char in self.normalized if char.isalnum())
+
+    @cached_property
     def grams(self):
-        value = ''.join(char for char in self.normalized if char.isalnum())
+        value = self.compact
         return {value[i:i + 3] for i in range(len(value) - 2)} or ({value} if value else set())
+
+    @cached_property
+    def quantities(self):
+        value = self.normalized.replace('−', '-')
+        return tuple(''.join(number.replace(',', '').split()) for number in re.findall(
+            r'[+-]?\d+(?:,\d{3})*(?:\.\d+)?(?:e[+-]?\d+)?\s*(?:%|ポイント|pp|円|ドル|日|月|年|件|人|倍)?', value))
+
+    @cached_property
+    def polarity(self):
+        # Trigrams remove signs and can overlap strongly across opposite claims.
+        return set(re.findall(r'増加|減少|上昇|低下|増え|減っ|下落|上回|下回|ない|なかった|ずに|'
+                              r'\b(?:increase[ds]?|decrease[ds]?|rise[sn]?|fall[sn]?|not|no|never)\b', self.normalized))
 
     @cached_property
     def cues(self):
@@ -225,18 +291,52 @@ class Passage:
                 and not any(lemma in cue for cue in CUES)}
 
 
-def cross_check(path, body, *, doc_name=None):
+def duplicate_candidates(path, body, *, doc_name=None):
+    """Separate clear repetitions from weaker lexical review candidates."""
     name, rows = entries(path)
-    items = [(category, line, Passage(text)) for category, group in rows.items() for line, text in group if text]
+    items = [(category, line, Passage(text)) for category, group in rows.items() for line, text in group
+             if text and text != REFERENCE]
     if not items:
         return []
     hits = []
     for sentence in map(Passage, sentences(body)):
         for category, line, item in items:
-            if (slop.content_overlap(sentence.grams, item.grams) >= THRESHOLD
-                    or sentence.cues & item.cues and sentence.nouns & item.nouns):
-                hits.append({'sentence': sentence.text, 'category': category, 'item': line,
-                             'instruction': f'一覧に残し，{doc_name or name} から文を削除する'})
+            overlap = slop.content_overlap(sentence.grams, item.grams)
+            if overlap < THRESHOLD and not (sentence.cues & item.cues and sentence.nouns & item.nouns):
+                continue
+            same_facts = sentence.quantities == item.quantities and sentence.polarity == item.polarity
+            contained = (sentence.compact == item.compact or
+                         min(len(sentence.compact), len(item.compact)) >= 12 and
+                         (sentence.compact in item.compact or item.compact in sentence.compact))
+            strong = same_facts and (contained or overlap >= STRONG_THRESHOLD and sentence.nouns == item.nouns)
+            hits.append({'code': 'OUTLET_DUPLICATE' if strong else 'OUTLET_DUPLICATE_REVIEW',
+                         'sentence': sentence.text, 'category': category, 'item': line,
+                         'instruction': (f'{doc_name or name} の判断に要る根拠は本文に残し、一覧を本文参照に改める。'
+                                         '補助事項の重複は一覧にまとめる。')})
+    return hits
+
+
+def cross_check(path, body, *, doc_name=None, reference_bodies=None):
+    """Return unresolved references and clear supplementary repetitions.
+
+    When one list covers multiple files and a reply, pass all their bodies in
+    reference_bodies to resolve the references before comparing individual texts.
+    """
+    _, rows = entries(path)
+    references = [(category, line, REFERENCE_ITEM.fullmatch(line)[1].strip())
+                  for category, group in rows.items() for line, text in group if text == REFERENCE]
+    hits = []
+    if references:
+        locations = locators(body)
+        if reference_bodies is not None:
+            for text in reference_bodies:
+                locations.update(locators(text))
+        for category, line, reference in references:
+            if not reference_exists(reference, locations):
+                hits.append({'code': 'OUTLET_REFERENCE_MISSING', 'category': category, 'item': line,
+                             'reference': reference, 'instruction': '本文にある見出しまたは図表の識別子を記す。'})
+    hits.extend(hit for hit in duplicate_candidates(path, body, doc_name=doc_name)
+                if hit['code'] == 'OUTLET_DUPLICATE')
     return hits
 
 
@@ -296,6 +396,7 @@ def main(argv=None):
         command.add_argument('--list', type=Path, required=True)
         if operation == 'cross-check':
             command.add_argument('--deliverable', type=Path, required=True)
+            command.add_argument('--review', action='store_true', help='also report nonblocking similarity candidates')
     args = parser.parse_args(argv)
     if not enabled_names(settings(), client()):
         return 0
@@ -309,7 +410,13 @@ def main(argv=None):
         else:
             result = check(args.list)
             if not result and args.operation == 'cross-check':
-                result = cross_check(args.list, document_text(args.deliverable))
+                body = document_text(args.deliverable)
+                result = cross_check(args.list, body)
+                if args.review:
+                    review = [hit for hit in duplicate_candidates(args.list, body)
+                              if hit['code'] == 'OUTLET_DUPLICATE_REVIEW']
+                    print(json.dumps({'blocking': result, 'review': review}, ensure_ascii=False))
+                    return int(bool(result))
     except (OSError, ValueError) as error:
         parser.error(str(error))
     print(json.dumps(result, ensure_ascii=False))

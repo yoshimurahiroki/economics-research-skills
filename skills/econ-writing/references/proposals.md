@@ -1,6 +1,6 @@
 # Decision proposals and pre-analysis plans
 
-Two deliverables that commit someone to an action before the outcome is known: a decision proposal for a firm, and a pre-analysis plan for an estimate. Both are written from the worksheet `work/<topic>.md` after its sections 1 to 6 are filled; the headings below are the order of the document, and each part names the worksheet lines it draws on. Expression follows [WRITING](../../../runtime/WRITING.md); Use the user's Japanese exemplars for Japanese wording and headings.
+Two deliverables that commit someone to an action before the outcome is known: a decision proposal for a firm, and a pre-analysis plan for an estimate. Both are written from the worksheet `work/<topic>.md` after its sections 1 to 6 are filled; the headings below give the default order of the argument, and each part names the worksheet lines it draws on. Use [W1](paper-workflow.md#w1-argument-sheet) to settle the decision maker's question, the adopted answer or planned test, the decisive comparison and its economic importance. Expression follows [WRITING](../../../runtime/WRITING.md). Use the user's Japanese exemplars for Japanese wording and headings.
 
 ## A. Decision proposal
 
@@ -23,7 +23,7 @@ A proposal to management (pricing, pay and evaluation, hiring, organization, inv
 
 1. **Recommendation.** The action, its expected effect with a range and unit, its cost, and the condition under which another option wins. One paragraph or one slide.
 2. **Decision and stake.** Who decides, by when, and the magnitude at stake.
-3. **Options compared.** A table of the feasible options under the same objective, population, period and units: expected effect (range), cost, time to effect, and the value of the parameter at which each option wins. Dominated options are left out of the table.
+3. **Options compared.** A table of the feasible options under the same objective, population, period and units: expected effect (range), cost, time to effect, and the value of the parameter at which each option wins. Give the preferred option and the strongest alternative the space required to understand the choice. Group other options by the conditions that determine their adoption; retain dominated options and their comparisons in the work record. Present any detail or rejected option that changes the recommendation or the reader's decision.
 4. **Economic reasoning.** The actors and their incentives, the model with the condition that determines the choice, and the prediction that determines their ranking.
 5. **Evidence.** Estimates with intervals, or simulated outcomes over the parameter ranges, each with its source (saved result, literature, company data).
 6. **Implementation.** Steps with owner, date and resources; the order follows dependencies.
@@ -31,7 +31,7 @@ A proposal to management (pricing, pay and evaluation, hiring, organization, inv
 
 ### A3. Expression
 
-- Slides follow the same order: one slide per part, the recommendation first, the options table on one slide.
+- Slides follow the argument, with the recommendation first and the decisive comparison near it. Allocate slides to the questions the decision maker needs answered; split a detailed table across slides when required for legibility.
 - Templates: `tex/slides/main.tex` for slides; a document through `tex/paper/quarto_template.qmd`, a meeting material through `tex/slides/meeting_template.qmd`, or the format the user names.
 
 ## B. Pre-analysis plan
@@ -47,11 +47,13 @@ Sections 1 to 4 as usual. Before outcome data exist, sections 5 and 6 hold the p
 
 ### B2. Order of the document
 
+Lead with the economic question and the comparison that tests the competing predictions; state why the choice of design or outcome changes the answer. Allocate space to the design commitments that determine the estimand and decision rule. A candidate method list and exploratory computations belong in the work record; explain the alternatives that determine the adopted method. Choose the planned inference and decision threshold for the primary claims. In executing the plan, follow A1–A6 of the [analysis sequence](../../econ-data/references/workflow.md#six-stages-of-data-analysis), settling the main-text results before the final inference and minimum robustness in A6.
+
 1. **Question and hypotheses.** The question (worksheet section 2) and the hypotheses as the predictions of the competing mechanisms (section 3), each with the sign or pattern that would support it.
 2. **Design.** Assignment or source of variation, the comparison group and the estimand (section 4); the method card for the chosen method ([which method](../../econ-design/references/causal-models.md#which-method)).
 3. **Population and sample.** Eligibility, unit, period, sample size, exclusion rules written before the data, and the handling of attrition.
 4. **Outcomes.** The primary outcome with its definition and unit; secondary outcomes as a declared family.
-5. **Specification.** The headline specification and the ladder rungs ([empirical procedure](../../econ-data/references/empirical.md), steps E4 and E5), with covariates and fixed effects listed.
+5. **Specification.** The headline specification, its determining comparison and conditions for adoption, and the ladder rungs ([empirical procedure](../../econ-data/references/empirical.md), steps E4 and E5), with covariates and fixed effects listed.
 6. **Inference.** Cluster level, the few-cluster rule, the multiple-testing family and procedure, and the interval reported.
 7. **Requested precision plan.** Use the numerical test threshold and target power supplied by the user. Report the computed quantity for that plan.
 8. **Heterogeneity.** The subgroups declared in advance, each with the mechanism that predicts it.
@@ -68,11 +70,13 @@ Use the [genre registry](../../../registry/genre_structures.json) through [Artif
 
 | Genre | Content from the worksheet and admitted sources |
 | --- | --- |
-| Research update | Research question and new result, comparison with the previous result, evidence and scope, remaining decision or obstacle, proposed next step, owner and date. |
+| Research update | Research question and current answer or decision, the decisive change from the previous result with magnitude and conditions, evidence and interpretation, the next decision and its proposed action, owner and date. |
 | Coauthor request | Recipient and subject, action requested and why it matters for the paper, exact result/version or draft location, alternatives and their consequences when a choice is required, responsibility and date, credited author or signature. |
 | Referee correspondence | Recipient and manuscript version, comment or concern with its locator, response and its grounds, change made and new locator, evidence that supports the change, the decision sought when applicable. |
 
-A report of an estimate is a description, a proposed robustness analysis is a request or recommendation, and a formally adopted specification is a decision by its authorized owner. Announce results once they exist. In a proposal, name the compared alternatives and explain the adopted option's advantage in the actual comparison; in a progress report, identify the observation that changed the earlier judgment.
+A report of an estimate is a description, a proposed analysis is a request or recommendation, and a formally adopted specification is a decision by its authorized owner. Announce results once they exist. Lead a research update with the result or recommendation that changes the reader's judgment. Compare the adopted result with the previous one on the same estimand, period, sample and units, and explain what a change of definition or weight does to the comparison. Name the evidence supporting the primary specification and the conditions it establishes. Record an executed method separately from its adoption as causal evidence. Report the descriptive result established by a comparison; a causal claim requires identifying evidence. State how contrary evidence changes the research claim or proposed action; present the decisive alternative method and adoption reason beside the recommendation.
+
+Use [REPORT](../../../runtime/REPORT.md) for an execution report with operations, receipts, paths and handover. Distribute those records separately when delivering a research memo or research update; use its opening and exhibits for the question, answer and evidence. A request for execution status is answered with the execution result. For example, changing the comparison group and widening the interval changes the set of effects the study can rule out; the number of newly executed specifications belongs in the work report.
 
 For a referee response, preserve comment numbering and the link between the comment, answer and revised manuscript. For example:
 

@@ -5,16 +5,16 @@ description: Retrieve local economics knowledge and host-provided domain sources
 
 # Economics knowledge
 
-The knowledge library supplies the definitions, equations, model conditions and worked examples that step 3 of the [economist's procedure](../../runtime/ECONOMIST.md) needs. Retrieve the determining result before using it. Prefer results delivering the same conclusion under weaker sufficient restrictions, and derive their strongest economic implications under ECONOMIST Economic priority.
+The knowledge library supplies the definitions, equations, model conditions and worked examples that steps 3 and 6 of the [economist's procedure](../../runtime/ECONOMIST.md) need. Select knowledge from the economic actors, interactions, constraints, estimand and competing explanations that determine the original question. Retrieve the theorem, definition or prediction that the case needs and compare its domain and conditions with the adopted evidence. Prefer results delivering the same conclusion under weaker sufficient restrictions, and derive their strongest economic implications under ECONOMIST Economic priority.
 
-When the task asks for the direction of an effect in a stated model, run [econ-knowledge:verify](references/verify.md) on the worksheet's Model block. State the returned sign directly in the answer.
+When the task asks for the direction of an effect in a stated model, run [econ-knowledge:verify](references/verify.md) on the worksheet's Model block. State the returned sign with its determining parameter region or boundary when it changes the conclusion.
 
 ```sh
 python3 skills/econ-knowledge/scripts/knowledge.py search --query "<economic interaction>" --limit 6
 python3 skills/econ-knowledge/scripts/knowledge.py plan UNIT-ID --read --focus
 ```
 
-Record the retrieved unit IDs in the worksheet. Follow the [retrieval procedure](references/retrieval.md) to list fields and reuse saved units and their prerequisites.
+Record the retrieved unit IDs and the prediction or definition they supply in worksheet step 3, then connect the adopted comparison to the determining knowledge and its economic implication at step 6. Follow the [retrieval procedure](references/retrieval.md) to reuse saved units and their prerequisites, including interpretation knowledge from method contracts.
 
 
 For an unknown local institution or term, first use [native terms and institutions](references/retrieval.md#unknown-terms-and-local-institutions). The literature inquiry owns unresolved external definitions and editions; return the native name, applicable jurisdiction, evidence locator and remaining uncertainty to the selecting economic task. A verified local unit needs no new literature map.

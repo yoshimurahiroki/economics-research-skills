@@ -5,9 +5,9 @@ description: Strengthen economics claims, designs and interpretations; repair ev
 
 # Research review
 
-1. Recover submitted claims, fixed specifications and evidence with source locations through [review R1–R2](references/review.md). Record the determining economic argument in the worksheet.
-2. Apply ECONOMIST Economic priority through R2–R3: derive the strongest economic answer under the weakest sufficient premises. Consult the determining theorem or method card and reuse saved results.
-3. Lead with the strengthened judgment and its reason through [WRITING](../../runtime/WRITING.md). `assess` outputs the answer and proposed wording; `assess+repair` revises the authorized artifact.
+1. Recover the original question, submitted claims, their kind, fixed specifications and evidence with source locations through [review R1–R2](references/review.md). Match each claim to its comparison, population and conditions. Record the determining economic argument in the worksheet.
+2. Apply ECONOMIST Economic priority through R2–R3: derive the strongest economic answer under the weakest sufficient premises. Consult the determining theorem or method card and reuse saved results. Recover the economic meaning of the comparison, its magnitude and the predictions it discriminates when those determine the answer.
+3. Use R4 to classify findings as scientific errors, supported interpretations missing from the answer, questions requiring further evidence or editorial candidates. Lead with the strengthened judgment, the comparison that establishes it and the consequence for the research question through [WRITING](../../runtime/WRITING.md). `assess` outputs the answer and proposed wording; `assess+repair` revises the authorized artifact.
 4. Explicit code review, debugging and simplification use [code](references/code.md).
 
 

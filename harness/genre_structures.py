@@ -518,6 +518,76 @@ def ids(values):
     return isinstance(values, list) and all(isinstance(value, str) and ID.fullmatch(value) for value in values)
 
 
+EXHIBIT_NUMBER = re.compile(
+    r"(?i)(?<!\w)(?:table|figure)\s+(?:[a-z]\.?)?\d+(?:[.-]\d+)*[a-z]?\b|"
+    r"(?:図|表)\s*(?:[a-z]\.?)?\d+(?:[.-]\d+)*[a-z]?")
+
+
+def exhibit_number_key(value):
+    label = re.sub(r"\s+", "", unicodedata.normalize("NFKC", value).casefold())
+    return re.sub(r"^表", "table", re.sub(r"^図", "figure", label))
+
+
+def nonempty_text(value):
+    if isinstance(value, dict):
+        return bool(value) and set(value) <= {"en", "ja"} and any(nonempty_text(v) for v in value.values())
+    return isinstance(value, str) and bool(value.strip())
+
+
+def adopted_result(record):
+    """Select existing result identity and placement, not a second evidence record."""
+    return {key: record[key] for key in (
+        "id", "claim_id", "adoption", "result_role", "revision", "placement", "exhibit_ids", "quantity_ids")}
+
+
+def storyline_contract(storyline):
+    """Optional current selection in the existing v1 storyline; old drafts remain valid."""
+    results = storyline["main_results"]
+    if ("support_result_ids" not in storyline["answer"] and "exhibit_numbers" not in storyline
+            and not any(set(record) & {"result_role", "adoption", "revision", "placement"} for record in results)):
+        return None
+    return {"support_result_ids": storyline["answer"]["support_result_ids"],
+            "results": [adopted_result(result) for result in results],
+            "exhibit_numbers": storyline.get("exhibit_numbers", {})}
+
+
+def validate_result_selection(contract):
+    schema = registry()["storyline_schema"]
+    if not isinstance(contract, dict) or set(contract) != {"support_result_ids", "results", "exhibit_numbers"}:
+        raise ValueError("Use the current adopted result selection and exhibit number map")
+    records = contract["results"]
+    if not isinstance(records, list) or not records:
+        raise ValueError("The answer needs adopted supporting results")
+    for record in records:
+        if (not isinstance(record, dict) or set(record) != {
+                "id", *schema["adopted_result_fields"], "exhibit_ids", "quantity_ids"}
+                or not ids([record["id"], record["claim_id"], record["revision"]])
+                or not ids(record["exhibit_ids"]) or not ids(record["quantity_ids"])
+                or record["adoption"] != "adopted"
+                or record["result_role"] not in schema["result_roles"]
+                or record["placement"] not in schema["result_placements"]
+                or (record["result_role"] != "interpretation" and record["placement"] != "body")):
+            raise ValueError("Use current adopted results; keep candidates, rejected and record-only results in A4–A6")
+    by_id = {record["id"]: record for record in records}
+    supporting = contract["support_result_ids"]
+    centers = {key for key, record in by_id.items() if record["result_role"] == "central"}
+    essential = {key for key, record in by_id.items() if record["result_role"] == "essential"}
+    if (len(by_id) != len(records) or not ids(supporting) or len(set(supporting)) != len(supporting)
+            or not centers or not (centers | essential) <= set(supporting)
+            or not set(supporting) <= {key for key, record in by_id.items() if record["placement"] == "body"}):
+        raise ValueError("Link the central and essential adopted results to the answer")
+    numbers = contract["exhibit_numbers"]
+    if not isinstance(numbers, dict) or not ids(list(numbers)) or not all(
+            isinstance(value, str) and EXHIBIT_NUMBER.fullmatch(unicodedata.normalize("NFKC", value))
+            for value in numbers.values()):
+        raise ValueError("Use exhibit IDs with explicit current display numbers")
+    if len({exhibit_number_key(value) for value in numbers.values()}) != len(numbers):
+        raise ValueError("Current exhibit display numbers must be distinct")
+    if numbers and not {key for record in records for key in record["exhibit_ids"]} <= numbers.keys():
+        raise ValueError("The current exhibit number map must cover the adopted displays")
+    return by_id
+
+
 def validate_storyline(storyline, research_type):
     schema = registry()["storyline_schema"]
     if storyline.get("schema") != schema["schema"]:
@@ -541,6 +611,30 @@ def validate_storyline(storyline, research_type):
         raise ValueError("Main results require distinct IDs")
     if not ids(storyline.get("exhibit_ids", [])):
         raise ValueError("Use exhibit IDs from the gallery selection or project")
+    if storyline["main_results"] and not all(nonempty_text(value) for value in (
+            storyline["research_question"], storyline["answer"]["text"])):
+        raise ValueError("State the research question and central answer")
+    if ("support_result_ids" in storyline["answer"] or "exhibit_numbers" in storyline
+            or any(set(record) & {"result_role", "adoption", "revision", "placement"}
+                   for record in storyline["main_results"])):
+        if (not all(nonempty_text(value) for value in [storyline["research_question"], storyline["answer"]["text"],
+                                                     *(result["text"] for result in storyline["main_results"])])):
+            raise ValueError("State the research question, central answer and adopted result")
+        if ("support_result_ids" not in storyline["answer"] or
+                any(set(schema["adopted_result_fields"]) - record.keys() for record in storyline["main_results"])):
+            raise ValueError("Bind the answer and adopted result IDs, roles, revisions and placement")
+        by_id = validate_result_selection(storyline_contract(storyline))
+        for record in storyline["main_results"]:
+            if record["placement"] == "appendix" and not nonempty_text(record.get("placement_reason")):
+                raise ValueError("Give the appendix result a reason tied to the main argument")
+        supporting = [by_id[key] for key in storyline["answer"]["support_result_ids"]]
+        raw_results = {result["id"]: result for result in storyline["main_results"]}
+        if not set(storyline["answer"]["quantity_ids"]) <= {
+                key for record in supporting for key in raw_results[record["id"]]["quantity_ids"]}:
+            raise ValueError("Link each quantity in the answer to an adopted supporting result")
+        if not set(storyline["answer"]["exhibit_ids"]) <= {
+                key for record in supporting for key in record["exhibit_ids"]}:
+            raise ValueError("Link each exhibit in the answer to an adopted supporting result")
 
 
 def selected_slots(entry, optional):
@@ -564,6 +658,8 @@ def slot_rows(genre, research_type, language, storyline, optional=(), *, long_ta
     if language not in ("en", "ja"):
         raise ValueError("Choose language en or ja")
     validate_storyline(storyline, research_type)
+    contract = storyline_contract(storyline)
+    adopted = {record["id"]: record for record in contract["results"]} if contract else {}
     roles = registry()["roles"]
     form = title_form(entry)
     frame_messages = storyline.get("frame_messages", {}).get(genre, {})
@@ -574,15 +670,31 @@ def slot_rows(genre, research_type, language, storyline, optional=(), *, long_ta
     optional = set(optional) | (fields.keys() & set(entry["optional_slots"]))
     if long_talk:
         optional.update(entry.get("long_talk_slots", []))
+    genre_policy = registry()["genres"][genre]
+    preview_slot = genre_policy.get("adopted_preview_slot") if contract else None
+    answer_slot = genre_policy.get("adopted_answer_slot") if contract else None
+    if preview_slot in entry["optional_slots"]:
+        optional.add(preview_slot)
     result_slots = entry.get("result_slots", [
         slot for slot in entry["default_order"] if roles[slot].get("main_results")
     ])
+    compressed_slot = genre_policy.get("adopted_result_slot") if contract else None
+    if compressed_slot:
+        result_slots = [compressed_slot]
     main_results = defaultdict(list)
     if result_slots:
         for item in storyline["main_results"]:
+            if contract and item["placement"] == "appendix":
+                if "appendix" in entry["default_order"]:
+                    main_results["appendix"].append(item)
+                continue
             slot = item.get("slot", result_slots[0])
             if slot not in result_slots:
-                slot = result_slots[0]
+                # An interpretation may belong beside the mechanism or specification
+                # comparison rather than being a second principal estimate.
+                if not (contract and item["result_role"] == "interpretation" and slot in entry["default_order"]
+                        and slot in {"mechanism", "robustness", "comparative_statics", "additional"}):
+                    slot = result_slots[0]
             main_results[slot].append(item)
         optional.update(main_results.keys() & set(entry["optional_slots"]))
 
@@ -602,11 +714,29 @@ def slot_rows(genre, research_type, language, storyline, optional=(), *, long_ta
         definition = roles[slot]
         projection_id = entry.get("projection_slots", {}).get(slot, definition.get("projection"))
         projection = registry()["projections"].get(projection_id)
+        if slot == answer_slot and contract:
+            projection = registry()["projections"]["preview"]
         explicit = fields.get(slot)
         answer = storyline["answer"]
         result = [(slot, None)]
-        if projection or slot == "question_answer":
+        if contract and slot == compressed_slot and main_results[slot]:
+            records = main_results[slot]
+            # A short talk keeps three frames. The comparison frame supports its
+            # single answer with the adopted body results.
+            combined = dict(records[0])
+            combined["quantity_ids"] = list(dict.fromkeys(key for item in records for key in item["quantity_ids"]))
+            combined["exhibit_ids"] = list(dict.fromkeys(key for item in records for key in item["exhibit_ids"]))
+            combined["exhibit_references"] = {key: number for item in records
+                                                for key, number in item.get("exhibit_references", {}).items()}
+            combined["source_references"] = [ref for item in records for ref in item.get("source_references", [])]
+            combined["text"] = joined([text("comparison"), text("identification"), text("driving_assumptions"),
+                                       *(localized(item["text"], language) for item in records)], "\n\n")
+            combined["primary_message"] = records[0].get("primary_message", records[0]["text"])
+            result = [(slot, combined)]
+        elif projection or slot == "question_answer":
             result = [(slot, answer)]
+        elif contract and main_results.get(slot):
+            result = [(item["id"], item) for item in main_results[slot]]
         elif isinstance(explicit, dict) and "text" in explicit:
             result = [(slot, explicit)]
         elif main_results.get(slot):
@@ -615,16 +745,26 @@ def slot_rows(genre, research_type, language, storyline, optional=(), *, long_ta
             title = definition["names"][language]
             if record and record is not answer:
                 title = localized(record.get("title"), language) or title
+                if genre == "memo" and research_type == "research":
+                    title = localized(record.get("primary_message"), language) or title
             custom_heading = localized(entry.get("headings", {}).get(slot), language)
             title = custom_heading or title
             quantity_role = projection["quantity_role"] if projection else (
                 "appendix" if slot == "appendix" else "main")
+            finding_first = contract or (genre == "memo" and research_type == "research")
+            if finding_first and slot == "question_answer" and result_slots != ["question_answer"]:
+                quantity_role = "summary"
             if record is not None and not projection:
                 quantity_role = record.get("redisplay_role", quantity_role)
-            if projection:
+            if slot == answer_slot and explicit is not None:
+                body = joined((text(slot), text("answer")), "\n\n")
+            elif projection:
                 body = joined((text(field) for field in projection["fields"]), " ")
             elif slot == "question_answer":
-                body = joined((text("research_question"), text("answer")), "\n\n")
+                fields_in_order = ("answer", "research_question") if finding_first else ("research_question", "answer")
+                body = joined((text(field) for field in fields_in_order), "\n\n")
+            elif contract and main_results.get(slot) and record is not None:
+                body = localized(record["text"], language)
             elif explicit is not None:
                 body = text(slot)
             elif record is not None:
@@ -647,13 +787,13 @@ def slot_rows(genre, research_type, language, storyline, optional=(), *, long_ta
                     elif not record and explicit is None and definition.get("storyline_fields"):
                         message = next(filter(None, map(text, definition["storyline_fields"])), "")
                     else:
-                        message = markdown_message(body) if genre == "research_meeting" else body
+                        message = markdown_message(body) if contract or genre == "research_meeting" else body
                 title = frame_title(slot, message, form, language, heading=custom_heading)
-            if slot == "question_answer" and record is answer:
+            if slot == "question_answer" and record is answer and (not finding_first or quantity_role == "main"):
                 exhibits = list(answer["exhibit_ids"])
             else:
-                exhibits = record["exhibit_ids"] if record and not projection else []
-            yield {
+                exhibits = record["exhibit_ids"] if record and record is not answer and not projection else []
+            row = {
                 "slot": slot, "title": title, "body": body, "primary_message_id": message_id,
                 "message_role": definition["message_role"], "exhibit_ids": exhibits,
                 **({"claim_id": record.get("claim_id", record.get("id", "answer" if record is answer else message_id)),
@@ -665,6 +805,30 @@ def slot_rows(genre, research_type, language, storyline, optional=(), *, long_ta
                 "quantities": [{"id": key, "role": quantity_role}
                                for key in record["quantity_ids"]] if record else [],
             }
+            if contract:
+                refs = []
+                usage = None
+                if record is answer:
+                    usage = "answer"
+                    refs = [adopted[key] for key in contract["support_result_ids"]]
+                    row["support_exhibit_ids"] = list(dict.fromkeys(
+                        key for ref in refs for key in ref["exhibit_ids"]))
+                elif record and main_results.get(slot):
+                    usage = "appendix" if slot == "appendix" else "evidence"
+                    refs = ([adopted[item["id"]] for item in main_results[slot]]
+                            if slot == compressed_slot else [adopted[record["id"]]])
+                if refs:
+                    row.update(result_refs=refs, result_usage=usage)
+                reference_ids = set(exhibits) | {key for ref in refs for key in ref["exhibit_ids"]}
+                explicit_refs = (record or {}).get("exhibit_references", {})
+                if (not isinstance(explicit_refs, dict) or any(
+                        contract["exhibit_numbers"].get(key) != number for key, number in explicit_refs.items())):
+                    raise ValueError("Use the current exhibit ID and number in every reference")
+                reference_ids.update(explicit_refs)
+                if reference_ids & contract["exhibit_numbers"].keys():
+                    row["exhibit_references"] = {key: number for key, number in contract["exhibit_numbers"].items()
+                                                 if key in reference_ids}
+            yield row
 
     selected = selected_slots(entry, optional)
     moves = registry()["components"]["introduction_moves"]
@@ -675,6 +839,16 @@ def slot_rows(genre, research_type, language, storyline, optional=(), *, long_ta
                 row["moves"] = [move for key in selected_slots(moves, fields.keys() & set(moves["optional_slots"]))
                                 for move in rows(key)]
             output.append(row)
+    if contract:
+        # A second display of a result quantity is a comparison; an appendix-only
+        # quantity can remain in the appendix. Main placements remain unique.
+        seen = set()
+        for row in output:
+            for item in row["quantities"]:
+                if item["role"] == "main":
+                    if item["id"] in seen:
+                        item["role"] = "comparison"
+                    seen.add(item["id"])
     return output
 
 
@@ -698,7 +872,7 @@ def document_marker(genre, research_type, language, format_name, rows, exhibits=
 def slot_marker(row, *, tex=False, move=False):
     keys = ("slot", "primary_message_id", "message_role", "exhibit_ids", "quantities")
     optional = ("claim_id", "source_references", "decision_id", "support_exhibit_ids", "supporting_slots",
-                "meeting_evidence")
+                "meeting_evidence", "result_refs", "result_usage", "exhibit_references")
     return marker("move" if move else "slot", {key: row[key] for key in (*keys, *optional) if key in row}, tex=tex)
 
 
@@ -793,6 +967,16 @@ def skeleton(genre, research_type, language, storyline, format_name, optional=()
     deck = "beamer" in entry["formats"]
     heading = localized(storyline.get("title"), language) or entry["names"][language]
     case = {}
+    contract = storyline_contract(storyline)
+    exhibits = storyline.get("exhibit_ids", [])
+    if contract:
+        case["storyline_contract"] = contract
+        if "appendix" not in entry["default_order"]:
+            appendix_only = {key for record in contract["results"] if record["placement"] == "appendix"
+                             for key in record["exhibit_ids"]} - {
+                                 key for record in contract["results"] if record["placement"] == "body"
+                                 for key in record["exhibit_ids"]}
+            exhibits = [key for key in exhibits if key not in appendix_only]
     if genre == "public_column":
         if "case_kind" in storyline:
             if storyline["case_kind"] not in ("actual", "hypothetical"):
@@ -802,7 +986,7 @@ def skeleton(genre, research_type, language, storyline, format_name, optional=()
             if not ids(storyline["experience_source_ids"]):
                 raise ValueError("Column experience sources must be source IDs")
             case["experience_source_ids"] = storyline["experience_source_ids"]
-    meta = document_marker(genre, research_type, language, format_name, rows, storyline.get("exhibit_ids", []),
+    meta = document_marker(genre, research_type, language, format_name, rows, exhibits,
                            tex=tex, gallery=gallery, template_ref=selection["template_ref"] if selection else None,
                            case=case)
 
@@ -1018,6 +1202,7 @@ def slide_density(row, content, language):
     words = len(re.findall(r"[A-Za-z0-9]+(?:[’'.-][A-Za-z0-9]+)*", text))
     japanese = len(re.findall(r"[\u3040-\u30ff\u3400-\u9fff]", text))
     result = {"code": "density", "function": function, "bullets": bullets, "english_words": words,
+              "advisory": bounds["use"],
               "pooled_p10_p90": {"bullets": bounds["bullets"], "words": bounds["words"]},
               "function_quartiles": bounds["function_quartiles"].get(function)}
     if language == "ja":
@@ -1428,20 +1613,66 @@ def inspect_replication_readme(body, *, config=None, stages=(), records=None, me
             "pass": not errors, "errors": errors, "information": information, "slots": actual}
 
 
+def review_guidance(genre):
+    return registry()["storyline_schema"]["research_review"].get(genre)
+
+
+def unmarked_review(body, source, selection, output_format):
+    """Review an explicitly selected document without imposing generated markers."""
+    genre, research_type = selection["genre"], selection["research_type"]
+    entry = genre_entry(genre, research_type, selection=selection)
+    tex = bool(re.search(r"\\documentclass\b|\\begin\{(?:frame|document)\}", source))
+    deck = "beamer" in entry["formats"]
+    language = "ja" if re.search(r"[\u3040-\u30ff]", source) else "en"
+    format_name = output_format or ("beamer" if tex and deck else "ecta" if tex else
+                                    "quarto" if deck or re.match(r"\A---\n", source) else "markdown")
+    form = title_form(entry)
+    metadata = {"format": format_name, "language": language}
+    blocks = list(tex_sections(source, deck, form, language)) if tex else list(
+        markdown_blocks(source, metadata, deck, form))
+    outline = []
+    information = [{"code": "unmarked_structure_review", "reason": review_guidance(genre) or
+                    "Review the selected genre and reader's purpose from the supplied manuscript.",
+                    "binding": "No generated slot bindings; compare the visible content with the adopted worksheet."}]
+    if deck:
+        for index, (title, start, end, content) in enumerate(blocks, 1):
+            outline.append({"title": title, "primary_message_id": None,
+                            "start": start, "end": end})
+            information.append({"frame": index, **slide_density({}, content, language)})
+    else:
+        first_sentence = module("skills/econ-writing/scripts/exemplars.py").first_sentence
+        outline = [first_sentence(paragraph, language) for paragraph in prose_paragraphs(source, tex)]
+        information.append({"code": "section_outline", "sections": [
+            {"title": title, "start": start, "end": end} for title, start, end, _ in blocks]})
+    body_hash = hashlib.sha256(body.encode()).hexdigest()
+    outline_bytes = json.dumps(outline, ensure_ascii=False, separators=(",", ":")).encode()
+    errors = inspect_output(body, output_format) if output_format is not None else []
+    return {"genre": genre, "research_type": research_type, "language": language,
+            "body_sha256": body_hash, "pass": not errors, "errors": errors,
+            "information": information, "outline": outline,
+            "outline_sha256": hashlib.sha256(body_hash.encode() + b"\0" + outline_bytes).hexdigest()}
+
+
 def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction=None, draft=False, selection=None,
-                      output_format=None):
+                      output_format=None, storyline=None):
     """Return findings for a marked source and the outline bound to that body."""
     body = body.rstrip("\r\n")
     source = visible_source(body)
     source_markers = list(MARKER.finditer(source))
     documents = [json.loads(match[2]) for match in source_markers if match[1] == "structure"]
     if not documents:
-        if selection is not None:
-            genre_entry(selection["genre"], selection["research_type"], selection=selection)
+        selected_review = None
+        if selection is not None and selection.get("genre") is not None:
             if selection["genre"] == "replication_readme":
                 return inspect_replication_readme(body)
-            return {"body_sha256": hashlib.sha256(body.encode()).hexdigest(), "pass": False,
-                    "errors": [{"code": "missing_structure_marker"}]}
+            selected_review = unmarked_review(body, source, selection, output_format)
+            if storyline is not None:
+                validate_storyline(storyline, selection["research_type"])
+                contract = storyline_contract(storyline)
+                if contract:
+                    selected_review["information"].append({"code": "adopted_storyline_review",
+                        "support_result_ids": contract["support_result_ids"],
+                        "results": contract["results"], "exhibit_numbers": contract["exhibit_numbers"]})
         if trace is not None and root is not None:
             if str(HERE) not in sys.path:
                 sys.path.insert(0, str(HERE))
@@ -1449,9 +1680,15 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
             valid = scalar_trace_binding(root, trace, body)
             rows = [{"claim_id": stat.get("claim_id"), "display_position": {"section": "body"},
                      "occurrences": [stat]} for stat in trace["occurrences"]] if valid else []
-            return {"body_sha256": hashlib.sha256(body.encode()).hexdigest(), "pass": valid,
-                    "errors": [] if valid else [{"code": "scalar_trace_binding"}],
-                    "placement_catalog": placement_catalog(root, rows, reproduction=reproduction)}
+            result = selected_review or {"body_sha256": hashlib.sha256(body.encode()).hexdigest(),
+                                         "pass": True, "errors": []}
+            if not valid:
+                result["errors"].append({"code": "scalar_trace_binding"})
+                result["pass"] = False
+            result["placement_catalog"] = placement_catalog(root, rows, reproduction=reproduction)
+            return result
+        if selected_review is not None:
+            return selected_review
         if output_format is not None:
             findings = inspect_output(body, output_format)
             return {"body_sha256": hashlib.sha256(body.encode()).hexdigest(), "pass": not findings,
@@ -1469,7 +1706,7 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
             selection = resolve_template(genre, research_type)
         else:
             template_error = "template_selection_required"
-    if selection is not None and selection.get("template_ref") != recorded_ref:
+    if selection is not None and recorded_ref is not None and selection.get("template_ref") != recorded_ref:
         template_error = "template_selection_mismatch"
     entry = genre_entry(genre, research_type, selection=selection)
     if language not in ("en", "ja") or format_name not in entry["formats"]:
@@ -1482,6 +1719,16 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
     slots = [(pos, data) for pos, kind, data in markers if kind == "slot"]
     raw_moves = [(pos, data) for pos, kind, data in markers if kind == "move"]
     errors, information, outline, unassigned = [], [], [], []
+    contract = metadata.get("storyline_contract")
+    adopted = validate_result_selection(contract) if contract is not None else {}
+    if storyline is not None:
+        validate_storyline(storyline, research_type)
+        expected = storyline_contract(storyline)
+        if expected is not None and expected != contract:
+            errors.append({"code": "stale_storyline_contract"})
+    used_results = set()
+    if review_guidance(genre):
+        information.append({"code": "research_argument_review", "reason": review_guidance(genre)})
     if output_format is not None or format_name in OUTPUT_FORMATS:
         errors.extend(inspect_output(body, output_format or format_name))
     if template_error:
@@ -1519,7 +1766,63 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
         covered = {slot, *supporting}
         actual.extend(key for key in entry["default_order"] if key in covered)
 
-    def placements(row, location, start, end):
+    def placements(row, location, start, end, heading=""):
+        if contract is not None:
+            refs = row.get("result_refs", [])
+            usage = row.get("result_usage")
+            slot = row.get("slot")
+            definition = registry()["roles"].get(slot, {})
+            is_answer = (slot == "question_answer" or slot == registry()["genres"][genre].get("adopted_answer_slot")
+                         or bool(entry.get("projection_slots", {}).get(
+                slot, definition.get("projection"))))
+            valid_refs = isinstance(refs, list) and all(
+                isinstance(ref, dict) and isinstance(ref.get("id"), str) and adopted.get(ref["id"]) == ref
+                for ref in refs)
+            if not valid_refs or (refs and usage not in ("answer", "evidence", "appendix")):
+                errors.append({"code": "invalid_adopted_result_reference", "location": location})
+                refs = []
+            if is_answer and (usage != "answer" or [ref["id"] for ref in refs] != contract["support_result_ids"]):
+                errors.append({"code": "answer_support_reference", "location": location})
+            if usage in ("evidence", "appendix"):
+                placement = "appendix" if slot == "appendix" else "body"
+                if ((usage == "appendix") != (placement == "appendix") or not refs
+                        or any(ref["placement"] != placement for ref in refs)):
+                    errors.append({"code": "result_placement", "location": location})
+                if len(refs) == 1 and row.get("claim_id") != refs[0]["claim_id"]:
+                    errors.append({"code": "result_claim_reference", "location": location})
+                for ref in refs:
+                    if ref["id"] in used_results:
+                        errors.append({"code": "duplicate_result_placement", "location": location, "id": ref["id"]})
+                    used_results.add(ref["id"])
+                known_quantities = {key for ref in refs for key in ref["quantity_ids"]}
+                known_displays = {key for ref in refs for key in ref["exhibit_ids"]}
+                if (not known_quantities <= {item.get("id") for item in row.get("quantities", [])}
+                        or not known_displays <= set(row.get("exhibit_ids", []))):
+                    errors.append({"code": "missing_result_evidence", "location": location})
+            number_map = row.get("exhibit_references", {})
+            required_refs = ({key for ref in refs for key in ref["exhibit_ids"]}
+                             | set(row.get("exhibit_ids", []))) & contract["exhibit_numbers"].keys()
+            if (not isinstance(number_map, dict) or not required_refs <= set(number_map)
+                    or any(contract["exhibit_numbers"].get(key) != number for key, number in number_map.items())):
+                errors.append({"code": "exhibit_number_binding", "location": location})
+            elif refs or number_map or contract["exhibit_numbers"]:
+                # For literal labels in the bound passage/caption/notes, use the
+                # declared references. Native labels are checked by inspect_output.
+                visible = heading + "\n" + MARKER.sub("", source[start:end])
+                visible = re.sub(r"(?s)<!--.*?-->", "", visible)
+                allowed = {exhibit_number_key(number) for number in number_map.values()}
+                visible = unicodedata.normalize("NFKC", visible)
+                found = {match.group() for match in EXHIBIT_NUMBER.finditer(visible)
+                         # An explicitly attributed outside table is not a local
+                         # exhibit. Native citations and author-year attribution
+                         # remain in the source and undergo the existing citation checks.
+                         if not re.match(r"\s+(?:in|of)\s+(?:\[?@[-\w:.]+|\\cite\w*\{|"
+                                         r"[A-Z][\w-]+(?: et al\.)?\s*\(\d{4}[a-z]?\))",
+                                         visible[match.end():])}
+                for number in sorted(found):
+                    if exhibit_number_key(number) not in allowed:
+                        findings = errors if refs else information
+                        findings.append({"code": "exhibit_number_reference", "location": location, "number": number})
         exhibits = row.get("exhibit_ids", [])
         if not ids(exhibits):
             errors.append({"code": "invalid_exhibit_ids", "location": location})
@@ -1565,10 +1868,12 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
                         plain = re.sub(r"\\([%&#_$}{])", r"\1", plain)
                     message_text = frame_title_message(plain, slot, form, language, heading=custom_heading)
                     if (not message_text or message_text in frame_labels(slot, language, custom_heading)
+                            or (contract is not None and not draft and message_text == form["draft_message"][language])
                             or (meeting and content_slot and message_text == form["draft_message"][language])):
                         errors.append({"code": "frame_title_form", "frame": index, "slot": slot})
                     elif title_width(STAT.sub("00000", plain), form, language) > localized(form["title_width_bp"], language):
-                        errors.append({"code": "frame_title_width", "frame": index, "slot": slot})
+                        information.append({"code": "frame_title_width", "frame": index, "slot": slot,
+                                            "advisory": "Read the title at presentation size and shorten the role label or message."})
                 if meeting:
                     errors.extend({"frame": index, "slot": slot, **finding}
                                   for finding in meeting_content_findings(row, content, language,
@@ -1624,7 +1929,7 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
             if block == -1:
                 placements(row, slot, *abstract.span(1))
             else:
-                placements(row, slot, start, min(end, blocks[block][2]))
+                placements(row, slot, start, min(end, blocks[block][2]), blocks[block][0])
             if registry()["roles"][slot].get("component") == "introduction_moves":
                 moves = [(pos, data) for pos, data in raw_moves if start < pos < end]
                 move_order = []
@@ -1676,8 +1981,14 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
                     errors.append({"code": "unrecorded_quantity_display", "location": label, "id": key})
     for key, roles in quantities.items():
         main = roles.count("main")
-        if main != 1:
+        if main != 1 and not (contract is not None and not main and set(roles) == {"appendix"}):
             errors.append({"code": "quantity_main_placement", "id": key, "main_placements": main})
+    if contract is not None:
+        required_results = {key for key, result in adopted.items()
+                            if result["placement"] == "body" or "appendix" in entry["default_order"]}
+        missing_results = sorted(required_results - used_results)
+        if missing_results:
+            errors.append({"code": "missing_adopted_result", "ids": missing_results})
     orphans = sorted(set(known_exhibits) - used_exhibits)
     unknown = sorted(used_exhibits - set(known_exhibits))
     if unknown:

@@ -10,7 +10,7 @@ Contents:
 - [Matching](#matching)
 - [Estimated and fixed parameters](#estimated-and-fixed-parameters)
 - [Estimating auction value distributions](#estimating-auction-value-distributions)
-- The market runner accepts JSON containing `model`, a complete `baseline`, a complete `scenario` (or null when the selected engine owns its counterfactual), `unit`, and `sources`.
+- The market runner accepts JSON containing `model`, a complete `baseline`, a `scenario` in the model's specified form (or null when the selected engine owns its counterfactual), `unit`, and `sources`.
 - Sources identify the input with a description, path, or URL.
 - Objects reject unregistered fields.
 - Run `python skills/econ-data/scripts/research_markets.py run SPEC.json --output RESULT.json`.
@@ -23,9 +23,12 @@ Contents:
 ### A1–A4. Target, descriptive comparisons and model selection
 
 - A1: Define the outcome of interest (choice probabilities, substitution, price responses, or a policy counterfactual), the population and the hypotheses about consumers and firms.
-- A2: Compare prices, characteristics, product counts, ownership, inside and outside shares, and the variation in proposed demand and cost shifters across markets. Define potential market size and each market's choice set with its outside option.
+- A2: Compare prices, characteristics, product counts, ownership, inside and outside shares, and the variation in proposed demand and cost shifters across markets. Define potential market size and each market's choice set with its outside option. Distinguish unavailable products from zero recorded purchases among available products and from endogenous product availability.
 - A3: Revise the hypotheses about substitution and firm behavior using these comparisons.
 - A4: Choose the demand model from the substitution pattern and the moments that identify its parameters.
+
+- For zero recorded purchases or endogenous product availability, specify bounds on share measurement or a likelihood or moments incorporating sampling or selection. The share-inversion runner requires strictly positive inside and outside shares, so determine which choice sets and which estimator fit the observation process before preparing its sample.
+- A4: Choose a demand system over products when the number of goods is small, expenditure shares are measured, and the economic restrictions on total expenditure, price responses and substitution are appropriate. With many products or predictions for new products, a characteristics-space specification pools information across alternatives through measured attributes. A single discrete choice per occasion supports choice-probability models; simultaneous purchases, complementarity, continuous quantities and zero-purchase corners require a choice over bundles or quantities with the corresponding expenditure and feasibility constraints.
 
 | Model | Substitution and identifying variation |
 | --- | --- |
@@ -34,6 +37,9 @@ Contents:
 | Random-coefficients logit (RC) | Substitution varies with consumer tastes for product attributes; identify the taste dispersion and demographic interactions from the corresponding variation in choice and product composition. |
 | Random-coefficients nested logit (RCNL) | Both within-category substitution and taste heterogeneity matter; identify the nesting parameter and taste dispersion with the corresponding distinct moments. |
 
+- For homogeneous logit, the odds ratio between j and k is `s_j/s_k = exp(delta_j-delta_k)`, independent of the remaining alternatives; removing j diverts its demand to each remaining alternative in proportion to that alternative's original share. If the diversion or price response determines the claim, compare that restriction with the observed pattern of substitution between similar alternatives. Nested logit permits correlated shocks within a group and retains conditional independence of irrelevant alternatives (IIA) within that group. With independent shocks conditional on an individual's random coefficients, individual odds retain IIA but aggregate odds generally vary with the choice set through the integration over heterogeneous tastes.
+- Identify mean tastes from changes in price and other characteristics, and dispersion and covariance from changes in the composition and proximity of alternatives, or from appropriate moments relating individual attributes and choices. Specify the distribution, scale normalization, sign and covariance restrictions before estimation. Estimate covariance parameters only where separate moments identify them.
+- An independent extreme-value match shock adds expected utility as the number of alternatives grows, even for identical observed attributes: the log sum increases with the number of copies. Distinguish preferences for measured attributes from the utility of new independent matches when product availability determines welfare.
 - Use demand alone when the target is identified by demand moments. Add supply when firm conduct and the marginal-cost function have economic support and the supply moments inform the target. An unsupported supply restriction changes the demand estimate through the common parameters.
 - Utility for consumer i and product j in market t is `delta_jt + mu_ijt + epsilon_ijt`. Outside utility is epsilon_0 and `delta = X1 beta + xi`.
 - Heterogeneity is `mu = X2 (Sigma nu + Pi d)` with integration nodes `nu`, individual demographic characteristics `d` and integration weights.
@@ -87,6 +93,7 @@ Contents:
 - Retention implements product exit and ownership changes.
 - Optional `entry_products` provides new product records in existing markets and `entry_xi` supplies one structural utility shock per entrant; arrays for costs, firms and shifts cover retained observations followed by entrants.
 - Specify the entrant characteristics, utility shock and cost from the adopted identification and simulation design.
+- For a new choice set, compare entrant attributes with their observed joint support. State the source of entrant unobserved attributes and costs separately. Predictions outside the observed support depend on the adopted taste distribution, utility function and cost restrictions; measured characteristics alone cannot identify those predictions.
 - Specify availability and the resulting market population consistently.
 
 - For observed individual heterogeneity, supply the native `agent_formulation` and an `agent_data` record array with `market_ids`, `weights`, `nodes0` through `nodes{K2-1}`, and the demographic variables used by the formula.
@@ -99,6 +106,7 @@ Contents:
 - The official GMM response supplies each interaction's estimate, standard error, fixed/estimated status and labels; use its standard error in A6.
 - `agent_population` saves the effective market and agent IDs, nodes, weights, demographic labels and evaluated demographic matrix in native row order.
 - Attribute definitions, units, source population and their relation to identifying market variation belong in the adopted specification and sources.
+- The `agent_data` weights integrate the population distribution of attributes and tastes. Observations conditional on a purchase, recorded second choices and the joint distribution of attributes and selected alternatives can instead identify taste heterogeneity via micro moments; their sampling probabilities and denominators determine those moments. Use the direct PyBLP `MicroDataset`, `MicroPart` and `MicroMoment` calls in the [structural execution reference](../../econ-data/references/implementation-structural.md#blp-estimation-and-equilibrium-counterfactuals) for this estimator. Passing attributes through `agent_data` alone supplies integration nodes and weights and does not add observed choice moments to the GMM criterion.
 
 ### A5. Candidate estimation and counterfactuals
 
@@ -158,6 +166,7 @@ Contents:
 - When the supply restriction determines the substantive conclusion, compare demand moments alone with the joint specification. For a GMM objective-difference test, use valid nested moment sets on the same sample, compatible efficient weighting and common objective scaling, and the null hypothesis's appropriate degrees of freedom. State which demand or supply exclusion and common-parameter restrictions the test evaluates (eq. (32), p. 1130).
 - When weak identification of a price coefficient or a taste parameter affects the conclusion, profile the GMM objective by fixing the parameter on an economically relevant grid and optimizing over the remaining parameters; relate the resulting fit and elasticities or policy quantities to the hypothesis. Use a weak-identification-robust inference procedure valid for the adopted target. The guide's objective profiles describe parametric identification; select a confidence-set procedure from its own methodological basis.
 - When the conclusion depends on integration error, fix the adopted parameter values, recover mean utilities with a high-precision integration rule, then compare simulated share errors under the candidate integration rules at those mean utilities. Compare the corresponding elasticity or policy quantity at the same coefficient values. When multiple valid local solutions, alternative numerical precision or equilibrium selection affect the conclusion, compare the relevant alternatives here. Changes to the hypothesis or main estimate lead back to A3–A5.
+- When the estimated taste distribution determines a welfare ranking, compare the distributions consistent with the identifying variation and economically justified restrictions. When the contribution of independent match shocks determines the gain from additional choices, compare a specification in which characteristics, rather than a separate shock for every new choice, govern the utility of those choices. Evaluate the claim with the alternative's fitted values.
 
 Sources: [Conlon and Gortmaker (2020)](https://doi.org/10.1111/1756-2171.12352), RAND Journal of Economics, printed pp. 1108–1161 (PDF page 1 corresponds to p. 1108). The following passages identify the guidance above:
 
@@ -176,12 +185,24 @@ See the [structural execution reference](../../econ-data/references/implementati
 - The same owner supports estimated demand, PyBLP simulations, and `model: cournot`.
 - For the latter, inverse demand is `P=a-bQ`, firm cost is `c_i q_i + d_i q_i^2/2`, and a firm's best response is `clip((a-c_i-b Q_-i)/(2b+d_i), 0, capacity_i)`.
 - Supply-side instruments identify inverse demand when observed quantity is endogenous.
+- In a homogeneous market with inverse demand `P=a-bQ` and marginal cost `MC=c_0+c_1 Q`, a conduct index theta in `P-MC=theta bQ` yields supply condition `P=c_0+(c_1+theta b)Q`. At a constant demand slope b, observations on price and quantity identify the combined slope rather than c_1 and theta separately. Demand rotations excluded from costs, independent cost measurements or restrictions connecting firm-level behavior and costs can separate them. Counterfactual predictions require the firms' choice rules under the new conditions, in addition to the conduct index fitted on observed equilibria.
 - The shared equity solver estimates inverse demand by 2SLS or accepts supplied coefficients and checks every capacity-constrained best response.
 - Under linear demand the consumer surplus is `b Q^2/2`; profit equals revenue less variable cost, and their sum gives welfare at zero external production cost.
 
 ## Auction models
 
-- All private-value cases have n risk-neutral symmetric bidders with independent uniform values on [0,1], observed n and format, a public reserve r, simultaneous sealed bids, independent tie breaking and zero value for the unallocated good.
+### A2–A4. Observation and information structure
+
+- Record the timing of entry and information, potential and actual bidders, auction characteristics, bid histories and amounts, allocation, reserve and payment rule, including auctions without a sale. Distinguish single-unit auctions from quantity bids and joint allocation of goods. The quantity choice depends on the residual supply curve, clearing price and payment rule; derive the residual supply distribution and bid optimality for a specialist estimator.
+- Identification of a valuation distribution from bids depends on the bidders' information. With fixed n and symmetric monotone strategies, correlated private value and common or interdependent value models can generate the same bid distribution. The value identified at the marginal winning condition is an expected value given the bidder's signal and that the highest opposing signal equals its own. It equals the bidder's value under private values, but generally differs under interdependent values. Variation in exogenous bidder counts with the same signal and value distribution, and observations of realized values after the sale, can distinguish the information structures under their restrictions. For example, under the restrictions of the symmetric affiliated-signals comparison, the marginal winning conditional value falls with n in a pure common-value model while private values remain unchanged at the same signal. Select endpoint trimming and a one-sided order-restriction test in A6 if that comparison determines the claim.
+- Let H and h denote the conditional CDF and density of the highest rival bid given the bidder's own bid. With symmetric risk-neutral bidders, strictly increasing strategies and an interior first-price optimum, the implied marginal winning value is `b + H(b|b)/h(b|b)`. The general correlated-value estimator uses this conditional distribution and density instead of the iid rival distribution. Identifying the primitive valuation function requires the maintained information and value restrictions.
+- Condition on observed auction characteristics and participation when appropriate. If bidders observe a common auction shock omitted from the data, conditional independence given recorded characteristics fails. Asymmetry, endogenous entry or reserve-price selection may change the bid distribution; identify valuation and participation jointly or choose a specification whose observations and constraints identify the intended parameter. In a model of costly entry, the entry condition compares expected surplus with the entry cost, incorporating when bidders learn their values.
+- In an ascending auction with discrete increments or jump bidding, use the restrictions that bidders bid at most their willingness to pay and that a loser does not allow an opponent to win at a price it could and would beat. The highest bid of each bidder gives a lower bound on its value; the winning price plus the admissible increment gives an upper bound for a losing bidder under the second restriction. Derive bounds on the value CDF from the distributions of these bounds (a winner need not have a finite upper bound).
+- If current winning or losing changes subsequent holdings, information or competition, model the relevant history as a state. Maximize expected current profit plus continuation value, including the difference between continuation values following a win and a loss in the bid first-order condition. In procurement with an amount-independent win/loss continuation difference at the current state, the current markup is calculated relative to effective cost (current cost less the discounted continuation-value gain from winning). Invert bids with the adopted transition law and continuation values rather than the static markup alone. Use a specialist dynamic implementation.
+
+### A5. Executable auction calculation
+
+- The private-value `auction` calculation has n risk-neutral symmetric bidders with independent uniform values on [0,1], observed n and format, a public reserve r, simultaneous sealed bids, independent tie breaking and zero value for the unallocated good.
 - In a second-price auction each active bidder bids value.
 - In a first-price auction a type v >= r bids `v - (v^n-r^n)/(n v^(n-1))`; the participating types satisfy v ≥ r.
 - Uniform zero-reserve bid recovery is `v=n b/(n-1)` in the first-price case and `v=b` in the second.
@@ -194,16 +215,20 @@ See the [structural execution reference](../../econ-data/references/implementati
 - At own x and highest rival signal t, `E[V|x,max rival=t]=x/n+t/2`; the highest rival signal conveys the information gained from winning.
 - With zero reserve the second-price equilibrium bid is `(n+2)x/(2n)` and the first-price bid is `(n-1)(n+2)x/(2n^2)`.
 - The runner reports the equilibrium bid at x=0.6.
-- Common-value recovery data and nonzero reserves require their own identifying distribution and are outside this specified model.
+- This common-value calculation uses a specified signal distribution. Estimation from common-value observations or nonzero reserves requires its own identifying distribution.
 
 ## Search, bargaining and platforms
 
+- A2: Record the feasible choice set, available information before search, the inspected set and its observed ordering, price and attributes revealed during search, and the final choice or outside option.
+- A4: Choose sequential search when each inspection reveals information used in the next stopping or continuation decision. Choose simultaneous search when the consumer commits to a set of inspections before observing the offers: a set S maximizes `E[max(outside, values in S)] - cost(S)` given that information. Use the resulting ranking, stopping and final choice rules to construct likelihoods or moments from the recorded histories, integrating over unrecorded inspections or offers under the chosen observation model.
+- With price dispersion alone, recovering search costs requires a supply-side pricing equilibrium and the price distribution generated by the mixture of search counts. Recover the cost quantiles from the marginal expected benefit of extra inspections and the implied count distribution under the adopted information structure. Distinct cost and supply specifications can produce the same price distribution.
 - Search has n independent uniform [0,1] offers, search cost c per inspection, a known outside option and free recall.
 - The consumer inspects sequentially until the best observed value reaches `z=1-sqrt(2c)` or the offer set is exhausted.
 - This satisfies `E[(X-z)+]=c`.
 - For outside below z, expected inspections are `sum_{k=0}^{n-1} z^k`; the integrated distribution of the final maximum gives expected gross and net surplus.
 - `offers`, `search_cost`, `outside_option` are the required inputs.
 - The scenario changes the search environment and recomputes the rule and value.
+- This runner evaluates a supplied search cost. For estimation from observed histories or market equilibrium, select an estimator that implements the adopted information and search rules and invoke it through the [existing structural analysis entry](../../econ-data/references/implementation-structural.md#structural-model-execution). Save the estimated cost distribution, observation model and implied search and purchase outcomes together.
 
 - In bargaining, the buyer values trade v, the seller bears cost c and a per-transaction tax t, outside payoffs are d_b and d_s, and buyer bargaining weight is w.
 - A deal occurs when `S=v-c-t-d_b-d_s>0`.
@@ -240,8 +265,16 @@ See the [structural execution reference](../../econ-data/references/implementati
 
 ## Estimating auction value distributions
 
+### A4–A5. Estimator selection
+
+- For independent symmetric private values with known bidder count n, zero reserve and strict monotone strategies, identify the bid CDF G from all bids or from the observed order statistic. If only the highest bid is available, its CDF is `G(b)^n`, so take the n-th root of the observed CDF. Use the corresponding order-statistic likelihood for a parametric specification, or expectation moments of highest bids (LOV) under an adopted family. In a second-price auction without censoring, individual bids reveal values and the second-highest bid has CDF `n G(b)^(n-1) - (n-1) G(b)^n`; its monotone inverse recovers G from transaction prices in the interior. If a reserve generates non-sales or payments equal to the reserve, include the corresponding probabilities and conditional recorded-payment density. Evaluate participation selection separately from the order statistic.
+- For symmetric risk-neutral independent private values and an interior optimum in a first-price sale, `v=b+G(b)/((n-1)g(b))`. In first-price procurement with the lowest bid winning, `c=b-(1-G(b))/((n-1)g(b))`. Here g is the bid density conditional on the adopted auction covariates and participation variables. Estimate G and g, then calculate pseudo-values or pseudo-costs and estimate their distribution (GPV). Select the bandwidth, boundary correction or trimming, and support with positive density; retain the chosen conditioning variables, bidder counts, density, recovered values and fitted distribution. The Uniform model's linear inverse is a special case of this formula.
+- If information is correlated, bidders are asymmetric, participation is endogenous, or bids are schedules for multiple units, use the information, participation or residual-supply restrictions above to select the corresponding specialist model. Invoke the adopted implementation through the [existing structural analysis entry](../../econ-data/references/implementation-structural.md#structural-model-execution). Its saved estimates, identified support, observation history and constraints supply the counterfactual.
+
+### A5. Executable Uniform endpoint estimation and policy
+
 - `model: auction_fit` accepts complete records from zero-reserve, independent-private-value auctions with n symmetric risk-neutral bidders and values drawn independently from `Uniform(0,U)`, with U as the estimated upper endpoint.
-- Each model object contains `n`, `format` (`first` or `second`), `records`, and `counterfactual_reserve`.
+- The baseline contains `n`, `format` (`first` or `second`), `records`, and `counterfactual_reserve`.
 - Each record has a unique string `auction_id`, a list of exactly n objects with `bidder_id` and `amount`, a `winner_id`, and a `payment`.
 - The winner is the unique highest bidder.
 - Payment equals the highest bid under first price and the second-highest bid under second price.
@@ -252,4 +285,5 @@ See the [structural execution reference](../../econ-data/references/implementati
 - `scipy.stats.uniform.fit` fixes the location at zero and estimates U; the output also reports the unbiased order-statistic correction `(N+1)U_hat/N`, all recovered bidder values, recorded payments and their mean.
 - Using U_hat, the runner evaluates expected revenue and welfare at the supplied reserve and calculates the optimal reserve and its revenue.
 - The same complete-record input contract supports second-price auctions.
-- These formulas use all bids; estimation from winning bids alone requires the winning-order-statistic likelihood.
+- For a policy comparison, the scenario contains `counterfactual_reserve` and optionally `format`. It may repeat the baseline's `n` and `records` unchanged. Both scenarios evaluate the same estimated U_hat and bidder count; a changed auction format changes the payment rule but preserves the fitted valuation data. The output retains `fit_format`, `counterfactual_format`, and `execution.scenario_estimation: reused`.
+- For a descriptive comparison of two samples, set `scenario.mode: descriptive_comparison` and supply the full second sample (`n`, `format`, `records`, `counterfactual_reserve`). This returns the two separately estimated distributions and their policy calculations with `execution.scenario_estimation: executed` and `execution.comparison: descriptive_comparison`. Different observed records in a policy scenario raise an error. Differences in the two descriptive fits are differences between estimated populations, not changes attributable to the intervention.

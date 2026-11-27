@@ -1,5 +1,6 @@
 """G6: constructed empirical research examples for conversation checks."""
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -12,29 +13,40 @@ def rules(text):
     return {hit['rule'] for hit in slop.prose_problems(text)}
 
 
+def candidates(text):
+    return {(rule['id'], rule['action']) for rule, _ in
+            slop.prose_matches(text, slop.delivery_policy())}
+
+
 class ConversationProse(unittest.TestCase):
     def test_writing_form(self):
         writing = (ROOT / 'runtime/WRITING.md').read_text()
         form = writing.split('## 4. Form', 1)[1].split('## 5. Finish', 1)[0]
-        self.assertIn('Give the answer in one line, then give the evidence with the decisive procedure and actual quantities, then state the next action', form)
+        self.assertIn('Give the answer first.', form)
+        self.assertIn('Explain the decisive comparison, finding and its meaning together', form)
+        self.assertIn('when the finding calls for one', form)
+        self.assertIn('A sentence can complete a brief answer.', form)
         self.assertIn('scientific conditions and measured precision sit inside the evidence they qualify', form)
 
     def test_caveat_phrases(self):
         rule = 'ja-conversation-caveat'
         for bad in ('## 言えないこと',
                     '## **留保・限界**',
-                    'この分解から言えないことがある。',
-                    'この分解からは処方の因果効果を言えない。',
-                    'ただし、平均の変化は因果効果ではない。'):
+                    'この分解から言えないことがある。'):
             with self.subTest(bad=bad):
                 self.assertIn(rule, rules(bad))
         for good in ('処置群の平均調剤日数は0.2日増えた。',
                      '差の差法では処置前の平行トレンドを識別条件とする。',
-                     '各群の調剤日数を年別に集計する。'):
+                     '各群の調剤日数を年別に集計する。',
+                     'この分解からは処置の因果効果を言えない。',
+                     'ただし、平均の変化は因果効果ではない。'):
             with self.subTest(good=good):
                 self.assertNotIn(rule, rules(good))
         self.assertIn('en-conversation-caveat', rules('What we cannot conclude'))
         self.assertNotIn('en-conversation-caveat', rules('Estimate the change in dispensing days.'))
+        self.assertNotIn('en-conversation-caveat', rules('This comparison cannot identify the causal effect.'))
+        self.assertNotIn(rule, {hit['rule'] for hit in slop.prose_problems(
+            '## 限界\n\n標本は既存企業である。', genre='paper', required_headings=('限界',))})
 
     def test_empirical_judgments_require_numbers(self):
         rule = 'ja-unmeasured-result-judgment'
@@ -80,10 +92,146 @@ class ConversationProse(unittest.TestCase):
                        f'『{criterion}』'):
             with self.subTest(quoted=quoted):
                 self.assertNotIn(rule, rules(f'基準は{quoted}である。'))
-                self.assertIn(rule, rules(f'基準は{quoted}であり、処置群だけを集計する。'))
-        self.assertIn(rule, rules(f'基準は{criterion}である。'))
-        self.assertNotIn('G1-en-limitation-forms', rules('The criterion is “whether only objective deviation sufficed.”'))
-        self.assertIn('G1-en-limitation-forms', rules('The criterion is “whether only objective deviation sufficed”; use only the treated group.'))
+                self.assertNotIn((rule, 'review'), candidates(f'基準は{quoted}である。'))
+                self.assertIn((rule, 'review'), candidates(f'基準は{quoted}であり、処置群だけを集計する。'))
+        self.assertIn((rule, 'review'), candidates(f'基準は{criterion}である。'))
+        self.assertNotIn(('G1-en-limitation-forms', 'review'), candidates('The criterion is “whether only objective deviation sufficed.”'))
+        self.assertIn(('G1-en-limitation-forms', 'review'), candidates('The criterion is “whether only objective deviation sufficed”; use only the treated group.'))
+
+
+    def test_scientific_scope_is_consultation(self):
+        examples = [
+            ('処置前に賃金差が拡大した地域では、平行トレンドを満たさない。', 'ja-affirmative-predicate'),
+            ('この差は低所得世帯の流動性制約と整合する。', 'ja-uncertainty-review'),
+            ('欠測件数17件をゼロとすると推定値が反転する。', 'p4b-ja-conditional-assumption'),
+            ('The effect may reflect changes in the composition of the sample.', 'G1-en-tentativeness-forms'),
+            ('The treated population differs from the population of continuing firms.', 'G1-en-distinction-forms'),
+            ('The coefficient is not statistically significant.', 'G1-en-significance-forms'),
+        ]
+        for source, rid in examples:
+            with self.subTest(source=source):
+                self.assertIn((rid, 'review'), candidates(source))
+                self.assertNotIn(rid, rules(source))
+                self.assertEqual(slop.delete_flagged(source, slop.delivery_policy()), (source, []))
+        # An explicit, content-free disclaimer still calls for a repair.
+        self.assertIn('ja-r3-disclaimers', rules('念のため断っておく。'))
+        # A named test, zero inclusion, and a conditional comparison convey
+        # essential scientific information rather than forbidden wording.
+        for source in ('推定値は−2で、95%信頼区間は0を含む。',
+                       '観測対象は取引が成立した企業に限る。',
+                       '帰無仮説は棄却されない。'):
+            self.assertEqual(rules(source), set(), source)
+
+    def test_repair_preserves_scientific_units(self):
+        examples = [
+            '念のため、投資額の推定値は−2%、95%信頼区間は[−4%,+1%]である。',
+            '念のため、処置前の平行トレンドを仮定する場合に限り、平均効果を識別できる。',
+            '念のため、先行研究は「効果は観測されない」と記した（Smith, 2020）。',
+            '| 分類 | 人数 |\n|---|---:|\n| その他・不明 | 17 |\n',
+            '- 念のため断っておく。処置群の重み1.8%の企業が減少の70%を占める。',
+            r'念のため、帰無仮説は $H_0: \beta=0$ である。',
+        ]
+        for source in examples:
+            with self.subTest(source=source):
+                cleaned, deleted = slop.delete_flagged(source, slop.delivery_policy())
+                self.assertEqual(cleaned, source)
+                self.assertEqual(deleted, [])
+        # Local static deletion of a filler opener must preserve the measured fact.
+        source = '念のため、雇用率は2ポイント低下した。'
+        cleaned, _ = slop.fix(source, 'draft.md', slop.delivery_policy())
+        self.assertEqual(cleaned, '雇用率は2ポイント低下した。')
+
+    def test_genre_and_parallel_facts(self):
+        source = '同じ期間の雇用率を比べる。\n\n- 処置群は65%である。\n- 比較群は60%である。'
+        self.assertNotIn('ja-list-length', {h['rule'] for h in slop.bullet_rhythm(source)})
+        self.assertNotIn('ja-list-length', {h['rule'] for h in slop.delivery_rhythm(source, 'draft.md')})
+        for short in ('標本は企業である。', '投資は増えた。資本費用は下がった。参入は増えた。'):
+            self.assertFalse({h['rule'] for h in slop.delivery_rhythm(short, 'draft.md')} &
+                             {'ja-short-run', 'ja-thin-sentence', 'ja-ending-run'})
+        self.assertFalse(slop.native_style_metrics('標本は企業である。', genre='paper')['applicable'])
+        text = '\n'.join(['著者は処置を受けた企業の投資額を比較群と比較した。'] * 20)
+        metrics = slop.native_style_metrics(text, genre='paper')
+        self.assertTrue(metrics['applicable'])
+        self.assertEqual(metrics['metrics']['author_opening']['denominator'], 20)
+        self.assertEqual(metrics['metrics']['passive_ending']['reference_rate'], 0.0788)
+        self.assertTrue(all(h['action'] == 'review' for h in slop.native_style(text)))
+        for genre in (None, 'memo', 'research_update', 'seminar'):
+            self.assertFalse(slop.native_style_metrics(text, genre=genre)['applicable'])
+        polite = text.replace('した。', 'しました。')
+        self.assertFalse(slop.native_style_metrics(polite, genre='paper')['applicable'])
+
+    def test_contextual_calques_preserve_literal_terms(self):
+        rid = 'ja-academic-margin-calque'
+        self.assertIn((rid, 'review'), candidates('雇用の変化は二つの余白で起きた。'))
+        for source in ('図の余白は20mmである。', '就業率と就業者の労働時間を比較する。',
+                       '労働供給の外延的調整と内包的調整を区別する。'):
+            self.assertNotIn((rid, 'review'), candidates(source))
+        rid = 'ja-academic-argument-metaphor'
+        self.assertIn((rid, 'review'), candidates('主張の背骨を作る。'))
+        self.assertNotIn((rid, 'review'), candidates('方程式の解の枝を求める。'))
+
+    def test_meaning_and_form_are_distinct(self):
+        # The two answers fit different requests, independent of keyword counts.
+        # A reader chooses the result for the investment question and the count
+        # for the completion question; neither requires a new fixed heading.
+        result = '設備投資額は6%増えた。既存企業の設備更新が増加の大半を占める。'
+        completion = '図を3枚保存した。'
+        for answer in (result, completion):
+            self.assertFalse(slop.reply_structure(answer, '結果を教えてください。'))
+        self.assertIn('reply-restatement', {h['rule'] for h in slop.reply_structure(
+            'ご質問は投資額が変わったかです。', '投資額が変わったか。')})
+        self.assertIn('reply-recap', {h['rule'] for h in slop.reply_structure(
+            result + '\n\n' + result, '投資額が変わったか。')})
+        self.assertNotIn('reply-recap', {h['rule'] for h in slop.reply_structure(
+            result + '\n\nまとめると、投資額の増加は6%だが、新設企業の参入は減った。',
+            '投資額が変わったか。')})
+        long_reply = '\n\n'.join([result] + [f'第{i}地域の基準年の投資には地域差がある。' for i in range(80)] + [result])
+        self.assertGreater(len(long_reply), 1200)
+        self.assertIn('reply-recap', {h['rule'] for h in slop.reply_structure(long_reply, '投資額が変わったか。')})
+
+    def test_semantic_review_does_not_overwrite_artifact(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            artifact = root / 'draft.md'
+            source = '念のため、投資は2%増加した。'
+            artifact.write_text(source, encoding='utf-8')
+            body = '念のため断っておく。\n投資は2%増加した。'
+            cleaned, reports = slop.fix_deliverables(body, root / 'answer.md', [artifact])
+            self.assertEqual(cleaned, body)
+            self.assertEqual(reports[0]['deletion']['deleted'], ['念のため断っておく。'])
+            self.assertEqual(artifact.read_text(encoding='utf-8'), source)
+            self.assertEqual(reports[1]['artifact_update']['after'], '投資は2%増加した。')
+            prior = {str(root / 'answer.md'): reports[0]['deletion']}
+            _, (report,) = slop.fix_deliverables(body, root / 'answer.md', previous=prior)
+            self.assertIn('prose-paraphrase-return', {h['rule'] for h in report['review']})
+            self.assertNotIn('prose-paraphrase-return', {h['rule'] for h in report['flagged']})
+            # The reappearance of relevant data (or a different quantity) is
+            # not evidence of a repetition merely because content words recur.
+            previous = {'deleted': ['家計の消費は1%増加した。'], 'retained': []}
+            self.assertFalse(list(slop.returned_sentences('家計の消費は2%増加した。', previous)))
+
+    def test_finish_reuses_read_only_editorial_review(self):
+        source = '## 結果\n\n設備投資はどの余白で増えたか。\n\n- **初年度**：資本費用\n- **翌年度**：設備更新\n'
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'memo.md'
+            project = slop.resolve(folder)
+            explicit = slop.review_report(source, path, project, genre='memo')
+            cleaned, (report,) = slop.fix_deliverables(source, path, genre='memo', project=project)
+            self.assertEqual(cleaned, source)
+            self.assertEqual(explicit['candidates'], report['editorial_review']['candidates'])
+            self.assertEqual(explicit['excluded'], report['editorial_review']['excluded'])
+            observed = {h['rule_id'] for h in explicit['candidates'] if h['action'] == 'review'}
+            self.assertTrue(observed)
+            self.assertTrue(observed.isdisjoint(h['rule'] for h in report['flagged']))
+            # A long manuscript still gains a recap candidate from the
+            # Japanese argument review, without changing the scope of the
+            # legacy short-summary-heading observation.
+            finding = '企業の設備投資は前年に比べて6%増加した。'
+            middle = '\n\n'.join(f'第{i}地域で観測した経済活動は季節ごとに異なる。' for i in range(100))
+            long_memo = finding + '\n\n' + middle + '\n\n## まとめ\n\n' + finding
+            self.assertGreater(len(long_memo), 2000)
+            long_review = slop.review_report(long_memo, path, project, genre='memo')
+            self.assertIn('ja-summary-restatement', {h['rule_id'] for h in long_review['candidates']})
 
 
 if __name__ == '__main__':

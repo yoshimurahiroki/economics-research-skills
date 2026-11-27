@@ -5,7 +5,7 @@ Use the concrete session supplied by the hook. Finish cleans the answer and file
 
 # <topic>
 
-Keep headings and labels. Use compact entries and source tags: [user], [context: path], [knowledge: ID], [literature: source], [data: path], [assumption]. Leave optional fields blank. Requested work selects the analysis. Section 6 supplies the derived judgment to WRITING.
+Keep headings and labels. Use compact entries and source tags: [user], [context: path], [knowledge: ID], [literature: source], [data: path], [assumption]. Leave optional fields blank. Requested work selects the analysis. Section 6 supplies the derived judgment to WRITING. Use the fields relevant to the requested analysis: a fixed value uses its saved source and specification, a nonquantitative or theoretical judgment uses its determining comparison or derivation. Use Magnitude for a quantitative interpretation; for a mechanism question, compare each candidate prediction with the observed outcomes.
 
 For a formulation task, set `Formulation: active` before G0. Save one JSON object on each G0–G11 line in its section. Use the [field guide](../skills/econ-design/references/formulation.md) at the current stage.
 
@@ -23,7 +23,7 @@ Next action:
 Decision maker:
 Decision:
 Actors and objectives:
-Stake:
+Stake: (economic or research consequence of the answer)
 Facts and magnitudes: (cite the sources for the adopted facts and decision)
 Context consulted:
 G0:
@@ -33,7 +33,7 @@ G1:
 
 Choices, constraints, information:
 Change under study:
-Question: (state the adopted question and cite the request or exploration record)
+Question: (cite the request or exploration record; state the reader's question, initial answer in terms of the target, comparison, result and meaning; update it from the evidence)
 Upstream alternative (active R1 depth flag):
 G2:
 G3:
@@ -47,7 +47,7 @@ Knowledge units: (cite the units used and state their mechanism in the predictio
 Candidate models and fit to the case:
 Structural comparison (changed economic premise):
 Key condition (first-order, incentive, equilibrium):
-Prediction and competing prediction:
+Prediction and competing prediction: (actor, choice, changed constraint or information, predicted outcome; when a rival matters, record common and contrasting observations and the result or source that measures them)
 G7:
 G8:
 G9:
@@ -63,18 +63,18 @@ G11:
 
 ## 5. Execution
 
-Commands run and saved result files: (cite the inputs and run and give the saved result path or ID)
+Commands run and saved result files: (cite the inputs and run, each result path or ID and adoption decision; identify the current adopted result and its definition for section 6)
 Checks (convergence, nesting, diagnostics):
 
 ## 6. Interpretation and decision
 
-Result against the predictions: (both observations, their outcomes, the determining mechanism and the saved result that supports Decision)
-Magnitude:
+Result against the predictions: (cite the adopted result and its stage 4 specification; state the comparison, actors or observations, population, period, unit, evidence type and economic reason. For consequential alternative mechanisms, record the supported, contradicted and observationally equivalent predictions.)
+Magnitude: (value and unit against the sourced baseline, counterfactual, threshold or relevant range; retain the adopted precision and conditions when they determine the judgment)
 Specification changes:
-Decision: (adopted action, estimate or verdict and derived reason)
-Switches when: (changed setting and action)
+Decision: (answer the original question with the adopted claim, action, estimate or verdict and its determining evidence and economic reason)
+Switches when: (when relevant, changed setting, induced response and different action)
 Measure first:
-Objections and answers:
+Objections and answers: (when a consequential rival or objection exists, its contrasting prediction, evidence and effect on the claim)
 Actions (owner, date):
 
 ## 7. Expression

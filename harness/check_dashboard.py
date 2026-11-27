@@ -266,11 +266,19 @@ def fixtures(page, source, payload):
     yield 'R9', 'empty-title', source_edit(page, empty_title, result=True)
     for name, probe in [
         ('P4','統計的に有意な上昇が見られた。'),
-        ('ja-ending-run','取込処理を追加した。キーの検査を照合した。標本の脱落数を更新した。'),
-        ('ja-noun-chain','取込・キー・標本・結合・縦横変換・文字列操作の不足行を実装した。'),
-        ('ja-short-run','賃金が上がる。雇用が減る。物価も動く。'),
+        ('ja-affirmative-predicate','取込・キー・標本・結合・縦横変換・文字列操作の不足行を実装した。'),
     ]:
         yield 'R10', name, page.replace('</main>', f'<p>{probe}</p></main>', 1)
+    # Rhythm findings are editorial candidates. A tampered frame still fails R6.
+    for name, probe in [
+        ('ja-ending-run','取込処理を追加した。キーの検査を照合した。標本の脱落数を更新した。'),
+        ('ja-noun-chain','家計・所得・雇用・資産・消費・貯蓄の各変数を調べた。'),
+        ('ja-short-run','賃金が上がる。雇用が減る。物価も動く。'),
+    ]:
+        hits = dashboard.slop.ja_rhythm(probe, include_review=True)
+        assert any(hit['rule'] == name and hit.get('action') == 'review' for hit in hits), hits
+        dashboard.prose_gate([probe])
+        yield 'R6', name, page.replace('</main>', f'<p>{probe}</p></main>', 1)
     for name, mutation in [
         ('unknown-property', lambda s: s.update(extra='x')),
         ('duplicate-panel', lambda s: s['panels'].append(s['panels'][0])),

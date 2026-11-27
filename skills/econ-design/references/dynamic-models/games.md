@@ -30,22 +30,26 @@ These routines implement the stated models. The general finite-state game NFXP a
 - Two firms observe last period's activity `s=(s₁,s₂)` and independently choose current activity `a=(a₁,a₂)` simultaneously after receiving independent private type-I extreme-value shocks.
 - Next period's state is `a`.
 - Firm `i` earns `a_i(A-Ba_j)-K a_i(1-s_i)`.
-- Discounting, shock normalization and zero-logit starting values select the recorded stationary Markov equilibrium.
+- Discounting and shock normalization are fixed. The solver's zero-logit starting point defines a numerical equilibrium selection. To interpret the result as a prediction for the observed economy, specify how the data and intervention select an equilibrium.
 - For each candidate policy, policy evaluation solves `V_i = (I-βP)^-1(r_i+H_i)` where `P` is the induced joint-action transition and `H_i` is the firm's binary entropy.
 - A root solver equates each firm's policy to the logit of its two expected action values, integrating over the rival's contemporaneous policy.
 - The saved policy residual evaluates this original best-response condition.
 
 - The runner estimates state-specific choice probabilities from the supplied panel and forms alternative policies by adding each listed constant to one firm's log odds at every state while holding its rival's estimated policy fixed.
+- A common unobserved market type differs from independent private shocks to choices. Identify type-specific policies and transitions using within-market repeated observations and variation between markets, with restrictions on the mixture and its initial distribution. The implemented game has no latent market types; use a specialized estimator when such heterogeneity is required.
 - The other payoff parameters, discount and transition are fixed at their declared values.
 - The implementation evaluates equilibrium and alternative discounted values by the exact finite-state Markov equation.
 - For every firm, initial state and deviation, optimality implies `V_i(p)-V_i(p_i',p_j) ≥ 0`; the estimation criterion sums squared negative parts of these gains.
 - They are affine in entry cost.
 - The saved `sample_inequality_set` is their exact intersection with the declared cost bounds, and the displayed representative cost is its midpoint when the intersection is nonempty.
 - When it is empty the representative minimizes the criterion.
-- This finite-deviation BBL-style estimator reports the sample inequality set; statistical inference for the set requires a separate sampling procedure.
+- The finite-deviation BBL-style estimator evaluates two binary policies, four states and a finite collection of shifts using exact Markov values. For continuous actions, specify the conditional action distribution, private information, transitions and economically admissible deviations; use a specialized forward-simulation implementation of policy values and deviation gains. Optimality over the implemented deviations is weaker than optimality over every feasible policy.
+- The sample inequality set and its representative describe the observed sample. At the final inference stage, select a confidence procedure according to the desired coverage: pointwise coverage of each true parameter or simultaneous coverage of the entire identified set. The sample set and its midpoint have neither guarantee.
 - The result retains the input identity, estimated probabilities, deviations and gains.
-- The policy scenario recomputes the equilibrium after changing entry cost.
-- The runner also re-solves both equilibria at the EPL entry-cost estimate; values sum firms' expected discounted payoffs with normalized private shocks.
+- Specify `options.estimation_method="bbl"` (or `"moment_inequalities"`) for the finite-deviation estimator, or select one of the sequential estimators below. The default is EPL. To compare methods explicitly, supply the other names in `comparison_methods`; for example, EPL with `["npl","slc","bbl"]` executes the former four-method comparison.
+- The primary estimate determines the entry cost for both baseline and changed equilibria. With BBL, the scenario evaluates the sample set's midpoint or the minimum-violation representative when the sample set is empty; `counterfactual_parameter` records this status and the two costs. This representative effect is not a bound for the entire set. For a set-wide policy claim, solve the adopted equilibria over the identified set and report the resulting range.
+- The runner saves the primary method and actual comparison methods in `fullresults` and `computation`. Estimates from BBL and sequential methods retain separate `bbl` and `sequential` fields when those methods run.
+- Initial-state weights and horizon determine the private-value comparison. Set `options.initial_state_distribution` in state order, giving weights that sum to one. The default puts mass one on the empty state. `initial_state_comparison` preserves weights, horizon and baseline and changed summed private values.
 
 ## Sequential estimation under game equilibrium
 
@@ -54,7 +58,8 @@ These routines implement the stated models. The general finite-state game NFXP a
 - The data criterion is the negative sum of the two firms' conditional binary log likelihoods, evaluated on observed states and actions.
 - Entry cost is estimated while the discount factor, profit, competition and transition are fixed.
 - The initial iterate uses the empirical state-specific choice probabilities.
-- Every method uses the same bounded scalar likelihood optimization and saves its iteration trace.
+- Pool observations across markets and dates when they share one stationary equilibrium policy, or specify an identified mixture of equilibria. A pool of distinct equilibrium policies is not generally an equilibrium policy. Use states visited with sufficient frequency for the first-stage choice probabilities. The implemented sequential estimators use the common empirical policy and require positive counts of both actions at every firm-state.
+- Every selected method uses the same bounded scalar likelihood optimization and saves its iteration trace.
 
 - Sequential pseudo-likelihood (NPL) holds the current policy fixed while maximizing the likelihood at `Ψ(x_k,K)`; it then sets `x_{k+1}=Ψ(x_k,K_{k+1})`.
 - EPL instead uses the Newton-corrected mapping `N(x_k,K)=x_k-G_x(x_k,K)^-1G(x_k,K)` in the likelihood and updates `x_{k+1}=N(x_k,K_{k+1})`.
@@ -62,7 +67,8 @@ These routines implement the stated models. The general finite-state game NFXP a
 - The routines use the existing numerical adapter to official `scipy.differentiate.jacobian` for the central-difference policy Jacobian, record the condition number of `G_x`, and require convergence of both cost changes and the original equilibrium equation.
 - The saved pseudo-score checks the NPL fixed-point first-order condition.
 - The constrained score uses `dx/dK=-G_x^-1G_K` and checks the original equilibrium-constrained likelihood for EPL and SLC.
-- Each method selects the local equilibrium reached from the empirical initial policies and recorded cost starting point.
+- Each sequential method selects the local fixed point reached from the empirical initial policies and recorded cost starting point. The result also saves the spectral radius of the derivative of the policy response with entry cost fixed. Radius below one is a local stability condition for the fixed-cost policy iteration; it does not guarantee convergence of the joint parameter-policy iteration or identify the equilibrium from data.
+- For locally unstable NPL responses or distinct roots from different starts, choose an equilibrium-constrained likelihood or a Newton/linearized estimator (EPL/SLC) when its Jacobian is nonsingular and its identifying conditions hold. Check the resulting equilibrium residual and constrained likelihood score. A converged NPL pseudo-likelihood fixed point may differ from a constrained likelihood optimum. Match numerical equilibrium selection to the specified data-generating and counterfactual selection.
 
 ## Capacity and product choice game
 
@@ -78,4 +84,4 @@ These routines implement the stated models. The general finite-state game NFXP a
 - The output records all 32 firm-state policies, transition matrix, values, the original policy and Bellman residuals and the selection start.
 - Observed joint state/action panels identify investment cost through a nested likelihood with the other primitives fixed.
 - The solver records local choice information, response rank, likelihood score and original equilibrium residuals.
-- The scenario solves the game again at the fitted cost and after its specified change, and compares total private value from the empty market.
+- The scenario solves the game again at the fitted cost and after its specified change. Name the initial distribution of the 16 joint states and the horizon for the policy comparison. The runner's stationary values are infinite-horizon; `options.initial_state_distribution` supplies the probability vector in state order, with the empty market as the default. It records weighted total private values in `initial_state_comparison` and retains the original empty-market values. The value change for an empty market need not equal that for existing capacity and products.

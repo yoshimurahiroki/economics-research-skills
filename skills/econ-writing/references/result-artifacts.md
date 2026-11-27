@@ -21,18 +21,19 @@ Contents:
 
 ## Research memos and paper exhibits
 
-The Markdown research memo uses the following defaults:
+Use [W1–W2](paper-workflow.md#w1-argument-sheet) to choose the research answer, its importance for the reader, decisive evidence and defining conditions. The Markdown research memo opens with that answer and the comparison and magnitude; order the remaining sections by what the reader needs to understand the result, its mechanism and implication. State a finding in each heading or its lead sentence. Use slide bullets for parallel facts, and prose for dependent steps of the argument.
 
-- Write the main text as slide bullets. State the finding first and give the comparison, magnitude and economic interpretation in the bullets that follow.
-- Present explanatory tables in concise Japanese and empirical result tables and figures in English, using economics journal conventions.
-- Give a concrete example of the observation unit (e.g., Cook County, Illinois, or ZIP code 60601) and identify the sample, period, outcome units and inference method for each exhibit.
-- Present event studies and group trends in level and log panels with one saved confidence interval per plotted estimate and line styles and markers readable in black-and-white print.
+Select exhibits from the adopted main-text results in A5 of the [analysis sequence](../../econ-data/references/workflow.md#six-stages-of-data-analysis). A6 adds the inference and minimum robustness needed by those claims. Record each claim and exhibit ID, placement and adoption reason in the existing storyline and exhibit plan. The decisive comparison and the competing result that changes its interpretation belong together in the body. Explain why a supporting result matters where the reader needs it, place additional evidence needed for the argument in the appendix, and retain other runs and unused specifications in the work record. Follow the requested level of detail and preserve the complete saved results.
 
-Select the result files that answer the adopted storyline. Use the existing result registration and provenance paths for registered displays. For a saved CSV or TSV, the following templates produce paper exhibits directly from its rows. Keep the source result and its definitions alongside the published exhibit. Give every display label, caption and note in English. Set the confidence interval label to its actual level and type, such as `95% simultaneous CI`.
+- Present explanatory tables in concise Japanese and empirical result tables and figures in English, using economics journal conventions. Give a concrete example of the observation unit (e.g., a named municipality in the sample or its geographic code) and identify the sample, period, outcome units and inference method for each exhibit.
+- Choose the display to answer its comparison question. Give the decisive result the greatest visual prominence; put competing scales and identifying conditions near the result whose interpretation they change. Select each panel for its role in the argument and its legibility in the medium.
+- For event studies and group trends, the level and log panels are the default when both scales have economic meaning. Use an appropriate saved scale in displays of outcomes such as percentage-point employment effects or other outcomes defined in levels. Draw one adopted interval per plotted estimate; different specifications or inference sets retain their own series or panels. Use line styles and markers readable in black-and-white print.
+
+Use the existing result registration and provenance paths for registered displays. For a saved CSV or TSV, the following templates produce paper exhibits directly from its rows. Keep the selected source result and its version and definitions alongside the exhibit. Give every display label, caption and note in English. Use the paper profile's noun-phrase caption and explain the decisive contrast in the adjoining text or a concise note. Set the confidence interval label to its actual level and type, such as `95% simultaneous CI`.
 
 ### Paper tables
 
-[paper_table.py](../templates/paper_table.py) produces a Markdown table and a LaTeX table with booktabs rules from the same input. Each row in the input identifies a term and a model. The first appearance of each term and model sets the displayed order.
+[paper_table.py](../templates/paper_table.py) produces a Markdown table and a LaTeX table with booktabs rules from the same input. Each row in the input identifies a term and a model. The first appearance of each term and model sets the displayed order. Arrange the selected rows by the comparison in the adopted storyline: primary estimates first, nearby alternatives that change their interpretation, then supporting results at the appropriate location. For registered regression displays, use the existing `term_order`, `model_order` and panel settings. Keep the original result IDs, values, intervals, missing cells and units attached to each row and column.
 
 | Column | Saved value |
 | --- | --- |
@@ -63,7 +64,7 @@ pixi run --locked python skills/econ-writing/templates/paper_table.py analysis/a
   --note "County-year observations; standard errors clustered by state."
 ```
 
-The command writes `outputs/table-att.md` and `outputs/table-att.tex`. Load `booktabs` in the LaTeX preamble. The table's caption, notes and model labels supply the outcome scale, units, sample and inference definition.
+The command writes `outputs/table-att.md` and `outputs/table-att.tex`. Load `booktabs` in the LaTeX preamble. The table's caption, notes and model labels supply the outcome scale, units, sample and inference definition. Put the relevant sample, comparison, denominator, weight, period and inference definition at the start of the notes when needed to read the table. Give technical reproduction details a reference to the corresponding source or work record.
 
 ### Paper figures
 
@@ -77,7 +78,7 @@ The command writes `outputs/table-att.md` and `outputs/table-att.tex`. Load `boo
 | `estimate` | Estimate or group mean on the saved scale |
 | `ci_low`, `ci_high` | Endpoints of one saved interval, or two empty cells for a descriptive point |
 
-Supply both scales from the producing analysis. A row with empty estimate and interval cells marks an unestimated period and starts a gap in the plotted line. The figure draws the stored intervals and retains each series' line style and marker across panels. In event-study figures, the horizontal reference line is zero and the vertical event line defaults to event time zero. Supply the event time used in the result. For group trends, the horizontal axis defaults to calendar year.
+Supply both scales from the producing analysis for this two-panel template. When the question calls for a single saved scale, or when the level measure defines the comparison, use the existing [saved-coordinate renderer](#publish-figures-from-saved-coordinates) with that scale. Preserve the original estimates and interval endpoints in each specification, and identify different specifications or sensitivity assumptions through their series or panels. A row with empty estimate and interval cells marks an unestimated period and starts a gap in the plotted line. The figure draws the stored intervals and retains each series' line style and marker across panels. In event-study figures, the horizontal reference line is zero and the vertical event line defaults to event time zero. Supply the event time used in the result. For group trends, the horizontal axis defaults to calendar year.
 
 Example input (illustrative quarterly event-study estimates):
 
@@ -92,8 +93,8 @@ log,0,ATT,-0.01,-0.03,0.01
 ```sh
 pixi run --locked python skills/econ-writing/templates/paper_figure.py analysis/event.csv \
   --output outputs/figure-event --kind event-study --event-time 0 \
-  --xlabel "Quarters since ruling" --level-label "Prescriptions per 1,000 residents" \
-  --log-label "Log prescriptions" --interval-label "95% simultaneous CI"
+  --xlabel "Quarters since reform" --level-label "Employment per establishment" \
+  --log-label "Log employment" --interval-label "95% simultaneous CI"
 ```
 
 Use `--kind group-trends --xlabel Year` for saved means by group and time. The command writes the figure to `outputs/figure-event.pdf` and `outputs/figure-event.png`. Give the population, period, weights and inference method in the accompanying figure caption.
@@ -102,13 +103,23 @@ Use `--kind group-trends --xlabel Year` for saved means by group and time. The c
 
 Apply [WRITING](../../../runtime/WRITING.md) to every prose and visual choice. Existing technical interfaces and scientific results below remain in force.
 
-Use the [genre registry](../../../registry/genre_structures.json) for exhibit roles and quantity placements. Assign each quantity a main placement and record the role of each re-display. Use a title, caption, display note or surrounding text for comparisons that need a consult. Table orientation, column count and specification marks follow the selected outlet.
+Use the [genre registry](../../../registry/genre_structures.json) for exhibit roles and quantity placements. Assign each quantity a main placement and record the role of each re-display. Repeat a value in the body, title, exhibit or caption when the new placement provides a needed comparison, benchmark or interpretation. Order rows, columns and panels by the role of each result in the argument, keeping the saved scientific quantities and definitions intact. Table orientation, column count and specification marks follow the selected outlet.
 
-- For an analytical result used in a consequential economic claim, complete the economist's procedure's result interpretation at its existing research owner.
+For each consequential claim, use the existing result interpretation at its research owner to establish the argument:
+
+1. Name the quantities or propositions being compared, their populations, units, periods, weights and what the design or proof establishes. Explain the economic difference for comparisons across objects or definitions.
+2. Compare the magnitude with the benchmark, counterfactual or decision threshold. Interpret the interval or identified set's endpoints using their own assumptions; an interval spanning zero can admit large gains or losses. For example, with an estimated employment effect of +2 percentage points and a 95% CI of [-1, 5] pp, the upper endpoint falls below a six-point policy threshold under the identifying conditions.
+3. Explain whose constraint, incentive or choice generates the result. In a theoretical result, show the decisive inequality, equilibrium comparison and boundary; in measurement, trace the sample, denominator and aggregation; in structural results, trace choices through equilibrium, welfare and distribution.
+4. Give the most consequential competing explanation, the different observation it predicts and the evidence that differentiates the explanations. Report the model's prediction as a prediction, observations as evidence of their comparison, and an identified mechanism with the separate evidence that identifies it.
+5. Derive the claim and the economic or research decision it changes. Reopen the research judgment when evidence needed for that decision is missing.
+
+Use the necessary steps in the result interpretation and present the ones that determine the conclusion in the memo, discussion or slide. Write an explanation from evidence to inference using the current claim and saved facts. Choose headings by the relations the reader needs. Keep the scientific conditions and precision beside the conclusions they define.
+
+- Complete the economist's procedure's result interpretation before registering a consequential analytical claim.
 - Register the saved report with `sources[].metadata.result_interpretation={"path":...,"sha256":...}` in this artifact specification.
 - Registration checks its exact result and specification hashes, retains the judgment reference with the existing producer and carries it into Gallery links.
 - An interpretation for different result bytes is rejected.
-- Display edits retain numerical rows and existing prose; internal judgment fields remain internal.
+- Display edits retain numerical rows and existing prose; internal judgment fields remain internal. A change in the claim or its conditions calls for updated interpretation and the dependent public text.
 - Reuse a matching adopted interpretation directly.
 
 - The artifact operations extend `harness/research_evidence.py` and generate a manifest for the existing `harness/research.py` DAG.
@@ -134,7 +145,7 @@ Completion is the projected draft and its `ers-scalar-trace-v1` record: source i
 
 ## Save displays at analysis or registration
 
-1. **Routed result → display metadata.** Save supported claims in `metadata.public_claims`; retain assumptions, restrictions, missingness, failures and notes in `metadata.internal`. Keep the complete scientific result and existing diagnostic fields at their original owner. Each public claim names its quantity with the population, period and units that define it and carries its numerical uncertainty; apply [WRITING](../../../runtime/WRITING.md) to its expression.
+1. **Routed result → display metadata.** Save supported claims in `metadata.public_claims`; retain assumptions, restrictions, missingness, failures and notes in `metadata.internal`. Carry the scientific conditions that define the displayed claim into the public claim, accompanying text or caption; Reserve run and diagnostic records for the internal metadata. Keep the complete scientific result and existing diagnostic fields at their original owner. Each public claim names its quantity with the population, period and units that define it and carries its numerical uncertainty; apply [WRITING](../../../runtime/WRITING.md) to its expression.
 2. **Saved precision measures → renderer.** `metadata.uncertainty` selects numerical cells by zero-based `row`, `columns`, `kind`, quantity `label` and `unit`. Use `se` or `p_value` with one column; p values use the dimensionless unit `"1"`. Use `confidence_interval` or `credible_interval` with two ordered endpoint columns and the saved fractional `level`. Example: `{"kind":"confidence_interval","row":0,"columns":["ci_low","ci_high"],"label":"Employment","unit":"pp","level":0.95}` renders `Employment: 95% CI [-1, 5] pp` from those saved cells. The renderer preserves signs and zeros and applies the saved column formats. Existing numerical rows and confidence-set displays retain their source definitions, with nulls, disconnected components and unbounded sets preserved.
 3. **Selected display → public artifact.** Gallery formats those fields as `public_text` for HTML, Markdown, LaTeX, plots and meeting consumers. Selection retains scientific metadata and internal records for writing; public renderers use the explicit projection. Register metadata changes through the existing result-registration path and regenerate affected assets. Review titles, labels and claims against WRITING and the selected population, period, unit and result. Associate each claim and label with a consulted corresponding original and the saved cells, and adapt the form to the target.
 - Public claims record the complete saved display.
@@ -514,6 +525,7 @@ Consult the [interface](result-artifacts.md#interface-default-latex-family) for 
 - That adopted hash pins the selected input.
 - Preserve the actual source result and execution record when establishing that historical correspondence.
 
+- Choose the artifact's selected rows, panels and sources by the claim and adoption reason. Reuse the registered values for a different display order, orientation or level of detail. Trace each displayed value, interval, denominator and scientific definition to its original saved result ID and current version.
 - The normalizer registers every finite `{value,unit}` in `statistics`, names coefficients, standard errors, saved p values, saved interval limits and observation counts, and retains the complete source result.
 - It preserves null entries as null.
 - Generic saved intervals use `confidence_lower.TERM` and `confidence_upper.TERM`; explicitly saved 95% intervals retain `confidence_95_lower.TERM` and `confidence_95_upper.TERM`.
@@ -580,7 +592,7 @@ Consult the [interface](result-artifacts.md#interface-adopt-an-artifact-specific
 - An anchor accepts an optional evidential `role` such as population, identification, assumption, result or counterevidence.
 - A claim's `bindings` list refers to the existing `numbers`, `models` or `mappings` IDs; the packet draws its result values, producing inputs and code spans from that list.
 - `bind` checks their existing units, identities, formatted values, original equations and residuals.
-- Multiple anchors and bindings establish their separate roles; the owner judges the resulting inference.
+- Multiple anchors and bindings establish their separate roles; the owner judges the resulting inference. Compare the actual passage, theorem or exhibit with the adopted claim and the result interpretation in Artifact scope. Judge the magnitude and its comparison, the economic mechanism supported by the evidence, the decisive competing explanation and its implication for the research decision. Inspect how changing a material identifying condition or population changes the conclusion. Preserve the conditions and precision; a source or quantity match establishes correspondence, while the assessment records the owner's judgment about the inference.
 
 - Select `coverage.claims:true` when the request requires automated claim-coverage inspection.
 - `claim_coverage` then locates citation, quantitative, inference, causal and theoretical sentence candidates within `coverage.spans`, with the manuscript as the default scope.
@@ -593,7 +605,7 @@ Consult the [interface](result-artifacts.md#interface-adopt-an-artifact-specific
 - A requested review round adds a `review` object to the same contract. Economic assessment follows econ-review to reduce sufficient premises and strengthen the conclusion for its fixed target and evidence; record the derivation and economic implications in the existing rationale, prioritizing impact. Revision requirements follow the evident-error criterion in ECONOMIST Economic priority. A newly authorized review objective starts a new assessment with its stated criteria.
 - Its initial `criteria` are nonempty `{id,text}` rows.
 - The owner's `assessment` has a `reviewer` and `findings`; each finding retains `id`, `claim_id`, `criterion_id`, `decision` (`supported`, `revision-required`, `unresolved` or `removed`), `rationale` and nonempty hash-pinned file `references`, with an optional exact `span`.
-- Revised text has exact manuscript spans in `changes`.
+- Revised text has exact manuscript spans in `changes`. For substantive repairs, give the actual passage or frame, evidence, effect on the reader’s judgment and the warranted revision in the existing finding rationale. Resolve a disputed claim at its existing research owner before changing its scientific content.
 - The resulting `reviewed` record means that the supplied evidence assessment covers its selected claims; its findings can still require repairs.
 - Certification and release require their own authority.
 

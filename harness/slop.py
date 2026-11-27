@@ -712,7 +712,7 @@ class AcademicLexicalContext:
             group = 'md' if heading.group('md') is not None else 'tex'
             a, b = heading.span(group)
             if a <= start and end <= b:
-                title = title.strip().strip('#').strip()
+                title = title.strip().strip('#').strip().strip('*_').strip()
                 clean = structure_title(title)
                 allowed = structural_headings(self.genre_info()['genre'], self.required_headings, self.selection)
                 if clean in allowed or clean in ('introduction', 'はじめに', 'introduction and background'):
@@ -745,6 +745,28 @@ class AcademicLexicalContext:
             return None
         if selector == 'heading':
             return self.heading_reason(start, end)
+        if selector == 'conversation_caveat':
+            # A requested title or a real research section may name the
+            # conditions governing its claim. The conversational filler rule
+            # applies to empty declarations, not the section title itself.
+            # The dictionary's anchored heading rule includes the Markdown
+            # marker and sometimes bold delimiters, not just the visible title.
+            line_start = self.source.rfind('\n', 0, start) + 1
+            line_end = self.source.find('\n', end)
+            line_end = len(self.source) if line_end < 0 else line_end
+            heading = ACADEMIC_HEADINGS.match(self.source, line_start, line_end)
+            if heading:
+                span = heading.span('md' if heading['md'] is not None else 'tex')
+                reason = self.heading_reason(*span)
+            else:
+                reason = self.heading_reason(start, end)
+            if reason == 'required or standard section heading':
+                return reason
+            if reason != 'not a section heading' and self.genre_info()['genre'] in (
+                    'paper', 'memo', 'reading_notes', 'proposal', 'institution_note',
+                    'referee_report', 'referee_correspondence', 'research_update'):
+                return 'research section title; review its actual evidence and conditions'
+            return None
         left, right, sentence = self.sentence(start, end)
         before, after = self.visible[left:start], self.visible[end:right]
         hit = self.source[start:end]
@@ -874,14 +896,14 @@ def semantic_matches(source, rules, spans, *, genre=None, required_headings=(), 
                     continue
             hits.append((rule, match, start, end))
     specific_starts, specific_ends = [], []
-    for start, end in sorted((a, b) for rule, _, a, b in hits if rule['category'] != 'negation'
+    for start, end in sorted((a, b) for rule, _, a, b in hits if rule.get('category') != 'negation'
                              and not rule.get('academic_context')):
         if not specific_ends or end > specific_ends[-1]:
             specific_starts.append(start)
             specific_ends.append(end)
     for rule, match, start, end in hits:
         index = bisect_right(specific_starts, start) - 1
-        if rule['category'] == 'negation' and index >= 0 and end <= specific_ends[index]:
+        if rule.get('category') == 'negation' and index >= 0 and end <= specific_ends[index]:
             continue
         yield rule, match
 
@@ -1252,11 +1274,11 @@ def prose_exemptions(source, policy, *, inspect=False, project=None, genre=None,
     registered = whitelist_patterns()
     patterns = {rule['id']: list(registered[rule['id']]) for rule in policy['rules']
                 if rule['id'] in registered
-                and (rule['action'] == 'flag' or rule.get('delivery_action') == 'flag'
+                and (rule['action'] in ('flag', 'review') or rule.get('delivery_action') in ('flag', 'review')
                      or rule.get('academic_context'))}
     for rule in policy['rules']:
         if ('review_exempt' in rule and
-                (rule.get('academic_context') or (inspect and rule['action'] == 'review'))):
+                (rule.get('academic_context') or rule['action'] == 'review')):
             patterns.setdefault(rule['id'], []).append(re.compile(rule['review_exempt'], re.I))
     exemptions = {}
     if patterns:
@@ -1332,11 +1354,13 @@ def lexicon_matches(source, policy, action=None, *, spans=None, genre=None, requ
                                          styles[lang], indices[lang], kinds[lang])
 
 
-def prose_problems(source, policy=None):
+def prose_problems(source, policy=None, *, project=None, genre=None, profile=None, field=None,
+                   required_headings=(), selection=None):
     policy = delivery_policy() if policy is None else policy
     return [{**row(rule['id'], line_number(source, left), source[left:right]),
              **({'advice': rule['advice']} if 'advice' in rule else {})}
-            for rule, match in prose_matches(source, policy)
+            for rule, match in prose_matches(source, policy, project=project, genre=genre, profile=profile,
+                                             field=field, required_headings=required_headings, selection=selection)
             if rule['action'] in ('flag', 'replace', 'delete')
             for left, right in [match_span(rule, match)]]
 
@@ -1349,7 +1373,15 @@ def reply_overlap(text, other, *, minimum=12, threshold=.8):
     return len(active) >= minimum and len(active & grams(other)) / len(active) >= threshold
 
 
+RECAP_OPENER = re.compile(r'^(?:まとめると|要するに|結論をまとめると|in summary\b|to sum up\b)[、，,：:\s]*', re.I)
+
+
 def reply_structure(source, prompt):
+    """Flag confirmed prompt restatement or repetition, not a new conclusion.
+
+    The same check can be used for conversations of any length. It does not
+    decide whether a required paper or report section is sufficiently argued.
+    """
     visible = fenced_prose(source)
     prose = [(i, line.strip()) for i, line in enumerate(visible.splitlines(), 1)
              if line.strip() and not line.lstrip().startswith(('#', '|', '>'))]
@@ -1357,6 +1389,14 @@ def reply_structure(source, prompt):
         return []
     first_number, first_line = prose[0]
     first = re.split(r'[。！？!?]|\.(?=\s|$)', first_line, maxsplit=1)[0]
+    problems = []
+    if re.match(r'ご質問は|質問の趣旨は|you (?:asked|are asking)\b|the question is whether\b', first, re.I) or (
+            not re.search(r'\d|採用|増え|減る|を選ぶ|recommend|adopt|fell|rose', first, re.I)
+            and reply_overlap(first, prompt)):
+        problems.append(row('reply-restatement', first_number, first))
+
+    # Compare the final prose paragraph with all preceding sentences. If the
+    # reply consists of one paragraph, test its final sentence instead.
     lead = prose[-1][0]
     for index in range(len(prose) - 1, 0, -1):
         if prose[index][0] - prose[index - 1][0] > 1:
@@ -1364,16 +1404,18 @@ def reply_structure(source, prompt):
         lead = prose[index - 1][0]
     last = ' '.join(line for number, line in prose if number >= lead)
     previous = ' '.join(line for number, line in prose if number < lead)
-    problems = []
-    if re.match(r'ご質問は|質問の趣旨は|you (?:asked|are asking)\b|the question is whether\b', first, re.I) or (
-            not re.search(r'\d|採用|増え|減る|を選ぶ|recommend|adopt|fell|rose', first, re.I)
-            and reply_overlap(first, prompt[:250])):
-        problems.append(('reply-restatement', first_number, first))
-    if re.match(r'まとめると|要するに|結論をまとめると|in summary\b|to sum up\b', last, re.I) or (
-            previous and reply_overlap(last, previous)
-            and set(re.findall(r'\d+(?:\.\d+)?', last)) <= set(re.findall(r'\d+(?:\.\d+)?', previous))):
-        problems.append(('reply-recap', lead, last))
-    return [row(rule, number, passage) for rule, number, passage in problems]
+    final_units = list(sentence_spans(last))
+    if not previous and len(final_units) > 1:
+        previous, last = last[:final_units[-1][0]], final_units[-1][2]
+        lead = prose[-1][0]
+    old = [s for _, _, s, _ in sentence_spans(previous)]
+    recap = RECAP_OPENER.sub('', last)
+    new = [s for _, _, s, _ in sentence_spans(recap)]
+    def key(s):
+        return re.sub(r'\s+', '', unicodedata.normalize('NFKC', s)).rstrip('。.!?！？').casefold()
+    if old and new and all(key(sentence) in {key(prior) for prior in old} for sentence in new):
+        problems.append(row('reply-recap', lead, last))
+    return problems
 
 
 ENDING_RUN = 3
@@ -1587,8 +1629,7 @@ def bullet_rhythm(source, *, exempt=None):
             policy_brief = False
             continue
         number, first = items[0]
-        if len(items) < 3:
-            found.append(row('ja-list-length', number, first))
+        # A single finding or two genuine parallel comparisons are sufficient.
         lead_body = re.sub(SENTENCE_END.pattern + r'$|[:\uff1a]$', '', lead)
         if (lead_body == lead or not any(ch.isalpha() for ch in lead_body)
                 or (lang_of(lead_body) == 'ja' and not bullet_has_claim(lead_body, allow_measure=False))):
@@ -1650,7 +1691,7 @@ THIN_LABEL = 40
 THIN_LABELS = '結論|理由|原因|要点|結果|答え|目的|特徴|違い|ポイント|意味|効果|問い'
 THIN_END = re.compile(r'[るたすだいうくぐぬぶむつ]$')
 THIN_COPULA = re.compile(rf'(?:{THIN_LABELS})(?:は|とは)[、，,]?.*(?:である|です|だ)$')
-THIN_ADVICE = 'Give the sentence its reason, size or condition in one clause, or set parallel items as a bullet list.'
+THIN_ADVICE = 'Check whether the reader needs a reason, magnitude or condition. A complete short answer or definition needs no expansion.'
 
 
 NUMBER_ENUMERATION = re.compile(
@@ -1788,80 +1829,120 @@ def opening_share(source, share=OPENING_SHARE, size=OPENING_SECTION, *, list_exe
     return found
 
 
-ENDING_SENTENCES = 20
-COPULA_SHARE = 0.08
-PAST_SHARE = 0.08
 POLITE_END = re.compile(r'(?:です|ます|でした|ました|ません|でしょう)$')
 COPULAR_END = re.compile(r'(?:である|であった|となる|となった|にある|に当たる|に当たった)$')
 PAST_END = re.compile(r'(?:た|だった)$')
-
-
-def ending_balance(source, size=ENDING_SENTENCES, *, list_exempt=None):
-    """Flag a research document in である style that has too few copular or past-form sentence endings."""
-    sentences = [sentence for _, _, sentence in prose_sentences(source, list_exempt=list_exempt)]
-    if (len(sentences) < size or sum(bool(POLITE_END.search(s)) for s in sentences) / len(sentences) >= 0.15
-            or sum(bool(LABELLED.match(s)) for s in sentences) / len(sentences) >= 0.3):
-        return []
-    found = []
-    for name, pattern, share in (('ja-ending-copula', COPULAR_END, COPULA_SHARE), ('ja-ending-past', PAST_END, PAST_SHARE)):
-        count = sum(bool(pattern.search(s)) for s in sentences)
-        if count / len(sentences) < share:
-            found.append(row(name, 1, f'{len(sentences)}文中{count}文（{count / len(sentences):.0%}）が該当。'))
-    return found
-
-
-GENRE_DOCUMENT = re.compile(r'(?m)^\s*(?:<!--|%)\s+ers-(?:reading(?:-exemplar)?|structure)\s+\{')
 AUTHOR_OPENING = re.compile(r'^著者(?:ら)?は')
 CONNECTIVE_OPENING = re.compile(
     r'^(?:したがって|ここで|例えば|たとえば|以上|まず|そこで|すなわち|特に|とくに|そのため|つまり|このため|その結果|次に'
     r'|ところが|他方|逆に|このように|こうして|これに対して|これに対し|最後に|そして|ほかに|いずれも)[，、]?')
 PASSIVE_END = re.compile(r'(?:れる|られる|れた|られた|れて|られて|れない)$')
-# Shares in 51,000 sentences of Japanese economists' plain-style prose (quality/native_baseline.json): an opening of
-# the authors as subject 0.01%, an opening connective 9% (the connectives that the lexicon leaves open), a passive
-# ending 6.4%. The limits sit at a fraction of those rates.
-AUTHOR_OPENING_MAX = 0.10
-CONNECTIVE_OPENING_MIN = 0.03
-PASSIVE_END_MIN = 0.02
 
 
-def native_style(source, size=ENDING_SENTENCES, *, list_exempt=None):
-    """Flag the English-shaped composition of a Japanese research document against native economists' prose."""
-    sentences = [sentence for _, _, sentence in prose_sentences(source, list_exempt=list_exempt)]
-    if (len(sentences) < size or sum(bool(POLITE_END.search(s)) for s in sentences) / len(sentences) >= 0.15
-            or sum(bool(LABELLED.match(s)) for s in sentences) / len(sentences) >= 0.3):
-        return []
-    total, found = len(sentences), []
-    authors = sum(bool(AUTHOR_OPENING.search(s)) for s in sentences)
-    if authors / total > AUTHOR_OPENING_MAX:
-        found.append(row('ja-author-subject', 1, f'{total}文中{authors}文（{authors / total:.0%}）が「著者は」で始まる。'))
-    connectives = sum(bool(CONNECTIVE_OPENING.search(s)) for s in sentences)
-    if connectives / total < CONNECTIVE_OPENING_MIN:
-        found.append(row('ja-connective-share', 1, f'{total}文中{connectives}文（{connectives / total:.0%}）が接続語で始まる。'))
-    passives = sum(bool(PASSIVE_END.search(s)) for s in sentences)
-    if passives / total < PASSIVE_END_MIN:
-        found.append(row('ja-passive-share', 1, f'{total}文中{passives}文（{passives / total:.0%}）が受け身で終わる。'))
+@lru_cache(maxsize=1)
+def native_baseline():
+    path = next((p for p in (HERE.parent / 'quality/native_baseline.json',
+                             HERE / 'native_baseline.json') if p.is_file()), None)
+    return json.loads(path.read_text(encoding='utf-8')) if path else {}
+
+
+NATIVE_PATTERNS = {
+    'author_opening': ('ja-author-subject', AUTHOR_OPENING),
+    'connective_opening': ('ja-connective-share', CONNECTIVE_OPENING),
+    'passive_ending': ('ja-passive-share', PASSIVE_END),
+    'copular_ending': ('ja-ending-copula', COPULAR_END),
+    'past_ending': ('ja-ending-past', PAST_END),
+    'paper_opening': ('ja-paper-opening', re.compile(r'^(?:本稿|本論文|本研究)は')),
+}
+ENDING_FEATURES = frozenset(('copular_ending', 'past_ending'))
+
+
+def native_style_metrics(source, *, genre='paper', size=None, list_exempt=None):
+    """Observed style shares, reference population, and occurrence lines.
+
+    Direct diagnostic callers can select a paper; the delivery path supplies
+    the actual identified genre. A missing policy, unknown genre, short or
+    polite text leaves the comparison inapplicable, not failed.
+    """
+    baseline = native_baseline()
+    settings = baseline.get('diagnostic', {})
+    result = {'applicable': False, 'genre': genre,
+              'reference': {k: baseline.get(k) for k in ('sentences', 'documents', 'style', 'population')},
+              'metrics': {}}
+    if genre not in settings.get('genres', ()):
+        return dict(result, reason='genre-not-applicable')
+    minimum_length = settings['minimum_sentence_characters']
+    units = [(number, sentence) for _, number, sentence in prose_sentences(source, list_exempt=list_exempt)
+             if len(sentence) + 1 >= minimum_length]
+    total = len(units)
+    result['sentences'] = total
+    if not total or total < (settings['minimum_sentences'] if size is None else size):
+        return dict(result, reason='insufficient-sentences')
+    if sum(bool(POLITE_END.search(s)) for _, s in units) / total >= settings['maximum_polite_share']:
+        return dict(result, reason='polite-register')
+    if sum(bool(LABELLED.match(s)) for _, s in units) / total >= settings['maximum_labelled_share']:
+        return dict(result, reason='labelled-text')
+    for key, (rule, pattern) in NATIVE_PATTERNS.items():
+        occurrences = [{'line': number, 'text': sentence} for number, sentence in units if pattern.search(sentence)]
+        fraction = len(occurrences) / total
+        limit = settings['thresholds'].get(key, {})
+        outside = (fraction < limit['minimum'] if 'minimum' in limit else
+                   fraction > limit['maximum'] if 'maximum' in limit else False)
+        result['metrics'][key] = {'rule': rule, 'count': len(occurrences), 'denominator': total,
+                                  'rate': fraction, 'reference_rate': baseline['rates'][key],
+                                  'threshold': limit, 'outside_reference_band': outside,
+                                  'occurrences': occurrences}
+    return dict(result, applicable=True, reason='plain-style-research-document')
+
+
+def native_style_findings(metrics, *, ending):
+    found = []
+    for feature, value in metrics['metrics'].items():
+        if (feature in ENDING_FEATURES) != ending or not value['outside_reference_band']:
+            continue
+        found.append(dict(row(value['rule'], value['occurrences'][0]['line'] if value['occurrences'] else 1,
+                              f"{value['denominator']}文中{value['count']}文（{value['rate']:.1%}、参考値{value['reference_rate']:.1%}）。"),
+                          action='review', metrics=value, reference=metrics['reference']))
     return found
 
 
-def ja_rhythm(source, *, list_exempt=None, slide_lists=False, thin_source=None):
-    """Run the Japanese rhythm and calque checks for prose."""
-    found = (ending_runs(source) + noun_chains(source, list_exempt=list_exempt) + short_runs(source)
-             + read_calques(source, list_exempt=list_exempt)
-             + opening_runs(source)
-             + thin_sentences(source if thin_source is None else thin_source)
-             + long_sentences(source, list_exempt=list_exempt) + no_chains(source, list_exempt=list_exempt)
-             + koto_de_aru(source, list_exempt=list_exempt) + label_topics(source, list_exempt=list_exempt)
-             + opening_share(source, list_exempt=list_exempt))
-    if not slide_lists:
-        found.extend(bullet_rhythm(source, exempt=list_exempt))
-    if not slide_lists and GENRE_DOCUMENT.search(source):
-        # Composition shares describe a research document of a registered genre, not generated reports or dashboards.
-        found.extend(ending_balance(source, list_exempt=list_exempt) + native_style(source, list_exempt=list_exempt))
+def ending_balance(source, size=None, *, list_exempt=None, genre='paper'):
+    """Consult copular and past endings as diagnostics, never as quotas."""
+    return native_style_findings(native_style_metrics(source, genre=genre, size=size, list_exempt=list_exempt),
+                                 ending=True)
+
+
+def native_style(source, size=None, *, list_exempt=None, genre='paper'):
+    """Consult native economists' writing rates for comparable genres."""
+    return native_style_findings(native_style_metrics(source, genre=genre, size=size, list_exempt=list_exempt),
+                                 ending=False)
+
+
+def ja_rhythm(source, *, list_exempt=None, slide_lists=False, thin_source=None, genre=None, include_review=False,
+              native_metrics=None):
+    """Return determinate calques; optionally include advisory rhythm and style diagnostics."""
+    found = read_calques(source, list_exempt=list_exempt)
+    if include_review:
+        consultations = (ending_runs(source) + noun_chains(source, list_exempt=list_exempt) + short_runs(source)
+                         + opening_runs(source) + thin_sentences(source if thin_source is None else thin_source)
+                         + long_sentences(source, list_exempt=list_exempt) + no_chains(source, list_exempt=list_exempt)
+                         + koto_de_aru(source, list_exempt=list_exempt) + label_topics(source, list_exempt=list_exempt)
+                         + opening_share(source, list_exempt=list_exempt))
+        if not slide_lists:
+            consultations.extend(bullet_rhythm(source, exempt=list_exempt))
+            try:
+                selected = structure_genres().identify_genre(genre, manuscript=source)['genre']
+            except (ValueError, json.JSONDecodeError):
+                selected = None
+            metrics = native_metrics if native_metrics is not None else native_style_metrics(
+                source, genre=selected, list_exempt=list_exempt)
+            consultations.extend(native_style_findings(metrics, ending=True) + native_style_findings(metrics, ending=False))
+        found.extend(dict(hit, action='review') for hit in consultations)
     advice = dictionary()['japanese_prose']['advice']
     return [dict(hit, advice=advice[hit['rule']]) if hit['rule'] in advice else hit for hit in found]
 
 
-def delivery_rhythm(source, path):
+def delivery_rhythm(source, path, *, genre=None, include_review=False, native_metrics=None):
     slide_lists = bool(SLIDE_SOURCE.search(source))
     thin_source = None
     if Path(path).suffix.lower() == '.tex':
@@ -1882,7 +1963,8 @@ def delivery_rhythm(source, path):
         source = mask_spans(source, spans)
     return [dict(hit, advice=hit.get('advice', CALQUE_ADVICE if hit['rule'] == 'ja-read-calque'
                                      else 'runtime/WRITING.md#3-expression-rules'))
-            for hit in ja_rhythm(source, slide_lists=slide_lists, thin_source=thin_source)] if JA_CHAR.search(source) else []
+            for hit in ja_rhythm(source, slide_lists=slide_lists, thin_source=thin_source, genre=genre,
+                                 include_review=include_review, native_metrics=native_metrics)] if JA_CHAR.search(source) else []
 
 
 def row(rule, line, text):
@@ -2121,7 +2203,8 @@ def write_change(path, before, after):
             temp.unlink(missing_ok=True)
 
 
-def fix(source, path, policy=None, *, inspect=False):
+def fix(source, path, policy=None, *, inspect=False, genre=None, profile=None,
+        project=None, field=None, required_headings=(), selection=None):
     path = Path(path)
     policy = dictionary() if policy is None else policy
     policy = {**policy, 'sourced_block_quotes': True}
@@ -2138,8 +2221,9 @@ def fix(source, path, policy=None, *, inspect=False):
     else:
         def scan(text):
             spans = protected_spans(text, policy)
-            return [pair for action in ('replace', 'delete', 'flag')
-                    for pair in prose_matches(text, policy, action, spans=spans)]
+            return list(prose_matches(text, policy, spans=spans, genre=genre, profile=profile,
+                                      project=project, field=field, required_headings=required_headings,
+                                      selection=selection))
 
         matches = scan(source)
         cleaned, replaced = apply_edits(source, prose_edits(source, policy, 'replace', matches=matches))
@@ -2151,17 +2235,22 @@ def fix(source, path, policy=None, *, inspect=False):
         cleaned, fixed = after, replaced + deleted
         flags = [
             {**row(rule['id'], line_number(cleaned, start), cleaned[start:end]),
-             **{key: rule[key] for key in ('category', 'advice') if key in rule}}
+             'start': start, 'end': end, **{key: rule[key] for key in ('category', 'advice') if key in rule}}
             for rule, match in matches if rule['action'] == 'flag'
             for start, end in [match_span(rule, match)]
         ]
+        review.extend({**row(rule['id'], line_number(cleaned, start), cleaned[start:end]),
+                       **{key: rule[key] for key in ('category', 'advice') if key in rule},
+                       'action': 'review'}
+                      for rule, match in matches if rule['action'] == 'review'
+                      for start, end in [match_span(rule, match)])
         if inspect:
             rules = {rule['id']: rule for rule in policy['rules']}
             for hit in inspect_source(path, cleaned, policy):
                 action = hit['action']
                 if action in ('flag', 'review'):
                     start, end = hit['start'], hit['end']
-                    entry = row(hit['rule_id'], line_number(cleaned, start), cleaned[start:end])
+                    entry = dict(row(hit['rule_id'], line_number(cleaned, start), cleaned[start:end]), start=start, end=end)
                     if 'category' in hit:
                         entry['category'] = hit['category']
                     rule = rules.get(hit['rule_id'], {})
@@ -2172,7 +2261,7 @@ def fix(source, path, policy=None, *, inspect=False):
     order = lambda hit: (hit['line'], hit['rule'], hit['text'])
     return cleaned, {'file': str(path), 'fixed': fixed,
                      'flagged': sorted(flags, key=order),
-                     **({'review': sorted(review, key=order)} if inspect else {})}
+                     'review': sorted({(hit['rule'], hit['line'], hit['text']): hit for hit in review}.values(), key=order)}
 
 
 SENTENCE_END = re.compile(
@@ -2232,84 +2321,176 @@ def content_overlap(left, right):
     return len(left & right) / len(left | right) if left and right else 0
 
 
-def delete_flagged(source, policy):
-    # R7 context diagnosis requests an author's decision. Even an independent
-    # flag overlapping such a claim must not silently delete the claim,
-    # including a scientifically meaningful qualifier or classification.
-    contextual = {rule['id'] for rule in policy['rules']
-                  if rule.get('academic_context') == 'hedge'
-                  or (rule.get('academic_context') and rule['academic_context'] != 'conversation'
-                      and rule['action'] == 'review')}
-    exclusions = []
-    findings = list(prose_matches(source, policy, 'flag', context_exclusions=exclusions))
-    hits = [match_span(rule, match) for rule, match in findings if rule['id'] not in contextual]
-    if not hits:
-        return source, []
-    # Preserve the old flag-only scan semantics. Unrelated review categories
-    # must not suppress a legacy flag or change which sentences it selects.
-    consult_policy = {**policy, 'rules': [r for r in policy['rules']
-                                         if r['id'] in contextual and r['action'] == 'review']}
-    consultations = list(prose_matches(source, consult_policy, 'review', context_exclusions=exclusions))
-    consult = ([match_span(rule, match) for rule, match in chain(findings, consultations)
-                if rule['id'] in contextual]
-               + [(hit['start'], hit['end']) for hit in exclusions if hit['rule_id'] in contextual])
-    deleted = [(start, end, text) for start, end, text in prose_units(source)
-               if any(start < right and left < end for left, right in hits)
-               and not any(start < right and left < end for left, right in consult)]
-    for start, end, _ in reversed(deleted):
-        # Remove one separating space when a sentence begins a line.
+SCIENTIFIC_CONTENT = re.compile(
+    r'\d|[+−±]|識別|仮定|条件|対照|処置|比較|効果|推定|係数|標本|母集団|欠測|区間|確率|帰無|反実仮想|'
+    r'整合|均衡|\b(?:if|unless|provided|conditional|assumpt\w*|control|treated|treatment|estimat\w*|'
+    r'coefficient|sample|population|missing|interval|hypothes\w*|counterfactual|equilibrium)\b', re.I)
+EMPTY_PREFACE = re.compile(
+    r'(?:念のため(?:に)?(?:お)?断っておく|念のため(?:に)?申し(?:上げる|上げます)|'
+    r'念のため(?:に)?付言する|あらかじめ(?:お)?断り(?:しておく|します))[。．.!！ ]*')
+
+
+def deletion_candidates(source, policy, *, genre=None, required_headings=(), selection=None, findings=None):
+    """Locate flagged units and retain the original text and the reason to protect it.
+
+    A keyword is not evidence that the other words in its sentence can be
+    discarded. A structural line (including a table row or list item) is
+    never a whole-sentence deletion; quantities, citations, equations and
+    unidentified factual clauses also preclude a mechanical proposal.
+    """
+    if findings is None:
+        findings = [(rule['id'], *match_span(rule, match)) for rule, match in
+                    prose_matches(source, policy, 'flag', genre=genre,
+                                  required_headings=required_headings, selection=selection)]
+    if not findings:
+        return []
+    protected = protection_records(source, policy)
+    candidates = []
+    for start, end, unit in prose_units(source):
+        hits = [(rid, a, b) for rid, a, b in findings if a < end and b > start]
+        if not hits:
+            continue
+        facts = [{'text': source[a:b], 'start': a, 'end': b, 'reason': kind}
+                 for a, b, kind in protected if a < end and b > start]
+        if PROSE_LAYOUT.match(source[start:end]):
+            reason = 'document structure; edit locally'
+        elif facts:
+            reason = 'protected source material'
+        elif SCIENTIFIC_CONTENT.search(unit):
+            reason = 'quantity or scientific statement'
+        else:
+            remaining = mask_spans(source[start:end], local_checks_module().merge_intervals(
+                [(max(start, a)-start, min(end, b)-start) for _, a, b in hits]))
+            reason = ('unmatched propositional text' if re.search(r'\w', remaining)
+                      and not EMPTY_PREFACE.fullmatch(unit.strip()) else None)
+        candidates.append({'start': start, 'end': end, 'text': unit, 'line': line_number(source, start),
+                           'rules': list(dict.fromkeys(rid for rid, _, _ in hits)),
+                           'protected': facts, 'reason': reason, 'action': 'review'})
+    return candidates
+
+
+def delete_flagged(source, policy, *, candidates=None):
+    """Return a proposed deletion, not an accepted revision or file write."""
+    if candidates is None:
+        candidates = deletion_candidates(source, policy)
+    deleted = [item for item in candidates if item['reason'] is None]
+    for item in reversed(deleted):
+        start, end = item['start'], item['end']
         if start == 0 or source[start - 1] == '\n':
             while end < len(source) and source[end] in ' \t':
                 end += 1
         elif source[start - 1] in ' \t':
             start -= 1
         source = source[:start] + source[end:]
-    return source, [text for _, _, text in deleted]
+    return source, [item['text'] for item in deleted]
 
 
 def returned_sentences(source, previous):
-    def words_and_quantities(text):
-        return content_words(text) | {
-            match[0] for match in TOKEN.finditer(fenced_prose(text)) if match.lastgroup == 'quantity'
-        }
+    """Detect potential repetitions; lexical similarity is not semantic equivalence."""
+    def signature(text):
+        return ({match[0] for match in re.finditer(r'[−+±-]?\d+(?:[.,．]\d+)*', text)},
+                {text[a:b] for a, b, _ in protection_records(text, {'allowlist': []})})
 
     unchanged = Counter(previous['retained'])
-    deleted = [(text, words_and_quantities(text)) for text in previous['deleted']]
+    deleted = [(text, content_words(text), signature(text)) for text in previous['deleted']]
     for start, _, text in prose_units(source):
         if unchanged[text]:
             unchanged[text] -= 1
             continue
-        words = words_and_quantities(text)
-        if any(text == prior or content_overlap(words, prior_words) >= CONTENT_OVERLAP
-               for prior, prior_words in deleted):
-            yield row('prose-paraphrase-return', line_number(source, start), text)
+        words = content_words(text)
+        quantities, protected = signature(text)
+        if any(text == prior or (quantities == prior_facts[0] and protected == prior_facts[1]
+                                and content_overlap(words, prior_words) >= CONTENT_OVERLAP)
+               for prior, prior_words, prior_facts in deleted):
+            yield dict(row('prose-paraphrase-return', line_number(source, start), text),
+                       action='review',
+                       advice='Compare the previous sentence and its new evidence; retain facts and remove only redundant wording.')
 
 
-def fix_deliverables(source, path, artifacts=(), *, inspect=False, previous=None):
+def fix_deliverables(source, path, artifacts=(), *, inspect=False, previous=None,
+                     genre=None, profile=None, project=None, field=None,
+                     required_headings=(), selection=None, commit_artifacts=False):
+    """Repair static wording; report editorial candidates and stage artifact updates.
+
+    Delivery callers can incorporate artifact_update into their publication
+    transaction. A failed review does not overwrite a saved artifact. Explicit
+    commit_artifacts is for standalone callers that request immediate writes.
+    """
     policy = delivery_policy()
+    resolved = None
 
-    def repair(text, target):
-        original = text
-        text, findings = fix(text, target, policy, inspect=inspect)
+    def repair(original, target, *, primary=False):
+        nonlocal resolved
         if Path(target).suffix.lower() in CODE:
-            return text, findings
-        text, deleted = delete_flagged(text, policy)
-        if prior := (previous or {}).get(str(target)):
-            findings['flagged'].extend(returned_sentences(original, prior))
+            return fix(original, target, policy, inspect=inspect)
+        named = genre if primary else None
+        selected_template = selection if primary else None
+        headings = required_headings if primary else ()
+        try:
+            picked = (selected_template or {}).get('genre') or named
+            identified = structure_genres().identify_genre(picked, manuscript=original)['genre']
+        except (ValueError, json.JSONDecodeError):
+            identified = None
+        # Use the same source view, candidate IDs, raw spans and exemptions as
+        # explicit review for a selected/inferred document genre.
+        editorial = None
+        if resolved is None and (identified is not None or inspect or project is not None):
+            resolved = project if isinstance(project, dict) else resolve(project or Path.cwd())
+        if identified is not None or inspect:
+            editorial = review_report(original, target, resolved, genre=named, profile=profile, field=field,
+                                      policy=policy, required_headings=headings, selection=selected_template)
+        text, static = original, []
+        if editorial is not None:
+            edits = [(edit['raw_start'], edit['raw_end'], item['rule_id'], edit['replacement'])
+                     for item in editorial['candidates']
+                     if item['action'] in ('replace', 'delete') and (edit := item.get('suggested_edit'))]
+            text, static = apply_edits(original, edits)
+        if editorial is not None and original == text:
+            findings = {'file': str(target), 'fixed': [],
+                        'flagged': [{**hit, 'rule': hit['rule_id']}
+                                    for hit in editorial['candidates'] if hit['action'] == 'flag'],
+                        'review': []}
+        else:
+            text, findings = fix(text, target, policy, inspect=inspect and editorial is None,
+                                 genre=identified, profile=profile, project=resolved, field=field,
+                                 required_headings=headings, selection=selected_template)
+            findings['fixed'] = static + findings['fixed']
+        candidates = deletion_candidates(text, policy, genre=identified,
+                                         required_headings=headings, selection=selected_template,
+                                         findings=[(hit['rule'], hit.get('raw_start', hit['start']),
+                                                    hit.get('raw_end', hit['end']))
+                                                   for hit in findings['flagged'] if 'start' in hit])
+        proposal, deleted = delete_flagged(text, policy, candidates=candidates)
+        if candidates:
+            findings['deletion_candidates'] = candidates
         if deleted:
-            findings['deletion'] = {'deleted': deleted, 'retained': [unit for _, _, unit in prose_units(text)]}
-        findings['flagged'].extend(delivery_rhythm(text, target))
+            findings['deletion'] = {'deleted': deleted, 'retained': [unit for _, _, unit in prose_units(proposal)],
+                                    'proposed_text': proposal}
+        if prior := (previous or {}).get(str(target)):
+            findings['review'].extend(returned_sentences(original, prior))
+        for hit in delivery_rhythm(text, target, genre=identified, include_review=True,
+                                   native_metrics=editorial['metrics']['native_style']
+                                   if editorial is not None and text == original else None):
+            (findings['review'] if hit.get('action') == 'review' else findings['flagged']).append(hit)
+        if editorial is not None:
+            findings['editorial_review'] = editorial
+            findings['review'].extend({**hit, 'rule': hit['rule_id']} for hit in editorial['candidates']
+                                      if hit['action'] == 'review')
         return text, findings
 
-    cleaned, final = repair(source, path)
+    cleaned, final = repair(source, path, primary=True)
     staged, reports = [], [final]
     for artifact in artifacts:
         before = file_text(artifact)
         after, report = repair(before, artifact)
-        staged.append((artifact, before, after))
+        if before != after:
+            report['artifact_update'] = {'before_sha256': hashlib.sha256(before.encode('utf-8')).hexdigest(),
+                                         'after': after}
+            staged.append((artifact, before, after))
         reports.append(report)
-    for change in staged:
-        write_change(*change)
+    if commit_artifacts and not any(report['flagged'] for report in reports):
+        for change in staged:
+            write_change(*change)
     return cleaned, reports
 
 
@@ -2722,6 +2903,8 @@ def academic_structure(view, policy=None, *, genre=None, required_headings=(), s
         sentence = re.sub(r'\s+', '', sentence).rstrip('。.!?！？')
         # Keep decimal punctuation, signs, variable case and all quantities.
         return re.sub(r'(?<!\d)[.,、]|[.,、](?!\d)', '', sentence)
+    # Preserve this short-document heading diagnostic. Repeated conclusions
+    # in long manuscripts are reviewed by academic_japanese's recap index.
     summary_limit = rules.get('short_summary_heading', {}).get('max_body_chars', 2000)
     label_run = []
     label_limit = rules.get('bold_label_list', {}).get('min_run', 3)
@@ -3100,7 +3283,7 @@ def academic_japanese(view, policy=None, *, genre=None, profile=None, required_h
     negative, paragraph_negatives, paragraph_units = [], Counter(), Counter()
     # Index exact previous occurrences and definition evidence by visible
     # sentence, not hidden source. No dictionary entry is automatically added.
-    indexed_words, seen_topics = {}, set()
+    indexed_words, seen_topics, recap_index = {}, set(), {}
     visible_prior = []
     last_block_index = -1
     definition_text = [(u['text'], u) for u in units]
@@ -3118,11 +3301,19 @@ def academic_japanese(view, policy=None, *, genre=None, profile=None, required_h
             last_block_index = bi
 
         marker = JA_SUMMARY.match(text)
+        recent = units[max(0, i-12):i]
+        exact_prior = recap_index.get(signature(text), ())
         final_recap = (i > 0 and units[-1]['bi'] == bi and previous['bi'] != bi
-                       and any(repeated(text, v['text']) for v in units[max(0,i-12):i]))
+                       and (exact_prior or any(repeated(text, v['text']) for v in recent)))
         if marker or final_recap:
             tail = [v for v in units[i:] if v['bi'] == bi]
-            old = units[max(0,i-12):i]
+            # Exact prior sentences can be arbitrarily far away in a long
+            # paper. The local window remains for approximate matches; an
+            # index avoids rescanning the entire preceding document.
+            old_by_start = {v['start']: v for v in recent}
+            for v in tail:
+                old_by_start.update((w['start'], w) for w in recap_index.get(signature(v['text']), ()))
+            old = sorted(old_by_start.values(), key=lambda v: v['start'])
             before = ' '.join(source[b['start']:b['end']] for b in {v['bi']:v['block'] for v in old if v['bi']!=bi}.values())
             before += ' '.join(v['raw'] for v in old if v['bi']==bi)
             same = bool(old) and all(any(repeated(v['text'], w['text']) for w in old) for v in tail)
@@ -3131,6 +3322,7 @@ def academic_japanese(view, policy=None, *, genre=None, profile=None, required_h
             at('ja-summary-restatement', u, exclusion=why, repeated_sentences=len(tail) if same else 0,
                preceding=[evidence(w) for w in old if any(repeated(v['text'],w['text']) for v in tail)],
                new_fact_tokens=sorted(new))
+        recap_index.setdefault(signature(text), []).append(u)
         if JA_INTRO.match(text):
             next_units = units[i+1:i+5]
             same = [v for v in next_units if repeated(text, v['text'])
@@ -3357,11 +3549,12 @@ def review_report(raw, path, project, *, genre=None, profile=None, field=None, p
     policy = delivery_policy() if policy is None else policy
     view = source_view(raw, path, policy, genre=genre)
     source = view.source
+    effective_genre = structural_genre(view, genre, selection)['genre'] or genre
     rule_hash = hashlib.sha256(json.dumps(policy, sort_keys=True, ensure_ascii=False,
                                           separators=(',', ':')).encode('utf-8')).hexdigest()
     rules = {rule['id']: rule for rule in policy['rules']}
     project_report = project_candidates(source, policy, project, spans=view.protected_spans,
-                                        genre=genre, profile=profile, field=field,
+                                        genre=effective_genre, profile=profile, field=field,
                                         section_at=view.location, view=view)
     exemptions = prose_exemptions(source, policy, inspect=True)
     project_exemptions = project_report['exemptions']
@@ -3393,8 +3586,8 @@ def review_report(raw, path, project, *, genre=None, profile=None, field=None, p
         }
 
     lexical_context_exclusions = []
-    academic_context = AcademicLexicalContext(source, view.protected_spans, genre, required_headings, selection)
-    for rule, match in lexicon_matches(source, policy, spans=view.protected_spans, genre=genre,
+    academic_context = AcademicLexicalContext(source, view.protected_spans, effective_genre, required_headings, selection)
+    for rule, match in lexicon_matches(source, policy, spans=view.protected_spans, genre=effective_genre,
                                        required_headings=required_headings, selection=selection,
                                        context_exclusions=lexical_context_exclusions):
         extra = {}
@@ -3446,6 +3639,7 @@ def review_report(raw, path, project, *, genre=None, profile=None, field=None, p
         details = {k: v for k, v in hit.items() if k not in ('rule_id', 'action', 'start', 'end', 'text', 'original_text')}
         candidate(hit['rule_id'], hit['action'], hit['start'], hit['end'], 'academic-japanese', **details)
 
+    native = native_style_metrics(source, genre=structure['genre']['genre'])
     hits = sorted(candidates.values(), key=lambda hit: (hit['start'], hit['end'], hit['rule_id'], hit['action']))
 
     def positioned(rows):
@@ -3458,7 +3652,8 @@ def review_report(raw, path, project, *, genre=None, profile=None, field=None, p
             'raw_offset_basis': 'raw-source-unicode', 'rule_version': policy['version'], 'rule_sha256': rule_hash,
             'lexicon': {key: project[key] for key in ('version', 'sha256', 'base_sha256', 'project_sha256',
                                                      'source', 'diagnostics')},
-            'metrics': {**view.metrics, 'structural': structure['metrics'], 'japanese': japanese['metrics']}, 'candidate_count': len(hits),
+            'metrics': {**view.metrics, 'structural': structure['metrics'], 'japanese': japanese['metrics'],
+                        'native_style': native}, 'candidate_count': len(hits),
             'counts': dict(sorted(Counter(hit['action'] for hit in hits).items())), 'candidates': hits,
             'excluded': {'whitelist': sorted(skipped.values(), key=lambda hit: (hit['start'], hit['rule_id'])),
                          'lexical_context': positioned(lexical_context_exclusions),
@@ -3469,7 +3664,8 @@ def review_report(raw, path, project, *, genre=None, profile=None, field=None, p
             'checks': {'executed': ['source-view', 'lexical-rules', 'contextual-rules', 'project-lexicon']
                                     + (['academic-lexical-context'] if any(r.get('academic_context') for r in policy['rules']) else [])
                                     + (['academic-structure'] if structure['metrics'] else [])
-                                    + (['academic-japanese'] if japanese['metrics'] else []),
+                                    + (['academic-japanese'] if japanese['metrics'] else [])
+                                    + (['native-style-diagnostic'] if native['applicable'] else []),
                        'not_run': ['automatic-repair', 'legacy-rhythm', 'revision-meaning', 'source-verification',
                                    'scientific-validity', 'code-analysis']}}
 

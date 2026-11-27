@@ -709,9 +709,9 @@ def ruspy_native_run(spec, base):
     sample = frame.loc[(slice(None), slice(1, None)), :]
     if sample.empty:
         raise ValueError('official choice likelihood requires observations at period 1 or later')
-    method = options.get('estimation_method', 'nfxp')
-    if method not in ('mpec', 'nfxp'):
-        raise ValueError('native replacement estimation_method must be nfxp or mpec')
+    method, methods = selected_estimators(options, ('nfxp', 'mpec'), 'nfxp')
+    if len(methods) > 1:
+        raise ValueError('native reset-then-usage comparisons require separate adopted optimizer specifications')
     init = {'method': method.upper(), 'model_specifications': model, 'alg_details': native.get('alg_details', {})}
     functions, transitions = get_criterion_function(init, frame)
     transition = create_transition_matrix(n, np.asarray(transitions['x']))
@@ -800,7 +800,8 @@ def ruspy_native_run(spec, base):
         'transition_estimates': transitions['x'], 'transition_counts': transitions['trans_count'],
         'transition_negative_log_likelihood': float(transitions['fun']), 'inferential_information': inferential,
         'ruspy_version': identity['version'], 'ruspy_source_revision': identity['source_revision']}
-    results = {method: estimate, 'baseline': baseline, 'scenario': scenario}
+    results = {method: estimate, 'baseline': baseline, 'scenario': scenario,
+               'estimation_method': method, 'comparison_methods': []}
     source.update(rows=len(frame), choice_rows=len(sample), columns=mapping,
                   choice_sample_keys=sample.index.tolist(), initial_states=initial_states.tolist())
     return native_json({'model': 'replacement', 'adopted': spec.get('adopted', {}), 'scenario': spec.get('scenario', {}),
@@ -915,7 +916,7 @@ def fit_replacement_smm(data, beta, n, config, source_sha256):
             'initial_states': starts.tolist(), 'panel_lengths': lengths.tolist(), 'bounds': bounds.tolist(),
             'optimizer': 'scipy.optimize.minimize/Powell', 'optimizer_tolerance': tolerance,
             'optimizer_iterations': int(fit.nit), 'optimizer_evaluations': int(fit.nfev),
-            'optimizer_success': bool(fit.success)}
+            'optimizer_success': bool(fit.success), 'engine': 'NumPy/SciPy SMM'}
 
 
 def ccp_fit(data, beta, n):
@@ -940,6 +941,7 @@ def ccp_fit(data, beta, n):
     if rank < 2:
         raise ArithmeticError('CCP parameters not identified by observed state variation')
     return {'parameters': params.tolist(), 'sample_probabilities': prob.tolist(), 'counts': counts.tolist(),
+            'engine': 'NumPy/SciPy CCP',
             'rank': int(rank), 'inversion_max_residual': float(np.max(np.abs(outcome - design @ params)))}
 
 
@@ -1098,13 +1100,17 @@ def sequential_estimate(data, beta, profit, competition, bounds, method):
     gradient = ((counts.sum(axis=2)*expit(x.reshape(2, 4))-counts[:, :, 1]).ravel())
     constrained_score = float(gradient @ sensitivity / len(data))
     pseudo_score = float(gradient @ (-partial) / len(data))
+    response_derivative = np.eye(len(x))-j
+    response_radius = float(np.max(np.abs(np.linalg.eigvals(response_derivative))))
     return {'method': method, 'entry_cost': theta, 'negative_log_likelihood': objective(x),
+            'fixed_cost_response_spectral_radius': response_radius,
             'equilibrium_logit_residual': equation_error, 'constrained_score_per_observation': constrained_score,
             'pseudo_score_per_observation': pseudo_score, 'equilibrium_jacobian_condition': float(np.linalg.cond(j)),
             'iterations': iteration+1, 'trace': trace, 'policies': expit(x.reshape(2, 4)).tolist()}
 
 
 def bbl_estimate(data, beta, profit, competition, bounds):
+    """Finite-state binary policy deviations; general continuous-control BBL needs forward simulation."""
     counts = np.zeros((2, 4, 2))
     for row in data:
         for i in range(2):
@@ -1145,7 +1151,8 @@ def bbl_estimate(data, beta, profit, competition, bounds):
             'counts': counts.tolist(), 'deviation_gains': gains(selected).tolist(),
             'deviation_log_odds_shifts': [-.3, -.1, .1, .3],
             'known_primitives': {'discount_factor': beta, 'active_profit': profit, 'competition': competition},
-            'estimator': 'squared negative Markov-policy deviation gains'}
+            'estimator': 'squared negative Markov-policy deviation gains',
+            'parameter_status': 'sample_set_midpoint' if identified_set else 'minimum_violation_representative'}
 
 
 def latent_em(states, actions, beta, maintenance, n, initial_costs, initial_share, bounds):
@@ -1282,9 +1289,12 @@ def run_calibrated(spec):
                  'capacity_scenario_value': {'value': scenario['initial_empty_total_value'], 'unit': 'utility'}}
     else:
         raise ValueError('unsupported dynamic model')
+    result = {'baseline': baseline, 'scenario': scenario}
+    if mode == 'capacity_product_game':
+        result['initial_state_comparison'] = game_initial_comparison(result, options)
     return {'model': mode, 'adopted': spec.get('adopted', {}), 'scenario': spec.get('scenario', {}),
             'options': options, 'transition': 'endogenous action-specific transition', 'engine': 'NumPy/SciPy',
-            'statistics': stats, 'fullresults': {'baseline': baseline, 'scenario': scenario},
+            'statistics': stats, 'fullresults': result,
             'provenance': {'python': sys.version.split()[0], 'numpy': np.__version__, 'scipy': scipy.__version__,
                            'script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}}
 
@@ -1517,15 +1527,23 @@ def replacement_displays(result):
                                                ('replacement_cost', 'utility'))):
             parameter_rows.append({'estimator': estimator, 'parameter': parameter,
                                    'value': result[estimator]['parameters'][i], 'unit': unit})
-    selected = 'mpec' if 'mpec' in result else 'nfxp'
-    diagnostic_rows = [
-        {'diagnostic': selected+'_negative_log_likelihood', 'value': result[selected]['negative_log_likelihood'], 'unit': 'negative log likelihood'},
-        {'diagnostic': 'official_likelihood_abs_difference', 'value': result[selected]['original_likelihood_abs_difference'], 'unit': 'log likelihood'},
-    ]
+    selected = result.get('estimation_method', 'mpec' if 'mpec' in result else 'nfxp')
+    contract['estimation_method'] = selected
+    diagnostic_rows = []
+    for method in ('nfxp', 'mpec'):
+        if method in result:
+            diagnostic_rows.extend([
+                {'diagnostic': method+'_negative_log_likelihood', 'value': result[method]['negative_log_likelihood'], 'unit': 'negative log likelihood'},
+                {'diagnostic': ('official_likelihood_abs_difference' if method == selected else method+'_official_likelihood_abs_difference'),
+                 'value': result[method]['original_likelihood_abs_difference'], 'unit': 'log likelihood'}])
     if 'ccp' in result:
         diagnostic_rows.extend([
             {'diagnostic': 'ccp_rank', 'value': result['ccp']['rank'], 'unit': 'rank'},
             {'diagnostic': 'ccp_inversion_max_residual', 'value': result['ccp']['inversion_max_residual'], 'unit': 'utility'}])
+    if 'smm' in result:
+        diagnostic_rows.extend([
+            {'diagnostic': 'smm_criterion', 'value': result['smm']['criterion'], 'unit': 'squared moment residual'},
+            {'diagnostic': 'smm_expected_moment_jacobian_rank', 'value': result['smm']['expected_moment_jacobian_rank'], 'unit': 'rank'}])
     policy_rows, value_rows = [], []
     for scenario in ('baseline', 'scenario'):
         solution = result[scenario]
@@ -1559,6 +1577,41 @@ def replacement_displays(result):
                                       'population': 'Initial state-specific agents; no cross-state population aggregation',
                                       'value_definition': 'Inclusive expected discounted utility under unit-scale EV1 shocks with Euler constant normalized to zero'},
                          'display': {'plot_type': 'line', 'x': 'state', 'y': 'value', 'series': 'scenario'}}}
+
+
+def selected_estimators(options, available, default, aliases=None):
+    """Return the primary and explicitly requested comparison methods, in execution order."""
+    aliases = aliases or {}
+    method = options.get('estimation_method', options.get('estimation_component', default))
+    component = options.get('estimation_component', method)
+    comparisons = options.get('comparison_methods', [])
+    if (not isinstance(method, str) or not isinstance(component, str) or not isinstance(comparisons, list)
+            or not all(isinstance(x, str) for x in comparisons)):
+        raise ValueError('estimation_method must be a name and comparison_methods a list of names')
+    method = aliases.get(method, method)
+    if aliases.get(component, component) != method:
+        raise ValueError('estimation_method and estimation_component must agree')
+    methods = [method, *(aliases.get(x, x) for x in comparisons)]
+    if any(x not in available for x in methods):
+        raise ValueError(f'estimation and comparison methods must be in {available}')
+    if len(set(methods)) != len(methods):
+        raise ValueError('comparison_methods must be distinct from the adopted method and each other')
+    return method, methods
+
+
+def game_initial_comparison(result, options):
+    """Compare the same initial population in both stationary equilibria."""
+    baseline, scenario = result['baseline'], result['scenario']
+    n = len(baseline['states'])
+    weights = np.asarray(options.get('initial_state_distribution', [1.] + [0.]*(n-1)), dtype=float)
+    if (weights.shape != (n,) or not np.isfinite(weights).all() or (weights < 0).any()
+            or not np.isclose(weights.sum(), 1., rtol=0, atol=1e-10)):
+        raise ValueError('initial_state_distribution must give one probability per state summing to one')
+    before = float(np.asarray(baseline['values']).sum(axis=0) @ weights)
+    after = float(np.asarray(scenario['values']).sum(axis=0) @ weights)
+    return {'states': baseline['states'], 'weights': weights.tolist(), 'horizon': 'infinite',
+            'baseline_value': before, 'scenario_value': after, 'value_change': after-before,
+            'definition': 'Sum of firms’ discounted private values including normalized taste shocks', 'unit': 'utility'}
 
 
 def observed_run(spec, base):
@@ -1610,6 +1663,7 @@ def observed_run(spec, base):
         result = estimate_capacity_game(data, float(options['discount_factor']), options['product_margins'],
                     float(options['competition']), float(options['product_switching_cost']),
                     options['investment_cost_bounds'], float(options['investment_cost_change']))
+        result['initial_state_comparison'] = game_initial_comparison(result, options)
         stats = {'capacity_investment_cost': {'value': result['estimate']['investment_cost'], 'unit': 'utility'},
                  'capacity_policy_residual': {'value': result['baseline']['policy_logit_residual'], 'unit': 'log odds'},
                  'capacity_bellman_residual': {'value': result['baseline']['bellman_residual'], 'unit': 'utility'}}
@@ -1646,38 +1700,45 @@ def observed_run(spec, base):
         if not np.isfinite(change):
             raise ValueError('replacement cost change must be finite')
         if mode == 'replacement':
-            start = np.asarray(options['initial_costs'], dtype=float)
-            horizon = int(options['finite_horizon'])
-            if start.shape != (2,) or not np.isfinite(start).all() or (start <= 0).any() or horizon < 1:
-                raise ValueError('positive initial costs and finite horizon required')
-            method = options.get('estimation_method', 'nfxp')
-            if method not in ('nfxp', 'mpec'):
-                raise ValueError('replacement estimation_method must be nfxp or mpec')
-            estimate = (fit_replacement_mpec(data, beta, n, start, options.get('mpec', {}))
-                        if method == 'mpec' else fit_replacement(data, beta, n, start))
-            ccp = ccp_fit(data, beta, n)
-            costs = np.asarray(estimate['parameters'])
+            method, methods = selected_estimators(options, ('nfxp', 'mpec', 'ccp', 'smm'), 'nfxp')
+            # Existing likelihood specifications explicitly requested SMM by supplying its configuration.
+            if method in ('nfxp', 'mpec') and 'comparison_methods' not in options and 'smm' in options:
+                methods.append('smm')
+            estimates = {}
+            for estimator in methods:
+                if estimator in ('nfxp', 'mpec'):
+                    start = np.asarray(options['initial_costs'], dtype=float)
+                    if start.shape != (2,) or not np.isfinite(start).all() or (start <= 0).any():
+                        raise ValueError('likelihood estimation requires positive initial costs')
+                    estimates[estimator] = (fit_replacement_mpec(data, beta, n, start, options.get('mpec', {}))
+                                            if estimator == 'mpec' else fit_replacement(data, beta, n, start))
+                elif estimator == 'ccp':
+                    estimates[estimator] = ccp_fit(data, beta, n)
+                else:
+                    estimates[estimator] = fit_replacement_smm(data, beta, n, options['smm'], source['sha256'])
+            def clean(m):
+                return {k: v.tolist() if isinstance(v, np.ndarray) else v for k, v in m.items()}
+            costs = np.asarray(estimates[method]['parameters'])
             if costs[1]+change <= 0:
                 raise ValueError('counterfactual replacement cost must be positive')
             baseline = replacement(beta, costs, n)
             scenario = replacement(beta, [costs[0], costs[1]+change], n)
-            finite = replacement(beta, costs, n, horizon)
-            def clean(m):
-                return {k: v.tolist() if isinstance(v, np.ndarray) else v for k, v in m.items()}
-            result = {'baseline': clean(baseline), 'scenario': clean(scenario), 'finite_horizon': clean(finite),
-                      method: estimate, 'ccp': ccp}
-            stats = {'replacement_bellman_residual': {'value': baseline['bellman_residual'], 'unit': 'utility'},
-                     'replacement_cost_'+method: {'value': estimate['parameters'][1], 'unit': 'utility'},
-                     'replacement_cost_ccp': {'value': ccp['parameters'][1], 'unit': 'utility'}}
-            if 'smm' in options:
-                smm = fit_replacement_smm(data, beta, n, options['smm'], source['sha256'])
-                smm_costs = smm['parameters']
+            result = {'baseline': clean(baseline), 'scenario': clean(scenario), **estimates,
+                      'estimation_method': method, 'comparison_methods': methods[1:]}
+            if 'finite_horizon' in options:
+                horizon = int(options['finite_horizon'])
+                if horizon < 1:
+                    raise ValueError('finite horizon must be positive')
+                result['finite_horizon'] = clean(replacement(beta, costs, n, horizon))
+            stats = {'replacement_bellman_residual': {'value': baseline['bellman_residual'], 'unit': 'utility'}}
+            for estimator, estimate in estimates.items():
+                stats['replacement_cost_'+estimator] = {'value': estimate['parameters'][1], 'unit': 'utility'}
+            if 'smm' in estimates:
+                smm_costs = estimates['smm']['parameters']
                 if smm_costs[1]+change <= 0:
                     raise ValueError('SMM counterfactual replacement cost must be positive')
-                result['smm'] = smm
-                result['smm_baseline'] = clean(replacement(beta, smm_costs, n))
-                result['smm_scenario'] = clean(replacement(beta, [smm_costs[0], smm_costs[1]+change], n))
-                stats['replacement_cost_smm'] = {'value': smm_costs[1], 'unit': 'utility'}
+                result['smm_baseline'] = clean(replacement(beta, smm_costs, n)) if method != 'smm' else result['baseline']
+                result['smm_scenario'] = clean(replacement(beta, [smm_costs[0], smm_costs[1]+change], n)) if method != 'smm' else result['scenario']
         else:
             maintenance = float(options['maintenance_cost']); initial = np.asarray(options['initial_costs'], dtype=float)
             bounds = options['estimation_bounds']; initial_share = float(options['initial_type_one_share'])
@@ -1709,17 +1770,31 @@ def observed_run(spec, base):
         if (len(bounds) != 2 or not np.isfinite([profit, competition, *bounds, change]).all()
                 or not 0 <= bounds[0] < bounds[1]):
             raise ValueError('invalid game parameter bounds')
-        estimate = bbl_estimate(data, beta, profit, competition, bounds)
-        sequential = {method: sequential_estimate(data, beta, profit, competition, bounds, method) for method in ('npl','epl','slc')}
-        cost = sequential['epl']['entry_cost']
+        method, methods = selected_estimators(options, ('epl', 'npl', 'slc', 'bbl'), 'epl',
+                                              {'moment_inequalities': 'bbl'})
+        estimates = {}
+        for estimator in methods:
+            estimates[estimator] = (bbl_estimate(data, beta, profit, competition, bounds) if estimator == 'bbl'
+                                    else sequential_estimate(data, beta, profit, competition, bounds, estimator))
+        cost = estimates[method]['entry_cost']
         if cost+change < 0:
             raise ValueError('counterfactual entry cost must be nonnegative')
         baseline = discrete_game(beta, profit, competition, cost)
         changed = discrete_game(beta, profit, competition, cost+change)
         def clean(m):
             return {k: v.tolist() if isinstance(v, np.ndarray) else v for k,v in m.items()}
-        result = {'baseline': clean(baseline), 'scenario': clean(changed), 'bbl': estimate, 'sequential': sequential}
-        stats = {'game_entry_cost_epl': {'value': cost, 'unit': 'utility'},
+        result = {'baseline': clean(baseline), 'scenario': clean(changed),
+                  'estimation_method': method, 'comparison_methods': methods[1:],
+                  'counterfactual_parameter': {'estimator': method, 'baseline_entry_cost': cost,
+                     'scenario_entry_cost': cost+change, 'status': (estimates['bbl']['parameter_status']
+                                                                    if method == 'bbl' else 'point_estimate')}}
+        if 'bbl' in estimates:
+            result['bbl'] = estimates['bbl']
+        sequential = {estimator: estimate for estimator, estimate in estimates.items() if estimator != 'bbl'}
+        if sequential:
+            result['sequential'] = sequential
+        result['initial_state_comparison'] = game_initial_comparison(result, options)
+        stats = {'game_entry_cost_'+method: {'value': cost, 'unit': 'utility'},
                  'game_policy_residual': {'value': baseline['policy_residual'], 'unit': 'probability'}}
     else:
         data, source = adoption_data(spec['data'], base)
@@ -1732,22 +1807,32 @@ def observed_run(spec, base):
             'provenance': {'data': source, 'python': sys.version.split()[0], 'numpy': np.__version__,
                            'scipy': scipy.__version__, 'script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}}
     if mode == 'replacement':
-        method = options.get('estimation_method', 'nfxp')
-        output['engine'] = result[method]['engine']+'; NumPy/SciPy CCP'
+        method = result['estimation_method']
+        methods = [method, *result['comparison_methods']]
+        engines = [result[estimator]['engine'] for estimator in methods]
+        output['engine'] = '; '.join(dict.fromkeys(engines))
         output['displays'] = replacement_displays(result)
         output.update(computation={'requested_operation': 'estimate',
             'operations_executed': ['estimate', 'solve', 'counterfactual'], 'parameter_operation': 'estimate',
-            'estimation_method': method},
-            parameter_definition={'structural_order': ['maintenance_cost', 'replacement_cost_reset_to_zero'],
-                'native_ruspy_order': ['replacement_cost_official', 'maintenance_cost'],
-                'native_expected_values': 'EV(s)=V(min(s+1,S-1)) under the same reset-to-zero structural value',
-                'replacement_cost_mapping': 'R_official=R+beta*(V(1)-V(0))',
-                'mpec_variables': 'EV and official costs are optimization variables; reported costs use the structural order'},
+            'estimation_method': method, 'comparison_methods': methods[1:]},
+            parameter_definition={'structural_order': ['maintenance_cost', 'replacement_cost_reset_to_zero']},
             normalization='Unit-scale EV1 action shocks; Euler constant normalized to zero',
             equilibrium_selection='Unique discounted single-agent Bellman fixed point',
             welfare_definition='State-specific expected discounted utility including normalized action shocks',
-            horizon={'baseline': 'infinite', 'finite_comparison': int(options['finite_horizon'])},
-            solver='Official ruspy '+method.upper()+'; scipy.optimize.root for original reset Bellman equations')
+            horizon={'baseline': 'infinite'},
+            solver=engines[0]+'; scipy.optimize.root for original reset Bellman equations')
+        if set(methods) & {'nfxp', 'mpec'}:
+            output['parameter_definition'].update(
+                native_ruspy_order=['replacement_cost_official', 'maintenance_cost'],
+                native_expected_values='EV(s)=V(min(s+1,S-1)) under the same reset-to-zero structural value',
+                replacement_cost_mapping='R_official=R+beta*(V(1)-V(0))',
+                mpec_variables='EV and official costs are optimization variables; reported costs use the structural order')
+        if 'finite_horizon' in options:
+            output['horizon']['finite_comparison'] = int(options['finite_horizon'])
+    elif mode == 'discrete_entry':
+        output['computation'] = {'requested_operation': 'estimate',
+            'operations_executed': ['estimate', 'solve', 'counterfactual'], 'parameter_operation': 'estimate',
+            'estimation_method': result['estimation_method'], 'comparison_methods': result['comparison_methods']}
     return output
 
 

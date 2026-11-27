@@ -4,67 +4,70 @@ A lead hands work to another agent with a brief, and the agent submits a work re
 
 ## Brief
 
-``要注意点一覧 `OUTLET_PATH` に，確認，頑健性，仮定，断り書き，代替説明，未確認の事項を節ごとに記入する．一覧に入れた事項と同旨・類似の記述は，引き継ぎ書 に入れない．一覧を引き継ぎ書に添えて提出し，フックが本文と一覧の各項目を照合できるようにする．``
+For a formal deliverable that requires a caution list, follow [OUTLET](OUTLET.md). Keep the conditions, comparisons and evidence needed for the receiving agent's decision in the brief.
 
-Nine headings, in this order, each once. The brief carries the work plan of one issue: the task mode, the question it answers, the decision it serves, the sources, the output and the done-when checks.
+Nine headings, in this order, each once. The brief carries the work plan of one issue. Name the decision, the question that governs it and the result that would reverse or change the decision. Specify the evidence needed for that result and where the agent can obtain it. A routine task uses its established operations and acceptance conditions.
 
 Fill the template below from the current worksheet or task card.
 
-- Copy the original request into Goal. Put the adopted decision and its source in Settled.
-- Use the recorded input revisions in Inputs and the approved write paths in Scope.
-- Start Operation with the recorded next action. Carry the result path and the condition for accepting it into Done when and Return.
+- Copy the original request into Goal. Describe the operation to be performed and the answer it will establish. Put the adopted decision and its source in Settled.
+- Give the question and decision under Issues and hypotheses; for exploratory work, prioritize the comparison or observation that would change the answer. For routine work, give the facts and acceptance conditions.
+- Use the recorded input revisions in Inputs, with the location of the decisive evidence, and the approved write paths in Scope.
+- Start Operation with the recorded next action. Carry the result path and the condition for accepting it into Done when and Return. Specify the finding or choice the lead needs from the work, together with its evidence.
 
 Validate and hand over the same saved brief. Reuse a successful receipt when the command, input hashes and revision match.
 
+For example, an exploratory brief for a decision about service expansion names the cost of 10 per period as the established threshold, requests the revenue estimate at the proposed capacity, and asks the worker to return the preferred capacity and the comparison that establishes it. Give the location of the demand data and the conditions that define that comparison in Inputs and Settled.
+
 | Japanese | English | Content |
 |---|---|---|
-| `## 目的` | `## Goal` | The user's request, quoted verbatim in a `>` block, then the line `出典：ユーザー（YYYY-MM-DD）` (`Source: user (YYYY-MM-DD)`), then the goal in one sentence. The source line marks the quote as the user's words, which the regulated-expression check leaves as written. |
+| `## 目的` | `## Goal` | The user's request, quoted verbatim in a `>` block, then the line `出典：ユーザー（YYYY-MM-DD）` (`Source: user (YYYY-MM-DD)`), then the work to perform and the decision it serves. The source line marks the quote as the user's words, which the regulated-expression check leaves as written. |
 | `## 区分` | `## Mode` | One line, `定型：根拠` or `探索：根拠` (`Routine: basis` or `Exploratory: basis`). For 定型 give the location of the existing form and its check. For 探索 give the question whose best approach the task will search. |
-| `## 論点と仮説` | `## Issues and hypotheses` | For 定型, give the issue, hypothesis and 判定条件 (decided by). For 探索, write `論点：問い` and `決めること：判断` (`Question:` and `Decision:`) on separate lines. |
-| `## 確定事項` | `## Settled` | Decisions already made, each with its date and source. The agent builds on them as given. |
-| `## 入力` | `## Inputs` | Files, commits, data and versions, as paths or hashes. |
-| `## 担当範囲` | `## Scope` | The files and directories the agent writes. The agent inspect every other path and writes none of them. |
+| `## 論点と仮説` | `## Issues and hypotheses` | For 定型, give the issue, hypothesis and 判定条件 (decided by). For 探索, write `論点：問い` and `決めること：判断` (`Question:` and `Decision:`) on separate lines. Specify the comparison that could change the decision and the evidence needed to judge it. |
+| `## 確定事項` | `## Settled` | Decisions already made, each with its date and source. Name the adopted result and the premises the agent uses. |
+| `## 入力` | `## Inputs` | Files, commits, data and versions, as paths or hashes. Identify the results, tables or source sections that determine the answer. |
+| `## 担当範囲` | `## Scope` | The files and directories the agent writes. Consult other paths as inputs; write to the assigned paths. |
 | `## 操作` | `## Operation` | Numbered operations, in execution order. |
 | `## 完了条件` | `## Done when` | List items, each one a check the hook or a command can decide: a file exists, a command exits 0, a count equals N. For 探索, require `python3 harness/research_task.py explore FILE` with the record path and follow [the exploration procedure](../skills/project-work/references/exploration.md). |
-| `## 返却` | `## Return` | The report path and the statement that the report follows `runtime/REPORT.md`. |
+| `## 返却` | `## Return` | The report path and the statement that the report follows `runtime/REPORT.md`. Specify the conclusion, comparison and any decision needed for integration. |
 
 ```markdown
 ## 目的
-> 実証経済学のデータ分析スキル集をデータ整理と分析フローのスキルに反映させてください
+> 集計に使うデータの識別子が一意になるよう、取込時の検査を追加してください。
 
 出典：ユーザー（2026-11-20）
 
-スキル集第1〜4章の操作を ERS の検査と記入例に組み込む。
+重複した識別子で観測の行数が増える事態を取込時に防ぐ。
 
 ## 区分
-定型：`skills/project-work/templates/research-task.md` のカードを使い、`harness/research_task.py` で検査する。
+定型：既存の取込検査とその回帰テストを使う。
 
 ## 論点と仮説
-- 論点：第1〜4章の操作に対応する ERS の検査と記入例はどれか。
-- 仮説：P5 はキー、結合、標本の操作を検査する。
-- 判定条件：操作表の各行に ERS の file:line があれば支持し、対応箇所を探した結果で修正する。
+- 論点：識別子が重複した原票の取込を停止できるか。
+- 仮説：取込時の一意性検査で重複を検出できる。
+- 判定条件：一意な識別子の原票を受理し、重複した識別子の原票を拒否する。
 
 ## 確定事項
-- 2026-11-20 ユーザー: Codex が実装し、Claude がレビューする。
+- 2026-11-20 ユーザー: 識別子の単位は観測主体と年の組である。
 
 ## 入力
-- `data/empirical-economics-data-analysis-skills.md`
-- `round4` 981991e
+- `data/input.csv`（識別子と年の列）
+- `round4` 981991e（取込検査）
 
 ## 担当範囲
-- `skills/econ-data/`
 - `harness/check_data_intake.py`
+- `harness/tests/test_data_intake.py`
 
 ## 操作
-1. 第1〜4章の操作を1行ずつ表にする。
-2. Gap 列が partial か missing の行を実装する。
+1. 一意な原票と重複した原票を使うテストを作る。
+2. 取込検査で識別子の一意性を確かめる。
 
 ## 完了条件
-- `make check` が exit 0 で終わる。
-- 操作表の全行に ERS の file:line がある。
+- 両方の原票を使う回帰テストが終了コード0で終わる。
 
 ## 返却
-`work/inventory4/P10a-execution.md`、`runtime/REPORT.md` の形式。
+`work/intake-report.md`、`runtime/REPORT.md` の形式。
+取込の判定結果と検査が扱う識別子の単位を報告する。
 ```
 
 ## Template
@@ -77,7 +80,7 @@ Copy the block below into the brief file and replace each `<...>`. Keep the nine
 
 出典：ユーザー（<YYYY-MM-DD>）
 
-<目的を1文で書く。>
+<実施する作業と、それによって決めることを書く。>
 
 ## 区分
 定型：<既存の型の場所と、その検査>
@@ -91,7 +94,7 @@ Copy the block below into the brief file and replace each `<...>`. Keep the nine
 - <YYYY-MM-DD> <決めた人>: <決定>
 
 ## 入力
-- `<パスまたはハッシュ>`
+- `<パスまたはハッシュ、判断に用いる箇所>`
 
 ## 担当範囲
 - `<書いてよいファイルとディレクトリ>`
@@ -104,11 +107,12 @@ Copy the block below into the brief file and replace each `<...>`. Keep the nine
 
 ## 返却
 `<報告のパス>`、`runtime/REPORT.md` の形式。
+<返却する判断・結果とその根拠。>
 ```
 
 ## Return
 
-The report is a work report. Its `## 残り` counts the brief's operations and done-when items that are still open. Its `## 判断を求める事項` lists the choices that belong to the lead or the user, each with the recommended option.
+The work report starts with the answer and the evidence that matters to the lead. Its `## 残り` counts the brief's operations and done-when items that are still open. Its `## 判断を求める事項` lists the choices that belong to the lead or the user, each with the recommended option.
 
 ## Settled decisions
 

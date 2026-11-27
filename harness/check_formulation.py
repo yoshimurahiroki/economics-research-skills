@@ -77,9 +77,11 @@ def check_worksheet(text):
     check_change(7, lambda r: r.pop('threshold'), 'supply an object')
     check_change(7, lambda r: r.update(method='continuous'), 'supply an object')
     check_change(8, lambda r: r['predictions'][1].update(kind='level'), 'incidental prediction')
+    check_change(8, lambda r: r['predictions'][0].update(mechanisms=['H99']), 'unknown')
     check_change(9, lambda r: r['tests'].pop(), 'each pair')
     check_change(9, lambda r: r['tests'][0]['rivals'][0].update(contrast=r['tests'][0]['rivals'][1]['contrast']),
                  'contrasting predictions')
+    check_competing_predictions(text, records[9])
     check_change(10, lambda r: r.update(evidence=r['evidence'][:1]), 'discriminating prediction')
     check_change(10, lambda r: r['propositions'][-1].update(level='L3'), 'estimand')
     check_change(11, lambda r: r['checks']['J06'].update(status='na'), 'requires pass')
@@ -90,6 +92,30 @@ def check_worksheet(text):
     duplicate = text.replace('G0: {', 'G0: {"route": "A", ', 1)
     assert validate(duplicate)[0] == 'G0: use distinct JSON keys'
     return records
+
+
+def check_competing_predictions(text, record):
+    # A contrast is a planned discriminator, not evidence that a mechanism
+    # has been identified. The existing worksheet has both dispositions.
+    pending = deepcopy(record)
+    test = pending['tests'][0]
+    test['verdict'] = 'requires_evidence'
+    test.pop('observed')
+    test.pop('winning_mechanism')
+    assert validate(replace(text, 9, pending), upto=3) == []
+
+    def rejects(mutate, reason):
+        candidate = deepcopy(record)
+        mutate(candidate['tests'][0])
+        errors = validate(replace(text, 9, candidate), upto=3)
+        assert any(error.startswith('G9:') and reason in error for error in errors), errors
+
+    rejects(lambda t: t.update(predictions=['P99', 'P04']), 'unknown')
+    rejects(lambda t: t.update(predictions=['P02']), 'both rivals')
+    rejects(lambda t: t.pop('observed'), 'supply observed')
+    rejects(lambda t: t.update(winning_mechanism='H03'), 'tested mechanism')
+    rejects(lambda t: t['rivals'][0].update(contrast=t['rivals'][1]['contrast']),
+            'contrasting predictions')
 
 
 def check_rubric():
@@ -108,17 +134,29 @@ def check_catalog():
     from scripts.route_registry import load_routes, read_selected
 
     routes = load_routes(ROOT)
+
+    def read_route(stage, conditions=()):
+        result = read_selected(routes, ROOT, 'econ-design:design', stage=stage,
+                               conditions=conditions)
+        parts = [result['text']]
+        while result['next_offset'] is not None:
+            result = read_selected(routes, ROOT, 'econ-design:design', stage=stage,
+                                   conditions=conditions, offset=result['next_offset'],
+                                   expected_hash=result['content_sha256'])
+            parts.append(result['text'])
+        return ''.join(parts)
+
     for condition, stage, heading in [
         ('formulation_situation', 'contract', 'G0–G1'),
         ('formulation_question', 'contract', 'G2–G6'),
         ('formulation_model', 'compose', 'G7–G9'),
         ('formulation_evidence', 'compose', 'G10–G11'),
     ]:
-        result = read_selected(routes, ROOT, 'econ-design:design', stage=stage, conditions=(condition,))
-        assert f'## {heading}' in result['text'], condition
-        assert sum(f'## {tag}' in result['text'] for tag in ('G0–G1','G2–G6','G7–G9','G10–G11')) == 1, condition
-    ordinary = read_selected(routes, ROOT, 'econ-design:design', stage='contract')
-    assert '## G2–G6' not in ordinary['text']
+        text = read_route(stage, (condition,))
+        assert f'## {heading}' in text, condition
+        assert sum(f'## {tag}' in text for tag in ('G0–G1','G2–G6','G7–G9','G10–G11')) == 1, condition
+    ordinary = read_route('contract')
+    assert '## G2–G6' not in ordinary
     table = (ROOT / 'skills/econ-design/references/formulation-models.md').read_text()
     routes_by_model = {}
     for trigger, primary, rivals in re.findall(r'^\| (.+?) \| (M[\dM/]+) \| (M[\dM/]+) \|', table, re.M):

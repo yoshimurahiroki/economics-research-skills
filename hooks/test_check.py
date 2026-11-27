@@ -190,30 +190,38 @@ class HookTests(unittest.TestCase):
                 self.assertEqual(set(entry), {'rule', 'pattern', 'meaning', 'source', 'pass', 'fail'})
                 self.assertTrue(all(isinstance(value, str) and value.strip() for value in entry.values()))
                 rule = next(rule for rule in delivery['rules'] if rule['id'] == entry['rule'])
-                self.assertEqual(rule['action'], 'flag')
+                self.assertIn(rule['action'], ('flag', 'review'))
                 pattern = re.compile(entry['pattern'], re.I)
                 self.assertTrue(pattern.search(entry['source']))
                 marker = 'hit' if 'hit' in pattern.groupindex else 0
                 spans = [match.span(marker) for match in pattern.finditer(entry['pass'])]
                 self.assertTrue(any(hit_rule == rule and slop.is_exempt(spans, *slop.match_span(hit_rule, match))
-                                    for hit_rule, match in slop.lexicon_matches(entry['pass'], delivery, 'flag')))
+                                    for hit_rule, match in slop.lexicon_matches(entry['pass'], delivery, rule['action'])))
                 for policy in (FULL_DICTIONARY, delivery):
                     cleaned, report = slop.fix(entry['pass'], 'answer.md', policy, inspect=True)
                     self.assertEqual(cleaned, entry['pass'])
                     self.assertEqual(report['flagged'], [])
                     self.assertNotIn(entry['rule'], {hit['rule'] for hit in report['review']})
-                self.assertIn(entry['rule'], {hit['rule'] for hit in slop.prose_problems(entry['fail'], delivery)})
+                _, rejected = slop.fix(entry['fail'], 'answer.md', delivery, inspect=True)
+                lane = 'flagged' if rule['action'] == 'flag' else 'review'
+                self.assertIn(entry['rule'], {hit['rule'] for hit in rejected[lane]})
+                if rule['action'] == 'review':
+                    self.assertNotIn(entry['rule'], {hit['rule'] for hit in rejected['flagged']})
 
         path = Path(__file__).resolve().parents[1] / 'harness/tests/fixtures/fw1-round1-ja.json'
         cases = json.loads(path.read_text(encoding='utf-8'))['whitelist']
         for source in cases['pass']:
             self.assertEqual(slop.prose_problems(source, delivery), [], source)
         for source in cases['fail']:
-            self.assertTrue(slop.prose_problems(source, delivery), source)
+            # Context-sensitive comparisons are review candidates, not
+            # evidence that the proposition is scientifically irrelevant.
+            self.assertTrue(any(rule['action'] in ('flag', 'review')
+                                for rule, _ in slop.prose_matches(source, delivery)), source)
         mixed = cases['mixed']
-        hits = [(rule['id'], slop.match_span(rule, match)) for rule, match in slop.prose_matches(mixed, delivery, 'flag')]
+        hits = [(rule['id'], slop.match_span(rule, match)) for rule, match in slop.prose_matches(mixed, delivery)
+                if rule['id'] == 'ja-separate-classification']
         self.assertEqual(hits, [('ja-separate-classification', (2, 4))])
-        print(f'Lexicon whitelist: {len(entries)} pass/fail pairs, block and delivery', file=sys.stderr)
+        print(f'Lexicon whitelist: {len(entries)} pass/fail pairs, block and review', file=sys.stderr)
 
     def test_coordinator_bypasses_worksheets_and_research_keeps_them(self):
         with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {'PLUGIN_DATA': folder, 'ERS_HARNESS_ROLE': ''}):
@@ -353,6 +361,127 @@ class HookTests(unittest.TestCase):
         self.assertEqual(self.writing_signals('最適価格は704円。目的関数は677万円。切替弾力性は1.94。'), [])
 
 
+
+
+class WorksheetInterpretationTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.env = patch.dict(os.environ, {'PLUGIN_DATA': str(self.root / 'state'), 'ERS_HARNESS_ROLE': 'research'})
+        self.env.start()
+        self.addCleanup(self.env.stop)
+        (self.root / 'work').mkdir()
+        (self.root / 'work/counts.csv').write_text('group,count\nA,13\nB,10\n')
+        self.path = self.root / 'work/topic.md'
+        self.state = {'scope': 'research', 'entry_route': ['econ-data:execute']}
+
+    def record(self, against='', magnitude='', *, execution='Compared A=13 with B=10 [data: work/counts.csv]',
+               design='Compare the counts in the two groups in the same period', extra='', prediction=''):
+        self.path.write_text('# Topic\nStatus: closed\nCurrent step: 7\nNext action: none\n' +
+            '\n'.join(f'## {section}\n{content}' for section, content in zip(check.SECTIONS, (
+                'Facts and magnitudes: The group counts were supplied [user]',
+                'Question: How much does the count differ across groups? [user]',
+                'Knowledge units: descriptive comparison\n' + ('Prediction and competing prediction: ' + prediction if prediction else ''),
+                'With data: ' + design if design else 'Use the supplied definition [user].',
+                'Commands run and saved result files: ' + execution if execution else 'Read the supplied definition [user].',
+                f'Result against the predictions: {against}\nMagnitude: {magnitude}\n'
+                'Decision: Report a descriptive difference of 3 counts.\nSpecification changes: 0\n' + extra,
+                'Status at close: closed'))))
+
+    def problems(self, state=None):
+        return check.worksheet_problems(self.root, 0, 7, self.path, state=state or self.state)[1]
+
+    def test_comparison_and_magnitude_are_required_and_shared(self):
+        self.record()
+        problems = self.problems()
+        self.assertTrue(any('Result against the predictions' in problem for problem in problems), problems)
+        self.assertTrue(any('Magnitude' in problem for problem in problems), problems)
+        with self.assertRaisesRegex(ValueError, 'Result against the predictions'):
+            check.decision_body(self.path, cwd=self.root, state=self.state)
+        against = 'Group A has 13 members and B has 10 [data: work/counts.csv].'
+        self.record(against, '+3 members, +30% relative to the 10 members of B')
+        self.assertEqual(self.problems(), [])
+        self.assertIn(against, check.decision_body(self.path, cwd=self.root, state=self.state))
+        self.record(against.replace('counts.csv', 'missing.csv'), '+30% relative to B')
+        self.assertTrue(any('saved result path' in problem for problem in self.problems()))
+        self.record(against.replace('counts.csv', 'missing.csv'), '+30% relative to B',
+                    execution='Compared A=13 with B=10 [data: work/missing.csv]')
+        self.assertTrue(any('saved result path' in problem for problem in self.problems()))
+        self.record(against, '')
+        self.assertTrue(any('Magnitude' in problem for problem in self.problems()))
+
+    def test_registered_id_and_routine_failures(self):
+        adopted = {'result_id': 'R-01', 'label': 'Count gap', 'quantity': '+3', 'unit': 'members',
+                   'sample': 'groups A and B', 'period': '2025'}
+        self.record('R-01 records the observed group comparison.', '+3 members in 2025',
+                    execution='R-01 [data: work/counts.csv]', extra='Adopted result: ' + json.dumps(adopted))
+        self.assertEqual(self.problems(), [])
+        self.record('R-02 records the observed group comparison.', '+3 members in 2025',
+                    execution='R-01 [data: work/counts.csv]', extra='Adopted result: ' + json.dumps(adopted))
+        self.assertTrue(any('recorded result ID' in problem for problem in self.problems()))
+        self.record()
+        routine = {'scope': 'research', 'entry_route': ['econ-data:run']}
+        self.assertEqual(self.problems(routine), [])
+        self.assertEqual(check.decision_hash(self.path), check.sha(check.decision_body(self.path, state=routine)))
+        with self.assertRaises(ValueError):
+            check.decision_body(self.path)
+        self.record(execution='Estimator failed; exit code 1')
+        self.assertEqual(self.problems(), [])
+        self.record('The two categories are defined by the supplied institution [user].', '',
+                    design='', execution='', prediction='')
+        self.assertEqual(self.problems({'scope': 'research', 'entry_route': ['econ-review:assess']}), [])
+        (self.root / 'work/rules-2025.md').write_text('The two regulations define different categories.')
+        self.record('The categories have different definitions in 2025 [data: work/rules-2025.md].',
+                    '', design='Compare institutional categories', execution='Read work/rules-2025.md for the 2025 rules')
+        self.assertEqual(self.problems(), [])
+        self.record(design='', execution='')
+        self.assertEqual(self.problems(), [])
+
+    def test_relative_percent_results_match_the_saved_levels_and_population(self):
+        comparison = {'from': 'A', 'to': 'B', 'from_quantity': '13', 'to_quantity': '10',
+                      'unit': 'members', 'transform': 'relative_percent'}
+        adopted = {'result_id': 'R-01', 'label': 'Relative count gap', 'quantity': '+30', 'unit': '%',
+                   'sample': 'A and B', 'period': '2025', 'population': 'all eligible members',
+                   'precision': 'interval [12, 48]', 'comparison': comparison}
+        self.record('Group A has 13 members and B has 10 [data: work/counts.csv].', '30% relative to B',
+                    extra='Adopted result: ' + json.dumps(adopted))
+        check.validate_adopted_results(self.path, {'results': [adopted]})
+        body = check.labeled_body({'results': [adopted]})
+        for value in ('+30 %', 'A: 13 members', 'B: 10 members', 'all eligible members', '2025', 'interval [12, 48]'):
+            self.assertIn(value, body)
+        for field, changed in [('unit', 'pp'), ('population', 'admitted members'), ('period', '2026'), ('precision', '[0, 10]')]:
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
+                check.validate_adopted_results(self.path, {'results': [{**adopted, field: changed}]})
+        with self.assertRaisesRegex(ValueError, 'quantity disagrees'):
+            check.labeled_body({'results': [{**adopted, 'quantity': '+3'}]})
+        with self.assertRaisesRegex(ValueError, 'percent unit'):
+            check.labeled_body({'results': [{**adopted, 'unit': 'pp'}]})
+        with self.assertRaisesRegex(ValueError, 'nonzero comparison value'):
+            check.labeled_body({'results': [{**adopted, 'comparison': {**comparison, 'to_quantity': '0'}}]})
+        absolute = {**adopted, 'unit': 'members', 'quantity': '+13', 'comparison': {**comparison, 'to_quantity': '0', 'transform': 'difference'}}
+        self.assertIn('+13 members', check.labeled_body({'results': [absolute]}))
+        with self.assertRaisesRegex(ValueError, 'reason for the recommendation'):
+            check.labeled_body({'results': [absolute], 'recommendation': {'label': 'Choice', 'action': 'Adopt A'}})
+
+    def test_relative_effect_reuses_existing_numeric_verification(self):
+        row = dict(design='comparison', assignment='group', population='members', period='2025',
+                   outcome='membership', unit='%', treated=13, comparison=10, transform='relative_percent')
+        artifacts = check.conduct.load_component('research_artifacts')
+        effect = check.effect_calculation_record(row)
+        self.assertTrue(artifacts.effect_record(effect, 'Membership increased by +30%.'))
+        self.assertFalse(artifacts.effect_record(effect, 'Membership increased by +3%.'))
+        self.assertFalse(artifacts.effect_record(effect, 'Membership increased by +30 percentage points.'))
+        with self.assertRaisesRegex(ValueError, 'nonzero'):
+            check.effect_calculation_record({**row, 'comparison': 0})
+        self.record('Group A has 13 members and B has 10 [data: work/counts.csv].', '+30% relative to B',
+                    extra='Effect calculation: ' + json.dumps(row))
+        self.assertEqual(check.finish(self.path, 'Membership increased by +30%.', 'relative')['status'], 'finished')
+        saved = [path.read_bytes() for path in check.answer_paths(self.path)]
+        with self.assertRaises(check.FinishError) as error:
+            check.finish(self.path, 'Membership increased by +3%.', 'relative')
+        self.assertEqual(error.exception.result['code'], 'CALCULATION_MISMATCH')
+        self.assertEqual([path.read_bytes() for path in check.answer_paths(self.path)], saved)
 
 
 class FinishTests(unittest.TestCase):
@@ -573,7 +702,7 @@ class FinishTests(unittest.TestCase):
                  'comparison': {'from': 'North', 'to': 'South'}},
                 {'label': 'Pooled effect', 'quantity': '+2', 'unit': 'percentage points'},
             ],
-            'reason': 'In summary, the the added capacity raises enrollment.',
+            'reason': 'The the added capacity raises enrollment.',
         }
         draft.write_text(json.dumps(data))
         proc, _ = self.cli('publish-labeled', self.path, draft, '--session', 's')
@@ -642,6 +771,9 @@ class FinishTests(unittest.TestCase):
         draft.write_text(json.dumps(data), encoding='utf-8')
         proc, output = self.cli('publish-brief', self.path, draft, '--session', 's', '--max-words', '100')
         self.assertEqual(proc.returncode, 0, proc.stderr or output)
+        diagnostic = json.loads(proc.stderr)
+        self.assertEqual(diagnostic['argument_review']['status'], 'author-review')
+        self.assertNotIn('body', diagnostic)
         self.assertEqual(output, (
             '## Page 1 | Decision\n\n'
             'Fund weekend service on the busiest route.\n\n'
@@ -878,17 +1010,21 @@ class FinishTests(unittest.TestCase):
         proc,result=self.cli('finish',self.path,'--session','s','--inspect',body=ordinary)
         self.assertEqual(proc.returncode,0)
         self.assertEqual({hit['rule'] for hit in result['review']},{'unresolved-direction-review'})
+        qualification = 'Perhaps the result is not identified.'
+        proc,result=self.cli('finish',self.path,'--session','s','--inspect',body=qualification)
+        self.assertEqual(proc.returncode,0)
+        self.assertTrue({'en-uncertainty', 'en-affirmative-predicate'} <= {hit['rule'] for hit in result['review']})
+        self.assertEqual(check.answer_paths(self.path)[0].read_text(), qualification)
         check.finish(self.path,'Adopt A.','s')
         original=self.path.read_text()
         pair=self.pair()
-        for body,code in [('', 'EMPTY_BODY'),('Perhaps the result is not identified.','PROSE_REPAIR')]:
+        for body,code in [('', 'EMPTY_BODY'),('The result is seamless.','PROSE_REPAIR')]:
             proc,result=self.cli('finish',self.path,'--session','s','--inspect',body=body)
             self.assertNotEqual(proc.returncode,0)
             self.assertEqual(result['code'],code)
             self.assertIn('--session s',result['repair_command'])
             self.assertEqual(pair,self.pair())
-        self.assertTrue({'en-uncertainty', 'en-affirmative-predicate'} <=
-                        {hit['rule'] for hit in result['marked_passages']})
+        self.assertIn('en-seamless', {hit['rule'] for hit in result['marked_passages']})
         self.assertIn('Keep every number, unit, sign and fact', result['writing_instruction'])
         self.path.write_text(original.replace('Specification changes: 0','Specification changes:'))
         proc,result=self.cli('finish',self.path,'--session','s',body='Adopt A.')
@@ -907,9 +1043,11 @@ class FinishTests(unittest.TestCase):
 
     def test_finish_fixes_recorded_files_and_offers_one_combined_repair(self):
         report = self.root / 'work/market report.qmd'
-        report.write_text('---\ntitle: Notably, Delve\n---\nIn conclusion, the estimate is crucial.\n')
+        original_report = '---\ntitle: Notably, Delve\n---\nIn conclusion, the estimate is crucial.\n'
+        report.write_text(original_report)
         slides = self.root / 'work/slides.tex'
-        slides.write_text('結論から言うと，，価格は10円です。\\textbf{おそらく}\n')
+        original_slides = '結論から言うと，，価格は10円です。\\textbf{おそらく}\n'
+        slides.write_text(original_slides)
         self.path.write_text(self.path.read_text().replace('## 7. Expression\n', (
             '## 7. Expression\nDeliverable and its path: `work/market report.qmd`\n'
             '- [Slides](work/slides.tex)\n')))
@@ -920,24 +1058,111 @@ class FinishTests(unittest.TestCase):
         self.assertTrue({'en-seamless', 'en-crucial', 'en-ornament'} <=
                         {hit['rule'] for hit in result['marked_passages']})
         self.assertFalse(check.answer_paths(self.path)[0].exists())
-        self.assertEqual(report.read_text(), '---\ntitle: Notably, Delve\n---\n\n')
-        self.assertEqual(result['draft_after_deletion'], '')
-        self.assertEqual(slides.read_text(), '価格は10円です。\\textbf{おそらく}\n')
+        self.assertEqual(report.read_text(), original_report)
+        self.assertEqual(slides.read_text(), original_slides)
+        self.assertEqual({row['file'] for row in result['artifact_repairs']}, {str(slides)})
+        self.assertTrue(any(item.get('deletion_candidates') for item in result['advisories']))
 
         proc, result = self.cli('finish', self.path, '--session', 's', body=draft)
         self.assertNotEqual(proc.returncode, 0)
         self.assertEqual(result['code'], 'PROSE_REPAIR_INCOMPLETE')
         self.assertNotIn('writing_instruction', result)
         self.assertFalse(check.answer_paths(self.path)[0].exists())
+        self.assertEqual(report.read_text(), original_report)
+        self.assertEqual(slides.read_text(), original_slides)
         report.write_text('---\ntitle: Notably, Delve\n---\nThe estimate is 4.2%.\n')
         body = 'The price fell by 4.2%.'
         proc, result = self.cli('finish', self.path, '--session', 's', body=body)
         self.assertEqual(proc.returncode, 0)
         self.assertEqual(result['answer_sha256'], check.sha(body))
+        self.assertEqual(slides.read_text(), '価格は10円です。\\textbf{おそらく}\n')
         for path in (report, slides):
             sheet = check.outlet_module().create(self.root, 's', str(path.relative_to(self.root)))
             sheet.write_text(sheet.read_text(encoding='utf-8').replace('- 節番号: ', '- 該当なし'), encoding='utf-8')
         self.assertEqual(self.event('Stop', last_assistant_message=body), {})
+
+    def test_finish_retains_quantities_and_other_sentences_in_repair(self):
+        report = self.root / 'work/analysis.md'
+        original = ('# Comparison\n\n- The crucial estimate is +13 units. The comparison mean is 10 units.\n\n'
+                    '| Group | Count |\n| --- | --- |\n| Other | 17 |\n')
+        report.write_text(original)
+        self.path.write_text(self.path.read_text().replace('## 7. Expression\n',
+                             '## 7. Expression\nDeliverable and its path: `work/analysis.md`\n'))
+        with self.assertRaises(check.FinishError) as error:
+            check.finish(self.path, 'The mean increased by 3 units.', 's')
+        result = error.exception.result
+        self.assertEqual(result['code'], 'PROSE_REPAIR')
+        self.assertEqual(report.read_text(), original)
+        candidates = [row for advisory in result['advisories'] if advisory['file'] == str(report)
+                      for row in advisory.get('deletion_candidates', [])]
+        self.assertTrue(any('+13 units' in row['text'] and row['reason'] for row in candidates), candidates)
+        repaired = original.replace('The crucial estimate', 'The estimate')
+        report.write_text(repaired)
+        finished = check.finish(self.path, 'The mean increased by 3 units.', 's')
+        self.assertEqual(finished['status'], 'finished')
+        self.assertEqual(report.read_text(), repaired)
+
+    def test_finish_advisory_matches_read_only_memo_review(self):
+        self.event('UserPromptSubmit', prompt='Prepare a research memo.')
+        body = ('# Research memo\n\nThe table documents the comparisons.\n\n'
+                '- **Group A:** 13 units.\n- **Group B:** 10 units.\n'
+                '- **Group C:** 12 units.\n- **Group D:** 11 units.\n')
+        result = check.finish(self.path, body, 's')
+        self.assertEqual(result['status'], 'finished')
+        answer = check.answer_paths(self.path)[0]
+        details = next(row for row in result['advisories'] if row['file'] == str(answer) and 'candidates' in row)
+        review = slop.review_report(body.rstrip('\n'), answer, slop.resolve(self.root), genre='memo')
+        expected = [row for row in review['candidates'] if row['basis'] in ('academic-structure', 'academic-japanese')]
+        self.assertTrue(any(row['rule_id'] == 'excess_list' for row in expected))
+        self.assertEqual(details['candidates'], expected)
+        self.assertEqual(details['excluded'], {key: review['excluded'][key] for key in ('structural', 'japanese')})
+        self.assertEqual(answer.read_text(), body.rstrip('\n'))
+
+    def test_finish_freeform_detects_repeated_conclusion_beyond_1200_characters(self):
+        statement = 'The policy raises enrollment by 4 units.'
+        evidence = '\n\n'.join(f'At site {i}, the number of applications rose following the policy change.'
+                               for i in range(24))
+        body = statement + '\n\n' + evidence + '\n\n' + statement
+        self.assertGreater(len(body), 1200)
+        with self.assertRaises(check.FinishError) as error:
+            check.finish(self.path, body, 's')
+        self.assertIn('reply-recap', {row['rule'] for row in error.exception.result['marked_passages']})
+        result = check.finish(self.path, statement + '\n\n' + evidence, 's')
+        self.assertEqual(result['status'], 'finished')
+
+    def test_finish_accepts_necessary_qualification_and_two_item_comparison(self):
+        body = ('識別条件を満たす地区では利用率が2ポイント上昇した。95%区間は−1から+5ポイントである。\n\n'
+                '- A地区の利用率は13%である。\n- B地区の利用率は10%である。')
+        result = check.finish(self.path, body, 's')
+        self.assertEqual(result['status'], 'finished')
+        self.assertEqual(check.answer_paths(self.path)[0].read_text(), body)
+
+    def test_finish_preserves_artifact_bytes_on_late_publication_error(self):
+        report = self.root / 'work/result.md'
+        original = 'The the price rose by 3 units.\n'
+        report.write_text(original)
+        self.path.write_text(self.path.read_text().replace('## 7. Expression\n',
+                             '## 7. Expression\nDeliverable and its path: `work/result.md`\n'))
+        answer, receipt = check.answer_paths(self.path)
+        old_worksheet = self.path.read_bytes()
+        replace = os.replace
+
+        def fail_artifact(source, destination):
+            if Path(destination) == report:
+                raise OSError('artifact publication')
+            replace(source, destination)
+
+        with patch.object(check.os, 'replace', side_effect=fail_artifact), self.assertRaises(check.FinishError) as error:
+            check.finish(self.path, 'The price rose by 3 units.', 's')
+        self.assertEqual(error.exception.result['code'], 'PUBLICATION_FAILED')
+        self.assertFalse(answer.exists())
+        self.assertFalse(receipt.exists())
+        self.assertEqual(report.read_text(), original)
+        self.assertEqual(self.path.read_bytes(), old_worksheet)
+        finished = check.finish(self.path, 'The price rose by 3 units.', 's')
+        self.assertEqual(finished['status'], 'finished')
+        self.assertEqual(report.read_text(), 'The price rose by 3 units.\n')
+        self.assertEqual(check.answer_problem(self.path), None)
 
     def test_protected_spans_and_read_only_count(self):
         document = self.root / 'work/protected.md'
@@ -955,9 +1180,10 @@ class FinishTests(unittest.TestCase):
         self.assertEqual(document.read_text(), text)
         cleaned, report = slop.fix(text, document, inspect=True)
         self.assertEqual(cleaned, protected + 'The price is not 10 USD.\n')
+        start = cleaned.rindex('not 10 USD')
         self.assertEqual(report['flagged'], [
             {'rule': 'en-affirmative-predicate', 'line': len(protected.splitlines()) + 1,
-             'text': 'not', 'category': 'negation'}])
+             'text': 'not', 'start': start, 'end': start + 3, 'category': 'negation'}])
 
     def test_python_fallback_flags_undefined_names_after_code_cleanup(self):
         path = self.root / 'work/model.py'
@@ -1134,7 +1360,20 @@ class OutletTests(unittest.TestCase):
                                                'ERS_HARNESS_ROLE': 'coordinator', 'ERS_OUTLET': ''})
         environment.start()
         self.addCleanup(environment.stop)
-        self.cases = json.loads((self.repo / 'harness/tests/fixtures/fs1-outlet.json').read_bytes())
+        # Constructed cases: repeat a supplementary check, preserve the
+        # identifying comparison, and avoid matching a cue in another claim.
+        self.cases = {
+            'supplement': {'category': '確認した事項',
+                     'item': '5: 配布用ファイルを対象とする列名の照合を実施した。',
+                     'sentence': '配布用ファイルを対象とする列名の照合を実施した。'},
+            'robustness': {'category': '頑健性の確認',
+                      'item': '4: 標本を同じ期間に限定した再集計でも、対象数は30件であった。',
+                      'sentence': '標本を同じ期間に限定した再集計でも、対象数は30件であった。'},
+            'cue': {'category': '確認した事項',
+                    'item': '2: 給付の申請日を確認した。',
+                    'sentence': '給付の縮小を審議する日程を確認した。'},
+            'unrelated': '設備の利用日数は前年より3日増えた。',
+        }
         self.clients = json.loads((self.repo / 'harness/tests/fixtures/fs2-client.json').read_bytes())
 
     def event(self, event, **kwargs):
@@ -1159,11 +1398,11 @@ class OutletTests(unittest.TestCase):
                 session = f'fs2-detection-{index}'
                 context = self.event('SessionStart', session_id=session, transcript_path=case.get('transcript_path'))
                 self.assertEqual(check.load_state(session)['client'], case['client'])
-                self.assertEqual(self.outlet.PREFIX in context['hookSpecificOutput']['additionalContext'],
-                                 case['client'] == 'codex')
+                self.assertNotIn(self.outlet.PREFIX, context['hookSpecificOutput']['additionalContext'])
                 if case.get('environment') == 'codex':
                     start = self.event('UserPromptSubmit', session_id=session, transcript_path=case['transcript_path'],
-                                       prompt='Explain how this paper identifies the policy effect in Table 2.')
+                                       prompt='Explain how this paper identifies the policy effect in Table 2. --genre memo')
+                    self.assertIn(self.outlet.PREFIX, start['hookSpecificOutput']['additionalContext'])
                     line = next(line for line in start['hookSpecificOutput']['additionalContext'].splitlines()
                                 if line.startswith('Start with `'))
                     read = subprocess.run(['bash', '-c', line.removeprefix('Start with `').removesuffix('`.')],
@@ -1177,11 +1416,14 @@ class OutletTests(unittest.TestCase):
         baseline = self.clients['pre_fs1']
         session = 'fs2'
         with patch.dict(os.environ, {'ERS_CLIENT': 'claude', 'ERS_OUTLET': 'keep'}):
-            for event, expected in baseline['contexts'].items():
+            for event in baseline['contexts']:
                 payload = {'prompt': baseline['prompt']} if event == 'UserPromptSubmit' else {}
                 result = self.event(event, session_id=session, **payload)
                 context = result['hookSpecificOutput']['additionalContext']
-                self.assertEqual(context, expected.replace('CONDUCT_PATH', str(self.repo / 'hooks/conduct.py')))
+                self.assertIn('Coordinator role.', context)
+                self.assertNotIn(self.outlet.PREFIX, context)
+                self.assertNotIn('OUTLET_PATH', context)
+                self.assertNotIn(check.FORMAL_REPORT_FORM, context)
             self.assertFalse((self.root / '.agents/outlet').exists())
             for operation in ('report-form.all', 'team.resumption'):
                 read = subprocess.run([sys.executable, str(self.repo / 'scripts/route_registry.py'),
@@ -1219,8 +1461,8 @@ class OutletTests(unittest.TestCase):
         self.assertEqual(missing['decision'], 'block')
         self.assertEqual(missing['lists'][0]['missing_sections'], list(self.outlet.CATEGORIES))
         sheet = self.outlet.create(self.root, 'fs1', 'memo', 'メモ')
-        self.complete(sheet, self.cases['adger'])
-        secret = self.cases['adger']['item']
+        self.complete(sheet, self.cases['robustness'])
+        secret = self.cases['robustness']['item']
         for result in (start, self.event('SessionStart', source='compact'),
                        self.event('UserPromptSubmit', prompt='Continue with the research memo.')):
             ctx = result['hookSpecificOutput']['additionalContext']
@@ -1240,9 +1482,8 @@ class OutletTests(unittest.TestCase):
 
     def test_outlet_cross_check_prose_cells_and_captions(self):
         sheet = self.outlet.create(self.root, 'fs1', 'reading_notes', '論文解説')
-        for key, wrapper in (('dahl', '## 第5節\n\n{}'), ('adger', '| A | B |\n|---|---|\n| {} | 完了 |'),
-                             ('adger', '![{}](figure-1.png)'), ('adger', r'\caption{{{}}}'),
-                             ('cue', '{}')):
+        for key, wrapper in (('supplement', '## 第5節\n\n{}'), ('robustness', '| A | B |\n|---|---|\n| {} | 完了 |'),
+                             ('robustness', '![{}](figure-1.png)'), ('robustness', r'\caption{{{}}}')):
             with self.subTest(key=key, wrapper=wrapper):
                 case = self.cases[key]
                 self.complete(sheet, case)
@@ -1250,7 +1491,8 @@ class OutletTests(unittest.TestCase):
                 hits = self.outlet.cross_check(sheet, body)
                 self.assertTrue(hits)
                 self.assertEqual(hits[0]['item'], '- ' + case['item'])
-                self.assertEqual(hits[0]['instruction'], '一覧に残し，論文解説 から文を削除する')
+                self.assertEqual(hits[0]['code'], 'OUTLET_DUPLICATE')
+                self.assertIn('判断に要る根拠は本文に残し', hits[0]['instruction'])
                 self.assertEqual(self.outlet.cross_check(sheet, self.cases['unrelated']), [])
                 sheet.unlink()
                 self.outlet.create(self.root, 'fs1', 'reading_notes', '論文解説')
@@ -1259,15 +1501,83 @@ class OutletTests(unittest.TestCase):
                 sheet.unlink()
                 self.outlet.create(self.root, 'fs1', 'reading_notes', '論文解説')
         cue = self.cases['cue']
-        self.assertLess(slop.content_overlap(self.outlet.Passage(cue['sentence']).grams,
-                                            self.outlet.Passage(cue['item'][3:]).grams), 0.45)
+        self.complete(sheet, cue)
+        self.assertEqual(self.outlet.cross_check(sheet, cue['sentence']), [])
+
+    def test_short_reply_has_no_formal_report_or_empty_audit(self):
+        for prompt in ('Which sample was used?', 'Fix the harness', 'Explain the estimate.',
+                       'What is the purpose of a research memo?'):
+            with self.subTest(prompt=prompt):
+                result = self.event('UserPromptSubmit', prompt=prompt)
+                context = result['hookSpecificOutput']['additionalContext']
+                self.assertNotIn(self.outlet.PREFIX, context)
+                self.assertNotIn(check.FORMAL_REPORT_FORM, context)
+                self.assertNotIn('outlet_genre', check.load_state('fs1'))
+                self.assertEqual(self.event('Stop', last_assistant_message='The sample contains 30 firms.'), {})
+        self.assertFalse((self.root / self.outlet.STORE).exists())
+
+    def test_explicit_formal_report_binds_saved_body_and_not_generic_reply(self):
+        report = self.root / 'report.md'
+        prompt = 'Write the formal work report to report.md in runtime/REPORT.md format.'
+        context = self.event('UserPromptSubmit', prompt=prompt)['hookSpecificOutput']['additionalContext']
+        self.assertIn(check.FORMAL_REPORT_FORM, context)
+        self.assertIn(self.outlet.PREFIX, context)
+        state = check.load_state('fs1')
+        report.write_text('## Conclusion\n\nThe cost fell by 3%.\n', encoding='utf-8')
+        sheet = self.outlet.list_path(self.root, 'fs1', 'work_report')
+        self.complete(sheet, {'category': '置いた仮定', 'item': 'Conclusion: 本文参照'})
+        delivery = check.outlet_delivery(self.root, 'fs1', state, 'The report is ready.', 'coordinator', None)
+        self.assertIn(report, delivery[1][sheet][1])
+        self.assertIsNone(check.outlet_accept(delivery, 'fs1', state, 'The report is ready.'))
+        compact = self.event('SessionStart', source='compact')['hookSpecificOutput']['additionalContext']
+        self.assertNotIn(self.outlet.PREFIX, compact)
+
+    def test_explicit_report_is_checked_in_research_role(self):
+        with patch.dict(os.environ, {'ERS_HARNESS_ROLE': 'research'}):
+            prompt = 'Could you write a formal work report to report.md?'
+            context = self.event('UserPromptSubmit', prompt=prompt)['hookSpecificOutput']['additionalContext']
+            self.assertIn(check.FORMAL_REPORT_FORM, context)
+            self.assertIn('Research role.', context)
+            self.assertFalse(check.load_state('fs1')['question_prompt'])
+            report = self.root / 'report.md'
+            report.write_text('## Result\n\nThe work is ready.\n', encoding='utf-8')
+            self.complete(self.outlet.list_path(self.root, 'fs1', 'work_report'))
+            result = self.event('Stop', last_assistant_message='The report is ready.')
+            self.assertEqual(result['decision'], 'block')
+            self.assertEqual(json.loads(result['reason'])['code'], 'BRIEF_REPORT_REJECTED')
+
+    def test_required_evidence_stays_in_delivered_artifact(self):
+        self.event('UserPromptSubmit', prompt='Write a research memo.')
+        sheet = self.outlet.list_path(self.root, 'fs1', 'memo')
+        source = self.root / 'memo.md'
+        source.write_text('## Result\n\nThe estimated increase is 2% among eligible firms.\n'
+                          'The comparison requires equal pre-policy trends.\n', encoding='utf-8')
+        self.complete(sheet, {'category': '置いた仮定', 'item': 'Absent: 本文参照'})
+        message = 'See [memo](memo.md).'
+        result = self.event('Stop', last_assistant_message=message)
+        self.assertEqual(result['code'], 'OUTLET_REFERENCE_MISSING', result)
+        self.complete(sheet)
+        sheet.write_text(sheet.read_text(encoding='utf-8').replace('Absent: 本文参照', 'Result: 本文参照'),
+                         encoding='utf-8')
+        self.assertEqual(self.event('Stop', last_assistant_message=message), {})
+        self.assertIn('equal pre-policy trends', source.read_text(encoding='utf-8'))
+
+    def test_freeform_registered_artifact_still_checked(self):
+        self.event('UserPromptSubmit', prompt='Explain the result.')
+        source = self.root / 'findings.md'
+        source.write_text('## Findings\n\nThe difference is 3 units.\n', encoding='utf-8')
+        sheet = self.outlet.create(self.root, 'fs1', 'findings.md', '回答')
+        result = self.event('Stop', last_assistant_message='The difference is 3 units.')
+        self.assertEqual(result['code'], 'OUTLET_INCOMPLETE')
+        self.complete(sheet, {'category': '確認した事項', 'item': 'Findings: 本文参照'})
+        self.assertEqual(self.event('Stop', last_assistant_message='The difference is 3 units.'), {})
 
     def test_outlet_stop_rejects_repetition_and_keeps_for_evaluation(self):
         self.event('UserPromptSubmit', prompt='Write a research memo.')
         sheet = self.outlet.list_path(self.root, 'fs1', 'memo')
-        self.complete(sheet, self.cases['dahl'])
+        self.complete(sheet, self.cases['supplement'])
         source = self.root / 'memo.md'
-        source.write_text(self.cases['dahl']['sentence'], encoding='utf-8')
+        source.write_text(self.cases['supplement']['sentence'], encoding='utf-8')
         message = 'The memo is here. [Open memo](memo.md)'
         rejected = self.event('Stop', last_assistant_message=message)
         self.assertEqual(rejected['code'], 'OUTLET_DUPLICATE', rejected)

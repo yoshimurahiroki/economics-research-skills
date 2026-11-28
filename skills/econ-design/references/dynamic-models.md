@@ -8,8 +8,8 @@ Use for dynamic discrete choice and games run by `research_dynamic.py`: finite-h
 - Install `requirements-dynamic.txt` into the selected research environment.
 - The respy branch uses its separate Python 3.11 `requirements-respy.txt` closure: the pinned official source uses pandas `DataFrame.append`, NumPy `np.bool` and estimagic 0.4.3 utility functions.
 - Declare the selected script, specification and environment as inputs to the existing research DAG.
-- Choose a static model when the current action affects neither future feasible choices nor their payoffs. For dynamic problems, specify the decision horizon, which states depend on actions, and the information available before each choice.
-- Distinguish independent transitory shocks, permanent unobserved types and time-varying unobserved states. With a permanent type, integrate the likelihood of an entire history over types. A changing latent state requires an initial distribution and a transition law and integration of the latent path; serial dependence in private information may require a belief state. Select a specialized history-likelihood or filtering implementation when the stated model exceeds the finite-state runner's contract.
+- Choose a static model when the current action leaves future feasible choices and their payoffs unchanged. For dynamic problems, specify the decision horizon, which states depend on actions, and the information available before each choice.
+- Classify unobserved variation as independent transitory shocks, permanent types or time-varying states. With a permanent type, integrate the likelihood of an entire history over types. A changing latent state requires an initial distribution and a transition law and integration of the latent path; serial dependence in private information can require a belief state. Select a specialized history-likelihood or filtering implementation when the stated model exceeds the finite-state runner's contract.
 
 Select the adopted method below. Consult its complete body and the prerequisite rules returned by the operation registry. The family-wide condition selects every listed body.
 

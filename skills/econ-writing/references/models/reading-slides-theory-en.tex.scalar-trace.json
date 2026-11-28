@@ -1,6 +1,6 @@
 {
-  "body_sha256": "8c3023f3141fc4b3f0d2f9a46c2235f91a9ed1c51804434e1ebe316ec236571f",
-  "final_sha256": "44bc7502d64059ff7456db7a3063ac46960f1a7f782dea1843e90cb224c16164",
+  "body_sha256": "528b6295ccca236184a9bc81132ddc956089965ec61da76f42398af6f3728951",
+  "final_sha256": "31be41e98ce83e7b4a0e57d113808a459796a859e3500fb4b2702583f429ff60",
   "occurrences": [
     {
       "alias": "model_literal_1",
@@ -2484,15 +2484,15 @@
         }
       ],
       "target": {
-        "end": 5003,
+        "end": 4845,
         "quote": "1",
-        "start": 5002
+        "start": 4844
       },
       "unit": "literal",
       "unit_target": {
-        "end": 5003,
+        "end": 4845,
         "quote": "",
-        "start": 5003
+        "start": 4845
       },
       "value": "1"
     },
@@ -2513,15 +2513,15 @@
         }
       ],
       "target": {
-        "end": 5008,
+        "end": 4850,
         "quote": "0",
-        "start": 5007
+        "start": 4849
       },
       "unit": "literal",
       "unit_target": {
-        "end": 5008,
+        "end": 4850,
         "quote": "",
-        "start": 5008
+        "start": 4850
       },
       "value": "0"
     },
@@ -2542,15 +2542,15 @@
         }
       ],
       "target": {
-        "end": 5376,
+        "end": 5218,
         "quote": "0",
-        "start": 5375
+        "start": 5217
       },
       "unit": "literal",
       "unit_target": {
-        "end": 5376,
+        "end": 5218,
         "quote": "",
-        "start": 5376
+        "start": 5218
       },
       "value": "0"
     },
@@ -2571,15 +2571,15 @@
         }
       ],
       "target": {
-        "end": 5759,
+        "end": 5601,
         "quote": "6",
-        "start": 5758
+        "start": 5600
       },
       "unit": "literal",
       "unit_target": {
-        "end": 5759,
+        "end": 5601,
         "quote": "",
-        "start": 5759
+        "start": 5601
       },
       "value": "6"
     },
@@ -2600,15 +2600,15 @@
         }
       ],
       "target": {
-        "end": 6293,
+        "end": 6135,
         "quote": "10",
-        "start": 6291
+        "start": 6133
       },
       "unit": "literal",
       "unit_target": {
-        "end": 6293,
+        "end": 6135,
         "quote": "",
-        "start": 6293
+        "start": 6135
       },
       "value": "10"
     },
@@ -2629,15 +2629,15 @@
         }
       ],
       "target": {
-        "end": 6332,
+        "end": 6174,
         "quote": "1.25",
-        "start": 6328
+        "start": 6170
       },
       "unit": "literal",
       "unit_target": {
-        "end": 6332,
+        "end": 6174,
         "quote": "",
-        "start": 6332
+        "start": 6174
       },
       "value": "1.25"
     },
@@ -2658,15 +2658,15 @@
         }
       ],
       "target": {
-        "end": 6445,
+        "end": 6287,
         "quote": "1",
-        "start": 6444
+        "start": 6286
       },
       "unit": "literal",
       "unit_target": {
-        "end": 6445,
+        "end": 6287,
         "quote": "",
-        "start": 6445
+        "start": 6287
       },
       "value": "1"
     },
@@ -2687,15 +2687,15 @@
         }
       ],
       "target": {
-        "end": 6508,
+        "end": 6350,
         "quote": "2",
-        "start": 6507
+        "start": 6349
       },
       "unit": "literal",
       "unit_target": {
-        "end": 6508,
+        "end": 6350,
         "quote": "",
-        "start": 6508
+        "start": 6350
       },
       "value": "2"
     },
@@ -2716,15 +2716,15 @@
         }
       ],
       "target": {
-        "end": 6577,
+        "end": 6419,
         "quote": "3",
-        "start": 6576
+        "start": 6418
       },
       "unit": "literal",
       "unit_target": {
-        "end": 6577,
+        "end": 6419,
         "quote": "",
-        "start": 6577
+        "start": 6419
       },
       "value": "3"
     }
@@ -3337,9 +3337,9 @@
   "schema": "ers-scalar-trace-v1",
   "specification": {
     "path": "skills/econ-writing/references/models/quantities.json",
-    "sha256": "3d680a8708d09ee596eda7affb76e1e9614f6d1de598d7f06543154a186e9166"
+    "sha256": "eb4549511a9f80cabe90b94699b8fec5c4b6f22f70ee1f6bebdd933dc5b232ef"
   },
   "template": {
-    "sha256": "fd44a98a5b54e286c70aecb3466f880a78e8f6e3e6f9246b95dc3b69a5d9e815"
+    "sha256": "d81c98ac8dded438a5be0dc12c45316400d570070b738c058453bac11287407c"
   }
 }

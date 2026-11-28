@@ -113,7 +113,7 @@ class RevisionReviewTests(unittest.TestCase):
         report = self.run_review()
         left, right = (report['checks'][k]['result'] for k in ('lint-original', 'lint-draft'))
         self.assertEqual((left['genre'], left['profile']), (right['genre'], right['profile']))
-        self.assertEqual(report['rule_counts']['en-crucial'], {'before': 1, 'after': 0})
+        self.assertEqual(report['rule_counts']['G1-en-ornamentation-forms'], {'before': 1, 'after': 0})
         self.assertEqual((self.root / 'work/original.md').read_text(), old)
         self.assertEqual((self.root / 'work/draft.md').read_text(), new)
         self.assertEqual(report['coverage']['evidence'], 'skipped')

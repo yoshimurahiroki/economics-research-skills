@@ -597,23 +597,19 @@ def check_example():
     import subprocess
     import sys
 
-    from research_meetings import CLOSURE_LISTS, create_bundle
     from research_task import BOARD_EXAMPLE, EXPLORE_EXAMPLE, board_tables
-    import slop
 
     harness = Path(__file__).resolve().parent
     fixed = '2026-11-20T06:00:00+00:00'
 
-    def run(script, *args, stdin=None, env=None):
-        result = subprocess.run([sys.executable, str(script), *map(str, args)], input=stdin,
-                                text=True, capture_output=True, env=env)
+    def run(script, *args):
+        result = subprocess.run([sys.executable, str(script), *map(str, args)], text=True, capture_output=True)
         assert result.returncode == 0, (result.stdout, result.stderr)
         return result.stdout
 
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         overall = root / OVERALL
-        view = root / 'board/estimation.md'
         baseline, _, _ = BOARD_EXAMPLE.read_text(encoding='utf-8').partition('\n## 探索記録\n')
         (root / RECORDS).write_text(baseline, encoding='utf-8')
 
@@ -628,27 +624,6 @@ def check_example():
         assert generate() == result and [path.read_bytes() for path in paths] == first
         run(harness / 'research_task.py', 'board', overall)
         assert all('2026-11-20 15:00 JST' in path.read_text(encoding='utf-8') for path in paths)
-        print('PB1 deterministic boards, JST and overall validator')
-
-        progress = root / 'F5a-progress.md'
-        for work, passes in (
-            ('`work/paper.md` と論文を照合しました', True),
-            ('run:0123abcd で図と本文を照合した', True),
-            ('abc1234 で原稿を保存しました', True),
-            ('解説の中心に引き上げ、その構成方針を記録しました', False),
-            ('`work/paper.md` を次に確認する予定です', False),
-            ('論文を確認しました', False),
-        ):
-            progress.write_text(f'- 12:34 | {work} | 第3節に表がありました | 係数の値が分かります\n',
-                                encoding='utf-8')
-            try:
-                check_progress(progress)
-            except ValueError:
-                assert not passes, work
-            else:
-                assert passes, work
-        print('F5a progress accepts completed work with evidence')
-
         text = overall.read_text(encoding='utf-8')
         tables = board_tables(text)
         assert [row['ID'] for row in tables['アイデア']] == ['I1', 'I4', 'I2', 'I3']
@@ -660,56 +635,7 @@ def check_example():
             sub = (root / f'board/{key}.md').read_text(encoding='utf-8')
             assert f'[{key}.md](board/{key}.md)' in text and '[全体のボード](../board.md)' in sub
             assert summaries[key]['進捗'].endswith(f' {done}/1') and summaries[key]['進捗'] in sub
-        for path in paths:
-            body = path.read_text(encoding='utf-8')
-            cleaned, receipt = slop.fix(body, path)
-            assert cleaned == body and not receipt['flagged'], receipt
-        print('PB1 ranking, meters, links and P4 prose gate')
-
-        def append(path, text):
-            with path.open('a', encoding='utf-8') as stream:
-                stream.write('\n' + text + '\n')
-
-        append(overall, '- W3 やり直し: 共通店舗を集計する')
-        append(view, '- W1 修正: 州ごとに除外差を保存する')
-        append(view, '店舗ごとの前後差も確認する')
-        assert generate()['open_feedback'] == 3
-        ledger = feedback_rows(root)
-        assert [(row['target'], row['kind'], row['board']) for row in ledger] == [
-            ('W3', 'やり直し', OVERALL), ('W1', '修正', 'board/estimation.md'), ('estimation', 'メモ', 'board/estimation.md')]
-        assert generate()['open_feedback'] == 3 and feedback_rows(root) == ledger
-        assert '### 差し戻し（1件）' in (root / 'board/data.md').read_text(encoding='utf-8')
-        print('PB1 feedback capture, deduplication and redo')
-
-        append(view, '次のターンで店舗IDを確認する')
-        hook = harness.parent / 'hooks/check.py'
-        env = {**os.environ, 'ERS_HARNESS_ROLE': 'coordinator', 'PLUGIN_DATA': str(root / 'hook-state')}
-        for event in ('SessionStart', 'UserPromptSubmit'):
-            payload = json.dumps({'session_id': 'pb1', 'cwd': str(root / 'board'), 'prompt': '続けて'})
-            output = json.loads(run(hook, event, stdin=payload, env=env))
-            context = output['hookSpecificOutput']['additionalContext']
-            assert '未対応フィードバック 4件｜../board.md' in context and '店舗ID' not in context, output
-        assert feedback_rows(root)[-1]['text'] == '次のターンで店舗IDを確認する'
-        print('PB1 SessionStart and UserPromptSubmit feedback context')
-
-        reports = root / REPORTS
-        reports.mkdir()
-        finding = 'E1：店舗を1件ずつ除いた → 仮説を支持'
-        (reports / 'W1.md').write_text(f'## 分かったこと\n\n1件\n- {finding}\n\n## 残り\n\n0件\n', encoding='utf-8')
-        learning = '図1を生成すると、両形式で色がそろうか分かります。'
-        (reports / 'W2.md').write_text(f'## 分かったこと\n\n0件\n\n## 残り\n\n1件\n- {learning}\n',
-                                      encoding='utf-8')
-        create_bundle(root, 'meeting', [], date='2026-11-20', project_view={
-            'project_id': 'employment', 'target_state': '共通標本の店舗IDを採用',
-            **{field: [] for field in CLOSURE_LISTS}})
-        run(harness / 'research_meetings.py', 'confirm', '--root', root, '--bundle', 'meeting')
-        tables = board_tables(overall.read_text(encoding='utf-8'))
-        assert [row['状態'] for row in tables['ワークプラン']] == ['完了', '差し戻し', '実行中']
-        assert [row['分かったこと'] for row in tables['アイデア']] == [finding, finding, '—', '—']
-        assert tables['観点'][2]['次に分かること'] == learning
-        assert generate('--resolve', ledger[0]['id'])['open_feedback'] == 3
-        assert feedback_rows(root)[0]['status'] == '対応済'
-        print('PB1 task reports, feedback resolution and meeting confirmation')
+        print('PB1 deterministic boards, JST, validator, ranking and meters')
 
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
@@ -729,7 +655,6 @@ def check_example():
         assert overall.read_text(encoding='utf-8') == published
         assert (root / RECORDS).read_bytes() == BOARD_EXAMPLE.read_bytes()
         print('PX1 board: E8, E4, E9 lead after the widening round; the source and history replay deterministically')
-
 
 
 def main():

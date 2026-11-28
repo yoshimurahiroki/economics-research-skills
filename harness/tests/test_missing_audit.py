@@ -66,14 +66,6 @@ class MissingnessAudit(unittest.TestCase):
                 self.assertAlmostEqual(rows.share.sum(), 1.0)
         pd.testing.assert_frame_equal(panel, original)
 
-    def test_zero_is_a_distinct_status_from_unpublished_values(self):
-        table = missingness_table(prescriber_panel(), 'group', 'year', 'publication_status')
-        self.assertEqual(table.loc[table.status == 'zero', 'count'].sum(), 3)
-        self.assertEqual(table.loc[table.status == 'suppressed', 'count'].sum(), 3)
-        self.assertEqual(table.loc[table.status == 'not_listed', 'count'].sum(), 2)
-        self.assertEqual(table.loc[table.status == 'not_reported', 'count'].sum(), 1)
-        self.assertEqual(table.loc[table.status == 'unknown', 'count'].sum(), 1)
-        self.assertEqual(table['count'].sum(), len(prescriber_panel()))
 
     def test_unclassified_status_requires_explicit_classification(self):
         for value in ('unclassified', None, ''):

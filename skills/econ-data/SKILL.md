@@ -23,7 +23,7 @@ Preserve the adopted objective, feasible set, transfers and mechanism. Save chan
 The general procedure is in the [data workflow](references/workflow.md).
 
 
-When descriptive exploration reveals an unknown mechanism or several source questions, follow [when an observation needs a source](references/exploration.md#when-an-observation-needs-a-source), activating `literature_landscape` for an unfamiliar field and linking the findings to issue IDs. If the output is used in a versioned manuscript, pass the saved result and exact evidence paths to [paragraph composition](../econ-writing/references/paragraph-workflow.md#command-entry-points); preserve sample, unit, specification, contrast and inference in the manuscript.
+When descriptive exploration reveals an unidentified mechanism or several source questions, follow [when an observation needs a source](references/exploration.md#when-an-observation-needs-a-source), activating `literature_landscape` for an unfamiliar field and attaching issue IDs to the findings. When the output is used in a versioned manuscript, pass the saved result and exact evidence paths to [paragraph composition](../econ-writing/references/paragraph-workflow.md#command-entry-points); preserve sample, unit, specification, contrast and inference in the manuscript.
 
 <!-- BEGIN GENERATED MODES -->
 ## Registered operations

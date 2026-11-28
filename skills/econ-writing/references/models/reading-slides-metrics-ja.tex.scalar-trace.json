@@ -1,6 +1,6 @@
 {
-  "body_sha256": "0a33f4036de94565f3c134088cede430a06c85c53ea83722c0c74833d9227cff",
-  "final_sha256": "42019efa4d0af47509cf3c2b05d3fd6a236c79e1707c6d9a03d17a9790541188",
+  "body_sha256": "a99e3f46aba7a3f94e0463eff2adf438573b85e008f2f4327e8e9f4dc4bbffff",
+  "final_sha256": "589cb8bfe641b7fc1f938d6ba2b379e6ad5d667d7dd515adad31b6a27909580b",
   "occurrences": [
     {
       "alias": "model_literal_1",
@@ -19,15 +19,15 @@
         }
       ],
       "target": {
-        "end": 366,
+        "end": 67,
         "quote": "1",
-        "start": 365
+        "start": 66
       },
       "unit": "literal",
       "unit_target": {
-        "end": 366,
+        "end": 67,
         "quote": "",
-        "start": 366
+        "start": 67
       },
       "value": "1"
     },
@@ -48,15 +48,15 @@
         }
       ],
       "target": {
-        "end": 368,
+        "end": 69,
         "quote": "5",
-        "start": 367
+        "start": 68
       },
       "unit": "literal",
       "unit_target": {
-        "end": 368,
+        "end": 69,
         "quote": "",
-        "start": 368
+        "start": 69
       },
       "value": "5"
     },
@@ -77,15 +77,15 @@
         }
       ],
       "target": {
-        "end": 429,
+        "end": 130,
         "quote": "2023",
-        "start": 425
+        "start": 126
       },
       "unit": "literal",
       "unit_target": {
-        "end": 429,
+        "end": 130,
         "quote": "",
-        "start": 429
+        "start": 130
       },
       "value": "2023"
     },
@@ -106,15 +106,15 @@
         }
       ],
       "target": {
-        "end": 439,
+        "end": 140,
         "quote": "113",
-        "start": 436
+        "start": 137
       },
       "unit": "literal",
       "unit_target": {
-        "end": 439,
+        "end": 140,
         "quote": "",
-        "start": 439
+        "start": 140
       },
       "value": "113"
     },
@@ -135,15 +135,15 @@
         }
       ],
       "target": {
-        "end": 441,
+        "end": 142,
         "quote": "1",
-        "start": 440
+        "start": 141
       },
       "unit": "literal",
       "unit_target": {
-        "end": 441,
+        "end": 142,
         "quote": "",
-        "start": 441
+        "start": 142
       },
       "value": "1"
     },
@@ -164,15 +164,15 @@
         }
       ],
       "target": {
-        "end": 447,
+        "end": 148,
         "quote": "253",
-        "start": 444
+        "start": 145
       },
       "unit": "literal",
       "unit_target": {
-        "end": 447,
+        "end": 148,
         "quote": "",
-        "start": 447
+        "start": 148
       },
       "value": "253"
     },
@@ -193,15 +193,15 @@
         }
       ],
       "target": {
-        "end": 451,
+        "end": 152,
         "quote": "277",
-        "start": 448
+        "start": 149
       },
       "unit": "literal",
       "unit_target": {
-        "end": 451,
+        "end": 152,
         "quote": "",
-        "start": 451
+        "start": 152
       },
       "value": "277"
     },
@@ -222,15 +222,15 @@
         }
       ],
       "target": {
-        "end": 615,
+        "end": 316,
         "quote": "960",
-        "start": 612
+        "start": 313
       },
       "unit": "literal",
       "unit_target": {
-        "end": 615,
+        "end": 316,
         "quote": "",
-        "start": 615
+        "start": 316
       },
       "value": "960"
     },
@@ -251,15 +251,15 @@
         }
       ],
       "target": {
-        "end": 619,
+        "end": 320,
         "quote": "540",
-        "start": 616
+        "start": 317
       },
       "unit": "literal",
       "unit_target": {
-        "end": 619,
+        "end": 320,
         "quote": "",
-        "start": 619
+        "start": 320
       },
       "value": "540"
     },
@@ -280,15 +280,15 @@
         }
       ],
       "target": {
-        "end": 630,
+        "end": 331,
         "quote": "32",
-        "start": 628
+        "start": 329
       },
       "unit": "literal",
       "unit_target": {
-        "end": 630,
+        "end": 331,
         "quote": "",
-        "start": 630
+        "start": 331
       },
       "value": "32"
     },
@@ -309,15 +309,15 @@
         }
       ],
       "target": {
-        "end": 649,
+        "end": 350,
         "quote": "36",
-        "start": 647
+        "start": 348
       },
       "unit": "literal",
       "unit_target": {
-        "end": 649,
+        "end": 350,
         "quote": "",
-        "start": 649
+        "start": 350
       },
       "value": "36"
     },
@@ -338,15 +338,15 @@
         }
       ],
       "target": {
-        "end": 709,
+        "end": 410,
         "quote": "12",
-        "start": 707
+        "start": 408
       },
       "unit": "literal",
       "unit_target": {
-        "end": 709,
+        "end": 410,
         "quote": "",
-        "start": 709
+        "start": 410
       },
       "value": "12"
     },
@@ -367,15 +367,15 @@
         }
       ],
       "target": {
-        "end": 728,
+        "end": 429,
         "quote": "169",
-        "start": 725
+        "start": 426
       },
       "unit": "literal",
       "unit_target": {
-        "end": 728,
+        "end": 429,
         "quote": "",
-        "start": 728
+        "start": 429
       },
       "value": "169"
     },
@@ -396,15 +396,15 @@
         }
       ],
       "target": {
-        "end": 907,
+        "end": 608,
         "quote": "1",
-        "start": 906
+        "start": 607
       },
       "unit": "literal",
       "unit_target": {
-        "end": 907,
+        "end": 608,
         "quote": "",
-        "start": 907
+        "start": 608
       },
       "value": "1"
     },
@@ -425,15 +425,15 @@
         }
       ],
       "target": {
-        "end": 1167,
+        "end": 868,
         "quote": "922",
-        "start": 1164
+        "start": 865
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1167,
+        "end": 868,
         "quote": "",
-        "start": 1167
+        "start": 868
       },
       "value": "922"
     },
@@ -454,15 +454,15 @@
         }
       ],
       "target": {
-        "end": 1170,
+        "end": 871,
         "quote": "41",
-        "start": 1168
+        "start": 869
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1170,
+        "end": 871,
         "quote": "",
-        "start": 1170
+        "start": 871
       },
       "value": "41"
     },
@@ -483,15 +483,15 @@
         }
       ],
       "target": {
-        "end": 1202,
+        "end": 903,
         "quote": "4",
-        "start": 1201
+        "start": 902
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1202,
+        "end": 903,
         "quote": "",
-        "start": 1202
+        "start": 903
       },
       "value": "4"
     },
@@ -512,15 +512,15 @@
         }
       ],
       "target": {
-        "end": 1205,
+        "end": 906,
         "quote": "30",
-        "start": 1203
+        "start": 904
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1205,
+        "end": 906,
         "quote": "",
-        "start": 1205
+        "start": 906
       },
       "value": "30"
     },
@@ -541,15 +541,15 @@
         }
       ],
       "target": {
-        "end": 1311,
+        "end": 1012,
         "quote": "960",
-        "start": 1308
+        "start": 1009
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1311,
+        "end": 1012,
         "quote": "",
-        "start": 1311
+        "start": 1012
       },
       "value": "960"
     },
@@ -570,15 +570,15 @@
         }
       ],
       "target": {
-        "end": 1329,
+        "end": 1030,
         "quote": "540",
-        "start": 1326
+        "start": 1027
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1329,
+        "end": 1030,
         "quote": "",
-        "start": 1329
+        "start": 1030
       },
       "value": "540"
     },
@@ -599,15 +599,15 @@
         }
       ],
       "target": {
-        "end": 1367,
+        "end": 1068,
         "quote": "54",
-        "start": 1365
+        "start": 1066
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1367,
+        "end": 1068,
         "quote": "",
-        "start": 1367
+        "start": 1068
       },
       "value": "54"
     },
@@ -628,15 +628,15 @@
         }
       ],
       "target": {
-        "end": 1390,
+        "end": 1091,
         "quote": "54",
-        "start": 1388
+        "start": 1089
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1390,
+        "end": 1091,
         "quote": "",
-        "start": 1390
+        "start": 1091
       },
       "value": "54"
     },
@@ -657,15 +657,15 @@
         }
       ],
       "target": {
-        "end": 1609,
+        "end": 1310,
         "quote": "32",
-        "start": 1607
+        "start": 1308
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1609,
+        "end": 1310,
         "quote": "",
-        "start": 1609
+        "start": 1310
       },
       "value": "32"
     },
@@ -686,15 +686,15 @@
         }
       ],
       "target": {
-        "end": 1641,
+        "end": 1342,
         "quote": "40",
-        "start": 1639
+        "start": 1340
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1641,
+        "end": 1342,
         "quote": "",
-        "start": 1641
+        "start": 1342
       },
       "value": "40"
     },
@@ -715,15 +715,15 @@
         }
       ],
       "target": {
-        "end": 1689,
+        "end": 1390,
         "quote": "36",
-        "start": 1687
+        "start": 1388
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1689,
+        "end": 1390,
         "quote": "",
-        "start": 1689
+        "start": 1390
       },
       "value": "36"
     },
@@ -744,15 +744,15 @@
         }
       ],
       "target": {
-        "end": 1693,
+        "end": 1394,
         "quote": "44",
-        "start": 1691
+        "start": 1392
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1693,
+        "end": 1394,
         "quote": "",
-        "start": 1693
+        "start": 1394
       },
       "value": "44"
     },
@@ -773,15 +773,15 @@
         }
       ],
       "target": {
-        "end": 1748,
+        "end": 1449,
         "quote": "44",
-        "start": 1746
+        "start": 1447
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1748,
+        "end": 1449,
         "quote": "",
-        "start": 1748
+        "start": 1449
       },
       "value": "44"
     },
@@ -802,15 +802,15 @@
         }
       ],
       "target": {
-        "end": 1752,
+        "end": 1453,
         "quote": "54",
-        "start": 1750
+        "start": 1451
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1752,
+        "end": 1453,
         "quote": "",
-        "start": 1752
+        "start": 1453
       },
       "value": "54"
     },
@@ -831,15 +831,15 @@
         }
       ],
       "target": {
-        "end": 1788,
+        "end": 1489,
         "quote": "32",
-        "start": 1786
+        "start": 1487
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1788,
+        "end": 1489,
         "quote": "",
-        "start": 1788
+        "start": 1489
       },
       "value": "32"
     },
@@ -860,15 +860,15 @@
         }
       ],
       "target": {
-        "end": 1792,
+        "end": 1493,
         "quote": "32",
-        "start": 1790
+        "start": 1491
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1792,
+        "end": 1493,
         "quote": "",
-        "start": 1792
+        "start": 1493
       },
       "value": "32"
     },
@@ -889,15 +889,15 @@
         }
       ],
       "target": {
-        "end": 1796,
+        "end": 1497,
         "quote": "22",
-        "start": 1794
+        "start": 1495
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1796,
+        "end": 1497,
         "quote": "",
-        "start": 1796
+        "start": 1497
       },
       "value": "22"
     },
@@ -918,15 +918,15 @@
         }
       ],
       "target": {
-        "end": 1800,
+        "end": 1501,
         "quote": "16",
-        "start": 1798
+        "start": 1499
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1800,
+        "end": 1501,
         "quote": "",
-        "start": 1800
+        "start": 1501
       },
       "value": "16"
     },
@@ -947,15 +947,15 @@
         }
       ],
       "target": {
-        "end": 1842,
+        "end": 1543,
         "quote": "28",
-        "start": 1840
+        "start": 1541
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1842,
+        "end": 1543,
         "quote": "",
-        "start": 1842
+        "start": 1543
       },
       "value": "28"
     },
@@ -976,15 +976,15 @@
         }
       ],
       "target": {
-        "end": 1874,
+        "end": 1575,
         "quote": "35",
-        "start": 1872
+        "start": 1573
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1874,
+        "end": 1575,
         "quote": "",
-        "start": 1874
+        "start": 1575
       },
       "value": "35"
     },
@@ -1005,15 +1005,15 @@
         }
       ],
       "target": {
-        "end": 1922,
+        "end": 1623,
         "quote": "32",
-        "start": 1920
+        "start": 1621
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1922,
+        "end": 1623,
         "quote": "",
-        "start": 1922
+        "start": 1623
       },
       "value": "32"
     },
@@ -1034,15 +1034,15 @@
         }
       ],
       "target": {
-        "end": 1926,
+        "end": 1627,
         "quote": "40",
-        "start": 1924
+        "start": 1625
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1926,
+        "end": 1627,
         "quote": "",
-        "start": 1926
+        "start": 1627
       },
       "value": "40"
     },
@@ -1063,15 +1063,15 @@
         }
       ],
       "target": {
-        "end": 1981,
+        "end": 1682,
         "quote": "40",
-        "start": 1979
+        "start": 1680
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1981,
+        "end": 1682,
         "quote": "",
-        "start": 1981
+        "start": 1682
       },
       "value": "40"
     },
@@ -1092,15 +1092,15 @@
         }
       ],
       "target": {
-        "end": 1985,
+        "end": 1686,
         "quote": "48",
-        "start": 1983
+        "start": 1684
       },
       "unit": "literal",
       "unit_target": {
-        "end": 1985,
+        "end": 1686,
         "quote": "",
-        "start": 1985
+        "start": 1686
       },
       "value": "48"
     },
@@ -1121,15 +1121,15 @@
         }
       ],
       "target": {
-        "end": 2021,
+        "end": 1722,
         "quote": "28",
-        "start": 2019
+        "start": 1720
       },
       "unit": "literal",
       "unit_target": {
-        "end": 2021,
+        "end": 1722,
         "quote": "",
-        "start": 2021
+        "start": 1722
       },
       "value": "28"
     },
@@ -1150,15 +1150,15 @@
         }
       ],
       "target": {
-        "end": 2025,
+        "end": 1726,
         "quote": "28",
-        "start": 2023
+        "start": 1724
       },
       "unit": "literal",
       "unit_target": {
-        "end": 2025,
+        "end": 1726,
         "quote": "",
-        "start": 2025
+        "start": 1726
       },
       "value": "28"
     },
@@ -1179,15 +1179,15 @@
         }
       ],
       "target": {
-        "end": 2029,
+        "end": 1730,
         "quote": "20",
-        "start": 2027
+        "start": 1728
       },
       "unit": "literal",
       "unit_target": {
-        "end": 2029,
+        "end": 1730,
         "quote": "",
-        "start": 2029
+        "start": 1730
       },
       "value": "20"
     },
@@ -1208,15 +1208,15 @@
         }
       ],
       "target": {
-        "end": 2033,
+        "end": 1734,
         "quote": "14",
-        "start": 2031
+        "start": 1732
       },
       "unit": "literal",
       "unit_target": {
-        "end": 2033,
+        "end": 1734,
         "quote": "",
-        "start": 2033
+        "start": 1734
       },
       "value": "14"
     },
@@ -1237,15 +1237,15 @@
         }
       ],
       "target": {
-        "end": 2885,
+        "end": 2586,
         "quote": "9",
-        "start": 2884
+        "start": 2585
       },
       "unit": "literal",
       "unit_target": {
-        "end": 2885,
+        "end": 2586,
         "quote": "",
-        "start": 2885
+        "start": 2586
       },
       "value": "9"
     },
@@ -1266,15 +1266,15 @@
         }
       ],
       "target": {
-        "end": 2887,
+        "end": 2588,
         "quote": "9",
-        "start": 2886
+        "start": 2587
       },
       "unit": "literal",
       "unit_target": {
-        "end": 2887,
+        "end": 2588,
         "quote": "",
-        "start": 2887
+        "start": 2588
       },
       "value": "9"
     },
@@ -1295,15 +1295,15 @@
         }
       ],
       "target": {
-        "end": 2889,
+        "end": 2590,
         "quote": "9",
-        "start": 2888
+        "start": 2589
       },
       "unit": "literal",
       "unit_target": {
-        "end": 2889,
+        "end": 2590,
         "quote": "",
-        "start": 2889
+        "start": 2590
       },
       "value": "9"
     },
@@ -1324,15 +1324,15 @@
         }
       ],
       "target": {
-        "end": 2925,
+        "end": 2626,
         "quote": "60",
-        "start": 2923
+        "start": 2624
       },
       "unit": "literal",
       "unit_target": {
-        "end": 2925,
+        "end": 2626,
         "quote": "",
-        "start": 2925
+        "start": 2626
       },
       "value": "60"
     },
@@ -1353,15 +1353,15 @@
         }
       ],
       "target": {
-        "end": 2929,
+        "end": 2630,
         "quote": "66",
-        "start": 2927
+        "start": 2628
       },
       "unit": "literal",
       "unit_target": {
-        "end": 2929,
+        "end": 2630,
         "quote": "",
-        "start": 2929
+        "start": 2630
       },
       "value": "66"
     },
@@ -1382,15 +1382,15 @@
         }
       ],
       "target": {
-        "end": 2990,
+        "end": 2691,
         "quote": "1",
-        "start": 2989
+        "start": 2690
       },
       "unit": "literal",
       "unit_target": {
-        "end": 2990,
+        "end": 2691,
         "quote": "",
-        "start": 2990
+        "start": 2691
       },
       "value": "1"
     },
@@ -1411,15 +1411,15 @@
         }
       ],
       "target": {
-        "end": 2998,
+        "end": 2699,
         "quote": "1",
-        "start": 2997
+        "start": 2698
       },
       "unit": "literal",
       "unit_target": {
-        "end": 2998,
+        "end": 2699,
         "quote": "",
-        "start": 2998
+        "start": 2699
       },
       "value": "1"
     },
@@ -1440,15 +1440,15 @@
         }
       ],
       "target": {
-        "end": 3002,
+        "end": 2703,
         "quote": "2",
-        "start": 3001
+        "start": 2702
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3002,
+        "end": 2703,
         "quote": "",
-        "start": 3002
+        "start": 2703
       },
       "value": "2"
     },
@@ -1469,15 +1469,15 @@
         }
       ],
       "target": {
-        "end": 3010,
+        "end": 2711,
         "quote": "2",
-        "start": 3009
+        "start": 2710
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3010,
+        "end": 2711,
         "quote": "",
-        "start": 3010
+        "start": 2711
       },
       "value": "2"
     },
@@ -1498,15 +1498,15 @@
         }
       ],
       "target": {
-        "end": 3014,
+        "end": 2715,
         "quote": "3",
-        "start": 3013
+        "start": 2714
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3014,
+        "end": 2715,
         "quote": "",
-        "start": 3014
+        "start": 2715
       },
       "value": "3"
     },
@@ -1527,15 +1527,15 @@
         }
       ],
       "target": {
-        "end": 3022,
+        "end": 2723,
         "quote": "3",
-        "start": 3021
+        "start": 2722
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3022,
+        "end": 2723,
         "quote": "",
-        "start": 3022
+        "start": 2723
       },
       "value": "3"
     },
@@ -1556,15 +1556,15 @@
         }
       ],
       "target": {
-        "end": 3047,
+        "end": 2748,
         "quote": "3",
-        "start": 3046
+        "start": 2747
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3047,
+        "end": 2748,
         "quote": "",
-        "start": 3047
+        "start": 2748
       },
       "value": "3"
     },
@@ -1585,15 +1585,15 @@
         }
       ],
       "target": {
-        "end": 3078,
+        "end": 2779,
         "quote": "2",
-        "start": 3077
+        "start": 2778
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3078,
+        "end": 2779,
         "quote": "",
-        "start": 3078
+        "start": 2779
       },
       "value": "2"
     },
@@ -1614,15 +1614,15 @@
         }
       ],
       "target": {
-        "end": 3099,
+        "end": 2800,
         "quote": "10",
-        "start": 3097
+        "start": 2798
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3099,
+        "end": 2800,
         "quote": "",
-        "start": 3099
+        "start": 2800
       },
       "value": "10"
     },
@@ -1643,15 +1643,15 @@
         }
       ],
       "target": {
-        "end": 3106,
+        "end": 2807,
         "quote": "1",
-        "start": 3105
+        "start": 2806
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3106,
+        "end": 2807,
         "quote": "",
-        "start": 3106
+        "start": 2807
       },
       "value": "1"
     },
@@ -1672,15 +1672,15 @@
         }
       ],
       "target": {
-        "end": 3108,
+        "end": 2809,
         "quote": "0",
-        "start": 3107
+        "start": 2808
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3108,
+        "end": 2809,
         "quote": "",
-        "start": 3108
+        "start": 2809
       },
       "value": "0"
     },
@@ -1701,15 +1701,15 @@
         }
       ],
       "target": {
-        "end": 3126,
+        "end": 2827,
         "quote": "268",
-        "start": 3123
+        "start": 2824
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3126,
+        "end": 2827,
         "quote": "",
-        "start": 3126
+        "start": 2827
       },
       "value": "268"
     },
@@ -1730,15 +1730,15 @@
         }
       ],
       "target": {
-        "end": 3130,
+        "end": 2831,
         "quote": "250",
-        "start": 3127
+        "start": 2828
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3130,
+        "end": 2831,
         "quote": "",
-        "start": 3130
+        "start": 2831
       },
       "value": "250"
     },
@@ -1759,15 +1759,15 @@
         }
       ],
       "target": {
-        "end": 3155,
+        "end": 2856,
         "quote": "1",
-        "start": 3154
+        "start": 2855
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3155,
+        "end": 2856,
         "quote": "",
-        "start": 3155
+        "start": 2856
       },
       "value": "1"
     },
@@ -1788,15 +1788,15 @@
         }
       ],
       "target": {
-        "end": 3159,
+        "end": 2860,
         "quote": "134",
-        "start": 3156
+        "start": 2857
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3159,
+        "end": 2860,
         "quote": "",
-        "start": 3159
+        "start": 2860
       },
       "value": "134"
     },
@@ -1817,15 +1817,15 @@
         }
       ],
       "target": {
-        "end": 3163,
+        "end": 2864,
         "quote": "170",
-        "start": 3160
+        "start": 2861
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3163,
+        "end": 2864,
         "quote": "",
-        "start": 3163
+        "start": 2864
       },
       "value": "170"
     },
@@ -1846,15 +1846,15 @@
         }
       ],
       "target": {
-        "end": 3176,
+        "end": 2877,
         "quote": "2",
-        "start": 3175
+        "start": 2876
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3176,
+        "end": 2877,
         "quote": "",
-        "start": 3176
+        "start": 2877
       },
       "value": "2"
     },
@@ -1875,15 +1875,15 @@
         }
       ],
       "target": {
-        "end": 3201,
+        "end": 2902,
         "quote": "236",
-        "start": 3198
+        "start": 2899
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3201,
+        "end": 2902,
         "quote": "",
-        "start": 3201
+        "start": 2902
       },
       "value": "236"
     },
@@ -1904,15 +1904,15 @@
         }
       ],
       "target": {
-        "end": 3224,
+        "end": 2925,
         "quote": "1",
-        "start": 3223
+        "start": 2924
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3224,
+        "end": 2925,
         "quote": "",
-        "start": 3224
+        "start": 2925
       },
       "value": "1"
     },
@@ -1933,15 +1933,15 @@
         }
       ],
       "target": {
-        "end": 3228,
+        "end": 2929,
         "quote": "134",
-        "start": 3225
+        "start": 2926
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3228,
+        "end": 2929,
         "quote": "",
-        "start": 3228
+        "start": 2929
       },
       "value": "134"
     },
@@ -1962,15 +1962,15 @@
         }
       ],
       "target": {
-        "end": 3231,
+        "end": 2932,
         "quote": "70",
-        "start": 3229
+        "start": 2930
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3231,
+        "end": 2932,
         "quote": "",
-        "start": 3231
+        "start": 2932
       },
       "value": "70"
     },
@@ -1991,15 +1991,15 @@
         }
       ],
       "target": {
-        "end": 3236,
+        "end": 2937,
         "quote": "3",
-        "start": 3235
+        "start": 2936
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3236,
+        "end": 2937,
         "quote": "",
-        "start": 3236
+        "start": 2937
       },
       "value": "3"
     },
@@ -2020,15 +2020,15 @@
         }
       ],
       "target": {
-        "end": 3264,
+        "end": 2965,
         "quote": "6",
-        "start": 3263
+        "start": 2964
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3264,
+        "end": 2965,
         "quote": "",
-        "start": 3264
+        "start": 2965
       },
       "value": "6"
     },
@@ -2049,15 +2049,15 @@
         }
       ],
       "target": {
-        "end": 3293,
+        "end": 2994,
         "quote": "1",
-        "start": 3292
+        "start": 2993
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3293,
+        "end": 2994,
         "quote": "",
-        "start": 3293
+        "start": 2994
       },
       "value": "1"
     },
@@ -2078,15 +2078,15 @@
         }
       ],
       "target": {
-        "end": 3299,
+        "end": 3000,
         "quote": "1",
-        "start": 3298
+        "start": 2999
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3299,
+        "end": 3000,
         "quote": "",
-        "start": 3299
+        "start": 3000
       },
       "value": "1"
     },
@@ -2107,15 +2107,15 @@
         }
       ],
       "target": {
-        "end": 3317,
+        "end": 3018,
         "quote": "0",
-        "start": 3316
+        "start": 3017
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3317,
+        "end": 3018,
         "quote": "",
-        "start": 3317
+        "start": 3018
       },
       "value": "0"
     },
@@ -2136,15 +2136,15 @@
         }
       ],
       "target": {
-        "end": 3321,
+        "end": 3022,
         "quote": "1",
-        "start": 3320
+        "start": 3021
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3321,
+        "end": 3022,
         "quote": "",
-        "start": 3321
+        "start": 3022
       },
       "value": "1"
     },
@@ -2165,15 +2165,15 @@
         }
       ],
       "target": {
-        "end": 3325,
+        "end": 3026,
         "quote": "2",
-        "start": 3324
+        "start": 3025
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3325,
+        "end": 3026,
         "quote": "",
-        "start": 3325
+        "start": 3026
       },
       "value": "2"
     },
@@ -2194,15 +2194,15 @@
         }
       ],
       "target": {
-        "end": 3338,
+        "end": 3039,
         "quote": "284",
-        "start": 3335
+        "start": 3036
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3338,
+        "end": 3039,
         "quote": "",
-        "start": 3338
+        "start": 3039
       },
       "value": "284"
     },
@@ -2223,15 +2223,15 @@
         }
       ],
       "target": {
-        "end": 3342,
+        "end": 3043,
         "quote": "3",
-        "start": 3341
+        "start": 3042
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3342,
+        "end": 3043,
         "quote": "",
-        "start": 3342
+        "start": 3043
       },
       "value": "3"
     },
@@ -2252,15 +2252,15 @@
         }
       ],
       "target": {
-        "end": 3346,
+        "end": 3047,
         "quote": "4",
-        "start": 3345
+        "start": 3046
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3346,
+        "end": 3047,
         "quote": "",
-        "start": 3346
+        "start": 3047
       },
       "value": "4"
     },
@@ -2281,15 +2281,15 @@
         }
       ],
       "target": {
-        "end": 3359,
+        "end": 3060,
         "quote": "568",
-        "start": 3356
+        "start": 3057
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3359,
+        "end": 3060,
         "quote": "",
-        "start": 3359
+        "start": 3060
       },
       "value": "568"
     },
@@ -2310,15 +2310,15 @@
         }
       ],
       "target": {
-        "end": 3363,
+        "end": 3064,
         "quote": "5",
-        "start": 3362
+        "start": 3063
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3363,
+        "end": 3064,
         "quote": "",
-        "start": 3363
+        "start": 3064
       },
       "value": "5"
     },
@@ -2339,15 +2339,15 @@
         }
       ],
       "target": {
-        "end": 3367,
+        "end": 3068,
         "quote": "6",
-        "start": 3366
+        "start": 3067
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3367,
+        "end": 3068,
         "quote": "",
-        "start": 3367
+        "start": 3068
       },
       "value": "6"
     },
@@ -2368,15 +2368,15 @@
         }
       ],
       "target": {
-        "end": 3456,
+        "end": 3157,
         "quote": "2023",
-        "start": 3452
+        "start": 3153
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3456,
+        "end": 3157,
         "quote": "",
-        "start": 3456
+        "start": 3157
       },
       "value": "2023"
     },
@@ -2397,15 +2397,15 @@
         }
       ],
       "target": {
-        "end": 3522,
+        "end": 3223,
         "quote": "113",
-        "start": 3519
+        "start": 3220
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3522,
+        "end": 3223,
         "quote": "",
-        "start": 3522
+        "start": 3223
       },
       "value": "113"
     },
@@ -2426,15 +2426,15 @@
         }
       ],
       "target": {
-        "end": 3524,
+        "end": 3225,
         "quote": "1",
-        "start": 3523
+        "start": 3224
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3524,
+        "end": 3225,
         "quote": "",
-        "start": 3524
+        "start": 3225
       },
       "value": "1"
     },
@@ -2455,15 +2455,15 @@
         }
       ],
       "target": {
-        "end": 3530,
+        "end": 3231,
         "quote": "2023",
-        "start": 3526
+        "start": 3227
       },
       "unit": "literal",
       "unit_target": {
-        "end": 3530,
+        "end": 3231,
         "quote": "",
-        "start": 3530
+        "start": 3231
       },
       "value": "2023"
     },
@@ -2484,15 +2484,15 @@
         }
       ],
       "target": {
-        "end": 4632,
+        "end": 4334,
         "quote": "244",
-        "start": 4629
+        "start": 4331
       },
       "unit": "literal",
       "unit_target": {
-        "end": 4632,
+        "end": 4334,
         "quote": "",
-        "start": 4632
+        "start": 4334
       },
       "value": "244"
     },
@@ -2513,15 +2513,15 @@
         }
       ],
       "target": {
-        "end": 4636,
+        "end": 4338,
         "quote": "750",
-        "start": 4633
+        "start": 4335
       },
       "unit": "literal",
       "unit_target": {
-        "end": 4636,
+        "end": 4338,
         "quote": "",
-        "start": 4636
+        "start": 4338
       },
       "value": "750"
     },
@@ -2542,15 +2542,15 @@
         }
       ],
       "target": {
-        "end": 4644,
+        "end": 4346,
         "quote": "256",
-        "start": 4641
+        "start": 4343
       },
       "unit": "literal",
       "unit_target": {
-        "end": 4644,
+        "end": 4346,
         "quote": "",
-        "start": 4644
+        "start": 4346
       },
       "value": "256"
     },
@@ -2571,15 +2571,15 @@
         }
       ],
       "target": {
-        "end": 4650,
+        "end": 4352,
         "quote": "2009",
-        "start": 4646
+        "start": 4348
       },
       "unit": "literal",
       "unit_target": {
-        "end": 4650,
+        "end": 4352,
         "quote": "",
-        "start": 4650
+        "start": 4352
       },
       "value": "2009"
     },
@@ -2600,15 +2600,15 @@
         }
       ],
       "target": {
-        "end": 4656,
+        "end": 4358,
         "quote": "2013",
-        "start": 4652
+        "start": 4354
       },
       "unit": "literal",
       "unit_target": {
-        "end": 4656,
+        "end": 4358,
         "quote": "",
-        "start": 4656
+        "start": 4358
       },
       "value": "2013"
     },
@@ -2629,15 +2629,15 @@
         }
       ],
       "target": {
-        "end": 5224,
+        "end": 4926,
         "quote": "6",
-        "start": 5223
+        "start": 4925
       },
       "unit": "literal",
       "unit_target": {
-        "end": 5224,
+        "end": 4926,
         "quote": "",
-        "start": 5224
+        "start": 4926
       },
       "value": "6"
     },
@@ -2658,15 +2658,15 @@
         }
       ],
       "target": {
-        "end": 5638,
+        "end": 5356,
         "quote": "2",
-        "start": 5637
+        "start": 5355
       },
       "unit": "literal",
       "unit_target": {
-        "end": 5638,
+        "end": 5356,
         "quote": "",
-        "start": 5638
+        "start": 5356
       },
       "value": "2"
     },
@@ -2687,15 +2687,15 @@
         }
       ],
       "target": {
-        "end": 5686,
+        "end": 5404,
         "quote": "3",
-        "start": 5685
+        "start": 5403
       },
       "unit": "literal",
       "unit_target": {
-        "end": 5686,
+        "end": 5404,
         "quote": "",
-        "start": 5686
+        "start": 5404
       },
       "value": "3"
     },
@@ -2716,15 +2716,15 @@
         }
       ],
       "target": {
-        "end": 5688,
+        "end": 5406,
         "quote": "2",
-        "start": 5687
+        "start": 5405
       },
       "unit": "literal",
       "unit_target": {
-        "end": 5688,
+        "end": 5406,
         "quote": "",
-        "start": 5688
+        "start": 5406
       },
       "value": "2"
     },
@@ -2745,15 +2745,15 @@
         }
       ],
       "target": {
-        "end": 5964,
+        "end": 5682,
         "quote": "5",
-        "start": 5963
+        "start": 5681
       },
       "unit": "literal",
       "unit_target": {
-        "end": 5964,
+        "end": 5682,
         "quote": "",
-        "start": 5964
+        "start": 5682
       },
       "value": "5"
     },
@@ -2774,15 +2774,15 @@
         }
       ],
       "target": {
-        "end": 5974,
+        "end": 5692,
         "quote": "4.65",
-        "start": 5970
+        "start": 5688
       },
       "unit": "literal",
       "unit_target": {
-        "end": 5974,
+        "end": 5692,
         "quote": "",
-        "start": 5974
+        "start": 5692
       },
       "value": "4.65"
     },
@@ -2803,15 +2803,15 @@
         }
       ],
       "target": {
-        "end": 5980,
+        "end": 5698,
         "quote": "7.00",
-        "start": 5976
+        "start": 5694
       },
       "unit": "literal",
       "unit_target": {
-        "end": 5980,
+        "end": 5698,
         "quote": "",
-        "start": 5980
+        "start": 5698
       },
       "value": "7.00"
     },
@@ -2832,15 +2832,15 @@
         }
       ],
       "target": {
-        "end": 5995,
+        "end": 5713,
         "quote": "30",
-        "start": 5993
+        "start": 5711
       },
       "unit": "literal",
       "unit_target": {
-        "end": 5995,
+        "end": 5713,
         "quote": "",
-        "start": 5995
+        "start": 5713
       },
       "value": "30"
     },
@@ -2861,15 +2861,15 @@
         }
       ],
       "target": {
-        "end": 6063,
+        "end": 5781,
         "quote": "15",
-        "start": 6061
+        "start": 5779
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 6063,
+        "end": 5781,
         "quote": "",
-        "start": 6063
+        "start": 5781
       },
       "value": "15"
     },
@@ -2890,15 +2890,15 @@
         }
       ],
       "target": {
-        "end": 6330,
+        "end": 6048,
         "quote": "24",
-        "start": 6328
+        "start": 6046
       },
       "unit": "literal",
       "unit_target": {
-        "end": 6330,
+        "end": 6048,
         "quote": "",
-        "start": 6330
+        "start": 6048
       },
       "value": "24"
     },
@@ -2919,15 +2919,15 @@
         }
       ],
       "target": {
-        "end": 6349,
+        "end": 6067,
         "quote": "15",
-        "start": 6347
+        "start": 6065
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 6349,
+        "end": 6067,
         "quote": "",
-        "start": 6349
+        "start": 6067
       },
       "value": "15"
     },
@@ -2948,15 +2948,15 @@
         }
       ],
       "target": {
-        "end": 6356,
+        "end": 6074,
         "quote": "2",
-        "start": 6355
+        "start": 6073
       },
       "unit": "literal",
       "unit_target": {
-        "end": 6356,
+        "end": 6074,
         "quote": "",
-        "start": 6356
+        "start": 6074
       },
       "value": "2"
     },
@@ -2977,15 +2977,15 @@
         }
       ],
       "target": {
-        "end": 6374,
+        "end": 6092,
         "quote": "3",
-        "start": 6373
+        "start": 6091
       },
       "unit": "literal",
       "unit_target": {
-        "end": 6374,
+        "end": 6092,
         "quote": "",
-        "start": 6374
+        "start": 6092
       },
       "value": "3"
     },
@@ -3006,15 +3006,15 @@
         }
       ],
       "target": {
-        "end": 6382,
+        "end": 6100,
         "quote": "0.882",
-        "start": 6377
+        "start": 6095
       },
       "unit": "literal",
       "unit_target": {
-        "end": 6382,
+        "end": 6100,
         "quote": "",
-        "start": 6382
+        "start": 6100
       },
       "value": "0.882"
     },
@@ -3035,15 +3035,15 @@
         }
       ],
       "target": {
-        "end": 6388,
+        "end": 6106,
         "quote": "1",
-        "start": 6387
+        "start": 6105
       },
       "unit": "literal",
       "unit_target": {
-        "end": 6388,
+        "end": 6106,
         "quote": "",
-        "start": 6388
+        "start": 6106
       },
       "value": "1"
     },
@@ -3064,15 +3064,15 @@
         }
       ],
       "target": {
-        "end": 6413,
+        "end": 6131,
         "quote": "0.013",
-        "start": 6408
+        "start": 6126
       },
       "unit": "literal",
       "unit_target": {
-        "end": 6413,
+        "end": 6131,
         "quote": "",
-        "start": 6413
+        "start": 6131
       },
       "value": "0.013"
     },
@@ -3093,15 +3093,160 @@
         }
       ],
       "target": {
-        "end": 6421,
+        "end": 6139,
         "quote": "0.4",
-        "start": 6418
+        "start": 6136
       },
       "unit": "literal",
       "unit_target": {
-        "end": 6421,
+        "end": 6139,
         "quote": "",
-        "start": 6421
+        "start": 6139
+      },
+      "value": "0.4"
+    },
+    {
+      "alias": "model_literal_1",
+      "display": {
+        "format": ".0f",
+        "quantity": "model_literal_1"
+      },
+      "id": "model_literal_1-108",
+      "quantity_id": "model_literal_1",
+      "rendered_unit": "",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "ispano-vida-2024",
+          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
+        }
+      ],
+      "target": {
+        "end": 6194,
+        "quote": "1",
+        "start": 6193
+      },
+      "unit": "literal",
+      "unit_target": {
+        "end": 6194,
+        "quote": "",
+        "start": 6194
+      },
+      "value": "1"
+    },
+    {
+      "alias": "model_literal_0_4",
+      "display": {
+        "format": ".1f",
+        "quantity": "model_literal_0_4"
+      },
+      "id": "model_literal_0_4-109",
+      "quantity_id": "model_literal_0_4",
+      "rendered_unit": "",
+      "rendered_value": "0.4",
+      "sources": [
+        {
+          "document_id": "frandsen-lefgren-leslie-2023",
+          "locator": "reading-slides-metrics-en.tex: \\erstiles{+15}{points of conviction,\\newline 2SLS (SE 3)}{0.882}{$p$-value\\newline at $K=1$}{0.013}{$p$-value\\newline at $K=0.4$}"
+        }
+      ],
+      "target": {
+        "end": 6215,
+        "quote": "0.4",
+        "start": 6212
+      },
+      "unit": "literal",
+      "unit_target": {
+        "end": 6215,
+        "quote": "",
+        "start": 6215
+      },
+      "value": "0.4"
+    },
+    {
+      "alias": "model_literal_30",
+      "display": {
+        "format": ".0f",
+        "quantity": "model_literal_30"
+      },
+      "id": "model_literal_30-110",
+      "quantity_id": "model_literal_30",
+      "rendered_unit": "",
+      "rendered_value": "30",
+      "sources": [
+        {
+          "document_id": "ispano-vida-2024",
+          "locator": "reading-slides-theory-en.tex: \\definecolor{Orange}{HTML}{CF4A30}"
+        }
+      ],
+      "target": {
+        "end": 6437,
+        "quote": "30",
+        "start": 6435
+      },
+      "unit": "literal",
+      "unit_target": {
+        "end": 6437,
+        "quote": "",
+        "start": 6437
+      },
+      "value": "30"
+    },
+    {
+      "alias": "model_literal_1",
+      "display": {
+        "format": ".0f",
+        "quantity": "model_literal_1"
+      },
+      "id": "model_literal_1-111",
+      "quantity_id": "model_literal_1",
+      "rendered_unit": "",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "ispano-vida-2024",
+          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
+        }
+      ],
+      "target": {
+        "end": 6479,
+        "quote": "1",
+        "start": 6478
+      },
+      "unit": "literal",
+      "unit_target": {
+        "end": 6479,
+        "quote": "",
+        "start": 6479
+      },
+      "value": "1"
+    },
+    {
+      "alias": "model_literal_0_4",
+      "display": {
+        "format": ".1f",
+        "quantity": "model_literal_0_4"
+      },
+      "id": "model_literal_0_4-112",
+      "quantity_id": "model_literal_0_4",
+      "rendered_unit": "",
+      "rendered_value": "0.4",
+      "sources": [
+        {
+          "document_id": "frandsen-lefgren-leslie-2023",
+          "locator": "reading-slides-metrics-en.tex: \\erstiles{+15}{points of conviction,\\newline 2SLS (SE 3)}{0.882}{$p$-value\\newline at $K=1$}{0.013}{$p$-value\\newline at $K=0.4$}"
+        }
+      ],
+      "target": {
+        "end": 6496,
+        "quote": "0.4",
+        "start": 6493
+      },
+      "unit": "literal",
+      "unit_target": {
+        "end": 6496,
+        "quote": "",
+        "start": 6496
       },
       "value": "0.4"
     },
@@ -3111,7 +3256,7 @@
         "format": ".0f",
         "quantity": "model_literal_2"
       },
-      "id": "model_literal_2-108",
+      "id": "model_literal_2-113",
       "quantity_id": "model_literal_2",
       "rendered_unit": "",
       "rendered_value": "2",
@@ -3122,15 +3267,15 @@
         }
       ],
       "target": {
-        "end": 7040,
+        "end": 6868,
         "quote": "2",
-        "start": 7039
+        "start": 6867
       },
       "unit": "literal",
       "unit_target": {
-        "end": 7040,
+        "end": 6868,
         "quote": "",
-        "start": 7040
+        "start": 6868
       },
       "value": "2"
     }
@@ -3897,9 +4042,9 @@
   "schema": "ers-scalar-trace-v1",
   "specification": {
     "path": "skills/econ-writing/references/models/quantities.json",
-    "sha256": "3d680a8708d09ee596eda7affb76e1e9614f6d1de598d7f06543154a186e9166"
+    "sha256": "eb4549511a9f80cabe90b94699b8fec5c4b6f22f70ee1f6bebdd933dc5b232ef"
   },
   "template": {
-    "sha256": "8abcb5c50b301321af709e021c3a529ff79e19b101ffc106a34efda5cde1b06c"
+    "sha256": "2b6d6b4737c3ea5df1120a31a725bd19b83f68ee000c19266665d6e6c2e7cbca"
   }
 }

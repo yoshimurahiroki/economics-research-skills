@@ -30,6 +30,6 @@ Country context for questions about the Japanese economy. Check current values (
 ## Conventions
 
 - Convert Japanese era years to calendar years at loading and keep the original field.
-- Use official seasonally adjusted series as published and record the adjustment method; do not mix adjusted and unadjusted series in one comparison.
+- Use official seasonally adjusted series as published and record the adjustment method; compare series with the same adjustment status.
 - Monetary amounts in yen; state nominal or real with the deflator and base year.
 - Japanese output follows the academic-ja profile; variable names and table labels keep the official Japanese term next to the English one in the data dictionary.

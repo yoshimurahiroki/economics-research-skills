@@ -110,7 +110,7 @@
     \textbf{Channel} & \textbf{Crime} & \textbf{Test} \\
     \hline
     Indirect income (work) & $-$ & crime among those who work \\
-    Direct income loss & $+$ & income vs.\ other charges \\
+    Direct income loss & $+$ & income-generating charges \\
     Incentive (prison cost) & $+$ & charges by prison risk \\
     Medicaid loss & $+$ & Medicaid and clinic access \\
     \hline
@@ -125,7 +125,7 @@
     \item Unit: individual; annual outcomes 1997--2017, ages 18 to 38.
   \end{itemize}
 
-  The linked records cover 20 years.
+  The linked records cover 20 years, long enough to see whether crime persists after the benefit gap closes.
 \end{frame}
 
 \begin{frame}{Identification: A birthday cutoff decides who is reviewed}
@@ -133,13 +133,13 @@
   \vspace{6bp}
   \[ Y_i=\alpha+\beta D_i+f(B_i)+X_i{}^{\top}\gamma+\varepsilon_i \]
   \begin{itemize}
-    \item $i$ indexes recipients, $Y_i$ is the outcome, and $D_i$ indicates assignment to review.
+    \item $i$ indexes recipients, $Y_i$ is the outcome, and $D_i$ indicates a birthday after the cutoff, which assigns the review.
     \item $B_i$ is date of birth, $f$ its fitted function, and $X_i$ the covariates.
     \item $\alpha$ is the intercept, $\beta$ the assignment effect, $\gamma$ the covariate coefficients, and $\varepsilon_i$ the error.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Annual incarceration rises 60\%}
+\begin{frame}{Criminal charges rise 20\% and incarceration 60\%}
 % ers-slot {"slot":"results","primary_message_id":"results","message_role":"estimate","exhibit_ids":["crime_outcomes"],"quantities":[{"id":"charges_increase","role":"main"},{"id":"incarceration_increase","role":"main"}],"supporting_slots":["summary"],"title_kind":"result"}
   \vspace{20bp}
   \erstiles{+20\%}{criminal charges, 1997--2017}{+60\%}{income-generating\\charges}{+60\%}{annual incarceration}
@@ -148,7 +148,7 @@
 \begin{frame}{Income-related charges outpace steady work}
 % ers-slot {"slot":"interpretation","primary_message_id":"interpretation","message_role":"mechanism","exhibit_ids":[],"quantities":[{"id":"illicit_income_charge_change","role":"main"},{"id":"steady_employment_change","role":"main"}],"title_kind":"result"}
   \vspace{24bp}
-  Illicit income charges rise 9.3 points; steady work rises 4.4 points.
+  Illicit income charges rise 9.3 points and steady work 4.4 points: youth replace lost income through crime about twice as often as through work.
 \end{frame}
 
 \begin{frame}{Each SSI removal costs society \$77,500}

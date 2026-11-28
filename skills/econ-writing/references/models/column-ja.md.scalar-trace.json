@@ -1,6 +1,6 @@
 {
-  "body_sha256": "bbb981cd7ee01e5deaa1349db30368aabf0ed5d2a7594f4811443dbd91c9d48b",
-  "final_sha256": "cf5eee724b2cf404ca32ba2eaa1c6a721b35109a0f359bbdace2f328f6ed446a",
+  "body_sha256": "02956470b78f352d32f0e09483f77c160093ecdc3b5eefce8b698d0313894e07",
+  "final_sha256": "56417700521229d84194b8d07620e2dd491a8e9f9cf7488434968b495e99e97e",
   "occurrences": [
     {
       "alias": "column-ja_md_n1",
@@ -46,7 +46,7 @@
       "population": "Youth removed from SSI at age 18",
       "quantity_id": "column-ja_md_n2_constant",
       "rendered_unit": "",
-      "rendered_value": "1,500",
+      "rendered_value": "1,400",
       "sources": [
         {
           "document_id": "f9279ba29dff",
@@ -55,7 +55,7 @@
       ],
       "target": {
         "end": 57,
-        "quote": "1,500",
+        "quote": "1,400",
         "start": 52
       },
       "unit": "presentation or bibliographic constant",
@@ -64,7 +64,7 @@
         "quote": "",
         "start": 57
       },
-      "value": "1500"
+      "value": "1400"
     },
     {
       "alias": "column-ja_md_n3",
@@ -118,15 +118,15 @@
         }
       ],
       "target": {
-        "end": 565,
+        "end": 566,
         "quote": "120",
-        "start": 562
+        "start": 563
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 565,
+        "end": 566,
         "quote": "",
-        "start": 565
+        "start": 566
       },
       "value": "120"
     },
@@ -150,15 +150,15 @@
         }
       ],
       "target": {
-        "end": 583,
+        "end": 584,
         "quote": "18",
-        "start": 581
+        "start": 582
       },
       "unit": "years",
       "unit_target": {
-        "end": 583,
+        "end": 584,
         "quote": "",
-        "start": 583
+        "start": 584
       },
       "value": "18"
     },
@@ -183,15 +183,15 @@
         }
       ],
       "target": {
-        "end": 612,
+        "end": 613,
         "quote": "40%",
-        "start": 609
+        "start": 610
       },
       "unit": "percent",
       "unit_target": {
-        "end": 612,
+        "end": 613,
         "quote": "%",
-        "start": 611
+        "start": 612
       },
       "value": "40"
     },
@@ -216,15 +216,15 @@
         }
       ],
       "target": {
-        "end": 634,
+        "end": 635,
         "quote": "10,000ドル",
-        "start": 626
+        "start": 627
       },
       "unit": "dollars per year",
       "unit_target": {
-        "end": 634,
+        "end": 635,
         "quote": "ドル",
-        "start": 632
+        "start": 633
       },
       "value": "10000"
     },
@@ -248,15 +248,15 @@
         }
       ],
       "target": {
-        "end": 1017,
+        "end": 1027,
         "quote": "1996",
-        "start": 1013
+        "start": 1023
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1017,
+        "end": 1027,
         "quote": "",
-        "start": 1017
+        "start": 1027
       },
       "value": "1996"
     },
@@ -280,15 +280,15 @@
         }
       ],
       "target": {
-        "end": 1028,
+        "end": 1038,
         "quote": "8",
-        "start": 1027
+        "start": 1037
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1028,
+        "end": 1038,
         "quote": "",
-        "start": 1028
+        "start": 1038
       },
       "value": "8"
     },
@@ -312,15 +312,15 @@
         }
       ],
       "target": {
-        "end": 1031,
+        "end": 1041,
         "quote": "22",
-        "start": 1029
+        "start": 1039
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1031,
+        "end": 1041,
         "quote": "",
-        "start": 1031
+        "start": 1041
       },
       "value": "22"
     },
@@ -344,15 +344,47 @@
         }
       ],
       "target": {
-        "end": 1037,
+        "end": 1047,
         "quote": "18",
-        "start": 1035
+        "start": 1045
       },
       "unit": "years",
       "unit_target": {
-        "end": 1037,
+        "end": 1047,
         "quote": "",
-        "start": 1037
+        "start": 1047
+      },
+      "value": "18"
+    },
+    {
+      "alias": "column-ja_md_n11",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n11_constant"
+      },
+      "id": "column-ja_md_n11-12",
+      "outcome": "column-ja.md: 経済学者のマナシ・デシュパンデとマイケル・ミューラー＝スミスは、この論拠を検証した。1996年の法律は、その年の8月22日以降に18歳になった若者に成人の基準での審査を課し、それ以前に該当した世代には従来の移行手続きを適用した。数日違いで生まれた若者が、誕生日を境に振り分けられ、健康状態や家庭環境は同程度だった。両者を比べれば、SSIを失うことの影響がわかる。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n11_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 11"
+        }
+      ],
+      "target": {
+        "end": 1075,
+        "quote": "18",
+        "start": 1073
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 1075,
+        "quote": "",
+        "start": 1075
       },
       "value": "18"
     },
@@ -362,7 +394,7 @@
         "format": ".0f",
         "quantity": "column-ja_md_n12_constant"
       },
-      "id": "column-ja_md_n12-12",
+      "id": "column-ja_md_n12-13",
       "outcome": "column-ja.md: 結果は、犯罪の増加だった。打ち切られた若者は、その後20年間で20%多く刑事訴追された。窃盗、住居侵入、詐欺、売春など、お金を得るための犯罪による訴追は60%増えた。1年のうちに刑務所や拘置所にいる確率は、全体で4.7%から7.6%へ上がり、若い女性では当初の3倍を超えた。",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -376,15 +408,15 @@
         }
       ],
       "target": {
-        "end": 1436,
+        "end": 1435,
         "quote": "20",
-        "start": 1434
+        "start": 1433
       },
       "unit": "years",
       "unit_target": {
-        "end": 1436,
+        "end": 1435,
         "quote": "",
-        "start": 1436
+        "start": 1435
       },
       "value": "20"
     },
@@ -395,7 +427,7 @@
         "quantity": "column-ja_md_n13_constant",
         "suffix": "%"
       },
-      "id": "column-ja_md_n13-13",
+      "id": "column-ja_md_n13-14",
       "outcome": "column-ja.md: 結果は、犯罪の増加だった。打ち切られた若者は、その後20年間で20%多く刑事訴追された。窃盗、住居侵入、詐欺、売春など、お金を得るための犯罪による訴追は60%増えた。1年のうちに刑務所や拘置所にいる確率は、全体で4.7%から7.6%へ上がり、若い女性では当初の3倍を超えた。",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -409,15 +441,15 @@
         }
       ],
       "target": {
-        "end": 1442,
+        "end": 1441,
         "quote": "20%",
-        "start": 1439
+        "start": 1438
       },
       "unit": "percent",
       "unit_target": {
-        "end": 1442,
+        "end": 1441,
         "quote": "%",
-        "start": 1441
+        "start": 1440
       },
       "value": "20"
     },
@@ -428,7 +460,7 @@
         "quantity": "column-ja_md_n14_constant",
         "suffix": "%"
       },
-      "id": "column-ja_md_n14-14",
+      "id": "column-ja_md_n14-15",
       "outcome": "column-ja.md: 結果は、犯罪の増加だった。打ち切られた若者は、その後20年間で20%多く刑事訴追された。窃盗、住居侵入、詐欺、売春など、お金を得るための犯罪による訴追は60%増えた。1年のうちに刑務所や拘置所にいる確率は、全体で4.7%から7.6%へ上がり、若い女性では当初の3倍を超えた。",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -442,15 +474,15 @@
         }
       ],
       "target": {
-        "end": 1499,
+        "end": 1485,
         "quote": "60%",
-        "start": 1496
+        "start": 1482
       },
       "unit": "percent",
       "unit_target": {
-        "end": 1499,
+        "end": 1485,
         "quote": "%",
-        "start": 1498
+        "start": 1484
       },
       "value": "60"
     },
@@ -460,7 +492,7 @@
         "format": ".0f",
         "quantity": "column-ja_md_n15_constant"
       },
-      "id": "column-ja_md_n15-15",
+      "id": "column-ja_md_n15-16",
       "outcome": "column-ja.md: 結果は、犯罪の増加だった。打ち切られた若者は、その後20年間で20%多く刑事訴追された。窃盗、住居侵入、詐欺、売春など、お金を得るための犯罪による訴追は60%増えた。1年のうちに刑務所や拘置所にいる確率は、全体で4.7%から7.6%へ上がり、若い女性では当初の3倍を超えた。",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -474,15 +506,15 @@
         }
       ],
       "target": {
-        "end": 1504,
+        "end": 1490,
         "quote": "1",
-        "start": 1503
+        "start": 1489
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1504,
+        "end": 1490,
         "quote": "",
-        "start": 1504
+        "start": 1490
       },
       "value": "1"
     },
@@ -493,7 +525,7 @@
         "quantity": "incarceration_kept",
         "suffix": "%"
       },
-      "id": "column-ja_md_n16-16",
+      "id": "column-ja_md_n16-17",
       "outcome": "incarceration kept",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -507,15 +539,15 @@
         }
       ],
       "target": {
-        "end": 1530,
+        "end": 1516,
         "quote": "4.7%",
-        "start": 1526
+        "start": 1512
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 1530,
+        "end": 1516,
         "quote": "%",
-        "start": 1529
+        "start": 1515
       },
       "value": "4.7"
     },
@@ -526,7 +558,7 @@
         "quantity": "incarceration_removed",
         "suffix": "%"
       },
-      "id": "column-ja_md_n17-17",
+      "id": "column-ja_md_n17-18",
       "outcome": "incarceration removed",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -540,15 +572,15 @@
         }
       ],
       "target": {
-        "end": 1536,
+        "end": 1522,
         "quote": "7.6%",
-        "start": 1532
+        "start": 1518
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 1536,
+        "end": 1522,
         "quote": "%",
-        "start": 1535
+        "start": 1521
       },
       "value": "7.6"
     },
@@ -558,7 +590,7 @@
         "format": ".0f",
         "quantity": "column-ja_md_n18_constant"
       },
-      "id": "column-ja_md_n18-18",
+      "id": "column-ja_md_n18-19",
       "outcome": "column-ja.md: 結果は、犯罪の増加だった。打ち切られた若者は、その後20年間で20%多く刑事訴追された。窃盗、住居侵入、詐欺、売春など、お金を得るための犯罪による訴追は60%増えた。1年のうちに刑務所や拘置所にいる確率は、全体で4.7%から7.6%へ上がり、若い女性では当初の3倍を超えた。",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -572,15 +604,15 @@
         }
       ],
       "target": {
-        "end": 1551,
+        "end": 1534,
         "quote": "3",
-        "start": 1550
+        "start": 1533
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1551,
+        "end": 1534,
         "quote": "",
-        "start": 1551
+        "start": 1534
       },
       "value": "3"
     },
@@ -590,7 +622,7 @@
         "format": ".0f",
         "quantity": "column-ja_md_n19_constant"
       },
-      "id": "column-ja_md_n19-19",
+      "id": "column-ja_md_n19-20",
       "outcome": "column-ja.md: 仕事を見つけた若者もいた。失った給付を最低賃金水準の安定した仕事で補った若者1人に対して、2人が収入を得るために犯罪に向かった。給付の差が縮まった後も、犯罪の差は残る。20年後には二つの集団の受給の差が大幅に縮まり、お金を得るための犯罪の差は最初の5年間を上回った。",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -604,15 +636,15 @@
         }
       ],
       "target": {
-        "end": 1779,
+        "end": 1728,
         "quote": "1",
-        "start": 1778
+        "start": 1727
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1779,
+        "end": 1728,
         "quote": "",
-        "start": 1779
+        "start": 1728
       },
       "value": "1"
     },
@@ -622,7 +654,7 @@
         "format": ".0f",
         "quantity": "column-ja_md_n20_constant"
       },
-      "id": "column-ja_md_n20-20",
+      "id": "column-ja_md_n20-21",
       "outcome": "column-ja.md: 仕事を見つけた若者もいた。失った給付を最低賃金水準の安定した仕事で補った若者1人に対して、2人が収入を得るために犯罪に向かった。給付の差が縮まった後も、犯罪の差は残る。20年後には二つの集団の受給の差が大幅に縮まり、お金を得るための犯罪の差は最初の5年間を上回った。",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -636,15 +668,15 @@
         }
       ],
       "target": {
-        "end": 1786,
+        "end": 1751,
         "quote": "2",
-        "start": 1785
+        "start": 1750
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1786,
+        "end": 1751,
         "quote": "",
-        "start": 1786
+        "start": 1751
       },
       "value": "2"
     },
@@ -654,7 +686,7 @@
         "format": ".0f",
         "quantity": "column-ja_md_n21_constant"
       },
-      "id": "column-ja_md_n21-21",
+      "id": "column-ja_md_n21-22",
       "outcome": "column-ja.md: 仕事を見つけた若者もいた。失った給付を最低賃金水準の安定した仕事で補った若者1人に対して、2人が収入を得るために犯罪に向かった。給付の差が縮まった後も、犯罪の差は残る。20年後には二つの集団の受給の差が大幅に縮まり、お金を得るための犯罪の差は最初の5年間を上回った。",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -668,15 +700,15 @@
         }
       ],
       "target": {
-        "end": 1850,
+        "end": 1770,
         "quote": "20",
-        "start": 1848
+        "start": 1768
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1850,
+        "end": 1770,
         "quote": "",
-        "start": 1850
+        "start": 1770
       },
       "value": "20"
     },
@@ -686,7 +718,7 @@
         "format": ".0f",
         "quantity": "column-ja_md_n22_constant"
       },
-      "id": "column-ja_md_n22-22",
+      "id": "column-ja_md_n22-23",
       "outcome": "column-ja.md: 仕事を見つけた若者もいた。失った給付を最低賃金水準の安定した仕事で補った若者1人に対して、2人が収入を得るために犯罪に向かった。給付の差が縮まった後も、犯罪の差は残る。20年後には二つの集団の受給の差が大幅に縮まり、お金を得るための犯罪の差は最初の5年間を上回った。",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -700,17 +732,49 @@
         }
       ],
       "target": {
-        "end": 1889,
+        "end": 1814,
         "quote": "5",
-        "start": 1888
+        "start": 1813
       },
       "unit": "years",
       "unit_target": {
-        "end": 1889,
+        "end": 1814,
         "quote": "",
-        "start": 1889
+        "start": 1814
       },
       "value": "5"
+    },
+    {
+      "alias": "column-ja_md_n11",
+      "display": {
+        "format": ".0f",
+        "quantity": "column-ja_md_n11_constant"
+      },
+      "id": "column-ja_md_n11-24",
+      "outcome": "column-ja.md: 経済学者のマナシ・デシュパンデとマイケル・ミューラー＝スミスは、この論拠を検証した。1996年の法律は、その年の8月22日以降に18歳になった若者に成人の基準での審査を課し、それ以前に該当した世代には従来の移行手続きを適用した。数日違いで生まれた若者が、誕生日を境に振り分けられ、健康状態や家庭環境は同程度だった。両者を比べれば、SSIを失うことの影響がわかる。",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "column-ja_md_n11_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-ja.md: numeric occurrence 11"
+        }
+      ],
+      "target": {
+        "end": 1835,
+        "quote": "18",
+        "start": 1833
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 1835,
+        "quote": "",
+        "start": 1835
+      },
+      "value": "18"
     },
     {
       "alias": "column-ja_md_n23",
@@ -718,7 +782,7 @@
         "format": ".0f",
         "quantity": "column-ja_md_n23_constant"
       },
-      "id": "column-ja_md_n23-23",
+      "id": "column-ja_md_n23-25",
       "outcome": "column-ja.md: 財政の計算はここから決まる。打ち切り1件あたり、政府は20年間で給付と医療保険の49,100ドルを節約し、働いた若者が納めた税もこの節約に寄与した。ところが、警察、裁判所、刑務所は、同じ若者たちに41,000ドルを費やした。政府に残ったのは8,100ドルである。犯罪被害者の損失として打ち切り1件あたり85,600ドルを加えると、社会全体では77,500ドルの損失になる。",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -732,15 +796,15 @@
         }
       ],
       "target": {
-        "end": 2325,
+        "end": 2226,
         "quote": "1",
-        "start": 2324
+        "start": 2225
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2325,
+        "end": 2226,
         "quote": "",
-        "start": 2325
+        "start": 2226
       },
       "value": "1"
     },
@@ -750,7 +814,7 @@
         "format": ".0f",
         "quantity": "column-ja_md_n24_constant"
       },
-      "id": "column-ja_md_n24-24",
+      "id": "column-ja_md_n24-26",
       "outcome": "column-ja.md: 財政の計算はここから決まる。打ち切り1件あたり、政府は20年間で給付と医療保険の49,100ドルを節約し、働いた若者が納めた税もこの節約に寄与した。ところが、警察、裁判所、刑務所は、同じ若者たちに41,000ドルを費やした。政府に残ったのは8,100ドルである。犯罪被害者の損失として打ち切り1件あたり85,600ドルを加えると、社会全体では77,500ドルの損失になる。",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -764,15 +828,15 @@
         }
       ],
       "target": {
-        "end": 2335,
+        "end": 2236,
         "quote": "20",
-        "start": 2333
+        "start": 2234
       },
       "unit": "years",
       "unit_target": {
-        "end": 2335,
+        "end": 2236,
         "quote": "",
-        "start": 2335
+        "start": 2236
       },
       "value": "20"
     },
@@ -783,7 +847,7 @@
         "quantity": "gross_saving",
         "suffix": "ドル"
       },
-      "id": "column-ja_md_n25-25",
+      "id": "column-ja_md_n25-27",
       "outcome": "gross_saving",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -797,15 +861,15 @@
         }
       ],
       "target": {
-        "end": 2354,
+        "end": 2271,
         "quote": "49,100ドル",
-        "start": 2346
+        "start": 2263
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 2354,
+        "end": 2271,
         "quote": "ドル",
-        "start": 2352
+        "start": 2269
       },
       "value": "49100"
     },
@@ -816,7 +880,7 @@
         "quantity": "enforcement_cost",
         "suffix": "ドル"
       },
-      "id": "column-ja_md_n26-26",
+      "id": "column-ja_md_n26-28",
       "outcome": "enforcement_cost",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -830,15 +894,15 @@
         }
       ],
       "target": {
-        "end": 2412,
+        "end": 2306,
         "quote": "41,000ドル",
-        "start": 2404
+        "start": 2298
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 2412,
+        "end": 2306,
         "quote": "ドル",
-        "start": 2410
+        "start": 2304
       },
       "value": "41000"
     },
@@ -849,7 +913,7 @@
         "quantity": "net_government_saving",
         "suffix": "ドル"
       },
-      "id": "column-ja_md_n27-27",
+      "id": "column-ja_md_n27-29",
       "outcome": "net_government_saving",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -863,49 +927,17 @@
         }
       ],
       "target": {
-        "end": 2433,
+        "end": 2326,
         "quote": "8,100ドル",
-        "start": 2426
+        "start": 2319
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 2433,
+        "end": 2326,
         "quote": "ドル",
-        "start": 2431
+        "start": 2324
       },
       "value": "8100"
-    },
-    {
-      "alias": "column-ja_md_n28",
-      "display": {
-        "format": ".0f",
-        "quantity": "column-ja_md_n28_constant"
-      },
-      "id": "column-ja_md_n28-28",
-      "outcome": "column-ja.md: 財政の計算はここから決まる。打ち切り1件あたり、政府は20年間で給付と医療保険の49,100ドルを節約し、働いた若者が納めた税もこの節約に寄与した。ところが、警察、裁判所、刑務所は、同じ若者たちに41,000ドルを費やした。政府に残ったのは8,100ドルである。犯罪被害者の損失として打ち切り1件あたり85,600ドルを加えると、社会全体では77,500ドルの損失になる。",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "column-ja_md_n28_constant",
-      "rendered_unit": "",
-      "rendered_value": "1",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "column-ja.md: numeric occurrence 28"
-        }
-      ],
-      "target": {
-        "end": 2453,
-        "quote": "1",
-        "start": 2452
-      },
-      "unit": "presentation or bibliographic constant",
-      "unit_target": {
-        "end": 2453,
-        "quote": "",
-        "start": 2453
-      },
-      "value": "1"
     },
     {
       "alias": "column-ja_md_n29",
@@ -914,7 +946,7 @@
         "quantity": "victim_cost",
         "suffix": "ドル"
       },
-      "id": "column-ja_md_n29-29",
+      "id": "column-ja_md_n29-30",
       "outcome": "victim cost",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -928,15 +960,15 @@
         }
       ],
       "target": {
-        "end": 2465,
+        "end": 2346,
         "quote": "85,600ドル",
-        "start": 2457
+        "start": 2338
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 2465,
+        "end": 2346,
         "quote": "ドル",
-        "start": 2463
+        "start": 2344
       },
       "value": "85600"
     },
@@ -947,7 +979,7 @@
         "quantity": "social_loss",
         "suffix": "ドル"
       },
-      "id": "column-ja_md_n30-30",
+      "id": "column-ja_md_n30-31",
       "outcome": "social_loss",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -961,15 +993,15 @@
         }
       ],
       "target": {
-        "end": 2485,
+        "end": 2366,
         "quote": "77,500ドル",
-        "start": 2477
+        "start": 2358
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 2485,
+        "end": 2366,
         "quote": "ドル",
-        "start": 2483
+        "start": 2364
       },
       "value": "77500"
     },
@@ -979,7 +1011,7 @@
         "format": ".0f",
         "quantity": "column-ja_md_n31_constant"
       },
-      "id": "column-ja_md_n31-31",
+      "id": "column-ja_md_n31-32",
       "outcome": "column-ja.md: 解決策は単純である。18歳の審査で若者を打ち切るのをやめ、成人と同じく、収入が制度の上限を超えたときに給付を終えればよい。政府がこの若者たちに使う1ドルは、本人たちに5.6ドルの便益をもたらす。被害を免れる人々の分まで数えれば、その価値はさらに大きい。",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -993,15 +1025,15 @@
         }
       ],
       "target": {
-        "end": 2792,
+        "end": 2547,
         "quote": "18",
-        "start": 2790
+        "start": 2545
       },
       "unit": "years",
       "unit_target": {
-        "end": 2792,
+        "end": 2547,
         "quote": "",
-        "start": 2792
+        "start": 2547
       },
       "value": "18"
     },
@@ -1012,7 +1044,7 @@
         "quantity": "column-ja_md_n32_constant",
         "suffix": "ドル"
       },
-      "id": "column-ja_md_n32-32",
+      "id": "column-ja_md_n32-33",
       "outcome": "column-ja.md: 解決策は単純である。18歳の審査で若者を打ち切るのをやめ、成人と同じく、収入が制度の上限を超えたときに給付を終えればよい。政府がこの若者たちに使う1ドルは、本人たちに5.6ドルの便益をもたらす。被害を免れる人々の分まで数えれば、その価値はさらに大きい。",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1026,15 +1058,15 @@
         }
       ],
       "target": {
-        "end": 2856,
+        "end": 2617,
         "quote": "1ドル",
-        "start": 2853
+        "start": 2614
       },
       "unit": "dollars",
       "unit_target": {
-        "end": 2856,
+        "end": 2617,
         "quote": "ドル",
-        "start": 2854
+        "start": 2615
       },
       "value": "1"
     },
@@ -1045,7 +1077,7 @@
         "quantity": "mvpf",
         "suffix": "ドル"
       },
-      "id": "column-ja_md_n33-33",
+      "id": "column-ja_md_n33-34",
       "outcome": "mvpf",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1059,17 +1091,50 @@
         }
       ],
       "target": {
-        "end": 2868,
+        "end": 2629,
         "quote": "5.6ドル",
-        "start": 2863
+        "start": 2624
       },
       "unit": "dollars per net public dollar",
       "unit_target": {
-        "end": 2868,
+        "end": 2629,
         "quote": "ドル",
-        "start": 2866
+        "start": 2627
       },
       "value": "5.60"
+    },
+    {
+      "alias": "column-ja_md_n201",
+      "display": {
+        "format": ".1f",
+        "quantity": "mvpf_with_victims",
+        "suffix": "ドル"
+      },
+      "id": "column-ja_md_n201-35",
+      "outcome": "mvpf with victims",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "mvpf_with_victims",
+      "rendered_unit": "ドル",
+      "rendered_value": "16.1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "memo-en.md: The marginal value of public funds of youth SSI is 5.6: each dollar of net government cost delivers $5.60 to recipients. Counting victim costs, the value is 16.1."
+        }
+      ],
+      "target": {
+        "end": 2659,
+        "quote": "16.1ドル",
+        "start": 2653
+      },
+      "unit": "dollars per net public dollar",
+      "unit_target": {
+        "end": 2659,
+        "quote": "ドル",
+        "start": 2657
+      },
+      "value": "16.1"
     }
   ],
   "output": "skills/econ-writing/references/models/column-ja.md",
@@ -1329,23 +1394,6 @@
       "unit": "years",
       "value": "20"
     },
-    "column-ja_md_n28_constant": {
-      "formula": null,
-      "input_ids": [],
-      "label": "column-ja.md: 財政の計算はここから決まる。打ち切り1件あたり、政府は20年間で給付と医療保険の49,100ドルを節約し、働いた若者が納めた税もこの節約に寄与した。ところが、警察、裁判所、刑務所は、同じ若者たちに41,000ドルを費やした。政府に残ったのは8,100ドルである。犯罪被害者の損失として打ち切り1件あたり85,600ドルを加えると、社会全体では77,500ドルの損失になる。",
-      "outcome": "column-ja.md: 財政の計算はここから決まる。打ち切り1件あたり、政府は20年間で給付と医療保険の49,100ドルを節約し、働いた若者が納めた税もこの節約に寄与した。ところが、警察、裁判所、刑務所は、同じ若者たちに41,000ドルを費やした。政府に残ったのは8,100ドルである。犯罪被害者の損失として打ち切り1件あたり85,600ドルを加えると、社会全体では77,500ドルの損失になる。",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "column-ja_md_n28_constant",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "column-ja.md: numeric occurrence 28"
-        }
-      ],
-      "unit": "presentation or bibliographic constant",
-      "value": "1"
-    },
     "column-ja_md_n2_constant": {
       "formula": null,
       "input_ids": [],
@@ -1361,7 +1409,7 @@
         }
       ],
       "unit": "presentation or bibliographic constant",
-      "value": "1500"
+      "value": "1400"
     },
     "column-ja_md_n31_constant": {
       "formula": null,
@@ -1625,6 +1673,23 @@
       "unit": "dollars per net public dollar",
       "value": "5.60"
     },
+    "mvpf_with_victims": {
+      "formula": null,
+      "input_ids": [],
+      "label": "mvpf with victims",
+      "outcome": "mvpf with victims",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "mvpf_with_victims",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "memo-en.md: The marginal value of public funds of youth SSI is 5.6: each dollar of net government cost delivers $5.60 to recipients. Counting victim costs, the value is 16.1."
+        }
+      ],
+      "unit": "dollars per net public dollar",
+      "value": "16.1"
+    },
     "net_government_saving": {
       "formula": "gross_saving - enforcement_cost",
       "input_ids": [
@@ -1737,9 +1802,9 @@
   "schema": "ers-scalar-trace-v1",
   "specification": {
     "path": "skills/econ-writing/references/models/quantities.json",
-    "sha256": "3d680a8708d09ee596eda7affb76e1e9614f6d1de598d7f06543154a186e9166"
+    "sha256": "eb4549511a9f80cabe90b94699b8fec5c4b6f22f70ee1f6bebdd933dc5b232ef"
   },
   "template": {
-    "sha256": "dc3d475337b636949c2e1fe8f26255b6e6bcc23af314456c5502cd885ee0fbd3"
+    "sha256": "c61759e2987254ea86219abcf778cc87467bbe46873f35d03602431eee7aa393"
   }
 }

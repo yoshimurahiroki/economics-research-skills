@@ -20,6 +20,11 @@ POLICY = {'version': '3.0', 'allowlist': [], 'rules': [
 ]}
 
 
+def has_rule(hit, rule_id):
+    """A finding on a span lists every rule that matched it in its breakdown."""
+    return rule_id == hit['rule_id'] or any(row['rule_id'] == rule_id for row in hit.get('breakdown', ()))
+
+
 class AcademicSourceViewTests(unittest.TestCase):
     def test_layout_hash_and_round_trip(self):
         raw = '\ufeff# 推定結果\r\n平均**処置効果**を ATT と記す。 cafe\u0301 &amp; firms.\r\n'
@@ -176,7 +181,7 @@ class ReadonlyReviewTests(unittest.TestCase):
         self.assertEqual(result['genre'], 'paper')
         self.assertEqual(result['profile'], 'specialist')
         self.assertIn('scientific-validity', result['checks']['not_run'])
-        hits = [hit for hit in result['candidates'] if hit['rule_id'] == 'en-crucial']
+        hits = [hit for hit in result['candidates'] if has_rule(hit, 'en-crucial')]
         self.assertEqual(len(hits), 2)
         self.assertEqual([(hit['line'], hit['column'], hit['basis']) for hit in hits],
                          [(2, 5, 'source'), (2, 37, 'visible')])
@@ -281,7 +286,7 @@ class ReadonlyReviewTests(unittest.TestCase):
         self.assertNotIn('en-crucial', {hit['rule_id'] for hit in report['candidates']})
         self.assertTrue(any(hit['rule_id'] == 'en-crucial' and hit['reason'] == 'project-allow'
                             for hit in report['excluded']['whitelist']))
-        self.assertTrue(any(hit['rule_id'] == 'en-affirmative-predicate' for hit in report['candidates']))
+        self.assertTrue(any(has_rule(hit, 'en-affirmative-predicate') for hit in report['candidates']))
         definition = next(hit for hit in report['candidates'] if hit['rule_id'] == 'project-term-late')
         self.assertEqual(definition['original_text'], 'L**AT**E')
         self.assertEqual(raw.decode()[definition['raw_start']:definition['raw_end']], 'L**AT**E')

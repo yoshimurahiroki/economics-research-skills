@@ -1,6 +1,6 @@
 {
-  "body_sha256": "8007dff1d4808b8c35f35b0d7434928c6615b90694e63b25d99f579857ed2469",
-  "final_sha256": "ae23773d39b67c1a447ca2602a7b89091603507690e2f1455c3727203319210c",
+  "body_sha256": "54d861d7d111c308bd35e8e8a4d27cce4a66e3c11f06d6973e05d998462c30a0",
+  "final_sha256": "89eeea9d8048309c1a277957b9f22de8ca19a6d9005846c3e9879f64d698059b",
   "occurrences": [
     {
       "alias": "prose-ja_md_n1",
@@ -195,172 +195,12 @@
       "value": "2307"
     },
     {
-      "alias": "prose-ja_md_n7",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n7_constant"
-      },
-      "id": "prose-ja_md_n7-7",
-      "outcome": "prose-ja.md: 不利な立場の若者への福祉削減が財政の節約につながる条件は，失われた所得を合法的な手段で補うことである．本稿は，1996年の福祉改革を用いてこの条件を検証する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．この効果は受給率の差が縮んだ後も持続する．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n7_constant",
-      "rendered_unit": "",
-      "rendered_value": "1996",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 7"
-        }
-      ],
-      "target": {
-        "end": 429,
-        "quote": "1996",
-        "start": 425
-      },
-      "unit": "presentation or bibliographic constant",
-      "unit_target": {
-        "end": 429,
-        "quote": "",
-        "start": 429
-      },
-      "value": "1996"
-    },
-    {
-      "alias": "prose-ja_md_n8",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n8_constant"
-      },
-      "id": "prose-ja_md_n8-8",
-      "outcome": "prose-ja.md: 不利な立場の若者への福祉削減が財政の節約につながる条件は，失われた所得を合法的な手段で補うことである．本稿は，1996年の福祉改革を用いてこの条件を検証する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．この効果は受給率の差が縮んだ後も持続する．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n8_constant",
-      "rendered_unit": "",
-      "rendered_value": "1996",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 8"
-        }
-      ],
-      "target": {
-        "end": 514,
-        "quote": "1996",
-        "start": 510
-      },
-      "unit": "presentation or bibliographic constant",
-      "unit_target": {
-        "end": 514,
-        "quote": "",
-        "start": 514
-      },
-      "value": "1996"
-    },
-    {
-      "alias": "prose-ja_md_n9",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n9_constant"
-      },
-      "id": "prose-ja_md_n9-9",
-      "outcome": "prose-ja.md: 不利な立場の若者への福祉削減が財政の節約につながる条件は，失われた所得を合法的な手段で補うことである．本稿は，1996年の福祉改革を用いてこの条件を検証する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．この効果は受給率の差が縮んだ後も持続する．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n9_constant",
-      "rendered_unit": "",
-      "rendered_value": "8",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 9"
-        }
-      ],
-      "target": {
-        "end": 516,
-        "quote": "8",
-        "start": 515
-      },
-      "unit": "presentation or bibliographic constant",
-      "unit_target": {
-        "end": 516,
-        "quote": "",
-        "start": 516
-      },
-      "value": "8"
-    },
-    {
-      "alias": "prose-ja_md_n10",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n10_constant"
-      },
-      "id": "prose-ja_md_n10-10",
-      "outcome": "prose-ja.md: 不利な立場の若者への福祉削減が財政の節約につながる条件は，失われた所得を合法的な手段で補うことである．本稿は，1996年の福祉改革を用いてこの条件を検証する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．この効果は受給率の差が縮んだ後も持続する．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n10_constant",
-      "rendered_unit": "",
-      "rendered_value": "22",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 10"
-        }
-      ],
-      "target": {
-        "end": 519,
-        "quote": "22",
-        "start": 517
-      },
-      "unit": "presentation or bibliographic constant",
-      "unit_target": {
-        "end": 519,
-        "quote": "",
-        "start": 519
-      },
-      "value": "22"
-    },
-    {
-      "alias": "prose-ja_md_n11",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n11_constant"
-      },
-      "id": "prose-ja_md_n11-11",
-      "outcome": "prose-ja.md: 不利な立場の若者への福祉削減が財政の節約につながる条件は，失われた所得を合法的な手段で補うことである．本稿は，1996年の福祉改革を用いてこの条件を検証する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．この効果は受給率の差が縮んだ後も持続する．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n11_constant",
-      "rendered_unit": "",
-      "rendered_value": "18",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 11"
-        }
-      ],
-      "target": {
-        "end": 525,
-        "quote": "18",
-        "start": 523
-      },
-      "unit": "years",
-      "unit_target": {
-        "end": 525,
-        "quote": "",
-        "start": 525
-      },
-      "value": "18"
-    },
-    {
       "alias": "prose-ja_md_n12",
       "display": {
         "format": ".0f",
         "quantity": "prose-ja_md_n12_constant"
       },
-      "id": "prose-ja_md_n12-12",
+      "id": "prose-ja_md_n12-7",
       "outcome": "prose-ja.md: 不利な立場の若者への福祉削減が財政の節約につながる条件は，失われた所得を合法的な手段で補うことである．本稿は，1996年の福祉改革を用いてこの条件を検証する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．この効果は受給率の差が縮んだ後も持続する．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -374,15 +214,207 @@
         }
       ],
       "target": {
-        "end": 622,
+        "end": 427,
         "quote": "18",
-        "start": 620
+        "start": 425
       },
       "unit": "years",
       "unit_target": {
-        "end": 622,
+        "end": 427,
         "quote": "",
-        "start": 622
+        "start": 427
+      },
+      "value": "18"
+    },
+    {
+      "alias": "prose-ja_md_n7",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n7_constant"
+      },
+      "id": "prose-ja_md_n7-8",
+      "outcome": "prose-ja.md: 不利な立場の若者への福祉削減が財政の節約につながる条件は，失われた所得を合法的な手段で補うことである．本稿は，1996年の福祉改革を用いてこの条件を検証する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．この効果は受給率の差が縮んだ後も持続する．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n7_constant",
+      "rendered_unit": "",
+      "rendered_value": "1996",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 7"
+        }
+      ],
+      "target": {
+        "end": 500,
+        "quote": "1996",
+        "start": 496
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 500,
+        "quote": "",
+        "start": 500
+      },
+      "value": "1996"
+    },
+    {
+      "alias": "prose-ja_md_n8",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n8_constant"
+      },
+      "id": "prose-ja_md_n8-9",
+      "outcome": "prose-ja.md: 不利な立場の若者への福祉削減が財政の節約につながる条件は，失われた所得を合法的な手段で補うことである．本稿は，1996年の福祉改革を用いてこの条件を検証する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．この効果は受給率の差が縮んだ後も持続する．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n8_constant",
+      "rendered_unit": "",
+      "rendered_value": "1996",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 8"
+        }
+      ],
+      "target": {
+        "end": 512,
+        "quote": "1996",
+        "start": 508
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 512,
+        "quote": "",
+        "start": 512
+      },
+      "value": "1996"
+    },
+    {
+      "alias": "prose-ja_md_n9",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n9_constant"
+      },
+      "id": "prose-ja_md_n9-10",
+      "outcome": "prose-ja.md: 不利な立場の若者への福祉削減が財政の節約につながる条件は，失われた所得を合法的な手段で補うことである．本稿は，1996年の福祉改革を用いてこの条件を検証する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．この効果は受給率の差が縮んだ後も持続する．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n9_constant",
+      "rendered_unit": "",
+      "rendered_value": "8",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 9"
+        }
+      ],
+      "target": {
+        "end": 514,
+        "quote": "8",
+        "start": 513
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 514,
+        "quote": "",
+        "start": 514
+      },
+      "value": "8"
+    },
+    {
+      "alias": "prose-ja_md_n10",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n10_constant"
+      },
+      "id": "prose-ja_md_n10-11",
+      "outcome": "prose-ja.md: 不利な立場の若者への福祉削減が財政の節約につながる条件は，失われた所得を合法的な手段で補うことである．本稿は，1996年の福祉改革を用いてこの条件を検証する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．この効果は受給率の差が縮んだ後も持続する．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n10_constant",
+      "rendered_unit": "",
+      "rendered_value": "22",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 10"
+        }
+      ],
+      "target": {
+        "end": 517,
+        "quote": "22",
+        "start": 515
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 517,
+        "quote": "",
+        "start": 517
+      },
+      "value": "22"
+    },
+    {
+      "alias": "prose-ja_md_n11",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n11_constant"
+      },
+      "id": "prose-ja_md_n11-12",
+      "outcome": "prose-ja.md: 不利な立場の若者への福祉削減が財政の節約につながる条件は，失われた所得を合法的な手段で補うことである．本稿は，1996年の福祉改革を用いてこの条件を検証する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．この効果は受給率の差が縮んだ後も持続する．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n11_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 11"
+        }
+      ],
+      "target": {
+        "end": 523,
+        "quote": "18",
+        "start": 521
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 523,
+        "quote": "",
+        "start": 523
+      },
+      "value": "18"
+    },
+    {
+      "alias": "prose-ja_md_n12",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n12_constant"
+      },
+      "id": "prose-ja_md_n12-13",
+      "outcome": "prose-ja.md: 不利な立場の若者への福祉削減が財政の節約につながる条件は，失われた所得を合法的な手段で補うことである．本稿は，1996年の福祉改革を用いてこの条件を検証する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．この効果は受給率の差が縮んだ後も持続する．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n12_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 12"
+        }
+      ],
+      "target": {
+        "end": 620,
+        "quote": "18",
+        "start": 618
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 620,
+        "quote": "",
+        "start": 620
       },
       "value": "18"
     },
@@ -392,7 +424,7 @@
         "format": ".0f",
         "quantity": "prose-ja_md_n13_constant"
       },
-      "id": "prose-ja_md_n13-13",
+      "id": "prose-ja_md_n13-14",
       "outcome": "prose-ja.md: 不利な立場の若者への福祉削減が財政の節約につながる条件は，失われた所得を合法的な手段で補うことである．本稿は，1996年の福祉改革を用いてこの条件を検証する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．この効果は受給率の差が縮んだ後も持続する．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -406,15 +438,15 @@
         }
       ],
       "target": {
-        "end": 636,
+        "end": 634,
         "quote": "20",
-        "start": 634
+        "start": 632
       },
       "unit": "years",
       "unit_target": {
-        "end": 636,
+        "end": 634,
         "quote": "",
-        "start": 636
+        "start": 634
       },
       "value": "20"
     },
@@ -425,7 +457,7 @@
         "quantity": "prose-ja_md_n14_constant",
         "suffix": "%"
       },
-      "id": "prose-ja_md_n14-14",
+      "id": "prose-ja_md_n14-15",
       "outcome": "prose-ja.md: 不利な立場の若者への福祉削減が財政の節約につながる条件は，失われた所得を合法的な手段で補うことである．本稿は，1996年の福祉改革を用いてこの条件を検証する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．この効果は受給率の差が縮んだ後も持続する．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -439,15 +471,15 @@
         }
       ],
       "target": {
-        "end": 647,
+        "end": 645,
         "quote": "20%",
-        "start": 644
+        "start": 642
       },
       "unit": "percent",
       "unit_target": {
-        "end": 647,
+        "end": 645,
         "quote": "%",
-        "start": 646
+        "start": 644
       },
       "value": "20"
     },
@@ -458,7 +490,7 @@
         "quantity": "prose-ja_md_n15_constant",
         "suffix": "%"
       },
-      "id": "prose-ja_md_n15-15",
+      "id": "prose-ja_md_n15-16",
       "outcome": "prose-ja.md: 不利な立場の若者への福祉削減が財政の節約につながる条件は，失われた所得を合法的な手段で補うことである．本稿は，1996年の福祉改革を用いてこの条件を検証する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．この効果は受給率の差が縮んだ後も持続する．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -472,15 +504,15 @@
         }
       ],
       "target": {
-        "end": 667,
+        "end": 665,
         "quote": "60%",
-        "start": 664
+        "start": 662
       },
       "unit": "percent",
       "unit_target": {
-        "end": 667,
+        "end": 665,
         "quote": "%",
-        "start": 666
+        "start": 664
       },
       "value": "60"
     },
@@ -491,7 +523,7 @@
         "quantity": "incarceration_kept",
         "suffix": "%"
       },
-      "id": "prose-ja_md_n16-16",
+      "id": "prose-ja_md_n16-17",
       "outcome": "incarceration kept",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -505,15 +537,15 @@
         }
       ],
       "target": {
-        "end": 682,
+        "end": 680,
         "quote": "4.7%",
-        "start": 678
+        "start": 676
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 682,
+        "end": 680,
         "quote": "%",
-        "start": 681
+        "start": 679
       },
       "value": "4.7"
     },
@@ -524,7 +556,7 @@
         "quantity": "incarceration_removed",
         "suffix": "%"
       },
-      "id": "prose-ja_md_n17-17",
+      "id": "prose-ja_md_n17-18",
       "outcome": "incarceration removed",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -538,15 +570,15 @@
         }
       ],
       "target": {
-        "end": 688,
+        "end": 686,
         "quote": "7.6%",
-        "start": 684
+        "start": 682
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 688,
+        "end": 686,
         "quote": "%",
-        "start": 687
+        "start": 685
       },
       "value": "7.6"
     },
@@ -557,7 +589,7 @@
         "quantity": "prose-ja_md_n18_constant",
         "suffix": "%"
       },
-      "id": "prose-ja_md_n18-18",
+      "id": "prose-ja_md_n18-19",
       "outcome": "prose-ja.md: 不利な立場の若者への福祉削減が財政の節約につながる条件は，失われた所得を合法的な手段で補うことである．本稿は，1996年の福祉改革を用いてこの条件を検証する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．この効果は受給率の差が縮んだ後も持続する．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -571,15 +603,15 @@
         }
       ],
       "target": {
-        "end": 811,
+        "end": 776,
         "quote": "84%",
-        "start": 808
+        "start": 773
       },
       "unit": "percent",
       "unit_target": {
-        "end": 811,
+        "end": 776,
         "quote": "%",
-        "start": 810
+        "start": 775
       },
       "value": "84"
     },
@@ -589,7 +621,7 @@
         "format": ".1f",
         "quantity": "mvpf"
       },
-      "id": "prose-ja_md_n19-19",
+      "id": "prose-ja_md_n19-20",
       "outcome": "mvpf",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -603,15 +635,15 @@
         }
       ],
       "target": {
-        "end": 872,
+        "end": 837,
         "quote": "5.6",
-        "start": 869
+        "start": 834
       },
       "unit": "dollars per net public dollar",
       "unit_target": {
-        "end": 872,
+        "end": 837,
         "quote": "",
-        "start": 872
+        "start": 837
       },
       "value": "5.60"
     },
@@ -621,7 +653,7 @@
         "format": ".0f",
         "quantity": "prose-ja_md_n20_constant"
       },
-      "id": "prose-ja_md_n20-20",
+      "id": "prose-ja_md_n20-21",
       "outcome": "prose-ja.md: ## 1. はじめに",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -635,15 +667,15 @@
         }
       ],
       "target": {
-        "end": 882,
+        "end": 847,
         "quote": "1",
-        "start": 881
+        "start": 846
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 882,
+        "end": 847,
         "quote": "",
-        "start": 882
+        "start": 847
       },
       "value": "1"
     },
@@ -653,7 +685,7 @@
         "format": ".0f",
         "quantity": "prose-ja_md_n21_constant"
       },
-      "id": "prose-ja_md_n21-21",
+      "id": "prose-ja_md_n21-22",
       "outcome": "prose-ja.md: 政府は，若年成人への現金給付を削減すれば，削減が誘発する行動の費用を上回る財政上の節約が得られるという前提に立つ．犯罪による所得の補填は，その計算を覆す．節約は警察・裁判・収監の支出として公的予算に戻り，残りの損失は犯罪被害者が負担する．米国のSSIは，この前提を直接検証できる制度である．SSIは，障害のある低所得の児童120万人の家計を支えている．受給者は18歳で成人の医学的基準により再審査され，約40%が受給資格を失い，年10,000ドル近い給付を失う．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -667,15 +699,15 @@
         }
       ],
       "target": {
-        "end": 1401,
+        "end": 1382,
         "quote": "120",
-        "start": 1398
+        "start": 1379
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1401,
+        "end": 1382,
         "quote": "",
-        "start": 1401
+        "start": 1382
       },
       "value": "120"
     },
@@ -685,7 +717,7 @@
         "format": ".0f",
         "quantity": "prose-ja_md_n22_constant"
       },
-      "id": "prose-ja_md_n22-22",
+      "id": "prose-ja_md_n22-23",
       "outcome": "prose-ja.md: 政府は，若年成人への現金給付を削減すれば，削減が誘発する行動の費用を上回る財政上の節約が得られるという前提に立つ．犯罪による所得の補填は，その計算を覆す．節約は警察・裁判・収監の支出として公的予算に戻り，残りの損失は犯罪被害者が負担する．米国のSSIは，この前提を直接検証できる制度である．SSIは，障害のある低所得の児童120万人の家計を支えている．受給者は18歳で成人の医学的基準により再審査され，約40%が受給資格を失い，年10,000ドル近い給付を失う．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -699,15 +731,15 @@
         }
       ],
       "target": {
-        "end": 1419,
+        "end": 1400,
         "quote": "18",
-        "start": 1417
+        "start": 1398
       },
       "unit": "years",
       "unit_target": {
-        "end": 1419,
+        "end": 1400,
         "quote": "",
-        "start": 1419
+        "start": 1400
       },
       "value": "18"
     },
@@ -718,7 +750,7 @@
         "quantity": "prose-ja_md_n23_constant",
         "suffix": "%"
       },
-      "id": "prose-ja_md_n23-23",
+      "id": "prose-ja_md_n23-24",
       "outcome": "prose-ja.md: 政府は，若年成人への現金給付を削減すれば，削減が誘発する行動の費用を上回る財政上の節約が得られるという前提に立つ．犯罪による所得の補填は，その計算を覆す．節約は警察・裁判・収監の支出として公的予算に戻り，残りの損失は犯罪被害者が負担する．米国のSSIは，この前提を直接検証できる制度である．SSIは，障害のある低所得の児童120万人の家計を支えている．受給者は18歳で成人の医学的基準により再審査され，約40%が受給資格を失い，年10,000ドル近い給付を失う．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -732,15 +764,15 @@
         }
       ],
       "target": {
-        "end": 1442,
+        "end": 1423,
         "quote": "40%",
-        "start": 1439
+        "start": 1420
       },
       "unit": "percent",
       "unit_target": {
-        "end": 1442,
+        "end": 1423,
         "quote": "%",
-        "start": 1441
+        "start": 1422
       },
       "value": "40"
     },
@@ -751,7 +783,7 @@
         "quantity": "annual_benefit_loss",
         "suffix": "ドル"
       },
-      "id": "prose-ja_md_n24-24",
+      "id": "prose-ja_md_n24-25",
       "outcome": "annual benefit loss",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -765,436 +797,17 @@
         }
       ],
       "target": {
-        "end": 1460,
+        "end": 1441,
         "quote": "10,000ドル",
-        "start": 1452
+        "start": 1433
       },
       "unit": "dollars per year",
       "unit_target": {
-        "end": 1460,
+        "end": 1441,
         "quote": "ドル",
-        "start": 1458
+        "start": 1439
       },
       "value": "10000"
-    },
-    {
-      "alias": "prose-ja_md_n37",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n37_constant"
-      },
-      "id": "prose-ja_md_n37-25",
-      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n37_constant",
-      "rendered_unit": "",
-      "rendered_value": "1996",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 37"
-        }
-      ],
-      "target": {
-        "end": 1618,
-        "quote": "1996",
-        "start": 1614
-      },
-      "unit": "presentation or bibliographic constant",
-      "unit_target": {
-        "end": 1618,
-        "quote": "",
-        "start": 1618
-      },
-      "value": "1996"
-    },
-    {
-      "alias": "prose-ja_md_n38",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n38_constant"
-      },
-      "id": "prose-ja_md_n38-26",
-      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n38_constant",
-      "rendered_unit": "",
-      "rendered_value": "1996",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 38"
-        }
-      ],
-      "target": {
-        "end": 1633,
-        "quote": "1996",
-        "start": 1629
-      },
-      "unit": "presentation or bibliographic constant",
-      "unit_target": {
-        "end": 1633,
-        "quote": "",
-        "start": 1633
-      },
-      "value": "1996"
-    },
-    {
-      "alias": "prose-ja_md_n39",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n39_constant"
-      },
-      "id": "prose-ja_md_n39-27",
-      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n39_constant",
-      "rendered_unit": "",
-      "rendered_value": "8",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 39"
-        }
-      ],
-      "target": {
-        "end": 1635,
-        "quote": "8",
-        "start": 1634
-      },
-      "unit": "presentation or bibliographic constant",
-      "unit_target": {
-        "end": 1635,
-        "quote": "",
-        "start": 1635
-      },
-      "value": "8"
-    },
-    {
-      "alias": "prose-ja_md_n40",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n40_constant"
-      },
-      "id": "prose-ja_md_n40-28",
-      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n40_constant",
-      "rendered_unit": "",
-      "rendered_value": "22",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 40"
-        }
-      ],
-      "target": {
-        "end": 1638,
-        "quote": "22",
-        "start": 1636
-      },
-      "unit": "presentation or bibliographic constant",
-      "unit_target": {
-        "end": 1638,
-        "quote": "",
-        "start": 1638
-      },
-      "value": "22"
-    },
-    {
-      "alias": "prose-ja_md_n41",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n41_constant"
-      },
-      "id": "prose-ja_md_n41-29",
-      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n41_constant",
-      "rendered_unit": "",
-      "rendered_value": "18",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 41"
-        }
-      ],
-      "target": {
-        "end": 1644,
-        "quote": "18",
-        "start": 1642
-      },
-      "unit": "years",
-      "unit_target": {
-        "end": 1644,
-        "quote": "",
-        "start": 1644
-      },
-      "value": "18"
-    },
-    {
-      "alias": "prose-ja_md_n42",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n42_constant"
-      },
-      "id": "prose-ja_md_n42-30",
-      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n42_constant",
-      "rendered_unit": "",
-      "rendered_value": "18",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 42"
-        }
-      ],
-      "target": {
-        "end": 1675,
-        "quote": "18",
-        "start": 1673
-      },
-      "unit": "years",
-      "unit_target": {
-        "end": 1675,
-        "quote": "",
-        "start": 1675
-      },
-      "value": "18"
-    },
-    {
-      "alias": "prose-ja_md_n43",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n43_constant"
-      },
-      "id": "prose-ja_md_n43-31",
-      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n43_constant",
-      "rendered_unit": "",
-      "rendered_value": "18",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 43"
-        }
-      ],
-      "target": {
-        "end": 1707,
-        "quote": "18",
-        "start": 1705
-      },
-      "unit": "presentation or bibliographic constant",
-      "unit_target": {
-        "end": 1707,
-        "quote": "",
-        "start": 1707
-      },
-      "value": "18"
-    },
-    {
-      "alias": "prose-ja_md_n44",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n44_constant"
-      },
-      "id": "prose-ja_md_n44-32",
-      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n44_constant",
-      "rendered_unit": "",
-      "rendered_value": "18",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 44"
-        }
-      ],
-      "target": {
-        "end": 1743,
-        "quote": "18",
-        "start": 1741
-      },
-      "unit": "years",
-      "unit_target": {
-        "end": 1743,
-        "quote": "",
-        "start": 1743
-      },
-      "value": "18"
-    },
-    {
-      "alias": "prose-ja_md_n45",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n45_constant",
-        "suffix": "%"
-      },
-      "id": "prose-ja_md_n45-33",
-      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n45_constant",
-      "rendered_unit": "%",
-      "rendered_value": "0",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 45"
-        }
-      ],
-      "target": {
-        "end": 1763,
-        "quote": "0%",
-        "start": 1761
-      },
-      "unit": "percent",
-      "unit_target": {
-        "end": 1763,
-        "quote": "%",
-        "start": 1762
-      },
-      "value": "0"
-    },
-    {
-      "alias": "prose-ja_md_n46",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n46_constant",
-        "suffix": "%"
-      },
-      "id": "prose-ja_md_n46-34",
-      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n46_constant",
-      "rendered_unit": "%",
-      "rendered_value": "90",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 46"
-        }
-      ],
-      "target": {
-        "end": 1769,
-        "quote": "90%",
-        "start": 1766
-      },
-      "unit": "percent",
-      "unit_target": {
-        "end": 1769,
-        "quote": "%",
-        "start": 1768
-      },
-      "value": "90"
-    },
-    {
-      "alias": "prose-ja_md_n47",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n47_constant",
-        "suffix": "%ポイント"
-      },
-      "id": "prose-ja_md_n47-35",
-      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n47_constant",
-      "rendered_unit": "%ポイント",
-      "rendered_value": "36",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 47"
-        }
-      ],
-      "target": {
-        "end": 1793,
-        "quote": "36%ポイント",
-        "start": 1786
-      },
-      "unit": "percent",
-      "unit_target": {
-        "end": 1793,
-        "quote": "%ポイント",
-        "start": 1788
-      },
-      "value": "36"
-    },
-    {
-      "alias": "prose-ja_md_n48",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n48_constant"
-      },
-      "id": "prose-ja_md_n48-36",
-      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n48_constant",
-      "rendered_unit": "",
-      "rendered_value": "18",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 48"
-        }
-      ],
-      "target": {
-        "end": 1902,
-        "quote": "18",
-        "start": 1900
-      },
-      "unit": "years",
-      "unit_target": {
-        "end": 1902,
-        "quote": "",
-        "start": 1902
-      },
-      "value": "18"
-    },
-    {
-      "alias": "prose-ja_md_n49",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n49_constant"
-      },
-      "id": "prose-ja_md_n49-37",
-      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n49_constant",
-      "rendered_unit": "",
-      "rendered_value": "38",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 49"
-        }
-      ],
-      "target": {
-        "end": 1907,
-        "quote": "38",
-        "start": 1905
-      },
-      "unit": "years",
-      "unit_target": {
-        "end": 1907,
-        "quote": "",
-        "start": 1907
-      },
-      "value": "38"
     },
     {
       "alias": "prose-ja_md_n25",
@@ -1202,7 +815,7 @@
         "format": ".0f",
         "quantity": "prose-ja_md_n25_constant"
       },
-      "id": "prose-ja_md_n25-38",
+      "id": "prose-ja_md_n25-26",
       "outcome": "prose-ja.md: 本稿は，18歳での受給打ち切りが，財政上の節約の大半を打ち消すほど犯罪を増やすことを示す．打ち切られた若者の刑事訴追は，以後20年間で20%増え，1人あたり2.04件から2.50件となる．増加は窃盗，住居侵入，詐欺，売春など所得を目的とする犯罪に集中し，これらの訴追は60%増える．それ以外の訴追の増加は10%である．年間の収監確率は4.7%から7.6%へ60%上昇し，女性では220%上昇する．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1216,17 +829,436 @@
         }
       ],
       "target": {
-        "end": 2230,
+        "end": 1455,
         "quote": "18",
-        "start": 2228
+        "start": 1453
       },
       "unit": "years",
       "unit_target": {
-        "end": 2230,
+        "end": 1455,
         "quote": "",
-        "start": 2230
+        "start": 1455
       },
       "value": "18"
+    },
+    {
+      "alias": "prose-ja_md_n37",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n37_constant"
+      },
+      "id": "prose-ja_md_n37-27",
+      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n37_constant",
+      "rendered_unit": "",
+      "rendered_value": "1996",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 37"
+        }
+      ],
+      "target": {
+        "end": 1644,
+        "quote": "1996",
+        "start": 1640
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1644,
+        "quote": "",
+        "start": 1644
+      },
+      "value": "1996"
+    },
+    {
+      "alias": "prose-ja_md_n38",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n38_constant"
+      },
+      "id": "prose-ja_md_n38-28",
+      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n38_constant",
+      "rendered_unit": "",
+      "rendered_value": "1996",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 38"
+        }
+      ],
+      "target": {
+        "end": 1659,
+        "quote": "1996",
+        "start": 1655
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1659,
+        "quote": "",
+        "start": 1659
+      },
+      "value": "1996"
+    },
+    {
+      "alias": "prose-ja_md_n39",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n39_constant"
+      },
+      "id": "prose-ja_md_n39-29",
+      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n39_constant",
+      "rendered_unit": "",
+      "rendered_value": "8",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 39"
+        }
+      ],
+      "target": {
+        "end": 1661,
+        "quote": "8",
+        "start": 1660
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1661,
+        "quote": "",
+        "start": 1661
+      },
+      "value": "8"
+    },
+    {
+      "alias": "prose-ja_md_n40",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n40_constant"
+      },
+      "id": "prose-ja_md_n40-30",
+      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n40_constant",
+      "rendered_unit": "",
+      "rendered_value": "22",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 40"
+        }
+      ],
+      "target": {
+        "end": 1664,
+        "quote": "22",
+        "start": 1662
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1664,
+        "quote": "",
+        "start": 1664
+      },
+      "value": "22"
+    },
+    {
+      "alias": "prose-ja_md_n41",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n41_constant"
+      },
+      "id": "prose-ja_md_n41-31",
+      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n41_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 41"
+        }
+      ],
+      "target": {
+        "end": 1670,
+        "quote": "18",
+        "start": 1668
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 1670,
+        "quote": "",
+        "start": 1670
+      },
+      "value": "18"
+    },
+    {
+      "alias": "prose-ja_md_n42",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n42_constant"
+      },
+      "id": "prose-ja_md_n42-32",
+      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n42_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 42"
+        }
+      ],
+      "target": {
+        "end": 1701,
+        "quote": "18",
+        "start": 1699
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 1701,
+        "quote": "",
+        "start": 1701
+      },
+      "value": "18"
+    },
+    {
+      "alias": "prose-ja_md_n43",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n43_constant"
+      },
+      "id": "prose-ja_md_n43-33",
+      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n43_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 43"
+        }
+      ],
+      "target": {
+        "end": 1730,
+        "quote": "18",
+        "start": 1728
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 1730,
+        "quote": "",
+        "start": 1730
+      },
+      "value": "18"
+    },
+    {
+      "alias": "prose-ja_md_n44",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n44_constant"
+      },
+      "id": "prose-ja_md_n44-34",
+      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n44_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 44"
+        }
+      ],
+      "target": {
+        "end": 1768,
+        "quote": "18",
+        "start": 1766
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 1768,
+        "quote": "",
+        "start": 1768
+      },
+      "value": "18"
+    },
+    {
+      "alias": "prose-ja_md_n45",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n45_constant",
+        "suffix": "%"
+      },
+      "id": "prose-ja_md_n45-35",
+      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n45_constant",
+      "rendered_unit": "%",
+      "rendered_value": "0",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 45"
+        }
+      ],
+      "target": {
+        "end": 1788,
+        "quote": "0%",
+        "start": 1786
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 1788,
+        "quote": "%",
+        "start": 1787
+      },
+      "value": "0"
+    },
+    {
+      "alias": "prose-ja_md_n46",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n46_constant",
+        "suffix": "%"
+      },
+      "id": "prose-ja_md_n46-36",
+      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n46_constant",
+      "rendered_unit": "%",
+      "rendered_value": "90",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 46"
+        }
+      ],
+      "target": {
+        "end": 1794,
+        "quote": "90%",
+        "start": 1791
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 1794,
+        "quote": "%",
+        "start": 1793
+      },
+      "value": "90"
+    },
+    {
+      "alias": "prose-ja_md_n47",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n47_constant",
+        "suffix": "%ポイント"
+      },
+      "id": "prose-ja_md_n47-37",
+      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n47_constant",
+      "rendered_unit": "%ポイント",
+      "rendered_value": "36",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 47"
+        }
+      ],
+      "target": {
+        "end": 1818,
+        "quote": "36%ポイント",
+        "start": 1811
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 1818,
+        "quote": "%ポイント",
+        "start": 1813
+      },
+      "value": "36"
+    },
+    {
+      "alias": "prose-ja_md_n48",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n48_constant"
+      },
+      "id": "prose-ja_md_n48-38",
+      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n48_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 48"
+        }
+      ],
+      "target": {
+        "end": 1927,
+        "quote": "18",
+        "start": 1925
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 1927,
+        "quote": "",
+        "start": 1927
+      },
+      "value": "18"
+    },
+    {
+      "alias": "prose-ja_md_n49",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n49_constant"
+      },
+      "id": "prose-ja_md_n49-39",
+      "outcome": "prose-ja.md: 識別には1996年の福祉改革を用いる．1996年8月22日以降に18歳となった若者は成人基準で受給資格を再審査され，それ以前に18歳となった若者は成人のSSIへ移行し，審査率はほぼゼロであった．誕生日は改革の18年前に決まっており，家計の割当は生年月日で決まった．境界を越えると，18歳での医学的再審査を受ける確率はほぼ0%から約90%へ上がり，受給を打ち切られる確率は36%ポイント上がる．本稿は社会保障局の給付・所得記録を刑事司法行政記録システム（Criminal Justice Administrative Records System，CJARS）と接続し，各コホートを18歳から38歳まで追跡する．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n49_constant",
+      "rendered_unit": "",
+      "rendered_value": "38",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 49"
+        }
+      ],
+      "target": {
+        "end": 1932,
+        "quote": "38",
+        "start": 1930
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 1932,
+        "quote": "",
+        "start": 1932
+      },
+      "value": "38"
     },
     {
       "alias": "prose-ja_md_n26",
@@ -1234,7 +1266,7 @@
         "format": ".0f",
         "quantity": "prose-ja_md_n26_constant"
       },
-      "id": "prose-ja_md_n26-39",
+      "id": "prose-ja_md_n26-40",
       "outcome": "prose-ja.md: 本稿は，18歳での受給打ち切りが，財政上の節約の大半を打ち消すほど犯罪を増やすことを示す．打ち切られた若者の刑事訴追は，以後20年間で20%増え，1人あたり2.04件から2.50件となる．増加は窃盗，住居侵入，詐欺，売春など所得を目的とする犯罪に集中し，これらの訴追は60%増える．それ以外の訴追の増加は10%である．年間の収監確率は4.7%から7.6%へ60%上昇し，女性では220%上昇する．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1248,15 +1280,15 @@
         }
       ],
       "target": {
-        "end": 2288,
+        "end": 2268,
         "quote": "20",
-        "start": 2286
+        "start": 2266
       },
       "unit": "years",
       "unit_target": {
-        "end": 2288,
+        "end": 2268,
         "quote": "",
-        "start": 2288
+        "start": 2268
       },
       "value": "20"
     },
@@ -1267,7 +1299,7 @@
         "quantity": "prose-ja_md_n27_constant",
         "suffix": "%"
       },
-      "id": "prose-ja_md_n27-40",
+      "id": "prose-ja_md_n27-41",
       "outcome": "prose-ja.md: 本稿は，18歳での受給打ち切りが，財政上の節約の大半を打ち消すほど犯罪を増やすことを示す．打ち切られた若者の刑事訴追は，以後20年間で20%増え，1人あたり2.04件から2.50件となる．増加は窃盗，住居侵入，詐欺，売春など所得を目的とする犯罪に集中し，これらの訴追は60%増える．それ以外の訴追の増加は10%である．年間の収監確率は4.7%から7.6%へ60%上昇し，女性では220%上昇する．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1281,15 +1313,15 @@
         }
       ],
       "target": {
-        "end": 2294,
+        "end": 2274,
         "quote": "20%",
-        "start": 2291
+        "start": 2271
       },
       "unit": "percent",
       "unit_target": {
-        "end": 2294,
+        "end": 2274,
         "quote": "%",
-        "start": 2293
+        "start": 2273
       },
       "value": "20"
     },
@@ -1299,7 +1331,7 @@
         "format": ".0f",
         "quantity": "prose-ja_md_n28_constant"
       },
-      "id": "prose-ja_md_n28-41",
+      "id": "prose-ja_md_n28-42",
       "outcome": "prose-ja.md: 本稿は，18歳での受給打ち切りが，財政上の節約の大半を打ち消すほど犯罪を増やすことを示す．打ち切られた若者の刑事訴追は，以後20年間で20%増え，1人あたり2.04件から2.50件となる．増加は窃盗，住居侵入，詐欺，売春など所得を目的とする犯罪に集中し，これらの訴追は60%増える．それ以外の訴追の増加は10%である．年間の収監確率は4.7%から7.6%へ60%上昇し，女性では220%上昇する．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1313,15 +1345,15 @@
         }
       ],
       "target": {
-        "end": 2298,
+        "end": 2278,
         "quote": "1",
-        "start": 2297
+        "start": 2277
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2298,
+        "end": 2278,
         "quote": "",
-        "start": 2298
+        "start": 2278
       },
       "value": "1"
     },
@@ -1331,7 +1363,7 @@
         "format": ".2f",
         "quantity": "charges_kept"
       },
-      "id": "prose-ja_md_n29-42",
+      "id": "prose-ja_md_n29-43",
       "outcome": "charges kept",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1345,15 +1377,15 @@
         }
       ],
       "target": {
-        "end": 2306,
+        "end": 2286,
         "quote": "2.04",
-        "start": 2302
+        "start": 2282
       },
       "unit": "charges per person",
       "unit_target": {
-        "end": 2306,
+        "end": 2286,
         "quote": "",
-        "start": 2306
+        "start": 2286
       },
       "value": "2.04"
     },
@@ -1363,7 +1395,7 @@
         "format": ".2f",
         "quantity": "charges_removed"
       },
-      "id": "prose-ja_md_n30-43",
+      "id": "prose-ja_md_n30-44",
       "outcome": "charges removed",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1377,15 +1409,15 @@
         }
       ],
       "target": {
-        "end": 2313,
+        "end": 2293,
         "quote": "2.50",
-        "start": 2309
+        "start": 2289
       },
       "unit": "charges per person",
       "unit_target": {
-        "end": 2313,
+        "end": 2293,
         "quote": "",
-        "start": 2313
+        "start": 2293
       },
       "value": "2.50"
     },
@@ -1396,7 +1428,7 @@
         "quantity": "prose-ja_md_n31_constant",
         "suffix": "%"
       },
-      "id": "prose-ja_md_n31-44",
+      "id": "prose-ja_md_n31-45",
       "outcome": "prose-ja.md: 本稿は，18歳での受給打ち切りが，財政上の節約の大半を打ち消すほど犯罪を増やすことを示す．打ち切られた若者の刑事訴追は，以後20年間で20%増え，1人あたり2.04件から2.50件となる．増加は窃盗，住居侵入，詐欺，売春など所得を目的とする犯罪に集中し，これらの訴追は60%増える．それ以外の訴追の増加は10%である．年間の収監確率は4.7%から7.6%へ60%上昇し，女性では220%上昇する．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1410,15 +1442,15 @@
         }
       ],
       "target": {
-        "end": 2361,
+        "end": 2341,
         "quote": "60%",
-        "start": 2358
+        "start": 2338
       },
       "unit": "percent",
       "unit_target": {
-        "end": 2361,
+        "end": 2341,
         "quote": "%",
-        "start": 2360
+        "start": 2340
       },
       "value": "60"
     },
@@ -1429,7 +1461,7 @@
         "quantity": "prose-ja_md_n32_constant",
         "suffix": "%"
       },
-      "id": "prose-ja_md_n32-45",
+      "id": "prose-ja_md_n32-46",
       "outcome": "prose-ja.md: 本稿は，18歳での受給打ち切りが，財政上の節約の大半を打ち消すほど犯罪を増やすことを示す．打ち切られた若者の刑事訴追は，以後20年間で20%増え，1人あたり2.04件から2.50件となる．増加は窃盗，住居侵入，詐欺，売春など所得を目的とする犯罪に集中し，これらの訴追は60%増える．それ以外の訴追の増加は10%である．年間の収監確率は4.7%から7.6%へ60%上昇し，女性では220%上昇する．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1443,15 +1475,15 @@
         }
       ],
       "target": {
-        "end": 2379,
+        "end": 2359,
         "quote": "10%",
-        "start": 2376
+        "start": 2356
       },
       "unit": "percent",
       "unit_target": {
-        "end": 2379,
+        "end": 2359,
         "quote": "%",
-        "start": 2378
+        "start": 2358
       },
       "value": "10"
     },
@@ -1462,7 +1494,7 @@
         "quantity": "incarceration_kept",
         "suffix": "%"
       },
-      "id": "prose-ja_md_n33-46",
+      "id": "prose-ja_md_n33-47",
       "outcome": "incarceration kept",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1476,15 +1508,15 @@
         }
       ],
       "target": {
-        "end": 2395,
+        "end": 2375,
         "quote": "4.7%",
-        "start": 2391
+        "start": 2371
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 2395,
+        "end": 2375,
         "quote": "%",
-        "start": 2394
+        "start": 2374
       },
       "value": "4.7"
     },
@@ -1495,7 +1527,7 @@
         "quantity": "incarceration_removed",
         "suffix": "%"
       },
-      "id": "prose-ja_md_n34-47",
+      "id": "prose-ja_md_n34-48",
       "outcome": "incarceration removed",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1509,15 +1541,15 @@
         }
       ],
       "target": {
-        "end": 2401,
+        "end": 2381,
         "quote": "7.6%",
-        "start": 2397
+        "start": 2377
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 2401,
+        "end": 2381,
         "quote": "%",
-        "start": 2400
+        "start": 2380
       },
       "value": "7.6"
     },
@@ -1528,7 +1560,7 @@
         "quantity": "prose-ja_md_n35_constant",
         "suffix": "%"
       },
-      "id": "prose-ja_md_n35-48",
+      "id": "prose-ja_md_n35-49",
       "outcome": "prose-ja.md: 本稿は，18歳での受給打ち切りが，財政上の節約の大半を打ち消すほど犯罪を増やすことを示す．打ち切られた若者の刑事訴追は，以後20年間で20%増え，1人あたり2.04件から2.50件となる．増加は窃盗，住居侵入，詐欺，売春など所得を目的とする犯罪に集中し，これらの訴追は60%増える．それ以外の訴追の増加は10%である．年間の収監確率は4.7%から7.6%へ60%上昇し，女性では220%上昇する．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1542,15 +1574,15 @@
         }
       ],
       "target": {
-        "end": 2405,
+        "end": 2385,
         "quote": "60%",
-        "start": 2402
+        "start": 2382
       },
       "unit": "percent",
       "unit_target": {
-        "end": 2405,
+        "end": 2385,
         "quote": "%",
-        "start": 2404
+        "start": 2384
       },
       "value": "60"
     },
@@ -1561,7 +1593,7 @@
         "quantity": "prose-ja_md_n36_constant",
         "suffix": "%"
       },
-      "id": "prose-ja_md_n36-49",
+      "id": "prose-ja_md_n36-50",
       "outcome": "prose-ja.md: 本稿は，18歳での受給打ち切りが，財政上の節約の大半を打ち消すほど犯罪を増やすことを示す．打ち切られた若者の刑事訴追は，以後20年間で20%増え，1人あたり2.04件から2.50件となる．増加は窃盗，住居侵入，詐欺，売春など所得を目的とする犯罪に集中し，これらの訴追は60%増える．それ以外の訴追の増加は10%である．年間の収監確率は4.7%から7.6%へ60%上昇し，女性では220%上昇する．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1575,15 +1607,15 @@
         }
       ],
       "target": {
-        "end": 2417,
+        "end": 2397,
         "quote": "220%",
-        "start": 2413
+        "start": 2393
       },
       "unit": "percent",
       "unit_target": {
-        "end": 2417,
+        "end": 2397,
         "quote": "%",
-        "start": 2416
+        "start": 2396
       },
       "value": "220"
     },
@@ -1594,7 +1626,7 @@
         "quantity": "illicit_income_charge_change",
         "suffix": "%ポイント"
       },
-      "id": "prose-ja_md_n50-50",
+      "id": "prose-ja_md_n50-51",
       "outcome": "illicit income charge change",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1608,15 +1640,15 @@
         }
       ],
       "target": {
-        "end": 3223,
+        "end": 3204,
         "quote": "9.3%ポイント",
-        "start": 3215
+        "start": 3196
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 3223,
+        "end": 3204,
         "quote": "%ポイント",
-        "start": 3218
+        "start": 3199
       },
       "value": "9.3"
     },
@@ -1627,7 +1659,7 @@
         "quantity": "steady_employment_change",
         "suffix": "%ポイント"
       },
-      "id": "prose-ja_md_n51-51",
+      "id": "prose-ja_md_n51-52",
       "outcome": "steady employment change",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1641,15 +1673,15 @@
         }
       ],
       "target": {
-        "end": 3251,
+        "end": 3230,
         "quote": "4.4%ポイント",
-        "start": 3243
+        "start": 3222
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 3251,
+        "end": 3230,
         "quote": "%ポイント",
-        "start": 3246
+        "start": 3225
       },
       "value": "4.4"
     },
@@ -1659,7 +1691,7 @@
         "format": ".0f",
         "quantity": "prose-ja_md_n52_constant"
       },
-      "id": "prose-ja_md_n52-52",
+      "id": "prose-ja_md_n52-53",
       "outcome": "prose-ja.md: 打ち切り後に所得を補う手段では，犯罪が就労を上回る．打ち切りは，所得目的の違法行為で訴追される確率を9.3%ポイント高める一方，最低賃金水準の安定就労に就く確率は4.4%ポイント高める．犯罪の反応は所得の喪失よりも長く続く．2007–2012年にはSSI受給率の差は14%ポイントまで縮むが，所得目的の訴追確率の差は3.6%ポイントから5.7%ポイントへ広がる．若年期の所得喪失が成人期の犯罪の経路を決める．財政収支はこれらの反応から定まる．打ち切り1件あたり，政府はSSIで37,700ドル，メディケイドで8,400ドルを節約し，税収は3,000ドル増え，節約は計49,100ドルとなる．一方で，警察・裁判の費用が10,800ドル，収監の費用が30,200ドル生じる．政府に残る節約は8,100ドルである．被害者費用85,600ドルを差し引くと，打ち切り1件で社会は77,500ドルを失う．若年SSIのMVPFは5.6，被害の回避額を加えると16.1である．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1673,15 +1705,15 @@
         }
       ],
       "target": {
-        "end": 3299,
+        "end": 3263,
         "quote": "2007",
-        "start": 3295
+        "start": 3259
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3299,
+        "end": 3263,
         "quote": "",
-        "start": 3299
+        "start": 3263
       },
       "value": "2007"
     },
@@ -1691,7 +1723,7 @@
         "format": ".0f",
         "quantity": "prose-ja_md_n53_constant"
       },
-      "id": "prose-ja_md_n53-53",
+      "id": "prose-ja_md_n53-54",
       "outcome": "prose-ja.md: 打ち切り後に所得を補う手段では，犯罪が就労を上回る．打ち切りは，所得目的の違法行為で訴追される確率を9.3%ポイント高める一方，最低賃金水準の安定就労に就く確率は4.4%ポイント高める．犯罪の反応は所得の喪失よりも長く続く．2007–2012年にはSSI受給率の差は14%ポイントまで縮むが，所得目的の訴追確率の差は3.6%ポイントから5.7%ポイントへ広がる．若年期の所得喪失が成人期の犯罪の経路を決める．財政収支はこれらの反応から定まる．打ち切り1件あたり，政府はSSIで37,700ドル，メディケイドで8,400ドルを節約し，税収は3,000ドル増え，節約は計49,100ドルとなる．一方で，警察・裁判の費用が10,800ドル，収監の費用が30,200ドル生じる．政府に残る節約は8,100ドルである．被害者費用85,600ドルを差し引くと，打ち切り1件で社会は77,500ドルを失う．若年SSIのMVPFは5.6，被害の回避額を加えると16.1である．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1705,15 +1737,15 @@
         }
       ],
       "target": {
-        "end": 3304,
+        "end": 3268,
         "quote": "2012",
-        "start": 3300
+        "start": 3264
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3304,
+        "end": 3268,
         "quote": "",
-        "start": 3304
+        "start": 3268
       },
       "value": "2012"
     },
@@ -1724,7 +1756,7 @@
         "quantity": "prose-ja_md_n54_constant",
         "suffix": "%ポイント"
       },
-      "id": "prose-ja_md_n54-54",
+      "id": "prose-ja_md_n54-55",
       "outcome": "prose-ja.md: 打ち切り後に所得を補う手段では，犯罪が就労を上回る．打ち切りは，所得目的の違法行為で訴追される確率を9.3%ポイント高める一方，最低賃金水準の安定就労に就く確率は4.4%ポイント高める．犯罪の反応は所得の喪失よりも長く続く．2007–2012年にはSSI受給率の差は14%ポイントまで縮むが，所得目的の訴追確率の差は3.6%ポイントから5.7%ポイントへ広がる．若年期の所得喪失が成人期の犯罪の経路を決める．財政収支はこれらの反応から定まる．打ち切り1件あたり，政府はSSIで37,700ドル，メディケイドで8,400ドルを節約し，税収は3,000ドル増え，節約は計49,100ドルとなる．一方で，警察・裁判の費用が10,800ドル，収監の費用が30,200ドル生じる．政府に残る節約は8,100ドルである．被害者費用85,600ドルを差し引くと，打ち切り1件で社会は77,500ドルを失う．若年SSIのMVPFは5.6，被害の回避額を加えると16.1である．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1738,15 +1770,15 @@
         }
       ],
       "target": {
-        "end": 3323,
+        "end": 3287,
         "quote": "14%ポイント",
-        "start": 3316
+        "start": 3280
       },
       "unit": "percent",
       "unit_target": {
-        "end": 3323,
+        "end": 3287,
         "quote": "%ポイント",
-        "start": 3318
+        "start": 3282
       },
       "value": "14"
     },
@@ -1757,7 +1789,7 @@
         "quantity": "early_income_crime_gap",
         "suffix": "%ポイント"
       },
-      "id": "prose-ja_md_n55-55",
+      "id": "prose-ja_md_n55-56",
       "outcome": "early income crime gap",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1771,15 +1803,15 @@
         }
       ],
       "target": {
-        "end": 3349,
+        "end": 3313,
         "quote": "3.6%ポイント",
-        "start": 3341
+        "start": 3305
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 3349,
+        "end": 3313,
         "quote": "%ポイント",
-        "start": 3344
+        "start": 3308
       },
       "value": "3.6"
     },
@@ -1790,7 +1822,7 @@
         "quantity": "late_income_crime_gap",
         "suffix": "%ポイント"
       },
-      "id": "prose-ja_md_n56-56",
+      "id": "prose-ja_md_n56-57",
       "outcome": "late income crime gap",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1804,15 +1836,15 @@
         }
       ],
       "target": {
-        "end": 3359,
+        "end": 3323,
         "quote": "5.7%ポイント",
-        "start": 3351
+        "start": 3315
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 3359,
+        "end": 3323,
         "quote": "%ポイント",
-        "start": 3354
+        "start": 3318
       },
       "value": "5.7"
     },
@@ -1822,7 +1854,7 @@
         "format": ".0f",
         "quantity": "prose-ja_md_n57_constant"
       },
-      "id": "prose-ja_md_n57-57",
+      "id": "prose-ja_md_n57-58",
       "outcome": "prose-ja.md: 打ち切り後に所得を補う手段では，犯罪が就労を上回る．打ち切りは，所得目的の違法行為で訴追される確率を9.3%ポイント高める一方，最低賃金水準の安定就労に就く確率は4.4%ポイント高める．犯罪の反応は所得の喪失よりも長く続く．2007–2012年にはSSI受給率の差は14%ポイントまで縮むが，所得目的の訴追確率の差は3.6%ポイントから5.7%ポイントへ広がる．若年期の所得喪失が成人期の犯罪の経路を決める．財政収支はこれらの反応から定まる．打ち切り1件あたり，政府はSSIで37,700ドル，メディケイドで8,400ドルを節約し，税収は3,000ドル増え，節約は計49,100ドルとなる．一方で，警察・裁判の費用が10,800ドル，収監の費用が30,200ドル生じる．政府に残る節約は8,100ドルである．被害者費用85,600ドルを差し引くと，打ち切り1件で社会は77,500ドルを失う．若年SSIのMVPFは5.6，被害の回避額を加えると16.1である．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1836,15 +1868,15 @@
         }
       ],
       "target": {
-        "end": 3448,
+        "end": 3377,
         "quote": "1",
-        "start": 3447
+        "start": 3376
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3448,
+        "end": 3377,
         "quote": "",
-        "start": 3448
+        "start": 3377
       },
       "value": "1"
     },
@@ -1855,7 +1887,7 @@
         "quantity": "ssi_saving",
         "suffix": "ドル"
       },
-      "id": "prose-ja_md_n58-58",
+      "id": "prose-ja_md_n58-59",
       "outcome": "ssi saving",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1869,15 +1901,15 @@
         }
       ],
       "target": {
-        "end": 3468,
+        "end": 3397,
         "quote": "37,700ドル",
-        "start": 3460
+        "start": 3389
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3468,
+        "end": 3397,
         "quote": "ドル",
-        "start": 3466
+        "start": 3395
       },
       "value": "37700"
     },
@@ -1888,7 +1920,7 @@
         "quantity": "medicaid_saving",
         "suffix": "ドル"
       },
-      "id": "prose-ja_md_n59-59",
+      "id": "prose-ja_md_n59-60",
       "outcome": "medicaid saving",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1902,15 +1934,15 @@
         }
       ],
       "target": {
-        "end": 3483,
+        "end": 3412,
         "quote": "8,400ドル",
-        "start": 3476
+        "start": 3405
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3483,
+        "end": 3412,
         "quote": "ドル",
-        "start": 3481
+        "start": 3410
       },
       "value": "8400"
     },
@@ -1921,7 +1953,7 @@
         "quantity": "tax_gain",
         "suffix": "ドル"
       },
-      "id": "prose-ja_md_n60-60",
+      "id": "prose-ja_md_n60-61",
       "outcome": "tax gain",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1935,15 +1967,15 @@
         }
       ],
       "target": {
-        "end": 3498,
+        "end": 3427,
         "quote": "3,000ドル",
-        "start": 3491
+        "start": 3420
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3498,
+        "end": 3427,
         "quote": "ドル",
-        "start": 3496
+        "start": 3425
       },
       "value": "3000"
     },
@@ -1954,7 +1986,7 @@
         "quantity": "gross_saving",
         "suffix": "ドル"
       },
-      "id": "prose-ja_md_n61-61",
+      "id": "prose-ja_md_n61-62",
       "outcome": "gross_saving",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1968,15 +2000,15 @@
         }
       ],
       "target": {
-        "end": 3513,
+        "end": 3442,
         "quote": "49,100ドル",
-        "start": 3505
+        "start": 3434
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3513,
+        "end": 3442,
         "quote": "ドル",
-        "start": 3511
+        "start": 3440
       },
       "value": "49100"
     },
@@ -1987,7 +2019,7 @@
         "quantity": "police_court_cost",
         "suffix": "ドル"
       },
-      "id": "prose-ja_md_n62-62",
+      "id": "prose-ja_md_n62-63",
       "outcome": "police court cost",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -2001,15 +2033,15 @@
         }
       ],
       "target": {
-        "end": 3542,
+        "end": 3471,
         "quote": "10,800ドル",
-        "start": 3534
+        "start": 3463
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3542,
+        "end": 3471,
         "quote": "ドル",
-        "start": 3540
+        "start": 3469
       },
       "value": "10800"
     },
@@ -2020,7 +2052,7 @@
         "quantity": "incarceration_cost",
         "suffix": "ドル"
       },
-      "id": "prose-ja_md_n63-63",
+      "id": "prose-ja_md_n63-64",
       "outcome": "incarceration cost",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -2034,15 +2066,15 @@
         }
       ],
       "target": {
-        "end": 3557,
+        "end": 3486,
         "quote": "30,200ドル",
-        "start": 3549
+        "start": 3478
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3557,
+        "end": 3486,
         "quote": "ドル",
-        "start": 3555
+        "start": 3484
       },
       "value": "30200"
     },
@@ -2053,7 +2085,7 @@
         "quantity": "net_government_saving",
         "suffix": "ドル"
       },
-      "id": "prose-ja_md_n64-64",
+      "id": "prose-ja_md_n64-65",
       "outcome": "net_government_saving",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -2067,15 +2099,15 @@
         }
       ],
       "target": {
-        "end": 3576,
+        "end": 3504,
         "quote": "8,100ドル",
-        "start": 3569
+        "start": 3497
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3576,
+        "end": 3504,
         "quote": "ドル",
-        "start": 3574
+        "start": 3502
       },
       "value": "8100"
     },
@@ -2086,7 +2118,7 @@
         "quantity": "victim_cost",
         "suffix": "ドル"
       },
-      "id": "prose-ja_md_n65-65",
+      "id": "prose-ja_md_n65-66",
       "outcome": "victim cost",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -2100,15 +2132,15 @@
         }
       ],
       "target": {
-        "end": 3593,
+        "end": 3521,
         "quote": "85,600ドル",
-        "start": 3585
+        "start": 3513
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3593,
+        "end": 3521,
         "quote": "ドル",
-        "start": 3591
+        "start": 3519
       },
       "value": "85600"
     },
@@ -2118,7 +2150,7 @@
         "format": ".0f",
         "quantity": "prose-ja_md_n66_constant"
       },
-      "id": "prose-ja_md_n66-66",
+      "id": "prose-ja_md_n66-67",
       "outcome": "prose-ja.md: 打ち切り後に所得を補う手段では，犯罪が就労を上回る．打ち切りは，所得目的の違法行為で訴追される確率を9.3%ポイント高める一方，最低賃金水準の安定就労に就く確率は4.4%ポイント高める．犯罪の反応は所得の喪失よりも長く続く．2007–2012年にはSSI受給率の差は14%ポイントまで縮むが，所得目的の訴追確率の差は3.6%ポイントから5.7%ポイントへ広がる．若年期の所得喪失が成人期の犯罪の経路を決める．財政収支はこれらの反応から定まる．打ち切り1件あたり，政府はSSIで37,700ドル，メディケイドで8,400ドルを節約し，税収は3,000ドル増え，節約は計49,100ドルとなる．一方で，警察・裁判の費用が10,800ドル，収監の費用が30,200ドル生じる．政府に残る節約は8,100ドルである．被害者費用85,600ドルを差し引くと，打ち切り1件で社会は77,500ドルを失う．若年SSIのMVPFは5.6，被害の回避額を加えると16.1である．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -2132,15 +2164,15 @@
         }
       ],
       "target": {
-        "end": 3605,
+        "end": 3532,
         "quote": "1",
-        "start": 3604
+        "start": 3531
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3605,
+        "end": 3532,
         "quote": "",
-        "start": 3605
+        "start": 3532
       },
       "value": "1"
     },
@@ -2151,7 +2183,7 @@
         "quantity": "social_loss",
         "suffix": "ドル"
       },
-      "id": "prose-ja_md_n67-67",
+      "id": "prose-ja_md_n67-68",
       "outcome": "social_loss",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -2165,15 +2197,15 @@
         }
       ],
       "target": {
-        "end": 3618,
+        "end": 3545,
         "quote": "77,500ドル",
-        "start": 3610
+        "start": 3537
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3618,
+        "end": 3545,
         "quote": "ドル",
-        "start": 3616
+        "start": 3543
       },
       "value": "77500"
     },
@@ -2183,7 +2215,7 @@
         "format": ".1f",
         "quantity": "mvpf"
       },
-      "id": "prose-ja_md_n68-68",
+      "id": "prose-ja_md_n68-69",
       "outcome": "mvpf",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -2197,241 +2229,17 @@
         }
       ],
       "target": {
-        "end": 3636,
+        "end": 3563,
         "quote": "5.6",
-        "start": 3633
+        "start": 3560
       },
       "unit": "dollars per net public dollar",
       "unit_target": {
-        "end": 3636,
+        "end": 3563,
         "quote": "",
-        "start": 3636
+        "start": 3563
       },
       "value": "5.60"
-    },
-    {
-      "alias": "prose-ja_md_n69",
-      "display": {
-        "format": ".1f",
-        "quantity": "mvpf_with_victims"
-      },
-      "id": "prose-ja_md_n69-69",
-      "outcome": "mvpf with victims",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "mvpf_with_victims",
-      "rendered_unit": "",
-      "rendered_value": "16.1",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "memo-en.md: The marginal value of public funds of youth SSI is 5.6: each dollar of net government cost delivers $5.60 to recipients. Counting victim costs, the value is 16.1."
-        }
-      ],
-      "target": {
-        "end": 3652,
-        "quote": "16.1",
-        "start": 3648
-      },
-      "unit": "dollars per net public dollar",
-      "unit_target": {
-        "end": 3652,
-        "quote": "",
-        "start": 3652
-      },
-      "value": "16.1"
-    },
-    {
-      "alias": "prose-ja_md_n70",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n70_constant"
-      },
-      "id": "prose-ja_md_n70-70",
-      "outcome": "prose-ja.md: この結果は，18歳での受給打ち切りを支える財政上の根拠を覆す．先行研究は，公的扶助の受給資格が元受刑者の再犯を減らすこと（Yang 2017）や，一時的な現金給付が暴力犯罪を減らすこと（Palmer ほか 2019）を示してきた．本稿はこれに二つの知見を加える．福祉の喪失に対する犯罪の反応は20年にわたり持続し，その大きさは打ち切りの根拠となる労働供給の反応（Deshpande 2016）を上回る．成人への移行期に不利な立場の若者から所得を奪う政策は，わずかな財政上の節約と引き換えに，大きく持続的な犯罪の増加を招く．18歳での打ち切りを止めれば，純公的費用1ドルあたり5.6ドルの価値が受給者に届く．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n70_constant",
-      "rendered_unit": "",
-      "rendered_value": "18",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 70"
-        }
-      ],
-      "target": {
-        "end": 3832,
-        "quote": "18",
-        "start": 3830
-      },
-      "unit": "years",
-      "unit_target": {
-        "end": 3832,
-        "quote": "",
-        "start": 3832
-      },
-      "value": "18"
-    },
-    {
-      "alias": "prose-ja_md_n71",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n71_constant"
-      },
-      "id": "prose-ja_md_n71-71",
-      "outcome": "prose-ja.md: この結果は，18歳での受給打ち切りを支える財政上の根拠を覆す．先行研究は，公的扶助の受給資格が元受刑者の再犯を減らすこと（Yang 2017）や，一時的な現金給付が暴力犯罪を減らすこと（Palmer ほか 2019）を示してきた．本稿はこれに二つの知見を加える．福祉の喪失に対する犯罪の反応は20年にわたり持続し，その大きさは打ち切りの根拠となる労働供給の反応（Deshpande 2016）を上回る．成人への移行期に不利な立場の若者から所得を奪う政策は，わずかな財政上の節約と引き換えに，大きく持続的な犯罪の増加を招く．18歳での打ち切りを止めれば，純公的費用1ドルあたり5.6ドルの価値が受給者に届く．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n71_constant",
-      "rendered_unit": "",
-      "rendered_value": "2017",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 71"
-        }
-      ],
-      "target": {
-        "end": 3905,
-        "quote": "2017",
-        "start": 3901
-      },
-      "unit": "presentation or bibliographic constant",
-      "unit_target": {
-        "end": 3905,
-        "quote": "",
-        "start": 3905
-      },
-      "value": "2017"
-    },
-    {
-      "alias": "prose-ja_md_n72",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n72_constant"
-      },
-      "id": "prose-ja_md_n72-72",
-      "outcome": "prose-ja.md: この結果は，18歳での受給打ち切りを支える財政上の根拠を覆す．先行研究は，公的扶助の受給資格が元受刑者の再犯を減らすこと（Yang 2017）や，一時的な現金給付が暴力犯罪を減らすこと（Palmer ほか 2019）を示してきた．本稿はこれに二つの知見を加える．福祉の喪失に対する犯罪の反応は20年にわたり持続し，その大きさは打ち切りの根拠となる労働供給の反応（Deshpande 2016）を上回る．成人への移行期に不利な立場の若者から所得を奪う政策は，わずかな財政上の節約と引き換えに，大きく持続的な犯罪の増加を招く．18歳での打ち切りを止めれば，純公的費用1ドルあたり5.6ドルの価値が受給者に届く．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n72_constant",
-      "rendered_unit": "",
-      "rendered_value": "2019",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 72"
-        }
-      ],
-      "target": {
-        "end": 3942,
-        "quote": "2019",
-        "start": 3938
-      },
-      "unit": "presentation or bibliographic constant",
-      "unit_target": {
-        "end": 3942,
-        "quote": "",
-        "start": 3942
-      },
-      "value": "2019"
-    },
-    {
-      "alias": "prose-ja_md_n73",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n73_constant"
-      },
-      "id": "prose-ja_md_n73-73",
-      "outcome": "prose-ja.md: この結果は，18歳での受給打ち切りを支える財政上の根拠を覆す．先行研究は，公的扶助の受給資格が元受刑者の再犯を減らすこと（Yang 2017）や，一時的な現金給付が暴力犯罪を減らすこと（Palmer ほか 2019）を示してきた．本稿はこれに二つの知見を加える．福祉の喪失に対する犯罪の反応は20年にわたり持続し，その大きさは打ち切りの根拠となる労働供給の反応（Deshpande 2016）を上回る．成人への移行期に不利な立場の若者から所得を奪う政策は，わずかな財政上の節約と引き換えに，大きく持続的な犯罪の増加を招く．18歳での打ち切りを止めれば，純公的費用1ドルあたり5.6ドルの価値が受給者に届く．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n73_constant",
-      "rendered_unit": "",
-      "rendered_value": "20",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 73"
-        }
-      ],
-      "target": {
-        "end": 4015,
-        "quote": "20",
-        "start": 4013
-      },
-      "unit": "presentation or bibliographic constant",
-      "unit_target": {
-        "end": 4015,
-        "quote": "",
-        "start": 4015
-      },
-      "value": "20"
-    },
-    {
-      "alias": "prose-ja_md_n74",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n74_constant"
-      },
-      "id": "prose-ja_md_n74-74",
-      "outcome": "prose-ja.md: この結果は，18歳での受給打ち切りを支える財政上の根拠を覆す．先行研究は，公的扶助の受給資格が元受刑者の再犯を減らすこと（Yang 2017）や，一時的な現金給付が暴力犯罪を減らすこと（Palmer ほか 2019）を示してきた．本稿はこれに二つの知見を加える．福祉の喪失に対する犯罪の反応は20年にわたり持続し，その大きさは打ち切りの根拠となる労働供給の反応（Deshpande 2016）を上回る．成人への移行期に不利な立場の若者から所得を奪う政策は，わずかな財政上の節約と引き換えに，大きく持続的な犯罪の増加を招く．18歳での打ち切りを止めれば，純公的費用1ドルあたり5.6ドルの価値が受給者に届く．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n74_constant",
-      "rendered_unit": "",
-      "rendered_value": "2016",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 74"
-        }
-      ],
-      "target": {
-        "end": 4062,
-        "quote": "2016",
-        "start": 4058
-      },
-      "unit": "presentation or bibliographic constant",
-      "unit_target": {
-        "end": 4062,
-        "quote": "",
-        "start": 4062
-      },
-      "value": "2016"
-    },
-    {
-      "alias": "prose-ja_md_n75",
-      "display": {
-        "format": ".0f",
-        "quantity": "prose-ja_md_n75_constant"
-      },
-      "id": "prose-ja_md_n75-75",
-      "outcome": "prose-ja.md: この結果は，18歳での受給打ち切りを支える財政上の根拠を覆す．先行研究は，公的扶助の受給資格が元受刑者の再犯を減らすこと（Yang 2017）や，一時的な現金給付が暴力犯罪を減らすこと（Palmer ほか 2019）を示してきた．本稿はこれに二つの知見を加える．福祉の喪失に対する犯罪の反応は20年にわたり持続し，その大きさは打ち切りの根拠となる労働供給の反応（Deshpande 2016）を上回る．成人への移行期に不利な立場の若者から所得を奪う政策は，わずかな財政上の節約と引き換えに，大きく持続的な犯罪の増加を招く．18歳での打ち切りを止めれば，純公的費用1ドルあたり5.6ドルの価値が受給者に届く．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n75_constant",
-      "rendered_unit": "",
-      "rendered_value": "18",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 75"
-        }
-      ],
-      "target": {
-        "end": 4130,
-        "quote": "18",
-        "start": 4128
-      },
-      "unit": "years",
-      "unit_target": {
-        "end": 4130,
-        "quote": "",
-        "start": 4130
-      },
-      "value": "18"
     },
     {
       "alias": "prose-ja_md_n76",
@@ -2440,7 +2248,7 @@
         "quantity": "prose-ja_md_n76_constant",
         "suffix": "ドル"
       },
-      "id": "prose-ja_md_n76-76",
+      "id": "prose-ja_md_n76-70",
       "outcome": "prose-ja.md: この結果は，18歳での受給打ち切りを支える財政上の根拠を覆す．先行研究は，公的扶助の受給資格が元受刑者の再犯を減らすこと（Yang 2017）や，一時的な現金給付が暴力犯罪を減らすこと（Palmer ほか 2019）を示してきた．本稿はこれに二つの知見を加える．福祉の喪失に対する犯罪の反応は20年にわたり持続し，その大きさは打ち切りの根拠となる労働供給の反応（Deshpande 2016）を上回る．成人への移行期に不利な立場の若者から所得を奪う政策は，わずかな財政上の節約と引き換えに，大きく持続的な犯罪の増加を招く．18歳での打ち切りを止めれば，純公的費用1ドルあたり5.6ドルの価値が受給者に届く．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -2454,15 +2262,15 @@
         }
       ],
       "target": {
-        "end": 4151,
+        "end": 3574,
         "quote": "1ドル",
-        "start": 4148
+        "start": 3571
       },
       "unit": "dollars",
       "unit_target": {
-        "end": 4151,
+        "end": 3574,
         "quote": "ドル",
-        "start": 4149
+        "start": 3572
       },
       "value": "1"
     },
@@ -2473,7 +2281,7 @@
         "quantity": "mvpf",
         "suffix": "ドル"
       },
-      "id": "prose-ja_md_n77-77",
+      "id": "prose-ja_md_n77-71",
       "outcome": "mvpf",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -2487,17 +2295,209 @@
         }
       ],
       "target": {
-        "end": 4159,
+        "end": 3586,
         "quote": "5.6ドル",
-        "start": 4154
+        "start": 3581
       },
       "unit": "dollars per net public dollar",
       "unit_target": {
-        "end": 4159,
+        "end": 3586,
         "quote": "ドル",
-        "start": 4157
+        "start": 3584
       },
       "value": "5.60"
+    },
+    {
+      "alias": "prose-ja_md_n69",
+      "display": {
+        "format": ".1f",
+        "quantity": "mvpf_with_victims"
+      },
+      "id": "prose-ja_md_n69-72",
+      "outcome": "mvpf with victims",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "mvpf_with_victims",
+      "rendered_unit": "",
+      "rendered_value": "16.1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "memo-en.md: The marginal value of public funds of youth SSI is 5.6: each dollar of net government cost delivers $5.60 to recipients. Counting victim costs, the value is 16.1."
+        }
+      ],
+      "target": {
+        "end": 3608,
+        "quote": "16.1",
+        "start": 3604
+      },
+      "unit": "dollars per net public dollar",
+      "unit_target": {
+        "end": 3608,
+        "quote": "",
+        "start": 3608
+      },
+      "value": "16.1"
+    },
+    {
+      "alias": "prose-ja_md_n70",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n70_constant"
+      },
+      "id": "prose-ja_md_n70-73",
+      "outcome": "prose-ja.md: この結果は，18歳での受給打ち切りを支える財政上の根拠を覆す．先行研究は，公的扶助の受給資格が元受刑者の再犯を減らすこと（Yang 2017）や，一時的な現金給付が暴力犯罪を減らすこと（Palmer ほか 2019）を示してきた．本稿はこれに二つの知見を加える．福祉の喪失に対する犯罪の反応は20年にわたり持続し，その大きさは打ち切りの根拠となる労働供給の反応（Deshpande 2016）を上回る．成人への移行期に不利な立場の若者から所得を奪う政策は，わずかな財政上の節約と引き換えに，大きく持続的な犯罪の増加を招く．18歳での打ち切りを止めれば，純公的費用1ドルあたり5.6ドルの価値が受給者に届く．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n70_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 70"
+        }
+      ],
+      "target": {
+        "end": 3764,
+        "quote": "18",
+        "start": 3762
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 3764,
+        "quote": "",
+        "start": 3764
+      },
+      "value": "18"
+    },
+    {
+      "alias": "prose-ja_md_n71",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n71_constant"
+      },
+      "id": "prose-ja_md_n71-74",
+      "outcome": "prose-ja.md: この結果は，18歳での受給打ち切りを支える財政上の根拠を覆す．先行研究は，公的扶助の受給資格が元受刑者の再犯を減らすこと（Yang 2017）や，一時的な現金給付が暴力犯罪を減らすこと（Palmer ほか 2019）を示してきた．本稿はこれに二つの知見を加える．福祉の喪失に対する犯罪の反応は20年にわたり持続し，その大きさは打ち切りの根拠となる労働供給の反応（Deshpande 2016）を上回る．成人への移行期に不利な立場の若者から所得を奪う政策は，わずかな財政上の節約と引き換えに，大きく持続的な犯罪の増加を招く．18歳での打ち切りを止めれば，純公的費用1ドルあたり5.6ドルの価値が受給者に届く．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n71_constant",
+      "rendered_unit": "",
+      "rendered_value": "2017",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 71"
+        }
+      ],
+      "target": {
+        "end": 3826,
+        "quote": "2017",
+        "start": 3822
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 3826,
+        "quote": "",
+        "start": 3826
+      },
+      "value": "2017"
+    },
+    {
+      "alias": "prose-ja_md_n72",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n72_constant"
+      },
+      "id": "prose-ja_md_n72-75",
+      "outcome": "prose-ja.md: この結果は，18歳での受給打ち切りを支える財政上の根拠を覆す．先行研究は，公的扶助の受給資格が元受刑者の再犯を減らすこと（Yang 2017）や，一時的な現金給付が暴力犯罪を減らすこと（Palmer ほか 2019）を示してきた．本稿はこれに二つの知見を加える．福祉の喪失に対する犯罪の反応は20年にわたり持続し，その大きさは打ち切りの根拠となる労働供給の反応（Deshpande 2016）を上回る．成人への移行期に不利な立場の若者から所得を奪う政策は，わずかな財政上の節約と引き換えに，大きく持続的な犯罪の増加を招く．18歳での打ち切りを止めれば，純公的費用1ドルあたり5.6ドルの価値が受給者に届く．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n72_constant",
+      "rendered_unit": "",
+      "rendered_value": "2019",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 72"
+        }
+      ],
+      "target": {
+        "end": 3863,
+        "quote": "2019",
+        "start": 3859
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 3863,
+        "quote": "",
+        "start": 3863
+      },
+      "value": "2019"
+    },
+    {
+      "alias": "prose-ja_md_n73",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n73_constant"
+      },
+      "id": "prose-ja_md_n73-76",
+      "outcome": "prose-ja.md: この結果は，18歳での受給打ち切りを支える財政上の根拠を覆す．先行研究は，公的扶助の受給資格が元受刑者の再犯を減らすこと（Yang 2017）や，一時的な現金給付が暴力犯罪を減らすこと（Palmer ほか 2019）を示してきた．本稿はこれに二つの知見を加える．福祉の喪失に対する犯罪の反応は20年にわたり持続し，その大きさは打ち切りの根拠となる労働供給の反応（Deshpande 2016）を上回る．成人への移行期に不利な立場の若者から所得を奪う政策は，わずかな財政上の節約と引き換えに，大きく持続的な犯罪の増加を招く．18歳での打ち切りを止めれば，純公的費用1ドルあたり5.6ドルの価値が受給者に届く．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n73_constant",
+      "rendered_unit": "",
+      "rendered_value": "20",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 73"
+        }
+      ],
+      "target": {
+        "end": 3905,
+        "quote": "20",
+        "start": 3903
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 3905,
+        "quote": "",
+        "start": 3905
+      },
+      "value": "20"
+    },
+    {
+      "alias": "prose-ja_md_n74",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n74_constant"
+      },
+      "id": "prose-ja_md_n74-77",
+      "outcome": "prose-ja.md: この結果は，18歳での受給打ち切りを支える財政上の根拠を覆す．先行研究は，公的扶助の受給資格が元受刑者の再犯を減らすこと（Yang 2017）や，一時的な現金給付が暴力犯罪を減らすこと（Palmer ほか 2019）を示してきた．本稿はこれに二つの知見を加える．福祉の喪失に対する犯罪の反応は20年にわたり持続し，その大きさは打ち切りの根拠となる労働供給の反応（Deshpande 2016）を上回る．成人への移行期に不利な立場の若者から所得を奪う政策は，わずかな財政上の節約と引き換えに，大きく持続的な犯罪の増加を招く．18歳での打ち切りを止めれば，純公的費用1ドルあたり5.6ドルの価値が受給者に届く．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n74_constant",
+      "rendered_unit": "",
+      "rendered_value": "2016",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 74"
+        }
+      ],
+      "target": {
+        "end": 3958,
+        "quote": "2016",
+        "start": 3954
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 3958,
+        "quote": "",
+        "start": 3958
+      },
+      "value": "2016"
     }
   ],
   "output": "skills/econ-writing/references/models/prose-ja.md",
@@ -3600,23 +3600,6 @@
       "unit": "presentation or bibliographic constant",
       "value": "2016"
     },
-    "prose-ja_md_n75_constant": {
-      "formula": null,
-      "input_ids": [],
-      "label": "prose-ja.md: この結果は，18歳での受給打ち切りを支える財政上の根拠を覆す．先行研究は，公的扶助の受給資格が元受刑者の再犯を減らすこと（Yang 2017）や，一時的な現金給付が暴力犯罪を減らすこと（Palmer ほか 2019）を示してきた．本稿はこれに二つの知見を加える．福祉の喪失に対する犯罪の反応は20年にわたり持続し，その大きさは打ち切りの根拠となる労働供給の反応（Deshpande 2016）を上回る．成人への移行期に不利な立場の若者から所得を奪う政策は，わずかな財政上の節約と引き換えに，大きく持続的な犯罪の増加を招く．18歳での打ち切りを止めれば，純公的費用1ドルあたり5.6ドルの価値が受給者に届く．",
-      "outcome": "prose-ja.md: この結果は，18歳での受給打ち切りを支える財政上の根拠を覆す．先行研究は，公的扶助の受給資格が元受刑者の再犯を減らすこと（Yang 2017）や，一時的な現金給付が暴力犯罪を減らすこと（Palmer ほか 2019）を示してきた．本稿はこれに二つの知見を加える．福祉の喪失に対する犯罪の反応は20年にわたり持続し，その大きさは打ち切りの根拠となる労働供給の反応（Deshpande 2016）を上回る．成人への移行期に不利な立場の若者から所得を奪う政策は，わずかな財政上の節約と引き換えに，大きく持続的な犯罪の増加を招く．18歳での打ち切りを止めれば，純公的費用1ドルあたり5.6ドルの価値が受給者に届く．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "prose-ja_md_n75_constant",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "prose-ja.md: numeric occurrence 75"
-        }
-      ],
-      "unit": "years",
-      "value": "18"
-    },
     "prose-ja_md_n76_constant": {
       "formula": null,
       "input_ids": [],
@@ -3777,9 +3760,9 @@
   "schema": "ers-scalar-trace-v1",
   "specification": {
     "path": "skills/econ-writing/references/models/quantities.json",
-    "sha256": "3d680a8708d09ee596eda7affb76e1e9614f6d1de598d7f06543154a186e9166"
+    "sha256": "eb4549511a9f80cabe90b94699b8fec5c4b6f22f70ee1f6bebdd933dc5b232ef"
   },
   "template": {
-    "sha256": "f2b1720db26096cbe91d707b382f57fea1321ea0558a85c492be16cee828b914"
+    "sha256": "3cbe44a6540efbcf8ba69ad0378819219513ff37e658d3dbedf9b7a283d13c9d"
   }
 }

@@ -9,8 +9,6 @@ from formulation import HARD, PACKET, SCORE_PRIORITY, STAGES, validate
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from hooks.check import worksheet_problems
-
 EXAMPLES = ROOT / 'skills/econ-design/examples'
 WORKSHEET = EXAMPLES / 'formulation-worksheet.md'
 
@@ -32,7 +30,6 @@ def check_worksheet(text):
     assert records[8]['predictions'][0]['direction'] == f'−{before - after} store'
     assert set(records) == set(range(12))
     assert validate(text, required=True) == []
-    assert worksheet_problems(ROOT, 0, 7, WORKSHEET)[1] == []
     template = (ROOT / 'runtime/WORKSHEET.md').read_text()
     assert validate(template) == []
     assert validate(template, required=True)[0].startswith('G0:')

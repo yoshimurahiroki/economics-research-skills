@@ -1,6 +1,6 @@
-# 要注意点一覧
+# `要注意点一覧`
 
-要注意点一覧は ChatGPT（Codex）で正式な成果物を監査する際に提出します。短い会話の返答は [WRITING](WRITING.md) の Form に従います。
+`要注意点一覧`は ChatGPT（Codex）で正式な成果物を監査する際に提出します。短い会話の返答は [WRITING](WRITING.md) の Form に従います。
 
 ## 本文と一覧の分担
 

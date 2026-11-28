@@ -68,7 +68,6 @@ os.execvp(sys.argv[3], sys.argv[3:])
 import json, os, pathlib, re
 REPORT = {'ja': ['結論', '分かったこと', '実施', '保存', '残り', '判断を求める事項'],
           'en': ['Result', 'Findings', 'Work', 'Saved', 'Remaining', 'Decisions']}
-DIRTY = re.compile(r'(?:作業ツリー差分|working-tree changes)\\D{0,4}(\\d+)', re.I)
 
 def sections(body):
     parts = re.split(r'^## (.+)$', body, flags=re.M)
@@ -88,9 +87,7 @@ def lint_report(body, cwd, *, repository):
     print('checked paths: ' + json.dumps(sorted(changed)))
     if body == 'bad':
         raise SystemExit(3)
-    saved = dict(sections(body)).get('Saved', '')
-    stated = DIRTY.search(saved)
-    return [{'code': 'SAVED_CHANGES', 'expected': len(changed)}] if stated and int(stated[1]) != len(changed) else []
+    return []
 ''')
         (self.repo / 'test input.py').write_text("print('Ran 1 test\\nOK')\n")
         (self.repo / 'zero.py').write_text("print('Ran 0 tests\\nNO TESTS RAN')\n")
@@ -161,7 +158,7 @@ def lint_report(body, cwd, *, repository):
         self.after_snapshot('P1', 'source dir/changed file.py', 'peer.py')
         result, output = self.gate('P1')
         self.assertEqual(result, 0, output)
-        self.assertIn('working-tree changes: 1', self.report_log('P1'))
+        self.assertIn('verified-worker-snapshot', self.report_log('P1'))
         self.assertEqual((self.series / 'reports/P1.md').read_text(), original)
         self.assertEqual(self.receipt('P1')['report']['exit'], 0)
 
@@ -226,7 +223,7 @@ def lint_report(body, cwd, *, repository):
 | 操作 | 対象 | 結果 | 証拠 |
 | --- | --- | --- | --- |
 | 記録 | `peer.py` | 追記 | `../series/impl/P1/evidence.txt` |
-| 記録 | `missing.py` | 追記 | `../series/impl/P1/evidence.txt` |
+| 記録 | `peer.py` | 追記 | `missing.py` |
 
 ## 保存
 academic-features {BASE} 作業ツリー差分 2件
@@ -242,14 +239,12 @@ academic-features {BASE} 作業ツリー差分 2件
         repository = (self.repo, 'academic-features', BASE, paths)
         conduct = delegate_ticket.load_conduct(REPO)
         before = conduct.lint_report(original, self.repo, repository=repository, runs={})
-        scoped_text, scoped_repository, _ = delegate_gate.report_view(
-            conduct, original, row, self.series, self.repo, repository)
-        after = conduct.lint_report(scoped_text, self.repo, repository=scoped_repository, runs={})
+        scoped_repository, _, counted = delegate_gate.package_diff(original, row, self.series, self.repo, repository)
+        after = conduct.lint_report(original, self.repo, repository=scoped_repository, runs={})
         self.assertEqual(scoped_repository[:3], repository[:3])
         self.assertEqual(scoped_repository[3], {'source dir/changed file.py': ['fixture']})
-        self.assertEqual(after, [problem for problem in before if problem['code'] != 'SAVED_CHANGES'])
-        self.assertIn('SAVED_CHANGES', {problem['code'] for problem in before})
-        self.assertTrue({'PROSE', 'MISSING_PATH', 'REMAINING_RESULT'} <= {problem['code'] for problem in after})
+        self.assertEqual(counted, [])
+        self.assertIn('MISSING_PATH', {problem['code'] for problem in after})
         self.assertEqual([problem['text'] for problem in after if problem['code'] == 'MISSING_PATH'], ['missing.py'])
 
     def test_scope_and_chained_commands(self):

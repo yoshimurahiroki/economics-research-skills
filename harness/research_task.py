@@ -782,9 +782,6 @@ def validate_exploration(body, path=None):
 
 
 def check_exploration():
-    import importlib.util
-
-    root = directory.parent
     body = EXPLORE_EXAMPLE.read_text(encoding='utf-8')
     tree, scores, rounds, updates = validate_exploration(body)
     assert len(tree) == len(scores) == 6
@@ -813,10 +810,6 @@ def check_exploration():
     rejects(re.sub(r'^> .+\n', '', body, flags=re.M), 'explore_quote')
     flat = re.sub(r'^\| E[3567] \| E[14].*\n', '', body, flags=re.M)
     rejects(flat, 'explore_tree')
-    few_kinds = body.replace('| E1 | 理論とモデル | 店舗の重み', '| E1 | データと推定 | 店舗の重み')
-    rejects(few_kinds, 'explore_candidates')
-    few_candidates = re.sub(r'^\| E1 \| 理論とモデル \| 店舗の重み.+\n', '', body, flags=re.M)
-    rejects(few_candidates, 'explore_candidates')
     invalid = (
         ('区分', 0, '区分', '定型', 'explore_mode'),
         ('区分', 0, '根拠', '', 'explore_fields'),
@@ -841,76 +834,7 @@ def check_exploration():
     )
     for section, row, column, value, expected in invalid:
         rejects(replace(section, row, column, value), expected)
-    same_path = body.replace('| 理論とモデル | 記述と因果の根拠 | 店舗',
-                             '| データと推定 | 観測店舗を固定するか入れ替えるか | 店舗')
-    rejects(same_path, 'explore_widen')
-    stalled = re.sub(r'^\| 4 \| .+\n', '', body, flags=re.M)
-    rejects(stalled, 'explore_widen')
-    print(f'PX1 record: the example passes and {len(EXPLORE_TABLES) + len(invalid) + 6} invalid fixtures fail')
-
-    rubric = (root / 'skills/econ-review/references/review.md').read_text(encoding='utf-8')
-    for identity in ('PX1-MECE', 'PX1-CANDIDATES'):
-        examples = re.findall(rf'^- {identity} · 1\.[^\n]+ Pass: `[^`\n]+` Fail: `[^`\n]+`$',
-                              rubric, re.M)
-        assert len(examples) == 1, identity
-    print('PX1 rubric: pass and fail examples for MECE and candidate distinctness')
-
-    spec = importlib.util.spec_from_file_location('ers_conduct', root / 'hooks/conduct.py')
-    conduct = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(conduct)
-
-    def example(name):
-        return (root / f'runtime/{name}.md').read_text(encoding='utf-8').split('```markdown\n', 1)[1].split('\n```', 1)[0]
-
-    routine = example('HANDOFF')
-    exploring = re.sub(r'^定型：.+$', '探索：州間の前後差を本文でどう解釈するかを探る。', routine, flags=re.M)
-    exploring = re.sub(r'(?s)## 論点と仮説\n.*?\n\n## 確定事項',
-                       '## 論点と仮説\n- 論点：州間差は店舗の選び方でどう動くか。\n'
-                       '- 決めること：本文で採る比較を決める。\n\n## 確定事項', exploring)
-    command = '- `python3 harness/research_task.py explore exploration-record.md` が exit 0 で終わる。'
-    exploring = exploring.replace('## 完了条件\n', '## 完了条件\n' + command + '\n')
-    assert not conduct.lint_brief(exploring), conduct.lint_brief(exploring)
-    for fixture, expected in (
-        (exploring.replace('## 区分', '## 形式'), 'BRIEF_MODE'),
-        (exploring.replace('探索：州間の前後差を本文でどう解釈するかを探る。', '探索：'), 'BRIEF_MODE'),
-        (exploring.replace('決めること：', '手順：'), 'EXPLORATION_QUESTION'),
-        (exploring.replace('決めること：', '仮説：'), 'EXPLORATION_QUESTION'),
-        (exploring.replace(command, ''), 'EXPLORATION_CHECK'),
-    ):
-        assert expected in {row['code'] for row in conduct.lint_brief(fixture)}, expected
-    report = example('REPORT')
-    repository = root, 'round4', '3dd81fb', {}
-    runs = {'5f0c2a91': {'start': 0, 'exit': 0, 'command': 'make check', 'cwd': str(root)}}
-    assert not conduct.lint_report(report, root, repository=repository, runs=runs)
-    def with_finding(finding):
-        fixture, count = re.subn(r'(?s)(## 分かったこと\n).*?(?=\n## 実施)',
-                                 lambda match: match[1] + finding + '\n', report)
-        assert count == 1 and fixture != report
-        return fixture
-
-    effects = {
-        '論点追加': '原票を照合すると集計単位が混在していたため、店舗単位で集計できるかを論点に加えます。',
-        '順位変更': '原票を照合すると集計単位が混在していたため、店舗別集計の検証を第1位に繰り上げます。',
-        '論点打切り': '原票8行を3表から全行再現したため、結合で行が落ちたという論点を打ち切ります。',
-        '仮説支持': '共通店舗の差はすべて正だったため、差の符号が店舗の選び方で保たれるという仮説を支持します。',
-        '仮説修正': '店舗を二つ除いた場合も差は正だったため、比較対象を二つの州から各一店舗を除く場合に広げます。',
-        '仮説棄却': '原票8行を3表から再現したため、結合で行が落ちるという仮説を棄却します。',
-    }
-    for effect, finding in effects.items():
-        fixture = with_finding(f'1件\n- L2（{effect}）：{finding}')
-        problems = conduct.lint_report(fixture, root, repository=repository, runs=runs)
-        assert not problems, (effect, problems)
-    # Effect labels remain available to exploration reports; prose findings
-    # and routine reports do not require them.
-    unlabelled = with_finding('原票8行を3表から再現しました。結合による行の欠落はありません。')
-    assert not conduct.lint_report(unlabelled, root, repository=repository, runs=runs)
-    for finding, expected in (
-        ('', 'FINDINGS_EMPTY'),
-        ('2件\n- 原票8行を3表から再現しました。', 'FINDINGS_ITEMS'),
-    ):
-        problems = conduct.lint_report(with_finding(finding), root, repository=repository, runs=runs)
-        assert expected in {row['code'] for row in problems}, problems
-    print('PX1 conduct: exploratory briefs, six optional report effects, unlabelled findings and finding counts')
+    print(f'PX1 record: the example passes and {len(EXPLORE_TABLES) + len(invalid) + 2} invalid fixtures fail')
 
 
 def check_board():

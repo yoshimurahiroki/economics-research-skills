@@ -1273,10 +1273,6 @@
       "source_path": "skills/econ-writing/references/translate.md",
       "resource_kind": "rule"
     },
-    "writing-convert": {
-      "source_path": "skills/econ-writing/references/convert.md",
-      "resource_kind": "rule"
-    },
     "writing-guidance": {
       "source_path": "skills/econ-writing/references/guidance.md",
       "resource_kind": "rule"
@@ -2532,6 +2528,9 @@
       },
       "native-entry-contract": {
         "whole_resource": true
+      },
+      "conversion": {
+        "heading": "Conversion"
       }
     },
     "econ-review": {
@@ -3957,14 +3956,6 @@
         "heading": "Translate"
       }
     },
-    "writing-convert": {
-      "all": {
-        "whole_resource": true
-      },
-      "convert": {
-        "heading": "Convert"
-      }
-    },
     "writing-guidance": {
       "all": {
         "whole_resource": true
@@ -4486,7 +4477,7 @@
         "heading": "Canonical content and distribution"
       },
       "unknown-terms-and-local-institutions": {
-        "heading": "Unknown terms and local institutions"
+        "heading": "Unfamiliar terms and local institutions"
       }
     },
     "data-source": {
@@ -5226,13 +5217,8 @@
       ]
     },
     "econ-writing.convert": {
-      "resource_id": "writing-convert",
-      "section_id": "convert",
-      "requires": [
-        "econ-writing.native-entry-contract",
-        "prose.revise-for-the-requested-language",
-        "econ-writing.compose-for-the-medium-and-language"
-      ]
+      "resource_id": "econ-writing",
+      "section_id": "conversion"
     },
     "econ-writing.guidance": {
       "resource_id": "writing-guidance",
@@ -9165,8 +9151,8 @@
       "writing-translate": [
         "all"
       ],
-      "writing-convert": [
-        "all"
+      "econ-writing": [
+        "conversion"
       ],
       "writing-guidance": [
         "all"

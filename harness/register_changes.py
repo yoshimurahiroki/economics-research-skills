@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Preview or apply Japanese approvals, resource registrations and generated entries."""
+"""Preview or apply resource registrations and generated entries."""
 import argparse
 import ast
 import difflib
-from fnmatch import fnmatchcase
 import json
 import os
 from pathlib import Path
@@ -15,11 +14,9 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from harness.japanese_check import JAPANESE, literal_review
 from scripts import export_project
 from scripts.route_registry import markdown_sections
 
-ALLOWLIST = 'quality/japanese_paths.txt'
 RESOURCES = 'registry/resources.json'
 PLACEMENTS = 'registry/placements.json'
 OPERATIONS = 'registry/operations.json'
@@ -61,126 +58,10 @@ def source(raw):
     return value if value is not None and '\0' not in value else None
 
 
-def allowlist(text):
-    patterns, approved = [], {}
-    for raw in text.splitlines():
-        line = raw.strip()
-        if line and not line.startswith('#'):
-            name, tab, digest = line.partition('\t')
-            if tab:
-                approved[name] = digest
-            else:
-                patterns.append(name)
-    return patterns, approved
-
-
 def unified(before, after, name):
     return ''.join(difflib.unified_diff(
         before.splitlines(keepends=True), after.splitlines(keepends=True),
         fromfile='a/' + name, tofile='b/' + name))
-
-
-def literal_lines(name, text):
-    digest, spans = literal_review(name, text)
-    literals, violations = [], []
-    for start, end in spans:
-        if JAPANESE.search(text, start, end):
-            literals.append({'line': text.count('\n', 0, start) + 1,
-                             'column': start - text.rfind('\n', 0, start),
-                             'text': text[start:end]})
-    offset = 0
-    for start, end in [*spans, (len(text), len(text))]:
-        for match in JAPANESE.finditer(text, offset, start):
-            line = text.count('\n', 0, match.start()) + 1
-            if not violations or violations[-1]['line'] != line:
-                begin = text.rfind('\n', 0, match.start()) + 1
-                stop = text.find('\n', match.start())
-                violations.append({'line': line, 'column': match.start() - begin + 1,
-                                   'text': text[begin:stop if stop != -1 else len(text)]})
-        offset = end
-    return digest, literals, violations
-
-
-def literal_body(literals):
-    return ''.join(row['text'] + '\n' for row in literals)
-
-
-def approved_comparison(root, base, name, expected, cached):
-    """Recover the committed source bearing the actual prior approval, if available."""
-    if 'history' not in cached:
-        revisions = git(root, 'log', '--format=%H', base, '--', ALLOWLIST).decode().splitlines()
-        cached['history'] = [(revision, allowlist(source(previous(root, revision, ALLOWLIST)) or '')[1])
-                             for revision in revisions]
-    for revision, approvals in cached['history']:
-        if approvals.get(name) != expected:
-            continue
-        body = source(previous(root, revision, name))
-        if body is not None:
-            digest, literals, violations = literal_lines(name, body)
-            if digest == expected and not violations:
-                return revision, literals
-    return None
-
-
-def japanese_plan(root, base, paths):
-    """Use the existing literal digest; never approve Japanese outside its spans."""
-    text = (root / ALLOWLIST).read_text(encoding='utf-8')
-    patterns, approved = allowlist(text)
-    _, base_approved = allowlist(source(previous(root, base, ALLOWLIST)) or '')
-    reviews, changes, cache = [], {}, {}
-    for name in paths:
-        if name == ALLOWLIST or any(fnmatchcase(name, pat) for pat in patterns):
-            continue
-        raw = current(root, name)
-        body = source(raw)
-        old_digest = approved.get(name)
-        if body is None:
-            if raw is None and old_digest is not None:
-                changes[name] = None
-                reviews.append({'path': name, 'old_digest': old_digest, 'new_digest': None,
-                                'base_digest': base_approved.get(name), 'literals': [],
-                                'violations': [], 'literal_diff': '', 'status': 'deleted'})
-            continue
-        if not old_digest and not JAPANESE.search(body):
-            continue
-        digest, literals, violations = literal_lines(name, body)
-        old_body = source(previous(root, base, name)) or ''
-        prior_digest, prior_literals, prior_violations = literal_lines(name, old_body)
-        base_digest = base_approved.get(name)
-        base_matches = base_digest is not None and prior_digest == base_digest and not prior_violations
-        comparison_revision = base
-        expected = base_digest or old_digest
-        comparison_approved = expected is not None and prior_digest == expected and not prior_violations
-        if expected and not comparison_approved:
-            recovered = approved_comparison(root, base, name, expected, cache)
-            if recovered:
-                comparison_revision, prior_literals = recovered
-                comparison_approved = True
-        new_digest = digest if literals else None
-        if not violations and new_digest != old_digest:
-            changes[name] = new_digest
-        reviews.append({'path': name, 'old_digest': old_digest, 'new_digest': new_digest,
-                        'base_digest': base_digest, 'base_source_approved': base_matches,
-                        'comparison_revision': comparison_revision, 'comparison_approved': comparison_approved,
-                        'literals': literals, 'violations': violations,
-                        'literal_diff': unified(literal_body(prior_literals), literal_body(literals), name),
-                        'status': 'blocked' if violations else 'candidate' if name in changes else 'unchanged'})
-    lines = []
-    pending = dict(changes)
-    for line in text.splitlines(keepends=True):
-        name, tab, _ = line.rstrip('\r\n').partition('\t')
-        if tab and name in pending:
-            if (digest := pending.pop(name)) is not None:
-                lines.append(f'{name}\t{digest}\n')
-        else:
-            lines.append(line)
-    if pending:
-        if lines and not lines[-1].endswith('\n'):
-            lines[-1] += '\n'
-        for name, digest in sorted(pending.items()):
-            if digest is not None:
-                lines.append(f'{name}\t{digest}\n')
-    return {'changes': changes, 'reviews': reviews, 'text': ''.join(lines)}
 
 
 def source_only_dependency(body, resources):
@@ -393,29 +274,22 @@ def generate_preview(root, inputs, proposed, resources):
 def plan(root, base, *, paths=None):
     root = Path(root).resolve()
     paths = changed_paths(root, base) if paths is None else sorted(set(paths))
-    inputs = {name: current(root, name) for name in set(paths) | {ALLOWLIST, RESOURCES, PLACEMENTS, OPERATIONS}}
-    japanese = japanese_plan(root, base, paths)
+    inputs = {name: current(root, name) for name in set(paths) | {RESOURCES, PLACEMENTS, OPERATIONS}}
     registry = registry_plan(root, base, paths)
     proposed = {}
-    for name, value in ((ALLOWLIST, japanese['text'].encode('utf-8')),
-                        (RESOURCES, encoded(registry['resources'])),
+    for name, value in ((RESOURCES, encoded(registry['resources'])),
                         (PLACEMENTS, encoded(registry['placements']))):
         # Avoid unrelated reformatting when registry contents have not changed.
-        if name != ALLOWLIST and json.loads(value) == json.loads(inputs[name]):
-            continue
-        if value != inputs[name]:
+        if json.loads(value) != json.loads(inputs[name]) and value != inputs[name]:
             proposed[name] = value
     blocked = list(registry['blocked'])
-    blocked.extend(f"{row['path']}: Japanese outside approved literal ranges"
-                   for row in japanese['reviews'] if row['violations'])
-    # A Japanese violation does not hide the registry/manifest preview.
     if not registry['blocked']:
         try:
             proposed.update(generate_preview(root, inputs, proposed, registry['resources']))
         except (OSError, ValueError, KeyError, TypeError, SyntaxError) as error:
             blocked.append(f'Distribution generation: {error}')
     proposed = {name: data for name, data in proposed.items() if data != inputs.get(name)}
-    return {'paths': paths, 'japanese': japanese, 'registry': registry, 'blocked': blocked,
+    return {'paths': paths, 'registry': registry, 'blocked': blocked,
             'inputs': inputs, 'changes': proposed}
 
 
@@ -474,17 +348,6 @@ def apply(root, result):
 
 def show(result):
     print(f"Changed files: {len(result['paths'])}")
-    for row in result['japanese']['reviews']:
-        print(f"Japanese {row['status']}: {row['path']}")
-        print(f"  approved: {row['old_digest']} -> literal digest: {row['new_digest']}")
-        print(f"  base approval: {row['base_digest']}; base source matches: {row.get('base_source_approved', False)}")
-        if 'comparison_revision' in row:
-            print(f"  comparison: {row['comparison_revision']}; approved source: {row['comparison_approved']}")
-        for key in ('literals', 'violations'):
-            for item in row[key]:
-                print(f"  {key}: {item['line']}:{item['column']}: {item['text']}")
-        if row['literal_diff']:
-            print(row['literal_diff'], end='')
     for note in result['registry']['notes']:
         print('Registry:', json.dumps(note, ensure_ascii=False, sort_keys=True))
     for name, data in sorted(result['changes'].items()):
@@ -497,16 +360,19 @@ def show(result):
 def main(argv=None, *, root=ROOT):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base', default='HEAD', help='Compare against this commit (default HEAD)')
-    parser.add_argument('--write', action='store_true', help='Approve and write the displayed proposals')
+    parser.add_argument('--write', action='store_true', help='Plan once and write the proposals without a separate preview')
     args = parser.parse_args(argv)
     root = Path(root).resolve()
     try:
         base = git(root, 'rev-parse', '--verify', '--end-of-options', args.base + '^{commit}').decode().strip()
         result = plan(root, base)
-        show(result)
-        if args.write:
+        if args.write and not result['blocked']:
             apply(root, result)
             print(f"Written: {len(result['changes'])} files")
+            for name in sorted(result['changes']):
+                print(f'  {name}')
+        else:
+            show(result)
         return int(bool(result['blocked']))
     except (ValueError, OSError, KeyError, TypeError) as error:
         print(f'Registration: {error}', file=sys.stderr)

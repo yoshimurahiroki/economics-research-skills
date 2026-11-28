@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Reuse successful make-check steps when their command, inputs and environment agree.
 
-The Makefile invokes the same stage definitions for the parallel warm-up and the
-ordered, output-visible fallback. A stage with a tree-wide reader retains tree
-scope; closure stages declare dynamic input roots and follow local imports.
+All stages that miss the cache run in one parallel queue. The first failure
+prints its captured log and stops the queue from starting further stages. A stage with a
+tree-wide reader retains tree scope; closure stages declare input roots and follow
+imports and file-path strings from their entry script. Directory-valued strings
+are never expanded, and prose-rule documents do not enter the closure of PROSE_FREE stages.
 """
 import ast
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import json
 import os
@@ -17,69 +19,58 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 ROOT = Path(__file__).resolve().parent.parent
 STORE = ROOT / '.cache/make-check/steps'
 SKIP_DIRS = {'.git', '.cache', '.pixi', '__pycache__', '.agents', 'work', 'node_modules',
              '.ruff_cache', '.quarto', 'rv'}
+# LaTeX build intermediates (see `make clean`) are not inputs.
+SKIP_SUFFIXES = ('.aux', '.blg', '.log', '.out', '.toc', '.synctex.gz', '.run.xml', '.fdb_latexmk', '.fls')
 PY = '{PY}'
+# hooks/test_check.py runs all of its tests once; -I keeps the script directory off sys.path.
 HOOK_TEST = ('env -u ERS_HARNESS_ROLE {PY} -I -c '
              '\'import sys,runpy; sys.path.insert(0,"."); runpy.run_path("hooks/test_check.py", run_name="__main__")\'')
 # name: (command, scope, entry script or discovery directory)
 STEPS = {
     'export': ('{PY} scripts/export_project.py --check', 'tree', None),
+    'json': ('{PY} -c \'import json; from pathlib import Path; [json.loads(path.read_text()) for directory in ("registry", "quality") for path in sorted(Path(directory).glob("*.json"))]\'', 'closure', None),
+    'templates': ('{PY} -I skills/econ-design/templates/test_simulate_model.py', 'closure', 'skills/econ-design/templates/test_simulate_model.py'),
+    'regulated-prose': ('{PY} harness/regulated_prose.py --check', 'closure', 'harness/regulated_prose.py'),
     'hook-tests': (HOOK_TEST, 'tree', None),
     'conduct-tests': ('env -u ERS_HARNESS_ROLE {PY} -I hooks/test_conduct.py', 'closure', 'hooks/test_conduct.py'),
     # Discovery includes future test files and their fixtures.
     'academic-tests': ("{PY} -m unittest discover -s harness/tests -p 'test_*.py'", 'closure', 'harness/tests'),
-    'explore': ('{PY} harness/research_task.py explore --check', 'closure', 'harness/research_task.py'),
-    'board': ('{PY} harness/project_board.py check', 'closure', 'harness/project_board.py'),
-    'json': ('{PY} -c \'import json; from pathlib import Path; [json.loads(path.read_text()) for directory in ("registry", "quality") for path in sorted(Path(directory).glob("*.json"))]\'', 'closure', None),
-    'regulated-prose': ('{PY} harness/regulated_prose.py --check', 'tree', None),
-    'japanese': ('python3 harness/japanese_check.py', 'tree', None),
+    'research-board': ('{PY} harness/research_task.py explore --check && {PY} harness/research_task.py board --check '
+                       '&& {PY} harness/project_board.py check', 'closure', 'harness/research_task.py'),
     'claim-record': ('{PY} harness/check_claim_record.py', 'closure', 'harness/check_claim_record.py'),
-    'data-intake': ('{PY} harness/check_data_intake.py', 'closure', 'harness/check_data_intake.py'),
-    'figures': ('{PY} harness/check_figures.py', 'closure', 'harness/check_figures.py'),
-    'dashboard': ('{PY} harness/check_dashboard.py', 'closure', 'harness/check_dashboard.py'),
-    'empirical-analysis': ('{PY} harness/check_empirical_analysis.py', 'closure', 'harness/check_empirical_analysis.py'),
-    'empirical-study': ('{PY} harness/check_empirical_study.py', 'closure', 'harness/check_empirical_study.py'),
     'formulation': ('{PY} harness/check_formulation.py', 'tree', None),
-    'publication': ('{PY} harness/check_research_publication.py', 'closure', 'harness/check_research_publication.py'),
-    'publication-curation': ('{PY} harness/check_research_publication.py --curation', 'closure', 'harness/check_research_publication.py'),
-    'replication': ('{PY} harness/check_replication_and_tasks.py', 'tree', None),
-    'task-board': ('{PY} harness/research_task.py board --check', 'closure', 'harness/research_task.py'),
-    'promotion-test': ('{PY} harness/tests/test_promotion.py', 'tree', None),
+    'replication': ('{PY} harness/check_replication_and_tasks.py', 'closure', 'harness/check_replication_and_tasks.py'),
+    'research-smoke': ('{PY} harness/check_research_smoke.py', 'closure', 'harness/check_research_smoke.py'),
     'exemplars': ('{PY} skills/econ-writing/scripts/test_exemplars.py', 'closure', 'skills/econ-writing/scripts/test_exemplars.py'),
-    'templates': ('{PY} -I skills/econ-design/templates/test_simulate_model.py', 'closure', 'skills/econ-design/templates/test_simulate_model.py'),
 }
-SHARDS = 8
-SHARD_CODE = ('import sys,runpy,unittest; sys.path.insert(0,"."); ns=runpy.run_path("hooks/test_check.py", run_name="shard"); '
-              'names=[(c,n) for c in ("HookTests","FinishTests","OutletTests") for n in sorted(unittest.defaultTestLoader.getTestCaseNames(ns[c])) if n!="test_registered_operation_condition_reads"]; '
-              'suite=unittest.TestSuite(); [suite.addTest(ns[c](n)) for i,(c,n) in enumerate(names) if i%{K}=={J}]; '
-              'r=unittest.TextTestRunner(verbosity=0).run(suite); sys.exit(0 if r.wasSuccessful() else 1)')
-SHARD_STEPS = {f'hook-tests-{j}': ('env -u ERS_HARNESS_ROLE {PY} -I -c \'' + SHARD_CODE.format(K=SHARDS, J=j) + '\'', 'tree', None)
-               for j in range(SHARDS)}
-# Registry reads can select any registered resource.
-REGISTRY_READS = ('env -u ERS_HARNESS_ROLE {PY} -I -c \'import sys,runpy,unittest; sys.path.insert(0,"."); ns=runpy.run_path("hooks/test_check.py", run_name="shard"); '
-                  'r=unittest.TextTestRunner(verbosity=0).run(ns["HookTests"]("test_registered_operation_condition_reads")); sys.exit(0 if r.wasSuccessful() else 1)\'', 'tree', None)
-ALL = {**STEPS, **SHARD_STEPS, 'registry-reads': REGISTRY_READS}
-# Stages that use the research-project manifest also execute inputs selected by
-# the manifest (including R, JavaScript, data and templates). Stage-specific
-# fixture roots cover other dynamically joined paths.
 DATA = 'skills/econ-data/templates'
 MODELS = 'skills/econ-writing/references/models'
 PROJECT = DATA + '/research-project.json'
-PROFILES = {
-    'data-intake': ('intake',),
-    'empirical-analysis': ('empirical-analysis', 'store-month', 'exploration'),
-    'empirical-study': ('district-study',),
-    'dashboard': ('dashboard', 'dashboard-inputs'),
-    'publication': ('publication',),
-    'publication-curation': ('publication',),
-}
-RESEARCH_INPUTS = ('harness/research.py', 'harness/experience.py', 'harness/research_meetings.py', 'harness/local_checks.py', 'harness/state.py',
-                   'harness/research_evidence.py', 'harness/research_artifacts.py')
+# Stages whose inputs come from the research-project manifest (stage id -> manifest profiles).
+# research-smoke declares its roots in EXTRA and has no entry.
+PROFILES = {}
+# Numeric pipeline code. Prose-rule modules (paragraph, claim_record, genre structures) enter
+# only through the import graph; prose-rule documents never enter these closures.
+RESEARCH_INPUTS = ('harness/research.py', 'harness/experience.py', 'harness/local_checks.py', 'harness/state.py',
+                   'harness/research_artifacts.py')
+# Closure stages whose results do not depend on prose-rule documents (runtime/, quality/, docs/,
+# AGENTS.md, SKILL.md and similar). Such files named in a string are not followed.
+PROSE_FREE = {'research-smoke', 'research-board', 'replication'}
+PROSE_DIRS = ('runtime/', 'quality/', 'docs/', 'profiles/', MODELS + '/')
+PROSE_NAMES = {'AGENTS.md', 'CLAUDE.md', 'CODEX.md', 'README.md', 'SKILL.md'}
+# Stages that execute the standalone check CLIs of their imports, not the check bodies.
+NO_FIXTURES = {'research-smoke', 'replication', 'exemplars'}
+# Stages without the tool-dependent external inputs (fonts, Deno, browser, NLTK models).
+LIGHT = {'json', 'templates'}
+# Stages whose result depends on which files changed relative to HEAD.
+CHANGED = {'regulated-prose'}
 # These roots cover paths assembled at runtime (fixtures, schema siblings,
 # registry-selected documents, dynamically loaded code). Tree stages have no
 # claim to a narrower dependency boundary.
@@ -88,27 +79,22 @@ EXTRA = {
                        'skills/econ-knowledge/references',
                        'runtime', 'docs', 'references', 'profiles', 'tex', 'AGENTS.md',
                        'CLAUDE.md', 'CODEX.md', 'README.md', 'Makefile', 'plugin.json'),
-    'conduct-tests': ('harness/tests/fixtures', 'harness/tests/regulated_probes.json', 'runtime',
+    'conduct-tests': ('harness/tests/fixtures', 'harness/tests/regulated_probes.json', 'hooks', 'registry', 'quality', 'runtime',
                       'harness/slop.py', 'harness/claim_record.py', 'harness/project_board.py'),
-    'claim-record': ('harness/tests/fixtures', MODELS, 'skills/econ-literature/references', 'runtime'),
-    'explore': ('skills/project-work', 'runtime', 'registry', 'quality'),
-    'board': ('skills/project-work', 'runtime', 'registry', 'quality'),
-    'task-board': ('skills/project-work', 'runtime', 'registry', 'quality'),
-    'data-intake': (*RESEARCH_INPUTS, DATA + '/intake', 'registry'),
-    'figures': (*RESEARCH_INPUTS, MODELS + '/figure-tables', 'tex', 'scripts/build_latex.py'),
-    'dashboard': (*RESEARCH_INPUTS, DATA + '/dashboard', MODELS + '/figure-tables', 'tex'),
-    'empirical-analysis': (*RESEARCH_INPUTS,),
-    'empirical-study': (*RESEARCH_INPUTS,),
-    'publication': (*RESEARCH_INPUTS, MODELS + '/research-publication', 'tex', 'scripts/build_latex.py'),
-    'publication-curation': (*RESEARCH_INPUTS, MODELS + '/research-publication', 'tex', 'scripts/build_latex.py'),
+    'regulated-prose': ('harness/slop.py', 'quality/slop_rules.json', 'quality/lexicon_whitelist.json',
+                        'quality/native_baseline.json', 'quality/prose_rules.md'),
+    'claim-record': ('harness/tests/fixtures', 'registry/genre_structures.json', 'quality/slop_rules.json'),
+    'research-board': ('harness/project_board.py', 'skills/project-work'),
+    'replication': ('skills/econ-data/references/reproducible-workflow.md', DATA + '/replication-comparison.json',
+                    'skills/project-work/templates', 'harness/reproduction.py', 'harness/research.py', 'harness/state.py',
+                    'harness/local_checks.py', 'harness/research_evidence.py', 'harness/paragraph.py',
+                    'scripts/route_registry.py'),
+    'research-smoke': (*RESEARCH_INPUTS, DATA + '/data_audit.py', 'skills/econ-data/scripts',
+                       'skills/econ-literature/scripts/research_sources.py'),
     'exemplars': ('skills/econ-writing/scripts/exemplars.py', 'harness/slop.py', 'quality/slop_rules.json'),
     'templates': ('skills/econ-design/templates',),
     'json': ('registry/*.json', 'quality/*.json'),
 }
-SLOW = {'data-intake', 'figures', 'dashboard', 'empirical-analysis', 'empirical-study',
-        'publication', 'publication-curation', 'registry-reads'}
-WARM_NAMES = [name for name in STEPS if name != 'hook-tests'] + list(SHARD_STEPS) + ['registry-reads']
-SHARD_NAMES = [*SHARD_STEPS, 'registry-reads']
 # Path-like strings, including paths built by joining a directory and a filename.
 PATH_TOKEN = re.compile(r'[A-Za-z0-9_./-]+\.[A-Za-z0-9_-]+')
 # A directory named in an ordinary string (e.g. 'scripts') is not necessarily a
@@ -129,7 +115,7 @@ def files_under(path):
     for base, dirs, names in os.walk(path):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
         for name in sorted(names):
-            if name not in SKIP_DIRS:
+            if name not in SKIP_DIRS and not name.endswith(SKIP_SUFFIXES):
                 yield Path(base) / name
 
 
@@ -138,16 +124,21 @@ def python_command():
 
 
 def command_for(name):
-    return ALL[name][0].replace(PY, python_command())
+    return STEPS[name][0].replace(PY, python_command())
 
 
-def external_inputs(root):
-    """Files selected outside the source tree by the existing check commands."""
+def external_inputs(root, tools=True):
+    """Files selected outside the source tree by the check commands.
+
+    The Pixi manifest applies to every stage; fonts, Deno, the browser and NLTK models
+    apply only to stages that can run tools."""
     paths = set()
     manifest = os.environ.get('CHECK_PIXI_MANIFEST')
     if manifest:
         path = Path(manifest).expanduser().resolve()
         paths.update((path, path.with_name('pixi.lock')))
+    if not tools:
+        return paths
     for var, default in (
         ('ERS_DASHBOARD_FONT', '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'),
         ('ERS_DASHBOARD_FONT_LICENSE', '/usr/share/doc/fonts-noto-cjk/copyright'),
@@ -191,6 +182,7 @@ class Inputs:
         self.parsed = {}
         self.digests = {}
         self.external = external_inputs(self.root)
+        self.external_light = external_inputs(self.root, tools=False)
 
     def expand(self, token):
         if '*' in token:
@@ -205,12 +197,11 @@ class Inputs:
             return set()
         paths = set()
         # Most fixture paths are rooted at the repo or at the current script.
+        # A directory named in a string is never expanded; declare it in EXTRA.
         for base in (self.root, source.parent):
             path = base / token
             if path in self.files:
                 paths.add(path)
-            elif '/' in token and path in self.directories:
-                paths.update(self.directories[path])
         if PATH_TOKEN.fullmatch(token):
             paths.update(path for path in self.by_name[Path(token).name]
                          if path.as_posix().endswith('/' + token))
@@ -248,11 +239,6 @@ class Inputs:
                         # Dispatch names select a stage program from the project
                         # manifest. The selected program and its inputs are hashed.
                         continue
-                    if value in ('skills/econ-data/scripts', 'skills/econ-data/templates') and path.name in (
-                            'check_data_intake.py', 'check_empirical_analysis.py', 'check_empirical_study.py'):
-                        # These are sys.path search roots. Manifest inputs and
-                        # module discovery identify the files actually selected.
-                        continue
                     if path == self.root / 'scripts/export_project.py':
                         # Closure stages import the text-rewriting helper.
                         # Export / replication execute the generator and use tree scope.
@@ -270,6 +256,22 @@ class Inputs:
                         imports.update(self.modules.get(node.args[0].value, ()))
         self.parsed[key] = imports, literals
         return imports, literals
+
+    def prose_rule(self, path):
+        relative = path.relative_to(self.root).as_posix() if path.is_relative_to(self.root) else path.as_posix()
+        return relative.startswith(PROSE_DIRS) or path.name in PROSE_NAMES
+
+    def changed(self):
+        """Files changed relative to HEAD (staged or not) plus untracked files."""
+        names = set()
+        try:
+            for args in (('diff', '--name-only', '--relative', '--no-renames', '-z', 'HEAD', '--'),
+                         ('ls-files', '--others', '--exclude-standard', '-z')):
+                out = subprocess.check_output(['git', *args], cwd=self.root, stderr=subprocess.DEVNULL).decode()
+                names.update(name for name in out.split('\0') if name)
+        except (OSError, subprocess.SubprocessError) as error:
+            raise ValueError('git changes unavailable') from error
+        return {self.root / name for name in names} & self.files
 
     def profile_inputs(self, name):
         project = self.root / PROJECT
@@ -292,7 +294,7 @@ class Inputs:
     def paths(self, name):
         if name in self.closures:
             return self.closures[name]
-        _, scope, entry = ALL[name]
+        _, scope, entry = STEPS[name]
         if scope == 'tree' or name not in EXTRA:
             found = set(self.files)
             self.tree_scopes.add(name)
@@ -313,12 +315,8 @@ class Inputs:
                     registry = json.loads((self.root / 'registry/resources.json').read_text())['resources']
                     for resource in registry.values():
                         found.update(self.expand(resource['source_path']))
-                if name == 'data-intake':
-                    operations = json.loads((self.root / 'registry/operations.json').read_text())
-                    resources = json.loads((self.root / 'registry/resources.json').read_text())['resources']
-                    example = operations['conditions']['data_intake_normalization_and_codebook']['execution_example']
-                    for key in ('resource', 'input_resource'):
-                        found.add(self.root / resources[example[key]]['source_path'])
+                if name in CHANGED:
+                    found.update(self.changed())
                 # Declared Python roots are executable; broad asset directories
                 # contain data and source text, so follow imports from entries instead.
                 for token in EXTRA[name]:
@@ -333,7 +331,9 @@ class Inputs:
                     if path in seen:
                         continue
                     seen.add(path)
-                    imports, literals = self.dependencies(path, include_check_fixtures=name not in (*PROFILES, 'figures', 'exemplars'))
+                    imports, literals = self.dependencies(path, include_check_fixtures=name not in (*PROFILES, *NO_FIXTURES))
+                    if name in PROSE_FREE:
+                        literals = {path for path in literals if not self.prose_rule(path)}
                     found.update(imports | literals)
                     queue.extend(imports - seen)
                     # Named Python files (including dynamically executed scripts)
@@ -357,7 +357,7 @@ class Inputs:
         digest = hashlib.sha256(json.dumps([name, command_for(name), sys.version_info[:3],
                                             sys.platform, [(k, os.environ.get(k)) for k in ENV_KEYS]],
                                            ensure_ascii=False).encode())
-        for path in sorted(self.paths(name) | self.external):
+        for path in sorted(self.paths(name) | (self.external_light if name in LIGHT else self.external)):
             key = str(path.relative_to(self.root)) if path.is_relative_to(self.root) else str(path)
             digest.update(key.encode() + b'\0' + self.digest(path).encode() + b'\0')
         return digest.hexdigest()
@@ -395,75 +395,66 @@ def invalidate(name):
     (STORE / f'{name}.json').unlink(missing_ok=True)
 
 
-def run(name, quiet=False):
+def run(name):
     started = time.monotonic()
-    output = subprocess.DEVNULL if quiet else None
-    done = subprocess.run(['bash', '-c', command_for(name)], cwd=ROOT, stdout=output, stderr=output)
-    return name, done.returncode, time.monotonic() - started
+    done = subprocess.run(['bash', '-c', command_for(name)], cwd=ROOT, stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT)
+    return name, done.returncode, time.monotonic() - started, done.stdout.decode(errors='replace')
 
 
-def warm():
+def run_misses(workers=None):
+    """Run every stage that misses the cache in one queue, longest recorded time first.
+
+    The first failure prints its log and stops the queue from starting more stages."""
     before = Inputs()
-    fps = {name: before.fingerprint(name) for name in [*WARM_NAMES, 'hook-tests']}
-    todo = [name for name in WARM_NAMES if not passed(name, fps[name])]
+    fps = {name: before.fingerprint(name) for name in STEPS}
+    todo = sorted((name for name in STEPS if not passed(name, fps[name])),
+                  key=lambda name: -record(name).get('seconds', 1e9))
+    if not todo:
+        return 0
+    print(f'check_cache: {len(STEPS) - len(todo)} stages reused; queue: {", ".join(todo)}', flush=True)
+    stop = threading.Event()
+
+    def work(name):
+        if stop.is_set():
+            return None
+        result = run(name)
+        if result[1]:
+            stop.set()
+        return result
+
     started = time.monotonic()
-    results = []
-    held = []
-    for phase in ([n for n in todo if n not in SLOW], [n for n in todo if n in SLOW]):
-        if any(code for _, code, _ in results):
-            held += phase
-            continue
-        if phase:
-            with ThreadPoolExecutor(max_workers=min(len(phase), os.cpu_count() or 4)) as pool:
-                results.extend(pool.map(lambda n: run(n, quiet=True), phase))
-    after = Inputs() if results else before
-    failed = []
-    for name, code, seconds in results:
-        if code or fps[name] != after.fingerprint(name):
-            invalidate(name)
-            failed.append(name)
-        else:
-            save(name, fps[name], seconds, after)
-    if any(name in SHARD_NAMES for name in failed):
-        invalidate('hook-tests')
-    if all(passed(name, after.fingerprint(name)) for name in SHARD_NAMES):
-        fp = after.fingerprint('hook-tests')
-        if not passed('hook-tests', fp):
-            save('hook-tests', fp, sum(record(name).get('seconds', 0) for name in SHARD_NAMES), after)
-    print(f'check_cache: {len(WARM_NAMES) - len(todo)} steps reused, {len(results)} run in parallel in {time.monotonic() - started:.0f}s'
-          + (f', failed or changed: {", ".join(failed)}' if failed else '')
-          + (f', held after the failure: {len(held)}' if held else ''))
-    for name, code, seconds in sorted(results, key=lambda row: -row[2])[:5]:
-        print(f'  {seconds:5.0f}s  {name}  {"FAILED" if name in failed else "ok"}')
-    return 0
-
-
-def run_misses():
-    before = Inputs()
-    executed = False
-    for name in STEPS:
-        fp = before.fingerprint(name)
-        if passed(name, fp):
-            continue
-        executed = True
-        print(f'check_cache: running {name}: {command_for(name)}', flush=True)
-        _, code, seconds = run(name)
+    results, failure = [], None
+    with ThreadPoolExecutor(max_workers=min(len(todo), workers or os.cpu_count() or 4)) as pool:
+        for future in as_completed([pool.submit(work, name) for name in todo]):
+            result = future.result()
+            if result is None:
+                continue
+            results.append(result)
+            name, code, seconds, log = result
+            if code and failure is None:
+                failure = result
+                print(f'check_cache: running {name}: {command_for(name)}', flush=True)
+                print(log, end='' if log.endswith('\n') else '\n', flush=True)
+            elif not code:
+                print(f'check_cache: {name} passed in {seconds:.0f}s', flush=True)
+    after = Inputs()
+    changed = False
+    for name, code, seconds, _ in results:
         if code:
             invalidate(name)
-            return code
-        after = Inputs()
-        if fp != after.fingerprint(name):
+        elif fps[name] != after.fingerprint(name):
             invalidate(name)
-            print(f'check_cache: {name} inputs changed during the check; retry make check', file=sys.stderr)
-            return 1
-        save(name, fp, seconds, after)
-        before = after
-    if not executed:
-        return 0
-    final = Inputs()
-    if not all(passed(name, final.fingerprint(name)) for name in STEPS):
+            changed = True
+        else:
+            save(name, fps[name], seconds, after)
+    if failure:
+        print(f'check_cache: {failure[0]} failed; {len(todo) - len(results)} queued stages not started', flush=True)
+        return failure[1]
+    if changed or not all(passed(name, after.fingerprint(name)) for name in STEPS):
         print('check_cache: inputs changed during make check; retry make check', file=sys.stderr)
         return 1
+    print(f'check_cache: {len(results)} stages run in {time.monotonic() - started:.0f}s')
     return 0
 
 
@@ -481,7 +472,7 @@ def affected(name, changed, inputs):
 def plan(changed=None):
     inputs = Inputs()
     total = 0
-    for name in WARM_NAMES:
+    for name in STEPS:
         miss = affected(name, changed, inputs) if changed is not None else not passed(name, inputs.fingerprint(name))
         seconds = record(name).get('seconds', 0)
         if miss:
@@ -493,14 +484,12 @@ def plan(changed=None):
 
 def main(argv):
     args = argv[1:]
-    if args == ['warm']:
-        return warm()
-    if args == ['run-misses']:
+    if args == ['run']:
         return run_misses()
     if args == ['hit-all']:
         inputs = Inputs()
         return 0 if all(passed(name, inputs.fingerprint(name)) for name in STEPS) else 1
-    if len(args) == 2 and args[0] == 'hit' and args[1] in ALL:
+    if len(args) == 2 and args[0] == 'hit' and args[1] in STEPS:
         return 0 if passed(args[1], Inputs().fingerprint(args[1])) else 1
     if args == ['plan']:
         return plan()
@@ -508,7 +497,7 @@ def main(argv):
         paths = {Path(path) for path in args[2:]}
         return plan({(path.relative_to(ROOT) if path.is_absolute() and path.is_relative_to(ROOT) else path).as_posix()
                      for path in paths})
-    print('usage: check_cache.py warm | run-misses | hit NAME | hit-all | plan [--changed PATH ...]', file=sys.stderr)
+    print('usage: check_cache.py run | hit NAME | hit-all | plan [--changed PATH ...]', file=sys.stderr)
     return 2
 
 

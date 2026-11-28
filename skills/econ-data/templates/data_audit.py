@@ -155,13 +155,13 @@ def check_wide_long_roundtrip(wide, long, restored, *, key, period, mapping):
 
 
 def missingness_table(frame, group, period, status):
-    """Count each observation state by group and period, including zero counts.
+    """Count each observation state by group and period, with zero counts.
 
     Supply the full eligible population with absent unit-period rows made explicit.
     Classify one outcome's states from the provider's documentation before calling:
     observed (published nonzero), suppressed, zero (observed zero), not_listed,
-    not_reported, or unknown (the source cannot distinguish states).
-    The denominator is every row in each group-period, including all missing states.
+    not_reported, or `unknown` (the source records one value for several states).
+    The denominator is every row in each group-period, with all missing states.
     """
     fields = [group, period, status]
     if len(set(fields)) != 3 or {group, period} & {'status', 'count', 'total', 'share'}:
@@ -184,7 +184,7 @@ def missingness_table(frame, group, period, status):
 
 
 def _definition_rules(rules):
-    """Read declared dependencies, including source columns of derived variables."""
+    """Read declared dependencies, with source columns of derived variables."""
     for rule in rules:
         for field in ('name', 'role'):
             if not isinstance(rule.get(field), str) or not rule[field]:
@@ -201,9 +201,9 @@ def _definition_rules(rules):
 def detect_outcome_selection(rules, outcomes):
     """Return FLAG records for sample conditions that depend on declared outcomes.
 
-    Include the source columns of derived outcome measures and observation-status
-    indicators in the declarations. This checks dependencies, including
-    eligibility thresholds and complete-case conditions, rather than parsing code.
+    Put the source columns of derived outcome measures and observation-status
+    indicators in the declarations. This checks dependencies, among them
+    eligibility thresholds and complete-case conditions, and leaves code unparsed.
     """
     if isinstance(outcomes, str):
         raise ValueError('Supply outcome column names as a collection')

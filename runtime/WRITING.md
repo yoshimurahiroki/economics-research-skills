@@ -47,7 +47,7 @@ Run retrieval sequentially. Papers use 「，．」, conversational answers 「�
 **All-stage record.** Apply the [regulated-expression definitions](../quality/prose_rules.md#規制表現の判定基準) from the first worksheet entry and visible message. Record the strongest supported conclusion and the facts that establish it before drafting. Progress gives the current operation or saved finding.
 
 1. Lead with the answer to the actual question in direct replies. State what the comparison identifies, what the adopted specification does and which action follows when relevant. In artifacts, follow the W1–W2/G1 argument selected in section 2 and project it through the [genre registry](../registry/genre_structures.json). Place the answer where it serves the argument. Develop connected propositions in prose; combine information that establishes the same claim, and give the next section or paragraph the question that arises from that claim. State the answer and magnitude in the abstract. A recommendation states the adopted action and its economic intuition. A review states its strongest derived conclusion and the economic reason that establishes it. A quantitative request receives the quantity and its specification. Deliver the requested artifact itself. Name each outcome, group and specification with its actual predicate; preserve negative findings and model conditions that determine the claim.
-2. Interpret the adopted findings as evidence for a judgment. In empirical work, state the estimand, comparison, direction, magnitude in the outcome's units and a relevant reference (baseline mean, cost or decision threshold). Explain which actors, behavior or institutional constraints account for the pattern when the evidence establishes it. For heterogeneity or a decomposition, explain which actors or margins contribute the difference, how the estimand changes with the unit, sample or weights, and which predictions the observed outcomes support. Where two models predict the same observed outcome, the measurement establishes their common prediction. Compare the observed outcomes with the predicted values that contrast across models; for further evidence, return to the research procedure when the comparison determines the claim. Use the observed comparison to explain how the finding changes the substantive conclusion or choice. For example, an estimated increase of 2 units from a mean of 100 is a 2% increase. The upper endpoint of the saved 95% interval [−1, +5] is below a decision threshold of 6 units under the adopted identifying conditions. Report the full interval: it admits zero as well as increases of 1 to 5 units and decreases of up to 1 unit. State the identifying condition beside such an interpretation. In theory or institutional research, give the assumptions, derivation or institutional relation, relevant comparative statics and domain. For method selection, compare candidate estimands and assumptions and explain the difference for the adopted result. For implementation, explain the practical difference the change makes. Derive the interpretation from the adopted worksheet results and sources. Return to the adopted ECONOMIST stages when a missing comparison or condition determines the answer.
+2. Interpret the adopted findings as evidence for a judgment. In empirical work, state the estimand, comparison, direction, magnitude in the outcome's units and a relevant reference (baseline mean, cost or decision threshold). Explain which actors, behavior or institutional constraints account for the pattern when the evidence establishes it. For heterogeneity or a decomposition, explain which actors or margins contribute the difference, how the estimand changes with the unit, sample or weights, and which predictions the observed outcomes support. Where two models predict the same observed outcome, the measurement establishes their common prediction. Compare the observed outcomes with the predicted values that contrast across models; for further evidence, return to the research procedure when the comparison determines the claim. Use the observed comparison to explain how the finding changes the substantive conclusion or choice. For example, an estimated increase of 2 units from a mean of 100 is a 2% increase. Under the adopted identifying conditions, the saved 95% interval [−1, +5] rules out any increase of 6 units or more, the decision threshold, and leaves open zero, increases of up to 5 units and decreases of up to 1 unit. State the identifying condition beside such an interpretation. In theory or institutional research, give the assumptions, derivation or institutional relation, relevant comparative statics and domain. For method selection, compare candidate estimands and assumptions and explain the difference for the adopted result. For implementation, explain the practical difference the change makes. Derive the interpretation from the adopted worksheet results and sources. Return to the adopted ECONOMIST stages when a missing comparison or condition determines the answer.
 
    Preserve evidence and saved measures of precision. Each number retains its source, population, unit, period, sign and saved interval. Present computed values themselves. Use the matching publication recipe in section 5 for structured drafts. For other numerical passages in documents and slides, compose the wording and project the numerical draft through [Artifact scope](../skills/econ-writing/references/result-artifacts.md#artifact-scope) before the existing finish transaction. Routine statements promising measures belong in the worksheet. Use precise work-specific names and standard names of methods and software; explain needed internal identifiers when first used. The result's actual scope and evidence determine the claim.
 3. For Japanese, use the source passages selected under section 2 to write the adopted meaning. Adapt economic names and quantities, using original predicates, particles and clause structure where appropriate. Show actual cause, consequence, contrast, restatement or sequence with a connective when it clarifies the relation; use the ordering of sentences and topics when that suffices. Match tense and sentence-final forms to the propositions and genre. In a reading, check each predicate against its actor, expand compressed noun chains into clauses and divide long sentences at independent propositions. The rhythm diagnostics for endings, short sentences, consecutive nouns and length identify passages to review; changes should improve their meaning or readability. Choose the Japanese verb for the actual operation. Use 「読み込む」 to load a file, 「取得する」 to retrieve a value, 「参照する」 to consult a document for guidance, 「解釈する」 to interpret a result, 「確かめる」 to check a match, and 「読む」 to read a text. Use 「出力する」 when a command outputs a result and 「得られる」 when a calculation yields one. Use 「与える」 to supply a value and 「登録する」 to register a record. Use 「調べる」 to look up information. Write a sequence as a sentence (取得したデータから推定値を作り、その結果を保存する) in place of arrows. Check the predicates against original usage. For choice requests, name the contrasting economic settings, explain their induced behavior and different recommendations, then adopt one action under ECONOMIST Selecting an action. Put detailed derivations and measurement plans in the worksheet; keep terms and evidence necessary to the choice in the answer.
@@ -60,7 +60,7 @@ Run retrieval sequentially. Papers use 「，．」, conversational answers 「�
 | 指摘する表現 | 言い換え |
 | --- | --- |
 | `別の`（another の意味） | `他の`が平明な表現。他の対象を指す名詞の前では`別の`も通る。 |
-| `〜のない X` | 同じ事実を自然に述べられるときは具体的な名詞や動詞を使う。例は「初めて収監された被告人」。技術用語や必要な否定は保持する。 |
+| `〜のない X` | 同じ事実を自然に述べられるときは具体的な名詞や動詞を使う。例は「就業経験のない若者」を「初めて職に就く若者」とする書き換え。技術用語や必要な否定は保持する。 |
 | `〜しうる`、`〜こともある` | 成立する条件と理論が予測する関係を述べる。根拠に応じて断定の程度を選ぶ。 |
 | 値や推定についての`動かす` | `変える`または`変わる`を使う。 |
 
@@ -95,7 +95,7 @@ Freeze the content adopted under W1–W2/G1 for the whole document and again for
 | Written form | Source in English | Write instead |
 |---|---|---|
 | `記録を追う` | follow, track | 調べる，確かめる，把握できる |
-| 〜と結びつける | link, connect | 対応させる，突き合わせる，並べて測る |
+| `〜と結びつける` | link, connect | 対応させる，突き合わせる，並べて測る |
 | ゼロに近づく | approach zero | 推定値と標準誤差を述べる |
 | 論点は…である | The issue is | 行為者を主語にして述べる |
 | 〜は…ことである | the point is that | 動詞で言い切る |
@@ -126,7 +126,7 @@ Use existing structural, scientific-evidence and editorial checks according to t
 3. The body is UTF-8 text with terminal CR/LF characters removed; every other character is preserved. Finish saves the answer and hash receipt and returns their paths, hashes and finished status. Report the complete saved body.
 4. Finish uses the selected genre and existing brief, metadata and recorded source deliverables to review structure and result correspondence. Apply the selected genre's requirements to new and unmarked research artifacts as well as marked drafts; preserve the user-specified format. It reports structural repairs in one list; it returns editorial candidates for review and blocking defects for repair. A successful finish records the outline with the body hash and reports the frame titles and message IDs, or the first sentence of each paragraph in a paper or memo, on the first finish of that version.
 5. For a revision with saved results, add `Revision evidence: {…}` to the worksheet with the project-relative `original` and `contract` paths. The JSON contract gives `results` with `id`, `labels`, `unit`, `population`, and `period`, and `fixed` passages with `text` and `sha256`.
-6. For an explicit manuscript revision review, use the existing [integrated review and replay](../skills/econ-writing/references/revise.md#explicit-integrated-finish-review-and-replay-r19r20) with the original and draft, pinned sources, contract and current ParagraphRun or registration where supplied. Run `hooks/check.py revise-check --root . --request work/revision-input.json --output work/revision-review.json`. Record the candidate dispositions under the current unit versions. Pass `--revise-check work/revision-input.json --revision-output work/revision-review.json` to the same finish command when releasing that draft; the reviewed draft must match the finished body. The receipt binds the input, rule and implementation hashes; replay or recheck after a dependency changes. The legacy worksheet revision evidence and ordinary finish commands retain their usual entry points.
+6. For an explicit manuscript revision review, use the existing [integrated review and replay](../skills/econ-writing/references/revise.md#explicit-integrated-finish-review-and-replay-r19r20) with the original and draft, pinned sources, contract and current ParagraphRun or registration where supplied. Run `hooks/check.py revise-check --root . --request work/revision-input.json --output work/revision-review.json`. Record the candidate dispositions under the current unit versions. Pass `--revise-check work/revision-input.json --revision-output work/revision-review.json` to the same finish command when releasing that draft; the reviewed draft must match the finished body. The receipt binds the input, rule and implementation hashes; replay or recheck after a dependency changes.
 
 7. For a versioned manuscript, complete the [final checklist and publication packet](../skills/econ-writing/references/paper-workflow.md#final-checks-of-a-versioned-manuscript). Use `revision_receipt_provider` with the current review when applicable; require a current review for certification and rerun an expired review against the new draft. Reconfirm changed checks against the new body and evidence. Render the requested static manuscript using the same run. Retain private sentence annotations, comments and editorial records in the writing state; publish the approved Markdown, Quarto or LaTeX body with the existing receipt.
 
@@ -144,17 +144,16 @@ python3 hooks/check.py publish-brief work/TOPIC.md work/TOPIC-draft.json --sessi
 {
   "decision": "Fund weekend service on the busiest route.",
   "results": [
-    {"label": "Completed trips per weekend", "quantity": "+800", "unit": "trips"},
-    {"label": "Operating cost per completed trip", "quantity": "−5", "unit": "percent"}
+    {"label": "Completed trips per weekend", "quantity": "+800", "unit": "trips", "reason": "Extra peak departures carry riders who would otherwise miss a full bus."},
+    {"label": "Operating cost per completed trip", "quantity": "−5", "unit": "percent", "reason": "Completed trips grow faster than operating costs."}
   ],
-  "reason": "Compared with the current timetable, the added departures carry more riders during the busiest hours and lower the operating cost per trip.",
   "implementation": "Assign the added buses to the busiest departure windows.\n\nUse trip counts and the operating ledger to track both outcomes."
 }
 ```
 
-Lead with the action in `decision`. Give the results that determine the choice. Copy each measure name, signed change and unit from the adopted evidence. Use `reason` to explain why those changes favor the action over its alternative. Use `implementation` for concrete steps and how to measure the outcomes. Supply `--max-words` when the request sets a cap. The command saves both Markdown page sections and prints the complete brief. Output that body verbatim for a Markdown brief, the default format. When the user specifies a rendered format, use the same body as the source for rendering.
+Lead with the action in `decision`. Give the results that determine the choice and copy each measure name, signed change and unit from the adopted evidence. Each result carries its own `reason`, the cause of that change. A top-level `reason` serves results that share one cause. Use `implementation` for concrete steps and how to measure the outcomes. Supply `--max-words` when the request sets a cap. The command saves both Markdown page sections and prints the complete brief. Output that body verbatim for a Markdown brief, the default format. When the user specifies a rendered format, use the same body as the source for rendering.
 
-The `reason` and `implementation` fields accept a lead sentence and Markdown bullets for parallel findings and steps.
+The top-level `reason` and `implementation` fields accept a lead sentence and Markdown bullets for parallel findings and steps.
 
 ## Short replies with a decision and a signed effect
 
@@ -166,8 +165,8 @@ python3 hooks/check.py publish-decision work/TOPIC.md work/TOPIC-draft.json --se
 
 ```json
 {
-  "decision": "Fund repairs to the failing pumps.",
-  "mechanism": "Repairs prevent outages by restoring pump capacity. A reserve crew speeds dispatch when a pump fails.",
+  "decision": "Fund a reserve crew for pump repairs.",
+  "mechanism": "A reserve crew is on hand when a pump fails, so dispatch no longer waits for staff to be called in.",
   "effect": "With a reserve crew, the average wait before dispatch falls by {change}.",
   "change": "30 minutes",
   "derivation": "The reserve crew cuts the average time to dispatch from 75 to 45 minutes."
@@ -187,15 +186,14 @@ python3 hooks/check.py publish-labeled work/TOPIC.md work/TOPIC-draft.json --ses
 ```json
 {
   "results": [
-    {"label": "Fare rebate", "quantity": "700", "unit": "riders"},
-    {"label": "Extra departures", "quantity": "+120", "unit": "riders", "comparison": {"from": "Current schedule", "to": "Expanded schedule"}}
+    {"label": "Fare rebate", "quantity": "700", "unit": "riders", "reason": "The rebate lowers travel costs and leaves capacity unchanged at 700 seats."},
+    {"label": "Extra departures", "quantity": "+120", "unit": "riders", "comparison": {"from": "Current schedule", "to": "Expanded schedule"}, "reason": "The added departures raise capacity on the full route by 120 seats."}
   ],
-  "recommendation": {"label": "Recommendation", "action": "Add departures."},
-  "reason": "The fare rebate lowers travel costs and leaves capacity at 700 seats. Extra departures add 120 seats to the full route."
+  "recommendation": {"label": "Recommendation", "action": "Add departures."}
 }
 ```
 
-Copy the requested labels and write each computed value or range as text with its sign and precision. Use a dedicated field for the measurement unit, such as `riders`. When a quantity identifies a specific pair, supply its two names as `comparison.from` and `comparison.to` in the order used to derive the result. The command prints the pair after the unit, as in `(Current schedule–Expanded schedule)`. State any scope shared by the results in the explanation. For a requested labeled decision, fill `recommendation`. Use `reason` for the decisive mechanism and implementation. For a policy choice, name what each option changes, what determines the outcome, and how to carry out the preferred action. The command saves the finished body and prints it to stdout. Output that text verbatim. With `--inspect`, the inspection receipt goes to stderr.
+Copy the requested labels and write each computed value or range as text with its sign and precision. Use a dedicated field for the measurement unit, such as `riders`. When a quantity identifies a specific pair, supply its two names as `comparison.from` and `comparison.to` in the order used to derive the result. The command prints the pair after the unit, as in `(Current schedule–Expanded schedule)`. State any scope shared by the results in the explanation. For a requested labeled decision, fill `recommendation`. Each result's `reason` gives its cause in one line; a top-level `reason` gives the decisive mechanism and implementation when the results share it. For a policy choice, name what each option changes, what determines the outcome, and how to carry out the preferred action. The command saves the finished body and prints it to stdout. Output that text verbatim. With `--inspect`, the inspection receipt goes to stderr.
 
 ## Referee reports with labeled quantities
 
@@ -208,17 +206,17 @@ python3 hooks/check.py publish-referee work/TOPIC.md work/TOPIC-draft.json --ses
 ```json
 {
   "finding": "The paper's pooled result masks a ridership decline on the peak routes targeted for expansion.",
-  "evidence": "Table 3 shows that off-peak routes account for the entire pooled gain.",
+  "evidence": "Table 3 reports the trial estimates by route type.",
   "results": [
-    {"label": "Pooled effect on ridership", "quantity": "+3", "unit": "percent"},
-    {"label": "Effect on peak-route ridership", "quantity": "−4", "unit": "percent"}
+    {"label": "Pooled effect on ridership", "quantity": "+3", "unit": "percent", "reason": "Off-peak routes carry the entire gain."},
+    {"label": "Effect on peak-route ridership", "quantity": "−4", "unit": "percent", "reason": "The expansion targets peak routes, so the pooled estimate has the wrong sign for the decision."}
   ],
   "decision": "Major revision. Center the paper on the peak-route decline that governs the expansion decision.",
   "implication": "During the trial, free fares cut peak ridership by four trips per 100 trips at the current fare. Keep the current fare on peak routes."
 }
 ```
 
-Lead with the issue that decides the paper's fate. In `evidence`, show how the source comparison establishes that finding and, for a demonstrated error, why it changes the headline result by the reported amount. Give each requested quantity its own label, sign and unit. State the verdict and its reason in `decision`. In `implication`, use the decisive result to say how much the outcome changes relative to the relevant alternative in the named population and period. Give the action that follows when the report asks for one. Write each prose field on one line. Output the finished text from stdout.
+Lead with the issue that decides the paper's fate. In `evidence`, show how the source comparison establishes that finding and, for a demonstrated error, why it changes the headline result by the reported amount. Give each requested quantity its own label, sign, unit and one-line `reason`. State the verdict and its reason in `decision`. In `implication`, use the decisive result to say how much the outcome changes relative to the relevant alternative in the named population and period. Give the action that follows when the report asks for one. Write each prose field on one line. Output the finished text from stdout.
 
 ## Estimates with sample and period on each row
 
@@ -258,7 +256,7 @@ python3 hooks/check.py publish-targeted-intro work/TOPIC.md work/TOPIC-draft.jso
     {"label": "延長地区の深夜の鉄道利用率への平均効果", "quantity": "+2.0", "unit": "ポイント", "precision": "地区単位でクラスタ化した標準誤差は0.6ポイント"},
     {"label": "夜間勤務者の帰宅時の平均待ち時間への効果", "quantity": "−5", "unit": "分"}
   ],
-  "interpretation": "待ち時間が短くなり，夜間勤務を終えてから鉄道で帰宅するまでの時間が縮まった．",
+  "interpretation": "待ち時間が短くなり，帰宅に鉄道を使える人が増えたため，深夜の利用率が上がった．",
   "contribution": "甲（2021）は増便に伴う日中の利用率の上昇を示し，乙（2023）は夜間勤務者の帰宅時刻を記録した．本稿は，終電延長が深夜の利用率をどれだけ高めたかを乗継便の本数別に推定する．"
 }
 ```

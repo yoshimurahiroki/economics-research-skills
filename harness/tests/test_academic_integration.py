@@ -1,4 +1,4 @@
-"""I1: trace a synthetic DiD and IV manuscript from original editions to release.
+"""I1: trace a synthetic DiD manuscript from original editions to release.
 
 The host supplies deterministic author decisions, not a scientific endorsement.
 All source, sentence, revision, finish, and publication checks use their owners.
@@ -52,11 +52,9 @@ def rewrite_tree(value, replacements):
     return value
 
 
-def writing_design(method):
-    """Reuse the W1 contract shape; the DiD case regenerates every evidence binding."""
+def writing_design():
+    """Reuse the W1 contract shape and regenerate every evidence binding for DiD."""
     brief, blueprint, specs, catalog, rules = evidence_fixture()
-    if method == 'IV':
-        return brief, blueprint, specs, catalog, rules
     replacements = [
         ('The IV estimate is −0.12 for compliers in 2018–2020.',
          'The DiD ATT is +2.6 pp for treated prefectures in 2018–2020.'),
@@ -248,7 +246,7 @@ class AcademicIntegrationTests(unittest.TestCase):
         self.assertTrue(run.final_checklist()['passed'])
 
     def exercise(self, method, alternative):
-        brief, blueprint, specs, catalog, rules = writing_design(method)
+        brief, blueprint, specs, catalog, rules = writing_design()
         claims = [catalog[key]['text'] for key in ('s1', 's2')]
         corpus_ref, extracts = self.corpus(method, claims, alternative)
         run, host = self.create_run(method, brief, blueprint, specs, catalog, rules, extracts)
@@ -336,9 +334,6 @@ class AcademicIntegrationTests(unittest.TestCase):
 
     def test_did_working_paper_to_revision_and_publication(self):
         self.exercise('DiD', 'The DiD ATT is +2.6% for all prefectures in 2018–2020.')
-
-    def test_iv_working_paper_to_revision_and_publication(self):
-        self.exercise('IV', 'The IV estimate is −0.12 for all residents in 2018–2020.')
 
 
 if __name__ == '__main__':

@@ -33,8 +33,7 @@ export BSTINPUTS := $(CURDIR)/tex/paper:$(BSTINPUTS)
 help:
 	@echo "Run these targets from the repository root."
 	@echo "Verification and delivery"
-	@echo "check: generated entries, hook tests, JSON parsing and slop calibration"
-	@echo "check also runs the academic literature, revision and manuscript unittest suite."
+	@echo "check: generated entries and manifest, then every stage that misses the cache in one queue; the first failure prints its log"
 	@echo "check-plan: show cached and pending stages without running checks."
 	@echo "Isolated check: set CHECK_PIXI_MANIFEST to the existing pyproject.toml and CHECK_NLTK_DATA to a shared model cache."
 	@echo "Deno comes from the active Pixi environment. Set CHECK_DENO to select its executable."
@@ -150,9 +149,8 @@ check: SHELL := ./harness/promotion.py
 check:
 	@set -eu; mkdir -p "$(dir $(CHECK_RESULT))"; CHECK_RUN=$$(date +%s%N); export CHECK_RUN; \
 	result_file=$$(mktemp "$(CHECK_RESULT).XXXXXX"); trap 'rm -f -- "$$result_file"' EXIT; \
-	if python3 scripts/export_project.py --generate-entries >/dev/null && python3 scripts/export_project.py --generate-manifest >/dev/null \
-	  && python3 harness/check_cache.py warm \
-	  && python3 harness/check_cache.py run-misses; then \
+	if python3 scripts/export_project.py --generate-entries >/dev/null \
+	  && python3 harness/check_cache.py run; then \
 		result=0; printf '%s\n' 'make check: passed' > "$$result_file"; \
 	else \
 		result=$$?; printf 'make check: failed (exit %s)\n' "$$result" > "$$result_file"; \

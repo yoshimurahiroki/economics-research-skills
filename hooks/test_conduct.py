@@ -1,4 +1,4 @@
-"""Fixed cases for hooks/conduct.py: report structure, repository claims, receipts, conduct phrases, briefs."""
+"""Fixed cases for hooks/conduct.py: claims against receipts and the repository, conduct phrases, total scope, request detection, briefs."""
 import importlib.util
 import json
 import os
@@ -31,7 +31,7 @@ def repo():
 
 
 def receipt(root, *command):
-    args = command if command[:1] in (('--input',), ('--step',)) else ('--', *command)
+    args = command if command[:1] in (('--input',), ('--step',), ('--output',)) else ('--', *command)
     out = subprocess.run([sys.executable, str(HERE / 'conduct.py'), 'run', *args], cwd=root,
                          capture_output=True, text=True).stdout
     return out.strip().split('\n')[-1].split()[0]
@@ -74,34 +74,50 @@ def main():
     assert conduct.lint_report(report(head, good), root) == [], conduct.lint_report(report(head, good), root)
 
     cases = {
-        'UNKNOWN_COMMIT': report(head, good).replace(f'| {head} |', '| 1234abc |'),
+        'UNKNOWN_COMMIT': report(head, good, conclusion='取込処理を実装し、work に 1234abc でコミットしました。'),
         'UNKNOWN_RUN': report(head, 'run:00000000'),
         'RUN_EXIT': report(head, bad),
-        'ja-plain-in-report': report(head, good, conclusion=f'取込処理を実装し、work に {head} でコミットした。'),
-        'RUN_MISMATCH': report(head, good).replace('| 検査 | work |', '| make check | work |'),
-        'RUN_REQUIRED': report(head, f'{head}'),
-        'MISSING_PATH': report(head, good, extra_row='| 実装 | `src/absent.py` | 追加 | ' + head + ' |\n'),
-        'NO_EVIDENCE': report(head, good, extra_row='| 調査 | 文献 | 3件を読んだ | 文献メモ |\n'),
-        'SAVED_TIP': report(head, good).replace(f'`work` {head}', '`work` abcdef1'),
-        'REMAINING_ITEMS': report(head, good, remaining='2件\n- 監査361件 → 違反件数が確定する'),
-        'SECTIONS': report(head, good).replace('## 残り\n0件\n', ''),
-        'RESULT_EMPTY': report(head, good, conclusion=' ').replace('## 結論\n \n', '## 結論\n'),
-        'FINDINGS_EMPTY': report(head, good).replace('1件\n- L1：取込処理は1行を出力するので、仮説を支持します。', ''),
-        'FINDINGS_ITEMS': report(head, good).replace('1件\n- L1', '2件\n- L1'),
-        'DECISIONS_ITEMS': report(head, good).replace('## 判断を求める事項\n0件', '## 判断を求める事項\n1件'),
+        'RUN_MISMATCH': report(head, good).replace('| 検査 | work |', '| `make check` | work |'),
+        'RUN_REQUIRED': report(head, 'ログのメモ'),
+        'MISSING_PATH': report(head, good, extra_row='| 実装 | `src/absent.py` | 追加 | `src/absent.py` |\n'),
         'PUSH_CLAIM': report(head, good, conclusion=f'取込処理を実装し、{head} を push しました。'),
         'MAIN_CLAIM': report(head, good, conclusion=f'取込処理を実装し、{head} を main に統合しました。'),
     }
     for code, text in cases.items():
         assert code in codes(conduct.lint_report(text, root)), (code, conduct.lint_report(text, root))
 
+    produced = Path(os.environ['PLUGIN_DATA']) / 'produced.txt'
+    built = receipt(root, '--output', str(produced), '--', sys.executable, '-c',
+                    'import sys; open(sys.argv[1], "w").write("1")', str(produced))
+    assert not conduct.lint_report(f'集計の再構築は終了コード0でした。{built}', root)
+    produced.write_text('2')
+    assert 'RUN_OUTPUT' in codes(conduct.lint_report(f'集計の再構築は終了コード0でした。{built}', root))
+
+    # Removed format gates: a report without the six sections, empty ones, a changed table or a stale branch line passes.
+    compact = '最適価格は704円です。費用は600円で、利益は104円になります。'
+    assert conduct.lint_report(compact, root) == [], conduct.lint_report(compact, root)
+    assert conduct.lint_report(compact, root, repository=(root, 'work', head, {})) == []
+    shaped = report(head, good).replace('## 残り\n0件\n\n', '').replace('## 判断を求める事項\n0件\n', '')
+    shaped = shaped.replace('`work` ' + head + '、作業ツリー差分 0件', '`other` abcdef1、作業ツリー差分 9件')
+    assert conduct.lint_report(shaped, root) == [], conduct.lint_report(shaped, root)
+    plain = report(head, good, conclusion=f'取込処理を実装し、work に {head} でコミットした。')
+    assert not conduct.lint_report(plain, root), conduct.lint_report(plain, root)
+    assert not conduct.lint_report(report(head, good, remaining='1件\n- 統合の引継ぎ'), root)
+    (root / 'src/new.py').write_text('x = 1\n')
+    assert not conduct.lint_report(report(head, good, changes=7), root)
+    (root / 'src/new.py').unlink()
+    assert 'ja-read-calque' not in codes(conduct.prose_problems('市場が織り込む前提を読む。', genre='work_report'))
+    # Cited paths resolve from the report's directory and from the workspace root.
+    (root / 'reports').mkdir()
+    (root / 'reports/data.tsv').write_text('a\n')
+    cited = report(head, good, extra_row='| 集計 | `src/build.py` | 取得 | `../reports/data.tsv`, `reports/data.tsv`, [表](data.tsv) |\n')
+    assert 'MISSING_PATH' in codes(conduct.lint_report(cited, root))
+    assert not conduct.lint_report(cited, root, base=root / 'reports'), conduct.lint_report(cited, root, base=root / 'reports')
+    assert conduct.lint_report(report(head, good, extra_row='| 集計 | 件数 | 10/10件と関連する手順 | 10/10件と関連する手順 |\n'), root) == []
+
     observation = '集計表の対象数はA群で13人、B群で10人でした。B群を基準にするとA群は30%多くなります。'
     routine = report(head, good).replace('1件\n- L1：取込処理は1行を出力するので、仮説を支持します。', observation)
     assert not conduct.lint_report(routine, root)
-    counted_routine = routine.replace(observation, '1件\n- ' + observation)
-    assert not conduct.lint_report(counted_routine, root)
-    assert 'FINDINGS_ITEMS' in codes(conduct.lint_report(counted_routine.replace('1件\n- ', '2件\n- '), root))
-    assert not conduct.lint_report(routine.replace(observation, '1件\n' + observation), root)
     qualified = routine.replace(observation,
         '推定値は2円です。標本の選択が無作為という仮定の下で、母集団の平均差を表します。')
     assert not conduct.lint_report(qualified, root), conduct.lint_report(qualified, root)
@@ -111,12 +127,6 @@ def main():
         assert 'RESULT_OPENER' in codes(conduct.lint_report(text, root))
         result = conduct.stop(text, root, {'snapshot': conduct.snapshot(root), 'conduct': {'RESULT_OPENER': 2}})
         assert result['decision'] == 'block' and 'RESULT_OPENER' in result['reason']
-
-    (root / 'src/new.py').write_text('x = 1\n')
-    dirty = conduct.lint_report(report(head, good, changes=1), root)
-    assert 'UNCOMMITTED' in codes(dirty), dirty
-    assert 'SAVED_CHANGES' in codes(conduct.lint_report(report(head, good), root))
-    (root / 'src/new.py').unlink()
 
     sh(root, 'git', 'branch', 'main')
     sh(root, 'git', 'switch', '-qc', 'round4')
@@ -273,7 +283,7 @@ def main():
     assert first.get('decision') == 'block', first
     conduct.stop(message, root, state)
     third = conduct.stop(message, root, state)
-    assert 'decision' not in third and json.loads(third['systemMessage'])['status'] == 'recorded', third
+    assert 'decision' not in third and json.loads(third['systemMessage'])['status'] == 'released', third
     assert conduct.stop('最適価格は704円である。', root, {'start': time.time() + 60}) == {}
     assert conduct.stop('最適価格は704円である。', root, {'start': 0.0}) == {}
     assert conduct.stop('## 結論\n最適価格は704円です。', root, {'start': 0.0}) == {}
@@ -284,15 +294,24 @@ def main():
     assert not conduct.formal_report_requested('runtime/REPORT.md の形式を説明して？', root, question=True)
     assert not conduct.report_shaped('## 結論\n最適価格は704円です。')
     formal_state = {'original_prompt': 'runtime/REPORT.md の形式で返却してください。', 'start': 0.0}
-    assert 'SECTIONS' in codes(json.loads(conduct.stop('最適価格は704円です。', root, formal_state)['reason'])['problems'])
+    assert 'decision' not in conduct.stop('最適価格は704円です。', root, formal_state)
+    assert 'RUN_EXIT' in codes(json.loads(conduct.stop(f'検査は通過しました。{bad}', root, dict(formal_state, turn_start=0.0))['reason'])['problems'])
+    for negated in ('Do not write a formal work report; answer the question directly.',
+                    '正式な作業報告を作成しないでください。結論だけを返してください。',
+                    '「作業報告書を作成してください」という指示文を自然な英語に翻訳してください。',
+                    'Translate “write a work report” into Japanese.',
+                    '作業報告書の形式を説明してください。',
+                    '> Write a formal work report.\n\nこの依頼文を読んでください。'):
+        assert not conduct.formal_report_requested(negated, root), negated
+    assert conduct.formal_report_path('報告文を短くする。参考：作業報告書の形式は `examples/old.md`。', root) is None
+    assert conduct.formal_report_requested('正式な作業報告を作成してください。', root)
     changed_state = {'snapshot': conduct.snapshot(root), 'turn_start': time.time()}
     (root / 'src/build.py').write_text('print(3)\n')
     accepted = conduct.stop('取込処理を修正しました。', root, changed_state)
     assert accepted.get('decision') != 'block', accepted
     false_save = conduct.stop('取込処理をコミットしました。', root, changed_state)
     assert 'COMMIT_CLAIM' in codes(json.loads(false_save['reason'])['problems'])
-    false_count = conduct.stop('作業ツリー差分 0件です。', root, changed_state)
-    assert 'SAVED_CHANGES' in codes(json.loads(false_count['reason'])['problems'])
+    assert conduct.stop('作業ツリー差分 0件です。', root, changed_state).get('decision') != 'block'
     assert conduct.stop('Updated `src/build.py`.', root, changed_state).get('decision') != 'block'
     missing_output = conduct.stop('Created `missing.md`.', root, changed_state)
     assert 'MISSING_PATH' in codes(json.loads(missing_output['reason'])['problems'])
@@ -389,6 +408,21 @@ def main():
     assert conduct.scope_problems('全部確認しました。外した検査は20件中20件です。', root, {}) == []
     assert conduct.scope_problems('All checks were verified: 12/12.', root, {}) == []
     assert [p['code'] for p in conduct.scope_problems('All files were checked.', root, {})] == ['TOTAL_SCOPE_COVERAGE']
+    # R7 rests on what the message leaves open: counts, quotations, zero counts and resolved states do not.
+    for fine in ('未確認の項目は0件です。', '未確認の項目はありません。', 'There are no unverified items.',
+                 '「未確認」は分類名です。', '未確認だった40件を確認しました。', '「点検した範囲で」という表現を禁止する。',
+                 '20件中3件が不合格でした。', '2026/11/28 に確認しました。', '12件中12件を確認しました。'):
+        assert conduct.scope_problems(fine, root, {}) == [], (fine, conduct.scope_problems(fine, root, {}))
+        assert 'conduct-ja-unfinished_report' not in codes(conduct.prose_problems(fine)), fine
+    for open_ in ('確認済み: 8/12。', '12件中8件を確認しました。', '残り2件です。', '全部確認していません。',
+                  'I have not yet read the appendix.', 'The registry reads are unverified.'):
+        assert [p['code'] for p in conduct.scope_problems(open_, root, {})] == ['TOTAL_SCOPE_OPEN'], open_
+    assert [p['code'] for p in conduct.scope_problems('点検した範囲で問題はない。', root, {})] == ['TOTAL_SCOPE_OPEN']
+    assert [p['code'] for p in conduct.scope_problems('全部確認しました。日付は2026/11/28 です。', root, {})] == ['TOTAL_SCOPE_COVERAGE']
+    slop_actions = {rule['id']: rule['action'] for rule in slop.dictionary()['rules']}
+    slop_actions.update({rule['id']: rule['action'] for rule in conduct.conduct_rules()})
+    for sample in ('必要に応じて図を追加する。', '申し訳ありません。', '推定値は2円です。標本の選択が無作為という仮定の下で、母集団の平均差を表します。'):
+        assert all(slop_actions[hit['rule']] == 'flag' for hit in conduct.prose_problems(sample) if hit.get('rule') in slop_actions), sample
     state = {}
     blocked = [conduct.stop(deferred, root, state) for _ in range(conduct.MAX_SCOPE_RETURNS + 1)]
     assert [row.get('decision') for row in blocked[:-1]] == ['block'] * conduct.MAX_SCOPE_RETURNS
@@ -412,9 +446,11 @@ def main():
     assert idle['decision'] == 'block' and 'BRIEF_NOT_EXECUTED' in idle['reason'], idle
     assert conduct.stop('この作業には対応できません。', work, state)['decision'] == 'block'
     (work / 'reports').mkdir()
-    (work / 'reports/T1.md').write_text('## 結論\n済み\n', encoding='utf-8')
+    (work / 'reports/T1.md').write_text('## 結論\n検査は通過しました。run:00000000\n', encoding='utf-8')
     invalid_saved = conduct.brief_stop('報告を書きました。', work, state)
-    assert invalid_saved['decision'] == 'block' and 'SECTIONS' in codes(json.loads(invalid_saved['reason'])['problems'])
+    assert invalid_saved['decision'] == 'block' and 'UNKNOWN_RUN' in codes(json.loads(invalid_saved['reason'])['problems'])
+    (work / 'reports/T1.md').write_text('## 結論\n済み\n', encoding='utf-8')
+    assert conduct.brief_stop('報告を書きました。', work, state) is None
     (work / 'data.csv').write_text('group,count\nA,13\nB,10\n', encoding='utf-8')
     good_saved = '''## 結論
 A群の対象人数はB群を3人上回りました。

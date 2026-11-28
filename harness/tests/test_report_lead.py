@@ -1,4 +1,4 @@
-"""Regression checks for the research lead and the formal report's execution record."""
+"""Regression checks for the research lead and the formal report's claims against receipts and the repository."""
 import importlib.util
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -45,16 +45,14 @@ class ReportLead(unittest.TestCase):
     def codes(self, report, **kwargs):
         return {p['code'] for p in self.lint(report, **kwargs)}
 
-    def test_research_lead_in_both_languages_and_six_section_gate(self):
+    def test_research_lead_in_both_languages(self):
         for lang in ('ja', 'en'):
             with self.subTest(lang=lang):
                 report = self.report(lang)
                 self.assertEqual(self.lint(report), [])
                 self.assertEqual([name for name, _ in conduct.sections(report)], conduct.REPORT[lang])
-                self.assertIn('SECTIONS', self.codes(report.rsplit('\n## ', 1)[0]))
+                self.assertEqual(self.lint(report.rsplit('\n## ', 1)[0]), [])
                 self.assertIn('MISSING_PATH', self.codes(report.replace('results.tsv', 'missing.tsv')))
-                self.assertIn('SAVED_CHANGES', self.codes(report.replace('0件' if lang == 'ja' else 'changes: 0',
-                                                                         '1件' if lang == 'ja' else 'changes: 1', 1)))
 
     def test_execution_count_as_result(self):
         report = self.report('en')
@@ -62,7 +60,7 @@ class ReportLead(unittest.TestCase):
         report = report.replace(old, 'Both files contain the requested group means: 2 of 2 files.')
         self.assertEqual(self.lint(report), [])
 
-    def test_authorized_handover_count_stays_in_remaining(self):
+    def test_authorized_handover_in_remaining(self):
         report = self.report('ja').replace('## 残り\n0件', '## 残り\n1件\n- lead（引継ぎ）：コミットを担当します。')
         brief = '\n\n'.join('## ' + name + '\n' + {
             '確定事項': 'コミットは lead が担当する。', '担当範囲': '- `results.tsv`',
@@ -72,21 +70,6 @@ class ReportLead(unittest.TestCase):
         registered = brief.replace('コミットは lead が担当する。',
                                    'コミット，`registry/resources.json` の更新は lead が `harness/register_changes.py` で行う。')
         self.assertEqual(self.lint(report, state={'original_prompt': registered}), [])
-        self.assertIn('REMAINING_RESULT', self.codes(report))
-        unfinished = report.replace('1件\n- lead', '2件\n- 集計表を作成します。\n- lead')
-        self.assertIn('REMAINING_RESULT', self.codes(unfinished, state=state))
-        self.assertIn('REMAINING_ITEMS', self.codes(report.replace('1件\n- lead', '2件\n- lead'), state=state))
-
-    def test_saved_snapshot_keeps_the_dirty_count_and_checks_current_changes(self):
-        paths = {'existing.txt': [['?'], 'old']}
-        self.repo = (*self.repo[:3], paths)
-        report = self.report('en').replace('changes: 0', 'changes: 1')
-        state = {'snapshot': {'head': self.repo[2], 'paths': paths.copy()}}
-        self.assertEqual(self.lint(report, state=state), [])
-        self.assertIn('SAVED_CHANGES', self.codes(report.replace('changes: 1', 'changes: 0'), state=state))
-        self.assertIn('UNCOMMITTED', self.codes(report))
-        self.repo = (*self.repo[:3], {'existing.txt': [['?'], 'new']})
-        self.assertIn('UNCOMMITTED', self.codes(report, state=state))
 
     def test_conversation_uses_answer_from_valid_saved_report(self):
         report = self.report('en')

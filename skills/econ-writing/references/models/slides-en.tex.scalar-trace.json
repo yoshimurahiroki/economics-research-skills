@@ -1,6 +1,6 @@
 {
-  "body_sha256": "e85836ba52b140f858c1702e28af4e1fc56c882b2fed38da540d550ef0e4be1b",
-  "final_sha256": "0f3d0f43f5df85224a45bec9398f1b27d7538eff0135857733fae0890fab195c",
+  "body_sha256": "82be15918e6020ccec82956c7472c5e34e126b68c223598a5357e3853b5df772",
+  "final_sha256": "b9b9fecdf3459a09307d99c4060e598c8861bf741d5750f7bc5bdde37873c9bf",
   "occurrences": [
     {
       "alias": "slides-en_tex_n1",
@@ -2646,15 +2646,15 @@
         }
       ],
       "target": {
-        "end": 3739,
+        "end": 3770,
         "quote": "1.2",
-        "start": 3736
+        "start": 3767
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3739,
+        "end": 3770,
         "quote": "",
-        "start": 3739
+        "start": 3770
       },
       "value": "1.2"
     },
@@ -2678,15 +2678,15 @@
         }
       ],
       "target": {
-        "end": 3779,
+        "end": 3810,
         "quote": "18",
-        "start": 3777
+        "start": 3808
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3779,
+        "end": 3810,
         "quote": "",
-        "start": 3779
+        "start": 3810
       },
       "value": "18"
     },
@@ -2711,15 +2711,15 @@
         }
       ],
       "target": {
-        "end": 3799,
+        "end": 3830,
         "quote": "40\\%",
-        "start": 3795
+        "start": 3826
       },
       "unit": "percent",
       "unit_target": {
-        "end": 3799,
+        "end": 3830,
         "quote": "\\%",
-        "start": 3797
+        "start": 3828
       },
       "value": "40"
     },
@@ -2744,15 +2744,15 @@
         }
       ],
       "target": {
-        "end": 3832,
+        "end": 3863,
         "quote": "\\$10,000",
-        "start": 3824
+        "start": 3855
       },
       "unit": "dollars per year",
       "unit_target": {
-        "end": 3832,
+        "end": 3863,
         "quote": "",
-        "start": 3832
+        "start": 3863
       },
       "value": "10000"
     },
@@ -2776,15 +2776,15 @@
         }
       ],
       "target": {
-        "end": 4377,
+        "end": 4509,
         "quote": "16",
-        "start": 4375
+        "start": 4507
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4377,
+        "end": 4509,
         "quote": "",
-        "start": 4377
+        "start": 4509
       },
       "value": "16"
     },
@@ -2808,15 +2808,15 @@
         }
       ],
       "target": {
-        "end": 4419,
+        "end": 4551,
         "quote": "1",
-        "start": 4418
+        "start": 4550
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4419,
+        "end": 4551,
         "quote": "",
-        "start": 4419
+        "start": 4551
       },
       "value": "1"
     },
@@ -2840,15 +2840,15 @@
         }
       ],
       "target": {
-        "end": 4425,
+        "end": 4557,
         "quote": "1",
-        "start": 4424
+        "start": 4556
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4425,
+        "end": 4557,
         "quote": "",
-        "start": 4425
+        "start": 4557
       },
       "value": "1"
     },
@@ -2872,15 +2872,15 @@
         }
       ],
       "target": {
-        "end": 4449,
+        "end": 4581,
         "quote": "25",
-        "start": 4447
+        "start": 4579
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4449,
+        "end": 4581,
         "quote": "",
-        "start": 4449
+        "start": 4581
       },
       "value": "25"
     },
@@ -2904,15 +2904,15 @@
         }
       ],
       "target": {
-        "end": 4453,
+        "end": 4585,
         "quote": "0",
-        "start": 4452
+        "start": 4584
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4453,
+        "end": 4585,
         "quote": "",
-        "start": 4453
+        "start": 4585
       },
       "value": "0"
     },
@@ -2936,15 +2936,15 @@
         }
       ],
       "target": {
-        "end": 4455,
+        "end": 4587,
         "quote": "0",
-        "start": 4454
+        "start": 4586
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4455,
+        "end": 4587,
         "quote": "",
-        "start": 4455
+        "start": 4587
       },
       "value": "0"
     },
@@ -2968,15 +2968,15 @@
         }
       ],
       "target": {
-        "end": 4475,
+        "end": 4607,
         "quote": "420,170",
-        "start": 4468
+        "start": 4600
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4475,
+        "end": 4607,
         "quote": "",
-        "start": 4475
+        "start": 4607
       },
       "value": "420170"
     },
@@ -3000,15 +3000,15 @@
         }
       ],
       "target": {
-        "end": 4497,
+        "end": 4629,
         "quote": "15",
-        "start": 4495
+        "start": 4627
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4497,
+        "end": 4629,
         "quote": "",
-        "start": 4497
+        "start": 4629
       },
       "value": "15"
     },
@@ -3032,15 +3032,15 @@
         }
       ],
       "target": {
-        "end": 4503,
+        "end": 4635,
         "quote": "432",
-        "start": 4500
+        "start": 4632
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4503,
+        "end": 4635,
         "quote": "",
-        "start": 4503
+        "start": 4635
       },
       "value": "432"
     },
@@ -3064,15 +3064,15 @@
         }
       ],
       "target": {
-        "end": 4505,
+        "end": 4637,
         "quote": "0",
-        "start": 4504
+        "start": 4636
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4505,
+        "end": 4637,
         "quote": "",
-        "start": 4505
+        "start": 4637
       },
       "value": "0"
     },
@@ -3096,15 +3096,15 @@
         }
       ],
       "target": {
-        "end": 4525,
+        "end": 4657,
         "quote": "852,170",
-        "start": 4518
+        "start": 4650
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4525,
+        "end": 4657,
         "quote": "",
-        "start": 4525
+        "start": 4657
       },
       "value": "852170"
     },
@@ -3128,15 +3128,15 @@
         }
       ],
       "target": {
-        "end": 4557,
+        "end": 4689,
         "quote": "3",
-        "start": 4556
+        "start": 4688
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4557,
+        "end": 4689,
         "quote": "",
-        "start": 4557
+        "start": 4689
       },
       "value": "3"
     },
@@ -3160,15 +3160,15 @@
         }
       ],
       "target": {
-        "end": 4565,
+        "end": 4697,
         "quote": "426",
-        "start": 4562
+        "start": 4694
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4565,
+        "end": 4697,
         "quote": "",
-        "start": 4565
+        "start": 4697
       },
       "value": "426"
     },
@@ -3192,15 +3192,15 @@
         }
       ],
       "target": {
-        "end": 4569,
+        "end": 4701,
         "quote": "20",
-        "start": 4567
+        "start": 4699
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4569,
+        "end": 4701,
         "quote": "",
-        "start": 4569
+        "start": 4701
       },
       "value": "20"
     },
@@ -3224,15 +3224,15 @@
         }
       ],
       "target": {
-        "end": 4582,
+        "end": 4714,
         "quote": "426,190",
-        "start": 4575
+        "start": 4707
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4582,
+        "end": 4714,
         "quote": "",
-        "start": 4582
+        "start": 4714
       },
       "value": "426190"
     },
@@ -3256,15 +3256,15 @@
         }
       ],
       "target": {
-        "end": 4620,
+        "end": 4752,
         "quote": "426,190",
-        "start": 4613
+        "start": 4745
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4620,
+        "end": 4752,
         "quote": "",
-        "start": 4620
+        "start": 4752
       },
       "value": "426190"
     },
@@ -3288,15 +3288,15 @@
         }
       ],
       "target": {
-        "end": 4635,
+        "end": 4767,
         "quote": "18",
-        "start": 4633
+        "start": 4765
       },
       "unit": "years",
       "unit_target": {
-        "end": 4635,
+        "end": 4767,
         "quote": "",
-        "start": 4635
+        "start": 4767
       },
       "value": "18"
     },
@@ -3320,15 +3320,15 @@
         }
       ],
       "target": {
-        "end": 4657,
+        "end": 4789,
         "quote": "22",
-        "start": 4655
+        "start": 4787
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4657,
+        "end": 4789,
         "quote": "",
-        "start": 4657
+        "start": 4789
       },
       "value": "22"
     },
@@ -3352,15 +3352,15 @@
         }
       ],
       "target": {
-        "end": 4663,
+        "end": 4795,
         "quote": "1996",
-        "start": 4659
+        "start": 4791
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4663,
+        "end": 4795,
         "quote": "",
-        "start": 4663
+        "start": 4795
       },
       "value": "1996"
     },
@@ -3384,15 +3384,15 @@
         }
       ],
       "target": {
-        "end": 4690,
+        "end": 4822,
         "quote": "380",
-        "start": 4687
+        "start": 4819
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4690,
+        "end": 4822,
         "quote": "",
-        "start": 4690
+        "start": 4822
       },
       "value": "380"
     },
@@ -3416,15 +3416,15 @@
         }
       ],
       "target": {
-        "end": 4712,
+        "end": 4844,
         "quote": "210",
-        "start": 4709
+        "start": 4841
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4712,
+        "end": 4844,
         "quote": "",
-        "start": 4712
+        "start": 4844
       },
       "value": "210"
     },
@@ -3448,15 +3448,15 @@
         }
       ],
       "target": {
-        "end": 4715,
+        "end": 4847,
         "quote": "85",
-        "start": 4713
+        "start": 4845
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4715,
+        "end": 4847,
         "quote": "",
-        "start": 4715
+        "start": 4847
       },
       "value": "85"
     },
@@ -3480,15 +3480,15 @@
         }
       ],
       "target": {
-        "end": 4727,
+        "end": 4859,
         "quote": "18",
-        "start": 4725
+        "start": 4857
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4727,
+        "end": 4859,
         "quote": "",
-        "start": 4727
+        "start": 4859
       },
       "value": "18"
     },
@@ -3512,15 +3512,15 @@
         }
       ],
       "target": {
-        "end": 4797,
+        "end": 4929,
         "quote": "380",
-        "start": 4794
+        "start": 4926
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4797,
+        "end": 4929,
         "quote": "",
-        "start": 4797
+        "start": 4929
       },
       "value": "380"
     },
@@ -3544,15 +3544,15 @@
         }
       ],
       "target": {
-        "end": 4819,
+        "end": 4951,
         "quote": "642",
-        "start": 4816
+        "start": 4948
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4819,
+        "end": 4951,
         "quote": "",
-        "start": 4819
+        "start": 4951
       },
       "value": "642"
     },
@@ -3576,15 +3576,15 @@
         }
       ],
       "target": {
-        "end": 4822,
+        "end": 4954,
         "quote": "85",
-        "start": 4820
+        "start": 4952
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4822,
+        "end": 4954,
         "quote": "",
-        "start": 4822
+        "start": 4954
       },
       "value": "85"
     },
@@ -3608,47 +3608,47 @@
         }
       ],
       "target": {
-        "end": 4834,
+        "end": 4966,
         "quote": "18",
-        "start": 4832
+        "start": 4964
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4834,
+        "end": 4966,
         "quote": "",
-        "start": 4834
+        "start": 4966
       },
       "value": "18"
     },
     {
-      "alias": "slides-en_tex_n127",
+      "alias": "slides-en_tex_n78",
       "display": {
         "format": ".0f",
-        "quantity": "slides-en_tex_n127_constant"
+        "quantity": "slides-en_tex_n78_constant"
       },
-      "id": "slides-en_tex_n127-114",
-      "outcome": "slides-en.tex: Data: SSA records linked to criminal records, ages 18 to 38.",
+      "id": "slides-en_tex_n78-114",
+      "outcome": "slides-en.tex: \\subtitle{Youth removed from SSI at age 18}",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
-      "quantity_id": "slides-en_tex_n127_constant",
+      "quantity_id": "slides-en_tex_n78_constant",
       "rendered_unit": "",
       "rendered_value": "18",
       "sources": [
         {
           "document_id": "f9279ba29dff",
-          "locator": "slides-en.tex: numeric occurrence 127"
+          "locator": "slides-en.tex: numeric occurrence 78"
         }
       ],
       "target": {
-        "end": 5139,
+        "end": 5317,
         "quote": "18",
-        "start": 5137
+        "start": 5315
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5139,
+        "end": 5317,
         "quote": "",
-        "start": 5139
+        "start": 5317
       },
       "value": "18"
     },
@@ -3672,15 +3672,15 @@
         }
       ],
       "target": {
-        "end": 5145,
+        "end": 5323,
         "quote": "38",
-        "start": 5143
+        "start": 5321
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5145,
+        "end": 5323,
         "quote": "",
-        "start": 5145
+        "start": 5323
       },
       "value": "38"
     },
@@ -3704,15 +3704,15 @@
         }
       ],
       "target": {
-        "end": 5304,
+        "end": 5442,
         "quote": "18",
-        "start": 5302
+        "start": 5440
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5304,
+        "end": 5442,
         "quote": "",
-        "start": 5304
+        "start": 5442
       },
       "value": "18"
     },
@@ -3736,47 +3736,47 @@
         }
       ],
       "target": {
-        "end": 5525,
+        "end": 5663,
         "quote": "18",
-        "start": 5523
+        "start": 5661
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5525,
+        "end": 5663,
         "quote": "",
-        "start": 5525
+        "start": 5663
       },
       "value": "18"
     },
     {
-      "alias": "slides-en_tex_n130",
+      "alias": "slides-en_tex_n78",
       "display": {
         "format": ".0f",
-        "quantity": "slides-en_tex_n130_constant"
+        "quantity": "slides-en_tex_n78_constant"
       },
-      "id": "slides-en_tex_n130-118",
-      "outcome": "slides-en.tex: \\item Birth dates fixed each family’s assignment 18 years before reform.",
+      "id": "slides-en_tex_n78-118",
+      "outcome": "slides-en.tex: \\subtitle{Youth removed from SSI at age 18}",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
-      "quantity_id": "slides-en_tex_n130_constant",
+      "quantity_id": "slides-en_tex_n78_constant",
       "rendered_unit": "",
       "rendered_value": "18",
       "sources": [
         {
           "document_id": "f9279ba29dff",
-          "locator": "slides-en.tex: numeric occurrence 130"
+          "locator": "slides-en.tex: numeric occurrence 78"
         }
       ],
       "target": {
-        "end": 5620,
+        "end": 5758,
         "quote": "18",
-        "start": 5618
+        "start": 5756
       },
-      "unit": "years",
+      "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5620,
+        "end": 5758,
         "quote": "",
-        "start": 5620
+        "start": 5758
       },
       "value": "18"
     },
@@ -3800,15 +3800,15 @@
         }
       ],
       "target": {
-        "end": 5669,
+        "end": 5811,
         "quote": "6",
-        "start": 5668
+        "start": 5810
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5669,
+        "end": 5811,
         "quote": "",
-        "start": 5669
+        "start": 5811
       },
       "value": "6"
     },
@@ -3832,15 +3832,15 @@
         }
       ],
       "target": {
-        "end": 5711,
+        "end": 5853,
         "quote": "1",
-        "start": 5710
+        "start": 5852
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5711,
+        "end": 5853,
         "quote": "",
-        "start": 5711
+        "start": 5853
       },
       "value": "1"
     },
@@ -3864,15 +3864,15 @@
         }
       ],
       "target": {
-        "end": 5717,
+        "end": 5859,
         "quote": "1",
-        "start": 5716
+        "start": 5858
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5717,
+        "end": 5859,
         "quote": "",
-        "start": 5717
+        "start": 5859
       },
       "value": "1"
     },
@@ -3896,15 +3896,15 @@
         }
       ],
       "target": {
-        "end": 5745,
+        "end": 5887,
         "quote": "1.5",
-        "start": 5742
+        "start": 5884
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5745,
+        "end": 5887,
         "quote": "",
-        "start": 5745
+        "start": 5887
       },
       "value": "1.5"
     },
@@ -3928,15 +3928,15 @@
         }
       ],
       "target": {
-        "end": 5754,
+        "end": 5896,
         "quote": "0",
-        "start": 5753
+        "start": 5895
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5754,
+        "end": 5896,
         "quote": "",
-        "start": 5754
+        "start": 5896
       },
       "value": "0"
     },
@@ -3960,15 +3960,15 @@
         }
       ],
       "target": {
-        "end": 5756,
+        "end": 5898,
         "quote": "0",
-        "start": 5755
+        "start": 5897
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5756,
+        "end": 5898,
         "quote": "",
-        "start": 5756
+        "start": 5898
       },
       "value": "0"
     },
@@ -3992,15 +3992,15 @@
         }
       ],
       "target": {
-        "end": 5765,
+        "end": 5907,
         "quote": "620",
-        "start": 5762
+        "start": 5904
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5765,
+        "end": 5907,
         "quote": "",
-        "start": 5765
+        "start": 5907
       },
       "value": "620"
     },
@@ -4024,15 +4024,15 @@
         }
       ],
       "target": {
-        "end": 5767,
+        "end": 5909,
         "quote": "0",
-        "start": 5766
+        "start": 5908
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5767,
+        "end": 5909,
         "quote": "",
-        "start": 5767
+        "start": 5909
       },
       "value": "0"
     },
@@ -4056,15 +4056,15 @@
         }
       ],
       "target": {
-        "end": 5819,
+        "end": 5961,
         "quote": "1.5",
-        "start": 5816
+        "start": 5958
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5819,
+        "end": 5961,
         "quote": "",
-        "start": 5819
+        "start": 5961
       },
       "value": "1.5"
     },
@@ -4088,15 +4088,15 @@
         }
       ],
       "target": {
-        "end": 5828,
+        "end": 5970,
         "quote": "0",
-        "start": 5827
+        "start": 5969
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5828,
+        "end": 5970,
         "quote": "",
-        "start": 5828
+        "start": 5970
       },
       "value": "0"
     },
@@ -4120,15 +4120,15 @@
         }
       ],
       "target": {
-        "end": 5830,
+        "end": 5972,
         "quote": "0",
-        "start": 5829
+        "start": 5971
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5830,
+        "end": 5972,
         "quote": "",
-        "start": 5830
+        "start": 5972
       },
       "value": "0"
     },
@@ -4153,15 +4153,15 @@
         }
       ],
       "target": {
-        "end": 5841,
+        "end": 5983,
         "quote": "0,190",
-        "start": 5836
+        "start": 5978
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5841,
+        "end": 5983,
         "quote": "",
-        "start": 5841
+        "start": 5983
       },
       "value": "190"
     },
@@ -4185,15 +4185,15 @@
         }
       ],
       "target": {
-        "end": 5863,
+        "end": 6005,
         "quote": "90",
-        "start": 5861
+        "start": 6003
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5863,
+        "end": 6005,
         "quote": "",
-        "start": 5863
+        "start": 6005
       },
       "value": "90"
     },
@@ -4217,15 +4217,15 @@
         }
       ],
       "target": {
-        "end": 5872,
+        "end": 6014,
         "quote": "24",
-        "start": 5870
+        "start": 6012
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5872,
+        "end": 6014,
         "quote": "",
-        "start": 5872
+        "start": 6014
       },
       "value": "24"
     },
@@ -4249,15 +4249,15 @@
         }
       ],
       "target": {
-        "end": 5875,
+        "end": 6017,
         "quote": "95",
-        "start": 5873
+        "start": 6015
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5875,
+        "end": 6017,
         "quote": "",
-        "start": 5875
+        "start": 6017
       },
       "value": "95"
     },
@@ -4281,15 +4281,15 @@
         }
       ],
       "target": {
-        "end": 5891,
+        "end": 6033,
         "quote": "18",
-        "start": 5889
+        "start": 6031
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5891,
+        "end": 6033,
         "quote": "",
-        "start": 5891
+        "start": 6033
       },
       "value": "18"
     },
@@ -4313,15 +4313,15 @@
         }
       ],
       "target": {
-        "end": 5924,
+        "end": 6066,
         "quote": "5",
-        "start": 5923
+        "start": 6065
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5924,
+        "end": 6066,
         "quote": "",
-        "start": 5924
+        "start": 6066
       },
       "value": "5"
     },
@@ -4345,15 +4345,15 @@
         }
       ],
       "target": {
-        "end": 5931,
+        "end": 6073,
         "quote": "10",
-        "start": 5929
+        "start": 6071
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5931,
+        "end": 6073,
         "quote": "",
-        "start": 5931
+        "start": 6073
       },
       "value": "10"
     },
@@ -4377,15 +4377,15 @@
         }
       ],
       "target": {
-        "end": 5934,
+        "end": 6076,
         "quote": "20",
-        "start": 5932
+        "start": 6074
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5934,
+        "end": 6076,
         "quote": "",
-        "start": 5934
+        "start": 6076
       },
       "value": "20"
     },
@@ -4409,15 +4409,15 @@
         }
       ],
       "target": {
-        "end": 5943,
+        "end": 6085,
         "quote": "300",
-        "start": 5940
+        "start": 6082
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5943,
+        "end": 6085,
         "quote": "",
-        "start": 5943
+        "start": 6085
       },
       "value": "300"
     },
@@ -4441,15 +4441,15 @@
         }
       ],
       "target": {
-        "end": 5946,
+        "end": 6088,
         "quote": "20",
-        "start": 5944
+        "start": 6086
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5946,
+        "end": 6088,
         "quote": "",
-        "start": 5946
+        "start": 6088
       },
       "value": "20"
     },
@@ -4473,15 +4473,15 @@
         }
       ],
       "target": {
-        "end": 5978,
+        "end": 6120,
         "quote": "5",
-        "start": 5977
+        "start": 6119
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5978,
+        "end": 6120,
         "quote": "",
-        "start": 5978
+        "start": 6120
       },
       "value": "5"
     },
@@ -4505,15 +4505,15 @@
         }
       ],
       "target": {
-        "end": 5990,
+        "end": 6132,
         "quote": "320,128",
-        "start": 5983
+        "start": 6125
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5990,
+        "end": 6132,
         "quote": "",
-        "start": 5990
+        "start": 6132
       },
       "value": "320128"
     },
@@ -4537,15 +4537,15 @@
         }
       ],
       "target": {
-        "end": 6003,
+        "end": 6145,
         "quote": "610,128",
-        "start": 5996
+        "start": 6138
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 6003,
+        "end": 6145,
         "quote": "",
-        "start": 6003
+        "start": 6145
       },
       "value": "610128"
     },
@@ -4569,15 +4569,15 @@
         }
       ],
       "target": {
-        "end": 6044,
+        "end": 6186,
         "quote": "1.5",
-        "start": 6041
+        "start": 6183
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 6044,
+        "end": 6186,
         "quote": "",
-        "start": 6044
+        "start": 6186
       },
       "value": "1.5"
     },
@@ -4601,15 +4601,15 @@
         }
       ],
       "target": {
-        "end": 6052,
+        "end": 6194,
         "quote": "310",
-        "start": 6049
+        "start": 6191
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 6052,
+        "end": 6194,
         "quote": "",
-        "start": 6052
+        "start": 6194
       },
       "value": "310"
     },
@@ -4633,15 +4633,15 @@
         }
       ],
       "target": {
-        "end": 6054,
+        "end": 6196,
         "quote": "0",
-        "start": 6053
+        "start": 6195
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 6054,
+        "end": 6196,
         "quote": "",
-        "start": 6054
+        "start": 6196
       },
       "value": "0"
     },
@@ -4665,15 +4665,15 @@
         }
       ],
       "target": {
-        "end": 6067,
+        "end": 6209,
         "quote": "310,180",
-        "start": 6060
+        "start": 6202
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 6067,
+        "end": 6209,
         "quote": "",
-        "start": 6067
+        "start": 6209
       },
       "value": "310180"
     },
@@ -4697,15 +4697,15 @@
         }
       ],
       "target": {
-        "end": 6101,
+        "end": 6243,
         "quote": "2.5",
-        "start": 6098
+        "start": 6240
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 6101,
+        "end": 6243,
         "quote": "",
-        "start": 6101
+        "start": 6243
       },
       "value": "2.5"
     },
@@ -4729,15 +4729,15 @@
         }
       ],
       "target": {
-        "end": 6112,
+        "end": 6254,
         "quote": "330",
-        "start": 6109
+        "start": 6251
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 6112,
+        "end": 6254,
         "quote": "",
-        "start": 6112
+        "start": 6254
       },
       "value": "330"
     },
@@ -4761,15 +4761,15 @@
         }
       ],
       "target": {
-        "end": 6115,
+        "end": 6257,
         "quote": "30",
-        "start": 6113
+        "start": 6255
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 6115,
+        "end": 6257,
         "quote": "",
-        "start": 6115
+        "start": 6257
       },
       "value": "30"
     },
@@ -4793,15 +4793,15 @@
         }
       ],
       "target": {
-        "end": 6128,
+        "end": 6270,
         "quote": "330,118",
-        "start": 6121
+        "start": 6263
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 6128,
+        "end": 6270,
         "quote": "",
-        "start": 6128
+        "start": 6270
       },
       "value": "330118"
     },
@@ -4825,15 +4825,15 @@
         }
       ],
       "target": {
-        "end": 6162,
+        "end": 6304,
         "quote": "340",
-        "start": 6159
+        "start": 6301
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 6162,
+        "end": 6304,
         "quote": "",
-        "start": 6162
+        "start": 6304
       },
       "value": "340"
     },
@@ -4857,15 +4857,15 @@
         }
       ],
       "target": {
-        "end": 6165,
+        "end": 6307,
         "quote": "74",
-        "start": 6163
+        "start": 6305
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 6165,
+        "end": 6307,
         "quote": "",
-        "start": 6165
+        "start": 6307
       },
       "value": "74"
     },
@@ -4890,15 +4890,15 @@
         }
       ],
       "target": {
-        "end": 6188,
+        "end": 6330,
         "quote": "36 points",
-        "start": 6179
+        "start": 6321
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 6188,
+        "end": 6330,
         "quote": " points",
-        "start": 6181
+        "start": 6323
       },
       "value": "36"
     },
@@ -4922,15 +4922,15 @@
         }
       ],
       "target": {
-        "end": 6276,
+        "end": 6418,
         "quote": "20",
-        "start": 6274
+        "start": 6416
       },
       "unit": "percent",
       "unit_target": {
-        "end": 6276,
+        "end": 6418,
         "quote": "",
-        "start": 6276
+        "start": 6418
       },
       "value": "20"
     },
@@ -4955,47 +4955,47 @@
         }
       ],
       "target": {
-        "end": 6548,
+        "end": 6690,
         "quote": "20\\%",
-        "start": 6544
+        "start": 6686
       },
       "unit": "percent",
       "unit_target": {
-        "end": 6548,
+        "end": 6690,
         "quote": "\\%",
-        "start": 6546
+        "start": 6688
       },
       "value": "20"
     },
     {
-      "alias": "slides-en_tex_n91",
+      "alias": "slides-en_tex_n39",
       "display": {
         "format": ".0f",
-        "quantity": "slides-en_tex_n91_constant"
+        "quantity": "slides-en_tex_n39_constant"
       },
-      "id": "slides-en_tex_n91-156",
-      "outcome": "slides-en.tex: \\erstiles{+20\\%}{criminal charges over 20 years}{+60\\%}{annual incarceration}{84\\%}{of savings offset}",
+      "id": "slides-en_tex_n39-156",
+      "outcome": "slides-en.tex: \\DeclareMathSizes{28}{28}{20}{14}",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
-      "quantity_id": "slides-en_tex_n91_constant",
+      "quantity_id": "slides-en_tex_n39_constant",
       "rendered_unit": "",
       "rendered_value": "20",
       "sources": [
         {
           "document_id": "f9279ba29dff",
-          "locator": "slides-en.tex: numeric occurrence 91"
+          "locator": "slides-en.tex: numeric occurrence 39"
         }
       ],
       "target": {
-        "end": 6556,
+        "end": 6698,
         "quote": "20",
-        "start": 6554
+        "start": 6696
       },
-      "unit": "years",
+      "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 6556,
+        "end": 6698,
         "quote": "",
-        "start": 6556
+        "start": 6698
       },
       "value": "20"
     },
@@ -5019,15 +5019,15 @@
         }
       ],
       "target": {
-        "end": 6597,
+        "end": 6739,
         "quote": "2.04",
-        "start": 6593
+        "start": 6735
       },
       "unit": "charges per person",
       "unit_target": {
-        "end": 6597,
+        "end": 6739,
         "quote": "",
-        "start": 6597
+        "start": 6739
       },
       "value": "2.04"
     },
@@ -5051,17 +5051,50 @@
         }
       ],
       "target": {
-        "end": 6605,
+        "end": 6747,
         "quote": "2.50",
-        "start": 6601
+        "start": 6743
       },
       "unit": "charges per person",
       "unit_target": {
-        "end": 6605,
+        "end": 6747,
         "quote": "",
-        "start": 6605
+        "start": 6747
       },
       "value": "2.50"
+    },
+    {
+      "alias": "slides-en_tex_n166",
+      "display": {
+        "format": ".0f",
+        "quantity": "incarceration_increase",
+        "suffix": "\\%"
+      },
+      "id": "slides-en_tex_n166-159",
+      "outcome": "Relative increase in annual incarceration",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_increase",
+      "rendered_unit": "\\%",
+      "rendered_value": "60",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "slides-en.tex: numeric occurrence 166"
+        }
+      ],
+      "target": {
+        "end": 6812,
+        "quote": "60\\%",
+        "start": 6808
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 6812,
+        "quote": "\\%",
+        "start": 6810
+      },
+      "value": "60"
     },
     {
       "alias": "title_incarceration_increase",
@@ -5069,7 +5102,7 @@
         "format": ".0f",
         "quantity": "incarceration_increase"
       },
-      "id": "title_incarceration_increase-159",
+      "id": "title_incarceration_increase-160",
       "outcome": "Relative increase in annual incarceration",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5083,15 +5116,15 @@
         }
       ],
       "target": {
-        "end": 6677,
+        "end": 6884,
         "quote": "60",
-        "start": 6675
+        "start": 6882
       },
       "unit": "percent",
       "unit_target": {
-        "end": 6677,
+        "end": 6884,
         "quote": "",
-        "start": 6677
+        "start": 6884
       },
       "value": "60"
     },
@@ -5101,7 +5134,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n168_constant"
       },
-      "id": "slides-en_tex_n168-160",
+      "id": "slides-en_tex_n168-161",
       "outcome": "slides-en.tex: \\begin{tikzpicture}[x=1bp,y=1bp]",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5115,15 +5148,15 @@
         }
       ],
       "target": {
-        "end": 7245,
+        "end": 7452,
         "quote": "1",
-        "start": 7244
+        "start": 7451
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7245,
+        "end": 7452,
         "quote": "",
-        "start": 7245
+        "start": 7452
       },
       "value": "1"
     },
@@ -5133,7 +5166,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n169_constant"
       },
-      "id": "slides-en_tex_n169-161",
+      "id": "slides-en_tex_n169-162",
       "outcome": "slides-en.tex: \\begin{tikzpicture}[x=1bp,y=1bp]",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5147,15 +5180,15 @@
         }
       ],
       "target": {
-        "end": 7251,
+        "end": 7458,
         "quote": "1",
-        "start": 7250
+        "start": 7457
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7251,
+        "end": 7458,
         "quote": "",
-        "start": 7251
+        "start": 7458
       },
       "value": "1"
     },
@@ -5165,7 +5198,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n170_constant"
       },
-      "id": "slides-en_tex_n170-162",
+      "id": "slides-en_tex_n170-163",
       "outcome": "slides-en.tex: \\foreach \\g/\\lab/\\c/\\t/\\cl/\\tl in {0/All/4.7/7.6/4.7\\%/7.6\\%,250/Men/7.2/10.8/7.2\\%/10.8\\%,500/Women/0.7/2.4/0.7\\%/2.4\\%}{",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5179,15 +5212,15 @@
         }
       ],
       "target": {
-        "end": 7295,
+        "end": 7502,
         "quote": "0",
-        "start": 7294
+        "start": 7501
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7295,
+        "end": 7502,
         "quote": "",
-        "start": 7295
+        "start": 7502
       },
       "value": "0"
     },
@@ -5197,7 +5230,7 @@
         "format": ".1f",
         "quantity": "incarceration_kept"
       },
-      "id": "slides-en_tex_n171-163",
+      "id": "slides-en_tex_n171-164",
       "outcome": "incarceration kept",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5211,15 +5244,15 @@
         }
       ],
       "target": {
-        "end": 7303,
+        "end": 7510,
         "quote": "4.7",
-        "start": 7300
+        "start": 7507
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 7303,
+        "end": 7510,
         "quote": "",
-        "start": 7303
+        "start": 7510
       },
       "value": "4.7"
     },
@@ -5229,7 +5262,7 @@
         "format": ".1f",
         "quantity": "incarceration_removed"
       },
-      "id": "slides-en_tex_n172-164",
+      "id": "slides-en_tex_n172-165",
       "outcome": "incarceration removed",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5243,15 +5276,15 @@
         }
       ],
       "target": {
-        "end": 7307,
+        "end": 7514,
         "quote": "7.6",
-        "start": 7304
+        "start": 7511
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 7307,
+        "end": 7514,
         "quote": "",
-        "start": 7307
+        "start": 7514
       },
       "value": "7.6"
     },
@@ -5262,7 +5295,7 @@
         "quantity": "incarceration_kept",
         "suffix": "\\%"
       },
-      "id": "slides-en_tex_n173-165",
+      "id": "slides-en_tex_n173-166",
       "outcome": "incarceration kept",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5276,15 +5309,15 @@
         }
       ],
       "target": {
-        "end": 7313,
+        "end": 7520,
         "quote": "4.7\\%",
-        "start": 7308
+        "start": 7515
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 7313,
+        "end": 7520,
         "quote": "\\%",
-        "start": 7311
+        "start": 7518
       },
       "value": "4.7"
     },
@@ -5295,7 +5328,7 @@
         "quantity": "incarceration_removed",
         "suffix": "\\%"
       },
-      "id": "slides-en_tex_n174-166",
+      "id": "slides-en_tex_n174-167",
       "outcome": "incarceration removed",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5309,15 +5342,15 @@
         }
       ],
       "target": {
-        "end": 7319,
+        "end": 7526,
         "quote": "7.6\\%",
-        "start": 7314
+        "start": 7521
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 7319,
+        "end": 7526,
         "quote": "\\%",
-        "start": 7317
+        "start": 7524
       },
       "value": "7.6"
     },
@@ -5327,7 +5360,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n175_constant"
       },
-      "id": "slides-en_tex_n175-167",
+      "id": "slides-en_tex_n175-168",
       "outcome": "slides-en.tex: \\foreach \\g/\\lab/\\c/\\t/\\cl/\\tl in {0/All/4.7/7.6/4.7\\%/7.6\\%,250/Men/7.2/10.8/7.2\\%/10.8\\%,500/Women/0.7/2.4/0.7\\%/2.4\\%}{",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5341,15 +5374,15 @@
         }
       ],
       "target": {
-        "end": 7323,
+        "end": 7530,
         "quote": "250",
-        "start": 7320
+        "start": 7527
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7323,
+        "end": 7530,
         "quote": "",
-        "start": 7323
+        "start": 7530
       },
       "value": "250"
     },
@@ -5359,7 +5392,7 @@
         "format": ".1f",
         "quantity": "men_incarceration_kept"
       },
-      "id": "slides-en_tex_n176-168",
+      "id": "slides-en_tex_n176-169",
       "outcome": "men incarceration kept",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5373,15 +5406,15 @@
         }
       ],
       "target": {
-        "end": 7331,
+        "end": 7538,
         "quote": "7.2",
-        "start": 7328
+        "start": 7535
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 7331,
+        "end": 7538,
         "quote": "",
-        "start": 7331
+        "start": 7538
       },
       "value": "7.2"
     },
@@ -5391,7 +5424,7 @@
         "format": ".1f",
         "quantity": "men_incarceration_removed"
       },
-      "id": "slides-en_tex_n177-169",
+      "id": "slides-en_tex_n177-170",
       "outcome": "men incarceration removed",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5405,15 +5438,15 @@
         }
       ],
       "target": {
-        "end": 7336,
+        "end": 7543,
         "quote": "10.8",
-        "start": 7332
+        "start": 7539
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 7336,
+        "end": 7543,
         "quote": "",
-        "start": 7336
+        "start": 7543
       },
       "value": "10.8"
     },
@@ -5424,7 +5457,7 @@
         "quantity": "men_incarceration_kept",
         "suffix": "\\%"
       },
-      "id": "slides-en_tex_n178-170",
+      "id": "slides-en_tex_n178-171",
       "outcome": "men incarceration kept",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5438,15 +5471,15 @@
         }
       ],
       "target": {
-        "end": 7342,
+        "end": 7549,
         "quote": "7.2\\%",
-        "start": 7337
+        "start": 7544
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 7342,
+        "end": 7549,
         "quote": "\\%",
-        "start": 7340
+        "start": 7547
       },
       "value": "7.2"
     },
@@ -5457,7 +5490,7 @@
         "quantity": "men_incarceration_removed",
         "suffix": "\\%"
       },
-      "id": "slides-en_tex_n179-171",
+      "id": "slides-en_tex_n179-172",
       "outcome": "men incarceration removed",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5471,15 +5504,15 @@
         }
       ],
       "target": {
-        "end": 7349,
+        "end": 7556,
         "quote": "10.8\\%",
-        "start": 7343
+        "start": 7550
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 7349,
+        "end": 7556,
         "quote": "\\%",
-        "start": 7347
+        "start": 7554
       },
       "value": "10.8"
     },
@@ -5489,7 +5522,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n180_constant"
       },
-      "id": "slides-en_tex_n180-172",
+      "id": "slides-en_tex_n180-173",
       "outcome": "slides-en.tex: \\foreach \\g/\\lab/\\c/\\t/\\cl/\\tl in {0/All/4.7/7.6/4.7\\%/7.6\\%,250/Men/7.2/10.8/7.2\\%/10.8\\%,500/Women/0.7/2.4/0.7\\%/2.4\\%}{",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5503,15 +5536,15 @@
         }
       ],
       "target": {
-        "end": 7353,
+        "end": 7560,
         "quote": "500",
-        "start": 7350
+        "start": 7557
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7353,
+        "end": 7560,
         "quote": "",
-        "start": 7353
+        "start": 7560
       },
       "value": "500"
     },
@@ -5521,7 +5554,7 @@
         "format": ".1f",
         "quantity": "women_incarceration_kept"
       },
-      "id": "slides-en_tex_n181-173",
+      "id": "slides-en_tex_n181-174",
       "outcome": "women incarceration kept",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5535,15 +5568,15 @@
         }
       ],
       "target": {
-        "end": 7363,
+        "end": 7570,
         "quote": "0.7",
-        "start": 7360
+        "start": 7567
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 7363,
+        "end": 7570,
         "quote": "",
-        "start": 7363
+        "start": 7570
       },
       "value": "0.7"
     },
@@ -5553,7 +5586,7 @@
         "format": ".1f",
         "quantity": "women_incarceration_removed"
       },
-      "id": "slides-en_tex_n182-174",
+      "id": "slides-en_tex_n182-175",
       "outcome": "women incarceration removed",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5567,15 +5600,15 @@
         }
       ],
       "target": {
-        "end": 7367,
+        "end": 7574,
         "quote": "2.4",
-        "start": 7364
+        "start": 7571
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 7367,
+        "end": 7574,
         "quote": "",
-        "start": 7367
+        "start": 7574
       },
       "value": "2.4"
     },
@@ -5586,7 +5619,7 @@
         "quantity": "women_incarceration_kept",
         "suffix": "\\%"
       },
-      "id": "slides-en_tex_n183-175",
+      "id": "slides-en_tex_n183-176",
       "outcome": "women incarceration kept",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5600,15 +5633,15 @@
         }
       ],
       "target": {
-        "end": 7373,
+        "end": 7580,
         "quote": "0.7\\%",
-        "start": 7368
+        "start": 7575
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 7373,
+        "end": 7580,
         "quote": "\\%",
-        "start": 7371
+        "start": 7578
       },
       "value": "0.7"
     },
@@ -5619,7 +5652,7 @@
         "quantity": "women_incarceration_removed",
         "suffix": "\\%"
       },
-      "id": "slides-en_tex_n184-176",
+      "id": "slides-en_tex_n184-177",
       "outcome": "women incarceration removed",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5633,15 +5666,15 @@
         }
       ],
       "target": {
-        "end": 7379,
+        "end": 7586,
         "quote": "2.4\\%",
-        "start": 7374
+        "start": 7581
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 7379,
+        "end": 7586,
         "quote": "\\%",
-        "start": 7377
+        "start": 7584
       },
       "value": "2.4"
     },
@@ -5651,7 +5684,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n185_constant"
       },
-      "id": "slides-en_tex_n185-177",
+      "id": "slides-en_tex_n185-178",
       "outcome": "slides-en.tex: \\fill[Control] (\\g,0) rectangle ++(90,{\\c*18});",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5665,15 +5698,15 @@
         }
       ],
       "target": {
-        "end": 7408,
+        "end": 7615,
         "quote": "0",
-        "start": 7407
+        "start": 7614
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7408,
+        "end": 7615,
         "quote": "",
-        "start": 7408
+        "start": 7615
       },
       "value": "0"
     },
@@ -5683,7 +5716,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n186_constant"
       },
-      "id": "slides-en_tex_n186-178",
+      "id": "slides-en_tex_n186-179",
       "outcome": "slides-en.tex: \\fill[Control] (\\g,0) rectangle ++(90,{\\c*18});",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5697,15 +5730,15 @@
         }
       ],
       "target": {
-        "end": 7425,
+        "end": 7632,
         "quote": "90",
-        "start": 7423
+        "start": 7630
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7425,
+        "end": 7632,
         "quote": "",
-        "start": 7425
+        "start": 7632
       },
       "value": "90"
     },
@@ -5715,7 +5748,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n187_constant"
       },
-      "id": "slides-en_tex_n187-179",
+      "id": "slides-en_tex_n187-180",
       "outcome": "slides-en.tex: \\fill[Control] (\\g,0) rectangle ++(90,{\\c*18});",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5729,15 +5762,15 @@
         }
       ],
       "target": {
-        "end": 7432,
+        "end": 7639,
         "quote": "18",
-        "start": 7430
+        "start": 7637
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7432,
+        "end": 7639,
         "quote": "",
-        "start": 7432
+        "start": 7639
       },
       "value": "18"
     },
@@ -5747,7 +5780,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n188_constant"
       },
-      "id": "slides-en_tex_n188-180",
+      "id": "slides-en_tex_n188-181",
       "outcome": "slides-en.tex: \\fill[Waseda] (\\g+100,0) rectangle ++(90,{\\t*18});",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5761,15 +5794,15 @@
         }
       ],
       "target": {
-        "end": 7463,
+        "end": 7670,
         "quote": "100",
-        "start": 7460
+        "start": 7667
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7463,
+        "end": 7670,
         "quote": "",
-        "start": 7463
+        "start": 7670
       },
       "value": "100"
     },
@@ -5779,7 +5812,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n189_constant"
       },
-      "id": "slides-en_tex_n189-181",
+      "id": "slides-en_tex_n189-182",
       "outcome": "slides-en.tex: \\fill[Waseda] (\\g+100,0) rectangle ++(90,{\\t*18});",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5793,15 +5826,15 @@
         }
       ],
       "target": {
-        "end": 7465,
+        "end": 7672,
         "quote": "0",
-        "start": 7464
+        "start": 7671
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7465,
+        "end": 7672,
         "quote": "",
-        "start": 7465
+        "start": 7672
       },
       "value": "0"
     },
@@ -5811,7 +5844,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n190_constant"
       },
-      "id": "slides-en_tex_n190-182",
+      "id": "slides-en_tex_n190-183",
       "outcome": "slides-en.tex: \\fill[Waseda] (\\g+100,0) rectangle ++(90,{\\t*18});",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5825,15 +5858,15 @@
         }
       ],
       "target": {
-        "end": 7482,
+        "end": 7689,
         "quote": "90",
-        "start": 7480
+        "start": 7687
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7482,
+        "end": 7689,
         "quote": "",
-        "start": 7482
+        "start": 7689
       },
       "value": "90"
     },
@@ -5843,7 +5876,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n191_constant"
       },
-      "id": "slides-en_tex_n191-183",
+      "id": "slides-en_tex_n191-184",
       "outcome": "slides-en.tex: \\fill[Waseda] (\\g+100,0) rectangle ++(90,{\\t*18});",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5857,15 +5890,15 @@
         }
       ],
       "target": {
-        "end": 7489,
+        "end": 7696,
         "quote": "18",
-        "start": 7487
+        "start": 7694
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7489,
+        "end": 7696,
         "quote": "",
-        "start": 7489
+        "start": 7696
       },
       "value": "18"
     },
@@ -5875,7 +5908,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n192_constant"
       },
-      "id": "slides-en_tex_n192-184",
+      "id": "slides-en_tex_n192-185",
       "outcome": "slides-en.tex: \\node[above] at (\\g+45,{\\c*18}) {\\cl};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5889,15 +5922,15 @@
         }
       ],
       "target": {
-        "end": 7521,
+        "end": 7728,
         "quote": "45",
-        "start": 7519
+        "start": 7726
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7521,
+        "end": 7728,
         "quote": "",
-        "start": 7521
+        "start": 7728
       },
       "value": "45"
     },
@@ -5907,7 +5940,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n193_constant"
       },
-      "id": "slides-en_tex_n193-185",
+      "id": "slides-en_tex_n193-186",
       "outcome": "slides-en.tex: \\node[above] at (\\g+45,{\\c*18}) {\\cl};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5921,15 +5954,15 @@
         }
       ],
       "target": {
-        "end": 7528,
+        "end": 7735,
         "quote": "18",
-        "start": 7526
+        "start": 7733
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7528,
+        "end": 7735,
         "quote": "",
-        "start": 7528
+        "start": 7735
       },
       "value": "18"
     },
@@ -5939,7 +5972,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n194_constant"
       },
-      "id": "slides-en_tex_n194-186",
+      "id": "slides-en_tex_n194-187",
       "outcome": "slides-en.tex: \\node[above] at (\\g+145,{\\t*18}) {\\tl};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5953,15 +5986,15 @@
         }
       ],
       "target": {
-        "end": 7567,
+        "end": 7774,
         "quote": "145",
-        "start": 7564
+        "start": 7771
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7567,
+        "end": 7774,
         "quote": "",
-        "start": 7567
+        "start": 7774
       },
       "value": "145"
     },
@@ -5971,7 +6004,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n195_constant"
       },
-      "id": "slides-en_tex_n195-187",
+      "id": "slides-en_tex_n195-188",
       "outcome": "slides-en.tex: \\node[above] at (\\g+145,{\\t*18}) {\\tl};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -5985,15 +6018,15 @@
         }
       ],
       "target": {
-        "end": 7574,
+        "end": 7781,
         "quote": "18",
-        "start": 7572
+        "start": 7779
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7574,
+        "end": 7781,
         "quote": "",
-        "start": 7574
+        "start": 7781
       },
       "value": "18"
     },
@@ -6003,7 +6036,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n196_constant"
       },
-      "id": "slides-en_tex_n196-188",
+      "id": "slides-en_tex_n196-189",
       "outcome": "slides-en.tex: \\node[below] at (\\g+95,-4) {\\lab};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6017,15 +6050,15 @@
         }
       ],
       "target": {
-        "end": 7612,
+        "end": 7819,
         "quote": "95",
-        "start": 7610
+        "start": 7817
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7612,
+        "end": 7819,
         "quote": "",
-        "start": 7612
+        "start": 7819
       },
       "value": "95"
     },
@@ -6035,7 +6068,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n197_constant"
       },
-      "id": "slides-en_tex_n197-189",
+      "id": "slides-en_tex_n197-190",
       "outcome": "slides-en.tex: \\node[below] at (\\g+95,-4) {\\lab};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6049,15 +6082,15 @@
         }
       ],
       "target": {
-        "end": 7615,
+        "end": 7822,
         "quote": "4",
-        "start": 7614
+        "start": 7821
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7615,
+        "end": 7822,
         "quote": "",
-        "start": 7615
+        "start": 7822
       },
       "value": "4"
     },
@@ -6067,7 +6100,7 @@
         "format": ".1f",
         "quantity": "slides-en_tex_n198_constant"
       },
-      "id": "slides-en_tex_n198-190",
+      "id": "slides-en_tex_n198-191",
       "outcome": "slides-en.tex: \\draw[line width=1.5bp] (-20,0) -- (710,0);",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6081,15 +6114,15 @@
         }
       ],
       "target": {
-        "end": 7655,
+        "end": 7862,
         "quote": "1.5",
-        "start": 7652
+        "start": 7859
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7655,
+        "end": 7862,
         "quote": "",
-        "start": 7655
+        "start": 7862
       },
       "value": "1.5"
     },
@@ -6099,7 +6132,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n199_constant"
       },
-      "id": "slides-en_tex_n199-191",
+      "id": "slides-en_tex_n199-192",
       "outcome": "slides-en.tex: \\draw[line width=1.5bp] (-20,0) -- (710,0);",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6113,15 +6146,15 @@
         }
       ],
       "target": {
-        "end": 7663,
+        "end": 7870,
         "quote": "20",
-        "start": 7661
+        "start": 7868
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7663,
+        "end": 7870,
         "quote": "",
-        "start": 7663
+        "start": 7870
       },
       "value": "20"
     },
@@ -6131,7 +6164,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n200_constant"
       },
-      "id": "slides-en_tex_n200-192",
+      "id": "slides-en_tex_n200-193",
       "outcome": "slides-en.tex: \\draw[line width=1.5bp] (-20,0) -- (710,0);",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6145,15 +6178,15 @@
         }
       ],
       "target": {
-        "end": 7665,
+        "end": 7872,
         "quote": "0",
-        "start": 7664
+        "start": 7871
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7665,
+        "end": 7872,
         "quote": "",
-        "start": 7665
+        "start": 7872
       },
       "value": "0"
     },
@@ -6163,7 +6196,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n201_constant"
       },
-      "id": "slides-en_tex_n201-193",
+      "id": "slides-en_tex_n201-194",
       "outcome": "slides-en.tex: \\draw[line width=1.5bp] (-20,0) -- (710,0);",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6177,15 +6210,15 @@
         }
       ],
       "target": {
-        "end": 7674,
+        "end": 7881,
         "quote": "710",
-        "start": 7671
+        "start": 7878
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7674,
+        "end": 7881,
         "quote": "",
-        "start": 7674
+        "start": 7881
       },
       "value": "710"
     },
@@ -6195,7 +6228,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n202_constant"
       },
-      "id": "slides-en_tex_n202-194",
+      "id": "slides-en_tex_n202-195",
       "outcome": "slides-en.tex: \\draw[line width=1.5bp] (-20,0) -- (710,0);",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6209,15 +6242,15 @@
         }
       ],
       "target": {
-        "end": 7676,
+        "end": 7883,
         "quote": "0",
-        "start": 7675
+        "start": 7882
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7676,
+        "end": 7883,
         "quote": "",
-        "start": 7676
+        "start": 7883
       },
       "value": "0"
     },
@@ -6227,7 +6260,7 @@
         "format": ",.0f",
         "quantity": "slides-en_tex_n203_constant"
       },
-      "id": "slides-en_tex_n203-195",
+      "id": "slides-en_tex_n203-196",
       "outcome": "slides-en.tex: \\fill[Control] (-20,250) rectangle ++(28,28); \\node[right] at (14,264) {Kept SSI};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6241,15 +6274,15 @@
         }
       ],
       "target": {
-        "end": 7706,
+        "end": 7913,
         "quote": "20,250",
-        "start": 7700
+        "start": 7907
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7706,
+        "end": 7913,
         "quote": "",
-        "start": 7706
+        "start": 7913
       },
       "value": "20250"
     },
@@ -6259,7 +6292,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n204_constant"
       },
-      "id": "slides-en_tex_n204-196",
+      "id": "slides-en_tex_n204-197",
       "outcome": "slides-en.tex: \\fill[Control] (-20,250) rectangle ++(28,28); \\node[right] at (14,264) {Kept SSI};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6273,15 +6306,15 @@
         }
       ],
       "target": {
-        "end": 7723,
+        "end": 7930,
         "quote": "28",
-        "start": 7721
+        "start": 7928
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7723,
+        "end": 7930,
         "quote": "",
-        "start": 7723
+        "start": 7930
       },
       "value": "28"
     },
@@ -6291,7 +6324,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n205_constant"
       },
-      "id": "slides-en_tex_n205-197",
+      "id": "slides-en_tex_n205-198",
       "outcome": "slides-en.tex: \\fill[Control] (-20,250) rectangle ++(28,28); \\node[right] at (14,264) {Kept SSI};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6305,15 +6338,15 @@
         }
       ],
       "target": {
-        "end": 7726,
+        "end": 7933,
         "quote": "28",
-        "start": 7724
+        "start": 7931
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7726,
+        "end": 7933,
         "quote": "",
-        "start": 7726
+        "start": 7933
       },
       "value": "28"
     },
@@ -6323,7 +6356,7 @@
         "format": ",.0f",
         "quantity": "slides-en_tex_n206_constant"
       },
-      "id": "slides-en_tex_n206-198",
+      "id": "slides-en_tex_n206-199",
       "outcome": "slides-en.tex: \\fill[Control] (-20,250) rectangle ++(28,28); \\node[right] at (14,264) {Kept SSI};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6337,15 +6370,15 @@
         }
       ],
       "target": {
-        "end": 7752,
+        "end": 7959,
         "quote": "14,264",
-        "start": 7746
+        "start": 7953
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7752,
+        "end": 7959,
         "quote": "",
-        "start": 7752
+        "start": 7959
       },
       "value": "14264"
     },
@@ -6355,7 +6388,7 @@
         "format": ",.0f",
         "quantity": "slides-en_tex_n207_constant"
       },
-      "id": "slides-en_tex_n207-199",
+      "id": "slides-en_tex_n207-200",
       "outcome": "slides-en.tex: \\fill[Waseda] (230,250) rectangle ++(28,28); \\node[right] at (264,264) {Removed at 18};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6369,15 +6402,15 @@
         }
       ],
       "target": {
-        "end": 7792,
+        "end": 8004,
         "quote": "230,250",
-        "start": 7785
+        "start": 7997
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7792,
+        "end": 8004,
         "quote": "",
-        "start": 7792
+        "start": 8004
       },
       "value": "230250"
     },
@@ -6387,7 +6420,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n208_constant"
       },
-      "id": "slides-en_tex_n208-200",
+      "id": "slides-en_tex_n208-201",
       "outcome": "slides-en.tex: \\fill[Waseda] (230,250) rectangle ++(28,28); \\node[right] at (264,264) {Removed at 18};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6401,15 +6434,15 @@
         }
       ],
       "target": {
-        "end": 7809,
+        "end": 8021,
         "quote": "28",
-        "start": 7807
+        "start": 8019
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7809,
+        "end": 8021,
         "quote": "",
-        "start": 7809
+        "start": 8021
       },
       "value": "28"
     },
@@ -6419,7 +6452,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n209_constant"
       },
-      "id": "slides-en_tex_n209-201",
+      "id": "slides-en_tex_n209-202",
       "outcome": "slides-en.tex: \\fill[Waseda] (230,250) rectangle ++(28,28); \\node[right] at (264,264) {Removed at 18};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6433,15 +6466,15 @@
         }
       ],
       "target": {
-        "end": 7812,
+        "end": 8024,
         "quote": "28",
-        "start": 7810
+        "start": 8022
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7812,
+        "end": 8024,
         "quote": "",
-        "start": 7812
+        "start": 8024
       },
       "value": "28"
     },
@@ -6451,7 +6484,7 @@
         "format": ",.0f",
         "quantity": "slides-en_tex_n210_constant"
       },
-      "id": "slides-en_tex_n210-202",
+      "id": "slides-en_tex_n210-203",
       "outcome": "slides-en.tex: \\fill[Waseda] (230,250) rectangle ++(28,28); \\node[right] at (264,264) {Removed at 18};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6465,15 +6498,15 @@
         }
       ],
       "target": {
-        "end": 7839,
+        "end": 8051,
         "quote": "264,264",
-        "start": 7832
+        "start": 8044
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7839,
+        "end": 8051,
         "quote": "",
-        "start": 7839
+        "start": 8051
       },
       "value": "264264"
     },
@@ -6483,7 +6516,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n211_constant"
       },
-      "id": "slides-en_tex_n211-203",
+      "id": "slides-en_tex_n211-204",
       "outcome": "slides-en.tex: \\fill[Waseda] (230,250) rectangle ++(28,28); \\node[right] at (264,264) {Removed at 18};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6497,15 +6530,15 @@
         }
       ],
       "target": {
-        "end": 7855,
+        "end": 8067,
         "quote": "18",
-        "start": 7853
+        "start": 8065
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7855,
+        "end": 8067,
         "quote": "",
-        "start": 7855
+        "start": 8067
       },
       "value": "18"
     },
@@ -6515,7 +6548,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n212_constant"
       },
-      "id": "slides-en_tex_n212-204",
+      "id": "slides-en_tex_n212-205",
       "outcome": "slides-en.tex: Annual likelihood of incarceration, ages 18 to 38.",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6529,15 +6562,15 @@
         }
       ],
       "target": {
-        "end": 7939,
+        "end": 8151,
         "quote": "18",
-        "start": 7937
+        "start": 8149
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7939,
+        "end": 8151,
         "quote": "",
-        "start": 7939
+        "start": 8151
       },
       "value": "18"
     },
@@ -6547,7 +6580,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n213_constant"
       },
-      "id": "slides-en_tex_n213-205",
+      "id": "slides-en_tex_n213-206",
       "outcome": "slides-en.tex: Annual likelihood of incarceration, ages 18 to 38.",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6561,15 +6594,15 @@
         }
       ],
       "target": {
-        "end": 7945,
+        "end": 8157,
         "quote": "38",
-        "start": 7943
+        "start": 8155
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 7945,
+        "end": 8157,
         "quote": "",
-        "start": 7945
+        "start": 8157
       },
       "value": "38"
     },
@@ -6580,7 +6613,7 @@
         "quantity": "incarceration_increase",
         "suffix": "\\%"
       },
-      "id": "slides-en_tex_n166-206",
+      "id": "slides-en_tex_n166-207",
       "outcome": "Relative increase in annual incarceration",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6594,15 +6627,15 @@
         }
       ],
       "target": {
-        "end": 7973,
+        "end": 8185,
         "quote": "60\\%",
-        "start": 7969
+        "start": 8181
       },
       "unit": "percent",
       "unit_target": {
-        "end": 7973,
+        "end": 8185,
         "quote": "\\%",
-        "start": 7971
+        "start": 8183
       },
       "value": "60"
     },
@@ -6613,7 +6646,7 @@
         "quantity": "women_incarceration_increase",
         "suffix": "\\%"
       },
-      "id": "slides-en_tex_n167-207",
+      "id": "slides-en_tex_n167-208",
       "outcome": "Relative increase in annual incarceration of women",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6627,83 +6660,83 @@
         }
       ],
       "target": {
-        "end": 7991,
+        "end": 8203,
         "quote": "220\\%",
-        "start": 7986
+        "start": 8198
       },
       "unit": "percent",
       "unit_target": {
-        "end": 7991,
+        "end": 8203,
         "quote": "\\%",
-        "start": 7989
+        "start": 8201
       },
       "value": "220"
     },
     {
-      "alias": "slides-en_tex_n214",
+      "alias": "slides-en_tex_n228",
       "display": {
-        "format": ".0f",
-        "quantity": "slides-en_tex_n214_constant",
-        "suffix": "\\%"
+        "format": ".1f",
+        "quantity": "illicit_income_charge_change",
+        "suffix": " points"
       },
-      "id": "slides-en_tex_n214-208",
-      "outcome": "slides-en.tex: \\item Income-generating charges rise 60\\%; other charges rise 10\\%.",
+      "id": "slides-en_tex_n228-209",
+      "outcome": "illicit income charge change",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
-      "quantity_id": "slides-en_tex_n214_constant",
-      "rendered_unit": "\\%",
-      "rendered_value": "60",
+      "quantity_id": "illicit_income_charge_change",
+      "rendered_unit": " points",
+      "rendered_value": "9.3",
       "sources": [
         {
           "document_id": "f9279ba29dff",
-          "locator": "slides-en.tex: numeric occurrence 214"
+          "locator": "memo-en.md: 2. **Crime replaces lost income more often than work.** Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and of steady work at minimum-wage earnings by 4.4 points."
         }
       ],
       "target": {
-        "end": 8397,
-        "quote": "60\\%",
-        "start": 8393
+        "end": 8615,
+        "quote": "9.3 points",
+        "start": 8605
       },
-      "unit": "percent",
+      "unit": "percentage points",
       "unit_target": {
-        "end": 8397,
-        "quote": "\\%",
-        "start": 8395
+        "end": 8615,
+        "quote": " points",
+        "start": 8608
       },
-      "value": "60"
+      "value": "9.3"
     },
     {
-      "alias": "slides-en_tex_n215",
+      "alias": "slides-en_tex_n240",
       "display": {
-        "format": ".0f",
-        "quantity": "slides-en_tex_n215_constant",
-        "suffix": "\\%"
+        "format": ".1f",
+        "quantity": "steady_employment_change",
+        "suffix": " points"
       },
-      "id": "slides-en_tex_n215-209",
-      "outcome": "slides-en.tex: \\item Income-generating charges rise 60\\%; other charges rise 10\\%.",
+      "id": "slides-en_tex_n240-210",
+      "outcome": "steady employment change",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
-      "quantity_id": "slides-en_tex_n215_constant",
-      "rendered_unit": "\\%",
-      "rendered_value": "10",
+      "quantity_id": "steady_employment_change",
+      "rendered_unit": " points",
+      "rendered_value": "4.4",
       "sources": [
         {
           "document_id": "f9279ba29dff",
-          "locator": "slides-en.tex: numeric occurrence 215"
+          "locator": "memo-en.md: 2. **Crime replaces lost income more often than work.** Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and of steady work at minimum-wage earnings by 4.4 points."
         }
       ],
       "target": {
-        "end": 8422,
-        "quote": "10\\%",
-        "start": 8418
+        "end": 8642,
+        "quote": "4.4 points",
+        "start": 8632
       },
-      "unit": "percent",
+      "unit": "percentage points",
       "unit_target": {
-        "end": 8422,
-        "quote": "\\%",
-        "start": 8420
+        "end": 8642,
+        "quote": " points",
+        "start": 8635
       },
-      "value": "10"
+      "value": "4.4"
     },
     {
       "alias": "slides-en_tex_n216",
@@ -6711,7 +6744,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n216_constant"
       },
-      "id": "slides-en_tex_n216-210",
+      "id": "slides-en_tex_n216-211",
       "outcome": "slides-en.tex: \\vspace{20bp}",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6725,15 +6758,15 @@
         }
       ],
       "target": {
-        "end": 8452,
+        "end": 8736,
         "quote": "20",
-        "start": 8450
+        "start": 8734
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 8452,
+        "end": 8736,
         "quote": "",
-        "start": 8452
+        "start": 8736
       },
       "value": "20"
     },
@@ -6743,7 +6776,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n217_constant"
       },
-      "id": "slides-en_tex_n217-211",
+      "id": "slides-en_tex_n217-212",
       "outcome": "slides-en.tex: \\begin{tikzpicture}[x=1bp,y=1bp]",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6757,15 +6790,15 @@
         }
       ],
       "target": {
-        "end": 8481,
+        "end": 8765,
         "quote": "1",
-        "start": 8480
+        "start": 8764
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 8481,
+        "end": 8765,
         "quote": "",
-        "start": 8481
+        "start": 8765
       },
       "value": "1"
     },
@@ -6775,7 +6808,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n218_constant"
       },
-      "id": "slides-en_tex_n218-212",
+      "id": "slides-en_tex_n218-213",
       "outcome": "slides-en.tex: \\begin{tikzpicture}[x=1bp,y=1bp]",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6789,15 +6822,15 @@
         }
       ],
       "target": {
-        "end": 8487,
+        "end": 8771,
         "quote": "1",
-        "start": 8486
+        "start": 8770
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 8487,
+        "end": 8771,
         "quote": "",
-        "start": 8487
+        "start": 8771
       },
       "value": "1"
     },
@@ -6808,7 +6841,7 @@
         "prefix": "0,",
         "quantity": "slides-en_tex_n219_constant"
       },
-      "id": "slides-en_tex_n219-213",
+      "id": "slides-en_tex_n219-214",
       "outcome": "slides-en.tex: \\node[right] at (0,200) {Illicit income-generating charge};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6822,15 +6855,15 @@
         }
       ],
       "target": {
-        "end": 8517,
+        "end": 8801,
         "quote": "0,200",
-        "start": 8512
+        "start": 8796
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 8517,
+        "end": 8801,
         "quote": "",
-        "start": 8517
+        "start": 8801
       },
       "value": "200"
     },
@@ -6841,7 +6874,7 @@
         "prefix": "0,",
         "quantity": "slides-en_tex_n220_constant"
       },
-      "id": "slides-en_tex_n220-214",
+      "id": "slides-en_tex_n220-215",
       "outcome": "slides-en.tex: \\fill[Waseda] (0,120) rectangle ++({9.3*60},50); \\node[right] at ({9.3*60+8},145) {\\bfseries +9.3 points};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6855,15 +6888,15 @@
         }
       ],
       "target": {
-        "end": 8579,
+        "end": 8863,
         "quote": "0,120",
-        "start": 8574
+        "start": 8858
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 8579,
+        "end": 8863,
         "quote": "",
-        "start": 8579
+        "start": 8863
       },
       "value": "120"
     },
@@ -6873,7 +6906,7 @@
         "format": ".1f",
         "quantity": "illicit_income_charge_change"
       },
-      "id": "slides-en_tex_n221-215",
+      "id": "slides-en_tex_n221-216",
       "outcome": "illicit income charge change",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6887,15 +6920,15 @@
         }
       ],
       "target": {
-        "end": 8598,
+        "end": 8882,
         "quote": "9.3",
-        "start": 8595
+        "start": 8879
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 8598,
+        "end": 8882,
         "quote": "",
-        "start": 8598
+        "start": 8882
       },
       "value": "9.3"
     },
@@ -6905,7 +6938,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n222_constant"
       },
-      "id": "slides-en_tex_n222-216",
+      "id": "slides-en_tex_n222-217",
       "outcome": "slides-en.tex: \\fill[Waseda] (0,120) rectangle ++({9.3*60},50); \\node[right] at ({9.3*60+8},145) {\\bfseries +9.3 points};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6919,15 +6952,15 @@
         }
       ],
       "target": {
-        "end": 8601,
+        "end": 8885,
         "quote": "60",
-        "start": 8599
+        "start": 8883
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 8601,
+        "end": 8885,
         "quote": "",
-        "start": 8601
+        "start": 8885
       },
       "value": "60"
     },
@@ -6937,7 +6970,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n223_constant"
       },
-      "id": "slides-en_tex_n223-217",
+      "id": "slides-en_tex_n223-218",
       "outcome": "slides-en.tex: \\fill[Waseda] (0,120) rectangle ++({9.3*60},50); \\node[right] at ({9.3*60+8},145) {\\bfseries +9.3 points};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6951,15 +6984,15 @@
         }
       ],
       "target": {
-        "end": 8605,
+        "end": 8889,
         "quote": "50",
-        "start": 8603
+        "start": 8887
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 8605,
+        "end": 8889,
         "quote": "",
-        "start": 8605
+        "start": 8889
       },
       "value": "50"
     },
@@ -6969,7 +7002,7 @@
         "format": ".1f",
         "quantity": "illicit_income_charge_change"
       },
-      "id": "slides-en_tex_n224-218",
+      "id": "slides-en_tex_n224-219",
       "outcome": "illicit income charge change",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -6983,15 +7016,15 @@
         }
       ],
       "target": {
-        "end": 8629,
+        "end": 8913,
         "quote": "9.3",
-        "start": 8626
+        "start": 8910
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 8629,
+        "end": 8913,
         "quote": "",
-        "start": 8629
+        "start": 8913
       },
       "value": "9.3"
     },
@@ -7001,7 +7034,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n225_constant"
       },
-      "id": "slides-en_tex_n225-219",
+      "id": "slides-en_tex_n225-220",
       "outcome": "slides-en.tex: \\fill[Waseda] (0,120) rectangle ++({9.3*60},50); \\node[right] at ({9.3*60+8},145) {\\bfseries +9.3 points};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7015,15 +7048,15 @@
         }
       ],
       "target": {
-        "end": 8632,
+        "end": 8916,
         "quote": "60",
-        "start": 8630
+        "start": 8914
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 8632,
+        "end": 8916,
         "quote": "",
-        "start": 8632
+        "start": 8916
       },
       "value": "60"
     },
@@ -7033,7 +7066,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n226_constant"
       },
-      "id": "slides-en_tex_n226-220",
+      "id": "slides-en_tex_n226-221",
       "outcome": "slides-en.tex: \\fill[Waseda] (0,120) rectangle ++({9.3*60},50); \\node[right] at ({9.3*60+8},145) {\\bfseries +9.3 points};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7047,15 +7080,15 @@
         }
       ],
       "target": {
-        "end": 8634,
+        "end": 8918,
         "quote": "8",
-        "start": 8633
+        "start": 8917
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 8634,
+        "end": 8918,
         "quote": "",
-        "start": 8634
+        "start": 8918
       },
       "value": "8"
     },
@@ -7065,7 +7098,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n227_constant"
       },
-      "id": "slides-en_tex_n227-221",
+      "id": "slides-en_tex_n227-222",
       "outcome": "slides-en.tex: \\fill[Waseda] (0,120) rectangle ++({9.3*60},50); \\node[right] at ({9.3*60+8},145) {\\bfseries +9.3 points};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7079,15 +7112,15 @@
         }
       ],
       "target": {
-        "end": 8639,
+        "end": 8923,
         "quote": "145",
-        "start": 8636
+        "start": 8920
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 8639,
+        "end": 8923,
         "quote": "",
-        "start": 8639
+        "start": 8923
       },
       "value": "145"
     },
@@ -7098,7 +7131,7 @@
         "quantity": "illicit_income_charge_change",
         "suffix": " points"
       },
-      "id": "slides-en_tex_n228-222",
+      "id": "slides-en_tex_n228-223",
       "outcome": "illicit income charge change",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7112,15 +7145,15 @@
         }
       ],
       "target": {
-        "end": 8663,
+        "end": 8947,
         "quote": "9.3 points",
-        "start": 8653
+        "start": 8937
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 8663,
+        "end": 8947,
         "quote": " points",
-        "start": 8656
+        "start": 8940
       },
       "value": "9.3"
     },
@@ -7130,7 +7163,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n229_constant"
       },
-      "id": "slides-en_tex_n229-223",
+      "id": "slides-en_tex_n229-224",
       "outcome": "slides-en.tex: \\node[right] at (0,80) {Steady work at minimum-wage earnings};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7144,15 +7177,15 @@
         }
       ],
       "target": {
-        "end": 8688,
+        "end": 8972,
         "quote": "0",
-        "start": 8687
+        "start": 8971
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 8688,
+        "end": 8972,
         "quote": "",
-        "start": 8688
+        "start": 8972
       },
       "value": "0"
     },
@@ -7162,7 +7195,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n230_constant"
       },
-      "id": "slides-en_tex_n230-224",
+      "id": "slides-en_tex_n230-225",
       "outcome": "slides-en.tex: \\node[right] at (0,80) {Steady work at minimum-wage earnings};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7176,15 +7209,15 @@
         }
       ],
       "target": {
-        "end": 8691,
+        "end": 8975,
         "quote": "80",
-        "start": 8689
+        "start": 8973
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 8691,
+        "end": 8975,
         "quote": "",
-        "start": 8691
+        "start": 8975
       },
       "value": "80"
     },
@@ -7194,7 +7227,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n231_constant"
       },
-      "id": "slides-en_tex_n231-225",
+      "id": "slides-en_tex_n231-226",
       "outcome": "slides-en.tex: \\fill[Control] (0,0) rectangle ++({4.4*60},50); \\node[right] at ({4.4*60+8},25) {\\bfseries +4.4 points};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7208,15 +7241,15 @@
         }
       ],
       "target": {
-        "end": 8754,
+        "end": 9038,
         "quote": "0",
-        "start": 8753
+        "start": 9037
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 8754,
+        "end": 9038,
         "quote": "",
-        "start": 8754
+        "start": 9038
       },
       "value": "0"
     },
@@ -7226,7 +7259,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n232_constant"
       },
-      "id": "slides-en_tex_n232-226",
+      "id": "slides-en_tex_n232-227",
       "outcome": "slides-en.tex: \\fill[Control] (0,0) rectangle ++({4.4*60},50); \\node[right] at ({4.4*60+8},25) {\\bfseries +4.4 points};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7240,15 +7273,15 @@
         }
       ],
       "target": {
-        "end": 8756,
+        "end": 9040,
         "quote": "0",
-        "start": 8755
+        "start": 9039
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 8756,
+        "end": 9040,
         "quote": "",
-        "start": 8756
+        "start": 9040
       },
       "value": "0"
     },
@@ -7258,7 +7291,7 @@
         "format": ".1f",
         "quantity": "steady_employment_change"
       },
-      "id": "slides-en_tex_n233-227",
+      "id": "slides-en_tex_n233-228",
       "outcome": "steady employment change",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7272,15 +7305,15 @@
         }
       ],
       "target": {
-        "end": 8775,
+        "end": 9059,
         "quote": "4.4",
-        "start": 8772
+        "start": 9056
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 8775,
+        "end": 9059,
         "quote": "",
-        "start": 8775
+        "start": 9059
       },
       "value": "4.4"
     },
@@ -7290,7 +7323,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n234_constant"
       },
-      "id": "slides-en_tex_n234-228",
+      "id": "slides-en_tex_n234-229",
       "outcome": "slides-en.tex: \\fill[Control] (0,0) rectangle ++({4.4*60},50); \\node[right] at ({4.4*60+8},25) {\\bfseries +4.4 points};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7304,15 +7337,15 @@
         }
       ],
       "target": {
-        "end": 8778,
+        "end": 9062,
         "quote": "60",
-        "start": 8776
+        "start": 9060
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 8778,
+        "end": 9062,
         "quote": "",
-        "start": 8778
+        "start": 9062
       },
       "value": "60"
     },
@@ -7322,7 +7355,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n235_constant"
       },
-      "id": "slides-en_tex_n235-229",
+      "id": "slides-en_tex_n235-230",
       "outcome": "slides-en.tex: \\fill[Control] (0,0) rectangle ++({4.4*60},50); \\node[right] at ({4.4*60+8},25) {\\bfseries +4.4 points};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7336,15 +7369,15 @@
         }
       ],
       "target": {
-        "end": 8782,
+        "end": 9066,
         "quote": "50",
-        "start": 8780
+        "start": 9064
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 8782,
+        "end": 9066,
         "quote": "",
-        "start": 8782
+        "start": 9066
       },
       "value": "50"
     },
@@ -7354,7 +7387,7 @@
         "format": ".1f",
         "quantity": "steady_employment_change"
       },
-      "id": "slides-en_tex_n236-230",
+      "id": "slides-en_tex_n236-231",
       "outcome": "steady employment change",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7368,15 +7401,15 @@
         }
       ],
       "target": {
-        "end": 8806,
+        "end": 9090,
         "quote": "4.4",
-        "start": 8803
+        "start": 9087
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 8806,
+        "end": 9090,
         "quote": "",
-        "start": 8806
+        "start": 9090
       },
       "value": "4.4"
     },
@@ -7386,7 +7419,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n237_constant"
       },
-      "id": "slides-en_tex_n237-231",
+      "id": "slides-en_tex_n237-232",
       "outcome": "slides-en.tex: \\fill[Control] (0,0) rectangle ++({4.4*60},50); \\node[right] at ({4.4*60+8},25) {\\bfseries +4.4 points};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7400,15 +7433,15 @@
         }
       ],
       "target": {
-        "end": 8809,
+        "end": 9093,
         "quote": "60",
-        "start": 8807
+        "start": 9091
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 8809,
+        "end": 9093,
         "quote": "",
-        "start": 8809
+        "start": 9093
       },
       "value": "60"
     },
@@ -7418,7 +7451,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n238_constant"
       },
-      "id": "slides-en_tex_n238-232",
+      "id": "slides-en_tex_n238-233",
       "outcome": "slides-en.tex: \\fill[Control] (0,0) rectangle ++({4.4*60},50); \\node[right] at ({4.4*60+8},25) {\\bfseries +4.4 points};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7432,15 +7465,15 @@
         }
       ],
       "target": {
-        "end": 8811,
+        "end": 9095,
         "quote": "8",
-        "start": 8810
+        "start": 9094
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 8811,
+        "end": 9095,
         "quote": "",
-        "start": 8811
+        "start": 9095
       },
       "value": "8"
     },
@@ -7450,7 +7483,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n239_constant"
       },
-      "id": "slides-en_tex_n239-233",
+      "id": "slides-en_tex_n239-234",
       "outcome": "slides-en.tex: \\fill[Control] (0,0) rectangle ++({4.4*60},50); \\node[right] at ({4.4*60+8},25) {\\bfseries +4.4 points};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7464,15 +7497,15 @@
         }
       ],
       "target": {
-        "end": 8815,
+        "end": 9099,
         "quote": "25",
-        "start": 8813
+        "start": 9097
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 8815,
+        "end": 9099,
         "quote": "",
-        "start": 8815
+        "start": 9099
       },
       "value": "25"
     },
@@ -7483,7 +7516,7 @@
         "quantity": "steady_employment_change",
         "suffix": " points"
       },
-      "id": "slides-en_tex_n240-234",
+      "id": "slides-en_tex_n240-235",
       "outcome": "steady employment change",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7497,15 +7530,15 @@
         }
       ],
       "target": {
-        "end": 8839,
+        "end": 9123,
         "quote": "4.4 points",
-        "start": 8829
+        "start": 9113
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 8839,
+        "end": 9123,
         "quote": " points",
-        "start": 8832
+        "start": 9116
       },
       "value": "4.4"
     },
@@ -7515,7 +7548,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n241_constant"
       },
-      "id": "slides-en_tex_n241-235",
+      "id": "slides-en_tex_n241-236",
       "outcome": "slides-en.tex: \\begin{tikzpicture}[x=1bp,y=1bp]",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7529,15 +7562,15 @@
         }
       ],
       "target": {
-        "end": 9226,
+        "end": 9510,
         "quote": "1",
-        "start": 9225
+        "start": 9509
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9226,
+        "end": 9510,
         "quote": "",
-        "start": 9226
+        "start": 9510
       },
       "value": "1"
     },
@@ -7547,7 +7580,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n242_constant"
       },
-      "id": "slides-en_tex_n242-236",
+      "id": "slides-en_tex_n242-237",
       "outcome": "slides-en.tex: \\begin{tikzpicture}[x=1bp,y=1bp]",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7561,15 +7594,15 @@
         }
       ],
       "target": {
-        "end": 9232,
+        "end": 9516,
         "quote": "1",
-        "start": 9231
+        "start": 9515
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9232,
+        "end": 9516,
         "quote": "",
-        "start": 9232
+        "start": 9516
       },
       "value": "1"
     },
@@ -7579,7 +7612,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n243_constant"
       },
-      "id": "slides-en_tex_n243-237",
+      "id": "slides-en_tex_n243-238",
       "outcome": "slides-en.tex: % left panel: SSI receipt gap, 4bp per point",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7593,15 +7626,15 @@
         }
       ],
       "target": {
-        "end": 9272,
+        "end": 9556,
         "quote": "4",
-        "start": 9271
+        "start": 9555
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9272,
+        "end": 9556,
         "quote": "",
-        "start": 9272
+        "start": 9556
       },
       "value": "4"
     },
@@ -7611,7 +7644,7 @@
         "format": ",.0f",
         "quantity": "slides-en_tex_n244_constant"
       },
-      "id": "slides-en_tex_n244-238",
+      "id": "slides-en_tex_n244-239",
       "outcome": "slides-en.tex: \\node at (170,250) {SSI receipt gap};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7625,15 +7658,15 @@
         }
       ],
       "target": {
-        "end": 9306,
+        "end": 9590,
         "quote": "170,250",
-        "start": 9299
+        "start": 9583
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9306,
+        "end": 9590,
         "quote": "",
-        "start": 9306
+        "start": 9590
       },
       "value": "170250"
     },
@@ -7643,7 +7676,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n245_constant"
       },
-      "id": "slides-en_tex_n245-239",
+      "id": "slides-en_tex_n245-240",
       "outcome": "slides-en.tex: \\fill[Control] (60,0) rectangle ++(90,{45*4}); \\node[above] at (105,180) {45};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7657,15 +7690,15 @@
         }
       ],
       "target": {
-        "end": 9349,
+        "end": 9633,
         "quote": "60",
-        "start": 9347
+        "start": 9631
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9349,
+        "end": 9633,
         "quote": "",
-        "start": 9349
+        "start": 9633
       },
       "value": "60"
     },
@@ -7675,7 +7708,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n246_constant"
       },
-      "id": "slides-en_tex_n246-240",
+      "id": "slides-en_tex_n246-241",
       "outcome": "slides-en.tex: \\fill[Control] (60,0) rectangle ++(90,{45*4}); \\node[above] at (105,180) {45};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7689,15 +7722,15 @@
         }
       ],
       "target": {
-        "end": 9351,
+        "end": 9635,
         "quote": "0",
-        "start": 9350
+        "start": 9634
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9351,
+        "end": 9635,
         "quote": "",
-        "start": 9351
+        "start": 9635
       },
       "value": "0"
     },
@@ -7707,7 +7740,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n247_constant"
       },
-      "id": "slides-en_tex_n247-241",
+      "id": "slides-en_tex_n247-242",
       "outcome": "slides-en.tex: \\fill[Control] (60,0) rectangle ++(90,{45*4}); \\node[above] at (105,180) {45};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7721,15 +7754,15 @@
         }
       ],
       "target": {
-        "end": 9368,
+        "end": 9652,
         "quote": "90",
-        "start": 9366
+        "start": 9650
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9368,
+        "end": 9652,
         "quote": "",
-        "start": 9368
+        "start": 9652
       },
       "value": "90"
     },
@@ -7739,7 +7772,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n248_constant"
       },
-      "id": "slides-en_tex_n248-242",
+      "id": "slides-en_tex_n248-243",
       "outcome": "slides-en.tex: \\fill[Control] (60,0) rectangle ++(90,{45*4}); \\node[above] at (105,180) {45};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7753,15 +7786,15 @@
         }
       ],
       "target": {
-        "end": 9372,
+        "end": 9656,
         "quote": "45",
-        "start": 9370
+        "start": 9654
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9372,
+        "end": 9656,
         "quote": "",
-        "start": 9372
+        "start": 9656
       },
       "value": "45"
     },
@@ -7771,7 +7804,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n249_constant"
       },
-      "id": "slides-en_tex_n249-243",
+      "id": "slides-en_tex_n249-244",
       "outcome": "slides-en.tex: \\fill[Control] (60,0) rectangle ++(90,{45*4}); \\node[above] at (105,180) {45};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7785,15 +7818,15 @@
         }
       ],
       "target": {
-        "end": 9374,
+        "end": 9658,
         "quote": "4",
-        "start": 9373
+        "start": 9657
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9374,
+        "end": 9658,
         "quote": "",
-        "start": 9374
+        "start": 9658
       },
       "value": "4"
     },
@@ -7803,7 +7836,7 @@
         "format": ",.0f",
         "quantity": "slides-en_tex_n250_constant"
       },
-      "id": "slides-en_tex_n250-244",
+      "id": "slides-en_tex_n250-245",
       "outcome": "slides-en.tex: \\fill[Control] (60,0) rectangle ++(90,{45*4}); \\node[above] at (105,180) {45};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7817,15 +7850,15 @@
         }
       ],
       "target": {
-        "end": 9402,
+        "end": 9686,
         "quote": "105,180",
-        "start": 9395
+        "start": 9679
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9402,
+        "end": 9686,
         "quote": "",
-        "start": 9402
+        "start": 9686
       },
       "value": "105180"
     },
@@ -7835,7 +7868,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n251_constant"
       },
-      "id": "slides-en_tex_n251-245",
+      "id": "slides-en_tex_n251-246",
       "outcome": "slides-en.tex: \\fill[Control] (60,0) rectangle ++(90,{45*4}); \\node[above] at (105,180) {45};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7849,15 +7882,15 @@
         }
       ],
       "target": {
-        "end": 9407,
+        "end": 9691,
         "quote": "45",
-        "start": 9405
+        "start": 9689
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9407,
+        "end": 9691,
         "quote": "",
-        "start": 9407
+        "start": 9691
       },
       "value": "45"
     },
@@ -7867,7 +7900,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n252_constant"
       },
-      "id": "slides-en_tex_n252-246",
+      "id": "slides-en_tex_n252-247",
       "outcome": "slides-en.tex: \\fill[Control!60] (190,0) rectangle ++(90,{14*4}); \\node[above] at (235,56) {14};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7881,15 +7914,15 @@
         }
       ],
       "target": {
-        "end": 9430,
+        "end": 9714,
         "quote": "60",
-        "start": 9428
+        "start": 9712
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9430,
+        "end": 9714,
         "quote": "",
-        "start": 9430
+        "start": 9714
       },
       "value": "60"
     },
@@ -7899,7 +7932,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n253_constant"
       },
-      "id": "slides-en_tex_n253-247",
+      "id": "slides-en_tex_n253-248",
       "outcome": "slides-en.tex: \\fill[Control!60] (190,0) rectangle ++(90,{14*4}); \\node[above] at (235,56) {14};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7913,15 +7946,15 @@
         }
       ],
       "target": {
-        "end": 9436,
+        "end": 9720,
         "quote": "190",
-        "start": 9433
+        "start": 9717
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9436,
+        "end": 9720,
         "quote": "",
-        "start": 9436
+        "start": 9720
       },
       "value": "190"
     },
@@ -7931,7 +7964,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n254_constant"
       },
-      "id": "slides-en_tex_n254-248",
+      "id": "slides-en_tex_n254-249",
       "outcome": "slides-en.tex: \\fill[Control!60] (190,0) rectangle ++(90,{14*4}); \\node[above] at (235,56) {14};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7945,15 +7978,15 @@
         }
       ],
       "target": {
-        "end": 9438,
+        "end": 9722,
         "quote": "0",
-        "start": 9437
+        "start": 9721
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9438,
+        "end": 9722,
         "quote": "",
-        "start": 9438
+        "start": 9722
       },
       "value": "0"
     },
@@ -7963,7 +7996,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n255_constant"
       },
-      "id": "slides-en_tex_n255-249",
+      "id": "slides-en_tex_n255-250",
       "outcome": "slides-en.tex: \\fill[Control!60] (190,0) rectangle ++(90,{14*4}); \\node[above] at (235,56) {14};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -7977,15 +8010,15 @@
         }
       ],
       "target": {
-        "end": 9455,
+        "end": 9739,
         "quote": "90",
-        "start": 9453
+        "start": 9737
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9455,
+        "end": 9739,
         "quote": "",
-        "start": 9455
+        "start": 9739
       },
       "value": "90"
     },
@@ -7995,7 +8028,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n256_constant"
       },
-      "id": "slides-en_tex_n256-250",
+      "id": "slides-en_tex_n256-251",
       "outcome": "slides-en.tex: \\fill[Control!60] (190,0) rectangle ++(90,{14*4}); \\node[above] at (235,56) {14};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8009,15 +8042,15 @@
         }
       ],
       "target": {
-        "end": 9459,
+        "end": 9743,
         "quote": "14",
-        "start": 9457
+        "start": 9741
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9459,
+        "end": 9743,
         "quote": "",
-        "start": 9459
+        "start": 9743
       },
       "value": "14"
     },
@@ -8027,7 +8060,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n257_constant"
       },
-      "id": "slides-en_tex_n257-251",
+      "id": "slides-en_tex_n257-252",
       "outcome": "slides-en.tex: \\fill[Control!60] (190,0) rectangle ++(90,{14*4}); \\node[above] at (235,56) {14};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8041,15 +8074,15 @@
         }
       ],
       "target": {
-        "end": 9461,
+        "end": 9745,
         "quote": "4",
-        "start": 9460
+        "start": 9744
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9461,
+        "end": 9745,
         "quote": "",
-        "start": 9461
+        "start": 9745
       },
       "value": "4"
     },
@@ -8059,7 +8092,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n258_constant"
       },
-      "id": "slides-en_tex_n258-252",
+      "id": "slides-en_tex_n258-253",
       "outcome": "slides-en.tex: \\fill[Control!60] (190,0) rectangle ++(90,{14*4}); \\node[above] at (235,56) {14};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8073,15 +8106,15 @@
         }
       ],
       "target": {
-        "end": 9485,
+        "end": 9769,
         "quote": "235",
-        "start": 9482
+        "start": 9766
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9485,
+        "end": 9769,
         "quote": "",
-        "start": 9485
+        "start": 9769
       },
       "value": "235"
     },
@@ -8091,7 +8124,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n259_constant"
       },
-      "id": "slides-en_tex_n259-253",
+      "id": "slides-en_tex_n259-254",
       "outcome": "slides-en.tex: \\fill[Control!60] (190,0) rectangle ++(90,{14*4}); \\node[above] at (235,56) {14};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8105,15 +8138,15 @@
         }
       ],
       "target": {
-        "end": 9488,
+        "end": 9772,
         "quote": "56",
-        "start": 9486
+        "start": 9770
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9488,
+        "end": 9772,
         "quote": "",
-        "start": 9488
+        "start": 9772
       },
       "value": "56"
     },
@@ -8123,7 +8156,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n260_constant"
       },
-      "id": "slides-en_tex_n260-254",
+      "id": "slides-en_tex_n260-255",
       "outcome": "slides-en.tex: \\fill[Control!60] (190,0) rectangle ++(90,{14*4}); \\node[above] at (235,56) {14};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8137,15 +8170,15 @@
         }
       ],
       "target": {
-        "end": 9493,
+        "end": 9777,
         "quote": "14",
-        "start": 9491
+        "start": 9775
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9493,
+        "end": 9777,
         "quote": "",
-        "start": 9493
+        "start": 9777
       },
       "value": "14"
     },
@@ -8155,7 +8188,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n261_constant"
       },
-      "id": "slides-en_tex_n261-255",
+      "id": "slides-en_tex_n261-256",
       "outcome": "slides-en.tex: % right panel: income-crime gap, 34bp per point",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8169,15 +8202,15 @@
         }
       ],
       "target": {
-        "end": 9535,
+        "end": 9819,
         "quote": "34",
-        "start": 9533
+        "start": 9817
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9535,
+        "end": 9819,
         "quote": "",
-        "start": 9535
+        "start": 9819
       },
       "value": "34"
     },
@@ -8187,7 +8220,7 @@
         "format": ",.0f",
         "quantity": "slides-en_tex_n262_constant"
       },
-      "id": "slides-en_tex_n262-256",
+      "id": "slides-en_tex_n262-257",
       "outcome": "slides-en.tex: \\node at (600,250) {Income-crime gap};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8201,15 +8234,15 @@
         }
       ],
       "target": {
-        "end": 9569,
+        "end": 9853,
         "quote": "600,250",
-        "start": 9562
+        "start": 9846
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9569,
+        "end": 9853,
         "quote": "",
-        "start": 9569
+        "start": 9853
       },
       "value": "600250"
     },
@@ -8219,7 +8252,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n263_constant"
       },
-      "id": "slides-en_tex_n263-257",
+      "id": "slides-en_tex_n263-258",
       "outcome": "slides-en.tex: \\fill[Waseda!55] (490,0) rectangle ++(90,{3.6*34}); \\node[above] at (535,122) {3.6};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8233,15 +8266,15 @@
         }
       ],
       "target": {
-        "end": 9610,
+        "end": 9894,
         "quote": "55",
-        "start": 9608
+        "start": 9892
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9610,
+        "end": 9894,
         "quote": "",
-        "start": 9610
+        "start": 9894
       },
       "value": "55"
     },
@@ -8251,7 +8284,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n264_constant"
       },
-      "id": "slides-en_tex_n264-258",
+      "id": "slides-en_tex_n264-259",
       "outcome": "slides-en.tex: \\fill[Waseda!55] (490,0) rectangle ++(90,{3.6*34}); \\node[above] at (535,122) {3.6};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8265,15 +8298,15 @@
         }
       ],
       "target": {
-        "end": 9616,
+        "end": 9900,
         "quote": "490",
-        "start": 9613
+        "start": 9897
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9616,
+        "end": 9900,
         "quote": "",
-        "start": 9616
+        "start": 9900
       },
       "value": "490"
     },
@@ -8283,7 +8316,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n265_constant"
       },
-      "id": "slides-en_tex_n265-259",
+      "id": "slides-en_tex_n265-260",
       "outcome": "slides-en.tex: \\fill[Waseda!55] (490,0) rectangle ++(90,{3.6*34}); \\node[above] at (535,122) {3.6};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8297,15 +8330,15 @@
         }
       ],
       "target": {
-        "end": 9618,
+        "end": 9902,
         "quote": "0",
-        "start": 9617
+        "start": 9901
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9618,
+        "end": 9902,
         "quote": "",
-        "start": 9618
+        "start": 9902
       },
       "value": "0"
     },
@@ -8315,7 +8348,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n266_constant"
       },
-      "id": "slides-en_tex_n266-260",
+      "id": "slides-en_tex_n266-261",
       "outcome": "slides-en.tex: \\fill[Waseda!55] (490,0) rectangle ++(90,{3.6*34}); \\node[above] at (535,122) {3.6};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8329,15 +8362,15 @@
         }
       ],
       "target": {
-        "end": 9635,
+        "end": 9919,
         "quote": "90",
-        "start": 9633
+        "start": 9917
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9635,
+        "end": 9919,
         "quote": "",
-        "start": 9635
+        "start": 9919
       },
       "value": "90"
     },
@@ -8347,7 +8380,7 @@
         "format": ".1f",
         "quantity": "early_income_crime_gap"
       },
-      "id": "slides-en_tex_n267-261",
+      "id": "slides-en_tex_n267-262",
       "outcome": "early income crime gap",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8361,15 +8394,15 @@
         }
       ],
       "target": {
-        "end": 9640,
+        "end": 9924,
         "quote": "3.6",
-        "start": 9637
+        "start": 9921
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 9640,
+        "end": 9924,
         "quote": "",
-        "start": 9640
+        "start": 9924
       },
       "value": "3.6"
     },
@@ -8379,7 +8412,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n268_constant"
       },
-      "id": "slides-en_tex_n268-262",
+      "id": "slides-en_tex_n268-263",
       "outcome": "slides-en.tex: \\fill[Waseda!55] (490,0) rectangle ++(90,{3.6*34}); \\node[above] at (535,122) {3.6};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8393,15 +8426,15 @@
         }
       ],
       "target": {
-        "end": 9643,
+        "end": 9927,
         "quote": "34",
-        "start": 9641
+        "start": 9925
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9643,
+        "end": 9927,
         "quote": "",
-        "start": 9643
+        "start": 9927
       },
       "value": "34"
     },
@@ -8411,7 +8444,7 @@
         "format": ",.0f",
         "quantity": "slides-en_tex_n269_constant"
       },
-      "id": "slides-en_tex_n269-263",
+      "id": "slides-en_tex_n269-264",
       "outcome": "slides-en.tex: \\fill[Waseda!55] (490,0) rectangle ++(90,{3.6*34}); \\node[above] at (535,122) {3.6};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8425,15 +8458,15 @@
         }
       ],
       "target": {
-        "end": 9671,
+        "end": 9955,
         "quote": "535,122",
-        "start": 9664
+        "start": 9948
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9671,
+        "end": 9955,
         "quote": "",
-        "start": 9671
+        "start": 9955
       },
       "value": "535122"
     },
@@ -8443,7 +8476,7 @@
         "format": ".1f",
         "quantity": "early_income_crime_gap"
       },
-      "id": "slides-en_tex_n270-264",
+      "id": "slides-en_tex_n270-265",
       "outcome": "early income crime gap",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8457,15 +8490,15 @@
         }
       ],
       "target": {
-        "end": 9677,
+        "end": 9961,
         "quote": "3.6",
-        "start": 9674
+        "start": 9958
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 9677,
+        "end": 9961,
         "quote": "",
-        "start": 9677
+        "start": 9961
       },
       "value": "3.6"
     },
@@ -8475,7 +8508,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n271_constant"
       },
-      "id": "slides-en_tex_n271-265",
+      "id": "slides-en_tex_n271-266",
       "outcome": "slides-en.tex: \\fill[Waseda] (620,0) rectangle ++(90,{5.7*34}); \\node[above] at (665,194) {5.7};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8489,15 +8522,15 @@
         }
       ],
       "target": {
-        "end": 9702,
+        "end": 9986,
         "quote": "620",
-        "start": 9699
+        "start": 9983
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9702,
+        "end": 9986,
         "quote": "",
-        "start": 9702
+        "start": 9986
       },
       "value": "620"
     },
@@ -8507,7 +8540,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n272_constant"
       },
-      "id": "slides-en_tex_n272-266",
+      "id": "slides-en_tex_n272-267",
       "outcome": "slides-en.tex: \\fill[Waseda] (620,0) rectangle ++(90,{5.7*34}); \\node[above] at (665,194) {5.7};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8521,15 +8554,15 @@
         }
       ],
       "target": {
-        "end": 9704,
+        "end": 9988,
         "quote": "0",
-        "start": 9703
+        "start": 9987
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9704,
+        "end": 9988,
         "quote": "",
-        "start": 9704
+        "start": 9988
       },
       "value": "0"
     },
@@ -8539,7 +8572,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n273_constant"
       },
-      "id": "slides-en_tex_n273-267",
+      "id": "slides-en_tex_n273-268",
       "outcome": "slides-en.tex: \\fill[Waseda] (620,0) rectangle ++(90,{5.7*34}); \\node[above] at (665,194) {5.7};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8553,15 +8586,15 @@
         }
       ],
       "target": {
-        "end": 9721,
+        "end": 10005,
         "quote": "90",
-        "start": 9719
+        "start": 10003
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9721,
+        "end": 10005,
         "quote": "",
-        "start": 9721
+        "start": 10005
       },
       "value": "90"
     },
@@ -8571,7 +8604,7 @@
         "format": ".1f",
         "quantity": "late_income_crime_gap"
       },
-      "id": "slides-en_tex_n274-268",
+      "id": "slides-en_tex_n274-269",
       "outcome": "late income crime gap",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8585,15 +8618,15 @@
         }
       ],
       "target": {
-        "end": 9726,
+        "end": 10010,
         "quote": "5.7",
-        "start": 9723
+        "start": 10007
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 9726,
+        "end": 10010,
         "quote": "",
-        "start": 9726
+        "start": 10010
       },
       "value": "5.7"
     },
@@ -8603,7 +8636,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n275_constant"
       },
-      "id": "slides-en_tex_n275-269",
+      "id": "slides-en_tex_n275-270",
       "outcome": "slides-en.tex: \\fill[Waseda] (620,0) rectangle ++(90,{5.7*34}); \\node[above] at (665,194) {5.7};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8617,15 +8650,15 @@
         }
       ],
       "target": {
-        "end": 9729,
+        "end": 10013,
         "quote": "34",
-        "start": 9727
+        "start": 10011
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9729,
+        "end": 10013,
         "quote": "",
-        "start": 9729
+        "start": 10013
       },
       "value": "34"
     },
@@ -8635,7 +8668,7 @@
         "format": ",.0f",
         "quantity": "slides-en_tex_n276_constant"
       },
-      "id": "slides-en_tex_n276-270",
+      "id": "slides-en_tex_n276-271",
       "outcome": "slides-en.tex: \\fill[Waseda] (620,0) rectangle ++(90,{5.7*34}); \\node[above] at (665,194) {5.7};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8649,15 +8682,15 @@
         }
       ],
       "target": {
-        "end": 9757,
+        "end": 10041,
         "quote": "665,194",
-        "start": 9750
+        "start": 10034
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9757,
+        "end": 10041,
         "quote": "",
-        "start": 9757
+        "start": 10041
       },
       "value": "665194"
     },
@@ -8667,7 +8700,7 @@
         "format": ".1f",
         "quantity": "late_income_crime_gap"
       },
-      "id": "slides-en_tex_n277-271",
+      "id": "slides-en_tex_n277-272",
       "outcome": "late income crime gap",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8681,15 +8714,15 @@
         }
       ],
       "target": {
-        "end": 9763,
+        "end": 10047,
         "quote": "5.7",
-        "start": 9760
+        "start": 10044
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 9763,
+        "end": 10047,
         "quote": "",
-        "start": 9763
+        "start": 10047
       },
       "value": "5.7"
     },
@@ -8699,7 +8732,7 @@
         "format": ".1f",
         "quantity": "slides-en_tex_n278_constant"
       },
-      "id": "slides-en_tex_n278-272",
+      "id": "slides-en_tex_n278-273",
       "outcome": "slides-en.tex: \\draw[line width=1.5bp] (30,0) -- (310,0) (460,0) -- (740,0);",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8713,15 +8746,15 @@
         }
       ],
       "target": {
-        "end": 9790,
+        "end": 10074,
         "quote": "1.5",
-        "start": 9787
+        "start": 10071
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9790,
+        "end": 10074,
         "quote": "",
-        "start": 9790
+        "start": 10074
       },
       "value": "1.5"
     },
@@ -8731,7 +8764,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n279_constant"
       },
-      "id": "slides-en_tex_n279-273",
+      "id": "slides-en_tex_n279-274",
       "outcome": "slides-en.tex: \\draw[line width=1.5bp] (30,0) -- (310,0) (460,0) -- (740,0);",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8745,15 +8778,15 @@
         }
       ],
       "target": {
-        "end": 9797,
+        "end": 10081,
         "quote": "30",
-        "start": 9795
+        "start": 10079
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9797,
+        "end": 10081,
         "quote": "",
-        "start": 9797
+        "start": 10081
       },
       "value": "30"
     },
@@ -8763,7 +8796,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n280_constant"
       },
-      "id": "slides-en_tex_n280-274",
+      "id": "slides-en_tex_n280-275",
       "outcome": "slides-en.tex: \\draw[line width=1.5bp] (30,0) -- (310,0) (460,0) -- (740,0);",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8777,15 +8810,15 @@
         }
       ],
       "target": {
-        "end": 9799,
+        "end": 10083,
         "quote": "0",
-        "start": 9798
+        "start": 10082
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9799,
+        "end": 10083,
         "quote": "",
-        "start": 9799
+        "start": 10083
       },
       "value": "0"
     },
@@ -8795,7 +8828,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n281_constant"
       },
-      "id": "slides-en_tex_n281-275",
+      "id": "slides-en_tex_n281-276",
       "outcome": "slides-en.tex: \\draw[line width=1.5bp] (30,0) -- (310,0) (460,0) -- (740,0);",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8809,15 +8842,15 @@
         }
       ],
       "target": {
-        "end": 9808,
+        "end": 10092,
         "quote": "310",
-        "start": 9805
+        "start": 10089
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9808,
+        "end": 10092,
         "quote": "",
-        "start": 9808
+        "start": 10092
       },
       "value": "310"
     },
@@ -8827,7 +8860,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n282_constant"
       },
-      "id": "slides-en_tex_n282-276",
+      "id": "slides-en_tex_n282-277",
       "outcome": "slides-en.tex: \\draw[line width=1.5bp] (30,0) -- (310,0) (460,0) -- (740,0);",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8841,15 +8874,15 @@
         }
       ],
       "target": {
-        "end": 9810,
+        "end": 10094,
         "quote": "0",
-        "start": 9809
+        "start": 10093
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9810,
+        "end": 10094,
         "quote": "",
-        "start": 9810
+        "start": 10094
       },
       "value": "0"
     },
@@ -8859,7 +8892,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n283_constant"
       },
-      "id": "slides-en_tex_n283-277",
+      "id": "slides-en_tex_n283-278",
       "outcome": "slides-en.tex: \\draw[line width=1.5bp] (30,0) -- (310,0) (460,0) -- (740,0);",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8873,15 +8906,15 @@
         }
       ],
       "target": {
-        "end": 9816,
+        "end": 10100,
         "quote": "460",
-        "start": 9813
+        "start": 10097
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9816,
+        "end": 10100,
         "quote": "",
-        "start": 9816
+        "start": 10100
       },
       "value": "460"
     },
@@ -8891,7 +8924,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n284_constant"
       },
-      "id": "slides-en_tex_n284-278",
+      "id": "slides-en_tex_n284-279",
       "outcome": "slides-en.tex: \\draw[line width=1.5bp] (30,0) -- (310,0) (460,0) -- (740,0);",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8905,15 +8938,15 @@
         }
       ],
       "target": {
-        "end": 9818,
+        "end": 10102,
         "quote": "0",
-        "start": 9817
+        "start": 10101
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9818,
+        "end": 10102,
         "quote": "",
-        "start": 9818
+        "start": 10102
       },
       "value": "0"
     },
@@ -8923,7 +8956,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n285_constant"
       },
-      "id": "slides-en_tex_n285-279",
+      "id": "slides-en_tex_n285-280",
       "outcome": "slides-en.tex: \\draw[line width=1.5bp] (30,0) -- (310,0) (460,0) -- (740,0);",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8937,15 +8970,15 @@
         }
       ],
       "target": {
-        "end": 9827,
+        "end": 10111,
         "quote": "740",
-        "start": 9824
+        "start": 10108
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9827,
+        "end": 10111,
         "quote": "",
-        "start": 9827
+        "start": 10111
       },
       "value": "740"
     },
@@ -8955,7 +8988,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n286_constant"
       },
-      "id": "slides-en_tex_n286-280",
+      "id": "slides-en_tex_n286-281",
       "outcome": "slides-en.tex: \\draw[line width=1.5bp] (30,0) -- (310,0) (460,0) -- (740,0);",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -8969,15 +9002,15 @@
         }
       ],
       "target": {
-        "end": 9829,
+        "end": 10113,
         "quote": "0",
-        "start": 9828
+        "start": 10112
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9829,
+        "end": 10113,
         "quote": "",
-        "start": 9829
+        "start": 10113
       },
       "value": "0"
     },
@@ -8987,7 +9020,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n287_constant"
       },
-      "id": "slides-en_tex_n287-281",
+      "id": "slides-en_tex_n287-282",
       "outcome": "slides-en.tex: \\node[below] at (105,-4) {1997--01}; \\node[below] at (235,-4) {2007--12};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9001,15 +9034,15 @@
         }
       ],
       "target": {
-        "end": 9856,
+        "end": 10140,
         "quote": "105",
-        "start": 9853
+        "start": 10137
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9856,
+        "end": 10140,
         "quote": "",
-        "start": 9856
+        "start": 10140
       },
       "value": "105"
     },
@@ -9019,7 +9052,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n288_constant"
       },
-      "id": "slides-en_tex_n288-282",
+      "id": "slides-en_tex_n288-283",
       "outcome": "slides-en.tex: \\node[below] at (105,-4) {1997--01}; \\node[below] at (235,-4) {2007--12};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9033,15 +9066,15 @@
         }
       ],
       "target": {
-        "end": 9859,
+        "end": 10143,
         "quote": "4",
-        "start": 9858
+        "start": 10142
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9859,
+        "end": 10143,
         "quote": "",
-        "start": 9859
+        "start": 10143
       },
       "value": "4"
     },
@@ -9051,7 +9084,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n289_constant"
       },
-      "id": "slides-en_tex_n289-283",
+      "id": "slides-en_tex_n289-284",
       "outcome": "slides-en.tex: \\node[below] at (105,-4) {1997--01}; \\node[below] at (235,-4) {2007--12};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9065,15 +9098,15 @@
         }
       ],
       "target": {
-        "end": 9866,
+        "end": 10150,
         "quote": "1997",
-        "start": 9862
+        "start": 10146
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9866,
+        "end": 10150,
         "quote": "",
-        "start": 9866
+        "start": 10150
       },
       "value": "1997"
     },
@@ -9084,7 +9117,7 @@
         "prefix": "0",
         "quantity": "slides-en_tex_n290_constant"
       },
-      "id": "slides-en_tex_n290-284",
+      "id": "slides-en_tex_n290-285",
       "outcome": "slides-en.tex: \\node[below] at (105,-4) {1997--01}; \\node[below] at (235,-4) {2007--12};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9098,15 +9131,15 @@
         }
       ],
       "target": {
-        "end": 9870,
+        "end": 10154,
         "quote": "01",
-        "start": 9868
+        "start": 10152
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9870,
+        "end": 10154,
         "quote": "",
-        "start": 9870
+        "start": 10154
       },
       "value": "1"
     },
@@ -9116,7 +9149,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n291_constant"
       },
-      "id": "slides-en_tex_n291-285",
+      "id": "slides-en_tex_n291-286",
       "outcome": "slides-en.tex: \\node[below] at (105,-4) {1997--01}; \\node[below] at (235,-4) {2007--12};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9130,15 +9163,15 @@
         }
       ],
       "target": {
-        "end": 9893,
+        "end": 10177,
         "quote": "235",
-        "start": 9890
+        "start": 10174
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9893,
+        "end": 10177,
         "quote": "",
-        "start": 9893
+        "start": 10177
       },
       "value": "235"
     },
@@ -9148,7 +9181,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n292_constant"
       },
-      "id": "slides-en_tex_n292-286",
+      "id": "slides-en_tex_n292-287",
       "outcome": "slides-en.tex: \\node[below] at (105,-4) {1997--01}; \\node[below] at (235,-4) {2007--12};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9162,15 +9195,15 @@
         }
       ],
       "target": {
-        "end": 9896,
+        "end": 10180,
         "quote": "4",
-        "start": 9895
+        "start": 10179
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9896,
+        "end": 10180,
         "quote": "",
-        "start": 9896
+        "start": 10180
       },
       "value": "4"
     },
@@ -9180,7 +9213,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n293_constant"
       },
-      "id": "slides-en_tex_n293-287",
+      "id": "slides-en_tex_n293-288",
       "outcome": "slides-en.tex: \\node[below] at (105,-4) {1997--01}; \\node[below] at (235,-4) {2007--12};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9194,15 +9227,15 @@
         }
       ],
       "target": {
-        "end": 9903,
+        "end": 10187,
         "quote": "2007",
-        "start": 9899
+        "start": 10183
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9903,
+        "end": 10187,
         "quote": "",
-        "start": 9903
+        "start": 10187
       },
       "value": "2007"
     },
@@ -9212,7 +9245,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n294_constant"
       },
-      "id": "slides-en_tex_n294-288",
+      "id": "slides-en_tex_n294-289",
       "outcome": "slides-en.tex: \\node[below] at (105,-4) {1997--01}; \\node[below] at (235,-4) {2007--12};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9226,15 +9259,15 @@
         }
       ],
       "target": {
-        "end": 9907,
+        "end": 10191,
         "quote": "12",
-        "start": 9905
+        "start": 10189
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9907,
+        "end": 10191,
         "quote": "",
-        "start": 9907
+        "start": 10191
       },
       "value": "12"
     },
@@ -9244,7 +9277,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n295_constant"
       },
-      "id": "slides-en_tex_n295-289",
+      "id": "slides-en_tex_n295-290",
       "outcome": "slides-en.tex: \\node[below] at (535,-4) {1997--01}; \\node[below] at (665,-4) {2007--12};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9258,15 +9291,15 @@
         }
       ],
       "target": {
-        "end": 9934,
+        "end": 10218,
         "quote": "535",
-        "start": 9931
+        "start": 10215
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9934,
+        "end": 10218,
         "quote": "",
-        "start": 9934
+        "start": 10218
       },
       "value": "535"
     },
@@ -9276,7 +9309,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n296_constant"
       },
-      "id": "slides-en_tex_n296-290",
+      "id": "slides-en_tex_n296-291",
       "outcome": "slides-en.tex: \\node[below] at (535,-4) {1997--01}; \\node[below] at (665,-4) {2007--12};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9290,15 +9323,15 @@
         }
       ],
       "target": {
-        "end": 9937,
+        "end": 10221,
         "quote": "4",
-        "start": 9936
+        "start": 10220
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9937,
+        "end": 10221,
         "quote": "",
-        "start": 9937
+        "start": 10221
       },
       "value": "4"
     },
@@ -9308,7 +9341,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n297_constant"
       },
-      "id": "slides-en_tex_n297-291",
+      "id": "slides-en_tex_n297-292",
       "outcome": "slides-en.tex: \\node[below] at (535,-4) {1997--01}; \\node[below] at (665,-4) {2007--12};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9322,15 +9355,15 @@
         }
       ],
       "target": {
-        "end": 9944,
+        "end": 10228,
         "quote": "1997",
-        "start": 9940
+        "start": 10224
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9944,
+        "end": 10228,
         "quote": "",
-        "start": 9944
+        "start": 10228
       },
       "value": "1997"
     },
@@ -9341,7 +9374,7 @@
         "prefix": "0",
         "quantity": "slides-en_tex_n298_constant"
       },
-      "id": "slides-en_tex_n298-292",
+      "id": "slides-en_tex_n298-293",
       "outcome": "slides-en.tex: \\node[below] at (535,-4) {1997--01}; \\node[below] at (665,-4) {2007--12};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9355,15 +9388,15 @@
         }
       ],
       "target": {
-        "end": 9948,
+        "end": 10232,
         "quote": "01",
-        "start": 9946
+        "start": 10230
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9948,
+        "end": 10232,
         "quote": "",
-        "start": 9948
+        "start": 10232
       },
       "value": "1"
     },
@@ -9373,7 +9406,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n299_constant"
       },
-      "id": "slides-en_tex_n299-293",
+      "id": "slides-en_tex_n299-294",
       "outcome": "slides-en.tex: \\node[below] at (535,-4) {1997--01}; \\node[below] at (665,-4) {2007--12};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9387,15 +9420,15 @@
         }
       ],
       "target": {
-        "end": 9971,
+        "end": 10255,
         "quote": "665",
-        "start": 9968
+        "start": 10252
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9971,
+        "end": 10255,
         "quote": "",
-        "start": 9971
+        "start": 10255
       },
       "value": "665"
     },
@@ -9405,7 +9438,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n300_constant"
       },
-      "id": "slides-en_tex_n300-294",
+      "id": "slides-en_tex_n300-295",
       "outcome": "slides-en.tex: \\node[below] at (535,-4) {1997--01}; \\node[below] at (665,-4) {2007--12};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9419,15 +9452,15 @@
         }
       ],
       "target": {
-        "end": 9974,
+        "end": 10258,
         "quote": "4",
-        "start": 9973
+        "start": 10257
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9974,
+        "end": 10258,
         "quote": "",
-        "start": 9974
+        "start": 10258
       },
       "value": "4"
     },
@@ -9437,7 +9470,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n301_constant"
       },
-      "id": "slides-en_tex_n301-295",
+      "id": "slides-en_tex_n301-296",
       "outcome": "slides-en.tex: \\node[below] at (535,-4) {1997--01}; \\node[below] at (665,-4) {2007--12};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9451,15 +9484,15 @@
         }
       ],
       "target": {
-        "end": 9981,
+        "end": 10265,
         "quote": "2007",
-        "start": 9977
+        "start": 10261
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9981,
+        "end": 10265,
         "quote": "",
-        "start": 9981
+        "start": 10265
       },
       "value": "2007"
     },
@@ -9469,7 +9502,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n302_constant"
       },
-      "id": "slides-en_tex_n302-296",
+      "id": "slides-en_tex_n302-297",
       "outcome": "slides-en.tex: \\node[below] at (535,-4) {1997--01}; \\node[below] at (665,-4) {2007--12};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9483,15 +9516,15 @@
         }
       ],
       "target": {
-        "end": 9985,
+        "end": 10269,
         "quote": "12",
-        "start": 9983
+        "start": 10267
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 9985,
+        "end": 10269,
         "quote": "",
-        "start": 9985
+        "start": 10269
       },
       "value": "12"
     },
@@ -9501,7 +9534,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n303_constant"
       },
-      "id": "slides-en_tex_n303-297",
+      "id": "slides-en_tex_n303-298",
       "outcome": "slides-en.tex: \\vspace{8bp}",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9515,15 +9548,15 @@
         }
       ],
       "target": {
-        "end": 10020,
+        "end": 10304,
         "quote": "8",
-        "start": 10019
+        "start": 10303
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 10020,
+        "end": 10304,
         "quote": "",
-        "start": 10020
+        "start": 10304
       },
       "value": "8"
     },
@@ -9533,7 +9566,7 @@
         "format": ".0f",
         "quantity": "enforcement_offset"
       },
-      "id": "title_enforcement_offset-298",
+      "id": "title_enforcement_offset-299",
       "outcome": "Share of gross savings offset by enforcement",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9547,15 +9580,15 @@
         }
       ],
       "target": {
-        "end": 10178,
+        "end": 10465,
         "quote": "84",
-        "start": 10176
+        "start": 10463
       },
       "unit": "percent",
       "unit_target": {
-        "end": 10178,
+        "end": 10465,
         "quote": "",
-        "start": 10178
+        "start": 10465
       },
       "value": "84"
     },
@@ -9565,7 +9598,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n305_constant"
       },
-      "id": "slides-en_tex_n305-299",
+      "id": "slides-en_tex_n305-300",
       "outcome": "slides-en.tex: \\begin{tikzpicture}[x=1bp,y=1bp]",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9579,15 +9612,15 @@
         }
       ],
       "target": {
-        "end": 10604,
+        "end": 10891,
         "quote": "1",
-        "start": 10603
+        "start": 10890
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 10604,
+        "end": 10891,
         "quote": "",
-        "start": 10604
+        "start": 10891
       },
       "value": "1"
     },
@@ -9597,7 +9630,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n306_constant"
       },
-      "id": "slides-en_tex_n306-300",
+      "id": "slides-en_tex_n306-301",
       "outcome": "slides-en.tex: \\begin{tikzpicture}[x=1bp,y=1bp]",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9611,15 +9644,15 @@
         }
       ],
       "target": {
-        "end": 10610,
+        "end": 10897,
         "quote": "1",
-        "start": 10609
+        "start": 10896
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 10610,
+        "end": 10897,
         "quote": "",
-        "start": 10610
+        "start": 10897
       },
       "value": "1"
     },
@@ -9629,7 +9662,7 @@
         "format": ".1f",
         "quantity": "slides-en_tex_n307_constant"
       },
-      "id": "slides-en_tex_n307-301",
+      "id": "slides-en_tex_n307-302",
       "outcome": "slides-en.tex: \\def\\s{3.3}",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9643,15 +9676,15 @@
         }
       ],
       "target": {
-        "end": 10628,
+        "end": 10915,
         "quote": "3.3",
-        "start": 10625
+        "start": 10912
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 10628,
+        "end": 10915,
         "quote": "",
-        "start": 10628
+        "start": 10915
       },
       "value": "3.3"
     },
@@ -9662,7 +9695,7 @@
         "prefix": "0,",
         "quantity": "slides-en_tex_n308_constant"
       },
-      "id": "slides-en_tex_n308-302",
+      "id": "slides-en_tex_n308-303",
       "outcome": "slides-en.tex: \\node[left] at (0,230) {Savings};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9676,15 +9709,15 @@
         }
       ],
       "target": {
-        "end": 10655,
+        "end": 10942,
         "quote": "0,230",
-        "start": 10650
+        "start": 10937
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 10655,
+        "end": 10942,
         "quote": "",
-        "start": 10655
+        "start": 10942
       },
       "value": "230"
     },
@@ -9694,7 +9727,7 @@
         "format": ",.0f",
         "quantity": "slides-en_tex_n309_constant"
       },
-      "id": "slides-en_tex_n309-303",
+      "id": "slides-en_tex_n309-304",
       "outcome": "slides-en.tex: \\fill[Control] (10,205) rectangle ++({49.1*\\s},50); \\node[right] at ({10+49.1*\\s},230) {\\$49,100};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9708,15 +9741,15 @@
         }
       ],
       "target": {
-        "end": 10694,
+        "end": 10981,
         "quote": "10,205",
-        "start": 10688
+        "start": 10975
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 10694,
+        "end": 10981,
         "quote": "",
-        "start": 10694
+        "start": 10981
       },
       "value": "10205"
     },
@@ -9727,7 +9760,7 @@
         "quantity": "gross_saving",
         "scale": ".001"
       },
-      "id": "slides-en_tex_n310-304",
+      "id": "slides-en_tex_n310-305",
       "outcome": "gross_saving",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9741,15 +9774,15 @@
         }
       ],
       "target": {
-        "end": 10714,
+        "end": 11001,
         "quote": "49.1",
-        "start": 10710
+        "start": 10997
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 10714,
+        "end": 11001,
         "quote": "",
-        "start": 10714
+        "start": 11001
       },
       "value": "49100"
     },
@@ -9759,7 +9792,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n311_constant"
       },
-      "id": "slides-en_tex_n311-305",
+      "id": "slides-en_tex_n311-306",
       "outcome": "slides-en.tex: \\fill[Control] (10,205) rectangle ++({49.1*\\s},50); \\node[right] at ({10+49.1*\\s},230) {\\$49,100};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9773,15 +9806,15 @@
         }
       ],
       "target": {
-        "end": 10721,
+        "end": 11008,
         "quote": "50",
-        "start": 10719
+        "start": 11006
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 10721,
+        "end": 11008,
         "quote": "",
-        "start": 10721
+        "start": 11008
       },
       "value": "50"
     },
@@ -9791,7 +9824,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n312_constant"
       },
-      "id": "slides-en_tex_n312-306",
+      "id": "slides-en_tex_n312-307",
       "outcome": "slides-en.tex: \\fill[Control] (10,205) rectangle ++({49.1*\\s},50); \\node[right] at ({10+49.1*\\s},230) {\\$49,100};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9805,15 +9838,15 @@
         }
       ],
       "target": {
-        "end": 10744,
+        "end": 11031,
         "quote": "10",
-        "start": 10742
+        "start": 11029
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 10744,
+        "end": 11031,
         "quote": "",
-        "start": 10744
+        "start": 11031
       },
       "value": "10"
     },
@@ -9824,7 +9857,7 @@
         "quantity": "gross_saving",
         "scale": ".001"
       },
-      "id": "slides-en_tex_n313-307",
+      "id": "slides-en_tex_n313-308",
       "outcome": "gross_saving",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9838,15 +9871,15 @@
         }
       ],
       "target": {
-        "end": 10749,
+        "end": 11036,
         "quote": "49.1",
-        "start": 10745
+        "start": 11032
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 10749,
+        "end": 11036,
         "quote": "",
-        "start": 10749
+        "start": 11036
       },
       "value": "49100"
     },
@@ -9856,7 +9889,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n314_constant"
       },
-      "id": "slides-en_tex_n314-308",
+      "id": "slides-en_tex_n314-309",
       "outcome": "slides-en.tex: \\fill[Control] (10,205) rectangle ++({49.1*\\s},50); \\node[right] at ({10+49.1*\\s},230) {\\$49,100};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9870,15 +9903,15 @@
         }
       ],
       "target": {
-        "end": 10757,
+        "end": 11044,
         "quote": "230",
-        "start": 10754
+        "start": 11041
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 10757,
+        "end": 11044,
         "quote": "",
-        "start": 10757
+        "start": 11044
       },
       "value": "230"
     },
@@ -9889,7 +9922,7 @@
         "prefix": "\\$",
         "quantity": "gross_saving"
       },
-      "id": "slides-en_tex_n315-309",
+      "id": "slides-en_tex_n315-310",
       "outcome": "gross_saving",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9903,15 +9936,15 @@
         }
       ],
       "target": {
-        "end": 10768,
+        "end": 11055,
         "quote": "\\$49,100",
-        "start": 10760
+        "start": 11047
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 10768,
+        "end": 11055,
         "quote": "",
-        "start": 10768
+        "start": 11055
       },
       "value": "49100"
     },
@@ -9922,7 +9955,7 @@
         "prefix": "0,",
         "quantity": "slides-en_tex_n316_constant"
       },
-      "id": "slides-en_tex_n316-310",
+      "id": "slides-en_tex_n316-311",
       "outcome": "slides-en.tex: \\node[left] at (0,140) {Enforcement};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9936,15 +9969,15 @@
         }
       ],
       "target": {
-        "end": 10796,
+        "end": 11083,
         "quote": "0,140",
-        "start": 10791
+        "start": 11078
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 10796,
+        "end": 11083,
         "quote": "",
-        "start": 10796
+        "start": 11083
       },
       "value": "140"
     },
@@ -9954,7 +9987,7 @@
         "format": ",.0f",
         "quantity": "slides-en_tex_n317_constant"
       },
-      "id": "slides-en_tex_n317-311",
+      "id": "slides-en_tex_n317-312",
       "outcome": "slides-en.tex: \\fill[Waseda] (10,115) rectangle ++({41.0*\\s},50); \\node[right] at ({10+41.0*\\s},140) {\\$41,000};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -9968,15 +10001,15 @@
         }
       ],
       "target": {
-        "end": 10838,
+        "end": 11125,
         "quote": "10,115",
-        "start": 10832
+        "start": 11119
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 10838,
+        "end": 11125,
         "quote": "",
-        "start": 10838
+        "start": 11125
       },
       "value": "10115"
     },
@@ -9987,7 +10020,7 @@
         "quantity": "enforcement_cost",
         "scale": ".001"
       },
-      "id": "slides-en_tex_n318-312",
+      "id": "slides-en_tex_n318-313",
       "outcome": "enforcement_cost",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10001,15 +10034,15 @@
         }
       ],
       "target": {
-        "end": 10858,
+        "end": 11145,
         "quote": "41.0",
-        "start": 10854
+        "start": 11141
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 10858,
+        "end": 11145,
         "quote": "",
-        "start": 10858
+        "start": 11145
       },
       "value": "41000"
     },
@@ -10019,7 +10052,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n319_constant"
       },
-      "id": "slides-en_tex_n319-313",
+      "id": "slides-en_tex_n319-314",
       "outcome": "slides-en.tex: \\fill[Waseda] (10,115) rectangle ++({41.0*\\s},50); \\node[right] at ({10+41.0*\\s},140) {\\$41,000};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10033,15 +10066,15 @@
         }
       ],
       "target": {
-        "end": 10865,
+        "end": 11152,
         "quote": "50",
-        "start": 10863
+        "start": 11150
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 10865,
+        "end": 11152,
         "quote": "",
-        "start": 10865
+        "start": 11152
       },
       "value": "50"
     },
@@ -10051,7 +10084,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n320_constant"
       },
-      "id": "slides-en_tex_n320-314",
+      "id": "slides-en_tex_n320-315",
       "outcome": "slides-en.tex: \\fill[Waseda] (10,115) rectangle ++({41.0*\\s},50); \\node[right] at ({10+41.0*\\s},140) {\\$41,000};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10065,15 +10098,15 @@
         }
       ],
       "target": {
-        "end": 10888,
+        "end": 11175,
         "quote": "10",
-        "start": 10886
+        "start": 11173
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 10888,
+        "end": 11175,
         "quote": "",
-        "start": 10888
+        "start": 11175
       },
       "value": "10"
     },
@@ -10084,7 +10117,7 @@
         "quantity": "enforcement_cost",
         "scale": ".001"
       },
-      "id": "slides-en_tex_n321-315",
+      "id": "slides-en_tex_n321-316",
       "outcome": "enforcement_cost",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10098,15 +10131,15 @@
         }
       ],
       "target": {
-        "end": 10893,
+        "end": 11180,
         "quote": "41.0",
-        "start": 10889
+        "start": 11176
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 10893,
+        "end": 11180,
         "quote": "",
-        "start": 10893
+        "start": 11180
       },
       "value": "41000"
     },
@@ -10116,7 +10149,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n322_constant"
       },
-      "id": "slides-en_tex_n322-316",
+      "id": "slides-en_tex_n322-317",
       "outcome": "slides-en.tex: \\fill[Waseda] (10,115) rectangle ++({41.0*\\s},50); \\node[right] at ({10+41.0*\\s},140) {\\$41,000};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10130,15 +10163,15 @@
         }
       ],
       "target": {
-        "end": 10901,
+        "end": 11188,
         "quote": "140",
-        "start": 10898
+        "start": 11185
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 10901,
+        "end": 11188,
         "quote": "",
-        "start": 10901
+        "start": 11188
       },
       "value": "140"
     },
@@ -10149,7 +10182,7 @@
         "prefix": "\\$",
         "quantity": "enforcement_cost"
       },
-      "id": "slides-en_tex_n323-317",
+      "id": "slides-en_tex_n323-318",
       "outcome": "enforcement_cost",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10163,15 +10196,15 @@
         }
       ],
       "target": {
-        "end": 10912,
+        "end": 11199,
         "quote": "\\$41,000",
-        "start": 10904
+        "start": 11191
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 10912,
+        "end": 11199,
         "quote": "",
-        "start": 10912
+        "start": 11199
       },
       "value": "41000"
     },
@@ -10181,7 +10214,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n324_constant"
       },
-      "id": "slides-en_tex_n324-318",
+      "id": "slides-en_tex_n324-319",
       "outcome": "slides-en.tex: \\node[left] at (0,50) {+ Victims};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10195,15 +10228,15 @@
         }
       ],
       "target": {
-        "end": 10936,
+        "end": 11223,
         "quote": "0",
-        "start": 10935
+        "start": 11222
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 10936,
+        "end": 11223,
         "quote": "",
-        "start": 10936
+        "start": 11223
       },
       "value": "0"
     },
@@ -10213,7 +10246,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n325_constant"
       },
-      "id": "slides-en_tex_n325-319",
+      "id": "slides-en_tex_n325-320",
       "outcome": "slides-en.tex: \\node[left] at (0,50) {+ Victims};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10227,15 +10260,15 @@
         }
       ],
       "target": {
-        "end": 10939,
+        "end": 11226,
         "quote": "50",
-        "start": 10937
+        "start": 11224
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 10939,
+        "end": 11226,
         "quote": "",
-        "start": 10939
+        "start": 11226
       },
       "value": "50"
     },
@@ -10245,7 +10278,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n326_constant"
       },
-      "id": "slides-en_tex_n326-320",
+      "id": "slides-en_tex_n326-321",
       "outcome": "slides-en.tex: \\fill[Waseda] (10,25) rectangle ++({41.0*\\s},50);",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10259,15 +10292,15 @@
         }
       ],
       "target": {
-        "end": 10975,
+        "end": 11262,
         "quote": "10",
-        "start": 10973
+        "start": 11260
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 10975,
+        "end": 11262,
         "quote": "",
-        "start": 10975
+        "start": 11262
       },
       "value": "10"
     },
@@ -10277,7 +10310,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n327_constant"
       },
-      "id": "slides-en_tex_n327-321",
+      "id": "slides-en_tex_n327-322",
       "outcome": "slides-en.tex: \\fill[Waseda] (10,25) rectangle ++({41.0*\\s},50);",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10291,15 +10324,15 @@
         }
       ],
       "target": {
-        "end": 10978,
+        "end": 11265,
         "quote": "25",
-        "start": 10976
+        "start": 11263
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 10978,
+        "end": 11265,
         "quote": "",
-        "start": 10978
+        "start": 11265
       },
       "value": "25"
     },
@@ -10310,7 +10343,7 @@
         "quantity": "enforcement_cost",
         "scale": ".001"
       },
-      "id": "slides-en_tex_n328-322",
+      "id": "slides-en_tex_n328-323",
       "outcome": "enforcement_cost",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10324,15 +10357,15 @@
         }
       ],
       "target": {
-        "end": 10998,
+        "end": 11285,
         "quote": "41.0",
-        "start": 10994
+        "start": 11281
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 10998,
+        "end": 11285,
         "quote": "",
-        "start": 10998
+        "start": 11285
       },
       "value": "41000"
     },
@@ -10342,7 +10375,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n329_constant"
       },
-      "id": "slides-en_tex_n329-323",
+      "id": "slides-en_tex_n329-324",
       "outcome": "slides-en.tex: \\fill[Waseda] (10,25) rectangle ++({41.0*\\s},50);",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10356,15 +10389,15 @@
         }
       ],
       "target": {
-        "end": 11005,
+        "end": 11292,
         "quote": "50",
-        "start": 11003
+        "start": 11290
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 11005,
+        "end": 11292,
         "quote": "",
-        "start": 11005
+        "start": 11292
       },
       "value": "50"
     },
@@ -10374,7 +10407,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n330_constant"
       },
-      "id": "slides-en_tex_n330-324",
+      "id": "slides-en_tex_n330-325",
       "outcome": "slides-en.tex: \\fill[Orange] ({10+41.0*\\s},25) rectangle ++({85.6*\\s},50); \\node[right] at ({10+126.6*\\s},50) {\\$126,600};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10388,15 +10421,15 @@
         }
       ],
       "target": {
-        "end": 11030,
+        "end": 11317,
         "quote": "10",
-        "start": 11028
+        "start": 11315
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 11030,
+        "end": 11317,
         "quote": "",
-        "start": 11030
+        "start": 11317
       },
       "value": "10"
     },
@@ -10407,7 +10440,7 @@
         "quantity": "enforcement_cost",
         "scale": ".001"
       },
-      "id": "slides-en_tex_n331-325",
+      "id": "slides-en_tex_n331-326",
       "outcome": "enforcement_cost",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10421,15 +10454,15 @@
         }
       ],
       "target": {
-        "end": 11035,
+        "end": 11322,
         "quote": "41.0",
-        "start": 11031
+        "start": 11318
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 11035,
+        "end": 11322,
         "quote": "",
-        "start": 11035
+        "start": 11322
       },
       "value": "41000"
     },
@@ -10439,7 +10472,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n332_constant"
       },
-      "id": "slides-en_tex_n332-326",
+      "id": "slides-en_tex_n332-327",
       "outcome": "slides-en.tex: \\fill[Orange] ({10+41.0*\\s},25) rectangle ++({85.6*\\s},50); \\node[right] at ({10+126.6*\\s},50) {\\$126,600};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10453,15 +10486,15 @@
         }
       ],
       "target": {
-        "end": 11042,
+        "end": 11329,
         "quote": "25",
-        "start": 11040
+        "start": 11327
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 11042,
+        "end": 11329,
         "quote": "",
-        "start": 11042
+        "start": 11329
       },
       "value": "25"
     },
@@ -10472,7 +10505,7 @@
         "quantity": "victim_cost",
         "scale": ".001"
       },
-      "id": "slides-en_tex_n333-327",
+      "id": "slides-en_tex_n333-328",
       "outcome": "victim cost",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10486,15 +10519,15 @@
         }
       ],
       "target": {
-        "end": 11062,
+        "end": 11349,
         "quote": "85.6",
-        "start": 11058
+        "start": 11345
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 11062,
+        "end": 11349,
         "quote": "",
-        "start": 11062
+        "start": 11349
       },
       "value": "85600"
     },
@@ -10504,7 +10537,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n334_constant"
       },
-      "id": "slides-en_tex_n334-328",
+      "id": "slides-en_tex_n334-329",
       "outcome": "slides-en.tex: \\fill[Orange] ({10+41.0*\\s},25) rectangle ++({85.6*\\s},50); \\node[right] at ({10+126.6*\\s},50) {\\$126,600};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10518,15 +10551,15 @@
         }
       ],
       "target": {
-        "end": 11069,
+        "end": 11356,
         "quote": "50",
-        "start": 11067
+        "start": 11354
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 11069,
+        "end": 11356,
         "quote": "",
-        "start": 11069
+        "start": 11356
       },
       "value": "50"
     },
@@ -10536,7 +10569,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n335_constant"
       },
-      "id": "slides-en_tex_n335-329",
+      "id": "slides-en_tex_n335-330",
       "outcome": "slides-en.tex: \\fill[Orange] ({10+41.0*\\s},25) rectangle ++({85.6*\\s},50); \\node[right] at ({10+126.6*\\s},50) {\\$126,600};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10550,15 +10583,15 @@
         }
       ],
       "target": {
-        "end": 11092,
+        "end": 11379,
         "quote": "10",
-        "start": 11090
+        "start": 11377
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 11092,
+        "end": 11379,
         "quote": "",
-        "start": 11092
+        "start": 11379
       },
       "value": "10"
     },
@@ -10569,7 +10602,7 @@
         "quantity": "enforcement_and_victims",
         "scale": ".001"
       },
-      "id": "slides-en_tex_n336-330",
+      "id": "slides-en_tex_n336-331",
       "outcome": "enforcement_and_victims",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10583,15 +10616,15 @@
         }
       ],
       "target": {
-        "end": 11098,
+        "end": 11385,
         "quote": "126.6",
-        "start": 11093
+        "start": 11380
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 11098,
+        "end": 11385,
         "quote": "",
-        "start": 11098
+        "start": 11385
       },
       "value": "126600"
     },
@@ -10601,7 +10634,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n337_constant"
       },
-      "id": "slides-en_tex_n337-331",
+      "id": "slides-en_tex_n337-332",
       "outcome": "slides-en.tex: \\fill[Orange] ({10+41.0*\\s},25) rectangle ++({85.6*\\s},50); \\node[right] at ({10+126.6*\\s},50) {\\$126,600};",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10615,15 +10648,15 @@
         }
       ],
       "target": {
-        "end": 11105,
+        "end": 11392,
         "quote": "50",
-        "start": 11103
+        "start": 11390
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 11105,
+        "end": 11392,
         "quote": "",
-        "start": 11105
+        "start": 11392
       },
       "value": "50"
     },
@@ -10634,7 +10667,7 @@
         "prefix": "\\$",
         "quantity": "enforcement_and_victims"
       },
-      "id": "slides-en_tex_n338-332",
+      "id": "slides-en_tex_n338-333",
       "outcome": "enforcement_and_victims",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10648,50 +10681,17 @@
         }
       ],
       "target": {
-        "end": 11117,
+        "end": 11404,
         "quote": "\\$126,600",
-        "start": 11108
+        "start": 11395
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 11117,
+        "end": 11404,
         "quote": "",
-        "start": 11117
+        "start": 11404
       },
       "value": "126600"
-    },
-    {
-      "alias": "slides-en_tex_n339",
-      "display": {
-        "format": ",.0f",
-        "prefix": "\\$",
-        "quantity": "social_loss"
-      },
-      "id": "slides-en_tex_n339-333",
-      "outcome": "social_loss",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "social_loss",
-      "rendered_unit": "",
-      "rendered_value": "77,500",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "fiscal ledger per removal, 1997–2017"
-        }
-      ],
-      "target": {
-        "end": 11193,
-        "quote": "\\$77,500",
-        "start": 11185
-      },
-      "unit": "dollars per removal",
-      "unit_target": {
-        "end": 11193,
-        "quote": "",
-        "start": 11193
-      },
-      "value": "77500"
     },
     {
       "alias": "slides-en_tex_n304",
@@ -10714,17 +10714,50 @@
         }
       ],
       "target": {
-        "end": 11245,
+        "end": 11482,
         "quote": "84\\%",
-        "start": 11241
+        "start": 11478
       },
       "unit": "percent",
       "unit_target": {
-        "end": 11245,
+        "end": 11482,
         "quote": "\\%",
-        "start": 11243
+        "start": 11480
       },
       "value": "84"
+    },
+    {
+      "alias": "slides-en_tex_n339",
+      "display": {
+        "format": ",.0f",
+        "prefix": "\\$",
+        "quantity": "social_loss"
+      },
+      "id": "slides-en_tex_n339-335",
+      "outcome": "social_loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "social_loss",
+      "rendered_unit": "",
+      "rendered_value": "77,500",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 11552,
+        "quote": "\\$77,500",
+        "start": 11544
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 11552,
+        "quote": "",
+        "start": 11552
+      },
+      "value": "77500"
     },
     {
       "alias": "title_mvpf",
@@ -10732,7 +10765,7 @@
         "format": ".1f",
         "quantity": "mvpf"
       },
-      "id": "title_mvpf-335",
+      "id": "title_mvpf-336",
       "outcome": "mvpf",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10746,15 +10779,15 @@
         }
       ],
       "target": {
-        "end": 11329,
+        "end": 11618,
         "quote": "5.6",
-        "start": 11326
+        "start": 11615
       },
       "unit": "dollars per net public dollar",
       "unit_target": {
-        "end": 11329,
+        "end": 11618,
         "quote": "",
-        "start": 11329
+        "start": 11618
       },
       "value": "5.60"
     },
@@ -10764,7 +10797,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n341_constant"
       },
-      "id": "slides-en_tex_n341-336",
+      "id": "slides-en_tex_n341-337",
       "outcome": "slides-en.tex: \\vspace{20bp}",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10778,15 +10811,15 @@
         }
       ],
       "target": {
-        "end": 11617,
+        "end": 11906,
         "quote": "20",
-        "start": 11615
+        "start": 11904
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 11617,
+        "end": 11906,
         "quote": "",
-        "start": 11617
+        "start": 11906
       },
       "value": "20"
     },
@@ -10796,7 +10829,7 @@
         "format": ".1f",
         "quantity": "mvpf"
       },
-      "id": "slides-en_tex_n342-337",
+      "id": "slides-en_tex_n342-338",
       "outcome": "mvpf",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10810,15 +10843,15 @@
         }
       ],
       "target": {
-        "end": 11636,
+        "end": 11925,
         "quote": "5.6",
-        "start": 11633
+        "start": 11922
       },
       "unit": "dollars per net public dollar",
       "unit_target": {
-        "end": 11636,
+        "end": 11925,
         "quote": "",
-        "start": 11636
+        "start": 11925
       },
       "value": "5.60"
     },
@@ -10828,7 +10861,7 @@
         "format": ".1f",
         "quantity": "mvpf_with_victims"
       },
-      "id": "slides-en_tex_n343-338",
+      "id": "slides-en_tex_n343-339",
       "outcome": "mvpf with victims",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10842,15 +10875,15 @@
         }
       ],
       "target": {
-        "end": 11661,
+        "end": 11950,
         "quote": "16.1",
-        "start": 11657
+        "start": 11946
       },
       "unit": "dollars per net public dollar",
       "unit_target": {
-        "end": 11661,
+        "end": 11950,
         "quote": "",
-        "start": 11661
+        "start": 11950
       },
       "value": "16.1"
     },
@@ -10861,7 +10894,7 @@
         "prefix": "\\$",
         "quantity": "net_government_saving"
       },
-      "id": "slides-en_tex_n344-339",
+      "id": "slides-en_tex_n344-340",
       "outcome": "net_government_saving",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10875,15 +10908,15 @@
         }
       ],
       "target": {
-        "end": 11694,
+        "end": 11983,
         "quote": "\\$8,100",
-        "start": 11687
+        "start": 11976
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 11694,
+        "end": 11983,
         "quote": "",
-        "start": 11694
+        "start": 11983
       },
       "value": "8100"
     },
@@ -10893,7 +10926,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n345_constant"
       },
-      "id": "slides-en_tex_n345-340",
+      "id": "slides-en_tex_n345-341",
       "outcome": "slides-en.tex: \\vspace{24bp}",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10907,49 +10940,82 @@
         }
       ],
       "target": {
-        "end": 11739,
+        "end": 12028,
         "quote": "24",
-        "start": 11737
+        "start": 12026
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 11739,
+        "end": 12028,
         "quote": "",
-        "start": 11739
+        "start": 12028
       },
       "value": "24"
     },
     {
-      "alias": "slides-en_tex_n346",
+      "alias": "slides-en_tex_n78",
       "display": {
         "format": ".0f",
-        "quantity": "slides-en_tex_n346_constant"
+        "quantity": "slides-en_tex_n78_constant"
       },
-      "id": "slides-en_tex_n346-341",
-      "outcome": "slides-en.tex: \\alert{Policy: stop removing youth from SSI at the age-18 review.}",
+      "id": "slides-en_tex_n78-342",
+      "outcome": "slides-en.tex: \\subtitle{Youth removed from SSI at age 18}",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
-      "quantity_id": "slides-en_tex_n346_constant",
+      "quantity_id": "slides-en_tex_n78_constant",
       "rendered_unit": "",
       "rendered_value": "18",
       "sources": [
         {
           "document_id": "f9279ba29dff",
-          "locator": "slides-en.tex: numeric occurrence 346"
+          "locator": "slides-en.tex: numeric occurrence 78"
         }
       ],
       "target": {
-        "end": 11802,
+        "end": 12091,
         "quote": "18",
-        "start": 11800
+        "start": 12089
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 11802,
+        "end": 12091,
         "quote": "",
-        "start": 11802
+        "start": 12091
       },
       "value": "18"
+    },
+    {
+      "alias": "slides-en_tex_n304",
+      "display": {
+        "format": ".0f",
+        "quantity": "enforcement_offset",
+        "suffix": "\\%"
+      },
+      "id": "slides-en_tex_n304-343",
+      "outcome": "Share of gross savings offset by enforcement",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "enforcement_offset",
+      "rendered_unit": "\\%",
+      "rendered_value": "84",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "slides-en.tex: numeric occurrence 88"
+        }
+      ],
+      "target": {
+        "end": 12125,
+        "quote": "84\\%",
+        "start": 12121
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 12125,
+        "quote": "\\%",
+        "start": 12123
+      },
+      "value": "84"
     },
     {
       "alias": "title_social_loss",
@@ -10957,7 +11023,7 @@
         "format": ",.0f",
         "quantity": "social_loss"
       },
-      "id": "title_social_loss-342",
+      "id": "title_social_loss-344",
       "outcome": "social_loss",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -10971,15 +11037,15 @@
         }
       ],
       "target": {
-        "end": 11890,
+        "end": 12266,
         "quote": "77,500",
-        "start": 11884
+        "start": 12260
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 11890,
+        "end": 12266,
         "quote": "",
-        "start": 11890
+        "start": 12266
       },
       "value": "77500"
     },
@@ -10990,7 +11056,7 @@
         "prefix": "\\$",
         "quantity": "annual_benefit_loss"
       },
-      "id": "slides-en_tex_n347-343",
+      "id": "slides-en_tex_n347-345",
       "outcome": "annual benefit loss",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -11004,15 +11070,15 @@
         }
       ],
       "target": {
-        "end": 12292,
+        "end": 12668,
         "quote": "\\$10,000",
-        "start": 12284
+        "start": 12660
       },
       "unit": "dollars per year",
       "unit_target": {
-        "end": 12292,
+        "end": 12668,
         "quote": "",
-        "start": 12292
+        "start": 12668
       },
       "value": "10000"
     },
@@ -11022,7 +11088,7 @@
         "format": ".0f",
         "quantity": "slides-en_tex_n348_constant"
       },
-      "id": "slides-en_tex_n348-344",
+      "id": "slides-en_tex_n348-346",
       "outcome": "slides-en.tex: \\item Losing \\$10,000 a year at 18 raises charges 20\\% for two decades.",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -11036,15 +11102,15 @@
         }
       ],
       "target": {
-        "end": 12305,
+        "end": 12681,
         "quote": "18",
-        "start": 12303
+        "start": 12679
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 12305,
+        "end": 12681,
         "quote": "",
-        "start": 12305
+        "start": 12681
       },
       "value": "18"
     },
@@ -11055,7 +11121,7 @@
         "quantity": "charges_increase",
         "suffix": "\\%"
       },
-      "id": "slides-en_tex_n349-345",
+      "id": "slides-en_tex_n349-347",
       "outcome": "Relative increase in criminal charges",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -11069,91 +11135,91 @@
         }
       ],
       "target": {
-        "end": 12325,
+        "end": 12701,
         "quote": "20\\%",
-        "start": 12321
+        "start": 12697
       },
       "unit": "percent",
       "unit_target": {
-        "end": 12325,
+        "end": 12701,
         "quote": "\\%",
-        "start": 12323
+        "start": 12699
       },
       "value": "20"
     },
     {
-      "alias": "slides-en_tex_n350",
+      "alias": "slides-en_tex_n128",
       "display": {
         "format": ".0f",
-        "quantity": "slides-en_tex_n350_constant"
+        "quantity": "slides-en_tex_n128_constant"
       },
-      "id": "slides-en_tex_n350-346",
-      "outcome": "slides-en.tex: \\item Crime replaces lost income and persists to age 38.",
+      "id": "slides-en_tex_n128-348",
+      "outcome": "slides-en.tex: Data: SSA records linked to criminal records, ages 18 to 38.",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
-      "quantity_id": "slides-en_tex_n350_constant",
+      "quantity_id": "slides-en_tex_n128_constant",
       "rendered_unit": "",
       "rendered_value": "38",
       "sources": [
         {
           "document_id": "f9279ba29dff",
-          "locator": "slides-en.tex: numeric occurrence 350"
+          "locator": "slides-en.tex: numeric occurrence 128"
         }
       ],
       "target": {
-        "end": 12402,
+        "end": 12802,
         "quote": "38",
-        "start": 12400
+        "start": 12800
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 12402,
+        "end": 12802,
         "quote": "",
-        "start": 12402
+        "start": 12802
       },
       "value": "38"
     },
     {
-      "alias": "slides-en_tex_n351",
+      "alias": "slides-en_tex_n304",
       "display": {
-        "format": ",.0f",
-        "prefix": "\\$",
-        "quantity": "net_government_saving"
+        "format": ".0f",
+        "quantity": "enforcement_offset",
+        "suffix": "\\%"
       },
-      "id": "slides-en_tex_n351-347",
-      "outcome": "net_government_saving",
+      "id": "slides-en_tex_n304-349",
+      "outcome": "Share of gross savings offset by enforcement",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
-      "quantity_id": "net_government_saving",
-      "rendered_unit": "",
-      "rendered_value": "8,100",
+      "quantity_id": "enforcement_offset",
+      "rendered_unit": "\\%",
+      "rendered_value": "84",
       "sources": [
         {
           "document_id": "f9279ba29dff",
-          "locator": "fiscal ledger per removal, 1997–2017"
+          "locator": "slides-en.tex: numeric occurrence 88"
         }
       ],
       "target": {
-        "end": 12437,
-        "quote": "\\$8,100",
-        "start": 12430
+        "end": 12838,
+        "quote": "84\\%",
+        "start": 12834
       },
-      "unit": "dollars per removal",
+      "unit": "percent",
       "unit_target": {
-        "end": 12437,
-        "quote": "",
-        "start": 12437
+        "end": 12838,
+        "quote": "\\%",
+        "start": 12836
       },
-      "value": "8100"
+      "value": "84"
     },
     {
-      "alias": "slides-en_tex_n352",
+      "alias": "slides-en_tex_n315",
       "display": {
         "format": ",.0f",
         "prefix": "\\$",
         "quantity": "gross_saving"
       },
-      "id": "slides-en_tex_n352-348",
+      "id": "slides-en_tex_n315-350",
       "outcome": "gross_saving",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -11167,26 +11233,59 @@
         }
       ],
       "target": {
-        "end": 12449,
+        "end": 12854,
         "quote": "\\$49,100",
-        "start": 12441
+        "start": 12846
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 12449,
+        "end": 12854,
         "quote": "",
-        "start": 12449
+        "start": 12854
       },
       "value": "49100"
     },
     {
-      "alias": "slides-en_tex_n353",
+      "alias": "slides-en_tex_n344",
+      "display": {
+        "format": ",.0f",
+        "prefix": "\\$",
+        "quantity": "net_government_saving"
+      },
+      "id": "slides-en_tex_n344-351",
+      "outcome": "net_government_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "net_government_saving",
+      "rendered_unit": "",
+      "rendered_value": "8,100",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 12885,
+        "quote": "\\$8,100",
+        "start": 12878
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 12885,
+        "quote": "",
+        "start": 12885
+      },
+      "value": "8100"
+    },
+    {
+      "alias": "slides-en_tex_n339",
       "display": {
         "format": ",.0f",
         "prefix": "\\$",
         "quantity": "social_loss"
       },
-      "id": "slides-en_tex_n353-349",
+      "id": "slides-en_tex_n339-352",
       "outcome": "social_loss",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -11200,15 +11299,15 @@
         }
       ],
       "target": {
-        "end": 12473,
+        "end": 12913,
         "quote": "\\$77,500",
-        "start": 12465
+        "start": 12905
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 12473,
+        "end": 12913,
         "quote": "",
-        "start": 12473
+        "start": 12913
       },
       "value": "77500"
     }
@@ -12112,23 +12211,6 @@
       "unit": "presentation or bibliographic constant",
       "value": "18"
     },
-    "slides-en_tex_n127_constant": {
-      "formula": null,
-      "input_ids": [],
-      "label": "slides-en.tex: Data: SSA records linked to criminal records, ages 18 to 38.",
-      "outcome": "slides-en.tex: Data: SSA records linked to criminal records, ages 18 to 38.",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "slides-en_tex_n127_constant",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "slides-en.tex: numeric occurrence 127"
-        }
-      ],
-      "unit": "presentation or bibliographic constant",
-      "value": "18"
-    },
     "slides-en_tex_n128_constant": {
       "formula": null,
       "input_ids": [],
@@ -12179,23 +12261,6 @@
       ],
       "unit": "presentation or bibliographic constant",
       "value": "1"
-    },
-    "slides-en_tex_n130_constant": {
-      "formula": null,
-      "input_ids": [],
-      "label": "slides-en.tex: \\item Birth dates fixed each family’s assignment 18 years before reform.",
-      "outcome": "slides-en.tex: \\item Birth dates fixed each family’s assignment 18 years before reform.",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "slides-en_tex_n130_constant",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "slides-en.tex: numeric occurrence 130"
-        }
-      ],
-      "unit": "years",
-      "value": "18"
     },
     "slides-en_tex_n131_constant": {
       "formula": null,
@@ -13522,40 +13587,6 @@
       ],
       "unit": "presentation or bibliographic constant",
       "value": "38"
-    },
-    "slides-en_tex_n214_constant": {
-      "formula": null,
-      "input_ids": [],
-      "label": "slides-en.tex: \\item Income-generating charges rise 60\\%; other charges rise 10\\%.",
-      "outcome": "slides-en.tex: \\item Income-generating charges rise 60\\%; other charges rise 10\\%.",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "slides-en_tex_n214_constant",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "slides-en.tex: numeric occurrence 214"
-        }
-      ],
-      "unit": "percent",
-      "value": "60"
-    },
-    "slides-en_tex_n215_constant": {
-      "formula": null,
-      "input_ids": [],
-      "label": "slides-en.tex: \\item Income-generating charges rise 60\\%; other charges rise 10\\%.",
-      "outcome": "slides-en.tex: \\item Income-generating charges rise 60\\%; other charges rise 10\\%.",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "slides-en_tex_n215_constant",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "slides-en.tex: numeric occurrence 215"
-        }
-      ],
-      "unit": "percent",
-      "value": "10"
     },
     "slides-en_tex_n216_constant": {
       "formula": null,
@@ -15546,23 +15577,6 @@
       "unit": "presentation or bibliographic constant",
       "value": "24"
     },
-    "slides-en_tex_n346_constant": {
-      "formula": null,
-      "input_ids": [],
-      "label": "slides-en.tex: \\alert{Policy: stop removing youth from SSI at the age-18 review.}",
-      "outcome": "slides-en.tex: \\alert{Policy: stop removing youth from SSI at the age-18 review.}",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "slides-en_tex_n346_constant",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "slides-en.tex: numeric occurrence 346"
-        }
-      ],
-      "unit": "presentation or bibliographic constant",
-      "value": "18"
-    },
     "slides-en_tex_n348_constant": {
       "formula": null,
       "input_ids": [],
@@ -15596,23 +15610,6 @@
       ],
       "unit": "presentation or bibliographic constant",
       "value": "40"
-    },
-    "slides-en_tex_n350_constant": {
-      "formula": null,
-      "input_ids": [],
-      "label": "slides-en.tex: \\item Crime replaces lost income and persists to age 38.",
-      "outcome": "slides-en.tex: \\item Crime replaces lost income and persists to age 38.",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "slides-en_tex_n350_constant",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "slides-en.tex: numeric occurrence 350"
-        }
-      ],
-      "unit": "presentation or bibliographic constant",
-      "value": "38"
     },
     "slides-en_tex_n35_constant": {
       "formula": null,
@@ -16566,23 +16563,6 @@
       "unit": "presentation or bibliographic constant",
       "value": "28"
     },
-    "slides-en_tex_n91_constant": {
-      "formula": null,
-      "input_ids": [],
-      "label": "slides-en.tex: \\erstiles{+20\\%}{criminal charges over 20 years}{+60\\%}{annual incarceration}{84\\%}{of savings offset}",
-      "outcome": "slides-en.tex: \\erstiles{+20\\%}{criminal charges over 20 years}{+60\\%}{annual incarceration}{84\\%}{of savings offset}",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "slides-en_tex_n91_constant",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "slides-en.tex: numeric occurrence 91"
-        }
-      ],
-      "unit": "years",
-      "value": "20"
-    },
     "slides-en_tex_n99_constant": {
       "formula": null,
       "input_ids": [],
@@ -16760,9 +16740,9 @@
   "schema": "ers-scalar-trace-v1",
   "specification": {
     "path": "skills/econ-writing/references/models/quantities.json",
-    "sha256": "3d680a8708d09ee596eda7affb76e1e9614f6d1de598d7f06543154a186e9166"
+    "sha256": "eb4549511a9f80cabe90b94699b8fec5c4b6f22f70ee1f6bebdd933dc5b232ef"
   },
   "template": {
-    "sha256": "96cc4bd23da307cd399e79c910b7780cc9121caf7d8d6ba0bb0313914e85858a"
+    "sha256": "a55d3b96ece81266cb940ce0cd8e486b1176bf669d21d3c6510f0750d96e3e68"
   }
 }

@@ -1,6 +1,8 @@
 <!-- ers-reading {"genre": "reading_notes", "format": "markdown"} -->
 
-# Ispano and Vida (2024) — Designing interrogations
+# Interrogations and evidence disclosure
+
+Alessandro Ispano, Péter Vida (2024). The Review of Economic Studies 91(6), 3504–3531.
 
 ## 1. Research question
 

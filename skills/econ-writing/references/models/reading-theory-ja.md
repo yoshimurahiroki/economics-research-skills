@@ -88,5 +88,3 @@ $$g(z(m))z'(m)=-b g(m)$$
 取調べのモデルは，被疑者が供述を訂正できる順序を選ぶことで，処分を約束した場合の成果を得られると示した．証拠を供述の裏付けにも反証にも使えるようにモデル化したため，私的な情報を持つ両者が段階を踏んで事実を確かめる仕組みを解けた．同じ仕組みは，情報を持つ相手に再申告を認め，処分する側が証拠を示せる監査や規制の手続きにも応用できる．
 
 [Ispano・Vida, *Review of Economic Studies*](https://doi.org/10.1093/restud/rdae002)
-
-<!-- In every genre, give a Japanese prose sentence its reason, size or condition in one clause or move parallel items into a bullet list when the sentence has a numeral count of zero and either has at most 20 characters and ends in a predicate or has at most 40 characters and uses a labelled copula. -->

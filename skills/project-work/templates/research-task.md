@@ -2,7 +2,7 @@
 
 ## Classification
 
-Routine. The [publication DAG](../../econ-data/templates/research-project.json) draws the figure from archived inputs. Use `harness/check_research_publication.py` to verify regeneration. For exploratory tasks, save the decision and what to verify in the [exploration record](exploration-record.md).
+Routine. The [publication DAG](../../econ-data/templates/research-project.json) draws the figure from archived inputs. Use `harness/check_research_smoke.py` to verify regeneration. For exploratory tasks, save the decision and what to verify in the [exploration record](exploration-record.md).
 
 Find the assignment by its work-plan ID and reuse its saved card. For a new card, save it as `work/<assignment-id>-card.md` or at the requested path. Copy the adopted specification and input versions, execution directory, result ID and acceptance condition from the assignment into the fields below. Record the owner, due date and parent issue with the assignment ID.
 

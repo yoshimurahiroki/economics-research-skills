@@ -12,7 +12,6 @@ from unittest.mock import patch
 
 HARNESS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HARNESS))
-import japanese_check
 import register_changes as registration
 
 
@@ -54,59 +53,6 @@ class RegisterChangesTests(unittest.TestCase):
         self.write('ignored.py', 'x = 5\n')
         self.assertEqual(registration.changed_paths(self.root, base),
                          ['deleted.py', 'new file.py', 'staged.py', 'unstaged.py'])
-
-    def test_japanese_registration_review(self):
-        old = 'title = "\u65e5\u672c"\n'
-        new = 'title = "\u6771\u4eac"\n'
-        old_digest, _ = japanese_check.literal_review('edited.py', old)
-        self.write('edited.py', old)
-        self.write('unchanged_digest.py', old)
-        self.write('quality/japanese_paths.txt',
-                   f'# Existing approvals\nprofiles/*\nedited.py\t{old_digest}\n'
-                   f'unchanged_digest.py\t{old_digest}\n')
-        base = self.base()
-        self.write('edited.py', new)
-        self.write('unchanged_digest.py', old + 'x = 1\n')
-        self.write('new.py', new)
-        self.write('outside.py', new + '# \u6ce8\u610f\n')
-        self.write('profiles/ja.md', '\u65e5\u672c\n')
-        result = registration.japanese_plan(self.root, base,
-                                             registration.changed_paths(self.root, base))
-        digest, _ = japanese_check.literal_review('edited.py', new)
-        self.assertEqual(result['changes'], {'edited.py': digest, 'new.py': digest})
-        self.assertIn(f'edited.py\t{digest}', result['text'])
-        self.assertIn(f'unchanged_digest.py\t{old_digest}', result['text'])
-        self.assertIn('# Existing approvals', result['text'])
-        self.assertIn('profiles/*', result['text'])
-        reviews = {row['path']: row for row in result['reviews']}
-        edited = reviews['edited.py']
-        self.assertEqual((edited['old_digest'], edited['new_digest']), (old_digest, digest))
-        self.assertIn('\u65e5\u672c', str(edited['literal_diff']))
-        self.assertIn('\u6771\u4eac', str(edited['literal_diff']))
-        self.assertFalse(edited['violations'])
-        self.assertEqual(edited['literals'][0]['line'], 1)
-        self.assertEqual(reviews['outside.py']['violations'][0]['line'], 2)
-        self.assertNotIn('outside.py\t', result['text'])
-        self.assertNotIn('profiles/ja.md\t', result['text'])
-
-    def test_approved_comparison_survives_stale_base(self):
-        original = 'title = "\u65e5\u672c"\n'
-        drifted = 'title = "\u6771\u4eac"\n'
-        latest = 'title = "\u4eac\u90fd"\n'
-        digest, _ = japanese_check.literal_review('edited.py', original)
-        self.write(registration.ALLOWLIST, f'edited.py\t{digest}\n')
-        self.write('edited.py', original)
-        approved = self.base()
-        self.write('edited.py', drifted)
-        base = self.base()
-        self.write('edited.py', latest)
-        result = registration.japanese_plan(self.root, base, ['edited.py'])
-        review = result['reviews'][0]
-        self.assertFalse(review['base_source_approved'])
-        self.assertTrue(review['comparison_approved'])
-        self.assertEqual(review['comparison_revision'], approved)
-        self.assertIn('\u65e5\u672c', review['literal_diff'])
-        self.assertNotIn('\u6771\u4eac', review['literal_diff'])
 
     def registries(self):
         self.json_file('registry/resources.json', {
@@ -163,7 +109,6 @@ class RegisterChangesTests(unittest.TestCase):
 
     def test_cli_previews_and_writes_generator_outputs(self):
         self.registries()
-        self.write(registration.ALLOWLIST, '# Reviewed literals\n')
         self.json_file(registration.MANIFEST, {'assets': {}})
         base = self.base()
         body = 'title = "\u65e5\u672c"\n'
@@ -193,13 +138,34 @@ class RegisterChangesTests(unittest.TestCase):
                                if row['source_path'] == 'harness/batch.py')
             manifest = json.loads((self.root / registration.MANIFEST).read_text())
             self.assertEqual(manifest['assets'][resource_id], sha256(body.encode()).hexdigest())
-            digest, _ = japanese_check.literal_review('harness/batch.py', body)
-            approved = (self.root / registration.ALLOWLIST).read_text()
-            self.assertIn(f'harness/batch.py\t{digest}', approved)
-            self.write('harness/batch.py', body + '# \u6ce8\u610f\n')
-            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
-                self.assertEqual(registration.main(['--base', base, '--write'], root=self.root), 1)
-            self.assertEqual((self.root / registration.ALLOWLIST).read_text(), approved)
+            self.assertFalse((self.root / 'quality/japanese_paths.txt').exists())
+
+    def test_write_plans_once(self):
+        self.registries()
+        self.json_file(registration.MANIFEST, {'assets': {}})
+        base = self.base()
+        self.write('harness/batch.py', 'x = 1\n')
+
+        def generate(stage, *, details):
+            manifest = stage / registration.MANIFEST
+            manifest.write_text(json.dumps({'assets': {'batch': 'x'}}))
+            details['paths'] = [str(manifest)]
+
+        with patch.object(registration.export_project, 'generate_distribution', side_effect=generate) as generator:
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(registration.main(['--base', base, '--write'], root=self.root), 0)
+            self.assertEqual(generator.call_count, 1)
+
+    def test_write_with_blocked_registration_writes_nothing(self):
+        self.registries()
+        self.json_file(registration.MANIFEST, {'assets': {}})
+        base = self.base()
+        self.write('runtime/guide.md', '# Guide\n\n## One\n\n## Two\n\nThe explanation.\n')
+        before = self.git('status', '--porcelain')
+        with redirect_stdout(io.StringIO()) as captured, redirect_stderr(io.StringIO()):
+            self.assertEqual(registration.main(['--base', base, '--write'], root=self.root), 1)
+        self.assertIn('BLOCKED', captured.getvalue())
+        self.assertEqual(self.git('status', '--porcelain'), before)
 
 
 if __name__ == '__main__':

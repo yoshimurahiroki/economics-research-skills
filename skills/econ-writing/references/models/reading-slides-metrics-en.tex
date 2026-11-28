@@ -94,8 +94,8 @@ Do judge IV designs measure treatment effects?
 % ers-slot {"slot":"economic_importance","primary_message_id":"economic_importance","message_role":"motivation","exhibit_ids":[],"quantities":[],"supporting_slots":["policy_importance","case_selection"]}
   \begin{itemize}
     \item Random judges identify the effect of the judge.
-    \item A treatment effect also needs exclusion and monotonicity.
-    \item Overidentification tests require constant effects.\newline earlier tests need a known ordering.
+    \item Exclusion and monotonicity identify a treatment effect.
+    \item Overidentification tests rely on constant effects,\newline earlier tests on a known ordering.
   \end{itemize}
 \end{frame}
 
@@ -121,7 +121,7 @@ Do judge IV designs measure treatment effects?
 % ers-slot {"slot":"asymptotics","primary_message_id":"asymptotics","message_role":"assumption","exhibit_ids":["judge_iv_restriction"],"quantities":[]}
   \vspace{6bp}
   \[ E[Y_i\mid J_i=j,X_i=x]=\varphi_x(p_{j,x}) \]
-  $i$ indexes cases, $Y_i$ is the outcome, $J_i$ is the assigned judge, $X_i$ is the covariate vector, and $E$ denotes expectation. $p_{j,x}$ is the detention rate at judge $j$ and covariates $x$, and $\varphi_x$ maps that rate to the mean outcome.
+  $i$ indexes cases, $Y_i$ is the outcome, $J_i$ is the assigned judge, $X_i$ is the covariate vector, and $E$ denotes expectation. $p_{j,x}$ is the detention rate at judge $j$ and covariates $x$, and $\varphi_x$ maps that rate to the mean outcome with slope at most $K$ in absolute value.
 \end{frame}
 
 \begin{frame}{Theoretical guarantees: The test controls asymptotic size}
@@ -146,13 +146,15 @@ Do judge IV designs measure treatment effects?
   \vspace{24bp}
   \erstiles{+15}{points of conviction,\newline 2SLS (SE 3)}{0.882}{$p$-value\newline at $K=1$}{0.013}{$p$-value\newline at $K=0.4$}
 
-Detention raises convictions. The test rejects at the tighter bound.
+A smaller $K$ is a stronger restriction on how outcomes vary with detention rates. At $K=1$ the data fit the restriction; at $K=0.4$ they contradict it.
 \end{frame}
 
 \begin{frame}{Use in practice: Report caseloads and justify the slope bound}
 % ers-slot {"slot":"practice","primary_message_id":"practice","message_role":"consequence","exhibit_ids":[],"quantities":[]}
 \begin{itemize}
-  \item Report caseloads, justify $K$,\newline show subgroup first stages.
+  \item Report caseloads: the test overrejects below 30 cases per judge.
+    \item Justify $K$: the data fit $K=1$ and contradict $K=0.4$.
+    \item Show subgroup first stages.
   \end{itemize}
 \end{frame}
 
@@ -161,7 +163,7 @@ Detention raises convictions. The test rejects at the tighter bound.
 The paper reached AER with the first test for heterogeneous effects and estimated judge propensities.
 
   \begin{itemize}
-    \item Heterogeneous effects, estimated propensities, two judges.
+    \item The test allows heterogeneous effects and estimated propensities and works with two judges.
     \item A size theorem, simulations and a flagship application.
   \end{itemize}
 \end{frame}

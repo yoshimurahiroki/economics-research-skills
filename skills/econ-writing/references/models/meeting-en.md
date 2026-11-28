@@ -21,28 +21,20 @@ Model research meeting using published estimates and derived values. [Japanese v
 
 <!-- ers-slot {"slot":"previous","primary_message_id":"previous","message_role":"management_decision","exhibit_ids":[],"quantities":[]} -->
 
-- Benchmark: the 1996-cohort estimates of Deshpande and Mueller-Smith (2022).
+- Benchmark: the 1996-cohort estimates of Deshpande and Mueller-Smith (2022), which show 20 percent more criminal charges and a net social loss of $77,500 per removal.
 
-## Previous tasks: Fiscal ledger done, SSA application in progress
+## Previous tasks: Fiscal ledger and state list are done
 
 <!-- ers-slot {"slot":"previous-todos","primary_message_id":"previous-todos","message_role":"management_action","exhibit_ids":[],"quantities":[]} -->
 
 - Rebuild the fiscal ledger from published values: done.
 - List Medicaid expansion states: done (expansion year by state and year).
-- Draft the SSA data application: in progress.
 
-## Completed work: Rebuilt fiscal costs and tabulated the gaps
-
-<!-- ers-slot {"slot":"completed","primary_message_id":"completed","message_role":"status","exhibit_ids":[],"quantities":[]} -->
-
-- Rebuilt the per-removal fiscal ledger from the published cost items.
-- Tabulated the published gaps by period (SSI receipt and income-generating charges).
-
-## Current results: Prepare the SSA–CJARS linkage application
+## Current results: The SSA–CJARS application is in draft
 
 <!-- ers-slot {"slot":"active","primary_message_id":"active","message_role":"status","exhibit_ids":[],"quantities":[]} -->
 
-- Application to link SSA records with CJARS.
+- SSA–CJARS linkage application: in draft; filing it is the next deliverable.
 
 ## Hypothesis: A smaller effect points to lost coverage
 
@@ -50,8 +42,8 @@ Model research meeting using published estimates and derived values. [Japanese v
 
 - Issue: Does lost health coverage explain the rise in charges?
 - Current hypothesis: Charges rise less after removal in expansion states.
-- Decision criterion: A smaller rise supports the coverage channel. Equal rises shift attention to cash benefits.
-- Verification status: Expansion years are available. The linkage application is in progress.
+- Decision criterion: A smaller rise in expansion states supports the coverage channel. An equal rise points to cash benefits.
+- Verification status: Expansion years are in hand. The SSA–CJARS records await the application.
 
 ## Question: Does SSI loss raise crime after Medicaid expands?
 
@@ -74,7 +66,7 @@ Does removal from Supplemental Security Income (SSI) at 18 still raise adult cri
 
 <!-- ers-slot {"slot":"identification","primary_message_id":"identification","message_role":"comparison","exhibit_ids":[],"quantities":[],"meeting_evidence":{"premise_required":true}} -->
 
-- Premise: Identification keeps the August 22, 1996 cutoff; the extension compares state-years under adoption and pre-adoption of the Medicaid expansion.
+- Premise: The extension keeps the August 22, 1996 cutoff so that it stays comparable with the published estimates, and it compares state-years before and after each state adopted the Medicaid expansion.
 
 ## Main estimates: Enforcement absorbs 84% of savings
 
@@ -91,7 +83,7 @@ The per-removal fiscal ledger, rebuilt from the published items:
 | Victim costs | $85,600 |
 | Net social loss | $77,500 |
 
-Enforcement costs offset 84% of the savings.
+Enforcement costs absorb 84% of the savings ($41,000 of $49,100), and victim costs make the net social loss $77,500.
 
 ## Timing: The crime gap grows as the benefit gap closes
 
@@ -103,30 +95,30 @@ Enforcement costs offset 84% of the savings.
 | 2007–2012 | 14 points | 5.7 points |
 
 - Observation: The SSI receipt gap narrows as the gap in income-generating charges widens.
-- Interpretation: Charges and current receipt move in opposite directions.
-- Research implication: Compare the effects of income at removal and later income.
+- Interpretation: Charges move opposite to current receipt, so the persistence traces to the income lost at removal.
+- Research implication: Compare the effect of income at removal with the effect of income received later.
 
-## Mechanism: Crime responds to income lost at removal
+## Mechanism: Cash and coverage channels are combined
 
 <!-- ers-slot {"slot":"mechanism","primary_message_id":"mechanism","message_role":"mechanism","exhibit_ids":[],"quantities":[],"meeting_evidence":{"premise_required":true}} -->
 
-The crime response tracks the income loss at removal. The crime gap widens as the current receipt gap shrinks.
+The published estimate combines a cash channel and a coverage channel.
 
-- Premise: The 1996 cohort lost cash and health coverage together, because removal preceded the Medicaid expansion. Ending age-18 removals is the direct policy lever.
+- Premise: The 1996 cohort lost cash and health coverage together, because removal preceded the Medicaid expansion.
 
-## Additional specifications: The result holds across bandwidths
+## Additional specifications: Estimates hold across bandwidths
 
 <!-- ers-slot {"slot":"additional","primary_message_id":"additional","message_role":"comparison","exhibit_ids":[],"quantities":[],"meeting_evidence":{"premise_required":false}} -->
 
 - Published robustness: the unadjusted and nonparametric estimates agree across a wide range of bandwidths.
-- The later effect splits in thirds: youth previously charged with income-generating crimes, youth previously charged with other crimes, and youth with a clean charge record who worked in the formal labor market.
+- Composition of the later effect: equal thirds come from youth previously charged with income-generating crimes, youth previously charged with other crimes, and youth with a clean charge record who worked in the formal labor market.
 
-## Discussion: Compare state-years by Medicaid expansion
+## Discussion: Choose the comparison and the main outcome
 
 <!-- ers-slot {"slot":"discussion","primary_message_id":"discussion","message_role":"management_decision","exhibit_ids":[],"quantities":[]} -->
 
-- Comparison unit for the extension: state-years under adoption and pre-adoption of the Medicaid expansion.
-- Main outcomes: income-generating charges and the annual likelihood of incarceration.
+- Comparison unit: state-years under adoption and pre-adoption of the Medicaid expansion. Removal costs cash in every state-year, so differences in coverage come from the expansion.
+- Main outcome: income-generating charges isolate the income channel, while the annual likelihood of incarceration also reflects enforcement intensity.
 
 ## Decisions: Use income-related charges as the main outcome
 

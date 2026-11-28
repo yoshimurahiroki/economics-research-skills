@@ -14,7 +14,8 @@ import unittest
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
-from scipy.stats import permutation_test
+from scipy.stats import f as f_distribution, permutation_test
+from statsmodels.sandbox.regression.gmm import IV2SLS
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'skills/econ-data/scripts'))
@@ -148,6 +149,41 @@ class CausalRunnerGuides(unittest.TestCase):
                 # Independent null F tests determine membership, not the
                 # observed first-stage threshold or the Wald interval.
                 X = sm.add_constant(frame[instruments])
+                k, df = len(instruments), len(frame) - len(instruments) - 1
+                critical = float(f_distribution.ppf(.95, k, df))
+                self.assertAlmostEqual(result['diagnostics']['anderson_rubin']['f_critical'], critical)
+                self.assertEqual([str(v) for v in result['sample']['included_ids']],
+                                 [str(v) for v in frame.id])
+                # Endpoints solve the quadratic in beta recovered from the
+                # restricted and unrestricted residual sums of squares.
+                def inequality(beta):
+                    response = y - beta*d
+                    return (sm.OLS(response, np.ones((len(frame), 1))).fit().ssr
+                            - sm.OLS(response, X).fit().ssr*(1 + k*critical/df))
+                minus, zero, plus = [inequality(b) for b in (-1., 0., 1.)]
+                qa, qb = (plus + minus)/2 - zero, (plus - minus)/2
+                roots = np.roots([qa, qb, zero])
+                if np.all(np.isreal(roots)):
+                    low, high = sorted(roots.real)
+                    expected_sets = ([(low, high)] if qa > 0 else [(None, low), (high, None)])
+                    self.assertEqual(len(intervals), len(expected_sets))
+                    for actual, (lo, hi) in zip(intervals, expected_sets):
+                        for end, value in (('lower', lo), ('upper', hi)):
+                            if value is None:
+                                self.assertIsNone(actual[end])
+                            else:
+                                self.assertAlmostEqual(actual[end], value)
+                if len(instruments) == 1:
+                    # Reduced form = first stage x IV coefficient on the same sample.
+                    first = sm.OLS(frame.d, X).fit()
+                    reduced = sm.OLS(frame.prescriptions, X).fit()
+                    native = IV2SLS(frame.prescriptions, np.column_stack((np.ones(len(frame)), frame.d)), X).fit()
+                    self.assertAlmostEqual(reduced.params['z'], first.params['z']*native.params.iloc[-1])
+                    self.assertAlmostEqual(native.params.iloc[-1], result['coefficients']['d'])
+                else:
+                    with self.assertRaisesRegex(ValueError, 'one endogenous'):
+                        run_fit(frame, 'iv_ar', endogenous=['d', 'z2'], instruments=['z', 'unused'],
+                                inference={'type': 'homoskedastic'}, options={'alpha': .05})
                 for b in (-100., -2., 0., 2., 100.):
                     fit = sm.OLS(y-b*d, X).fit()
                     inside = any((r['lower'] is None or r['lower'] <= b)
@@ -200,6 +236,9 @@ class CausalRunnerGuides(unittest.TestCase):
         self.assertAlmostEqual(result['diagnostics']['randomization_test']['p_value'], official.pvalue)
         self.assertEqual(result['diagnostics']['randomization_test']['actual_permutations'], 20)
         self.assertEqual(result['sample']['excluded_outside_window_ids'], ['a', 'h'])
+        randomization = result['diagnostics']['randomization_test']
+        self.assertEqual((randomization['treated'], randomization['control']), (3, 3))
+        self.assertIn('complete randomization', randomization['assignment'])
         self.assertIn('HC1', result['inference']['interval_type'])
         self.assertEqual(result['inference']['randomization_test_ref'], 'diagnostics.randomization_test')
 
@@ -219,6 +258,8 @@ class CausalRunnerGuides(unittest.TestCase):
         self.assertAlmostEqual(diag['rbc_center'], float(official.coef.loc['Robust'].iloc[0]))
         self.assertAlmostEqual(result['coefficients']['treatment_effect'], float(official.coef.loc['Robust'].iloc[0]))
         self.assertAlmostEqual(result['standard_errors']['treatment_effect'], float(official.se.loc['Robust'].iloc[0]))
+        self.assertAlmostEqual(result['inference']['p_values']['treatment_effect'],
+                               float(official.pv.loc['Robust'].iloc[0]))
         np.testing.assert_allclose(result['inference']['confidence_intervals']['treatment_effect'],
                                    official.ci.loc['Robust'])
         self.assertEqual(diag['effective_counts'], list(official.N_h))
@@ -281,6 +322,12 @@ class CausalRunnerGuides(unittest.TestCase):
         self.assertAlmostEqual(diag['validation_adjusted_post_mean_gap'], float(np.mean(gap[8:])-np.mean(gap[4:8])))
         self.assertAlmostEqual(first['coefficients']['post'], diag['validation_adjusted_post_mean_gap'])
         self.assertAlmostEqual(changed['coefficients']['post']-first['coefficients']['post'], 2.)
+        validation_rmspe = float(np.sqrt(np.mean(np.square(gap[4:8]))))
+        self.assertAlmostEqual(diag['validation_rmspe'], validation_rmspe)
+        self.assertAlmostEqual(changed['diagnostics']['validation_rmspe'], validation_rmspe)
+        # A fit threshold of 0.5 outcome units fails in both runs, whatever
+        # the post-period gap.
+        self.assertGreater(validation_rmspe, .5)
         self.assertEqual(first['displays']['scm_gap']['metadata']['interval_type'], 'none')
         self.assertIn('HC1', diag['inference'])
 

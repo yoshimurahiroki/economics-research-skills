@@ -1,6 +1,6 @@
 {
-  "body_sha256": "5c0ece85418ac2937b9b9bc0eabca662e87c7120d78014d6ea66135e92cdfdfa",
-  "final_sha256": "0b3aeec9ebcd30dce4b677f56ab88e261bdf904fc9380a0a6bdead90fb909efa",
+  "body_sha256": "4af20557a3fd37f0911be7cd092cabcc8f5384c89a71b018fd67338611407586",
+  "final_sha256": "08928f04355a4ef972c3d28f4e0cf99c1940f90221001ce1483d871e67467fe8",
   "occurrences": [
     {
       "alias": "memo-en_md_n1",
@@ -183,15 +183,15 @@
         }
       ],
       "target": {
-        "end": 946,
+        "end": 941,
         "quote": "$1,310",
-        "start": 940
+        "start": 935
       },
       "unit": "dollars per month",
       "unit_target": {
-        "end": 946,
+        "end": 941,
         "quote": "",
-        "start": 946
+        "start": 941
       },
       "value": "1310"
     },
@@ -215,15 +215,15 @@
         }
       ],
       "target": {
-        "end": 986,
+        "end": 981,
         "quote": "2021",
-        "start": 982
+        "start": 977
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 986,
+        "end": 981,
         "quote": "",
-        "start": 986
+        "start": 981
       },
       "value": "2021"
     },
@@ -248,15 +248,15 @@
         }
       ],
       "target": {
-        "end": 1028,
+        "end": 1023,
         "quote": "$8,100",
-        "start": 1022
+        "start": 1017
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 1028,
+        "end": 1023,
         "quote": "",
-        "start": 1028
+        "start": 1023
       },
       "value": "8100"
     },
@@ -281,15 +281,15 @@
         }
       ],
       "target": {
-        "end": 1071,
+        "end": 1090,
         "quote": "$77,500",
-        "start": 1064
+        "start": 1083
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 1071,
+        "end": 1090,
         "quote": "",
-        "start": 1071
+        "start": 1090
       },
       "value": "77500"
     },
@@ -313,15 +313,15 @@
         }
       ],
       "target": {
-        "end": 1764,
+        "end": 1815,
         "quote": "18",
-        "start": 1762
+        "start": 1813
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1764,
+        "end": 1815,
         "quote": "",
-        "start": 1764
+        "start": 1815
       },
       "value": "18"
     },
@@ -346,15 +346,15 @@
         }
       ],
       "target": {
-        "end": 1780,
+        "end": 1844,
         "quote": "20 percent",
-        "start": 1770
+        "start": 1834
       },
       "unit": "percent",
       "unit_target": {
-        "end": 1780,
+        "end": 1844,
         "quote": " percent",
-        "start": 1772
+        "start": 1836
       },
       "value": "20"
     },
@@ -378,15 +378,15 @@
         }
       ],
       "target": {
-        "end": 1834,
+        "end": 1888,
         "quote": "2.04",
-        "start": 1830
+        "start": 1884
       },
       "unit": "charges per person",
       "unit_target": {
-        "end": 1834,
+        "end": 1888,
         "quote": "",
-        "start": 1834
+        "start": 1888
       },
       "value": "2.04"
     },
@@ -410,15 +410,15 @@
         }
       ],
       "target": {
-        "end": 1842,
+        "end": 1896,
         "quote": "2.50",
-        "start": 1838
+        "start": 1892
       },
       "unit": "charges per person",
       "unit_target": {
-        "end": 1842,
+        "end": 1896,
         "quote": "",
-        "start": 1842
+        "start": 1896
       },
       "value": "2.50"
     },
@@ -443,15 +443,15 @@
         }
       ],
       "target": {
-        "end": 1871,
+        "end": 1973,
         "quote": "60 percent",
-        "start": 1861
+        "start": 1963
       },
       "unit": "percent",
       "unit_target": {
-        "end": 1871,
+        "end": 1973,
         "quote": " percent",
-        "start": 1863
+        "start": 1965
       },
       "value": "60"
     },
@@ -475,15 +475,15 @@
         }
       ],
       "target": {
-        "end": 1918,
+        "end": 1978,
         "quote": "4.7",
-        "start": 1915
+        "start": 1975
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 1918,
+        "end": 1978,
         "quote": "",
-        "start": 1918
+        "start": 1978
       },
       "value": "4.7"
     },
@@ -508,15 +508,15 @@
         }
       ],
       "target": {
-        "end": 1933,
+        "end": 1993,
         "quote": "7.6 percent",
-        "start": 1922
+        "start": 1982
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 1933,
+        "end": 1993,
         "quote": " percent",
-        "start": 1925
+        "start": 1985
       },
       "value": "7.6"
     },
@@ -541,15 +541,15 @@
         }
       ],
       "target": {
-        "end": 2101,
+        "end": 2143,
         "quote": "9.3 percentage points",
-        "start": 2080
+        "start": 2122
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 2101,
+        "end": 2143,
         "quote": " percentage points",
-        "start": 2083
+        "start": 2125
       },
       "value": "9.3"
     },
@@ -574,15 +574,15 @@
         }
       ],
       "target": {
-        "end": 2159,
+        "end": 2201,
         "quote": "4.4 points",
-        "start": 2149
+        "start": 2191
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 2159,
+        "end": 2201,
         "quote": " points",
-        "start": 2152
+        "start": 2194
       },
       "value": "4.4"
     },
@@ -606,15 +606,15 @@
         }
       ],
       "target": {
-        "end": 2211,
+        "end": 2267,
         "quote": "45",
-        "start": 2209
+        "start": 2265
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2211,
+        "end": 2267,
         "quote": "",
-        "start": 2211
+        "start": 2267
       },
       "value": "45"
     },
@@ -639,15 +639,15 @@
         }
       ],
       "target": {
-        "end": 2224,
+        "end": 2280,
         "quote": "14 points",
-        "start": 2215
+        "start": 2271
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 2224,
+        "end": 2280,
         "quote": " points",
-        "start": 2217
+        "start": 2273
       },
       "value": "14"
     },
@@ -672,15 +672,15 @@
         }
       ],
       "target": {
-        "end": 2286,
+        "end": 2348,
         "quote": "3.6 points",
-        "start": 2276
+        "start": 2338
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 2286,
+        "end": 2348,
         "quote": " points",
-        "start": 2279
+        "start": 2341
       },
       "value": "3.6"
     },
@@ -705,15 +705,15 @@
         }
       ],
       "target": {
-        "end": 2324,
+        "end": 2386,
         "quote": "5.7 points",
-        "start": 2314
+        "start": 2376
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 2324,
+        "end": 2386,
         "quote": " points",
-        "start": 2317
+        "start": 2379
       },
       "value": "5.7"
     },
@@ -737,15 +737,15 @@
         }
       ],
       "target": {
-        "end": 2377,
+        "end": 2496,
         "quote": "1997",
-        "start": 2373
+        "start": 2492
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2377,
+        "end": 2496,
         "quote": "",
-        "start": 2377
+        "start": 2496
       },
       "value": "1997"
     },
@@ -769,215 +769,50 @@
         }
       ],
       "target": {
-        "end": 2382,
+        "end": 2501,
         "quote": "2017",
-        "start": 2378
+        "start": 2497
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2382,
+        "end": 2501,
         "quote": "",
-        "start": 2382
+        "start": 2501
       },
       "value": "2017"
     },
     {
-      "alias": "memo-en_md_n29",
+      "alias": "memo-en_md_n201",
       "display": {
-        "format": ",.0f",
-        "prefix": "$",
-        "quantity": "ssi_saving"
+        "format": ".0f",
+        "quantity": "prose-en_md_n16_constant",
+        "suffix": " percent"
       },
-      "id": "memo-en_md_n29-25",
-      "outcome": "ssi saving",
+      "id": "memo-en_md_n201-25",
+      "outcome": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
-      "quantity_id": "ssi_saving",
-      "rendered_unit": "",
-      "rendered_value": "37,700",
+      "quantity_id": "prose-en_md_n16_constant",
+      "rendered_unit": " percent",
+      "rendered_value": "84",
       "sources": [
         {
           "document_id": "f9279ba29dff",
-          "locator": "fiscal ledger per removal, 1997–2017"
+          "locator": "prose-en.md: numeric occurrence 16"
         }
       ],
       "target": {
-        "end": 2915,
-        "quote": "$37,700",
-        "start": 2908
+        "end": 3037,
+        "quote": "84 percent",
+        "start": 3027
       },
-      "unit": "dollars per removal",
+      "unit": "percent",
       "unit_target": {
-        "end": 2915,
-        "quote": "",
-        "start": 2915
+        "end": 3037,
+        "quote": " percent",
+        "start": 3029
       },
-      "value": "37700"
-    },
-    {
-      "alias": "memo-en_md_n30",
-      "display": {
-        "format": ",.0f",
-        "prefix": "$",
-        "quantity": "medicaid_saving"
-      },
-      "id": "memo-en_md_n30-26",
-      "outcome": "medicaid saving",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "medicaid_saving",
-      "rendered_unit": "",
-      "rendered_value": "8,400",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "fiscal ledger per removal, 1997–2017"
-        }
-      ],
-      "target": {
-        "end": 2945,
-        "quote": "$8,400",
-        "start": 2939
-      },
-      "unit": "dollars per removal",
-      "unit_target": {
-        "end": 2945,
-        "quote": "",
-        "start": 2945
-      },
-      "value": "8400"
-    },
-    {
-      "alias": "memo-en_md_n31",
-      "display": {
-        "format": ",.0f",
-        "prefix": "$",
-        "quantity": "tax_gain"
-      },
-      "id": "memo-en_md_n31-27",
-      "outcome": "tax gain",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "tax_gain",
-      "rendered_unit": "",
-      "rendered_value": "3,000",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "fiscal ledger per removal, 1997–2017"
-        }
-      ],
-      "target": {
-        "end": 2976,
-        "quote": "$3,000",
-        "start": 2970
-      },
-      "unit": "dollars per removal",
-      "unit_target": {
-        "end": 2976,
-        "quote": "",
-        "start": 2976
-      },
-      "value": "3000"
-    },
-    {
-      "alias": "memo-en_md_n32",
-      "display": {
-        "format": ",.0f",
-        "prefix": "$",
-        "quantity": "gross_saving"
-      },
-      "id": "memo-en_md_n32-28",
-      "outcome": "gross_saving",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "gross_saving",
-      "rendered_unit": "",
-      "rendered_value": "49,100",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "fiscal ledger per removal, 1997–2017"
-        }
-      ],
-      "target": {
-        "end": 3010,
-        "quote": "$49,100",
-        "start": 3003
-      },
-      "unit": "dollars per removal",
-      "unit_target": {
-        "end": 3010,
-        "quote": "",
-        "start": 3010
-      },
-      "value": "49100"
-    },
-    {
-      "alias": "memo-en_md_n33",
-      "display": {
-        "format": ",.0f",
-        "prefix": "$",
-        "quantity": "police_court_cost"
-      },
-      "id": "memo-en_md_n33-29",
-      "outcome": "police court cost",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "police_court_cost",
-      "rendered_unit": "",
-      "rendered_value": "10,800",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "fiscal ledger per removal, 1997–2017"
-        }
-      ],
-      "target": {
-        "end": 3050,
-        "quote": "$10,800",
-        "start": 3043
-      },
-      "unit": "dollars per removal",
-      "unit_target": {
-        "end": 3050,
-        "quote": "",
-        "start": 3050
-      },
-      "value": "10800"
-    },
-    {
-      "alias": "memo-en_md_n34",
-      "display": {
-        "format": ",.0f",
-        "prefix": "$",
-        "quantity": "incarceration_cost"
-      },
-      "id": "memo-en_md_n34-30",
-      "outcome": "incarceration cost",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "incarceration_cost",
-      "rendered_unit": "",
-      "rendered_value": "30,200",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "fiscal ledger per removal, 1997–2017"
-        }
-      ],
-      "target": {
-        "end": 3085,
-        "quote": "$30,200",
-        "start": 3078
-      },
-      "unit": "dollars per removal",
-      "unit_target": {
-        "end": 3085,
-        "quote": "",
-        "start": 3085
-      },
-      "value": "30200"
+      "value": "84"
     },
     {
       "alias": "memo-en_md_n35",
@@ -986,7 +821,7 @@
         "prefix": "$",
         "quantity": "net_government_saving"
       },
-      "id": "memo-en_md_n35-31",
+      "id": "memo-en_md_n35-26",
       "outcome": "net_government_saving",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1000,59 +835,26 @@
         }
       ],
       "target": {
-        "end": 3122,
+        "end": 3099,
         "quote": "$8,100",
-        "start": 3116
+        "start": 3093
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3122,
+        "end": 3099,
         "quote": "",
-        "start": 3122
+        "start": 3099
       },
       "value": "8100"
     },
     {
-      "alias": "memo-en_md_n36",
-      "display": {
-        "format": ",.0f",
-        "prefix": "$",
-        "quantity": "victim_cost"
-      },
-      "id": "memo-en_md_n36-32",
-      "outcome": "victim cost",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "victim_cost",
-      "rendered_unit": "",
-      "rendered_value": "85,600",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "fiscal ledger per removal, 1997–2017"
-        }
-      ],
-      "target": {
-        "end": 3152,
-        "quote": "$85,600",
-        "start": 3145
-      },
-      "unit": "dollars per removal",
-      "unit_target": {
-        "end": 3152,
-        "quote": "",
-        "start": 3152
-      },
-      "value": "85600"
-    },
-    {
-      "alias": "memo-en_md_n37",
+      "alias": "memo-en_md_n10",
       "display": {
         "format": ",.0f",
         "prefix": "$",
         "quantity": "social_loss"
       },
-      "id": "memo-en_md_n37-33",
+      "id": "memo-en_md_n10-27",
       "outcome": "social_loss",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1066,15 +868,312 @@
         }
       ],
       "target": {
-        "end": 3188,
+        "end": 3114,
         "quote": "$77,500",
-        "start": 3181
+        "start": 3107
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3188,
+        "end": 3114,
         "quote": "",
-        "start": 3188
+        "start": 3114
+      },
+      "value": "77500"
+    },
+    {
+      "alias": "memo-en_md_n29",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "ssi_saving"
+      },
+      "id": "memo-en_md_n29-28",
+      "outcome": "ssi saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "ssi_saving",
+      "rendered_unit": "",
+      "rendered_value": "37,700",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3186,
+        "quote": "$37,700",
+        "start": 3179
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3186,
+        "quote": "",
+        "start": 3186
+      },
+      "value": "37700"
+    },
+    {
+      "alias": "memo-en_md_n30",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "medicaid_saving"
+      },
+      "id": "memo-en_md_n30-29",
+      "outcome": "medicaid saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "medicaid_saving",
+      "rendered_unit": "",
+      "rendered_value": "8,400",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3216,
+        "quote": "$8,400",
+        "start": 3210
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3216,
+        "quote": "",
+        "start": 3216
+      },
+      "value": "8400"
+    },
+    {
+      "alias": "memo-en_md_n31",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "tax_gain"
+      },
+      "id": "memo-en_md_n31-30",
+      "outcome": "tax gain",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "tax_gain",
+      "rendered_unit": "",
+      "rendered_value": "3,000",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3247,
+        "quote": "$3,000",
+        "start": 3241
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3247,
+        "quote": "",
+        "start": 3247
+      },
+      "value": "3000"
+    },
+    {
+      "alias": "memo-en_md_n32",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "gross_saving"
+      },
+      "id": "memo-en_md_n32-31",
+      "outcome": "gross_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "gross_saving",
+      "rendered_unit": "",
+      "rendered_value": "49,100",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3281,
+        "quote": "$49,100",
+        "start": 3274
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3281,
+        "quote": "",
+        "start": 3281
+      },
+      "value": "49100"
+    },
+    {
+      "alias": "memo-en_md_n33",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "police_court_cost"
+      },
+      "id": "memo-en_md_n33-32",
+      "outcome": "police court cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "police_court_cost",
+      "rendered_unit": "",
+      "rendered_value": "10,800",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3321,
+        "quote": "$10,800",
+        "start": 3314
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3321,
+        "quote": "",
+        "start": 3321
+      },
+      "value": "10800"
+    },
+    {
+      "alias": "memo-en_md_n34",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "incarceration_cost"
+      },
+      "id": "memo-en_md_n34-33",
+      "outcome": "incarceration cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_cost",
+      "rendered_unit": "",
+      "rendered_value": "30,200",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3356,
+        "quote": "$30,200",
+        "start": 3349
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3356,
+        "quote": "",
+        "start": 3356
+      },
+      "value": "30200"
+    },
+    {
+      "alias": "memo-en_md_n35",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "net_government_saving"
+      },
+      "id": "memo-en_md_n35-34",
+      "outcome": "net_government_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "net_government_saving",
+      "rendered_unit": "",
+      "rendered_value": "8,100",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3393,
+        "quote": "$8,100",
+        "start": 3387
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3393,
+        "quote": "",
+        "start": 3393
+      },
+      "value": "8100"
+    },
+    {
+      "alias": "memo-en_md_n36",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "victim_cost"
+      },
+      "id": "memo-en_md_n36-35",
+      "outcome": "victim cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "victim_cost",
+      "rendered_unit": "",
+      "rendered_value": "85,600",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3423,
+        "quote": "$85,600",
+        "start": 3416
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3423,
+        "quote": "",
+        "start": 3423
+      },
+      "value": "85600"
+    },
+    {
+      "alias": "memo-en_md_n37",
+      "display": {
+        "format": ",.0f",
+        "prefix": "$",
+        "quantity": "social_loss"
+      },
+      "id": "memo-en_md_n37-36",
+      "outcome": "social_loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "social_loss",
+      "rendered_unit": "",
+      "rendered_value": "77,500",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3459,
+        "quote": "$77,500",
+        "start": 3452
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3459,
+        "quote": "",
+        "start": 3459
       },
       "value": "77500"
     },
@@ -1084,7 +1183,7 @@
         "format": ".1f",
         "quantity": "mvpf"
       },
-      "id": "memo-en_md_n38-34",
+      "id": "memo-en_md_n38-37",
       "outcome": "mvpf",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1098,15 +1197,15 @@
         }
       ],
       "target": {
-        "end": 3618,
+        "end": 3906,
         "quote": "5.6",
-        "start": 3615
+        "start": 3903
       },
       "unit": "dollars per net public dollar",
       "unit_target": {
-        "end": 3618,
+        "end": 3906,
         "quote": "",
-        "start": 3618
+        "start": 3906
       },
       "value": "5.60"
     },
@@ -1117,7 +1216,7 @@
         "prefix": "$",
         "quantity": "mvpf"
       },
-      "id": "memo-en_md_n39-35",
+      "id": "memo-en_md_n39-38",
       "outcome": "mvpf",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1131,15 +1230,15 @@
         }
       ],
       "target": {
-        "end": 3669,
+        "end": 3957,
         "quote": "$5.60",
-        "start": 3664
+        "start": 3952
       },
       "unit": "dollars per net public dollar",
       "unit_target": {
-        "end": 3669,
+        "end": 3957,
         "quote": "",
-        "start": 3669
+        "start": 3957
       },
       "value": "5.60"
     },
@@ -1149,7 +1248,7 @@
         "format": ".1f",
         "quantity": "mvpf_with_victims"
       },
-      "id": "memo-en_md_n40-36",
+      "id": "memo-en_md_n40-39",
       "outcome": "mvpf with victims",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1163,15 +1262,15 @@
         }
       ],
       "target": {
-        "end": 3725,
+        "end": 3981,
         "quote": "16.1",
-        "start": 3721
+        "start": 3977
       },
       "unit": "dollars per net public dollar",
       "unit_target": {
-        "end": 3725,
+        "end": 3981,
         "quote": "",
-        "start": 3725
+        "start": 3981
       },
       "value": "16.1"
     }
@@ -1681,6 +1780,23 @@
       "unit": "dollars per removal",
       "value": "10800"
     },
+    "prose-en_md_n16_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "outcome": "prose-en.md: Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. We test this condition with the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-en_md_n16_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-en.md: numeric occurrence 16"
+        }
+      ],
+      "unit": "percent",
+      "value": "84"
+    },
     "social_loss": {
       "formula": "victim_cost - net_government_saving",
       "input_ids": [
@@ -1773,9 +1889,9 @@
   "schema": "ers-scalar-trace-v1",
   "specification": {
     "path": "skills/econ-writing/references/models/quantities.json",
-    "sha256": "3d680a8708d09ee596eda7affb76e1e9614f6d1de598d7f06543154a186e9166"
+    "sha256": "eb4549511a9f80cabe90b94699b8fec5c4b6f22f70ee1f6bebdd933dc5b232ef"
   },
   "template": {
-    "sha256": "a85876adff55ff5d56977dbba3bb3de032b3e4aaa34405e57dc1abfcf1fb85af"
+    "sha256": "895340c7ec9233c97a94ad55b38c8b136650436386d9f6fa6b3d3f417efea42a"
   }
 }

@@ -9,7 +9,7 @@ Use the [source table](formulation-sources.md#%E5%AE%9A%E5%BC%8F%E5%8C%96%E3%81%
 | 参加・退出・登録・制度利用 | M01 | M10/M21/M29 | Observations near the cutoff, pretreatment fit, destinations after exit |
 | 報酬と成果・手抜き・不正 | M02/M14 | M23/M26 | Monitoring, manipulation of indicators, quality |
 | 価格と取引量の同時変化 | M03/M04 | M08/M09/M30 | Inventory, margins, entry, quality |
-| 賃金上昇と横ばいの労働供給 | M05 | M06/M24 | Participation or hours, nonmonetary costs |
+| 賃金上昇と一定の労働供給 | M05 | M06/M24 | Participation or hours, nonmonetary costs |
 | 求人・失業の併存 | M06 | M05/M21 | Vacancy filling, search duration, wages |
 | 信用・保険の供給制約 | M07/M11/M12 | M03 | Interest rates, screening and collateral, rejection rates |
 | 価格変動・セール | M08 | M09/M21 | Buyer information, advertising, day of week or timing |

@@ -316,11 +316,16 @@ MAX_STOP_BLOCKS = 3
 CLOSED_WORKSHEET = {'Status': 'closed', 'Current step': '7', 'Next action': 'none'}
 
 
+SEQUENTIAL_ASK = re.compile(
+    r'\b(?:no subagents|without subagents|no child agents|do not (?:start|spawn|use) '
+    r'(?:any )?(?:subagents|child agents)|one agent|run sequentially)\b'
+    r'|(?:子|サブ)[ -]?エージェント(?:の起動)?(?:は|を)?(?:起動)?(?:禁止|しない)'
+    r'|逐次実行|同時実行数\s*1', re.I)
+
+
 def sequential_requested(prompt):
-    return bool(re.search(r'\b(?:no subagents|without subagents|no child agents|do not (?:start|spawn|use) '
-                          r'(?:any )?(?:subagents|child agents)|one agent|run sequentially)\b'
-                          r'|(?:子|サブ)[ -]?エージェント(?:の起動)?(?:は|を)?(?:起動)?(?:禁止|しない)'
-                          r'|逐次実行|同時実行数\s*1', prompt, re.I))
+    """An affirmative instruction to work sequentially; quotations, negations and explanations of the rule are not one."""
+    return any(conduct.asked(sentence, SEQUENTIAL_ASK) for sentence in conduct.request_sentences(prompt))
 
 
 def delegation_tool(name):

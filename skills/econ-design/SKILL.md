@@ -22,7 +22,7 @@ For a phenomenon-to-question task, use the worksheet’s [formulation gates](ref
 The full design procedure for each kind of work is in the [design workflow](references/workflow.md).
 
 
-For a new field or several unresolved evidence requirements in the design, activate `literature_landscape`: link each identification or mechanism question to the [literature evidence contract](../econ-literature/references/literature-methods.md#evidence-contract-for-landscape-and-monitor). A citation check remains targeted. Carry the estimand, population, identifying variation, assumptions and evidence edition forward to the estimation and manuscript; a LATE does not become a population ATE during revision.
+For a new field or several open evidence requirements in the design, activate `literature_landscape`: link each identification or mechanism question to the [literature evidence contract](../econ-literature/references/literature-methods.md#evidence-contract-for-landscape-and-monitor). A citation check remains targeted. Carry the estimand, population, identifying variation, assumptions and evidence edition forward to the estimation and manuscript; a LATE keeps its complier population through revision.
 
 <!-- BEGIN GENERATED MODES -->
 ## Registered operations

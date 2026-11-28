@@ -18,10 +18,10 @@ Use for quantile treatment effects, distributional DiD (quantile DiD, changes in
 
 - Use the common run schema with `inference={"type":"official"}`, numerical `outcome`, pretreatment `regressors` and empty `endogenous`/`instruments`.
 - Cross-sectional methods require `options.treatment` and a nonnegative integer `seed`.
-- The panel or repeated-cross-section methods require `options.entity`, `time`, `cohort` and `seed` and accept `aggregation`, `args`, `columns`, `definitions` and `distribution_grid`. `cohort` is the first-treatment period, with never-treated units coded zero.
+- The panel or repeated-cross-section methods require `options.entity`, `time`, `cohort` and `seed` and accept `aggregation`, `args`, `columns`, `definitions` and `distribution_grid`. `cohort` is the first-treatment period, with `never-treated` units coded zero.
 - Each input row has a unique `id`. The runner defaults to `args.panel=true` and requires unique entity-time pairs in that case. Set `args.panel=false` for repeated cross sections.
-- Native `args.control_group` chooses not-yet-treated or never-treated comparisons. `anticipation`, `method`, `est_method` and other supported arguments retain their official definitions.
-- The 2.0.0 setup requires a never-treated cohort.
+- Native `args.control_group` chooses `not-yet-treated` or `never-treated` comparisons. `anticipation`, `method`, `est_method` and other supported arguments retain their official definitions.
+- The 2.0.0 setup requires a `never-treated` cohort.
 - Complete-case exclusions and subsequent official preprocessing exclusions are saved by original row ID.
 
 - `options.args.probs` is an increasing grid strictly between zero and one; its default is .05 through .95 in .05 steps.

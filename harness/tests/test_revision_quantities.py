@@ -157,6 +157,19 @@ class RevisionQuantityTests(unittest.TestCase):
         values = artifacts.revision_quantities(body)
         self.assertEqual([r['value'] for r in values], ['2.6'])
 
+    def test_estimate_sign_target_population_and_statistic(self):
+        old = 'The IV estimate is −0.12 for compliers in 2018–2020. The clustered standard error is 0.04.'
+        self.assertEqual(self.compare(old, old)['candidates'], [])
+        sign = self.compare(old, old.replace('−0.12', '0.12'))['candidates']
+        self.assertEqual([r['fields'] for r in sign], [['value']])
+        self.assertEqual(sign[0]['old']['scope']['group'], 'compliers')
+        target = self.compare(old, old.replace('compliers', 'all residents'))['candidates']
+        self.assertTrue(target)
+        self.assertTrue(all('scope' in r['fields'] for r in target))
+        self.assertEqual(target[0]['old']['scope']['group'], 'compliers')
+        standard_error = self.compare(old, old.replace('0.04', '0.4'))['candidates']
+        self.assertEqual(standard_error[0]['old']['scope']['statistic'], 'se')
+
     def test_added_and_removed_are_candidates(self):
         self.assertEqual(self.compare('標本数は200人。', '標本数を記述する。')['candidates'][0]['subkind'], 'removed')
         self.assertEqual(self.compare('標本数を記述する。', '標本数は200人。')['candidates'][0]['subkind'], 'added')

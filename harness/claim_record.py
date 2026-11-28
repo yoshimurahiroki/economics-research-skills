@@ -910,12 +910,11 @@ def writer_prompt(record, ordered):
         'The renderer formats the bullets. Use prose for claims that follow by cause, consequence or sequence. '
     )
     language_instruction = (
-        'Use Japanese in だ・である style with fullwidth sentence punctuation. Vary endings among である, となる, '
-        'past forms and 体言止め. Use したがって, そのため, '
+        'Use Japanese in だ・である style with fullwidth sentence punctuation. Use したがって, そのため, '
         'その結果, すなわち or 次に where a consequence, cause, restatement or sequence holds. '
-        'Use clauses with verbs for noun lists and give the subject in the first half of the sentence. Vary sentence openings. '
+        'Use clauses with verbs for noun lists. '
         'Keep 〜に使える when a claim states a feasible use.'
-        if language == 'ja' else 'Write in English. Vary sentence endings and express the relation between consecutive claims.'
+        if language == 'ja' else 'Write in English and state the relation between consecutive claims.'
     )
     if framework_record(record):
         status = record.get('publication_status')
@@ -933,23 +932,21 @@ def writer_prompt(record, ordered):
         stage_instruction = (
             'TWO STAGES. The record fixes the content: its claims, their sources, numbers and exhibits. '
             'Use the adopted display-unit order. A claim’s text states content and its wording is open: '
-            'write each sentence afresh under the expression rules. '
+            'write each sentence afresh in the composition of native Japanese, from the content alone. '
             'Write what the authors did and observed (the data, the sample, the estimation and each estimate) '
             'in the past form, as in 集計した and 上がった. Write definitions, models, mechanisms, what an exhibit shows '
-            'and policy implications in the present form. Keep each sentence within 90 characters and join at most four '
-            'noun phrases with の. Open no sentence with a label such as 論点は or 理由は and end none with ことである. '
-            'Compose as a Japanese economist does, not by translating an English sentence: open at most one sentence '
-            'in ten with 著者は. Make the object the topic or use the passive (…が比べられる, …が推定される) for what the '
-            'authors did, and call the paper itself 本稿 or 本論文. Open about one sentence in thirty with a connective '
-            'that the lexicon leaves open (したがって, そのため, ここで, 例えば, すなわち, ところが, これに対して, まず, 次に). '
-            'State definitions, classifications and states of affairs with である, in about one sentence in twelve. '
-            'Never write 追う for following a record; choose 調べる, 確かめる or 把握できる. '
-            'Vary the subjects of consecutive sentences. '
+            'and policy implications in the present form. Call the paper itself 本稿 or 本論文, name the authors '
+            'with 著者は where attribution matters, and let context supply the subject of later sentences. '
+            'Make the object the topic or use the passive (…が比べられる, …が推定される) where that fits the meaning. '
+            'Open a sentence with a connective (したがって, そのため, ここで, 例えば, すなわち, ところが, これに対して, まず, 次に) '
+            'where adjacent propositions stand in that relation. '
+            'State definitions, classifications and states of affairs with である. '
+            'For following a record, choose 調べる, 確かめる or 把握できる. '
             if status and language == 'ja' else '')
         return (
             stage_instruction +
             'Write Japanese or English explanatory prose for the research questions below. '
-            'Write a complete sentence with an explicit subject. Explain why the observations support '
+            'Write each sentence with its subject and predicate; context can supply the subject. Explain why the observations support '
             'the economic relation. A sentence can combine compatible consecutive claims in a display unit. '
             'State effects directly and preserve the authors’ interpretation when the record attributes it to them. '
             'Give each tagged economics or policy claim its own sentence. '

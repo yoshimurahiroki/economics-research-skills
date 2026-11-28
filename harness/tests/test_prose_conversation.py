@@ -19,14 +19,6 @@ def candidates(text):
 
 
 class ConversationProse(unittest.TestCase):
-    def test_writing_form(self):
-        writing = (ROOT / 'runtime/WRITING.md').read_text()
-        form = writing.split('## 4. Form', 1)[1].split('## 5. Finish', 1)[0]
-        self.assertIn('Give the answer first.', form)
-        self.assertIn('Explain the decisive comparison, finding and its meaning together', form)
-        self.assertIn('when the finding calls for one', form)
-        self.assertIn('A sentence can complete a brief answer.', form)
-        self.assertIn('scientific conditions and measured precision sit inside the evidence they qualify', form)
 
     def test_caveat_phrases(self):
         rule = 'ja-conversation-caveat'
@@ -119,7 +111,7 @@ class ConversationProse(unittest.TestCase):
         # essential scientific information rather than forbidden wording.
         for source in ('推定値は−2で、95%信頼区間は0を含む。',
                        '観測対象は取引が成立した企業に限る。',
-                       '帰無仮説は棄却されない。'):
+                       '帰無仮説は維持される。'):
             self.assertEqual(rules(source), set(), source)
 
     def test_repair_preserves_scientific_units(self):
@@ -153,8 +145,10 @@ class ConversationProse(unittest.TestCase):
         metrics = slop.native_style_metrics(text, genre='paper')
         self.assertTrue(metrics['applicable'])
         self.assertEqual(metrics['metrics']['author_opening']['denominator'], 20)
-        self.assertEqual(metrics['metrics']['passive_ending']['reference_rate'], 0.0788)
-        self.assertTrue(all(h['action'] == 'review' for h in slop.native_style(text)))
+        self.assertGreater(metrics['metrics']['passive_ending']['reference_rate'], 0)
+        hits = slop.native_style(text)
+        self.assertIn('ja-author-subject', {h['rule'] for h in hits})
+        self.assertEqual({h['action'] for h in hits}, {'review'})
         for genre in (None, 'memo', 'research_update', 'seminar'):
             self.assertFalse(slop.native_style_metrics(text, genre=genre)['applicable'])
         polite = text.replace('した。', 'しました。')

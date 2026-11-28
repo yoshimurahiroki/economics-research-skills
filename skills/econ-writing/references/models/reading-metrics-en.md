@@ -1,6 +1,8 @@
 <!-- ers-reading {"genre": "reading_notes", "format": "markdown"} -->
 
-# Sigstad (2026) — Judge votes and treatment effect weights
+# Judge votes and treatment effect weights
+
+Henrik Sigstad (2026). American Economic Review 116(1), 189–208.
 
 ## 1. Research question
 
@@ -82,6 +84,6 @@ Researchers with panel votes can calculate case weights and multiply their negat
 
 ## 5. Why a top journal?
 
-The same comparison of votes within a case quantifies reversals and the resulting shift in estimates for studies of incarceration and pretrial detention. Individual votes let researchers check the usual ordering against each case, a comparison unavailable from mean outcomes by judge. Researchers can compute the weights before estimating treatment effects by tabulating vote shares and retaining the votes in each case.
+The same comparison of votes within a case quantifies reversals and the resulting shift in estimates for studies of incarceration and pretrial detention. Individual votes let researchers check each judge's usual ordering against that judge's vote in every case. Researchers can compute the weights before estimating treatment effects by tabulating each judge's vote share and the votes within each case.
 
 [Sigstad, *American Economic Review*](https://doi.org/10.1257/aer.20231104)

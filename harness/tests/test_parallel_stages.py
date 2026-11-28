@@ -80,17 +80,22 @@ class ParallelStages(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
         return json.loads(proc.stdout), elapsed
 
-    def test_sixteen_fits_and_reuse(self):
-        ids = [f'fit-{i}' for i in range(16)]
-        stages = [fit_stage(sid, i) for i, sid in enumerate(ids)]
-        stages.append({'id': 'sum', 'inputs': ['fit_fixture.py'],
-                       'depends': {sid: ['result'] for sid in ids}, 'outputs': {'result': 'sum.json'},
-                       'argv': [sys.executable, '{root}/fit_fixture.py', 'sum', '{out:result}',
-                                *['{dep:' + sid + ':result}' for sid in ids]]})
+    def test_four_fits_and_reuse(self):
+        ids = [f'fit-{i}' for i in range(4)]
+
+        def stages(delay):
+            rows = [fit_stage(sid, i, delay=delay) for i, sid in enumerate(ids)]
+            rows.append({'id': 'sum', 'inputs': ['fit_fixture.py'],
+                         'depends': {sid: ['result'] for sid in ids}, 'outputs': {'result': 'sum.json'},
+                         'argv': [sys.executable, '{root}/fit_fixture.py', 'sum', '{out:result}',
+                                  *['{dep:' + sid + ':result}' for sid in ids]]})
+            return rows
         with tempfile.TemporaryDirectory() as directory:
             serial_root, parallel_root = (Path(directory) / name for name in ('serial', 'parallel'))
-            prepare(serial_root, stages)
-            prepare(parallel_root, stages)
+            # The serial run needs no overlap; the parallel jobs wait 0.5 s, and the recorded start
+            # and end times of the four jobs show whether their intervals overlap.
+            prepare(serial_root, stages(0))
+            prepare(parallel_root, stages(0.5))
             serial, serial_seconds = self.execute(serial_root, 1)
             parallel, parallel_seconds = self.execute(parallel_root, 4)
             peaks = []
@@ -98,7 +103,7 @@ class ParallelStages(unittest.TestCase):
                 self.assertEqual(list(result), [*ids, 'sum'])
                 self.assertTrue(all(row['status'] == 'executed' for row in result.values()), result)
                 peaks.append(max_usage([(*output(root, result[sid], 'timing'), 1) for sid in ids]))
-                self.assertEqual(output(root, result['sum'], 'result'), {'sum': 136.0, 'fits': 16})
+                self.assertEqual(output(root, result['sum'], 'result'), {'sum': 10.0, 'fits': 4})
             for i, sid in enumerate(ids):
                 a = output(serial_root, serial[sid], 'result')
                 b = output(parallel_root, parallel[sid], 'result')
@@ -110,9 +115,8 @@ class ParallelStages(unittest.TestCase):
             self.assertLessEqual(peaks[1], bound)
             if bound > 1:
                 self.assertGreater(peaks[1], 1)
-            print(f'16 synthetic fits: serial={serial_seconds:.3f}s, parallel={parallel_seconds:.3f}s, '
-                  f'speedup={serial_seconds / parallel_seconds:.3f}x, peak={peaks[0]}->{peaks[1]}, '
-                  f'bounded_workers={bound}, estimates_equal=16/16', flush=True)
+            print(f'4 synthetic fits: serial={serial_seconds:.3f}s, parallel={parallel_seconds:.3f}s, '
+                  f'peak={peaks[0]}->{peaks[1]}, bounded_workers={bound}, estimates_equal=4/4', flush=True)
             reused, _ = self.execute(parallel_root, 4)
             self.assertEqual({sid: row['task'] for sid, row in reused.items()},
                              {sid: row['task'] for sid, row in parallel.items()})

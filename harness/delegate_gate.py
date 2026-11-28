@@ -198,29 +198,42 @@ def worker_snapshot(path):
     return branch, head, paths
 
 
-def report_view(conduct, text, row, directory, repo, repository):
-    """Project the real dirty set to the ticket; retain root, tip and evidence."""
+DIRTY = re.compile(r"(?:作業ツリー差分|working-tree changes)\D{0,4}(\d+)", re.I)
+SAVED_HEADINGS = ("保存", "Saved")
+SECTION = re.compile(r"^## (.+)$", re.M)
+PACKAGE_LABEL = re.compile(r"(?:担当(?:の)?\s*|package\s+)$", re.I)
+
+
+def saved_section(text):
+    parts = SECTION.split(text)
+    found = [body for name, body in zip(parts[1::2], parts[2::2]) if name.strip() in SAVED_HEADINGS]
+    return found[0] if len(found) == 1 else None
+
+
+def package_diff(text, row, directory, repo, repository):
+    """Check the Saved count against the dirty paths the ticket owns.
+
+    Returns the repository narrowed to those paths, an audit record and the problems found. A count
+    from an older report that stated the whole worktree is accepted when the worker's post-run
+    snapshot confirms that total, the branch, the tip and the package's own dirty paths.
+    """
     root, branch, head, changed = repository
     owners = owners_for(row, directory, repo)
     owned = {name: value for name, value in changed.items() if matches(name, owners)}
     scoped = (root, branch, head, owned)
     audit = {"basis": "package", "owned_paths": sorted(owned), "count": len(owned)}
-    saved_headings = {headings[3] for headings in conduct.REPORT.values()}
-    saved_sections = [body for name, body in conduct.sections(text) if name in saved_headings]
-    if len(saved_sections) != 1:
-        return text, scoped, audit
-    saved = saved_sections[0]
-    stated = conduct.DIRTY.search(saved)
+    saved = saved_section(text)
+    stated = DIRTY.search(saved) if saved is not None else None
     if not stated:
-        return text, scoped, audit
+        return scoped, audit, []
     count = int(stated.group(1))
     audit["stated_count"] = count
-    if count == len(owned) or re.search(r"(?:担当(?:の)?\s*|package\s+)$", saved[:stated.start()], re.I):
-        return text, scoped, audit
+    if count == len(owned):
+        return scoped, audit, []
+    mismatch = [{"code": "SAVED_CHANGES", "expected": len(owned), "stated": count}]
+    if PACKAGE_LABEL.search(saved[:stated.start()]):
+        return scoped, audit, mismatch
 
-    # REPORT.md historically asked workers for the full worktree count. A
-    # legacy claim is convertible only with independent evidence of that count
-    # and the same package-owned dirty set. Never infer a count from prose.
     snapshot = directory / f"{row['package']}-git-after.txt"
     audit["legacy_snapshot"] = str(snapshot)
     try:
@@ -233,19 +246,11 @@ def report_view(conduct, text, row, directory, repo, repository):
             raise ValueError("stated total differs from worker snapshot")
         if old_owned != owned.keys():
             raise ValueError("package dirty paths differ from worker snapshot")
-        if text.count(saved) != 1:
-            raise ValueError("ambiguous Saved section")
     except (OSError, UnicodeError, ValueError) as error:
         audit["legacy_error"] = str(error)
-        return text, scoped, audit
-
-    start, end = stated.span(1)
-    offset = text.index(saved)
-    # Only the verified legacy numeric claim is expressed in package units for
-    # lint_report. Keep the original report on disk and every other character.
-    projected = text[:offset + start] + str(len(owned)) + text[offset + end:]
+        return scoped, audit, mismatch
     audit["basis"] = "verified-worker-snapshot"
-    return projected, scoped, audit
+    return scoped, audit, []
 
 
 def check_report(repo, report, target, directory, row, conduct, repository):
@@ -257,12 +262,12 @@ def check_report(repo, report, target, directory, row, conduct, repository):
         record = {"checker": checker, "file": str(report)}
         log.write(f"{checker} {report} (repo {repo})\n")
         try:
-            text, scoped, audit = report_view(conduct, report.read_text(encoding="utf-8"),
-                                               row, directory, repo, repository)
+            text = report.read_text(encoding="utf-8")
+            scoped, audit, counted = package_diff(text, row, directory, repo, repository)
             record["changes"] = audit
             log.write(json.dumps(audit, ensure_ascii=True, indent=2) + "\n")
             with contextlib.chdir(repo), contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
-                problems = conduct.lint_report(text, repo, repository=scoped)
+                problems = counted + conduct.lint_report(text, repo, repository=scoped)
             code = int(bool(problems))
             log.write(json.dumps({"status": "blocked" if problems else "ok", "problems": problems},
                                  ensure_ascii=False, indent=1) + "\n")

@@ -1,6 +1,6 @@
 {
-  "body_sha256": "99fa8baa4180e5051881a607c746c1171da76ea53d80f0ce065d436dfd11f19c",
-  "final_sha256": "16026b640d6e66b7961c0251451937d85d6d005d9c490525cb78703a4b11e51d",
+  "body_sha256": "82d461db407a4607e545f2b9edbdc0e7a8263c9d504752b8a232b6080d064b82",
+  "final_sha256": "23bab99883024bf973eb76632d6c9123a20f2abc90c82ed09a04a68a7a6ac763",
   "occurrences": [
     {
       "alias": "reading-slides-ja_tex_n1",
@@ -22,15 +22,15 @@
         }
       ],
       "target": {
-        "end": 366,
+        "end": 67,
         "quote": "1",
-        "start": 365
+        "start": 66
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 366,
+        "end": 67,
         "quote": "",
-        "start": 366
+        "start": 67
       },
       "value": "1"
     },
@@ -54,15 +54,15 @@
         }
       ],
       "target": {
-        "end": 368,
+        "end": 69,
         "quote": "5",
-        "start": 367
+        "start": 68
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 368,
+        "end": 69,
         "quote": "",
-        "start": 368
+        "start": 69
       },
       "value": "5"
     },
@@ -86,15 +86,15 @@
         }
       ],
       "target": {
-        "end": 411,
+        "end": 112,
         "quote": "2022",
-        "start": 407
+        "start": 108
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 411,
+        "end": 112,
         "quote": "",
-        "start": 411
+        "start": 112
       },
       "value": "2022"
     },
@@ -118,15 +118,15 @@
         }
       ],
       "target": {
-        "end": 421,
+        "end": 122,
         "quote": "137",
-        "start": 418
+        "start": 119
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 421,
+        "end": 122,
         "quote": "",
-        "start": 421
+        "start": 122
       },
       "value": "137"
     },
@@ -150,15 +150,15 @@
         }
       ],
       "target": {
-        "end": 423,
+        "end": 124,
         "quote": "4",
-        "start": 422
+        "start": 123
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 423,
+        "end": 124,
         "quote": "",
-        "start": 423
+        "start": 124
       },
       "value": "4"
     },
@@ -182,15 +182,15 @@
         }
       ],
       "target": {
-        "end": 430,
+        "end": 131,
         "quote": "2263",
-        "start": 426
+        "start": 127
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 430,
+        "end": 131,
         "quote": "",
-        "start": 430
+        "start": 131
       },
       "value": "2263"
     },
@@ -214,15 +214,15 @@
         }
       ],
       "target": {
-        "end": 435,
+        "end": 136,
         "quote": "2307",
-        "start": 431
+        "start": 132
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 435,
+        "end": 136,
         "quote": "",
-        "start": 435
+        "start": 136
       },
       "value": "2307"
     },
@@ -246,15 +246,15 @@
         }
       ],
       "target": {
-        "end": 488,
+        "end": 189,
         "quote": "960",
-        "start": 485
+        "start": 186
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 488,
+        "end": 189,
         "quote": "",
-        "start": 488
+        "start": 189
       },
       "value": "960"
     },
@@ -278,15 +278,15 @@
         }
       ],
       "target": {
-        "end": 492,
+        "end": 193,
         "quote": "540",
-        "start": 489
+        "start": 190
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 492,
+        "end": 193,
         "quote": "",
-        "start": 492
+        "start": 193
       },
       "value": "540"
     },
@@ -310,15 +310,15 @@
         }
       ],
       "target": {
-        "end": 503,
+        "end": 204,
         "quote": "32",
-        "start": 501
+        "start": 202
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 503,
+        "end": 204,
         "quote": "",
-        "start": 503
+        "start": 204
       },
       "value": "32"
     },
@@ -342,15 +342,15 @@
         }
       ],
       "target": {
-        "end": 522,
+        "end": 223,
         "quote": "36",
-        "start": 520
+        "start": 221
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 522,
+        "end": 223,
         "quote": "",
-        "start": 522
+        "start": 223
       },
       "value": "36"
     },
@@ -374,15 +374,15 @@
         }
       ],
       "target": {
-        "end": 582,
+        "end": 283,
         "quote": "12",
-        "start": 580
+        "start": 281
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 582,
+        "end": 283,
         "quote": "",
-        "start": 582
+        "start": 283
       },
       "value": "12"
     },
@@ -406,15 +406,15 @@
         }
       ],
       "target": {
-        "end": 601,
+        "end": 302,
         "quote": "169",
-        "start": 598
+        "start": 299
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 601,
+        "end": 302,
         "quote": "",
-        "start": 601
+        "start": 302
       },
       "value": "169"
     },
@@ -438,15 +438,15 @@
         }
       ],
       "target": {
-        "end": 780,
+        "end": 481,
         "quote": "1",
-        "start": 779
+        "start": 480
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 780,
+        "end": 481,
         "quote": "",
-        "start": 780
+        "start": 481
       },
       "value": "1"
     },
@@ -470,15 +470,15 @@
         }
       ],
       "target": {
-        "end": 1040,
+        "end": 741,
         "quote": "922",
-        "start": 1037
+        "start": 738
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1040,
+        "end": 741,
         "quote": "",
-        "start": 1040
+        "start": 741
       },
       "value": "922"
     },
@@ -502,15 +502,15 @@
         }
       ],
       "target": {
-        "end": 1043,
+        "end": 744,
         "quote": "41",
-        "start": 1041
+        "start": 742
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1043,
+        "end": 744,
         "quote": "",
-        "start": 1043
+        "start": 744
       },
       "value": "41"
     },
@@ -534,15 +534,15 @@
         }
       ],
       "target": {
-        "end": 1075,
+        "end": 776,
         "quote": "4",
-        "start": 1074
+        "start": 775
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1075,
+        "end": 776,
         "quote": "",
-        "start": 1075
+        "start": 776
       },
       "value": "4"
     },
@@ -566,15 +566,15 @@
         }
       ],
       "target": {
-        "end": 1078,
+        "end": 779,
         "quote": "30",
-        "start": 1076
+        "start": 777
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1078,
+        "end": 779,
         "quote": "",
-        "start": 1078
+        "start": 779
       },
       "value": "30"
     },
@@ -598,15 +598,15 @@
         }
       ],
       "target": {
-        "end": 1184,
+        "end": 885,
         "quote": "960",
-        "start": 1181
+        "start": 882
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1184,
+        "end": 885,
         "quote": "",
-        "start": 1184
+        "start": 885
       },
       "value": "960"
     },
@@ -630,15 +630,15 @@
         }
       ],
       "target": {
-        "end": 1202,
+        "end": 903,
         "quote": "540",
-        "start": 1199
+        "start": 900
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1202,
+        "end": 903,
         "quote": "",
-        "start": 1202
+        "start": 903
       },
       "value": "540"
     },
@@ -662,15 +662,15 @@
         }
       ],
       "target": {
-        "end": 1240,
+        "end": 941,
         "quote": "54",
-        "start": 1238
+        "start": 939
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1240,
+        "end": 941,
         "quote": "",
-        "start": 1240
+        "start": 941
       },
       "value": "54"
     },
@@ -694,15 +694,15 @@
         }
       ],
       "target": {
-        "end": 1263,
+        "end": 964,
         "quote": "54",
-        "start": 1261
+        "start": 962
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1263,
+        "end": 964,
         "quote": "",
-        "start": 1263
+        "start": 964
       },
       "value": "54"
     },
@@ -726,15 +726,15 @@
         }
       ],
       "target": {
-        "end": 1482,
+        "end": 1183,
         "quote": "32",
-        "start": 1480
+        "start": 1181
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1482,
+        "end": 1183,
         "quote": "",
-        "start": 1482
+        "start": 1183
       },
       "value": "32"
     },
@@ -758,15 +758,15 @@
         }
       ],
       "target": {
-        "end": 1514,
+        "end": 1215,
         "quote": "40",
-        "start": 1512
+        "start": 1213
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1514,
+        "end": 1215,
         "quote": "",
-        "start": 1514
+        "start": 1215
       },
       "value": "40"
     },
@@ -790,15 +790,15 @@
         }
       ],
       "target": {
-        "end": 1562,
+        "end": 1263,
         "quote": "36",
-        "start": 1560
+        "start": 1261
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1562,
+        "end": 1263,
         "quote": "",
-        "start": 1562
+        "start": 1263
       },
       "value": "36"
     },
@@ -822,15 +822,15 @@
         }
       ],
       "target": {
-        "end": 1566,
+        "end": 1267,
         "quote": "44",
-        "start": 1564
+        "start": 1265
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1566,
+        "end": 1267,
         "quote": "",
-        "start": 1566
+        "start": 1267
       },
       "value": "44"
     },
@@ -854,15 +854,15 @@
         }
       ],
       "target": {
-        "end": 1621,
+        "end": 1322,
         "quote": "44",
-        "start": 1619
+        "start": 1320
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1621,
+        "end": 1322,
         "quote": "",
-        "start": 1621
+        "start": 1322
       },
       "value": "44"
     },
@@ -886,15 +886,15 @@
         }
       ],
       "target": {
-        "end": 1625,
+        "end": 1326,
         "quote": "54",
-        "start": 1623
+        "start": 1324
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1625,
+        "end": 1326,
         "quote": "",
-        "start": 1625
+        "start": 1326
       },
       "value": "54"
     },
@@ -918,15 +918,15 @@
         }
       ],
       "target": {
-        "end": 1661,
+        "end": 1362,
         "quote": "32",
-        "start": 1659
+        "start": 1360
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1661,
+        "end": 1362,
         "quote": "",
-        "start": 1661
+        "start": 1362
       },
       "value": "32"
     },
@@ -950,15 +950,15 @@
         }
       ],
       "target": {
-        "end": 1665,
+        "end": 1366,
         "quote": "32",
-        "start": 1663
+        "start": 1364
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1665,
+        "end": 1366,
         "quote": "",
-        "start": 1665
+        "start": 1366
       },
       "value": "32"
     },
@@ -982,15 +982,15 @@
         }
       ],
       "target": {
-        "end": 1669,
+        "end": 1370,
         "quote": "22",
-        "start": 1667
+        "start": 1368
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1669,
+        "end": 1370,
         "quote": "",
-        "start": 1669
+        "start": 1370
       },
       "value": "22"
     },
@@ -1014,15 +1014,15 @@
         }
       ],
       "target": {
-        "end": 1673,
+        "end": 1374,
         "quote": "16",
-        "start": 1671
+        "start": 1372
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1673,
+        "end": 1374,
         "quote": "",
-        "start": 1673
+        "start": 1374
       },
       "value": "16"
     },
@@ -1046,15 +1046,15 @@
         }
       ],
       "target": {
-        "end": 1715,
+        "end": 1416,
         "quote": "28",
-        "start": 1713
+        "start": 1414
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1715,
+        "end": 1416,
         "quote": "",
-        "start": 1715
+        "start": 1416
       },
       "value": "28"
     },
@@ -1078,15 +1078,15 @@
         }
       ],
       "target": {
-        "end": 1747,
+        "end": 1448,
         "quote": "35",
-        "start": 1745
+        "start": 1446
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1747,
+        "end": 1448,
         "quote": "",
-        "start": 1747
+        "start": 1448
       },
       "value": "35"
     },
@@ -1110,15 +1110,15 @@
         }
       ],
       "target": {
-        "end": 1795,
+        "end": 1496,
         "quote": "32",
-        "start": 1793
+        "start": 1494
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1795,
+        "end": 1496,
         "quote": "",
-        "start": 1795
+        "start": 1496
       },
       "value": "32"
     },
@@ -1142,15 +1142,15 @@
         }
       ],
       "target": {
-        "end": 1799,
+        "end": 1500,
         "quote": "40",
-        "start": 1797
+        "start": 1498
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1799,
+        "end": 1500,
         "quote": "",
-        "start": 1799
+        "start": 1500
       },
       "value": "40"
     },
@@ -1174,15 +1174,15 @@
         }
       ],
       "target": {
-        "end": 1854,
+        "end": 1555,
         "quote": "40",
-        "start": 1852
+        "start": 1553
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1854,
+        "end": 1555,
         "quote": "",
-        "start": 1854
+        "start": 1555
       },
       "value": "40"
     },
@@ -1206,15 +1206,15 @@
         }
       ],
       "target": {
-        "end": 1858,
+        "end": 1559,
         "quote": "48",
-        "start": 1856
+        "start": 1557
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1858,
+        "end": 1559,
         "quote": "",
-        "start": 1858
+        "start": 1559
       },
       "value": "48"
     },
@@ -1238,15 +1238,15 @@
         }
       ],
       "target": {
-        "end": 1894,
+        "end": 1595,
         "quote": "28",
-        "start": 1892
+        "start": 1593
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1894,
+        "end": 1595,
         "quote": "",
-        "start": 1894
+        "start": 1595
       },
       "value": "28"
     },
@@ -1270,15 +1270,15 @@
         }
       ],
       "target": {
-        "end": 1898,
+        "end": 1599,
         "quote": "28",
-        "start": 1896
+        "start": 1597
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1898,
+        "end": 1599,
         "quote": "",
-        "start": 1898
+        "start": 1599
       },
       "value": "28"
     },
@@ -1302,15 +1302,15 @@
         }
       ],
       "target": {
-        "end": 1902,
+        "end": 1603,
         "quote": "20",
-        "start": 1900
+        "start": 1601
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1902,
+        "end": 1603,
         "quote": "",
-        "start": 1902
+        "start": 1603
       },
       "value": "20"
     },
@@ -1334,15 +1334,15 @@
         }
       ],
       "target": {
-        "end": 1906,
+        "end": 1607,
         "quote": "14",
-        "start": 1904
+        "start": 1605
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1906,
+        "end": 1607,
         "quote": "",
-        "start": 1906
+        "start": 1607
       },
       "value": "14"
     },
@@ -1366,15 +1366,15 @@
         }
       ],
       "target": {
-        "end": 2758,
+        "end": 2459,
         "quote": "9",
-        "start": 2757
+        "start": 2458
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2758,
+        "end": 2459,
         "quote": "",
-        "start": 2758
+        "start": 2459
       },
       "value": "9"
     },
@@ -1398,15 +1398,15 @@
         }
       ],
       "target": {
-        "end": 2760,
+        "end": 2461,
         "quote": "9",
-        "start": 2759
+        "start": 2460
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2760,
+        "end": 2461,
         "quote": "",
-        "start": 2760
+        "start": 2461
       },
       "value": "9"
     },
@@ -1430,15 +1430,15 @@
         }
       ],
       "target": {
-        "end": 2762,
+        "end": 2463,
         "quote": "9",
-        "start": 2761
+        "start": 2462
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2762,
+        "end": 2463,
         "quote": "",
-        "start": 2762
+        "start": 2463
       },
       "value": "9"
     },
@@ -1462,15 +1462,15 @@
         }
       ],
       "target": {
-        "end": 2798,
+        "end": 2499,
         "quote": "60",
-        "start": 2796
+        "start": 2497
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2798,
+        "end": 2499,
         "quote": "",
-        "start": 2798
+        "start": 2499
       },
       "value": "60"
     },
@@ -1494,15 +1494,15 @@
         }
       ],
       "target": {
-        "end": 2802,
+        "end": 2503,
         "quote": "66",
-        "start": 2800
+        "start": 2501
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2802,
+        "end": 2503,
         "quote": "",
-        "start": 2802
+        "start": 2503
       },
       "value": "66"
     },
@@ -1526,15 +1526,15 @@
         }
       ],
       "target": {
-        "end": 2863,
+        "end": 2564,
         "quote": "1",
-        "start": 2862
+        "start": 2563
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2863,
+        "end": 2564,
         "quote": "",
-        "start": 2863
+        "start": 2564
       },
       "value": "1"
     },
@@ -1558,15 +1558,15 @@
         }
       ],
       "target": {
-        "end": 2871,
+        "end": 2572,
         "quote": "1",
-        "start": 2870
+        "start": 2571
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2871,
+        "end": 2572,
         "quote": "",
-        "start": 2871
+        "start": 2572
       },
       "value": "1"
     },
@@ -1590,15 +1590,15 @@
         }
       ],
       "target": {
-        "end": 2875,
+        "end": 2576,
         "quote": "2",
-        "start": 2874
+        "start": 2575
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2875,
+        "end": 2576,
         "quote": "",
-        "start": 2875
+        "start": 2576
       },
       "value": "2"
     },
@@ -1622,15 +1622,15 @@
         }
       ],
       "target": {
-        "end": 2883,
+        "end": 2584,
         "quote": "2",
-        "start": 2882
+        "start": 2583
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2883,
+        "end": 2584,
         "quote": "",
-        "start": 2883
+        "start": 2584
       },
       "value": "2"
     },
@@ -1654,15 +1654,15 @@
         }
       ],
       "target": {
-        "end": 2887,
+        "end": 2588,
         "quote": "3",
-        "start": 2886
+        "start": 2587
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2887,
+        "end": 2588,
         "quote": "",
-        "start": 2887
+        "start": 2588
       },
       "value": "3"
     },
@@ -1686,15 +1686,15 @@
         }
       ],
       "target": {
-        "end": 2895,
+        "end": 2596,
         "quote": "3",
-        "start": 2894
+        "start": 2595
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2895,
+        "end": 2596,
         "quote": "",
-        "start": 2895
+        "start": 2596
       },
       "value": "3"
     },
@@ -1718,15 +1718,15 @@
         }
       ],
       "target": {
-        "end": 2920,
+        "end": 2621,
         "quote": "3",
-        "start": 2919
+        "start": 2620
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2920,
+        "end": 2621,
         "quote": "",
-        "start": 2920
+        "start": 2621
       },
       "value": "3"
     },
@@ -1750,15 +1750,15 @@
         }
       ],
       "target": {
-        "end": 2951,
+        "end": 2652,
         "quote": "2",
-        "start": 2950
+        "start": 2651
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2951,
+        "end": 2652,
         "quote": "",
-        "start": 2951
+        "start": 2652
       },
       "value": "2"
     },
@@ -1782,15 +1782,15 @@
         }
       ],
       "target": {
-        "end": 2972,
+        "end": 2673,
         "quote": "10",
-        "start": 2970
+        "start": 2671
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2972,
+        "end": 2673,
         "quote": "",
-        "start": 2972
+        "start": 2673
       },
       "value": "10"
     },
@@ -1814,15 +1814,15 @@
         }
       ],
       "target": {
-        "end": 2979,
+        "end": 2680,
         "quote": "1",
-        "start": 2978
+        "start": 2679
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2979,
+        "end": 2680,
         "quote": "",
-        "start": 2979
+        "start": 2680
       },
       "value": "1"
     },
@@ -1846,15 +1846,15 @@
         }
       ],
       "target": {
-        "end": 2981,
+        "end": 2682,
         "quote": "0",
-        "start": 2980
+        "start": 2681
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2981,
+        "end": 2682,
         "quote": "",
-        "start": 2981
+        "start": 2682
       },
       "value": "0"
     },
@@ -1878,15 +1878,15 @@
         }
       ],
       "target": {
-        "end": 3003,
+        "end": 2704,
         "quote": "268,250",
-        "start": 2996
+        "start": 2697
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3003,
+        "end": 2704,
         "quote": "",
-        "start": 3003
+        "start": 2704
       },
       "value": "268250"
     },
@@ -1910,15 +1910,15 @@
         }
       ],
       "target": {
-        "end": 3028,
+        "end": 2729,
         "quote": "1",
-        "start": 3027
+        "start": 2728
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3028,
+        "end": 2729,
         "quote": "",
-        "start": 3028
+        "start": 2729
       },
       "value": "1"
     },
@@ -1942,15 +1942,15 @@
         }
       ],
       "target": {
-        "end": 3036,
+        "end": 2737,
         "quote": "134,170",
-        "start": 3029
+        "start": 2730
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3036,
+        "end": 2737,
         "quote": "",
-        "start": 3036
+        "start": 2737
       },
       "value": "134170"
     },
@@ -1974,15 +1974,15 @@
         }
       ],
       "target": {
-        "end": 3049,
+        "end": 2750,
         "quote": "2",
-        "start": 3048
+        "start": 2749
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3049,
+        "end": 2750,
         "quote": "",
-        "start": 3049
+        "start": 2750
       },
       "value": "2"
     },
@@ -2006,15 +2006,15 @@
         }
       ],
       "target": {
-        "end": 3074,
+        "end": 2775,
         "quote": "236",
-        "start": 3071
+        "start": 2772
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3074,
+        "end": 2775,
         "quote": "",
-        "start": 3074
+        "start": 2775
       },
       "value": "236"
     },
@@ -2038,15 +2038,15 @@
         }
       ],
       "target": {
-        "end": 3097,
+        "end": 2798,
         "quote": "1",
-        "start": 3096
+        "start": 2797
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3097,
+        "end": 2798,
         "quote": "",
-        "start": 3097
+        "start": 2798
       },
       "value": "1"
     },
@@ -2070,15 +2070,15 @@
         }
       ],
       "target": {
-        "end": 3101,
+        "end": 2802,
         "quote": "134",
-        "start": 3098
+        "start": 2799
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3101,
+        "end": 2802,
         "quote": "",
-        "start": 3101
+        "start": 2802
       },
       "value": "134"
     },
@@ -2102,15 +2102,15 @@
         }
       ],
       "target": {
-        "end": 3104,
+        "end": 2805,
         "quote": "70",
-        "start": 3102
+        "start": 2803
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3104,
+        "end": 2805,
         "quote": "",
-        "start": 3104
+        "start": 2805
       },
       "value": "70"
     },
@@ -2134,15 +2134,15 @@
         }
       ],
       "target": {
-        "end": 3109,
+        "end": 2810,
         "quote": "3",
-        "start": 3108
+        "start": 2809
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3109,
+        "end": 2810,
         "quote": "",
-        "start": 3109
+        "start": 2810
       },
       "value": "3"
     },
@@ -2166,15 +2166,15 @@
         }
       ],
       "target": {
-        "end": 3137,
+        "end": 2838,
         "quote": "6",
-        "start": 3136
+        "start": 2837
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3137,
+        "end": 2838,
         "quote": "",
-        "start": 3137
+        "start": 2838
       },
       "value": "6"
     },
@@ -2198,15 +2198,15 @@
         }
       ],
       "target": {
-        "end": 3166,
+        "end": 2867,
         "quote": "1",
-        "start": 3165
+        "start": 2866
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3166,
+        "end": 2867,
         "quote": "",
-        "start": 3166
+        "start": 2867
       },
       "value": "1"
     },
@@ -2230,15 +2230,15 @@
         }
       ],
       "target": {
-        "end": 3172,
+        "end": 2873,
         "quote": "1",
-        "start": 3171
+        "start": 2872
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3172,
+        "end": 2873,
         "quote": "",
-        "start": 3172
+        "start": 2873
       },
       "value": "1"
     },
@@ -2262,15 +2262,15 @@
         }
       ],
       "target": {
-        "end": 3190,
+        "end": 2891,
         "quote": "0",
-        "start": 3189
+        "start": 2890
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3190,
+        "end": 2891,
         "quote": "",
-        "start": 3190
+        "start": 2891
       },
       "value": "0"
     },
@@ -2294,15 +2294,15 @@
         }
       ],
       "target": {
-        "end": 3194,
+        "end": 2895,
         "quote": "1",
-        "start": 3193
+        "start": 2894
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3194,
+        "end": 2895,
         "quote": "",
-        "start": 3194
+        "start": 2895
       },
       "value": "1"
     },
@@ -2326,15 +2326,15 @@
         }
       ],
       "target": {
-        "end": 3198,
+        "end": 2899,
         "quote": "2",
-        "start": 3197
+        "start": 2898
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3198,
+        "end": 2899,
         "quote": "",
-        "start": 3198
+        "start": 2899
       },
       "value": "2"
     },
@@ -2358,15 +2358,15 @@
         }
       ],
       "target": {
-        "end": 3211,
+        "end": 2912,
         "quote": "284",
-        "start": 3208
+        "start": 2909
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3211,
+        "end": 2912,
         "quote": "",
-        "start": 3211
+        "start": 2912
       },
       "value": "284"
     },
@@ -2390,15 +2390,15 @@
         }
       ],
       "target": {
-        "end": 3215,
+        "end": 2916,
         "quote": "3",
-        "start": 3214
+        "start": 2915
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3215,
+        "end": 2916,
         "quote": "",
-        "start": 3215
+        "start": 2916
       },
       "value": "3"
     },
@@ -2422,15 +2422,15 @@
         }
       ],
       "target": {
-        "end": 3219,
+        "end": 2920,
         "quote": "4",
-        "start": 3218
+        "start": 2919
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3219,
+        "end": 2920,
         "quote": "",
-        "start": 3219
+        "start": 2920
       },
       "value": "4"
     },
@@ -2454,15 +2454,15 @@
         }
       ],
       "target": {
-        "end": 3232,
+        "end": 2933,
         "quote": "568",
-        "start": 3229
+        "start": 2930
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3232,
+        "end": 2933,
         "quote": "",
-        "start": 3232
+        "start": 2933
       },
       "value": "568"
     },
@@ -2486,15 +2486,15 @@
         }
       ],
       "target": {
-        "end": 3236,
+        "end": 2937,
         "quote": "5",
-        "start": 3235
+        "start": 2936
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3236,
+        "end": 2937,
         "quote": "",
-        "start": 3236
+        "start": 2937
       },
       "value": "5"
     },
@@ -2518,15 +2518,15 @@
         }
       ],
       "target": {
-        "end": 3240,
+        "end": 2941,
         "quote": "6",
-        "start": 3239
+        "start": 2940
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3240,
+        "end": 2941,
         "quote": "",
-        "start": 3240
+        "start": 2941
       },
       "value": "6"
     },
@@ -2550,15 +2550,15 @@
         }
       ],
       "target": {
-        "end": 3328,
+        "end": 3029,
         "quote": "2022",
-        "start": 3324
+        "start": 3025
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3328,
+        "end": 3029,
         "quote": "",
-        "start": 3328
+        "start": 3029
       },
       "value": "2022"
     },
@@ -2582,15 +2582,15 @@
         }
       ],
       "target": {
-        "end": 3400,
+        "end": 3101,
         "quote": "137",
-        "start": 3397
+        "start": 3098
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3400,
+        "end": 3101,
         "quote": "",
-        "start": 3400
+        "start": 3101
       },
       "value": "137"
     },
@@ -2614,15 +2614,15 @@
         }
       ],
       "target": {
-        "end": 3402,
+        "end": 3103,
         "quote": "4",
-        "start": 3401
+        "start": 3102
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3402,
+        "end": 3103,
         "quote": "",
-        "start": 3402
+        "start": 3103
       },
       "value": "4"
     },
@@ -2646,15 +2646,15 @@
         }
       ],
       "target": {
-        "end": 3408,
+        "end": 3109,
         "quote": "2022",
-        "start": 3404
+        "start": 3105
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3408,
+        "end": 3109,
         "quote": "",
-        "start": 3408
+        "start": 3109
       },
       "value": "2022"
     },
@@ -2678,15 +2678,15 @@
         }
       ],
       "target": {
-        "end": 3700,
+        "end": 3401,
         "quote": "18",
-        "start": 3698
+        "start": 3399
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 3700,
+        "end": 3401,
         "quote": "",
-        "start": 3700
+        "start": 3401
       },
       "value": "18"
     },
@@ -2710,15 +2710,15 @@
         }
       ],
       "target": {
-        "end": 4247,
+        "end": 3948,
         "quote": "18",
-        "start": 4245
+        "start": 3946
       },
       "unit": "years",
       "unit_target": {
-        "end": 4247,
+        "end": 3948,
         "quote": "",
-        "start": 4247
+        "start": 3948
       },
       "value": "18"
     },
@@ -2743,15 +2743,15 @@
         }
       ],
       "target": {
-        "end": 4257,
+        "end": 3958,
         "quote": "40\\%",
-        "start": 4253
+        "start": 3954
       },
       "unit": "percent",
       "unit_target": {
-        "end": 4257,
+        "end": 3958,
         "quote": "\\%",
-        "start": 4255
+        "start": 3956
       },
       "value": "40"
     },
@@ -2776,15 +2776,15 @@
         }
       ],
       "target": {
-        "end": 4282,
+        "end": 3983,
         "quote": "10,000ドル",
-        "start": 4274
+        "start": 3975
       },
       "unit": "dollars per year",
       "unit_target": {
-        "end": 4282,
+        "end": 3983,
         "quote": "ドル",
-        "start": 4280
+        "start": 3981
       },
       "value": "10000"
     },
@@ -2809,15 +2809,15 @@
         }
       ],
       "target": {
-        "end": 4310,
+        "end": 4011,
         "quote": "40\\%",
-        "start": 4306
+        "start": 4007
       },
       "unit": "percent",
       "unit_target": {
-        "end": 4310,
+        "end": 4011,
         "quote": "\\%",
-        "start": 4308
+        "start": 4009
       },
       "value": "40"
     },
@@ -2841,15 +2841,15 @@
         }
       ],
       "target": {
-        "end": 4651,
+        "end": 4352,
         "quote": "10",
-        "start": 4649
+        "start": 4350
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4651,
+        "end": 4352,
         "quote": "",
-        "start": 4651
+        "start": 4352
       },
       "value": "10"
     },
@@ -2873,15 +2873,15 @@
         }
       ],
       "target": {
-        "end": 4690,
+        "end": 4391,
         "quote": "1.25",
-        "start": 4686
+        "start": 4387
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4690,
+        "end": 4391,
         "quote": "",
-        "start": 4690
+        "start": 4391
       },
       "value": "1.25"
     },
@@ -2905,15 +2905,15 @@
         }
       ],
       "target": {
-        "end": 5313,
+        "end": 5009,
         "quote": "1997",
-        "start": 5309
+        "start": 5005
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5313,
+        "end": 5009,
         "quote": "",
-        "start": 5313
+        "start": 5009
       },
       "value": "1997"
     },
@@ -2937,15 +2937,15 @@
         }
       ],
       "target": {
-        "end": 5318,
+        "end": 5014,
         "quote": "2017",
-        "start": 5314
+        "start": 5010
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5318,
+        "end": 5014,
         "quote": "",
-        "start": 5318
+        "start": 5014
       },
       "value": "2017"
     },
@@ -2969,15 +2969,15 @@
         }
       ],
       "target": {
-        "end": 5322,
+        "end": 5018,
         "quote": "18",
-        "start": 5320
+        "start": 5016
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5322,
+        "end": 5018,
         "quote": "",
-        "start": 5322
+        "start": 5018
       },
       "value": "18"
     },
@@ -3001,47 +3001,47 @@
         }
       ],
       "target": {
-        "end": 5325,
+        "end": 5021,
         "quote": "38",
-        "start": 5323
+        "start": 5019
       },
       "unit": "years",
       "unit_target": {
-        "end": 5325,
+        "end": 5021,
         "quote": "",
-        "start": 5325
+        "start": 5021
       },
       "value": "38"
     },
     {
-      "alias": "reading-slides-ja_tex_n91",
+      "alias": "reading-slides-ja_tex_n41",
       "display": {
         "format": ".0f",
-        "quantity": "reading-slides-ja_tex_n91_constant"
+        "quantity": "reading-slides-ja_tex_n41_constant"
       },
-      "id": "reading-slides-ja_tex_n91-95",
-      "outcome": "reading-slides-ja.tex: \\begin{frame}{SSA記録と犯罪記録を20年間接続}",
+      "id": "reading-slides-ja_tex_n41-95",
+      "outcome": "reading-slides-ja.tex: \\DeclareMathSizes{28}{28}{20}{14}",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
-      "quantity_id": "reading-slides-ja_tex_n91_constant",
+      "quantity_id": "reading-slides-ja_tex_n41_constant",
       "rendered_unit": "",
       "rendered_value": "20",
       "sources": [
         {
           "document_id": "f9279ba29dff",
-          "locator": "reading-slides-ja.tex: numeric occurrence 91"
+          "locator": "reading-slides-ja.tex: numeric occurrence 41"
         }
       ],
       "target": {
-        "end": 5358,
+        "end": 5054,
         "quote": "20",
-        "start": 5356
+        "start": 5052
       },
-      "unit": "years",
+      "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5358,
+        "end": 5054,
         "quote": "",
-        "start": 5358
+        "start": 5054
       },
       "value": "20"
     },
@@ -3065,17 +3065,49 @@
         }
       ],
       "target": {
-        "end": 5604,
+        "end": 5325,
         "quote": "6",
-        "start": 5603
+        "start": 5324
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5604,
+        "end": 5325,
         "quote": "",
-        "start": 5604
+        "start": 5325
       },
       "value": "6"
+    },
+    {
+      "alias": "title_charges_increase",
+      "display": {
+        "format": ".0f",
+        "quantity": "charges_increase"
+      },
+      "id": "title_charges_increase-97",
+      "outcome": "Relative increase in criminal charges",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "charges_increase",
+      "rendered_unit": "",
+      "rendered_value": "20",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "slides-en.tex: numeric occurrence 90"
+        }
+      ],
+      "target": {
+        "end": 5647,
+        "quote": "20",
+        "start": 5645
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 5647,
+        "quote": "",
+        "start": 5647
+      },
+      "value": "20"
     },
     {
       "alias": "title_incarceration_increase",
@@ -3083,7 +3115,7 @@
         "format": ".0f",
         "quantity": "incarceration_increase"
       },
-      "id": "title_incarceration_increase-97",
+      "id": "title_incarceration_increase-98",
       "outcome": "Relative increase in annual incarceration",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -3097,15 +3129,15 @@
         }
       ],
       "target": {
-        "end": 5911,
+        "end": 5658,
         "quote": "60",
-        "start": 5909
+        "start": 5656
       },
       "unit": "percent",
       "unit_target": {
-        "end": 5911,
+        "end": 5658,
         "quote": "",
-        "start": 5911
+        "start": 5658
       },
       "value": "60"
     },
@@ -3115,7 +3147,7 @@
         "format": ".0f",
         "quantity": "reading-slides-ja_tex_n108_constant"
       },
-      "id": "reading-slides-ja_tex_n108-98",
+      "id": "reading-slides-ja_tex_n108-99",
       "outcome": "reading-slides-ja.tex: \\vspace{20bp}",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -3129,15 +3161,15 @@
         }
       ],
       "target": {
-        "end": 6205,
+        "end": 5952,
         "quote": "20",
-        "start": 6203
+        "start": 5950
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 6205,
+        "end": 5952,
         "quote": "",
-        "start": 6205
+        "start": 5952
       },
       "value": "20"
     },
@@ -3148,7 +3180,7 @@
         "quantity": "charges_increase",
         "suffix": "\\%"
       },
-      "id": "reading-slides-ja_tex_n109-99",
+      "id": "reading-slides-ja_tex_n109-100",
       "outcome": "Relative increase in criminal charges",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -3162,15 +3194,15 @@
         }
       ],
       "target": {
-        "end": 6226,
+        "end": 5973,
         "quote": "20\\%",
-        "start": 6222
+        "start": 5969
       },
       "unit": "percent",
       "unit_target": {
-        "end": 6226,
+        "end": 5973,
         "quote": "\\%",
-        "start": 6224
+        "start": 5971
       },
       "value": "20"
     },
@@ -3180,7 +3212,7 @@
         "format": ".0f",
         "quantity": "reading-slides-ja_tex_n110_constant"
       },
-      "id": "reading-slides-ja_tex_n110-100",
+      "id": "reading-slides-ja_tex_n110-101",
       "outcome": "reading-slides-ja.tex: \\erstiles{+20\\%}{刑事訴追\\\\1997–2017年}{+60\\%}{所得目的の\\\\訴追}{+60\\%}{年間の\\\\収監確率}",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -3194,15 +3226,15 @@
         }
       ],
       "target": {
-        "end": 6238,
+        "end": 5985,
         "quote": "1997",
-        "start": 6234
+        "start": 5981
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 6238,
+        "end": 5985,
         "quote": "",
-        "start": 6238
+        "start": 5985
       },
       "value": "1997"
     },
@@ -3212,7 +3244,7 @@
         "format": ".0f",
         "quantity": "reading-slides-ja_tex_n111_constant"
       },
-      "id": "reading-slides-ja_tex_n111-101",
+      "id": "reading-slides-ja_tex_n111-102",
       "outcome": "reading-slides-ja.tex: \\erstiles{+20\\%}{刑事訴追\\\\1997–2017年}{+60\\%}{所得目的の\\\\訴追}{+60\\%}{年間の\\\\収監確率}",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -3226,15 +3258,15 @@
         }
       ],
       "target": {
-        "end": 6243,
+        "end": 5990,
         "quote": "2017",
-        "start": 6239
+        "start": 5986
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 6243,
+        "end": 5990,
         "quote": "",
-        "start": 6243
+        "start": 5990
       },
       "value": "2017"
     },
@@ -3245,7 +3277,7 @@
         "quantity": "reading-slides-ja_tex_n112_constant",
         "suffix": "\\%"
       },
-      "id": "reading-slides-ja_tex_n112-102",
+      "id": "reading-slides-ja_tex_n112-103",
       "outcome": "reading-slides-ja.tex: \\erstiles{+20\\%}{刑事訴追\\\\1997–2017年}{+60\\%}{所得目的の\\\\訴追}{+60\\%}{年間の\\\\収監確率}",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -3259,15 +3291,15 @@
         }
       ],
       "target": {
-        "end": 6251,
+        "end": 5998,
         "quote": "60\\%",
-        "start": 6247
+        "start": 5994
       },
       "unit": "percent",
       "unit_target": {
-        "end": 6251,
+        "end": 5998,
         "quote": "\\%",
-        "start": 6249
+        "start": 5996
       },
       "value": "60"
     },
@@ -3278,7 +3310,7 @@
         "quantity": "incarceration_increase",
         "suffix": "\\%"
       },
-      "id": "reading-slides-ja_tex_n113-103",
+      "id": "reading-slides-ja_tex_n113-104",
       "outcome": "Relative increase in annual incarceration",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -3292,15 +3324,15 @@
         }
       ],
       "target": {
-        "end": 6269,
+        "end": 6016,
         "quote": "60\\%",
-        "start": 6265
+        "start": 6012
       },
       "unit": "percent",
       "unit_target": {
-        "end": 6269,
+        "end": 6016,
         "quote": "\\%",
-        "start": 6267
+        "start": 6014
       },
       "value": "60"
     },
@@ -3310,7 +3342,7 @@
         "format": ".0f",
         "quantity": "reading-slides-ja_tex_n114_constant"
       },
-      "id": "reading-slides-ja_tex_n114-104",
+      "id": "reading-slides-ja_tex_n114-105",
       "outcome": "reading-slides-ja.tex: \\vspace{24bp}",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -3324,15 +3356,15 @@
         }
       ],
       "target": {
-        "end": 6597,
+        "end": 6344,
         "quote": "24",
-        "start": 6595
+        "start": 6342
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 6597,
+        "end": 6344,
         "quote": "",
-        "start": 6597
+        "start": 6344
       },
       "value": "24"
     },
@@ -3343,7 +3375,7 @@
         "quantity": "illicit_income_charge_change",
         "suffix": "\\%ポイント"
       },
-      "id": "reading-slides-ja_tex_n115-105",
+      "id": "reading-slides-ja_tex_n115-106",
       "outcome": "illicit income charge change",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -3357,15 +3389,15 @@
         }
       ],
       "target": {
-        "end": 6627,
+        "end": 6374,
         "quote": "9.3\\%ポイント",
-        "start": 6618
+        "start": 6365
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 6627,
+        "end": 6374,
         "quote": "\\%ポイント",
-        "start": 6621
+        "start": 6368
       },
       "value": "9.3"
     },
@@ -3376,7 +3408,7 @@
         "quantity": "steady_employment_change",
         "suffix": "\\%ポイント"
       },
-      "id": "reading-slides-ja_tex_n116-106",
+      "id": "reading-slides-ja_tex_n116-107",
       "outcome": "steady employment change",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -3390,15 +3422,15 @@
         }
       ],
       "target": {
-        "end": 6645,
+        "end": 6390,
         "quote": "4.4\\%ポイント",
-        "start": 6636
+        "start": 6381
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 6645,
+        "end": 6390,
         "quote": "\\%ポイント",
-        "start": 6639
+        "start": 6384
       },
       "value": "4.4"
     },
@@ -3408,7 +3440,7 @@
         "format": ".0f",
         "quantity": "title_model_one"
       },
-      "id": "title_model_one-107",
+      "id": "title_model_one-108",
       "quantity_id": "title_model_one",
       "rendered_unit": "",
       "rendered_value": "1",
@@ -3419,15 +3451,15 @@
         }
       ],
       "target": {
-        "end": 6678,
+        "end": 6443,
         "quote": "1",
-        "start": 6677
+        "start": 6442
       },
       "unit": "count",
       "unit_target": {
-        "end": 6678,
+        "end": 6443,
         "quote": "",
-        "start": 6678
+        "start": 6443
       },
       "value": "1"
     },
@@ -3437,7 +3469,7 @@
         "format": ",.0f",
         "quantity": "social_loss"
       },
-      "id": "title_social_loss-108",
+      "id": "title_social_loss-109",
       "outcome": "social_loss",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -3451,15 +3483,15 @@
         }
       ],
       "target": {
-        "end": 6689,
+        "end": 6454,
         "quote": "77,500",
-        "start": 6683
+        "start": 6448
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 6689,
+        "end": 6454,
         "quote": "",
-        "start": 6689
+        "start": 6454
       },
       "value": "77500"
     },
@@ -3470,7 +3502,7 @@
         "quantity": "net_government_saving",
         "suffix": "ドル"
       },
-      "id": "reading-slides-ja_tex_n117-109",
+      "id": "reading-slides-ja_tex_n117-110",
       "outcome": "net_government_saving",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -3484,15 +3516,15 @@
         }
       ],
       "target": {
-        "end": 7099,
+        "end": 6864,
         "quote": "8,100ドル",
-        "start": 7092
+        "start": 6857
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 7099,
+        "end": 6864,
         "quote": "ドル",
-        "start": 7097
+        "start": 6862
       },
       "value": "8100"
     },
@@ -3503,7 +3535,7 @@
         "quantity": "social_loss",
         "suffix": "ドル"
       },
-      "id": "reading-slides-ja_tex_n118-110",
+      "id": "reading-slides-ja_tex_n118-111",
       "outcome": "social_loss",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -3517,15 +3549,15 @@
         }
       ],
       "target": {
-        "end": 7111,
+        "end": 6876,
         "quote": "77,500ドル",
-        "start": 7103
+        "start": 6868
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 7111,
+        "end": 6876,
         "quote": "ドル",
-        "start": 7109
+        "start": 6874
       },
       "value": "77500"
     },
@@ -3536,7 +3568,7 @@
         "quantity": "gross_saving",
         "suffix": "ドル"
       },
-      "id": "reading-slides-ja_tex_n119-111",
+      "id": "reading-slides-ja_tex_n119-112",
       "outcome": "gross_saving",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -3550,15 +3582,15 @@
         }
       ],
       "target": {
-        "end": 7155,
+        "end": 6920,
         "quote": "49,100ドル",
-        "start": 7147
+        "start": 6912
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 7155,
+        "end": 6920,
         "quote": "ドル",
-        "start": 7153
+        "start": 6918
       },
       "value": "49100"
     },
@@ -3569,7 +3601,7 @@
         "quantity": "enforcement_cost",
         "suffix": "ドル"
       },
-      "id": "reading-slides-ja_tex_n120-112",
+      "id": "reading-slides-ja_tex_n120-113",
       "outcome": "enforcement_cost",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -3583,15 +3615,15 @@
         }
       ],
       "target": {
-        "end": 7172,
+        "end": 6937,
         "quote": "41,000ドル",
-        "start": 7164
+        "start": 6929
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 7172,
+        "end": 6937,
         "quote": "ドル",
-        "start": 7170
+        "start": 6935
       },
       "value": "41000"
     },
@@ -3601,7 +3633,7 @@
         "format": ".1f",
         "quantity": "mvpf"
       },
-      "id": "reading-slides-ja_tex_n121-113",
+      "id": "reading-slides-ja_tex_n121-114",
       "outcome": "mvpf",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -3615,15 +3647,15 @@
         }
       ],
       "target": {
-        "end": 7197,
+        "end": 6962,
         "quote": "5.6",
-        "start": 7194
+        "start": 6959
       },
       "unit": "dollars per net public dollar",
       "unit_target": {
-        "end": 7197,
+        "end": 6962,
         "quote": "",
-        "start": 7197
+        "start": 6962
       },
       "value": "5.60"
     },
@@ -3633,7 +3665,7 @@
         "format": ".1f",
         "quantity": "mvpf_with_victims"
       },
-      "id": "reading-slides-ja_tex_n122-114",
+      "id": "reading-slides-ja_tex_n122-115",
       "outcome": "mvpf with victims",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -3647,15 +3679,15 @@
         }
       ],
       "target": {
-        "end": 7210,
+        "end": 6975,
         "quote": "16.1",
-        "start": 7206
+        "start": 6971
       },
       "unit": "dollars per net public dollar",
       "unit_target": {
-        "end": 7210,
+        "end": 6975,
         "quote": "",
-        "start": 7210
+        "start": 6975
       },
       "value": "16.1"
     },
@@ -3665,7 +3697,7 @@
         "format": ".0f",
         "quantity": "reading-slides-ja_tex_n91_constant"
       },
-      "id": "reading-slides-ja_tex_n91-115",
+      "id": "reading-slides-ja_tex_n91-116",
       "outcome": "reading-slides-ja.tex: \\begin{frame}{SSA記録と犯罪記録を20年間接続}",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -3679,15 +3711,15 @@
         }
       ],
       "target": {
-        "end": 7613,
+        "end": 7378,
         "quote": "20",
-        "start": 7611
+        "start": 7376
       },
       "unit": "years",
       "unit_target": {
-        "end": 7613,
+        "end": 7378,
         "quote": "",
-        "start": 7613
+        "start": 7378
       },
       "value": "20"
     }
@@ -5714,9 +5746,9 @@
   "schema": "ers-scalar-trace-v1",
   "specification": {
     "path": "skills/econ-writing/references/models/quantities.json",
-    "sha256": "3d680a8708d09ee596eda7affb76e1e9614f6d1de598d7f06543154a186e9166"
+    "sha256": "eb4549511a9f80cabe90b94699b8fec5c4b6f22f70ee1f6bebdd933dc5b232ef"
   },
   "template": {
-    "sha256": "168b151ae2248b6bfca5889e2980302c628bf426931ab1372658d6a1caef61cb"
+    "sha256": "6496085dd7da8642862ebd6dc26c34e632cdb37774055d767fc5ef7d92483b8d"
   }
 }

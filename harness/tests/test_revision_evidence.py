@@ -86,6 +86,18 @@ class RevisionEvidenceTests(unittest.TestCase):
         self.assertTrue(all(m['match'] == 'number-only' for m in q['matches']))
         self.assertFalse(bare['gate_inputs'])
 
+    def test_same_value_for_a_wider_target_population_is_flagged(self):
+        old, c = self.fixture()
+        new = 'The estimated LATE for all firms was 2.6 percentage points.'
+        packet = self.compare(c, old, new, target_context={'s1': {
+            'label': 'LATE', 'specification': 'IV', 'result_id': 'late-IV'}})
+        row = next(r for r in packet['findings'] if r['kind'] == 'quantity')
+        match = next(m for m in row['matches'] if m['evidence']['source_id'] == 'wp')
+        self.assertIn('scope-differs-or-unresolved', match['differences'])
+        self.assertNotIn('value-differs', match['differences'])
+        self.assertNotIn('unit-differs', match['differences'])
+        self.assertEqual(packet['gate_inputs'], [])
+
     def test_same_result_identity_with_different_value_or_scaled_unit_is_correction_candidate(self):
         old, c = self.fixture()
         context = {'s1': {'label': 'LATE', 'specification': 'IV', 'result_id': 'late-IV'}}

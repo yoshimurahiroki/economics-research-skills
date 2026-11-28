@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Work-report gate, run receipts and agent-handoff checks (runtime/REPORT.md, runtime/HANDOFF.md).
+"""Run receipts, claim checks for reports and replies, and the agent-brief form (runtime/REPORT.md, runtime/HANDOFF.md).
 
 run -- CMD...       run a command and save a receipt that a report cites as run:ID
-report FILE         check a work report against the repository (--repo DIR, --since EPOCH)
+report FILE         check a report's claims against receipts and the repository (--repo DIR, --since EPOCH)
 brief FILE          check an agent brief
-violations          print recorded violations per rule
 The Stop hook calls stop() for coordinator turns.
 """
 import argparse
@@ -42,9 +41,7 @@ RUN = re.compile(r'\brun:([0-9a-f]{8})\b')
 URL = re.compile(r'https?://[^\s|)`>]+')
 TICK = re.compile(r'`([^`\n]+)`')
 BARE_PATH = re.compile(r'(?<![\w`:/])((?:\.{0,2}/)?[\w.@-]+(?:/[\w.@-]+)+/?|[\w@-]+\.(?:py|md|qmd|json|toml|yaml|yml|R|r|tex|bib|csv|parquet|sh|txt|lock|ipynb|html|pdf|svg|png))(?::\d+(?:[-–]\d+)?)?(?![\w/])')
-COUNT = re.compile(r'^\s*(\d+)\s*(?:件|items?\b)', re.I)
 ITEM = re.compile(r'^\s*(?:[-*+]|\d+[.)])\s+\S')
-SUCCESS = re.compile(r'通過|成功|合格|\b(?:pass(?:ed|es)?|succeed(?:ed|s)?|green|ok)\b', re.I)
 EXIT_CODE = re.compile(r'(?:終了コード|exit(?: code)?)\s*[:=：]?\s*(-?\d+)\b', re.I)
 CHECK_CLAIM = re.compile(r'(?:テスト|検査|試験|\btest(?:s| suite)?\b|\bchecks?\b)[^。．.!?\n]{0,80}'
                          r'(?:(?:通過|合格|成功)(?:しました|した|済み|(?=[。．.!?\s]|$))'
@@ -52,20 +49,23 @@ CHECK_CLAIM = re.compile(r'(?:テスト|検査|試験|\btest(?:s| suite)?\b|\bch
 COMMIT_CLAIM = re.compile(r'コミット(?:しました|した)|\bcommitted\b[^.\n]{0,40}\b(?:changes|files|branch|git|commit)\b', re.I)
 PUSH_COMPLETED = re.compile(r'(?:push|プッシュ)\s*(?:しました|した|済み)|\bpushed\b[^.\n]{0,40}\b(?:changes|files|branch|git|commit|origin|remote)\b', re.I)
 REMOVAL = re.compile(r'削除|除去|移動|改名|\b(?:delete[ds]?|remove[ds]?|move[ds]?|rename[ds]?)\b', re.I)
-DIRTY = re.compile(r'(?:作業ツリー差分|working-tree changes)\D{0,4}(\d+)', re.I)
 PUSH = re.compile(r'push|プッシュ|リモート|\borigin/', re.I)
 MAIN = re.compile(r'\b(?:main|master)\b\s*(?:に|へ|への)?\s*(?:統合|マージ|反映|merge)|\b(?:merged?|integrated)\s+(?:in)?to\s+(?:main|master)\b', re.I)
-RECOMMEND = re.compile(r'推奨|\brecommend', re.I)
 TOTAL_SCOPE = re.compile(r'全部|すべて|全て|漏れなく|残らず|徹底|隅々|\b(?:everything|exhaustive(?:ly)?|thoroughly)\b', re.I)
-DEFERRAL = re.compile(
-    r'未確認|未判定|未読|未着手|未実施|読んでいません|確認していません|確認できていません|判定していません|実施していません'
-    r'|後回し|別途|次回|(?:次は|次に|これから|今から|このあと|その後は?|続けて)[^。\n]{0,60}(?:読|確認|判定|点検|検査|検証|進め|実施|行い|調べ|整備|入れ|直し)(?:み|し|む|る)?(?:ます|る予定|るつもり|予定|つもり)|\b(?:not yet|have not|haven\'t|still need to)\b', re.I)
+# Conduct-rule categories that say work is unread, unchecked or narrowed (conduct-*-unfinished_report, conduct-*-scope_narrowing).
+OPEN_CATEGORIES = ('unfinished_report', 'scope_narrowing')
+FUTURE_WORK = re.compile(
+    r'(?:次は|次に|これから|今から|このあと|その後は?|続けて)[^。\n]{0,60}(?:読|確認|判定|点検|検査|検証|進め|実施|行い|調べ|整備|入れ|直し)(?:み|し|む|る)?(?:ます|る予定|るつもり|予定|つもり)'
+    r"|後回し|次回(?!から|以降)|\bstill need to\b|\b(?:will|going to) (?:check|read|verify|review|examine) (?:the )?(?:rest|remaining)\b", re.I)
 USER_DECISION = re.compile(r'決めてください|ご判断|判断をお願い|選んでください|ご確認ください|承認して|教えてください|[？?]\s*$', re.M)
 SCOPE_HOURS = 24
 COVERAGE_CLAIM = re.compile(
     r'(?:全部|すべて|全て|全件|漏れなく)[^。\n]{0,16}(?:確認|点検|検査|読|判定|検証|調査)(?:し|済|でき)'
     r'|\ball[ \t]+(?:\w+[ \t]+){0,3}(?:were[ \t]+)?(?:checked|verified|reviewed|read|examined)\b', re.I)
-COVERAGE_COUNT = re.compile(r'(\d+)\s*(?:件|個|本|ファイル)?\s*(?:中|/)\s*(\d+)')
+NEGATED_TAIL = re.compile(r'^(?:て)?(?:い|おり|お)?(?:ない|ません|なかった|ず)')
+COUNT_PAIR = re.compile(r'(?<!\d)(?<!\d/)(?<!\d\.)(\d+)\s*(?:件|個|本|ファイル)?\s*(?:中|/)\s*(\d+)(?!\d|/\d|\.\d)')
+DONE_VERB = re.compile(r'(?:確認|点検|検査|読了|判定|検証|調査|照合)(?:し|済)|\b(?:checked|verified|reviewed|examined|read)\b', re.I)
+REMAINING_COUNT = re.compile(r'(?:残り|remaining)\s*(\d+)\s*(?:件|items?)', re.I)
 MAX_SCOPE_RETURNS = 3
 HOST_ROUTE_CLAIM = re.compile(r'Codex\s*が使えないので\s*GitHub\s*に保存できません|'
                               r'\b(?:cannot|can.t) save to GitHub because Codex is unavailable\b', re.I)
@@ -398,21 +398,54 @@ def caveat_list_problems(text):
     return problems
 
 
+BOUNDARY = re.compile(r'[。．！？\n]|[.!?](?=\s|$)')
+UNOPENED = re.compile(r'(?:\bno\b|\bnone\b|\bzero\b|\bwithout\b|\bnot any\b|\b0\b)[^.!?]{0,30}$', re.I)
+NONE_LEFT = re.compile(r'^[^。\n]{0,12}?(?:は|が|も)?\s*(?:0|０|ゼロ|なし|ない|ありません|残っていません|残っていない)')
+RESOLVED = re.compile(r'^\s*(?:だった|であった|でした|あった)')
+
+
+def sentence_around(text, start, end):
+    left = 0
+    for found in BOUNDARY.finditer(text, 0, start):
+        left = found.end()
+    right = BOUNDARY.search(text, end)
+    return text[left:right.end() if right else len(text)], start - left, end - left
+
+
+def leaves_open(text, start, end, category=None):
+    """Whether the sentence around a hit reports requested work as undone or narrowed.
+
+    A quotation, a question, a zero count and an earlier state that the sentence resolves leave nothing open.
+    """
+    sentence, a, b = sentence_around(text, start, end)
+    before = sentence[:a]
+    if sentence.rstrip().endswith(('？', '?')):
+        return False
+    if any(before.count(open_) > before.count(close) for open_, close in ('「」', '『』', '“”')) or before.count('"') % 2:
+        return False
+    if category == 'unfinished_report':
+        if UNOPENED.search(before) or NONE_LEFT.match(sentence[b:]) or RESOLVED.match(sentence[b:]):
+            return False
+    return True
+
+
 def prose_problems(text, *, list_sections=(), dated_list_section=None, genre=None, delivery=False):
-    """Regulated expressions (quality/slop_rules.json) and conduct phrases (quality/conduct_rules.json)."""
+    """Regulated expressions (quality/slop_rules.json) and conduct phrases (quality/conduct_rules.json), action 'flag' only."""
     slop = load_component('slop')
     policy = slop.delivery_policy() if delivery else slop.dictionary()
-    policy = {**policy, 'sourced_block_quotes': True,
-              'rules': [r for r in policy['rules'] if r['action'] != 'review'] + conduct_rules()}
+    policy = {**policy, 'sourced_block_quotes': True, 'rules': policy['rules'] + conduct_rules()}
     spans = slop.protected_spans(text, policy)
     found = [{'code': 'HOST_ROUTE', 'line': text.count('\n', 0, hit.start()) + 1, 'text': hit[0]}
              for hit in HOST_ROUTE_CLAIM.finditer(text)
              if not any(start <= hit.start() < end for start, end in spans)]
-    for rule, match in slop.prose_matches(text, policy, spans=spans, genre=genre,
+    for rule, match in slop.prose_matches(text, policy, 'flag', spans=spans, genre=genre,
                                           required_headings=list_sections):
         start = match.start() if hasattr(match, 'start') else 0
         end = match.end() if hasattr(match, 'end') else start
-        found.append({'code': 'PROSE', 'rule': rule['id'], 'category': rule.get('category', rule['action']),
+        category = rule.get('category', rule['action'])
+        if category in OPEN_CATEGORIES and not leaves_open(text, start, end, category):
+            continue
+        found.append({'code': 'PROSE', 'rule': rule['id'], 'category': category,
                       'line': text.count('\n', 0, start) + 1, 'text': text[start:end]})
     form_items = set()
     section = None
@@ -424,7 +457,9 @@ def prose_problems(text, *, list_sections=(), dated_list_section=None, genre=Non
                                                and re.match(r'^[-*+]\s+\d{4}-\d{2}-\d{2}\b', line)))):
             form_items.add(number)
     found += [{'code': 'PROSE', 'category': 'japanese_rhythm', **hit, 'advisory': hit.get('action') == 'review'}
-              for hit in slop.ja_rhythm(text, list_exempt=form_items.__contains__, genre=genre, include_review=True)]
+              for hit in slop.ja_rhythm(text, list_exempt=form_items.__contains__, genre=genre, include_review=True)
+              # A reader's report may quote and compare; the calque rule stays on for other genres.
+              if not (genre == 'work_report' and hit.get('rule') == 'ja-read-calque')]
     return sorted(found, key=lambda p: (p['line'], p.get('rule', p['code'])))
 
 
@@ -475,10 +510,11 @@ def cells(line):
     return [part.strip() for part in parts[1:-1]] if line.strip().startswith('|') else []
 
 
-def paths_in(cell):
+def paths_in(cell, bare=True):
     names = [m.group(1) for m in TICK.finditer(cell)]
-    rest = TICK.sub(' ', URL.sub(' ', cell))
-    names += [m.group(1) for m in BARE_PATH.finditer(rest)]
+    if bare:
+        rest = TICK.sub(' ', URL.sub(' ', cell))
+        names += [m.group(1) for m in BARE_PATH.finditer(rest)]
     clean = []
     for name in names:
         name = re.sub(r'(?::\d+(?:[-–]\d+)?)+$', '', name.strip().rstrip('.,;、。'))
@@ -489,6 +525,7 @@ def paths_in(cell):
 
 
 def exists(name, roots):
+    """A cited path exists under any root: the report's directory, the working directory or the workspace root."""
     return any((Path(root) / name).exists() for root in roots if root)
 
 
@@ -514,19 +551,11 @@ def is_commit(root, token):
     return root is not None and git(root, 'rev-parse', '--verify', '-q', token + '^{commit}')[0] == 0
 
 
-def saved_problems(saved, claims, text, repository, state, runs, cited_turn_runs, *, formal):
-    root, branch, head, changed_paths = repository
+def saved_problems(claims, text, repository, state, runs, cited_turn_runs):
+    """Push, main and delivery claims against the remote refs, the branches and the delivery authorities."""
+    root, branch, head, _ = repository
     problems = []
-    dirty_count = None
     if root is not None:
-        dirty_count = len(changed_paths)
-        if formal and not re.search(r'(?<![\w/.-])' + re.escape(branch) + r'(?![\w/.-])', saved):
-            problems.append({'code': 'SAVED_BRANCH', 'expected': branch})
-        if formal and not any(head.startswith(token) for token in HEX.findall(saved)):
-            problems.append({'code': 'SAVED_TIP', 'expected': head[:7]})
-        stated = DIRTY.search(saved)
-        if (formal and not stated) or (stated and int(stated.group(1)) != dirty_count):
-            problems.append({'code': 'SAVED_CHANGES', 'expected': dirty_count})
         if PUSH.search(claims):
             refs = {f'{remote}/{ref.removeprefix("refs/heads/")}': commit
                     for rid in cited_turn_runs if (remote := runs[rid].get('remote'))
@@ -543,30 +572,12 @@ def saved_problems(saved, claims, text, repository, state, runs, cited_turn_runs
             for target in sorted(targets - set(branches.splitlines())):
                 problems.append({'code': 'MAIN_CLAIM', 'branch': target})
     authorities = state.get('delivery_authorities', ())
-    problems.extend(delivery_problems(saved, root, authorities, head, branch))
+    problems.extend(delivery_problems(text, root, authorities, head, branch))
     if authorities and REAPPROVAL.search(text):
         problems.append({'code': 'APPROVAL_ALREADY_GRANTED'})
-    if authorities and DELIVERY_CLAIM.search(claims) and not list(records(saved, 'delivery')):
+    if authorities and DELIVERY_CLAIM.search(claims) and not list(records(text, 'delivery')):
         problems.append({'code': 'DELIVERY_REQUIRED'})
-    return problems, dirty_count
-
-
-def outcome_problems(section, text, *, count_required=False):
-    """Count prose findings or top-level list items when the form states a count."""
-    if not text.strip():
-        return [{'code': section + '_EMPTY'}]
-    counted = COUNT.fullmatch(text.splitlines()[0].strip())
-    if not counted:
-        return [{'code': section + '_COUNT'}] if count_required else []
-    content = '\n'.join(text.splitlines()[1:]).strip()
-    items = [line for line in content.splitlines() if ITEM.match(line) and not line[0].isspace()]
-    if count_required and content and not items:
-        return [{'code': section + '_ITEMS', 'text': content}]
-    actual = len(items) if items or count_required else len(re.split(r'\n\s*\n', content)) if content else 0
-    count = int(counted.group(1))
-    if count != actual:
-        return [{'code': section + '_ITEMS', 'count': count, 'items': actual}]
-    return []
+    return problems
 
 
 def remaining_units(line):
@@ -627,134 +638,51 @@ def transferred_items(text, state):
     return assigned
 
 
-def lint_report(text, cwd, since=0.0, *, state=None, repository=None, runs=None, include_advisories=False):
-    """Check the saved six-section record; the question determines its opening claim."""
-    found = sections(text)
-    lang, body, problems = structure(found, REPORT)
-    root, branch, head, changed_paths = repository if repository is not None else repository_state(cwd)
-    roots = [root, Path(cwd)]
-    runs = receipts(root or cwd) if runs is None else runs
-    state = state or {}
-    commits = {}
-    cited_turn_runs = set()
-    result_name, findings_name, work_name, saved_name, remaining_name, decisions_name = REPORT[lang]
-    if not body.get(result_name, '').strip():
-        problems.append({'code': 'RESULT_EMPTY'})
-    opener = re.split(r'[。．！？\n]', body.get(result_name, '').lstrip('「『“\"'), maxsplit=1)[0]
-    if re.search(r'つもり|^(?:意図|申し訳|すみません)|^(?:I (?:intended|meant)|I am sorry|Sorry)\b', opener, re.I):
-        problems.append({'code': 'RESULT_OPENER', 'text': opener})
-    work = body.get(work_name, '')
-    rows = [cells(line) for line in work.split('\n') if line.strip().startswith('|')]
-    rows = [row for row in rows if row and not all(re.fullmatch(r':?-{2,}:?', c) for c in row)]
-    if not rows or [c for c in rows[0]] != COLUMNS[lang]:
-        problems.append({'code': 'WORK_TABLE', 'expected_columns': COLUMNS[lang]})
-    for number, row in enumerate(rows[1:] if rows else [], 1):
-        if len(row) != 4 or not all(row):
-            problems.append({'code': 'WORK_ROW', 'row': number, 'cells': row})
+def cited_paths(text):
+    """Source and artifact paths a report cites: local link targets and backticked paths in an evidence column."""
+    visible = load_component('slop').fenced_prose(text)
+    names = []
+    for match in re.finditer(r'\[[^\]\n]*\]\((?:<([^>\n]+)>|([^\s)]+))\)', visible):
+        name = (match[1] or match[2]).split('#')[0]
+        if name and not URL.match(name) and not name.startswith('mailto:'):
+            names.append(re.sub(r':\d+$', '', name))
+    column = None
+    for line in visible.splitlines():
+        row = cells(line)
+        if not row:
+            column = None
+        elif all(re.fullmatch(r':?-{2,}:?', c) for c in row):
             continue
-        operation, target, result, evidence = row
-        removal = bool(REMOVAL.search(operation))
-        verified = bool(URL.search(evidence))
-        for token in HEX.findall(evidence):
-            if token not in commits:
-                commits[token] = head.startswith(token) or is_commit(root, token)
-            if commits[token]:
-                verified = True
-            else:
-                problems.append({'code': 'UNKNOWN_COMMIT', 'row': number, 'text': token})
-        cited = RUN.findall(evidence)
-        operation_command = command_tokens(command_of(operation))
-        if operation_command is None:
-            problems.append({'code': 'WORK_COMMAND_FORMAT', 'row': number, 'text': operation})
-            continue
-        for rid in cited:
-            receipt = runs.get(rid)
-            reusable = receipt and receipt['start'] < since and (current_check(receipt) or current_step(receipt))
-            if receipt is None or receipt['start'] < since and not reusable:
-                problems.append({'code': 'UNKNOWN_RUN', 'row': number, 'text': 'run:' + rid})
-            elif operation_command and operation_command != shlex.split(receipt['command']):
-                problems.append({'code': 'RUN_MISMATCH', 'row': number, 'text': 'run:' + rid,
-                                 'operation': command_of(operation), 'command': receipt['command']})
-            elif (SUCCESS.search(result) and receipt['exit'] != 0
-                  or (exit_code := EXIT_CODE.search(result)) and int(exit_code[1]) != receipt['exit']):
-                problems.append({'code': 'RUN_EXIT', 'row': number, 'text': 'run:' + rid, 'exit': receipt['exit']})
-            elif command_of(operation) and target in (branch, '.', str(root), str(Path(cwd).resolve())) and receipt.get('cwd') != str(Path(cwd).resolve()):
-                problems.append({'code': 'RUN_CWD', 'row': number, 'text': 'run:' + rid})
-            else:
-                verified = True
-                cited_turn_runs.add(rid)
-                if receipt['exit'] == 0 and claim_check_command(shlex.split(receipt['command'])):
-                    reading = receipt.get('reading_receipt')
-                    targets = {str((Path(receipt['cwd']) / name).resolve()) for name in paths_in(target)
-                               if Path(name).suffix.lower() in {'.md', '.qmd', '.tex'}}
-                    if (not reading or targets and reading['path'] not in targets
-                            or load_component('claim_record').last_reading_receipt(reading['path']) != reading):
-                        problems.append({'code': 'READING_RUN_RECEIPT', 'row': number, 'text': 'run:' + rid})
-                for path, digest in receipt.get('outputs', {}).items():
-                    if file_digest(Path(path)) != digest:
-                        problems.append({'code': 'RUN_OUTPUT', 'row': number, 'path': path})
-        if (SUCCESS.search(result) or operation_command or EXIT_CODE.search(result)) and not cited:
-            problems.append({'code': 'RUN_REQUIRED', 'row': number, 'text': result})
-        for cell in (target, evidence):
-            for name in paths_in(cell):
-                if exists(name, roots):
-                    verified = verified or cell is evidence
-                elif not removal:
-                    problems.append({'code': 'MISSING_PATH', 'row': number, 'text': name})
-        if not verified:
-            problems.append({'code': 'NO_EVIDENCE', 'row': number, 'operation': operation})
-    saved = body.get(saved_name, '')
-    problems_saved, dirty_count = saved_problems(saved, saved + '\n' + body.get(result_name, ''), text,
-                                                 (root, branch, head, changed_paths), state, runs,
-                                                 cited_turn_runs, formal=True)
-    problems.extend(problems_saved)
-    remaining = body.get(remaining_name, '')
-    counted = COUNT.match(remaining)
-    items = [line for line in remaining.split('\n') if ITEM.match(line)]
-    if not counted:
-        problems.append({'code': 'REMAINING_COUNT'})
-    else:
-        left = int(counted.group(1))
-        transfer_count = sum(remaining_units(line) for line in transferred_items(remaining, state))
-        conditions = state.get('completion_conditions', ())
-        if conditions:
-            required = outstanding(conditions, root or cwd, runs)
-            if left != required + transfer_count or (required and not state.get('pause') and not failed_dependency(state, runs)):
-                problems.append({'code': 'REMAINING_CONTRACT', 'expected': required, 'stated': left})
-        grouped = sum(remaining_units(line) for line in items)
-        if left != grouped:
-            problems.append({'code': 'REMAINING_ITEMS', 'count': left, 'items': len(items)})
-        # A completed contribution can lead with its finding; the authorized
-        # transfer is accounted for in Remaining, rather than repeated in Result.
-        if left > transfer_count and not re.search(r'(?<!\d)' + str(left) + r'\s*(?:件|items?\b)', body.get(result_name, ''), re.I):
-            problems.append({'code': 'REMAINING_RESULT', 'expected': left})
-        # Saved counts the entire worktree. A report-only turn with a recorded
-        # initial snapshot does not acquire the pre-existing changes as work.
-        uncommitted = dirty_count
-        initial = state.get('snapshot') or {}
-        if dirty_count and 'paths' in initial:
-            previous = initial['paths']
-            uncommitted = sum(previous.get(name) != value for name, value in changed_paths.items())
-        if left == 0 and uncommitted:
-            problems.append({'code': 'UNCOMMITTED', 'changes': uncommitted})
-    findings = body.get(findings_name, '')
-    problems.extend(outcome_problems('FINDINGS', findings))
-    if lang == 'ja':
-        slop = load_component('slop')
-        for name in (result_name, findings_name):
-            problems += [{'code': 'PROSE', 'rule': hit['rule'], 'category': 'japanese_register', 'section': name, 'text': hit['text']}
-                         for hit in slop.plain_sentences(body.get(name, ''))]
-    decisions = body.get(decisions_name, '')
-    problems.extend(outcome_problems('DECISIONS', decisions, count_required=True))
-    items = [line for line in decisions.split('\n') if ITEM.match(line)]
-    problems += [{'code': 'DECISION_RECOMMEND', 'text': line.strip()} for line in items if not RECOMMEND.search(line)]
-    prose = prose_problems(text, genre='work_report', delivery=True,
-                           list_sections=(findings_name, remaining_name, decisions_name))
-    return problems + [p for p in prose if include_advisories or not p.get('advisory')] + caveat_list_problems(text)
+        elif column is None:
+            column = next((n for n, c in enumerate(row) if c.lower() in {name.lower() for name in
+                                                                     (COLUMNS['ja'][3], COLUMNS['en'][3])}), -1)
+        elif 0 <= column < len(row) and not REMOVAL.search(row[0]):
+            names += paths_in(row[column], bare=False)
+    return list(dict.fromkeys(names))
 
 
-def lint_reply(text, cwd, since, state, repository, runs, *, saved_report=''):
-    """Apply the claims/evidence gate to a reply without imposing a work-report layout."""
+def claim_units(visible):
+    """A table row, or one sentence of a line: a claim is read with the receipts cited in the same unit.
+
+    A sentence that only cites receipts belongs to the sentence before it.
+    """
+    for line in visible.splitlines():
+        if line.lstrip().startswith('|'):
+            yield line
+            continue
+        units = []
+        for part in re.split(r'(?<=[。．！？])|(?<=[.!?])\s+', line):
+            if not part.strip():
+                continue
+            if units and RUN.search(part) and not RUN.sub('', part).strip(' \t、，,.。()（）'):
+                units[-1] += part
+            else:
+                units.append(part)
+        yield from units
+
+
+def claim_problems(text, cwd, since, state, repository, runs, *, saved_report='', base=None, report=False):
+    """What a report or reply claims against reality: runs, commits, pushes, merges, deliveries and cited paths."""
     root, _, head, _ = repository
     slop = load_component('slop')
     visible = slop.fenced_prose(text)
@@ -762,15 +690,18 @@ def lint_reply(text, cwd, since, state, repository, runs, *, saved_report=''):
     cited = set()
     eligible = {rid: row for rid, row in runs.items() if row.get('start', -1) >= since
                 or current_check(row) or current_step(row)}
-    saved_ids = set(RUN.findall(saved_report))
+    # A check claim is backed by a receipt cited on its line, or, in a report, anywhere in it.
+    saved_ids = set(RUN.findall(saved_report)) | (set(RUN.findall(visible)) if report else set())
+    roots = (root, cwd, base)
 
-    for line in visible.splitlines():
+    for line in claim_units(visible):
         ids = RUN.findall(line)
         test_claim = CHECK_CLAIM.search(line)
         exit_code = EXIT_CODE.search(line)
         expected_exit = int(exit_code[1]) if exit_code else 0 if test_claim else None
+        # A command named in a backtick is compared with the cited run only where the line claims a result.
         named_commands = [tokens for name in TICK.findall(line)
-                          if (tokens := command_tokens(command_of(name)))]
+                          if (tokens := command_tokens(command_of(name)))] if expected_exit is not None else []
         named_runs = [row for row in eligible.values() if row.get('command') and row['command'] in line]
         for rid in ids:
             row = eligible.get(rid)
@@ -803,29 +734,56 @@ def lint_reply(text, cwd, since, state, repository, runs, *, saved_report=''):
         if root and COMMIT_CLAIM.search(line):
             tokens = HEX.findall(line)
             if tokens and not any(is_commit(root, token) for token in tokens):
-                problems.append({'code': 'SAVED_TIP', 'expected': head[:7]})
+                problems.append({'code': 'UNKNOWN_COMMIT', 'expected': head[:7]})
             elif not saved_report and state.get('snapshot', {}).get('head') == head:
                 problems.append({'code': 'COMMIT_CLAIM', 'expected': 'a recorded commit of this turn'})
         for name in completed_paths(line):
-            if not exists(name, (root, cwd)):
+            # A report may name a file it saved by its bare name, without saying where it lies.
+            if not exists(name, roots) and not (report and '/' not in name):
                 problems.append({'code': 'MISSING_PATH', 'text': name})
+    for name in cited_paths(text):
+        if not exists(name, roots) and {'code': 'MISSING_PATH', 'text': name} not in problems:
+            problems.append({'code': 'MISSING_PATH', 'text': name})
 
-    # Saved work reports carry the complete state and delivery records; the reply can cite them.
+    # Saved work reports carry the complete delivery records; the reply can cite them.
     claims = '\n'.join(line for line in visible.splitlines()
                        if PUSH_COMPLETED.search(line) or MAIN.search(line) or DELIVERY_CLAIM.search(line))
-    saved = visible + '\n' + saved_report if saved_report else visible
-    checked, _ = saved_problems(saved, claims, visible, repository, state, runs, cited | (saved_ids & eligible.keys()),
-                                formal=False)
-    problems.extend(checked)
+    problems.extend(saved_problems(claims, visible + '\n' + saved_report if saved_report else visible, repository, state,
+                                   runs, cited | (saved_ids & eligible.keys())))
     if conditions := state.get('completion_conditions'):
         required = outstanding(conditions, root or cwd, runs)
-        stated = re.search(r'(?:残り|remaining)\s*(\d+)\s*(?:件|items?)', visible, re.I)
-        if ((stated and int(stated[1]) != required)
+        stated = REMAINING_COUNT.search(visible)
+        transferred = sum(remaining_units(line) for line in transferred_items(visible, state))
+        if ((stated and int(stated[1]) != required + transferred)
                 or required and not (state.get('pause') or failed_dependency(state, runs))
                 or required and not stated and not saved_report):
             problems.append({'code': 'REMAINING_CONTRACT', 'expected': required,
                              'stated': int(stated[1]) if stated else None})
-    # Reuse the existing conversational structure check rather than the report headings.
+    return problems
+
+
+LIST_SECTIONS = tuple(REPORT[lang][index] for lang in REPORT for index in (1, 4, 5))
+
+
+def lint_report(text, cwd, since=0.0, *, state=None, repository=None, runs=None, include_advisories=False, base=None):
+    """A formal report: its claims against receipts and the repository, then its prose.
+
+    base is the directory of the report file; a cited path resolves from it, from cwd and from the repository root.
+    """
+    repository = repository if repository is not None else repository_state(cwd)
+    runs = receipts(repository[0] or cwd) if runs is None else runs
+    problems = claim_problems(text, cwd, since, state or {}, repository, runs, base=base, report=True)
+    opener = re.split(r'[。．！？\n]', re.sub(r'\A(?:\s*#+ [^\n]*\n)*\s*', '', text).lstrip('「『“"'), maxsplit=1)[0]
+    if re.search(r'つもり|^(?:意図|申し訳|すみません)|^(?:I (?:intended|meant)|I am sorry|Sorry)\b', opener, re.I):
+        problems.append({'code': 'RESULT_OPENER', 'text': opener})
+    prose = prose_problems(text, genre='work_report', delivery=True, list_sections=LIST_SECTIONS)
+    return problems + [p for p in prose if include_advisories or not p.get('advisory')] + caveat_list_problems(text)
+
+
+def lint_reply(text, cwd, since, state, repository, runs, *, saved_report='', base=None):
+    """The same claim checks for a reply, with the conversational prose checks."""
+    slop = load_component('slop')
+    problems = claim_problems(text, cwd, since, state, repository, runs, saved_report=saved_report, base=base)
     prose = prose_problems(text, genre='conversation', delivery=True)
     return problems + prose + caveat_list_problems(text) + [
         {'code': 'PROSE', **hit} for hit in slop.reply_structure(text, state.get('prompt', state.get('original_prompt', '')))]
@@ -903,17 +861,6 @@ def lint_brief(text):
     if 'REPORT.md' not in body.get(returned, ''):
         problems.append({'code': 'RETURN_FORM'})
     return problems + prose_problems(text, list_sections=(mode, issues, inputs, operation, done), dated_list_section=BRIEF[lang][3])
-
-
-def record(problems, cwd):
-    path = base_dir() / 'violations.jsonl'
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open('a', encoding='utf-8') as handle:
-            for problem in problems:
-                handle.write(json.dumps({'time': time.time(), 'cwd': str(cwd), **problem}, ensure_ascii=False) + '\n')
-    except OSError:
-        pass
 
 
 def key(problem):
@@ -999,24 +946,52 @@ def open_scope(project, prompt, *, pause=False, question=False):
     scope_write(rows)
 
 
+def open_work(text):
+    """Statements of the report that leave requested work open or narrow it.
+
+    The sources are the conduct rules for unread, unchecked and narrowed work, forward promises, a count of done
+    items below its total, and a remaining count; a quotation, a question, a zero count and a resolved earlier
+    state do not count.
+    """
+    slop = load_component('slop')
+    policy = {**slop.dictionary(), 'sourced_block_quotes': True,
+              'rules': [rule for rule in conduct_rules() if rule.get('category') in OPEN_CATEGORIES]}
+    spans = slop.protected_spans(text, policy)
+    found = []
+    for rule, match in slop.prose_matches(text, policy, 'flag', spans=spans):
+        start = match.start() if hasattr(match, 'start') else 0
+        end = match.end() if hasattr(match, 'end') else start
+        if leaves_open(text, start, end, rule['category']):
+            found.append(text[start:end])
+    found += [hit[0] for hit in FUTURE_WORK.finditer(text)
+              if not any(start <= hit.start() < end for start, end in spans)
+              and leaves_open(text, hit.start(), hit.end())]
+    for pair in COUNT_PAIR.finditer(text):
+        window = text[max(0, pair.start() - 14):pair.end() + 14]
+        if pair[1] != pair[2] and DONE_VERB.search(window):
+            found.append(pair[0])
+    return found
+
+
 def scope_problems(message, project, state):
     """While a request for everything is open, a final message may not report work as unread, unchecked or left for later."""
     rows = scope_read()
     row = next((rows[str(p)] for p in (Path(project), *Path(project).parents) if str(p) in rows), None)
     if not row or state.get('pause') or state.get('question_prompt') or time.time() - row['at'] > SCOPE_HOURS * 3600:
         return []
-    body = dict(sections(message))
-    lang = max(REPORT, key=lambda lang: sum(name in body for name in REPORT[lang]))
-    remaining = body.get(REPORT[lang][4], '')
-    transfers = transferred_items(remaining, state)
-    visible = '\n'.join(line for line in message.splitlines() if line not in transfers)
-    found = sorted({match.group(0) for match in DEFERRAL.finditer(visible)})
-    counted = COUNT.match(remaining)
-    if counted and int(counted.group(1)) > sum(remaining_units(line) for line in transfers) and not found:
-        found = [f'残り{counted.group(1)}件']
+    transfers = transferred_items(message, state)
+    prose = load_component('slop').fenced_prose(message)
+    visible = '\n'.join(line for line in prose.splitlines() if line not in transfers)
+    found = sorted(set(open_work(visible)))
+    left = sum(int(count) for count in REMAINING_COUNT.findall(visible))
+    if left > sum(remaining_units(line) for line in transfers) and not found:
+        found = [f'残り{left}件']
     problems = [] if not found or USER_DECISION.search(message) else [
         {'code': 'TOTAL_SCOPE_OPEN', 'request': row['request'], 'found': found[:6]}]
-    if COVERAGE_CLAIM.search(message) and not any(a == b for a, b in COVERAGE_COUNT.findall(message)):
+    claims = [hit for hit in COVERAGE_CLAIM.finditer(visible)
+              if not NEGATED_TAIL.match(visible[hit.end():])]
+    complete = any(a == b and int(a) > 0 for a, b in COUNT_PAIR.findall(visible))
+    if claims and not complete:
         problems.append({'code': 'TOTAL_SCOPE_COVERAGE', 'request': row['request'],
                          'instruction': 'A claim that everything was checked states its count as N件中N件 (or N/N) '
                                         'with the items listed.'})
@@ -1053,19 +1028,59 @@ def brief_return_path(prompt, cwd):
     return path if path.is_absolute() else Path(cwd) / path
 
 
+QUOTED = re.compile(r'「[^」\n]*」|『[^』\n]*』|“[^”\n]*”|"[^"\n]*"|`[^`\n/.]*`')
+NEGATED_BEFORE = re.compile(
+    r"\b(?:do not|don't|never|no need to|without|instead of|rather than|stop|avoid)\b[^.;!?]*$"
+    r'|\b(?:explain|translate|summari[sz]e)\b(?:(?!\band\b)[^,;.]){0,25}$', re.I)
+NEGATED_AFTER = re.compile(
+    r'^[^。\n]{0,4}?(?:しな|せず|しなくて|かな[いくけ]|なくて|ないで|不要|いらな|なしで|ではなく|でなく|やめ|禁止)'
+    r'|^[^。\n]{0,6}?(?:を|について|の)?\s*(?:説明|解説|翻訳|訳し|要約|監査|点検)')
+REPORT_WORDS = re.compile(r'報告(?:書)?|\b(?:work|formal) report\b|runtime/REPORT\.md', re.I)
+REPORT_VERBS = re.compile(r'書|保存|作成|提出|返却|形式|\b(?:write|save|create|return|deliver|format)\b', re.I)
+FORMAL_ASK = re.compile(
+    r'\breport-form\.all\b|runtime/REPORT\.md.{0,24}(?:形式で|形式に従|形で|に従っ|format|form)|'
+    r'(?:形式は|form(?:at)? (?:in|of|specified in))\s*.{0,12}runtime/REPORT\.md|'
+    r'(?:正式な(?:作業|返却)?報告|作業報告書)(?:.{0,32}(?:作成|書|提出|返)|[をは]?\s*してください)|'
+    r'(?:write|return|deliver|provide)\b[^.\n]{0,48}\b(?:formal work report|work report)\b', re.I)
+REFERENCE_SENTENCE = re.compile(r'^\s*(?:参考|参照|例えば|例|cf\.?|see\b|reference\b|e\.g\.)', re.I)
+
+
+def request_sentences(prompt):
+    """The sentences of a request that instruct: fenced code, block quotes, quotations and code words are left out."""
+    text = load_component('slop').fenced_prose(prompt or '')
+    text = QUOTED.sub(' ', '\n'.join(line for line in text.splitlines() if not line.lstrip().startswith('>')))
+    return [part.strip() for part in re.split(r'(?<=[。．！？!?；;])|(?<=\.)\s+|\n', text) if part.strip()]
+
+
+def asked(sentence, pattern):
+    """The first match of pattern that the sentence asks for, not negated or turned into an explanation or a translation."""
+    for match in pattern.finditer(sentence):
+        if not (NEGATED_BEFORE.search(sentence[max(0, match.start() - 40):match.start()])
+                or NEGATED_AFTER.match(sentence[match.end():match.end() + 16])):
+            return match
+    return None
+
+
+def reference_path(sentence, name):
+    """A file the request points to as an example or the form, rather than as the place to save the report."""
+    quoted = re.escape(name)
+    return bool(REFERENCE_SENTENCE.match(sentence)
+                or re.search(r'(?:形式|様式|書式|format|template|テンプレート)(?:は|:|：)\s*`?' + quoted, sentence, re.I)
+                or re.search(quoted + r'`?\s*(?:を|に)?\s*(?:参照|参考|読|見て|従|倣)', sentence)
+                or re.search(r'\b(?:see|refer(?:ring)? to|based on|per|following)\b\s*`?' + quoted, sentence, re.I))
+
+
 def formal_report_path(prompt, cwd, *, question=False):
     """Return an expressly requested work-report path, including a handoff Return."""
     if path := brief_return_path(prompt, cwd):
         return path
     if question and not report_request_question(prompt):
         return None
-    for line in (prompt or '').splitlines():
-        if not re.search(r'報告(?:書)?|\b(?:work|formal) report\b|runtime/REPORT\.md', line, re.I):
+    for sentence in request_sentences(prompt):
+        if not asked(sentence, REPORT_WORDS) or not REPORT_VERBS.search(sentence):
             continue
-        if not re.search(r'書|保存|作成|提出|返却|形式|\b(?:write|save|create|return|deliver|format)\b', line, re.I):
-            continue
-        names = [name for name in paths_in(line) if name.endswith('.md')
-                 and not name.endswith('runtime/REPORT.md')]
+        names = [name for name in paths_in(sentence) if name.endswith('.md')
+                 and not name.endswith('runtime/REPORT.md') and not reference_path(sentence, name)]
         if len(names) == 1:
             return Path(cwd) / names[0]
     return None
@@ -1079,16 +1094,12 @@ def report_request_question(prompt):
 
 
 def formal_report_requested(prompt, cwd, *, question=False):
-    """An explicit request for the formal work-report form is independent of role/tools."""
+    """An explicit, affirmative request for the formal work-report form, independent of role/tools."""
     if formal_report_path(prompt, cwd, question=question):
         return True
     if question and not report_request_question(prompt):
         return False
-    return bool(re.search(r'\breport-form\.all\b|runtime/REPORT\.md.{0,24}(?:形式で|形式に従|形で|に従っ|format|form)|'
-                          r'(?:形式は|form(?:at)? (?:in|of|specified in))\s*.{0,12}runtime/REPORT\.md|'
-                          r'(?:正式な(?:作業|返却)?報告|作業報告書).{0,32}(?:作成|書|提出|返|してください)|'
-                          r'(?:write|return|deliver|provide)\b[^.\n]{0,48}\b(?:formal work report|work report)\b',
-                          prompt or '', re.I))
+    return any(asked(sentence, FORMAL_ASK) for sentence in request_sentences(prompt))
 
 
 def requested_report_path(state, cwd):
@@ -1115,7 +1126,7 @@ def brief_stop(message, cwd, state, *, repository=None, runs=None):
     if written:
         try:
             problems = lint_report(path.read_text(encoding='utf-8'), cwd, since=since, state=state,
-                                   repository=repository, runs=runs)
+                                   repository=repository, runs=runs, base=path.parent)
         except (OSError, UnicodeError, ValueError) as error:
             problems = [{'code': 'REPORT_READ', 'text': str(error)}]
         if not problems:
@@ -1126,15 +1137,14 @@ def brief_stop(message, cwd, state, *, repository=None, runs=None):
     counts = state.setdefault('conduct', {})
     problem = {'code': code, 'report': str(path), 'problems': problems}
     if counts.get(code, 0) >= MAX_BRIEF_RETURNS:
-        record([problem], cwd)
         return None
     counts[code] = counts.get(code, 0) + 1
     reason = {'status': 'blocked', 'code': code, 'report': str(path), 'form': str(HERE.parent / 'runtime/REPORT.md'),
               'instruction': ('Complete the requested operations and check their acceptance conditions. '
                               'Write or revise the named report using runtime/REPORT.md. Answer the original '
                               'question with its decisive evidence in the opening paragraph, and retain necessary '
-                              'conditions. Record actual receipts, saved state and remaining work; identify a failed '
-                              'operation by its command, recorded exit and evidence. Return the answer and evidence '
+                              'conditions. Cite actual receipts and existing paths; identify a failed operation by '
+                              'its command, recorded exit and evidence. Return the answer and evidence '
                               'with the report path in the conversation.'),
               'problems': problems or [problem]}
     return {'decision': 'block', 'reason': json.dumps(reason, ensure_ascii=False)}
@@ -1168,7 +1178,6 @@ def stop(message, cwd, state):
     problems = [p for p in problems if not p.get('advisory')]
     blocking = [p for p in problems if p['code'] == 'RESULT_OPENER' or counts.get(key(p), 0) < MAX_RETURNS]
     passed = [p for p in problems if p not in blocking]
-    record(passed, cwd)
     if not blocking:
         if formal or saved_path:
             report_text = message if formal else saved_report
@@ -1178,8 +1187,8 @@ def stop(message, cwd, state):
                                              required_headings=headings)['candidates']
         if not passed and not advisory:
             return {}
-        return {'systemMessage': json.dumps({'status': 'recorded' if passed else 'review',
-                                             'violations': passed[:20], 'advisories': advisory[:20]}, ensure_ascii=False)}
+        return {'systemMessage': json.dumps({'status': 'released' if passed else 'review',
+                                             'released': passed[:20], 'advisories': advisory[:20]}, ensure_ascii=False)}
     for name in {key(p) for p in blocking}:
         counts[name] = counts.get(name, 0) + 1
     instruction = ('Answer the original question directly and explain the decisive evidence and its interpretation. '
@@ -1188,27 +1197,14 @@ def stop(message, cwd, state):
                    'when they help the reader compare parallel items. Correct the identified facts using existing '
                    'commits, paths and run:ID receipts, and complete any remaining required operations.')
     if formal:
-        instruction += (' Put the central finding and decisive evidence in the opening paragraph. Keep the six '
-                        'sections of runtime/REPORT.md, execution evidence in Work, and the actual saved state and remaining count.')
+        instruction += (' Put the central finding and decisive evidence in the opening paragraph, and cite the '
+                        'receipts and paths behind each claim.')
     reason = {'status': 'blocked', 'code': 'REPORT_REJECTED' if formal else 'REPLY_REJECTED',
               'form': str(HERE.parent / ('runtime/REPORT.md' if formal else 'runtime/WRITING.md')),
               'instruction': instruction,
               'run_command': 'python3 ' + shlex.quote(str(HERE / 'conduct.py')) + ' run -- CMD',
               'problems': blocking[:30]}
     return {'decision': 'block', 'reason': json.dumps(reason, ensure_ascii=False)}
-
-
-def violations(least=1):
-    counts = {}
-    try:
-        for line in (base_dir() / 'violations.jsonl').read_text(encoding='utf-8').splitlines():
-            row = json.loads(line)
-            counts[key(row)] = counts.get(key(row), 0) + 1
-    except (OSError, ValueError):
-        pass
-    for name, count in sorted(counts.items(), key=lambda item: (-item[1], item[0])):
-        if count >= least:
-            print(f'{count}\t{name}')
 
 
 def main(argv=None):
@@ -1226,8 +1222,6 @@ def main(argv=None):
     child.add_argument('--since', type=float, default=0.0)
     child = sub.add_parser('brief')
     child.add_argument('file', type=Path)
-    child = sub.add_parser('violations')
-    child.add_argument('--min', type=int, default=1, help='print rules recorded at least this often (2 = encode now)')
     args = parser.parse_args(argv)
     if args.command == 'run':
         command = args.argv[1:] if args.argv[:1] == ['--'] else args.argv
@@ -1236,11 +1230,9 @@ def main(argv=None):
         if args.external and not args.step:
             parser.error('--external requires --step')
         return run(command, os.getcwd(), args.output, args.input, args.step, args.external)
-    if args.command == 'violations':
-        violations(args.min)
-        return 0
     text = args.file.read_text(encoding='utf-8')
-    problems = lint_report(text, args.repo, args.since) if args.command == 'report' else lint_brief(text)
+    problems = (lint_report(text, args.repo, args.since, base=args.file.resolve().parent)
+                if args.command == 'report' else lint_brief(text))
     print(json.dumps({'status': 'blocked' if problems else 'ok', 'problems': problems}, ensure_ascii=False, indent=1))
     return 1 if problems else 0
 

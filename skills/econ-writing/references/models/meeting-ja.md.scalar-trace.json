@@ -1,6 +1,6 @@
 {
-  "body_sha256": "b35652414e188a960c7434b454469312d72ace42138ea146555f56219a761cf7",
-  "final_sha256": "2af0ca3ffce8a2ea98212a1c4e4c247b3322cea3050b3bbb97b23367fb5bf31f",
+  "body_sha256": "0433a3940996125205484fc233da58c91bf2fa7c53b4ed84f15fda21a7325c0d",
+  "final_sha256": "6e16c10717863e35380705f3e9eb01886a3048ac29782a826b964ebead883f99",
   "occurrences": [
     {
       "alias": "meeting-ja_md_n1",
@@ -99,12 +99,45 @@
       "value": "1996"
     },
     {
+      "alias": "meeting-ja_md_n201",
+      "display": {
+        "format": ".0f",
+        "quantity": "prose-ja_md_n14_constant",
+        "suffix": "%"
+      },
+      "id": "meeting-ja_md_n201-4",
+      "outcome": "prose-ja.md: 不利な立場の若者への福祉削減が財政の節約につながる条件は，失われた所得を合法的な手段で補うことである．本稿は，1996年の福祉改革を用いてこの条件を検証する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．この効果は受給率の差が縮んだ後も持続する．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n14_constant",
+      "rendered_unit": "%",
+      "rendered_value": "20",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 14"
+        }
+      ],
+      "target": {
+        "end": 846,
+        "quote": "20%",
+        "start": 843
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 846,
+        "quote": "%",
+        "start": 845
+      },
+      "value": "20"
+    },
+    {
       "alias": "meeting-ja_md_n6",
       "display": {
         "format": ".0f",
         "quantity": "meeting-ja_md_n6_constant"
       },
-      "id": "meeting-ja_md_n6-4",
+      "id": "meeting-ja_md_n6-5",
       "outcome": "meeting-ja.md: - 公表された費用項目から，打ち切り1件あたりの財政収支を再構成した．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -118,730 +151,17 @@
         }
       ],
       "target": {
-        "end": 1277,
+        "end": 854,
         "quote": "1",
-        "start": 1276
+        "start": 853
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1277,
+        "end": 854,
         "quote": "",
-        "start": 1277
+        "start": 854
       },
       "value": "1"
-    },
-    {
-      "alias": "meeting-ja_md_n3",
-      "display": {
-        "format": ".0f",
-        "quantity": "meeting-ja_md_n3_constant"
-      },
-      "id": "meeting-ja_md_n3-5",
-      "outcome": "meeting-ja.md: - 研究質問：医療保険改革法（ACA）によるメディケイド拡大の後でも，18歳での補足的保障所得（SSI）の打ち切りは成人後の犯罪を増やすか．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "meeting-ja_md_n3_constant",
-      "rendered_unit": "",
-      "rendered_value": "18",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "meeting-ja.md: numeric occurrence 3"
-        }
-      ],
-      "target": {
-        "end": 2033,
-        "quote": "18",
-        "start": 2031
-      },
-      "unit": "years",
-      "unit_target": {
-        "end": 2033,
-        "quote": "",
-        "start": 2033
-      },
-      "value": "18"
-    },
-    {
-      "alias": "title_annual_benefit_loss",
-      "display": {
-        "format": ",.0f",
-        "quantity": "annual_benefit_loss"
-      },
-      "id": "title_annual_benefit_loss-6",
-      "outcome": "annual benefit loss",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "annual_benefit_loss",
-      "rendered_unit": "",
-      "rendered_value": "10,000",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less."
-        }
-      ],
-      "target": {
-        "end": 2088,
-        "quote": "10,000",
-        "start": 2082
-      },
-      "unit": "dollars per year",
-      "unit_target": {
-        "end": 2088,
-        "quote": "",
-        "start": 2088
-      },
-      "value": "10000"
-    },
-    {
-      "alias": "meeting-ja_md_n10",
-      "display": {
-        "format": ".0f",
-        "quantity": "meeting-ja_md_n10_constant"
-      },
-      "id": "meeting-ja_md_n10-7",
-      "outcome": "meeting-ja.md: | 18歳の再審査で受給を失う割合 | 約40% |",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "meeting-ja_md_n10_constant",
-      "rendered_unit": "",
-      "rendered_value": "18",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "meeting-ja.md: numeric occurrence 10"
-        }
-      ],
-      "target": {
-        "end": 2414,
-        "quote": "18",
-        "start": 2412
-      },
-      "unit": "years",
-      "unit_target": {
-        "end": 2414,
-        "quote": "",
-        "start": 2414
-      },
-      "value": "18"
-    },
-    {
-      "alias": "meeting-ja_md_n11",
-      "display": {
-        "format": ".0f",
-        "quantity": "meeting-ja_md_n11_constant",
-        "suffix": "%"
-      },
-      "id": "meeting-ja_md_n11-8",
-      "outcome": "meeting-ja.md: | 18歳の再審査で受給を失う割合 | 約40% |",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "meeting-ja_md_n11_constant",
-      "rendered_unit": "%",
-      "rendered_value": "40",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "meeting-ja.md: numeric occurrence 11"
-        }
-      ],
-      "target": {
-        "end": 2434,
-        "quote": "40%",
-        "start": 2431
-      },
-      "unit": "percent",
-      "unit_target": {
-        "end": 2434,
-        "quote": "%",
-        "start": 2433
-      },
-      "value": "40"
-    },
-    {
-      "alias": "meeting-ja_md_n12",
-      "display": {
-        "format": ",.0f",
-        "quantity": "annual_benefit_loss",
-        "suffix": "ドル"
-      },
-      "id": "meeting-ja_md_n12-9",
-      "outcome": "annual benefit loss",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "annual_benefit_loss",
-      "rendered_unit": "ドル",
-      "rendered_value": "10,000",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less."
-        }
-      ],
-      "target": {
-        "end": 2456,
-        "quote": "10,000ドル",
-        "start": 2448
-      },
-      "unit": "dollars per year",
-      "unit_target": {
-        "end": 2456,
-        "quote": "ドル",
-        "start": 2454
-      },
-      "value": "10000"
-    },
-    {
-      "alias": "meeting-ja_md_n13",
-      "display": {
-        "format": ".0f",
-        "quantity": "meeting-ja_md_n13_constant",
-        "suffix": "%"
-      },
-      "id": "meeting-ja_md_n13-10",
-      "outcome": "meeting-ja.md: | 成人後に刑事司法に関与する割合（近年のコホート） | 約40% |",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "meeting-ja_md_n13_constant",
-      "rendered_unit": "%",
-      "rendered_value": "40",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "meeting-ja.md: numeric occurrence 13"
-        }
-      ],
-      "target": {
-        "end": 2494,
-        "quote": "40%",
-        "start": 2491
-      },
-      "unit": "percent",
-      "unit_target": {
-        "end": 2494,
-        "quote": "%",
-        "start": 2493
-      },
-      "value": "40"
-    },
-    {
-      "alias": "meeting-ja_md_n14",
-      "display": {
-        "format": ".0f",
-        "quantity": "meeting-ja_md_n14_constant",
-        "suffix": "%"
-      },
-      "id": "meeting-ja_md_n14-11",
-      "outcome": "meeting-ja.md: | CJARSがカバーする人口 | 約50% |",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "meeting-ja_md_n14_constant",
-      "rendered_unit": "%",
-      "rendered_value": "50",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "meeting-ja.md: numeric occurrence 14"
-        }
-      ],
-      "target": {
-        "end": 2519,
-        "quote": "50%",
-        "start": 2516
-      },
-      "unit": "percent",
-      "unit_target": {
-        "end": 2519,
-        "quote": "%",
-        "start": 2518
-      },
-      "value": "50"
-    },
-    {
-      "alias": "meeting-ja_md_n7",
-      "display": {
-        "format": ".0f",
-        "quantity": "meeting-ja_md_n7_constant"
-      },
-      "id": "meeting-ja_md_n7-12",
-      "outcome": "meeting-ja.md: - SSA記録とCJARSの接続申請．識別は1996年8月22日の境界をそのまま使い，延長部分はメディケイド拡大の州×年の違いで比較する．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "meeting-ja_md_n7_constant",
-      "rendered_unit": "",
-      "rendered_value": "1996",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "meeting-ja.md: numeric occurrence 7"
-        }
-      ],
-      "target": {
-        "end": 2758,
-        "quote": "1996",
-        "start": 2754
-      },
-      "unit": "presentation or bibliographic constant",
-      "unit_target": {
-        "end": 2758,
-        "quote": "",
-        "start": 2758
-      },
-      "value": "1996"
-    },
-    {
-      "alias": "meeting-ja_md_n8",
-      "display": {
-        "format": ".0f",
-        "quantity": "meeting-ja_md_n8_constant"
-      },
-      "id": "meeting-ja_md_n8-13",
-      "outcome": "meeting-ja.md: - SSA記録とCJARSの接続申請．識別は1996年8月22日の境界をそのまま使い，延長部分はメディケイド拡大の州×年の違いで比較する．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "meeting-ja_md_n8_constant",
-      "rendered_unit": "",
-      "rendered_value": "8",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "meeting-ja.md: numeric occurrence 8"
-        }
-      ],
-      "target": {
-        "end": 2760,
-        "quote": "8",
-        "start": 2759
-      },
-      "unit": "presentation or bibliographic constant",
-      "unit_target": {
-        "end": 2760,
-        "quote": "",
-        "start": 2760
-      },
-      "value": "8"
-    },
-    {
-      "alias": "meeting-ja_md_n9",
-      "display": {
-        "format": ".0f",
-        "quantity": "meeting-ja_md_n9_constant"
-      },
-      "id": "meeting-ja_md_n9-14",
-      "outcome": "meeting-ja.md: - SSA記録とCJARSの接続申請．識別は1996年8月22日の境界をそのまま使い，延長部分はメディケイド拡大の州×年の違いで比較する．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "meeting-ja_md_n9_constant",
-      "rendered_unit": "",
-      "rendered_value": "22",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "meeting-ja.md: numeric occurrence 9"
-        }
-      ],
-      "target": {
-        "end": 2763,
-        "quote": "22",
-        "start": 2761
-      },
-      "unit": "presentation or bibliographic constant",
-      "unit_target": {
-        "end": 2763,
-        "quote": "",
-        "start": 2763
-      },
-      "value": "22"
-    },
-    {
-      "alias": "title_enforcement_offset",
-      "display": {
-        "format": ".0f",
-        "quantity": "enforcement_offset"
-      },
-      "id": "title_enforcement_offset-15",
-      "outcome": "Share of gross savings offset by enforcement",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "enforcement_offset",
-      "rendered_unit": "",
-      "rendered_value": "84",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "slides-en.tex: numeric occurrence 88"
-        }
-      ],
-      "target": {
-        "end": 2823,
-        "quote": "84",
-        "start": 2821
-      },
-      "unit": "percent",
-      "unit_target": {
-        "end": 2823,
-        "quote": "",
-        "start": 2823
-      },
-      "value": "84"
-    },
-    {
-      "alias": "meeting-ja_md_n15",
-      "display": {
-        "format": ".0f",
-        "quantity": "meeting-ja_md_n15_constant"
-      },
-      "id": "meeting-ja_md_n15-16",
-      "outcome": "meeting-ja.md: 打ち切り1件あたりの財政収支を，公表された項目から再構成した．",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "meeting-ja_md_n15_constant",
-      "rendered_unit": "",
-      "rendered_value": "1",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "meeting-ja.md: numeric occurrence 15"
-        }
-      ],
-      "target": {
-        "end": 3493,
-        "quote": "1",
-        "start": 3492
-      },
-      "unit": "presentation or bibliographic constant",
-      "unit_target": {
-        "end": 3493,
-        "quote": "",
-        "start": 3493
-      },
-      "value": "1"
-    },
-    {
-      "alias": "meeting-ja_md_n16",
-      "display": {
-        "format": ",.0f",
-        "quantity": "ssi_saving"
-      },
-      "id": "meeting-ja_md_n16-17",
-      "outcome": "ssi saving",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "ssi_saving",
-      "rendered_unit": "",
-      "rendered_value": "37,700",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "fiscal ledger per removal, 1997–2017"
-        }
-      ],
-      "target": {
-        "end": 3559,
-        "quote": "37,700",
-        "start": 3553
-      },
-      "unit": "dollars per removal",
-      "unit_target": {
-        "end": 3559,
-        "quote": "",
-        "start": 3559
-      },
-      "value": "37700"
-    },
-    {
-      "alias": "meeting-ja_md_n17",
-      "display": {
-        "format": ",.0f",
-        "quantity": "medicaid_saving"
-      },
-      "id": "meeting-ja_md_n17-18",
-      "outcome": "medicaid saving",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "medicaid_saving",
-      "rendered_unit": "",
-      "rendered_value": "8,400",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "fiscal ledger per removal, 1997–2017"
-        }
-      ],
-      "target": {
-        "end": 3574,
-        "quote": "8,400",
-        "start": 3569
-      },
-      "unit": "dollars per removal",
-      "unit_target": {
-        "end": 3574,
-        "quote": "",
-        "start": 3574
-      },
-      "value": "8400"
-    },
-    {
-      "alias": "meeting-ja_md_n18",
-      "display": {
-        "format": ",.0f",
-        "quantity": "tax_gain"
-      },
-      "id": "meeting-ja_md_n18-19",
-      "outcome": "tax gain",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "tax_gain",
-      "rendered_unit": "",
-      "rendered_value": "3,000",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "fiscal ledger per removal, 1997–2017"
-        }
-      ],
-      "target": {
-        "end": 3585,
-        "quote": "3,000",
-        "start": 3580
-      },
-      "unit": "dollars per removal",
-      "unit_target": {
-        "end": 3585,
-        "quote": "",
-        "start": 3585
-      },
-      "value": "3000"
-    },
-    {
-      "alias": "meeting-ja_md_n19",
-      "display": {
-        "format": ",.0f",
-        "quantity": "gross_saving",
-        "suffix": "ドル"
-      },
-      "id": "meeting-ja_md_n19-20",
-      "outcome": "gross_saving",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "gross_saving",
-      "rendered_unit": "ドル",
-      "rendered_value": "49,100",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "fiscal ledger per removal, 1997–2017"
-        }
-      ],
-      "target": {
-        "end": 3597,
-        "quote": "49,100ドル",
-        "start": 3589
-      },
-      "unit": "dollars per removal",
-      "unit_target": {
-        "end": 3597,
-        "quote": "ドル",
-        "start": 3595
-      },
-      "value": "49100"
-    },
-    {
-      "alias": "meeting-ja_md_n20",
-      "display": {
-        "format": ",.0f",
-        "quantity": "police_court_cost"
-      },
-      "id": "meeting-ja_md_n20-21",
-      "outcome": "police court cost",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "police_court_cost",
-      "rendered_unit": "",
-      "rendered_value": "10,800",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "fiscal ledger per removal, 1997–2017"
-        }
-      ],
-      "target": {
-        "end": 3619,
-        "quote": "10,800",
-        "start": 3613
-      },
-      "unit": "dollars per removal",
-      "unit_target": {
-        "end": 3619,
-        "quote": "",
-        "start": 3619
-      },
-      "value": "10800"
-    },
-    {
-      "alias": "meeting-ja_md_n21",
-      "display": {
-        "format": ",.0f",
-        "quantity": "incarceration_cost"
-      },
-      "id": "meeting-ja_md_n21-22",
-      "outcome": "incarceration cost",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "incarceration_cost",
-      "rendered_unit": "",
-      "rendered_value": "30,200",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "fiscal ledger per removal, 1997–2017"
-        }
-      ],
-      "target": {
-        "end": 3631,
-        "quote": "30,200",
-        "start": 3625
-      },
-      "unit": "dollars per removal",
-      "unit_target": {
-        "end": 3631,
-        "quote": "",
-        "start": 3631
-      },
-      "value": "30200"
-    },
-    {
-      "alias": "meeting-ja_md_n22",
-      "display": {
-        "format": ",.0f",
-        "quantity": "enforcement_cost",
-        "suffix": "ドル"
-      },
-      "id": "meeting-ja_md_n22-23",
-      "outcome": "enforcement_cost",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "enforcement_cost",
-      "rendered_unit": "ドル",
-      "rendered_value": "41,000",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "fiscal ledger per removal, 1997–2017"
-        }
-      ],
-      "target": {
-        "end": 3643,
-        "quote": "41,000ドル",
-        "start": 3635
-      },
-      "unit": "dollars per removal",
-      "unit_target": {
-        "end": 3643,
-        "quote": "ドル",
-        "start": 3641
-      },
-      "value": "41000"
-    },
-    {
-      "alias": "meeting-ja_md_n23",
-      "display": {
-        "format": ",.0f",
-        "quantity": "net_government_saving",
-        "suffix": "ドル"
-      },
-      "id": "meeting-ja_md_n23-24",
-      "outcome": "net_government_saving",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "net_government_saving",
-      "rendered_unit": "ドル",
-      "rendered_value": "8,100",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "fiscal ledger per removal, 1997–2017"
-        }
-      ],
-      "target": {
-        "end": 3664,
-        "quote": "8,100ドル",
-        "start": 3657
-      },
-      "unit": "dollars per removal",
-      "unit_target": {
-        "end": 3664,
-        "quote": "ドル",
-        "start": 3662
-      },
-      "value": "8100"
-    },
-    {
-      "alias": "meeting-ja_md_n24",
-      "display": {
-        "format": ".0f",
-        "quantity": "meeting-ja_md_n24_constant",
-        "suffix": "%"
-      },
-      "id": "meeting-ja_md_n24-25",
-      "outcome": "meeting-ja.md: | 執行費用が相殺する節約の割合 | 84% |",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "meeting-ja_md_n24_constant",
-      "rendered_unit": "%",
-      "rendered_value": "84",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "meeting-ja.md: numeric occurrence 24"
-        }
-      ],
-      "target": {
-        "end": 3689,
-        "quote": "84%",
-        "start": 3686
-      },
-      "unit": "percent",
-      "unit_target": {
-        "end": 3689,
-        "quote": "%",
-        "start": 3688
-      },
-      "value": "84"
-    },
-    {
-      "alias": "meeting-ja_md_n25",
-      "display": {
-        "format": ",.0f",
-        "quantity": "victim_cost",
-        "suffix": "ドル"
-      },
-      "id": "meeting-ja_md_n25-26",
-      "outcome": "victim cost",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "victim_cost",
-      "rendered_unit": "ドル",
-      "rendered_value": "85,600",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "fiscal ledger per removal, 1997–2017"
-        }
-      ],
-      "target": {
-        "end": 3710,
-        "quote": "85,600ドル",
-        "start": 3702
-      },
-      "unit": "dollars per removal",
-      "unit_target": {
-        "end": 3710,
-        "quote": "ドル",
-        "start": 3708
-      },
-      "value": "85600"
     },
     {
       "alias": "meeting-ja_md_n26",
@@ -850,7 +170,7 @@
         "quantity": "social_loss",
         "suffix": "ドル"
       },
-      "id": "meeting-ja_md_n26-27",
+      "id": "meeting-ja_md_n26-6",
       "outcome": "social_loss",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -864,17 +184,796 @@
         }
       ],
       "target": {
-        "end": 3734,
+        "end": 876,
         "quote": "77,500ドル",
-        "start": 3726
+        "start": 868
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3734,
+        "end": 876,
         "quote": "ドル",
-        "start": 3732
+        "start": 874
       },
       "value": "77500"
+    },
+    {
+      "alias": "meeting-ja_md_n3",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-ja_md_n3_constant"
+      },
+      "id": "meeting-ja_md_n3-7",
+      "outcome": "meeting-ja.md: - 研究質問：医療保険改革法（ACA）によるメディケイド拡大の後でも，18歳での補足的保障所得（SSI）の打ち切りは成人後の犯罪を増やすか．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-ja_md_n3_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-ja.md: numeric occurrence 3"
+        }
+      ],
+      "target": {
+        "end": 1857,
+        "quote": "18",
+        "start": 1855
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 1857,
+        "quote": "",
+        "start": 1857
+      },
+      "value": "18"
+    },
+    {
+      "alias": "title_annual_benefit_loss",
+      "display": {
+        "format": ",.0f",
+        "quantity": "annual_benefit_loss"
+      },
+      "id": "title_annual_benefit_loss-8",
+      "outcome": "annual benefit loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "annual_benefit_loss",
+      "rendered_unit": "",
+      "rendered_value": "10,000",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less."
+        }
+      ],
+      "target": {
+        "end": 1912,
+        "quote": "10,000",
+        "start": 1906
+      },
+      "unit": "dollars per year",
+      "unit_target": {
+        "end": 1912,
+        "quote": "",
+        "start": 1912
+      },
+      "value": "10000"
+    },
+    {
+      "alias": "meeting-ja_md_n10",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-ja_md_n10_constant"
+      },
+      "id": "meeting-ja_md_n10-9",
+      "outcome": "meeting-ja.md: | 18歳の再審査で受給を失う割合 | 約40% |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-ja_md_n10_constant",
+      "rendered_unit": "",
+      "rendered_value": "18",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-ja.md: numeric occurrence 10"
+        }
+      ],
+      "target": {
+        "end": 2238,
+        "quote": "18",
+        "start": 2236
+      },
+      "unit": "years",
+      "unit_target": {
+        "end": 2238,
+        "quote": "",
+        "start": 2238
+      },
+      "value": "18"
+    },
+    {
+      "alias": "meeting-ja_md_n11",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-ja_md_n11_constant",
+        "suffix": "%"
+      },
+      "id": "meeting-ja_md_n11-10",
+      "outcome": "meeting-ja.md: | 18歳の再審査で受給を失う割合 | 約40% |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-ja_md_n11_constant",
+      "rendered_unit": "%",
+      "rendered_value": "40",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-ja.md: numeric occurrence 11"
+        }
+      ],
+      "target": {
+        "end": 2258,
+        "quote": "40%",
+        "start": 2255
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 2258,
+        "quote": "%",
+        "start": 2257
+      },
+      "value": "40"
+    },
+    {
+      "alias": "meeting-ja_md_n12",
+      "display": {
+        "format": ",.0f",
+        "quantity": "annual_benefit_loss",
+        "suffix": "ドル"
+      },
+      "id": "meeting-ja_md_n12-11",
+      "outcome": "annual benefit loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "annual_benefit_loss",
+      "rendered_unit": "ドル",
+      "rendered_value": "10,000",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "column-en.md: Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-income children with disabilities. At 18, every recipient is reviewed again under adult rules, and about 40 percent lose their benefits, close to $10,000 a year. The case for these removals is fiscal: young adults who lose a check will work more, and the government will spend less."
+        }
+      ],
+      "target": {
+        "end": 2280,
+        "quote": "10,000ドル",
+        "start": 2272
+      },
+      "unit": "dollars per year",
+      "unit_target": {
+        "end": 2280,
+        "quote": "ドル",
+        "start": 2278
+      },
+      "value": "10000"
+    },
+    {
+      "alias": "meeting-ja_md_n13",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-ja_md_n13_constant",
+        "suffix": "%"
+      },
+      "id": "meeting-ja_md_n13-12",
+      "outcome": "meeting-ja.md: | 成人後に刑事司法に関与する割合（近年のコホート） | 約40% |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-ja_md_n13_constant",
+      "rendered_unit": "%",
+      "rendered_value": "40",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-ja.md: numeric occurrence 13"
+        }
+      ],
+      "target": {
+        "end": 2318,
+        "quote": "40%",
+        "start": 2315
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 2318,
+        "quote": "%",
+        "start": 2317
+      },
+      "value": "40"
+    },
+    {
+      "alias": "meeting-ja_md_n14",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-ja_md_n14_constant",
+        "suffix": "%"
+      },
+      "id": "meeting-ja_md_n14-13",
+      "outcome": "meeting-ja.md: | CJARSがカバーする人口 | 約50% |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-ja_md_n14_constant",
+      "rendered_unit": "%",
+      "rendered_value": "50",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-ja.md: numeric occurrence 14"
+        }
+      ],
+      "target": {
+        "end": 2343,
+        "quote": "50%",
+        "start": 2340
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 2343,
+        "quote": "%",
+        "start": 2342
+      },
+      "value": "50"
+    },
+    {
+      "alias": "meeting-ja_md_n7",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-ja_md_n7_constant"
+      },
+      "id": "meeting-ja_md_n7-14",
+      "outcome": "meeting-ja.md: - SSA記録とCJARSの接続申請．識別は1996年8月22日の境界をそのまま使い，延長部分はメディケイド拡大の州×年の違いで比較する．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-ja_md_n7_constant",
+      "rendered_unit": "",
+      "rendered_value": "1996",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-ja.md: numeric occurrence 7"
+        }
+      ],
+      "target": {
+        "end": 2584,
+        "quote": "1996",
+        "start": 2580
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2584,
+        "quote": "",
+        "start": 2584
+      },
+      "value": "1996"
+    },
+    {
+      "alias": "meeting-ja_md_n8",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-ja_md_n8_constant"
+      },
+      "id": "meeting-ja_md_n8-15",
+      "outcome": "meeting-ja.md: - SSA記録とCJARSの接続申請．識別は1996年8月22日の境界をそのまま使い，延長部分はメディケイド拡大の州×年の違いで比較する．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-ja_md_n8_constant",
+      "rendered_unit": "",
+      "rendered_value": "8",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-ja.md: numeric occurrence 8"
+        }
+      ],
+      "target": {
+        "end": 2586,
+        "quote": "8",
+        "start": 2585
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2586,
+        "quote": "",
+        "start": 2586
+      },
+      "value": "8"
+    },
+    {
+      "alias": "meeting-ja_md_n9",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-ja_md_n9_constant"
+      },
+      "id": "meeting-ja_md_n9-16",
+      "outcome": "meeting-ja.md: - SSA記録とCJARSの接続申請．識別は1996年8月22日の境界をそのまま使い，延長部分はメディケイド拡大の州×年の違いで比較する．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-ja_md_n9_constant",
+      "rendered_unit": "",
+      "rendered_value": "22",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-ja.md: numeric occurrence 9"
+        }
+      ],
+      "target": {
+        "end": 2589,
+        "quote": "22",
+        "start": 2587
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2589,
+        "quote": "",
+        "start": 2589
+      },
+      "value": "22"
+    },
+    {
+      "alias": "title_enforcement_offset",
+      "display": {
+        "format": ".0f",
+        "quantity": "enforcement_offset"
+      },
+      "id": "title_enforcement_offset-17",
+      "outcome": "Share of gross savings offset by enforcement",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "enforcement_offset",
+      "rendered_unit": "",
+      "rendered_value": "84",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "slides-en.tex: numeric occurrence 88"
+        }
+      ],
+      "target": {
+        "end": 2650,
+        "quote": "84",
+        "start": 2648
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 2650,
+        "quote": "",
+        "start": 2650
+      },
+      "value": "84"
+    },
+    {
+      "alias": "meeting-ja_md_n15",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-ja_md_n15_constant"
+      },
+      "id": "meeting-ja_md_n15-18",
+      "outcome": "meeting-ja.md: 打ち切り1件あたりの財政収支を，公表された項目から再構成した．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-ja_md_n15_constant",
+      "rendered_unit": "",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-ja.md: numeric occurrence 15"
+        }
+      ],
+      "target": {
+        "end": 3320,
+        "quote": "1",
+        "start": 3319
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 3320,
+        "quote": "",
+        "start": 3320
+      },
+      "value": "1"
+    },
+    {
+      "alias": "meeting-ja_md_n16",
+      "display": {
+        "format": ",.0f",
+        "quantity": "ssi_saving"
+      },
+      "id": "meeting-ja_md_n16-19",
+      "outcome": "ssi saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "ssi_saving",
+      "rendered_unit": "",
+      "rendered_value": "37,700",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3386,
+        "quote": "37,700",
+        "start": 3380
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3386,
+        "quote": "",
+        "start": 3386
+      },
+      "value": "37700"
+    },
+    {
+      "alias": "meeting-ja_md_n17",
+      "display": {
+        "format": ",.0f",
+        "quantity": "medicaid_saving"
+      },
+      "id": "meeting-ja_md_n17-20",
+      "outcome": "medicaid saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "medicaid_saving",
+      "rendered_unit": "",
+      "rendered_value": "8,400",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3401,
+        "quote": "8,400",
+        "start": 3396
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3401,
+        "quote": "",
+        "start": 3401
+      },
+      "value": "8400"
+    },
+    {
+      "alias": "meeting-ja_md_n18",
+      "display": {
+        "format": ",.0f",
+        "quantity": "tax_gain"
+      },
+      "id": "meeting-ja_md_n18-21",
+      "outcome": "tax gain",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "tax_gain",
+      "rendered_unit": "",
+      "rendered_value": "3,000",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3412,
+        "quote": "3,000",
+        "start": 3407
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3412,
+        "quote": "",
+        "start": 3412
+      },
+      "value": "3000"
+    },
+    {
+      "alias": "meeting-ja_md_n19",
+      "display": {
+        "format": ",.0f",
+        "quantity": "gross_saving",
+        "suffix": "ドル"
+      },
+      "id": "meeting-ja_md_n19-22",
+      "outcome": "gross_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "gross_saving",
+      "rendered_unit": "ドル",
+      "rendered_value": "49,100",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3424,
+        "quote": "49,100ドル",
+        "start": 3416
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3424,
+        "quote": "ドル",
+        "start": 3422
+      },
+      "value": "49100"
+    },
+    {
+      "alias": "meeting-ja_md_n20",
+      "display": {
+        "format": ",.0f",
+        "quantity": "police_court_cost"
+      },
+      "id": "meeting-ja_md_n20-23",
+      "outcome": "police court cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "police_court_cost",
+      "rendered_unit": "",
+      "rendered_value": "10,800",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3446,
+        "quote": "10,800",
+        "start": 3440
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3446,
+        "quote": "",
+        "start": 3446
+      },
+      "value": "10800"
+    },
+    {
+      "alias": "meeting-ja_md_n21",
+      "display": {
+        "format": ",.0f",
+        "quantity": "incarceration_cost"
+      },
+      "id": "meeting-ja_md_n21-24",
+      "outcome": "incarceration cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "incarceration_cost",
+      "rendered_unit": "",
+      "rendered_value": "30,200",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3458,
+        "quote": "30,200",
+        "start": 3452
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3458,
+        "quote": "",
+        "start": 3458
+      },
+      "value": "30200"
+    },
+    {
+      "alias": "meeting-ja_md_n22",
+      "display": {
+        "format": ",.0f",
+        "quantity": "enforcement_cost",
+        "suffix": "ドル"
+      },
+      "id": "meeting-ja_md_n22-25",
+      "outcome": "enforcement_cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "enforcement_cost",
+      "rendered_unit": "ドル",
+      "rendered_value": "41,000",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3470,
+        "quote": "41,000ドル",
+        "start": 3462
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3470,
+        "quote": "ドル",
+        "start": 3468
+      },
+      "value": "41000"
+    },
+    {
+      "alias": "meeting-ja_md_n23",
+      "display": {
+        "format": ",.0f",
+        "quantity": "net_government_saving",
+        "suffix": "ドル"
+      },
+      "id": "meeting-ja_md_n23-26",
+      "outcome": "net_government_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "net_government_saving",
+      "rendered_unit": "ドル",
+      "rendered_value": "8,100",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3491,
+        "quote": "8,100ドル",
+        "start": 3484
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3491,
+        "quote": "ドル",
+        "start": 3489
+      },
+      "value": "8100"
+    },
+    {
+      "alias": "meeting-ja_md_n24",
+      "display": {
+        "format": ".0f",
+        "quantity": "meeting-ja_md_n24_constant",
+        "suffix": "%"
+      },
+      "id": "meeting-ja_md_n24-27",
+      "outcome": "meeting-ja.md: | 執行費用が相殺する節約の割合 | 84% |",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "meeting-ja_md_n24_constant",
+      "rendered_unit": "%",
+      "rendered_value": "84",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "meeting-ja.md: numeric occurrence 24"
+        }
+      ],
+      "target": {
+        "end": 3516,
+        "quote": "84%",
+        "start": 3513
+      },
+      "unit": "percent",
+      "unit_target": {
+        "end": 3516,
+        "quote": "%",
+        "start": 3515
+      },
+      "value": "84"
+    },
+    {
+      "alias": "meeting-ja_md_n25",
+      "display": {
+        "format": ",.0f",
+        "quantity": "victim_cost",
+        "suffix": "ドル"
+      },
+      "id": "meeting-ja_md_n25-28",
+      "outcome": "victim cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "victim_cost",
+      "rendered_unit": "ドル",
+      "rendered_value": "85,600",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3537,
+        "quote": "85,600ドル",
+        "start": 3529
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3537,
+        "quote": "ドル",
+        "start": 3535
+      },
+      "value": "85600"
+    },
+    {
+      "alias": "meeting-ja_md_n26",
+      "display": {
+        "format": ",.0f",
+        "quantity": "social_loss",
+        "suffix": "ドル"
+      },
+      "id": "meeting-ja_md_n26-29",
+      "outcome": "social_loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "social_loss",
+      "rendered_unit": "ドル",
+      "rendered_value": "77,500",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3561,
+        "quote": "77,500ドル",
+        "start": 3553
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3561,
+        "quote": "ドル",
+        "start": 3559
+      },
+      "value": "77500"
+    },
+    {
+      "alias": "meeting-ja_md_n19",
+      "display": {
+        "format": ",.0f",
+        "quantity": "gross_saving",
+        "suffix": "ドル"
+      },
+      "id": "meeting-ja_md_n19-30",
+      "outcome": "gross_saving",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "gross_saving",
+      "rendered_unit": "ドル",
+      "rendered_value": "49,100",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3580,
+        "quote": "49,100ドル",
+        "start": 3572
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3580,
+        "quote": "ドル",
+        "start": 3578
+      },
+      "value": "49100"
     },
     {
       "alias": "meeting-ja_md_n37",
@@ -883,7 +982,7 @@
         "quantity": "meeting-ja_md_n37_constant",
         "suffix": "%"
       },
-      "id": "meeting-ja_md_n37-28",
+      "id": "meeting-ja_md_n37-31",
       "outcome": "meeting-ja.md: - 執行費用が節約の84%を相殺する．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -897,17 +996,83 @@
         }
       ],
       "target": {
-        "end": 3749,
+        "end": 3584,
         "quote": "84%",
-        "start": 3746
+        "start": 3581
       },
       "unit": "percent",
       "unit_target": {
-        "end": 3749,
+        "end": 3584,
         "quote": "%",
-        "start": 3748
+        "start": 3583
       },
       "value": "84"
+    },
+    {
+      "alias": "meeting-ja_md_n22",
+      "display": {
+        "format": ",.0f",
+        "quantity": "enforcement_cost",
+        "suffix": "ドル"
+      },
+      "id": "meeting-ja_md_n22-32",
+      "outcome": "enforcement_cost",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "enforcement_cost",
+      "rendered_unit": "ドル",
+      "rendered_value": "41,000",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3596,
+        "quote": "41,000ドル",
+        "start": 3588
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3596,
+        "quote": "ドル",
+        "start": 3594
+      },
+      "value": "41000"
+    },
+    {
+      "alias": "meeting-ja_md_n26",
+      "display": {
+        "format": ",.0f",
+        "quantity": "social_loss",
+        "suffix": "ドル"
+      },
+      "id": "meeting-ja_md_n26-33",
+      "outcome": "social_loss",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "social_loss",
+      "rendered_unit": "ドル",
+      "rendered_value": "77,500",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "fiscal ledger per removal, 1997–2017"
+        }
+      ],
+      "target": {
+        "end": 3627,
+        "quote": "77,500ドル",
+        "start": 3619
+      },
+      "unit": "dollars per removal",
+      "unit_target": {
+        "end": 3627,
+        "quote": "ドル",
+        "start": 3625
+      },
+      "value": "77500"
     },
     {
       "alias": "meeting-ja_md_n27",
@@ -915,7 +1080,7 @@
         "format": ".0f",
         "quantity": "meeting-ja_md_n27_constant"
       },
-      "id": "meeting-ja_md_n27-29",
+      "id": "meeting-ja_md_n27-34",
       "outcome": "meeting-ja.md: | 1997–2001年 | 45%ポイント | 3.6%ポイント |",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -929,15 +1094,15 @@
         }
       ],
       "target": {
-        "end": 4197,
+        "end": 4073,
         "quote": "1997",
-        "start": 4193
+        "start": 4069
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4197,
+        "end": 4073,
         "quote": "",
-        "start": 4197
+        "start": 4073
       },
       "value": "1997"
     },
@@ -947,7 +1112,7 @@
         "format": ".0f",
         "quantity": "meeting-ja_md_n28_constant"
       },
-      "id": "meeting-ja_md_n28-30",
+      "id": "meeting-ja_md_n28-35",
       "outcome": "meeting-ja.md: | 1997–2001年 | 45%ポイント | 3.6%ポイント |",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -961,15 +1126,15 @@
         }
       ],
       "target": {
-        "end": 4202,
+        "end": 4078,
         "quote": "2001",
-        "start": 4198
+        "start": 4074
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4202,
+        "end": 4078,
         "quote": "",
-        "start": 4202
+        "start": 4078
       },
       "value": "2001"
     },
@@ -980,7 +1145,7 @@
         "quantity": "meeting-ja_md_n29_constant",
         "suffix": "%ポイント"
       },
-      "id": "meeting-ja_md_n29-31",
+      "id": "meeting-ja_md_n29-36",
       "outcome": "meeting-ja.md: | 1997–2001年 | 45%ポイント | 3.6%ポイント |",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -994,15 +1159,15 @@
         }
       ],
       "target": {
-        "end": 4213,
+        "end": 4089,
         "quote": "45%ポイント",
-        "start": 4206
+        "start": 4082
       },
       "unit": "percent",
       "unit_target": {
-        "end": 4213,
+        "end": 4089,
         "quote": "%ポイント",
-        "start": 4208
+        "start": 4084
       },
       "value": "45"
     },
@@ -1013,7 +1178,7 @@
         "quantity": "early_income_crime_gap",
         "suffix": "%ポイント"
       },
-      "id": "meeting-ja_md_n30-32",
+      "id": "meeting-ja_md_n30-37",
       "outcome": "early income crime gap",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1027,15 +1192,15 @@
         }
       ],
       "target": {
-        "end": 4224,
+        "end": 4100,
         "quote": "3.6%ポイント",
-        "start": 4216
+        "start": 4092
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 4224,
+        "end": 4100,
         "quote": "%ポイント",
-        "start": 4219
+        "start": 4095
       },
       "value": "3.6"
     },
@@ -1045,7 +1210,7 @@
         "format": ".0f",
         "quantity": "meeting-ja_md_n31_constant"
       },
-      "id": "meeting-ja_md_n31-33",
+      "id": "meeting-ja_md_n31-38",
       "outcome": "meeting-ja.md: | 2007–2012年 | 14%ポイント | 5.7%ポイント |",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1059,15 +1224,15 @@
         }
       ],
       "target": {
-        "end": 4233,
+        "end": 4109,
         "quote": "2007",
-        "start": 4229
+        "start": 4105
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4233,
+        "end": 4109,
         "quote": "",
-        "start": 4233
+        "start": 4109
       },
       "value": "2007"
     },
@@ -1077,7 +1242,7 @@
         "format": ".0f",
         "quantity": "meeting-ja_md_n32_constant"
       },
-      "id": "meeting-ja_md_n32-34",
+      "id": "meeting-ja_md_n32-39",
       "outcome": "meeting-ja.md: | 2007–2012年 | 14%ポイント | 5.7%ポイント |",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1091,15 +1256,15 @@
         }
       ],
       "target": {
-        "end": 4238,
+        "end": 4114,
         "quote": "2012",
-        "start": 4234
+        "start": 4110
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4238,
+        "end": 4114,
         "quote": "",
-        "start": 4238
+        "start": 4114
       },
       "value": "2012"
     },
@@ -1110,7 +1275,7 @@
         "quantity": "meeting-ja_md_n33_constant",
         "suffix": "%ポイント"
       },
-      "id": "meeting-ja_md_n33-35",
+      "id": "meeting-ja_md_n33-40",
       "outcome": "meeting-ja.md: | 2007–2012年 | 14%ポイント | 5.7%ポイント |",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1124,15 +1289,15 @@
         }
       ],
       "target": {
-        "end": 4249,
+        "end": 4125,
         "quote": "14%ポイント",
-        "start": 4242
+        "start": 4118
       },
       "unit": "percent",
       "unit_target": {
-        "end": 4249,
+        "end": 4125,
         "quote": "%ポイント",
-        "start": 4244
+        "start": 4120
       },
       "value": "14"
     },
@@ -1143,7 +1308,7 @@
         "quantity": "late_income_crime_gap",
         "suffix": "%ポイント"
       },
-      "id": "meeting-ja_md_n34-36",
+      "id": "meeting-ja_md_n34-41",
       "outcome": "late income crime gap",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1157,15 +1322,15 @@
         }
       ],
       "target": {
-        "end": 4260,
+        "end": 4136,
         "quote": "5.7%ポイント",
-        "start": 4252
+        "start": 4128
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 4260,
+        "end": 4136,
         "quote": "%ポイント",
-        "start": 4255
+        "start": 4131
       },
       "value": "5.7"
     },
@@ -1175,7 +1340,7 @@
         "format": ".0f",
         "quantity": "meeting-ja_md_n38_constant"
       },
-      "id": "meeting-ja_md_n38-37",
+      "id": "meeting-ja_md_n38-42",
       "outcome": "meeting-ja.md: 延長研究の価値は，メディケイド経路の大きさにある．1996年コホートはメディケイド拡大の前に打ち切られたため，打ち切りは現金と医療保険を同時に奪った．拡大州の効果が小さいケースでは，医療保険の喪失が犯罪の増加を説明する．効果が等しいケースでは現金の喪失が主因であり，SSIの打ち切り廃止が直接の政策手段となる．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1189,15 +1354,15 @@
         }
       ],
       "target": {
-        "end": 4614,
+        "end": 4510,
         "quote": "1996",
-        "start": 4610
+        "start": 4506
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4614,
+        "end": 4510,
         "quote": "",
-        "start": 4614
+        "start": 4510
       },
       "value": "1996"
     },
@@ -1207,7 +1372,7 @@
         "format": ".0f",
         "quantity": "meeting-ja_md_n35_constant"
       },
-      "id": "meeting-ja_md_n35-38",
+      "id": "meeting-ja_md_n35-43",
       "outcome": "meeting-ja.md: - 後期の効果は3分の1ずつ，所得目的の犯罪の訴追歴がある者，それ以外の訴追歴がある者，訴追歴ゼロで正規就労していた者から生じる．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1221,15 +1386,15 @@
         }
       ],
       "target": {
-        "end": 4954,
+        "end": 4827,
         "quote": "3",
-        "start": 4953
+        "start": 4826
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4954,
+        "end": 4827,
         "quote": "",
-        "start": 4954
+        "start": 4827
       },
       "value": "3"
     },
@@ -1239,7 +1404,7 @@
         "format": ".0f",
         "quantity": "meeting-ja_md_n36_constant"
       },
-      "id": "meeting-ja_md_n36-39",
+      "id": "meeting-ja_md_n36-44",
       "outcome": "meeting-ja.md: - 後期の効果は3分の1ずつ，所得目的の犯罪の訴追歴がある者，それ以外の訴追歴がある者，訴追歴ゼロで正規就労していた者から生じる．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1253,15 +1418,15 @@
         }
       ],
       "target": {
-        "end": 4957,
+        "end": 4830,
         "quote": "1",
-        "start": 4956
+        "start": 4829
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 4957,
+        "end": 4830,
         "quote": "",
-        "start": 4957
+        "start": 4830
       },
       "value": "1"
     },
@@ -1271,7 +1436,7 @@
         "format": ".0f",
         "quantity": "meeting-ja_md_n39_constant"
       },
-      "id": "meeting-ja_md_n39-40",
+      "id": "meeting-ja_md_n39-45",
       "outcome": "meeting-ja.md: - 1996年の境界による識別を維持し，メディケイド拡大の州×年の違いとの交差で経路を分ける．",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1285,15 +1450,15 @@
         }
       ],
       "target": {
-        "end": 5420,
+        "end": 5351,
         "quote": "1996",
-        "start": 5416
+        "start": 5347
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5420,
+        "end": 5351,
         "quote": "",
-        "start": 5420
+        "start": 5351
       },
       "value": "1996"
     },
@@ -1303,7 +1468,7 @@
         "format": ".0f",
         "quantity": "meeting_due_year"
       },
-      "id": "meeting_due_year-41",
+      "id": "meeting_due_year-46",
       "quantity_id": "meeting_due_year",
       "rendered_unit": "",
       "rendered_value": "2026",
@@ -1314,15 +1479,15 @@
         }
       ],
       "target": {
-        "end": 5589,
+        "end": 5520,
         "quote": "2026",
-        "start": 5585
+        "start": 5516
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5589,
+        "end": 5520,
         "quote": "",
-        "start": 5589
+        "start": 5520
       },
       "value": "2026"
     },
@@ -1332,7 +1497,7 @@
         "format": ".0f",
         "quantity": "meeting_due_month"
       },
-      "id": "meeting_due_month-42",
+      "id": "meeting_due_month-47",
       "quantity_id": "meeting_due_month",
       "rendered_unit": "",
       "rendered_value": "12",
@@ -1343,15 +1508,15 @@
         }
       ],
       "target": {
-        "end": 5592,
+        "end": 5523,
         "quote": "12",
-        "start": 5590
+        "start": 5521
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5592,
+        "end": 5523,
         "quote": "",
-        "start": 5592
+        "start": 5523
       },
       "value": "12"
     },
@@ -1361,7 +1526,7 @@
         "format": ".0f",
         "quantity": "meeting_due_day"
       },
-      "id": "meeting_due_day-43",
+      "id": "meeting_due_day-48",
       "quantity_id": "meeting_due_day",
       "rendered_unit": "",
       "rendered_value": "18",
@@ -1372,15 +1537,15 @@
         }
       ],
       "target": {
-        "end": 5595,
+        "end": 5526,
         "quote": "18",
-        "start": 5593
+        "start": 5524
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5595,
+        "end": 5526,
         "quote": "",
-        "start": 5595
+        "start": 5526
       },
       "value": "18"
     },
@@ -1390,7 +1555,7 @@
         "format": ".0f",
         "quantity": "meeting_due_year"
       },
-      "id": "meeting_due_year-44",
+      "id": "meeting_due_year-49",
       "quantity_id": "meeting_due_year",
       "rendered_unit": "",
       "rendered_value": "2026",
@@ -1401,15 +1566,15 @@
         }
       ],
       "target": {
-        "end": 5841,
+        "end": 5772,
         "quote": "2026",
-        "start": 5837
+        "start": 5768
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5841,
+        "end": 5772,
         "quote": "",
-        "start": 5841
+        "start": 5772
       },
       "value": "2026"
     },
@@ -1419,7 +1584,7 @@
         "format": ".0f",
         "quantity": "meeting_due_month"
       },
-      "id": "meeting_due_month-45",
+      "id": "meeting_due_month-50",
       "quantity_id": "meeting_due_month",
       "rendered_unit": "",
       "rendered_value": "12",
@@ -1430,15 +1595,15 @@
         }
       ],
       "target": {
-        "end": 5844,
+        "end": 5775,
         "quote": "12",
-        "start": 5842
+        "start": 5773
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5844,
+        "end": 5775,
         "quote": "",
-        "start": 5844
+        "start": 5775
       },
       "value": "12"
     },
@@ -1448,7 +1613,7 @@
         "format": ".0f",
         "quantity": "meeting_due_day"
       },
-      "id": "meeting_due_day-46",
+      "id": "meeting_due_day-51",
       "quantity_id": "meeting_due_day",
       "rendered_unit": "",
       "rendered_value": "18",
@@ -1459,15 +1624,15 @@
         }
       ],
       "target": {
-        "end": 5847,
+        "end": 5778,
         "quote": "18",
-        "start": 5845
+        "start": 5776
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5847,
+        "end": 5778,
         "quote": "",
-        "start": 5847
+        "start": 5778
       },
       "value": "18"
     },
@@ -1477,7 +1642,7 @@
         "format": ".0f",
         "quantity": "meeting_due_year"
       },
-      "id": "meeting_due_year-47",
+      "id": "meeting_due_year-52",
       "quantity_id": "meeting_due_year",
       "rendered_unit": "",
       "rendered_value": "2026",
@@ -1488,15 +1653,15 @@
         }
       ],
       "target": {
-        "end": 5901,
+        "end": 5832,
         "quote": "2026",
-        "start": 5897
+        "start": 5828
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5901,
+        "end": 5832,
         "quote": "",
-        "start": 5901
+        "start": 5832
       },
       "value": "2026"
     },
@@ -1506,7 +1671,7 @@
         "format": ".0f",
         "quantity": "meeting_due_month"
       },
-      "id": "meeting_due_month-48",
+      "id": "meeting_due_month-53",
       "quantity_id": "meeting_due_month",
       "rendered_unit": "",
       "rendered_value": "12",
@@ -1517,15 +1682,15 @@
         }
       ],
       "target": {
-        "end": 5904,
+        "end": 5835,
         "quote": "12",
-        "start": 5902
+        "start": 5833
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5904,
+        "end": 5835,
         "quote": "",
-        "start": 5904
+        "start": 5835
       },
       "value": "12"
     },
@@ -1535,7 +1700,7 @@
         "format": ".0f",
         "quantity": "meeting_due_day"
       },
-      "id": "meeting_due_day-49",
+      "id": "meeting_due_day-54",
       "quantity_id": "meeting_due_day",
       "rendered_unit": "",
       "rendered_value": "18",
@@ -1546,15 +1711,15 @@
         }
       ],
       "target": {
-        "end": 5907,
+        "end": 5838,
         "quote": "18",
-        "start": 5905
+        "start": 5836
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 5907,
+        "end": 5838,
         "quote": "",
-        "start": 5907
+        "start": 5838
       },
       "value": "18"
     }
@@ -2208,6 +2373,23 @@
       "unit": "dollars per removal",
       "value": "10800"
     },
+    "prose-ja_md_n14_constant": {
+      "formula": null,
+      "input_ids": [],
+      "label": "prose-ja.md: 不利な立場の若者への福祉削減が財政の節約につながる条件は，失われた所得を合法的な手段で補うことである．本稿は，1996年の福祉改革を用いてこの条件を検証する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．この効果は受給率の差が縮んだ後も持続する．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．",
+      "outcome": "prose-ja.md: 不利な立場の若者への福祉削減が財政の節約につながる条件は，失われた所得を合法的な手段で補うことである．本稿は，1996年の福祉改革を用いてこの条件を検証する．改革は，補足的保障所得（Supplemental Security Income，SSI）を受給する若者のうち，1996年8月22日以降に18歳となる者に成人基準の受給資格審査を課し，それ以前の対象者には従来の移行手続きを適用した．この誕生日の境界に回帰不連続デザインを適用し，社会保障局の記録と刑事司法の行政記録を接続して分析すると，18歳での受給打ち切りは以後20年間の刑事訴追を20%増やす．所得目的の犯罪による訴追は60%増え，年間の収監確率は4.7%から7.6%へ上昇する．この効果は受給率の差が縮んだ後も持続する．警察・裁判・収監の費用は打ち切りによる財政上の節約の84%を相殺し，若年SSIの公的資金の限界価値（marginal value of public funds，MVPF）は5.6である．",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "prose-ja_md_n14_constant",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "prose-ja.md: numeric occurrence 14"
+        }
+      ],
+      "unit": "percent",
+      "value": "20"
+    },
     "social_loss": {
       "formula": "victim_cost - net_government_saving",
       "input_ids": [
@@ -2283,9 +2465,9 @@
   "schema": "ers-scalar-trace-v1",
   "specification": {
     "path": "skills/econ-writing/references/models/quantities.json",
-    "sha256": "3d680a8708d09ee596eda7affb76e1e9614f6d1de598d7f06543154a186e9166"
+    "sha256": "eb4549511a9f80cabe90b94699b8fec5c4b6f22f70ee1f6bebdd933dc5b232ef"
   },
   "template": {
-    "sha256": "2de42c4763ca8ebfc5c5a10d48c6b688b975bfc936531ca2a8b0131c449e29dd"
+    "sha256": "3c75ebbd91db624e8db635df9acac68b974cda3b1f9531e6d9ff87e2c5dc4845"
   }
 }

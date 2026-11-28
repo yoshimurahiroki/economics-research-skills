@@ -81,8 +81,8 @@ Use [REPORT](../../../runtime/REPORT.md) for an execution report with operations
 For a referee response, preserve comment numbering and the link between the comment, answer and revised manuscript. For example:
 
 - **Comment 2:** “Does the instrument identify an effect for the whole sample?”
-- **Response:** The estimate identifies the local average treatment effect for compliers under the identification conditions in the manuscript. The draft's population description has been corrected.
-- **Change and evidence:** Cite the revised identification paragraph and the same saved estimation result. Use a new admitted result as the basis for any change in the estimate or standard error.
+- **Response:** The instrument identifies the local average treatment effect for compliers, the units whose treatment status moves with the instrument and so enter the first stage. The revised text describes this population.
+- **Change and evidence:** Cite the revised identification paragraph and the saved estimation result. A new admitted result replaces the estimate and its standard error.
 
 In a referee report, the referee recommends publication or revision; the editor decides. In the author's reply, retain the estimate's magnitude and precision when responding to a requested tone. Preserve the identification scope, standard errors and intervals when condensing the message.
 

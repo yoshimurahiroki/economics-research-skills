@@ -64,10 +64,6 @@
           "category": "grammar",
           "advice": "読点の位置と数を示す。共変量列挙・式・識別条件の区切りは残す。"
         },
-        "ja-noun-repetition": {
-          "category": "grammar",
-          "advice": "名詞の反復と指示先を確かめる。複数の候補があれば省略しない。"
-        },
         "ja-actor-switch": {
           "category": "grammar",
           "advice": "前後の経済主体・識別条件を照らし、主体が切り替わるか判断する。"
@@ -768,6 +764,87 @@
       "note": "Consult the passage in deliverables; preserve scientific meaning and actual operations.",
       "pattern": "\\b(?:different|distinct|separat(?:e|es|ed|ing|ely|ion)|another|other|stand[- ]alone)\\b",
       "delivery_action": "review"
+    },
+    {
+      "action": "flag",
+      "id": "ja-separate-predicate",
+      "advice": "別の話・別の論点と分類して終えず，その論点の内容と，本文の結論との関係を述べる。",
+      "kind": "disclaimer",
+      "language": "ja",
+      "note": "A point classified as separate by a predicate, with no content given.",
+      "pattern": "とは別の(?:話|論点|問題)(?:です|でした|だ|である|だった|となる|になる|となります|になります)"
+    },
+    {
+      "action": "flag",
+      "id": "en-separate-predicate",
+      "advice": "State what the point is and how it bears on the result instead of classifying it as separate.",
+      "kind": "disclaimer",
+      "language": "en",
+      "note": "A point classified as separate by a predicate, with no content given.",
+      "pattern": "\\b(?:is|are|was|were|remains?|remained)\\s+(?:an?\\s+)?(?:(?:entirely|completely|wholly|quite)\\s+)?(?:(?:separate|different|distinct)\\s+(?:question|issue|matter|problem|point|topic|concern)(?:\\s+altogether)?\\s+(?:from|to)|(?:entirely|completely|wholly)\\s+separate\\s+from)\\b"
+    },
+    {
+      "action": "flag",
+      "id": "en-keep-in-mind",
+      "advice": "Name each limitation or caveat and what it changes in the result instead of announcing it.",
+      "kind": "caveat",
+      "language": "en",
+      "note": "An announced caveat or limitation with its content left out.",
+      "pattern": "\\b(?:limitations?|caveats?)\\s+to\\s+keep\\s+in\\s+mind\\b|\\bworth\\s+keeping\\s+in\\s+mind\\b"
+    },
+    {
+      "action": "flag",
+      "advice": "否定・対比の述語を使わず，対象が何であるか，どの条件で成り立つか，どの数値かを肯定文で述べる。",
+      "id": "ja-negation-contrast-predicate",
+      "kind": "disclaimer",
+      "language": "ja",
+      "note": "Negation or contrast predicates (ではない, ではなく, とは別, 区別し) that name what a thing is not or is apart from.",
+      "pattern": "ではなく|じゃなく|では(?:ありません|ない|なかった)|じゃない|とは別|(?<!識)別の(?:話|論点|問題)|(?<!識)別問題|話は別|は別(?:です|でした|だ|の(?:こと|もの))|違います|異なります|区別し"
+    },
+    {
+      "action": "flag",
+      "advice": "否定で終えず，成り立つ事実，取るべき行動，適用される条件，数値のいずれかを肯定文で述べる。読み手に必要な内容がない文は削除する。",
+      "id": "ja-negation-ending",
+      "kind": "disclaimer",
+      "language": "ja",
+      "note": "A clause or sentence that ends in a negation (ない, ません, なかった, ず).",
+      "pattern": "(?<![少危切幼])(?:ない|なかった|ません|ませんでした|ないです)(?:です|でした)?(?=[。．！、，）)\\n]|$)|(?<!ま)(?<!必)(?<!とりあえ)(?<!ひとま)ず(?=[、，。．）)\\n]|$)"
+    },
+    {
+      "action": "flag",
+      "advice": "しないことの宣言を，行う行動を指示する文に直す。例は「自分のファイルの試験だけを実行する」。",
+      "id": "ja-nonaction-declaration",
+      "kind": "disclaimer",
+      "language": "ja",
+      "note": "A declaration of what is left undone (しないように, せずに, しないで).",
+      "pattern": "しない(?:ように|ことに|方針|形)|せずに|しないで"
+    },
+    {
+      "action": "flag",
+      "advice": "各条件が結論をどう変えるかを，該当する主張の隣に数値と条件で書く。",
+      "id": "ja-caveat-list",
+      "kind": "caveat",
+      "language": "ja",
+      "note": "A caveat or limitation list item (言えないこと, 限界, 留意点, 注意点, 但し書き).",
+      "pattern": "言えないこと|から言えない|(?:本稿|本研究|分析|推定|データ|手法)の限界|限界(?:が|も)あ|限界と(?:して|課題)|限界点|留意点|注意点|但し書き|ただし書き"
+    },
+    {
+      "action": "flag",
+      "advice": "State the item and its value, condition or action directly. Delete a contrast that gives the reader nothing to use.",
+      "id": "en-contrast-separation",
+      "kind": "disclaimer",
+      "language": "en",
+      "note": "Contrast or separation connectives (rather than, instead of, as opposed to, separate from, distinct from).",
+      "pattern": "\\b(?:rather\\s+than|instead\\s+of|as\\s+opposed\\s+to|separate\\s+from|distinct\\s+from)\\b"
+    },
+    {
+      "action": "flag",
+      "advice": "State the fact, the action to take, the condition that applies or the number. A prohibition becomes the positive instruction it implies; a sentence that carries nothing for the reader is deleted.",
+      "id": "en-negation",
+      "kind": "disclaimer",
+      "language": "en",
+      "note": "English negation (not, never, no longer, n't).",
+      "pattern": "\\b(?:not|never|no\\s+longer)\\b|n't\\b"
     },
     {
       "action": "review",

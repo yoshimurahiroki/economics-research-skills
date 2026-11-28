@@ -7,13 +7,13 @@ For one paragraph, a section or a long argument whose paragraphs depend on each 
 Fill one line per paragraph before writing it:
 
 ```
-Para <n>:   reader's question → proposition (one) → evidence (saved result, derivation or source passage)
+Para <n>:   reader's question → proposition → evidence (saved result, derivation or source passage)
             → link to the next paragraph
 ```
 
 Rules:
 
-- **One proposition per paragraph.** A paragraph that needs two propositions becomes two paragraphs.
+- **One question per paragraph.** Propositions that answer the same question and support one another share the paragraph. A second question starts a new paragraph.
 - **Evidence with the claim.** An estimate travels with its estimand, population, units, interval and comparison; a mechanism with the intermediate evidence or derivation; a magnitude with its baseline or allocation consequence; a group difference with its direct contrast; a joint diagnostic with its tested vector and reference distribution; welfare with its allocation, valuation and population weights.
 - **Defined before used.** Work-specific terms, symbols and samples are defined before first use.
 

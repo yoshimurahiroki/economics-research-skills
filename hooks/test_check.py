@@ -1010,7 +1010,7 @@ class FinishTests(unittest.TestCase):
         proc,result=self.cli('finish',self.path,'--session','s','--inspect',body=ordinary)
         self.assertEqual(proc.returncode,0)
         self.assertEqual({hit['rule'] for hit in result['review']},{'unresolved-direction-review'})
-        qualification = 'Perhaps the result is not identified.'
+        qualification = 'Perhaps the result lacks precision.'
         proc,result=self.cli('finish',self.path,'--session','s','--inspect',body=qualification)
         self.assertEqual(proc.returncode,0)
         self.assertTrue({'en-uncertainty', 'en-affirmative-predicate'} <= {hit['rule'] for hit in result['review']})
@@ -1174,16 +1174,19 @@ class FinishTests(unittest.TestCase):
         text = protected + 'In summary, the the price is not 10 USD.\n'
         document.write_text(text)
         stats = slop.count([document])
-        self.assertEqual(stats['total'], 4, stats)
-        self.assertEqual(stats['block'], 2, stats)
+        self.assertEqual(stats['total'], 5, stats)
+        self.assertEqual(stats['block'], 3, stats)
         self.assertEqual(stats['by_rule']['en-affirmative-predicate'], 1)
+        self.assertEqual(stats['by_rule']['en-negation'], 1)
         self.assertEqual(document.read_text(), text)
         cleaned, report = slop.fix(text, document, inspect=True)
         self.assertEqual(cleaned, protected + 'The price is not 10 USD.\n')
         start = cleaned.rindex('not 10 USD')
         self.assertEqual(report['flagged'], [
             {'rule': 'en-affirmative-predicate', 'line': len(protected.splitlines()) + 1,
-             'text': 'not', 'start': start, 'end': start + 3, 'category': 'negation'}])
+             'text': 'not', 'start': start, 'end': start + 3, 'category': 'negation'},
+            {'rule': 'en-negation', 'line': len(protected.splitlines()) + 1,
+             'text': 'not', 'start': start, 'end': start + 3}])
 
     def test_python_fallback_flags_undefined_names_after_code_cleanup(self):
         path = self.root / 'work/model.py'
@@ -1277,6 +1280,27 @@ class FinishTests(unittest.TestCase):
         self.assertEqual(self.event('PreToolUse', tool_name='Read'), {})
         self.event('UserPromptSubmit', prompt='Delegate the reading.')
         self.assertEqual(self.event('PreToolUse', **launch), {})
+
+    def test_sequential_request_ignores_negated_and_quoted_rules(self):
+        for prompt in ('Run sequentially.', '逐次実行', 'Work sequentially. Do not start subagents.'):
+            with self.subTest(prompt=prompt):
+                self.assertTrue(check.sequential_requested(prompt), prompt)
+        for prompt in ('Do not run sequentially; use two agents.', '「逐次実行」の規則が適切か検証し、必要なら並列に委任してください。',
+                       'Explain the rule "run sequentially".', '逐次実行ではなく並列で進めてください。',
+                       '> Run sequentially.\n\nDelegate the reading.'):
+            with self.subTest(prompt=prompt):
+                self.assertFalse(check.sequential_requested(prompt), prompt)
+
+    def test_formal_report_request_ignores_negated_quoted_and_reference_text(self):
+        for prompt in ('Do not write a formal work report; answer the question directly.',
+                       '正式な作業報告を作成しないでください。結論だけを返してください。',
+                       'Translate \u201cwrite a work report\u201d into Japanese.',
+                       '報告文を短くする。参考：作業報告書の形式は `examples/old.md`。'):
+            with self.subTest(prompt=prompt):
+                state = {'original_prompt': prompt, 'prompt': prompt}
+                self.assertFalse(check.formal_report_request(state, self.root), prompt)
+        affirmed = {'original_prompt': '正式な作業報告を作成してください。', 'prompt': '正式な作業報告を作成してください。'}
+        self.assertTrue(check.formal_report_request(affirmed, self.root))
 
     def test_pg2_registered_choice_and_effect(self):
         choice = dict(objective='利益', unit='円', selected='704円', options=[
@@ -1540,7 +1564,7 @@ class OutletTests(unittest.TestCase):
             self.assertIn('Research role.', context)
             self.assertFalse(check.load_state('fs1')['question_prompt'])
             report = self.root / 'report.md'
-            report.write_text('## Result\n\nThe work is ready.\n', encoding='utf-8')
+            report.write_text('## Result\n\nThe check passed. run:00000000\n', encoding='utf-8')
             self.complete(self.outlet.list_path(self.root, 'fs1', 'work_report'))
             result = self.event('Stop', last_assistant_message='The report is ready.')
             self.assertEqual(result['decision'], 'block')

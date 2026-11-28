@@ -11,7 +11,7 @@ description: Strengthen economics claims, designs and interpretations; repair ev
 4. Explicit code review, debugging and simplification use [code](references/code.md).
 
 
-When assessing a manuscript, distinguish a contradiction with the adopted comparison, estimand or source edition from an editorial candidate. For requested detailed review use [diagnosis before repairs](../econ-writing/references/paragraph-workflow.md#g3a-diagnose-the-detailed-manuscript-before-proposing-repairs) and retain the reviewed input revision, finding and reason. An explicitly authorized old/new prose comparison uses econ-writing:revise with `manuscript_revision_check`, leaving the scientific judgment in this operation and recording the passage disposition separately from the diagnosis.
+When assessing a manuscript, label each finding by kind: a contradiction with the adopted comparison, estimand or source edition, or an editorial candidate. For requested detailed review use [diagnosis before repairs](../econ-writing/references/paragraph-workflow.md#g3a-diagnose-the-detailed-manuscript-before-proposing-repairs) and retain the reviewed input revision, finding and reason. An explicitly authorized old/new prose comparison uses econ-writing:revise with `manuscript_revision_check`, leaving the scientific judgment in this operation and recording the passage disposition separately from the diagnosis.
 
 <!-- BEGIN GENERATED MODES -->
 ## Registered operations

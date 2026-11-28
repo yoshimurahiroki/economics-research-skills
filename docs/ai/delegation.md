@@ -10,7 +10,7 @@ python3 ers/harness/delegate.py brief work/R R1
 python3 ers/harness/delegate.py status work/R
 ```
 
-`new` creates the series directories and a header-only ticket. When the name is already in use, the command suggests the next available name. Keep each series in its own directory, including series that reuse package numbers.
+`new` creates the series directories and a ticket that holds the header row. When the name is already in use, the command suggests the next available name. Keep each series in its own directory, even when series reuse package numbers.
 
 ## Ticket and specification
 
@@ -21,7 +21,7 @@ Fill `DIR/packages.tsv` with six tab-separated columns, in this order, using UTF
 | package | Unique package ID within the series |
 | stage | Stage ID; packages in the same stage have disjoint file ownership |
 | title | The work assigned to this package |
-| files | ERS-relative files or directories, separated by semicolons; empty for work that writes only to its series outputs |
+| files | ERS-relative files or directories, separated by semicolons; empty for work whose writes go to its series outputs |
 | tests | Acceptance command, run from the ERS checkout |
 | depends | Predecessor package IDs, separated by semicolons; empty for independent work |
 
@@ -33,7 +33,7 @@ R1	1	Intake check	harness/intake.py;harness/tests/test_intake.py	pixi run --lock
 R2	2	Use the intake result	harness/analysis.py	pixi run --locked python harness/tests/test_analysis.py	R1
 ```
 
-The reader identifies CRLF, empty test commands, duplicate package IDs, overlapping paths within a stage and unknown or circular dependencies. Correct the ticket before dispatch. A task that produces documents can name a command that checks its required files.
+The reader identifies CRLF, empty test commands, duplicate package IDs, overlapping paths within a stage and dependencies on undeclared packages or circular dependencies. Correct the ticket before dispatch. A task that produces documents can name a command that checks its required files.
 
 To migrate a five-column ticket, add the `depends` column and record each package's predecessors. Put the ticket, common and package specifications, briefs and outputs in the same series directory, using the layout below.
 
@@ -53,7 +53,7 @@ Start the run in one session:
 python3 ers/harness/delegate.py run work/R R1 --max 2
 ```
 
-In another session, use `status DIR` to see when the runner has created state records for the selected packages in the current run. Then use `wait DIR [PKG...]` to receive a notification as each package finishes, without waiting for the others:
+In another session, use `status DIR` to see when the runner has created state records for the selected packages in the current run. Then use `wait DIR [PKG...]` to receive a notification as each package finishes while the others continue:
 
 ```sh
 python3 ers/harness/delegate.py status work/R
@@ -62,7 +62,7 @@ python3 ers/harness/delegate.py wait work/R R1
 
 Omit the package IDs in `wait` to collect every existing state record in the series. Both `run` and `wait` return exit code 0 when every selected package is `done`. The lead can inspect each result as it arrives.
 
-The runner stops a worker after `--stall-seconds` (default 1,800 seconds) without an update to its log or report. A short execution that exits with code 0 without updating its report is retried with the original brief, up to `--max-attempts` (default 3 attempts per run). The runner treats fewer than 5,000 reported tokens as a short execution, or fewer than 5,000 log bytes when the token count is absent. Each earlier attempt's log is archived as `PKG-attempt-N.log`. An explicit refusal without an updated report ends the run for that package without an automatic retry.
+The runner stops a worker after `--stall-seconds` (default 1,800 seconds) pass with its log and report unchanged. A short execution that exits with code 0 and leaves its report unchanged is retried with the original brief, up to `--max-attempts` (default 3 attempts per run). The runner treats fewer than 5,000 reported tokens as a short execution, or fewer than 5,000 log bytes when the token count is absent. Each earlier attempt's log is archived as `PKG-attempt-N.log`. An explicit refusal with an unchanged report ends the run for that package at once.
 
 ## Results and status
 
@@ -84,9 +84,9 @@ The runner stops a worker after `--stall-seconds` (default 1,800 seconds) withou
 | `queued` | Waiting for a free slot or predecessor results |
 | `running` | Worker has started |
 | `done` | Worker exited with code 0 and updated the report; the package can be checked by the gate |
-| `refused` | Explicit refusal or short exits without an updated report after the attempt limit |
-| `stalled` | Worker stopped after the specified interval without a log or report update |
-| `failed` | Launch or execution error, long exit without an updated report, unmet dependency, interrupted run or missing runner |
+| `refused` | Explicit refusal or short exits that leave the report unchanged after the attempt limit |
+| `stalled` | Worker stopped after the specified interval with its log and report unchanged |
+| `failed` | Launch or execution error, long exit that leaves the report unchanged, unmet dependency, interrupted run or missing runner |
 
 ## Accept and integrate
 
@@ -98,13 +98,11 @@ The gate selects the baseline in this order:
 2. The commit in `DIR/impl/stage-base.txt`.
 3. A common ERS HEAD recorded in the stage's `PKG-git-before.txt` snapshots.
 
-If the snapshots supply no commit or conflicting commits, select the stage's starting commit with `--base`. Set the baseline for the current stage when a new stage begins. The gate separates changed paths belonging to the package, paths owned by other packages in its stage, and paths outside the stage's ownership.
+When the snapshots omit the commit or give conflicting commits, select the stage's starting commit with `--base`. Set the baseline for the current stage when a new stage begins. The gate separates changed paths belonging to the package, paths owned by other packages in its stage, and paths outside the stage's ownership.
 
 For the Saved section of each report, the gate captures the branch, tip and uncommitted changes before it writes evidence or runs acceptance commands. It counts changed paths owned by that package: the files and directories listed in the ticket, plus `impl/PKG/`, `PKG-progress.md` and `reports/PKG.md` when these series outputs lie inside the selected checkout. The ownership check uses the stage baseline; the report count uses uncommitted changes. Series outputs outside the checkout remain evidence paths. See [Saved state](../../runtime/REPORT.md#saved-state) for the report format.
 
-Older reports used the total worktree count. When an unqualified count differs from the package count, the gate consults the worker's `PKG-git-after.txt` snapshot. It converts the count for report checking if the successful, unambiguous snapshot confirms the reported total, the current branch and tip, and the same set of uncommitted paths owned by the package. The original report stays unchanged. An unverifiable count or an incorrect count explicitly labeled as a package count fails the report check. The gate records the count and its basis in `report.log` and `gate.json`.
-
-A standalone `python3 hooks/conduct.py report FILE --repo DIR` checks the count against the entire working tree of the selected repository. Use the series gate to check reports expressed in package counts.
+Older reports used the total worktree count. When an unqualified count departs from the package count, the gate consults the worker's `PKG-git-after.txt` snapshot. It converts the count for report checking when the successful, unambiguous snapshot confirms the reported total, the current branch and tip, and the same set of uncommitted paths owned by the package. The original report stays unchanged. An unverifiable count or an incorrect count explicitly labeled as a package count fails the report check. The gate records the count and its basis in `report.log` and `gate.json`.
 
 Use `&&` to chain acceptance commands in the ticket. The gate executes them in order and stops the chain at the first failure. Each command runs through `pixi run --locked`; a command that already begins with this prefix keeps it. Quoted arguments retain their literal values. The gate rejects unquoted pipes, redirections, semicolons and single `&` operators.
 
@@ -122,4 +120,4 @@ The gate writes acceptance evidence to the following paths:
 | `impl/PKG/gate.json` | Baseline, ownership, report and test results, and failure reasons |
 | `gate-summary.md` | Accepted and rejected packages, integration paths from accepted packages and outside paths for review |
 
-A package passes when its ownership, report and acceptance checks pass. A test command that runs zero tests is rejected. The gate returns exit code 0 when every selected package passes. The lead uses the summary and package evidence to integrate the accepted changes and perform lead-owned repository operations.
+A package passes when its ownership, report and acceptance checks pass. A test command that runs zero tests is rejected. The gate returns exit code 0 when every selected package passes. The lead uses the summary and package evidence to merge the accepted changes and perform lead-owned repository operations.

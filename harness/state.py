@@ -3999,7 +3999,18 @@ def _project_impact(root, tasks, task_id, nodes, resources=(), work_tasks=(), de
                                  and output_current(root, tasks, key, oid)]}
 
 
+def source_language_messages():
+    """Give argparse its source-language messages.
+
+    The command tree builds about ninety parsers, and each one searches the locale directories for a
+    catalogue (several milliseconds per search on a network file system under a non-C locale).
+    """
+    argparse._ = lambda message: message
+    argparse.ngettext = lambda one, many, count: one if count == 1 else many
+
+
 def parse_cli_args(argv=None, *, default_root=None):
+    source_language_messages()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=default_root or Path.cwd(), help='Project root; defaults to current working directory')
     parser.add_argument('--store', default='.agents/state/team.json')

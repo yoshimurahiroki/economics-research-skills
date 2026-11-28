@@ -785,10 +785,6 @@
       "deployment_path": ".agents/skills/econ-writing/references/translate.md",
       "export_alias": "WRITING_TRANSLATE.md"
     },
-    "writing-convert": {
-      "deployment_path": ".agents/skills/econ-writing/references/convert.md",
-      "export_alias": "WRITING_CONVERT.md"
-    },
     "writing-guidance": {
       "deployment_path": ".agents/skills/econ-writing/references/guidance.md",
       "export_alias": "WRITING_GUIDANCE.md"

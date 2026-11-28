@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from harness import japanese_check, slop
+from harness import slop
 
 
 FEATURE_RULES = {
@@ -24,7 +24,6 @@ FEATURE_RULES = {
     'S1:L044': ('ja-copy-noun',),
     'S1:L045': ('ja-bare-verb-chain',),
     'S3:R10': ('ja-comma-load',),
-    'S3:R13': ('ja-noun-repetition',),
     'S3:R14': ('ja-actor-switch',),
     'S3:R15': ('ja-first-topic',),
     'S3:R16': ('ja-topic-predicate-repeat',),
@@ -232,22 +231,6 @@ class AcademicJapaneseTests(unittest.TestCase):
         self.permit(rule, '標本数は1,000、2,000、3,000である。')
         self.permit(rule, '賃金を集計し、平均値を報告した。')
 
-    def test_R13_noun_recurrence_and_technical_terms(self):
-        rule = 'ja-noun-repetition'
-        raw = '調査では調査を実施した。'
-        result = self.require(rule, raw)
-        hit = next(hit for hit in self.candidates(result, rule) if hit['noun'] == '調査')
-        self.assertEqual([raw[o['start']:o['end']] for o in hit['occurrences']], ['調査', '調査'])
-        self.assertIn('調査', hit['antecedent_candidates'])
-        self.assertFalse(hit['pronoun_allowed'])
-        self.require(rule, '調査を開始した。調査を継続した。')
-        result = self.require(rule, '調査と報告を開始した。調査を継続した。')
-        hit = next(hit for hit in self.candidates(result, rule) if hit['noun'] == '調査')
-        self.assertFalse(hit['unique_antecedent'])
-        self.permit(rule, '処置群の平均値から対照群の平均値を引いた。')
-        self.permit(rule, '処置群の平均賃金と対照群の平均賃金を比較した。')
-        self.permit(rule, '名目賃金が増え、実質賃金が落ちた。')
-
     def test_R14_actor_switch_requires_human_adjudication(self):
         rule = 'ja-actor-switch'
         result = self.require(rule, '研究者は政策効果を分析した。標本を集計すると、企業が投資を増やした。')
@@ -343,7 +326,7 @@ class AcademicJapaneseTests(unittest.TestCase):
 
     def test_dictionary_complete_and_separate_from_repair(self):
         rules = self.policy['japanese_prose']['academic_review']['rules']
-        self.assertEqual(len(FEATURE_RULES), 22)
+        self.assertEqual(len(FEATURE_RULES), 21)
         self.assertEqual(set(rules), RULE_IDS)
         self.assertEqual({row['category'] for row in rules.values()},
                          {'argument', 'pragmatics', 'grammar', 'orthography'})
@@ -381,13 +364,15 @@ class AcademicJapaneseTests(unittest.TestCase):
         legacy = {'version': '3.0', 'rules': [], 'allowlist': []}
         self.assertEqual(self.scan(raw, policy=legacy)['candidates'], [])
 
-    def test_legacy_japanese_file_check_still_works(self):
-        source = 'value = "係数"\n# コメント\n'
-        digest, spans = japanese_check.literal_review('fixture.py', source)
-        self.assertTrue(spans)
-        match = japanese_check.first_unapproved('fixture.py', source, digest)
-        self.assertIsNotNone(match)
-        self.assertEqual(match.group(), 'コ')
+    def test_same_span_rules_report_one_finding_with_breakdown(self):
+        report = slop.review_report('The estimates suggest that the effect is large.\n', 'a.md', self.project,
+                                    genre='paper', policy=self.policy)
+        hit, = [row for row in report['candidates'] if row['text'] == 'suggest that']
+        self.assertEqual({row['rule_id'] for row in hit['breakdown']},
+                         {'G1-en-tentativeness-forms', 'en-uncertainty-review', 'p4-en-tentativeness-review'})
+        self.assertEqual(report['candidate_count'], len(report['candidates']))
+        spans = [(row['start'], row['end']) for row in report['candidates']]
+        self.assertEqual(len(spans), len(set(spans)))
 
 
 if __name__ == '__main__':

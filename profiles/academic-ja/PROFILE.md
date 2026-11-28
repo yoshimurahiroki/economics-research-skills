@@ -28,7 +28,7 @@ Form conventions for Japanese research documents and slides. [WRITING](../../run
 
 ## 5. Tables and figures
 
-- Tables use numbered titles, aligned decimals and labelled panels. Regression tables show coefficients, standard errors, observations and specifications. Apply the outlet’s settings for orientation, columns and marks for included specifications.
+- Tables use numbered titles, aligned decimals and labelled panels. Regression tables show coefficients, standard errors, observations and specifications. Apply the outlet’s settings for orientation, columns and marks for the specifications shown.
 - Put the selected estimator and standard-error type in table headers; put the saved interval level and type in figure labels.
 - Figures: quantity and unit on axes, labelled intervals, vector PDF, panels a/b/c; common scales for comparisons.
 
@@ -40,11 +40,10 @@ Form conventions for Japanese research documents and slides. [WRITING](../../run
 ## 7. Layout
 
 - Papers use `tex/paper`, econsocart, LuaLaTeX, Harano Aji and centred footer page numbers. Place exhibits according to the outlet’s settings.
-- Slides use `tex/slides`, 16:9, metropolis and Waseda colours. Set body text, tables and captions at 28 pt, headings at 32 pt and the title at 40 pt. Put page numbers at the lower right. 本編の見出しは[ジャンルレジストリの `label_message` 形式](../../registry/genre_structures.json)に従い，役割名と具体的なメッセージを全角コロンでつなぐ．
+- Slides use `tex/slides`, 16:9, metropolis and Waseda colours. Type sizes and the body-frame title form follow [S2](../../skills/econ-writing/references/artifact-writing.md#s2-compose-slides) and [S3](../../skills/econ-writing/references/artifact-writing.md#s3-type-sizes-and-templates) of artifact writing.
 
 ## 8. Genres
 
 - [Papers](../../skills/econ-writing/references/paper-workflow.md), [talks and materials](../../skills/econ-writing/references/artifact-writing.md), [proposals and pre-analysis plans](../../skills/econ-writing/references/proposals.md).
-- Referee responses: comment, response, exact changed location. Briefs: conclusion and magnitude, evidence, mechanism, action.
-- [見本の一覧](../../skills/econ-writing/references/models/README.md)から，用途と研究種別が合う和文の見本を選ぶ．
-- 論文読解資料，政策メモ，研究会議，一般向けコラムの構成はレジストリの既定に従う．コラムは日常語で書く．
+- Choose a Japanese model by use and research type from the [model index](../../skills/econ-writing/references/models/README.md).
+- Use the registry defaults for reading materials, policy memos, meetings and public columns. Write public columns in everyday language.

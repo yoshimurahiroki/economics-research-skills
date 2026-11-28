@@ -1,12 +1,12 @@
 # Handoff between agents
 
-A lead hands work to another agent with a brief, and the agent submits a work report in the form of [REPORT](REPORT.md). A lead is the user's supervising assistant or an ERS lead. An agent is a Codex stage or an ERS worker. `python3 hooks/conduct.py brief FILE` checks a brief. `python3 hooks/conduct.py report FILE --repo DIR` checks a report against the repository it describes.
+A lead hands work to another agent with a brief. A lead is the user's supervising assistant or an ERS lead. An agent is a Codex stage or an ERS worker. The nine-heading form below applies when a formal brief is requested, as for a delegation series; any other handoff states the original request, the adopted facts, the inputs, the files the agent writes, the operations, the done condition and where to return, in the headings the work needs. `python3 hooks/conduct.py brief FILE` checks a formal brief. A brief that names a report path asks for the report in the form of [REPORT](REPORT.md); `python3 hooks/conduct.py report FILE --repo DIR` checks that report's claims against receipts and the repository it describes.
 
 ## Brief
 
 For a formal deliverable that requires a caution list, follow [OUTLET](OUTLET.md). Keep the conditions, comparisons and evidence needed for the receiving agent's decision in the brief.
 
-Nine headings, in this order, each once. The brief carries the work plan of one issue. Name the decision, the question that governs it and the result that would reverse or change the decision. Specify the evidence needed for that result and where the agent can obtain it. A routine task uses its established operations and acceptance conditions.
+A formal brief has nine headings, in this order, each once. The brief carries the work plan of one issue. Name the decision, the question that governs it and the result that would reverse or change the decision. Specify the evidence needed for that result and where the agent can obtain it. A routine task uses its established operations and acceptance conditions.
 
 Fill the template below from the current worksheet or task card.
 
@@ -55,8 +55,8 @@ For example, an exploratory brief for a decision about service expansion names t
 - `round4` 981991e（取込検査）
 
 ## 担当範囲
-- `harness/check_data_intake.py`
-- `harness/tests/test_data_intake.py`
+- `harness/check_research_smoke.py`
+- `harness/tests/test_report_forms.py`
 
 ## 操作
 1. 一意な原票と重複した原票を使うテストを作る。
@@ -112,7 +112,7 @@ Copy the block below into the brief file and replace each `<...>`. Keep the nine
 
 ## Return
 
-Start the work report with the central judgment and its decisive evidence in the same paragraph. Develop the findings in the order needed for the lead's decision. For a research task, put hypothesis verdicts, issue IDs and the history of adopted decisions in the exploration record and cite the relevant entries in Work. For a delivery or implementation task, give counts in Result when they establish acceptance. Its `## 残り` counts the brief's open operations, open done-when items and assigned integration. Its `## 判断を求める事項` lists the choices that belong to the lead or the user, each with the recommended option. Give the lead the answer, evidence and report path in the conversation; keep the complete six-section record at the return path.
+Start the work report with the central judgment and its decisive evidence in the same paragraph. Develop the findings in the order needed for the lead's decision. For a research task, put hypothesis verdicts, issue IDs and the history of adopted decisions in the exploration record and cite the relevant entries. For a delivery or implementation task, give counts in the opening when they establish acceptance. Name the brief's open operations, open done-when items and assigned integration, with the receiving owner, and list the choices that belong to the lead or the user, each with the recommended option. Give the lead the answer, evidence and report path in the conversation; keep the formal report at the return path.
 
 ## Settled decisions
 

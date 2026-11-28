@@ -30,7 +30,7 @@ Henrik Sigstad (2026). American Economic Review 116(1), 189–208.
 
 ### （イ）推定量
 
-ここで，推定量は合議体ごとに検察側に賛成した票の割合で各裁判官の厳しさを測り，事件内の賛否との共分散を厳しさの分散で割る．
+推定量は合議体ごとに検察側に賛成した票の割合で各裁判官の厳しさを測り，事件内の賛否との共分散を厳しさの分散で割る．
 
 $$w_i=\frac{\operatorname{Cov}_J(\hat p(J),D_{iJ})}{\operatorname{Var}_J(\hat p(J))}$$
 
@@ -86,5 +86,3 @@ $$w_i=\frac{\operatorname{Cov}_J(\hat p(J),D_{iJ})}{\operatorname{Var}_J(\hat p(
 著者は個別票を使い，裁判官の厳しさの順位が逆転する頻度と，逆転が推定に与える影響を同じ事件で測った．個別票は裁判官全員の判断を事件ごとに記録するため，普段の厳しさの順位と事件ごとの判断を直接照合できる．研究者は個別票を記録する裁判所で，賛成票の割合と事件内の賛否を集計すれば，処置効果を推定する前に重みを調べられる．
 
 [Sigstad, *American Economic Review*](https://doi.org/10.1257/aer.20231104)
-
-<!-- In every genre, give a Japanese prose sentence its reason, size or condition in one clause or move parallel items into a bullet list when the sentence has a numeral count of zero and either has at most 20 characters and ends in a predicate or has at most 40 characters and uses a labelled copula. -->

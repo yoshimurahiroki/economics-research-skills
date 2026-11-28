@@ -14,10 +14,10 @@ python3 skills/econ-knowledge/scripts/knowledge.py search --query "<economic int
 python3 skills/econ-knowledge/scripts/knowledge.py plan UNIT-ID --read --focus
 ```
 
-Record the retrieved unit IDs and the prediction or definition they supply in worksheet step 3, then connect the adopted comparison to the determining knowledge and its economic implication at step 6. Follow the [retrieval procedure](references/retrieval.md) to reuse saved units and their prerequisites, including interpretation knowledge from method contracts.
+Record the retrieved unit IDs and the prediction or definition they supply in worksheet step 3, then connect the adopted comparison to the determining knowledge and its economic implication at step 6. Follow the [retrieval procedure](references/retrieval.md) to reuse saved units and their prerequisites, with interpretation knowledge from method contracts.
 
 
-For an unknown local institution or term, first use [native terms and institutions](references/retrieval.md#unknown-terms-and-local-institutions). The literature inquiry owns unresolved external definitions and editions; return the native name, applicable jurisdiction, evidence locator and remaining uncertainty to the selecting economic task. A verified local unit needs no new literature map.
+For an unfamiliar local institution or term, first use [native terms and institutions](references/retrieval.md#unfamiliar-terms-and-local-institutions). The literature inquiry owns external definitions and editions that remain open; return the native name, applicable jurisdiction, evidence locator and remaining doubt to the selecting economic task. A verified local unit settles the term, and the literature map stays as it was.
 
 <!-- BEGIN GENERATED MODES -->
 ## Registered operations

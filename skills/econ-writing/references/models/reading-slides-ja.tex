@@ -1,4 +1,3 @@
-% In every genre, give a Japanese prose sentence its reason, size or condition in one clause or move parallel items into a bullet list when the sentence has a numeral count of zero and either has at most 20 characters and ends in a predicate or has at most 40 characters and uses a labelled copula.
 % !TEX program = lualatex
 % Model reading deck (Japanese), rubric 1-5. Source: Deshpande and Mueller-Smith (2022), QJE 137(4), 2263-2307.
 % Preamble = tex/slides/main.tex verbatim. Page 960x540bp: body 32pt, frame titles 36pt (template Japanese switch).
@@ -111,7 +110,7 @@
     \textbf{経路} & \textbf{犯罪} & \textbf{検定} \\
     \hline
     間接的所得効果（就労） & $-$ & 就労者の犯罪 \\
-    直接的所得効果 & $+$ & 所得目的とそれ以外の訴追 \\
+    直接的所得効果 & $+$ & 所得目的の訴追 \\
     誘因効果（収監費用） & $+$ & 収監リスク別の訴追 \\
     メディケイド喪失 & $+$ & 医療へのアクセス \\
     \hline
@@ -126,7 +125,7 @@
     \item 単位は個人、1997–2017年、18–38歳の年次帰結
   \end{itemize}
 
-  観察期間は20年間。
+  観察期間は20年間で、給付の差が縮んだ後も犯罪が続くかを確かめられる。
 \end{frame}
 
 \begin{frame}{識別：誕生日の境界で再審査の対象が決まる}
@@ -134,13 +133,13 @@
   \vspace{6bp}
   \[ Y_i=\alpha+\beta D_i+f(B_i)+X_i{}^{\top}\gamma+\varepsilon_i \]
   \begin{itemize}
-    \item $i$ は受給者、$Y_i$ は帰結、$D_i$ は再審査の割当て。
+    \item $i$ は受給者、$Y_i$ は帰結、$D_i$ は誕生日が境界より後で、再審査の対象となる割当て。
     \item $B_i$ は生年月日、$f$ はその関数、$X_i$ は属性。
     \item $\alpha$ は切片、$\beta$ は割当ての効果、$\gamma$ は属性の係数、$\varepsilon_i$ は誤差項。
   \end{itemize}
 \end{frame}
 
-\begin{frame}{年間収監率が60\%上昇する}
+\begin{frame}{刑事訴追が20\%、年間収監率が60\%上昇する}
 % ers-slot {"slot":"results","primary_message_id":"results","message_role":"estimate","exhibit_ids":["crime_outcomes"],"quantities":[{"id":"charges_increase","role":"main"},{"id":"incarceration_increase","role":"main"}],"supporting_slots":["summary"],"title_kind":"result"}
   \vspace{20bp}
   \erstiles{+20\%}{刑事訴追\\1997–2017年}{+60\%}{所得目的の\\訴追}{+60\%}{年間の\\収監確率}
@@ -149,7 +148,7 @@
 \begin{frame}{所得目的の訴追は安定就労以上に増える}
 % ers-slot {"slot":"interpretation","primary_message_id":"interpretation","message_role":"mechanism","exhibit_ids":[],"quantities":[{"id":"illicit_income_charge_change","role":"main"},{"id":"steady_employment_change","role":"main"}],"title_kind":"result"}
   \vspace{24bp}
-  所得目的の違法行為での訴追は+9.3\%ポイント\\ 安定就労は+4.4\%ポイント
+  所得目的の違法行為での訴追は+9.3\%ポイント、安定就労は+4.4\%ポイント\\ 失った所得は就労より犯罪で補われる
 \end{frame}
 
 \begin{frame}{打ち切り1件で社会は77,500ドルを失う}

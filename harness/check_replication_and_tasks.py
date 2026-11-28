@@ -1,4 +1,4 @@
-"""Check local replication, execution records and research task cards."""
+"""Check replication comparison, execution records and the research task card."""
 
 import json
 from pathlib import Path
@@ -11,8 +11,6 @@ from tempfile import TemporaryDirectory
 
 import reproduction
 from research_task import REQUIRED_FIELDS, markdown_sections, validate_card
-
-from export_project import export, load_routes, resolve_operation
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -151,25 +149,6 @@ def check_task_card(root):
     else:
         raise AssertionError('Accepted a task card with a regeneration heading and no command')
     print('task card: every missing or empty required field is rejected')
-
-    routes = load_routes(ROOT)
-    for operation, condition, resources in [
-        ('project-work:manage', 'weekly_research_meeting', ('research-meetings',)),
-        ('econ-data:run', 'masked_manuscript_replication', ('replication-comparison-template', 'research-reproduction')),
-    ]:
-        selected = resolve_operation(routes, operation, conditions=[condition])['resource_sections']
-        assert set(resources) <= selected.keys(), (condition, selected.keys())
-    package = root / 'task-resources'
-    export(package, task='project-work', mode='manage', conditions=('research_task_card',))
-    card_path = package / routes['resources']['project-task-card']['export_alias']
-    exported = card_path.read_text()
-    validator = package / routes['resources']['project-task-validator']['export_alias']
-    result = subprocess.run([sys.executable, str(validator), str(card_path)], capture_output=True, text=True)
-    assert result.returncode == 0, result.stderr
-    for resource in ('data-intake-project', 'publication-example-adoption'):
-        target = routes['resources'][resource]['export_alias']
-        assert f']({target})' in exported and (package / target).is_file(), (resource, target)
-    print('task card distribution: routed template, validator and registered references resolve')
 
 
 if __name__ == '__main__':

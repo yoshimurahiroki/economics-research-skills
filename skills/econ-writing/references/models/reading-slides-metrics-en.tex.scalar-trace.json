@@ -1,6 +1,6 @@
 {
-  "body_sha256": "831bdc838576c7b2a068b35d4d53de2fae4ae7297ad95ce03d159397c8bc8949",
-  "final_sha256": "ad13cb8c42f94b6bc6f78133e70b7cf6e2bcbf8d2f7e6bc3b7e6056413fca3f8",
+  "body_sha256": "1004ab02e282bf68f7c9929e5b2a9b835cb836ecd0175be6a30e6d656febb614",
+  "final_sha256": "e775a4ac693eb5ecfc54ad5ab6952f1d4293f4f6f4b5c5ed7c77665f1824b9cd",
   "occurrences": [
     {
       "alias": "model_literal_1",
@@ -2484,15 +2484,15 @@
         }
       ],
       "target": {
-        "end": 4679,
+        "end": 4675,
         "quote": "244",
-        "start": 4676
+        "start": 4672
       },
       "unit": "literal",
       "unit_target": {
-        "end": 4679,
+        "end": 4675,
         "quote": "",
-        "start": 4679
+        "start": 4675
       },
       "value": "244"
     },
@@ -2513,15 +2513,15 @@
         }
       ],
       "target": {
-        "end": 4683,
+        "end": 4679,
         "quote": "750",
-        "start": 4680
+        "start": 4676
       },
       "unit": "literal",
       "unit_target": {
-        "end": 4683,
+        "end": 4679,
         "quote": "",
-        "start": 4683
+        "start": 4679
       },
       "value": "750"
     },
@@ -2542,15 +2542,15 @@
         }
       ],
       "target": {
-        "end": 4701,
+        "end": 4697,
         "quote": "256",
-        "start": 4698
+        "start": 4694
       },
       "unit": "literal",
       "unit_target": {
-        "end": 4701,
+        "end": 4697,
         "quote": "",
-        "start": 4701
+        "start": 4697
       },
       "value": "256"
     },
@@ -2571,15 +2571,15 @@
         }
       ],
       "target": {
-        "end": 4714,
+        "end": 4710,
         "quote": "2009",
-        "start": 4710
+        "start": 4706
       },
       "unit": "literal",
       "unit_target": {
-        "end": 4714,
+        "end": 4710,
         "quote": "",
-        "start": 4714
+        "start": 4710
       },
       "value": "2009"
     },
@@ -2600,15 +2600,15 @@
         }
       ],
       "target": {
-        "end": 4720,
+        "end": 4716,
         "quote": "2013",
-        "start": 4716
+        "start": 4712
       },
       "unit": "literal",
       "unit_target": {
-        "end": 4720,
+        "end": 4716,
         "quote": "",
-        "start": 4720
+        "start": 4716
       },
       "value": "2013"
     },
@@ -2629,15 +2629,15 @@
         }
       ],
       "target": {
-        "end": 5485,
+        "end": 5481,
         "quote": "6",
-        "start": 5484
+        "start": 5480
       },
       "unit": "literal",
       "unit_target": {
-        "end": 5485,
+        "end": 5481,
         "quote": "",
-        "start": 5485
+        "start": 5481
       },
       "value": "6"
     },
@@ -2658,15 +2658,15 @@
         }
       ],
       "target": {
-        "end": 6067,
+        "end": 6104,
         "quote": "2",
-        "start": 6066
+        "start": 6103
       },
       "unit": "literal",
       "unit_target": {
-        "end": 6067,
+        "end": 6104,
         "quote": "",
-        "start": 6067
+        "start": 6104
       },
       "value": "2"
     },
@@ -2687,15 +2687,15 @@
         }
       ],
       "target": {
-        "end": 6171,
+        "end": 6208,
         "quote": "3",
-        "start": 6170
+        "start": 6207
       },
       "unit": "literal",
       "unit_target": {
-        "end": 6171,
+        "end": 6208,
         "quote": "",
-        "start": 6171
+        "start": 6208
       },
       "value": "3"
     },
@@ -2716,15 +2716,15 @@
         }
       ],
       "target": {
-        "end": 6174,
+        "end": 6211,
         "quote": "2",
-        "start": 6173
+        "start": 6210
       },
       "unit": "literal",
       "unit_target": {
-        "end": 6174,
+        "end": 6211,
         "quote": "",
-        "start": 6174
+        "start": 6211
       },
       "value": "2"
     },
@@ -2745,15 +2745,15 @@
         }
       ],
       "target": {
-        "end": 6583,
+        "end": 6620,
         "quote": "4.65",
-        "start": 6579
+        "start": 6616
       },
       "unit": "literal",
       "unit_target": {
-        "end": 6583,
+        "end": 6620,
         "quote": "",
-        "start": 6583
+        "start": 6620
       },
       "value": "4.65"
     },
@@ -2774,15 +2774,15 @@
         }
       ],
       "target": {
-        "end": 6589,
+        "end": 6626,
         "quote": "7.00",
-        "start": 6585
+        "start": 6622
       },
       "unit": "literal",
       "unit_target": {
-        "end": 6589,
+        "end": 6626,
         "quote": "",
-        "start": 6589
+        "start": 6626
       },
       "value": "7.00"
     },
@@ -2803,15 +2803,15 @@
         }
       ],
       "target": {
-        "end": 6604,
+        "end": 6641,
         "quote": "5",
-        "start": 6603
+        "start": 6640
       },
       "unit": "literal",
       "unit_target": {
-        "end": 6604,
+        "end": 6641,
         "quote": "",
-        "start": 6604
+        "start": 6641
       },
       "value": "5"
     },
@@ -2832,15 +2832,15 @@
         }
       ],
       "target": {
-        "end": 6626,
+        "end": 6663,
         "quote": "30",
-        "start": 6624
+        "start": 6661
       },
       "unit": "literal",
       "unit_target": {
-        "end": 6626,
+        "end": 6663,
         "quote": "",
-        "start": 6626
+        "start": 6663
       },
       "value": "30"
     },
@@ -2861,15 +2861,15 @@
         }
       ],
       "target": {
-        "end": 6752,
+        "end": 6789,
         "quote": "15",
-        "start": 6750
+        "start": 6787
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 6752,
+        "end": 6789,
         "quote": "",
-        "start": 6752
+        "start": 6789
       },
       "value": "15"
     },
@@ -2890,15 +2890,15 @@
         }
       ],
       "target": {
-        "end": 7019,
+        "end": 7056,
         "quote": "24",
-        "start": 7017
+        "start": 7054
       },
       "unit": "literal",
       "unit_target": {
-        "end": 7019,
+        "end": 7056,
         "quote": "",
-        "start": 7019
+        "start": 7056
       },
       "value": "24"
     },
@@ -2919,15 +2919,15 @@
         }
       ],
       "target": {
-        "end": 7038,
+        "end": 7075,
         "quote": "15",
-        "start": 7036
+        "start": 7073
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 7038,
+        "end": 7075,
         "quote": "",
-        "start": 7038
+        "start": 7075
       },
       "value": "15"
     },
@@ -2948,15 +2948,15 @@
         }
       ],
       "target": {
-        "end": 7071,
+        "end": 7108,
         "quote": "2",
-        "start": 7070
+        "start": 7107
       },
       "unit": "literal",
       "unit_target": {
-        "end": 7071,
+        "end": 7108,
         "quote": "",
-        "start": 7071
+        "start": 7108
       },
       "value": "2"
     },
@@ -2977,15 +2977,15 @@
         }
       ],
       "target": {
-        "end": 7080,
+        "end": 7117,
         "quote": "3",
-        "start": 7079
+        "start": 7116
       },
       "unit": "literal",
       "unit_target": {
-        "end": 7080,
+        "end": 7117,
         "quote": "",
-        "start": 7080
+        "start": 7117
       },
       "value": "3"
     },
@@ -3006,15 +3006,15 @@
         }
       ],
       "target": {
-        "end": 7088,
+        "end": 7125,
         "quote": "0.882",
-        "start": 7083
+        "start": 7120
       },
       "unit": "literal",
       "unit_target": {
-        "end": 7088,
+        "end": 7125,
         "quote": "",
-        "start": 7088
+        "start": 7125
       },
       "value": "0.882"
     },
@@ -3035,15 +3035,15 @@
         }
       ],
       "target": {
-        "end": 7115,
+        "end": 7152,
         "quote": "1",
-        "start": 7114
+        "start": 7151
       },
       "unit": "literal",
       "unit_target": {
-        "end": 7115,
+        "end": 7152,
         "quote": "",
-        "start": 7115
+        "start": 7152
       },
       "value": "1"
     },
@@ -3064,15 +3064,15 @@
         }
       ],
       "target": {
-        "end": 7123,
+        "end": 7160,
         "quote": "0.013",
-        "start": 7118
+        "start": 7155
       },
       "unit": "literal",
       "unit_target": {
-        "end": 7123,
+        "end": 7160,
         "quote": "",
-        "start": 7123
+        "start": 7160
       },
       "value": "0.013"
     },
@@ -3093,15 +3093,160 @@
         }
       ],
       "target": {
-        "end": 7152,
+        "end": 7189,
         "quote": "0.4",
-        "start": 7149
+        "start": 7186
       },
       "unit": "literal",
       "unit_target": {
-        "end": 7152,
+        "end": 7189,
         "quote": "",
-        "start": 7152
+        "start": 7189
+      },
+      "value": "0.4"
+    },
+    {
+      "alias": "model_literal_1",
+      "display": {
+        "format": ".0f",
+        "quantity": "model_literal_1"
+      },
+      "id": "model_literal_1-108",
+      "quantity_id": "model_literal_1",
+      "rendered_unit": "",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "ispano-vida-2024",
+          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
+        }
+      ],
+      "target": {
+        "end": 7283,
+        "quote": "1",
+        "start": 7282
+      },
+      "unit": "literal",
+      "unit_target": {
+        "end": 7283,
+        "quote": "",
+        "start": 7283
+      },
+      "value": "1"
+    },
+    {
+      "alias": "model_literal_0_4",
+      "display": {
+        "format": ".1f",
+        "quantity": "model_literal_0_4"
+      },
+      "id": "model_literal_0_4-109",
+      "quantity_id": "model_literal_0_4",
+      "rendered_unit": "",
+      "rendered_value": "0.4",
+      "sources": [
+        {
+          "document_id": "frandsen-lefgren-leslie-2023",
+          "locator": "reading-slides-metrics-en.tex: \\erstiles{+15}{points of conviction,\\newline 2SLS (SE 3)}{0.882}{$p$-value\\newline at $K=1$}{0.013}{$p$-value\\newline at $K=0.4$}"
+        }
+      ],
+      "target": {
+        "end": 7324,
+        "quote": "0.4",
+        "start": 7321
+      },
+      "unit": "literal",
+      "unit_target": {
+        "end": 7324,
+        "quote": "",
+        "start": 7324
+      },
+      "value": "0.4"
+    },
+    {
+      "alias": "model_literal_30",
+      "display": {
+        "format": ".0f",
+        "quantity": "model_literal_30"
+      },
+      "id": "model_literal_30-110",
+      "quantity_id": "model_literal_30",
+      "rendered_unit": "",
+      "rendered_value": "30",
+      "sources": [
+        {
+          "document_id": "ispano-vida-2024",
+          "locator": "reading-slides-theory-en.tex: \\definecolor{Orange}{HTML}{CF4A30}"
+        }
+      ],
+      "target": {
+        "end": 7632,
+        "quote": "30",
+        "start": 7630
+      },
+      "unit": "literal",
+      "unit_target": {
+        "end": 7632,
+        "quote": "",
+        "start": 7632
+      },
+      "value": "30"
+    },
+    {
+      "alias": "model_literal_1",
+      "display": {
+        "format": ".0f",
+        "quantity": "model_literal_1"
+      },
+      "id": "model_literal_1-111",
+      "quantity_id": "model_literal_1",
+      "rendered_unit": "",
+      "rendered_value": "1",
+      "sources": [
+        {
+          "document_id": "ispano-vida-2024",
+          "locator": "reading-slides-theory-en.tex: % Model reading deck (English), rubric 1-5, theory variant. Source: Ispano and Vida (2024), ReStud 91(6), 3504-3531."
+        }
+      ],
+      "target": {
+        "end": 7690,
+        "quote": "1",
+        "start": 7689
+      },
+      "unit": "literal",
+      "unit_target": {
+        "end": 7690,
+        "quote": "",
+        "start": 7690
+      },
+      "value": "1"
+    },
+    {
+      "alias": "model_literal_0_4",
+      "display": {
+        "format": ".1f",
+        "quantity": "model_literal_0_4"
+      },
+      "id": "model_literal_0_4-112",
+      "quantity_id": "model_literal_0_4",
+      "rendered_unit": "",
+      "rendered_value": "0.4",
+      "sources": [
+        {
+          "document_id": "frandsen-lefgren-leslie-2023",
+          "locator": "reading-slides-metrics-en.tex: \\erstiles{+15}{points of conviction,\\newline 2SLS (SE 3)}{0.882}{$p$-value\\newline at $K=1$}{0.013}{$p$-value\\newline at $K=0.4$}"
+        }
+      ],
+      "target": {
+        "end": 7713,
+        "quote": "0.4",
+        "start": 7710
+      },
+      "unit": "literal",
+      "unit_target": {
+        "end": 7713,
+        "quote": "",
+        "start": 7713
       },
       "value": "0.4"
     }
@@ -3868,9 +4013,9 @@
   "schema": "ers-scalar-trace-v1",
   "specification": {
     "path": "skills/econ-writing/references/models/quantities.json",
-    "sha256": "3d680a8708d09ee596eda7affb76e1e9614f6d1de598d7f06543154a186e9166"
+    "sha256": "eb4549511a9f80cabe90b94699b8fec5c4b6f22f70ee1f6bebdd933dc5b232ef"
   },
   "template": {
-    "sha256": "774fbc8cf0b764a775482974a80d4572440a6dbfdc8b9924954e7a1b6f3b1880"
+    "sha256": "37f573becfe762a27777d515bc50347b078b216a461bb6070ba7e745d7446680"
   }
 }

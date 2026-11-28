@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Inventory regulated prose and tighten the per-file baseline."""
+"""Inventory regulated prose and fail on any flagged expression in changed files."""
 import argparse
 import ast
 import csv
 from collections import Counter, defaultdict
 from bisect import bisect_right
 from difflib import SequenceMatcher
-from contextlib import nullcontext
 from functools import lru_cache
 import io
 import json
@@ -20,11 +19,9 @@ import tokenize
 import yaml
 
 import slop
-import state
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BASELINE = ROOT / 'quality/regulated_prose_baseline.json'
 TEXT = {'.md', '.qmd', '.tex', '.txt'}
 VENDORED_DIRS = {'third_party', 'vendor', 'vendored'}
 REGISTRY_FIELDS = {'description', 'guidance'}
@@ -58,10 +55,6 @@ def tracked_paths(*areas):
 
 def inventory_paths():
     for path in tracked_paths('AGENTS.md', 'runtime', 'skills', 'harness', 'docs', 'registry'):
-        if path.parts[0] == 'skills' and path.parts[1] in {'econ-knowledge', 'econ-design', 'econ-data', 'econ-review', 'project-work'}:
-            continue
-        if path.parts[0] == 'docs':
-            continue
         area = path.parts[0]
         direct = len(path.parts) == 2
         suffix = path.suffix.lower()
@@ -145,6 +138,19 @@ def lexicon_policy():
     return json.loads((ROOT / 'quality/slop_rules.json').read_text(encoding='utf-8'))
 
 
+def scan_prose(prose, policy=None):
+    """Return the (line, rule, text, context) of every flag-action match; the check fails on any."""
+    policy = lexicon_policy() if policy is None else policy
+    matches = []
+    for rule, match in slop.prose_matches(prose, policy, 'flag'):
+        start, end = slop.match_span(rule, match)
+        start_line = prose.rfind('\n', 0, start) + 1
+        end_line = prose.find('\n', end)
+        context = prose[start_line:end_line if end_line >= 0 else len(prose)]
+        matches.append((slop.line_number(prose, start), rule['id'], prose[start:end], context))
+    return matches
+
+
 def scan_file(path):
     policy = lexicon_policy()
     cache = {}
@@ -152,14 +158,7 @@ def scan_file(path):
     source = (ROOT / path).read_text(encoding='utf-8')
     for location, prose in prose_sources(path, source):
         if prose not in cache:
-            matches = []
-            for rule, match in slop.prose_matches(prose, policy, 'flag'):
-                start, end = slop.match_span(rule, match)
-                start_line = prose.rfind('\n', 0, start) + 1
-                end_line = prose.find('\n', end)
-                context = prose[start_line:end_line if end_line >= 0 else len(prose)]
-                matches.append((slop.line_number(prose, start), rule['id'], prose[start:end], context))
-            cache[prose] = matches
+            cache[prose] = scan_prose(prose, policy)
         for line, rule, match, context in cache[prose]:
             where = location + line - 1 if isinstance(location, int) else location
             findings.append({'at': where, 'rule': rule, 'text': match, 'context': context})
@@ -167,8 +166,20 @@ def scan_file(path):
     return path.as_posix(), findings
 
 
-def inventory():
-    paths = list(inventory_paths())
+def changed_paths():
+    """Paths changed relative to HEAD (staged or not) plus untracked files."""
+    names = set()
+    for args in (('diff', '--name-only', '--relative', '--no-renames', '-z', 'HEAD', '--'),
+                 ('ls-files', '--others', '--exclude-standard', '-z')):
+        out = subprocess.check_output(['git', *args], cwd=ROOT).decode()
+        names.update(name for name in out.split('\0') if name)
+    return {Path(name) for name in names}
+
+
+def inventory(only=None):
+    paths = [path for path in inventory_paths() if only is None or path in only]
+    if not paths:
+        return
     with ProcessPoolExecutor(max_workers=min(len(paths), os.cpu_count() or 4)) as pool:
         yield from pool.map(scan_file, paths, chunksize=8)
 
@@ -551,9 +562,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--hits', action='store_true', help='List the rule, expression and location for each flag')
-    mode.add_argument('--check', action='store_true', help='Check the saved per-file ceilings')
+    mode.add_argument('--check', action='store_true',
+                      help='Fail on any flag in files changed relative to HEAD and untracked prose files')
+    mode.add_argument('--all', action='store_true', help='Fail on any flag across the full regulated set')
     mode.add_argument('--check-calques', action='store_true', help='Enforce a ceiling of zero Japanese calques per file')
-    mode.add_argument('--update', action='store_true', help='Record current counts, subject to saved ceilings')
     mode.add_argument('--compare-deliverables', nargs=2, type=Path, metavar=('OLD', 'NEW'))
     parser.add_argument('--genre')
     parser.add_argument('--profile')
@@ -575,23 +587,16 @@ def main():
         print(f'Japanese calques: 0 flags across {len(calques)} files with Japanese text (ceiling: 0)')
         return 0
 
-    findings = dict(inventory())
+    findings = dict(inventory(changed_paths() if args.check else None))
     counts = {path: len(hits) for path, hits in findings.items()}
-    if not (args.check or args.update):
+    if not (args.check or args.all):
         print(json.dumps(findings if args.hits else counts, ensure_ascii=False, indent=2))
         return 0
-
-    lock = state.locked(ROOT / '.cache/regulated-prose/baseline.json') if args.update else nullcontext()
-    with lock:
-        if args.check or BASELINE.exists():
-            saved = json.loads(BASELINE.read_text(encoding='utf-8'))
-            increases = exceeds_ceilings(counts, saved['counts'])
-            if increases:
-                parser.exit(1, 'Regulated prose increased:\n' + '\n'.join(increases) + '\n')
-        if args.update:
-            baseline = {'counts': {path: count for path, count in counts.items() if count}}
-            state.save(BASELINE, baseline)
-    print(f'Regulated prose: {sum(counts.values())} flags across {len(counts)} files')
+    flagged = {path: hits for path, hits in findings.items() if hits}
+    if flagged:
+        lines = [f"{path}:{hit['at']}: {hit['rule']}: {hit['text']}" for path, hits in flagged.items() for hit in hits]
+        parser.exit(1, 'Regulated prose flagged:\n' + '\n'.join(lines) + '\n')
+    print(f'Regulated prose: 0 flags across {len(counts)} files')
     return 0
 
 

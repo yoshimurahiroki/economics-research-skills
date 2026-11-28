@@ -52,7 +52,7 @@
 
 \begin{abstract}
 % ers-slot {"slot":"abstract","primary_message_id":"abstract","message_role":"answer","exhibit_ids":[],"quantities":[{"id":"incarceration_kept","role":"summary"},{"id":"incarceration_removed","role":"summary"},{"id":"mvpf","role":"summary"}]}
-We estimate the effects of SSI removal using the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Public savings from cutting welfare for disadvantaged youth require those youth to replace the lost income legally. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.
+We estimate the effects of SSI removal using the 1996 welfare reform, which required youth receiving Supplemental Security Income (SSI) who turned 18 after August 22, 1996 to pass an adult eligibility review and gave the earlier birthdays the prior transition rules. A regression discontinuity design at this birthday cutoff, applied to Social Security records linked to administrative criminal records, shows that losing SSI at 18 raises criminal charges by 20 percent over the next two decades. Charges for income-generating offenses rise by 60 percent, and the annual likelihood of incarceration rises from 4.7 percent to 7.6 percent. The response persists after the gap in benefit receipt closes. Cutting welfare for disadvantaged youth saves public money when the youth replace the lost income legally. Police, court, and incarceration costs offset 84 percent of the fiscal savings from removal, and the marginal value of public funds of youth SSI is 5.6.
 \end{abstract}
 
 \begin{keyword}
@@ -81,13 +81,13 @@ The identifying variation comes from the 1996 welfare reform. Youth whose 18th b
 
 % ers-move {"slot":"intro_findings","primary_message_id":"intro_findings","message_role":"answer","exhibit_ids":[],"quantities":[{"id":"charges_removed","role":"summary"},{"id":"charges_kept","role":"summary"},{"id":"incarceration_kept","role":"summary"},{"id":"incarceration_removed","role":"summary"}]}
 
-We show that removal at 18 raises crime by enough to consume most of the savings. Removed youth face 20 percent more criminal charges over the following two decades, 2.50 per person compared with 2.04 for youth who kept SSI. The increase concentrates in offenses committed for income, such as theft, burglary, fraud, and prostitution, which rise by 60 percent; other charges rise by 10 percent. The annual likelihood of incarceration rises by 60 percent, from 4.7 percent to 7.6 percent, and by 220 percent for women.
+We show that removal at 18 raises crime by enough to consume most of the savings. Removed youth face 20 percent more criminal charges over the following two decades, 2.50 per person compared with 2.04 for youth who stayed on SSI. The increase concentrates in offenses committed for income, such as theft, burglary, fraud, and prostitution, which rise by 60 percent; non-income charges rise by 10 percent. The annual likelihood of incarceration rises by 60 percent, from 4.7 percent to 7.6 percent, and by 220 percent for women.
 
 % ers-move {"slot":"intro_findings","primary_message_id":"intro_findings","message_role":"answer","exhibit_ids":[],"quantities":[{"id":"illicit_income_charge_change","role":"summary"},{"id":"steady_employment_change","role":"summary"},{"id":"early_income_crime_gap","role":"summary"},{"id":"late_income_crime_gap","role":"summary"},{"id":"gross_saving","role":"summary"},{"id":"enforcement_cost","role":"main"},{"id":"net_government_saving","role":"summary"},{"id":"social_loss","role":"summary"}]}
 
 The crime response exceeds the employment response as youth replace lost income. Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and the probability of steady employment at minimum-wage earnings by 4.4 points. The crime response outlasts the income loss: by 2007--2012 the gap in SSI receipt shrinks to 14 percentage points, while the gap in income-generating charges widens from 3.6 to 5.7 points.
 
-Each removal saves the government \$49,100 and adds \$41,000 in police, court, and incarceration costs; the government keeps \$8,100, and society loses \$77,500 once victim costs count.
+Each removal saves the government \$49,100 and adds \$41,000 in police, court, and incarceration costs; the government nets \$8,100, and society loses \$77,500 once victim costs count.
 
 % ers-move {"slot":"contribution","primary_message_id":"contribution","message_role":"contribution","exhibit_ids":[],"quantities":[]}
 
@@ -106,7 +106,7 @@ Social Security Administration records of SSI receipt and earnings are linked to
 \section{Conceptual Framework}\label{sec:framework}
 % ers-slot {"slot":"model","primary_message_id":"model","message_role":"assumption","exhibit_ids":[],"quantities":[]}
 
-Removal moves crime through four channels with signed predictions. The indirect income effect raises work and lowers crime. The direct income effect lowers income and raises crime committed for income \citep{becker1968}. The incentive effect raises crime because removal makes the benefit cost of incarceration zero. The Medicaid effect raises crime through lost health coverage. Income-generating charges measure the margin driven by the direct income effect; joint employment and crime outcomes separate it from the indirect effect.
+Removal moves crime through four channels with signed predictions. The indirect income effect raises work and lowers crime. The direct income effect lowers income and raises crime committed for income \citep{becker1968}. The incentive effect raises crime because removal makes the benefit cost of incarceration zero. The Medicaid effect raises crime through lost health coverage. Income-generating charges measure the margin driven by the direct income effect. Crime that rises while employment rises shows the direct effect outweighing the indirect effect.
 
 \section{Empirical Strategy}\label{sec:strategy}
 % ers-slot {"slot":"identification","primary_message_id":"identification","message_role":"comparison","exhibit_ids":[],"quantities":[]}
@@ -128,12 +128,12 @@ Table~\ref{tab:main} reports the effects of removal. Charges rise by 20 percent,
 \begin{threeparttable}
 \begin{tabular}{@{}lccc@{}}
 \toprule
- & Kept SSI & Removed & Change \\
+ & Stayed on SSI & Removed & Change \\
  & (1) & (2) & (3) \\
 \midrule
 Criminal charges per person & 2.04 & 2.50 & +20\% \\
 Income-generating charges & & & +60\% \\
-Other charges & & & +10\% \\
+Non-income charges & & & +10\% \\
 Annual incarceration likelihood (\%) & 4.7 & 7.6 & +60\% \\
 \quad Men & 7.2 & 10.8 & +50\% \\
 \quad Women & 0.7 & 2.4 & +220\% \\
@@ -156,16 +156,21 @@ Annual incarceration likelihood (\%) & 4.7 & 7.6 & +60\% \\
     \node[below,font=\small] at (\g+38,0) {\lab};
   }
   \draw (-8,0) -- (304,0);
-  \fill[gray!55] (0,118) rectangle ++(9,9); \node[right,font=\small] at (11,122.5) {Kept SSI};
+  \fill[gray!55] (0,118) rectangle ++(9,9); \node[right,font=\small] at (11,122.5) {Stayed on SSI};
   \fill[Waseda] (90,118) rectangle ++(9,9); \node[right,font=\small] at (101,122.5) {Removed at 18};
 \end{tikzpicture}
 \caption{Annual likelihood of incarceration (percent), ages 18--38}\label{fig:main}
 \end{figure}
 
 \section{Mechanisms}\label{sec:mechanisms}
-% ers-slot {"slot":"mechanism","primary_message_id":"mechanism","message_role":"mechanism","exhibit_ids":["fiscal_ledger"],"quantities":[{"id":"illicit_income_charge_change","role":"main"},{"id":"steady_employment_change","role":"main"},{"id":"early_income_crime_gap","role":"main"},{"id":"late_income_crime_gap","role":"main"},{"id":"ssi_saving","role":"main"},{"id":"medicaid_saving","role":"main"},{"id":"tax_gain","role":"main"},{"id":"gross_saving","role":"main"},{"id":"police_court_cost","role":"main"},{"id":"incarceration_cost","role":"main"},{"id":"net_government_saving","role":"main"},{"id":"victim_cost","role":"main"},{"id":"social_loss","role":"main"}]}
+% ers-slot {"slot":"mechanism","primary_message_id":"mechanism","message_role":"mechanism","exhibit_ids":[],"quantities":[{"id":"illicit_income_charge_change","role":"main"},{"id":"steady_employment_change","role":"main"},{"id":"early_income_crime_gap","role":"main"},{"id":"late_income_crime_gap","role":"main"}]}
 
-Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and of steady employment at minimum-wage earnings by 4.4 points: youth replace lost income through crime twice as often as through work. The gap in income-generating charges grows from 3.6 points in 1997--2001 to 5.7 points in 2007--2012 while the gap in SSI receipt falls from 45 to 14 points; the income loss at removal sets the path of adult crime. Each third of the later effect comes from youth previously charged with income-generating crimes, youth previously charged with other crimes, and youth with a clean charge record and past employment.
+Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and of steady employment at minimum-wage earnings by 4.4 points: youth replace lost income through crime twice as often as through work. The gap in income-generating charges grows from 3.6 points in 1997--2001 to 5.7 points in 2007--2012 while the gap in SSI receipt falls from 45 to 14 points; the income loss at removal sets the path of adult crime. The later effect comes in equal thirds from youth with a prior income-generating charge, youth with a prior non-income charge, and youth with a clean record and past employment.
+
+\section{Fiscal Cost}\label{sec:fiscal}
+% ers-slot {"slot":"consequence","primary_message_id":"consequence","message_role":"consequence","exhibit_ids":["fiscal_ledger"],"quantities":[{"id":"ssi_saving","role":"main"},{"id":"medicaid_saving","role":"main"},{"id":"tax_gain","role":"main"},{"id":"gross_saving","role":"main"},{"id":"police_court_cost","role":"main"},{"id":"incarceration_cost","role":"main"},{"id":"net_government_saving","role":"main"},{"id":"victim_cost","role":"main"},{"id":"social_loss","role":"main"}]}
+
+Table~\ref{tab:ledger} adds the cost of the crime response to the government’s savings. Each removal saves \$37,700 in SSI payments and \$8,400 in Medicaid spending and raises tax revenue by \$3,000, \$49,100 in all. Police and court costs of \$10,800 and incarceration costs of \$30,200 absorb 84 percent of this saving and give the government a net saving of \$8,100. Victim costs of \$85,600 turn the result into a loss to society of \$77,500 per removal.
 
 \begin{table}[t]
 \centering
@@ -193,7 +198,7 @@ Net to society & $-$77,500 \\
 \section{Conclusion}\label{sec:conclusion}
 % ers-slot {"slot":"conclusion","primary_message_id":"conclusion","message_role":"consequence","exhibit_ids":[],"quantities":[{"id":"social_loss","role":"conclusion"},{"id":"mvpf","role":"main"},{"id":"mvpf_with_victims","role":"main"}]}
 
-Table~\ref{tab:ledger} turns the estimates into a fiscal verdict: enforcement costs absorb 84 percent of the savings, and society loses \$77,500 per removal. The marginal value of public funds of youth SSI is 5.6, and 16.1 with victim costs \citep{hendren2020}. Ending removals at the age-18 review delivers \$5.60 to recipients for every dollar of net public cost and lowers incarceration most among Black youth and youth from low-earning families.
+Enforcement costs absorb 84 percent of the savings, and society loses \$77,500 per removal (Table~\ref{tab:ledger}). The marginal value of public funds of youth SSI is 5.6, and 16.1 with victim costs \citep{hendren2020}. Ending removals at the age-18 review delivers \$5.60 to recipients for every dollar of net public cost and lowers incarceration most among Black youth and youth from low-earning families.
 
 \bibliographystyle{ecta-fullname}
 \bibliography{models}

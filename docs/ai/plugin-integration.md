@@ -32,16 +32,16 @@ Consult each destination's project instructions before syncing. Preserve its ins
 
 Record format versions are independent of the plugin release version.
 The paragraph schema defines the persisted writing contracts; a writing bundle
-is a selected projection of a registered manuscript version, not a resumable
-paragraph checkpoint. The reproduction inventory continues to describe the
+is a selected projection of a registered manuscript version; resumption starts
+from a paragraph checkpoint. The reproduction inventory continues to describe the
 files and their hashes in either kind of reproduction package.
 
 | Record family | Version | Read and validate | Resume or transform |
 | --- | --- | --- | --- |
 | Paragraph checkpoint | 0 | `paragraph.py record check` validates the historical same-layout checkpoint with a migration warning. | Migrate into a new version-1 file before resuming or exporting. |
 | Paragraph checkpoint | 1 | Read current and historical version-1 records that satisfy their existing contracts. | Resume under the existing state checks; regenerate selected unit and manuscript output with `record export`. |
-| Writing bundle | 1 | `reproduction.py verify` checks the manifest, inventory, selected body and record. | Receive through `restore --root ROOT` into a separate working record. Do not load the projection as a checkpoint. |
-| Unknown or inconsistent format | Any | Reject an unsupported version or report failed validation. | Do not coerce the record by editing its version or checksum. |
+| Writing bundle | 1 | `reproduction.py verify` checks the manifest, inventory, selected body and record. | Receive through `restore --root ROOT` into a separate working record. A paragraph checkpoint is the resume point. |
+| Unrecognized or inconsistent format | Any | Reject an unsupported version or report failed validation. | Keep the record's version and checksum as the tool wrote them. |
 
 For a version change, record the changed fields, compatibility with old
 readers and writers, necessary transformations and tests in this release
@@ -58,8 +58,8 @@ manuscript versions. Run `record check` on the original, then
 `record migrate --state OLD --output NEW` with a new output path. The
 migration result binds the old and new files by `original_sha256` and
 `output_sha256`; validate the new file and compare the preserved original
-hash before using it. Never repair a corrupt checkpoint by changing its
-saved checksum. See the
+hash before using it. Repair a corrupt checkpoint by migration and keep its
+saved checksum as written. See the
 [paper workflow](../../skills/econ-writing/references/paper-workflow.md#regenerate-manuscript-and-record)
 for the operation and the [paragraph schema](../../harness/paragraph.schema.json)
 for the `WritingCheckpoint` (current schema), `WritingBundleRecord`,
@@ -71,7 +71,7 @@ for the `WritingCheckpoint` (current schema), `WritingBundleRecord`,
 | --- | --- | --- |
 | Paragraph 0 → 1 | Current checkpoint envelope and its explicit same-layout legacy conversion. | Migration to a distinct copy; original bytes and manuscript history remain intact. |
 | Paragraph 1 (W1–W6) | Versioned requirements, designs, manuscript and unit history, editorial review and final check evidence; projected Markdown, Quarto, LaTeX and JSONL output. | Existing version-1 records remain valid when additions are absent and their applicable contracts hold. |
-| Writing bundle 1 (W7) | Select a registered document revision, authorized paragraph projection and permitted evidence references and attachments; receive with distinct origin and reuse permissions. | New record family; no change to the existing reproduction inventory and no conversion of received text to a private author checkpoint. |
+| Writing bundle 1 (W7) | Select a registered document revision, authorized paragraph projection and permitted evidence references and attachments; receive with distinct origin and reuse permissions. | New record family; the existing reproduction inventory stays as it is, and received text stays out of private author checkpoints. |
 
 Before distribution, run the writing-record compatibility test in
 `harness/tests/test_writing_record_compatibility.py` along with the existing

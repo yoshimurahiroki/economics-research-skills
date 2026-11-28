@@ -1,4 +1,3 @@
-% In every genre, give a Japanese prose sentence its reason, size or condition in one clause or move parallel items into a bullet list when the sentence has a numeral count of zero and either has at most 20 characters and ends in a predicate or has at most 40 characters and uses a labelled copula.
 % !TEX program = lualatex
 % Model reading deck (Japanese), rubric 1-5, metrics variant. Source: Frandsen, Lefgren and Leslie (2023), AER 113(1), 253-277.
 % ERS: econ-literature (saved passages) -> econ-writing reading deck, econometrics type -> harness/slop.py fix
@@ -95,7 +94,7 @@
 % ers-slot {"slot":"economic_importance","primary_message_id":"economic_importance","message_role":"motivation","exhibit_ids":[],"quantities":[],"supporting_slots":["policy_importance","case_selection"]}
   \begin{itemize}
     \item 無作為な割当ては裁判官の効果を識別する
-    \item 処置効果には除外制約と単調性も要る
+    \item 除外制約と単調性が処置効果を識別する
     \item 既存の検定は効果一定か既知の順序を課す
   \end{itemize}
 \end{frame}
@@ -122,7 +121,7 @@
 % ers-slot {"slot":"asymptotics","primary_message_id":"asymptotics","message_role":"assumption","exhibit_ids":["judge_iv_restriction"],"quantities":[]}
   \vspace{6bp}
   \[ E[Y_i\mid J_i=j,X_i=x]=\varphi_x(p_{j,x}) \]
-  $i$ は事件、$Y_i$ は帰結、$J_i$ は担当裁判官、$X_i$ は割当前の属性、$E$ は期待値を指す。$p_{j,x}$ は裁判官 $j$ と属性 $x$ の組の勾留率、$\varphi_x$ は勾留率から平均の帰結を求める関数である。
+  $i$ は事件、$Y_i$ は帰結、$J_i$ は担当裁判官、$X_i$ は割当前の属性、$E$ は期待値を指す。$p_{j,x}$ は裁判官 $j$ と属性 $x$ の組の勾留率、$\varphi_x$ は勾留率から平均の帰結を求める関数で、傾きの絶対値は $K$ 以下である。
 \end{frame}
 
 \begin{frame}{理論的性質：検定は漸近サイズを保つ}
@@ -147,13 +146,15 @@
   \vspace{24bp}
   \erstiles{+15}{有罪率，2SLS\newline （標準誤差3）}{0.882}{$K=1$ での\newline $p$ 値}{0.013}{$K=0.4$ での\newline $p$ 値}
 
-勾留で有罪判決が増える。効果の上限を狭めると検定は棄却する。
+$K$ が小さいほど、勾留率に伴う帰結の変化への制約は強い。$K=1$ ではデータが制約と整合し、$K=0.4$ では矛盾する。
 \end{frame}
 
 \begin{frame}{実務：担当件数を示し傾きの上限の根拠を述べる}
 % ers-slot {"slot":"practice","primary_message_id":"practice","message_role":"consequence","exhibit_ids":[],"quantities":[]}
 \begin{itemize}
-  \item 件数を報告し，$K$ の根拠とサブグループ別の第一段階を示す
+  \item 担当件数を報告する：30件未満では検定が過大に棄却する
+    \item $K$ の根拠を述べる：$K=1$ では制約と整合し、$K=0.4$ では矛盾する
+    \item サブグループごとの第一段階を示す
   \end{itemize}
 \end{frame}
 

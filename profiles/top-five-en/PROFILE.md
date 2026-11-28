@@ -24,12 +24,12 @@ Form conventions for English research documents and slides. [WRITING](../../runt
 ## 4. Tables
 
 - Give tables numbered titles, outcome labels, aligned decimals and labelled panels. Regression tables show coefficients, standard errors, observations and specifications. Column headers identify the estimator and standard-error type from saved specifications.
-- Apply the outlet’s settings for orientation, columns and marks for included specifications.
+- Apply the outlet’s settings for orientation, columns and marks for the specifications shown.
 
 ## 5. Figures
 
 - Numbered noun-phrase title, axes with quantity and unit, legend in series order. Intervals labelled by saved level and method.
-- Colour-blind-safe colours with distinct markers; vector PDF, panels a/b/c, common scales for comparisons.
+- Colour-blind-safe colours and a marker shape for each series; vector PDF, panels a/b/c, common scales for comparisons.
 
 ## 6. Citations and references
 
@@ -39,11 +39,10 @@ Form conventions for English research documents and slides. [WRITING](../../runt
 ## 7. Layout
 
 - Papers use `tex/paper`, econsocart and LuaLaTeX. Follow the outlet’s settings for exhibit placement. Use appendices A/B/C, equations (A.1), tables A1 and figures A1.
-- Slides use `tex/slides`, 16:9, 960 × 540 pt, metropolis and Waseda colours. Set body text, tables and captions at 28 pt, headings at 32 pt and the title at 40 pt. Put page numbers at the lower right. Use the [genre registry’s `label_message` form](../../registry/genre_structures.json) for body frames, with `: ` between the function label and the concrete message.
+- Slides use `tex/slides`, 16:9, metropolis and Waseda colours. Type sizes and the body-frame title form follow [S2](../../skills/econ-writing/references/artifact-writing.md#s2-compose-slides) and [S3](../../skills/econ-writing/references/artifact-writing.md#s3-type-sizes-and-templates) of artifact writing.
 
 ## 8. Genres
 
 - [Papers](../../skills/econ-writing/references/paper-workflow.md), [talks and materials](../../skills/econ-writing/references/artifact-writing.md), [proposals and pre-analysis plans](../../skills/econ-writing/references/proposals.md).
-- Referee responses: comment, response, exact changed location. Briefs: conclusion and magnitude, evidence, mechanism, action.
 - Choose an English model by use and research type from the [model index](../../skills/econ-writing/references/models/README.md).
-- Use the registry defaults for reading materials, policy memos, meetings and public columns. Use everyday language in public columns.
+- Use the registry defaults for reading materials, policy memos, meetings and public columns. Write public columns in everyday language.

@@ -23,7 +23,7 @@ class ClosureTests(unittest.TestCase):
         patch.object(cache, 'STORE', self.root / '.cache/steps').start()
         patch.object(cache, 'external_inputs', return_value=set()).start()
         patch.dict(os.environ, {'CHECK_PY': 'python3', 'CHECK_FULL': '', 'CHECK_RUN': 'first'}).start()
-        patch.dict(cache.ALL, {'sample': ('{PY} harness/tests/test_sample.py', 'closure', 'harness/tests')}).start()
+        patch.dict(cache.STEPS, {'sample': ('{PY} harness/tests/test_sample.py', 'closure', 'harness/tests')}).start()
         patch.dict(cache.EXTRA, {'sample': ('harness/tests', 'fixtures')}).start()
         self.write('pixi.lock', 'locked\n')
         self.write('pyproject.toml', '[project]\n')
@@ -78,7 +78,7 @@ class ClosureTests(unittest.TestCase):
         self.write('pixi.lock', 'changed\n')
         self.assertNotEqual(base, self.fp())
         base = self.fp()
-        with patch.dict(cache.ALL, {'sample': ('{PY} -I harness/tests/test_sample.py', 'closure', 'harness/tests')}):
+        with patch.dict(cache.STEPS, {'sample': ('{PY} -I harness/tests/test_sample.py', 'closure', 'harness/tests')}):
             self.assertNotEqual(base, self.fp())
 
     def test_receipt_and_full_mode(self):
@@ -108,31 +108,49 @@ class ClosureTests(unittest.TestCase):
         self.assertFalse(cache.affected('sample', {'unrelated.md'}, cache.Inputs()))
         receipt = cache.STORE / 'sample.json'
         original = receipt.read_bytes()
-        with patch.object(cache, 'WARM_NAMES', ['sample']), redirect_stdout(io.StringIO()) as out:
+        with patch.dict(cache.STEPS, {'sample': cache.STEPS['sample']}, clear=True), redirect_stdout(io.StringIO()) as out:
             cache.plan({'unrelated.md'})
         self.assertIn('reuse sample', out.getvalue())
         self.assertEqual(original, receipt.read_bytes())
 
     def test_failed_or_changed_stage_never_saves(self):
-        with patch.dict(cache.STEPS, {'sample': cache.ALL['sample']}, clear=True):
-            with patch.object(cache, 'run', return_value=('sample', 7, 1.0)):
+        with patch.dict(cache.STEPS, {'sample': cache.STEPS['sample']}, clear=True):
+            with patch.object(cache, 'run', return_value=('sample', 7, 1.0, 'first failure\n')), \
+                    redirect_stdout(io.StringIO()) as out:
                 self.assertEqual(cache.run_misses(), 7)
                 self.assertFalse(cache.record('sample'))
+            # The first failure prints its own log, with the line the promotion counter parses.
+            self.assertIn('check_cache: running sample: python3 harness/tests/test_sample.py', out.getvalue())
+            self.assertIn('first failure', out.getvalue())
+
             def change(name):
                 self.write('fixtures/example.csv', 'changed during execution')
-                return name, 0, 1.0
+                return name, 0, 1.0, ''
             with patch.object(cache, 'run', side_effect=change):
                 self.assertEqual(cache.run_misses(), 1)
                 self.assertFalse(cache.record('sample'))
-            with patch.object(cache, 'run', return_value=('sample', 0, 1.0)) as runner:
+            with patch.object(cache, 'run', return_value=('sample', 0, 1.0, '')) as runner:
                 self.assertEqual(cache.run_misses(), 0)
                 self.assertTrue(cache.passed('sample', self.fp()))
                 self.assertEqual(cache.run_misses(), 0)
                 self.assertEqual(runner.call_count, 1)
             with patch.dict(os.environ, {'CHECK_FULL': '1', 'CHECK_RUN': 'new'}), \
-                    patch.object(cache, 'run', return_value=('sample', 7, 1.0)):
+                    patch.object(cache, 'run', return_value=('sample', 7, 1.0, 'again\n')):
                 self.assertEqual(cache.run_misses(), 7)
                 self.assertFalse(cache.record('sample'))
+
+    def test_first_failure_stops_the_queue(self):
+        steps = {name: ('{PY} ' + name, 'tree', None) for name in ('one', 'two', 'three')}
+        started = []
+
+        def fail_first(name):
+            started.append(name)
+            return name, 5, 1.0, name + ' log\n'
+        with patch.dict(cache.STEPS, steps, clear=True), patch.object(cache, 'run', side_effect=fail_first), \
+                redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(cache.run_misses(workers=1), 5)
+        self.assertEqual(len(started), 1)
+        self.assertEqual(out.getvalue().count(' log'), 1)
 
     def test_external_file_change(self):
         external = self.write('.cache/model.json', 'old')
@@ -159,6 +177,35 @@ class ClosureTests(unittest.TestCase):
             self.write(cache.PROJECT, '{"profiles":{"demo":{"stages":["first"]}},"stages":[{"id":"first","inputs":["unrelated.md"]}]}')
             self.assertNotEqual(base, self.fp())
             self.assertIn(self.root / 'unrelated.md', cache.Inputs().paths('sample'))
+
+    def test_directory_strings_are_not_expanded_and_prose_rules_are_skipped(self):
+        self.write('harness/tests/test_sample.py',
+                   "ROOTS = ('fixtures', 'runtime/WRITING.md', 'notes/data.csv')\n")
+        self.write('runtime/WRITING.md', 'rule\n')
+        self.write('notes/data.csv', 'x\n')
+        with patch.dict(cache.EXTRA, {'sample': ('harness/tests',)}):
+            base = self.fp()
+            self.write('fixtures/example.csv', 'changed\n')
+            self.assertEqual(base, self.fp())
+            self.write('notes/data.csv', 'y\n')
+            self.assertNotEqual(base, self.fp())
+            base = self.fp()
+            self.write('runtime/WRITING.md', 'new rule\n')
+            self.assertNotEqual(base, self.fp())
+            with patch.object(cache, 'PROSE_FREE', {'sample'}):
+                base = self.fp()
+                self.write('runtime/WRITING.md', 'newer rule\n')
+                self.assertEqual(base, self.fp())
+                self.write('notes/data.csv', 'z\n')
+                self.assertNotEqual(base, self.fp())
+
+    def test_changed_files_enter_the_fingerprint(self):
+        self.write('harness/tests/test_sample.py', 'VALUE = 1\n')
+        with patch.object(cache, 'CHANGED', {'sample'}), \
+                patch.object(cache.Inputs, 'changed', return_value={self.root / 'unrelated.md'}):
+            base = self.fp()
+            self.write('unrelated.md', 'edited\n')
+            self.assertNotEqual(base, self.fp())
 
 
 if __name__ == '__main__':

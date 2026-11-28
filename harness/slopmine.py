@@ -289,7 +289,9 @@ def _ratio(numerator, denominator):
 def _candidate_locations(report):
     result = defaultdict(list)
     for hit in report['candidates']:
-        result[hit['rule_id']].append([hit['raw_start'], hit['raw_end']])
+        # A span matched by several rules is one finding; its breakdown lists every rule.
+        for rule_id in sorted({row['rule_id'] for row in hit.get('breakdown', ())} | {hit['rule_id']}):
+            result[rule_id].append([hit['raw_start'], hit['raw_end']])
     return dict(result)
 
 

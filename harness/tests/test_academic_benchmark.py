@@ -226,6 +226,7 @@ class AcademicBenchmarkTests(unittest.TestCase):
             result = slopmine.ai_corpus_reference(self.new)
         self.assertEqual(result['documents_by_split'], {'train': 1, 'heldout': 1})
         self.assertFalse(result['applied'])
+        self.assertTrue(miner.call_args_list)
         self.assertTrue(all(call.args[1] == docs[:1] for call in miner.call_args_list))
         self.assertNotIn('private', json.dumps(result))
 

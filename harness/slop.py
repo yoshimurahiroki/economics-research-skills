@@ -3283,7 +3283,7 @@ def academic_japanese(view, policy=None, *, genre=None, profile=None, required_h
     negative, paragraph_negatives, paragraph_units = [], Counter(), Counter()
     # Index exact previous occurrences and definition evidence by visible
     # sentence, not hidden source. No dictionary entry is automatically added.
-    indexed_words, seen_topics, recap_index = {}, set(), {}
+    seen_topics, recap_index = set(), {}
     visible_prior = []
     last_block_index = -1
     definition_text = [(u['text'], u) for u in units]
@@ -3295,7 +3295,6 @@ def academic_japanese(view, policy=None, *, genre=None, profile=None, required_h
         question = previous and bool(re.search(r'[？?]|(?:か|でしょうか)[。．]$', previous['text']))
         list_reason = context_rule(u)
         paragraph_units[bi] += 1
-        words_here = words(text)
         if bi != last_block_index:
             visible_prior.extend(b['display'] for b in blocks[last_block_index+1:bi] if b['kind']=='heading')
             last_block_index = bi
@@ -3399,30 +3398,6 @@ def academic_japanese(view, policy=None, *, genre=None, profile=None, required_h
                 why = list_reason or ('prior-agent-or-object' if prior and re.search(r'[をはが]',prior['text']) else None)
                 at('ja-bare-verb-chain',u,exclusion=why)
 
-        # Noun repetitions: track concrete occurrences and possible antecedents
-        # in this and the directly preceding sentence, never replace with it.
-        ns = nouns(words_here)
-        previous_ns = indexed_words.get(i-1,[]) if prior else []
-        occurrences = {}
-        for word,a,b in ns:
-            occurrences.setdefault(word,[]).append((u,a,b))
-        for word,a,b in previous_ns:
-            if word in occurrences:
-                occurrences[word].insert(0,(prior,a,b))
-        for word, refs in occurrences.items():
-            if len(refs)<2:
-                continue
-            technical = (bool(JA_TECH_NOUN.search(word)) or any(e['term']==word for e in protected_terms)
-                         or bool(re.search(r'処置群|対照群', text) and re.search(r'平均|合計|分散|比率|割合|件数|人数', word)
-                                 and '処置群' in text and '対照群' in text)
-                         or bool('名目'+word in text and '実質'+word in text))
-            antecedents = sorted({n for n,_,_ in previous_ns + ns})
-            at('ja-noun-repetition',u,refs[-1][1],refs[-1][2],
-               exclusion='necessary-technical-term' if technical else None,
-               noun=word, occurrences=[evidence(v,a,b) for v,a,b in refs],
-               antecedent_candidates=antecedents, unique_antecedent=len(antecedents)==1,
-               pronoun_allowed=False)
-        indexed_words[i] = ns
         if commas:
             first = text[:commas[0].start()]
             after = text[commas[0].end():]
@@ -3452,7 +3427,7 @@ def academic_japanese(view, policy=None, *, genre=None, profile=None, required_h
                    else 'defined-before-use' if definition and definition['start']<=u['start'] else None)
             at('ja-first-topic',u,*m.span(1),exclusion=why,term=word,definition_position=definition,
                definition_ref=entry.get('definition_ref') if entry else None)
-        seen_topics.update(word for word,_,_ in ns)
+        seen_topics.update(word for word,_,_ in nouns(words(text)))
         visible_prior.append(text)
         echo = re.search(r'([一-龠々ァ-ヶー]{2,})は[、，]?(.*?)(?:である|です|だ)[。．]?$',text)
         if echo and echo[2].endswith(echo[1]):
@@ -3539,6 +3514,38 @@ def review_input_path(name, root, libraries=()):
                 raise ValueError('review input is not a regular file')
             return target
     raise ValueError('review input outside authorized manuscripts or in a hidden/settings path')
+
+
+SEVERITY_ORDER = {'error': 0, 'warn': 1, 'info': 2}
+
+
+def merge_same_span(hits):
+    """One finding per span: rules matching the same span are listed in `breakdown`.
+
+    The most severe rule leads and keeps its own fields and suggested edit; a
+    static rewrite carried by another rule of the span is kept when the lead has none.
+    """
+    groups = {}
+    for hit in hits:
+        groups.setdefault((hit['start'], hit['end']), []).append(hit)
+    merged = []
+    for group in groups.values():
+        if len(group) == 1:
+            merged.append(group[0])
+            continue
+        lead = min(group, key=lambda h: (SEVERITY_ORDER[h['severity']], h.get('suggested_edit') is None,
+                                         h['rule_id'], h['action']))
+        extra = {}
+        if lead.get('suggested_edit') is None:
+            donor = next((h for h in group if h.get('suggested_edit') is not None), None)
+            if donor is not None:
+                extra['suggested_edit'] = donor['suggested_edit']
+        extra['breakdown'] = [{'rule_id': h['rule_id'], 'action': h['action'], 'severity': h['severity'],
+                               'candidate_id': h['candidate_id'], 'reason': h['reason'],
+                               **({'suggested_edit': h['suggested_edit']} if h.get('suggested_edit') is not None else {})}
+                              for h in sorted(group, key=lambda h: (h['rule_id'], h['action']))]
+        merged.append({**lead, **extra})
+    return merged
 
 
 def review_report(raw, path, project, *, genre=None, profile=None, field=None, policy=None,
@@ -3640,7 +3647,8 @@ def review_report(raw, path, project, *, genre=None, profile=None, field=None, p
         candidate(hit['rule_id'], hit['action'], hit['start'], hit['end'], 'academic-japanese', **details)
 
     native = native_style_metrics(source, genre=structure['genre']['genre'])
-    hits = sorted(candidates.values(), key=lambda hit: (hit['start'], hit['end'], hit['rule_id'], hit['action']))
+    hits = merge_same_span(sorted(candidates.values(),
+                                  key=lambda hit: (hit['start'], hit['end'], hit['rule_id'], hit['action'])))
 
     def positioned(rows):
         return [{**row, **view.location(row['start'], row['end'])} if 'start' in row and 'end' in row else row

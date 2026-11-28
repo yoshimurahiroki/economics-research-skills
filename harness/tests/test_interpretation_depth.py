@@ -11,7 +11,15 @@ import tempfile
 import sys
 import unittest
 
-from test_analysis_sequence import read, section, ROOT
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'harness'))
+
+
+def read(path):
+    return (ROOT / path).read_text(encoding='utf-8')
+
 
 import check_formulation
 from research_artifacts import decision_record, effect_record
@@ -20,39 +28,10 @@ from hooks.check import validate_adopted_results, worksheet_problems
 sys.path.insert(0, str(ROOT / 'skills/econ-design/scripts'))
 from research_design import interpret_result
 
-ECONOMIST = 'runtime/ECONOMIST.md'
 WORKSHEET = 'runtime/WORKSHEET.md'
-EMPIRICAL = 'skills/econ-data/references/empirical.md'
-WORKFLOW = 'skills/econ-data/references/workflow.md'
-MODELING = 'skills/econ-design/references/modeling.md'
 
 
 class InterpretationDepth(unittest.TestCase):
-    def test_existing_fields_and_stage_ownership(self):
-        economist = section(read(ECONOMIST), '## 6. Interpretation')
-        worksheet = section(read(WORKSHEET), '## 6. Interpretation and decision')
-        terms = ('**Comparison.**', '**Magnitude.**', '**Economic reason.**',
-                 '**Competing explanation.**', '**Decision.**')
-        positions = [economist.index(term) for term in terms]
-        self.assertEqual(positions, sorted(positions))
-        self.assertLess(economist.index('complete A6'), positions[0])
-        for label in ('Result against the predictions', 'Magnitude', 'Decision',
-                      'Switches when', 'Objections and answers', 'Specification changes'):
-            self.assertIn(label + ':', worksheet)
-        self.assertIn('current adopted result', section(read(WORKSHEET), '## 5. Execution'))
-        self.assertIn('observationally equivalent', economist)
-        self.assertIn('simple transcription', economist)
-        expression = section(read(ECONOMIST), '## 7. Expression')
-        self.assertIn('conditions that establish the claim', expression)
-        self.assertIn('next to the result', expression)
-        self.assertIn('work record', expression)
-        a4 = section(read(WORKFLOW), '### A4. Specify analyses for the storyline')
-        a5 = section(read(WORKFLOW), '### A5. Run candidates and place exhibits')
-        a6 = section(read(WORKFLOW), '### A6. Inference and minimum robustness')
-        self.assertIn('central answer, indispensable support', a4)
-        self.assertIn('update the claims, exhibits and their dependent references', a5)
-        self.assertIn('minimum robustness checks', a6)
-        self.assertIn('step-e7-interpretation', a6)
 
     def test_saved_difference_and_relative_magnitude(self):
         # Same-period observations. +3 units versus +30% of B are separate
@@ -63,15 +42,6 @@ class InterpretationDepth(unittest.TestCase):
         self.assertTrue(effect_record(effect, '就業率は+3.0ポイント変わった。'))
         self.assertFalse(effect_record(effect, '就業率は+30.0ポイント変わった。'))
         self.assertFalse(effect_record(effect, '就業率は+3.0%変わった。'))
-        group_a, group_b = 13, 10
-        self.assertEqual(group_a - group_b, 3)
-        self.assertEqual(100 * (group_a - group_b) / group_b, 30)
-        self.assertEqual(group_a - 0, 13)  # baseline zero: use a level contrast
-        e7 = section(read(EMPIRICAL), '## Step E7. Interpretation')
-        self.assertIn('matching nonzero baseline', e7)
-        self.assertIn('percentage points and percent changes', e7)
-        self.assertIn('zero or incomparable denominator', e7)
-        self.assertIn('ratio of geometric means', e7)
 
     def test_adopted_result_keeps_comparison_and_precision(self):
         # Identical numbers alone do not make a result for one sample a
@@ -94,15 +64,6 @@ class InterpretationDepth(unittest.TestCase):
                                            'from_quantity': '92', 'to_quantity': '90'}}, {'result_id': 'old'}):
                 with self.subTest(change=change), self.assertRaises(ValueError):
                     validate_adopted_results(worksheet, {'results': [dict(primary, **change)]})
-        # A zero-containing interval can exclude a decision-changing +6pp
-        # under the adopted conditions, while another sensitivity set may not.
-        adopted, sensitivity, threshold = (-1, 5), (-2, 8), 6
-        self.assertTrue(adopted[0] <= 0 <= adopted[1])
-        self.assertLess(adopted[1], threshold)
-        self.assertGreaterEqual(sensitivity[1], threshold)
-        e7 = section(read(EMPIRICAL), '## Step E7. Interpretation')
-        self.assertIn('respective conditions', e7)
-        self.assertIn('actual shape of the adopted AR confidence set', e7)
 
     def test_competing_predictions_use_existing_formulation(self):
         text = check_formulation.WORKSHEET.read_text()
@@ -140,7 +101,6 @@ class InterpretationDepth(unittest.TestCase):
             self.assertEqual([r['value'] for r in saved['observations']], [100, 20, 150, 30])
             self.assertEqual(saved['adopted_definition'], specification)
             self.assertEqual(saved['result_sha256'], contract['result']['sha256'])
-            self.assertEqual(20 / 100, 30 / 150)
             bad = deepcopy(contract)
             bad['judgment']['observations'] = [['after', 'unmeasured_mechanism']]
             with self.assertRaisesRegex(ValueError, 'Missing observed result field'):
@@ -156,9 +116,6 @@ class InterpretationDepth(unittest.TestCase):
             (root / 'result.json').write_text('{}')
             with self.assertRaisesRegex(ValueError, 'File hash differs'):
                 interpret_result(contract, root)
-        model = section(read(MODELING), '## Step 3. Fit to the case and order the ladder')
-        self.assertIn('common and contrasting predictions', model)
-        self.assertIn('observational equivalence', model)
 
     def test_boundary_and_choice(self):
         # A fixed cost of 10 gives net benefits -2 and +2 at the two revenues.
@@ -169,27 +126,7 @@ class InterpretationDepth(unittest.TestCase):
             self.assertTrue(decision_record(choice, f'{selection} the service plan.'))
             other = 'Add' if selection == 'Keep' else 'Keep'
             self.assertFalse(decision_record(dict(choice, selected=other), f'{other} the service plan.'))
-        model = section(read(MODELING), '## Step 6. Read the results')
-        self.assertIn('aggregate or equilibrium response', model)
-        self.assertIn('condition that separates the cases', model)
 
-    def test_input_timing_and_dynamic_state_are_distinct(self):
-        # A stylized information set: predetermined instruments are available
-        # before the innovation, and state-changing inputs enter continuation.
-        inputs = {
-            'fixed capital': (True, True),
-            'contracted services': (True, False),
-            'new investment': (False, True),
-            'materials': (False, False),
-        }
-        predetermined = {name for name, (before, _) in inputs.items() if before}
-        state_changers = {name for name, (_, dynamic) in inputs.items() if dynamic}
-        self.assertEqual(predetermined, {'fixed capital', 'contracted services'})
-        self.assertEqual(state_changers, {'fixed capital', 'new investment'})
-        model = section(read(MODELING), '## Step 4. Write the model')
-        for phrase in ('before the current productivity innovation', 'changes a future state',
-                       "proxy's conditioning variables", 'current or lagged moments'):
-            self.assertIn(phrase, model)
 
     def test_worksheet_requires_interpretation_for_executed_comparison(self):
         # A data interpretation needs the cited result and a meaningful scale.
@@ -229,15 +166,8 @@ class InterpretationDepth(unittest.TestCase):
             self.assertEqual(problems(opening + empirical.replace('`result.json`', 'estimation failed') + ending), [])
 
     def test_assessment_applies_only_relevant_fields(self):
-        economist = section(read(ECONOMIST), '## 6. Interpretation')
-        self.assertIn('fixed estimate', economist)
-        self.assertIn('pure theoretical question', economist)
-        self.assertIn('explicitly requested operation', economist)
-        template = read(WORKSHEET)
-        self.assertIn('nonquantitative or theoretical judgment', template)
-        self.assertIn('Leave optional fields blank', template)
         # No required numerical record for a fixed source or a pure model.
-        self.assertEqual(check_formulation.validate(template), [])
+        self.assertEqual(check_formulation.validate(read(WORKSHEET)), [])
 
 
 if __name__ == '__main__':

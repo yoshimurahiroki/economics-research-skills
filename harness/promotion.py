@@ -113,11 +113,6 @@ def session_for(at, sessions):
 
 
 def sources(root, conduct, sessions, returned):
-    for index, row in enumerate(json_lines(conduct.base_dir() / 'violations.jsonl')):
-        if inside(root, row.get('cwd')) and (key := row.get('rule') or row.get('code')):
-            at = when(row.get('time'))
-            example = row.get('text') or row.get('span') or key
-            yield RULES, key, f'violation:{index + 1}', at, row.get('session_id'), brief(example)
     for row in returned:
         yield RULES, row['key'], row['id'], row['at'], row['session'], row['example']
     for session, turns in read(root / OUTLET_STORE, {}).items():

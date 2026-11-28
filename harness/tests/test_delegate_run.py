@@ -31,6 +31,11 @@ class DelegateRunTest(unittest.TestCase):
             marker = self.root / 'ers' / name
             marker.parent.mkdir(parents=True, exist_ok=True)
             marker.touch()
+        # The runner saves a start and an end snapshot, which need a repository with a commit.
+        repo = self.root / 'ers'
+        for args in (['init', '-q'], ['add', '-A'], ['-c', 'user.name=t', '-c', 'user.email=t@example.com',
+                                                      'commit', '-q', '-m', 'base', '--allow-empty']):
+            subprocess.run(['git', '-C', str(repo), *args], check=True, capture_output=True)
         self.series = self.root / 'series'
         ticket.new_series(self.series)
         self.worker = self.root / 'worker.sh'
@@ -132,9 +137,13 @@ else
     printf 'done\n' > "$dir/reports/$pkg.md"
 fi
 ''')
-        out, _ = self.finish(self.start('run', 'R'))
+        _, err = self.finish(self.start('run', 'R', '--max-attempts', '2'), expected=1)
+        self.assertIn('--restart-reason', err)
+        out, _ = self.finish(self.start('run', 'R', '--max-attempts', '2',
+                                        '--restart-reason', 'worker exited early'))
         self.assertIn('R: done', out)
         self.assertEqual(self.state('R')['attempt'], 2)
+        self.assertIn('restart: worker exited early', self.state('R')['reason'])
         self.assertIn('2,534', (self.series / 'R-attempt-1.log').read_text())
         self.assertEqual((self.series / 'R-seen').read_text(), 'original brief\n')
 
@@ -149,7 +158,9 @@ esac
 ''', {'D': 'R'})
         # An older report does not establish completion of this invocation.
         (self.series / 'reports/R.md').write_text('old report')
-        self.finish(self.start('run', 'R', 'E', 'S', 'W', 'D', '--max', '3'), expected=1)
+        self.finish(self.start('run', 'R', 'E', 'S', 'W', 'D', '--max', '3',
+                                     '--max-attempts', '3', '--restart-reason', 'short exit'),
+                    expected=1)
         self.assertEqual((self.state('R')['state'], self.state('R')['attempt']), ('refused', 1))
         self.assertEqual((self.state('E')['state'], self.state('E')['exit']), ('failed', 7))
         self.assertEqual((self.state('S')['state'], self.state('S')['attempt']), ('refused', 3))
@@ -178,6 +189,47 @@ fi
         self.assertEqual(self.state('S')['state'], 'stalled')
         self.assertFalse(runner.pid_alive(self.state('S')['pid']))
         self.assertEqual(self.state('R')['state'], 'done')
+
+    def test_task_type_effort_and_time_cap(self):
+        self.setup_packages(['A', 'B', 'C'], 'exit 0\n')
+        out, _ = self.finish(self.start('run', 'A:retriever', 'B:reviewer', 'C', '--dry-run'))
+        self.assertIn('A: role retriever, effort low, model host default, time cap 300s', out)
+        self.assertIn('B: role reviewer, effort medium', out)
+        self.assertIn('C: role implementer, effort low, model host default, time cap 600s', out)
+        self.assertEqual(list((self.series / 'status').glob('*.json')), [])
+        _, err = self.finish(self.start('run', 'A', '--dry-run', '--effort', 'high'), expected=1)
+        self.assertIn('--hard-reason', err)
+        out, _ = self.finish(self.start('run', 'A:specialist', '--dry-run', '--effort', 'high',
+                                        '--hard-reason', 'identification choice',
+                                        '--timeout-seconds', '120'))
+        self.assertIn('effort high', out)
+        self.assertIn('time cap 120s', out)
+        self.finish(self.start('run', 'A', '--dry-run', '--effort', 'ultra'), expected=2)
+        env = dict(self.env, ERS_DELEGATE_MODEL_RETRIEVER='small-model')
+        out, _ = self.finish(self.start('run', 'A:retriever', '--dry-run', env=env))
+        self.assertIn('model small-model', out)
+
+    def test_worker_receives_task_type_and_ends_after_report(self):
+        self.setup_packages(['A'], """
+printf '%s %s %s\\n' "$ERS_DELEGATE_ROLE" "$ERS_DELEGATE_EFFORT" "$ERS_DELEGATE_TIMEOUT" \\
+    > "$dir/env-seen"
+printf 'done\\n' > "$dir/reports/$pkg.md"
+sleep 30
+""")
+        self.finish(self.start('run', 'A:retriever', '--report-grace', '0.5'))
+        self.assertEqual((self.series / 'env-seen').read_text(), 'retriever low 300\n')
+        record = self.state('A')
+        self.assertEqual(record['state'], 'done')
+        self.assertIn('report written', record['reason'])
+        self.assertFalse(runner.pid_alive(record['pid']))
+
+    def test_time_cap_ends_worker(self):
+        self.setup_packages(['A'], 'sleep 30\n')
+        self.finish(self.start('run', 'A', '--timeout-seconds', '0.8'), expected=1)
+        record = self.state('A')
+        self.assertEqual(record['state'], 'failed')
+        self.assertIn('time cap of 0.8 seconds', record['reason'])
+        self.assertFalse(runner.pid_alive(record['pid']))
 
     def test_wait_reconciles_abandoned_state(self):
         self.setup_packages(['A'], 'exit 0\n')

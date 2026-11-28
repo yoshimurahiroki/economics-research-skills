@@ -119,6 +119,7 @@ def select_request_route(root, prompt, *, continued=()):
         return [selector, *dict.fromkeys(conditions)]
     if continued:
         return list(continued)
+    prompt = without_denied_statements(data, prompt)
     matches = [row for pattern, row in data.get('request_routes', ())
                if re.search(pattern, prompt, re.I | re.S)]
     owners = {row[0] for row in matches}
@@ -129,6 +130,34 @@ def select_request_route(root, prompt, *, continued=()):
             return [matches[0][0], *dict.fromkeys(cid for row in matches for cid in row[1:])]
         return matches[0]
     return ['econ-workflow'] if boundary or owners else []
+
+
+def without_denied_statements(data, prompt):
+    """Drop a sentence that only denies a kind of request ("これは査読報告ではありません。"); a request sentence stays."""
+    signals = data['request_signals']
+    denied = re.compile(signals['denied_statement'], re.I | re.A)
+    marker = re.compile(signals['request_marker'], re.I | re.A)
+    kept = [sentence for sentence in re.split(r'(?<=[。.!?\n])', prompt)
+            if not (denied.search(sentence) and not marker.search(sentence))]
+    return ''.join(kept).strip() or prompt
+
+
+def purpose_candidates(root, prompt, *, limit=3):
+    """Operations whose economic purpose the request states, one route per operation, in registry priority order."""
+    data = _read_registry(root, 'registry/operations.json')
+    text = without_denied_statements(data, re.sub(r'^\s*\{#econ\}', '', prompt).strip())
+    routes = []
+    for row in data.get('purpose_routes', ()):
+        flags = re.I | re.S | re.A
+        if (all(re.search(pattern, text, flags) for pattern in row['all'])
+                and not any(re.search(pattern, text, flags) for pattern in row['none'])
+                and row['route'][0] not in {r[0] for r in routes}):
+            routes.append(row['route'])
+    return routes[:limit]
+
+
+def default_candidates(root):
+    return [[selector] for selector in _read_registry(root, 'registry/operations.json').get('default_candidates', ())]
 
 
 def resolve_operation(routes, selector, mode=None, *, user_profile=None, project_profile=None, conditions=(),
@@ -286,6 +315,103 @@ def select_reading_sections(routes, manifest, stage, role=None, reader_id=None, 
             ranges[key] = row
     return list(ranges.values())
 
+
+
+def stage_core_headings(delivery, stage, owner):
+    """ECONOMIST headings a reading stage delivers to this owner; None keeps the registry's whole-resource selection."""
+    table = delivery.get('core', {}).get(stage)
+    if table is None:
+        return None
+    group = delivery.get('owner_groups', {}).get(owner, '*')
+    return table.get(group, table.get('*', []))
+
+
+def text_deliverable(delivery, owner, genre, conditions):
+    """A text is the deliverable when the owner is the writing skill or the request names a document genre."""
+    group = delivery.get('owner_groups', {}).get(owner)
+    return group == 'text' or genre not in (None, 'freeform') or 'paper_reading' in conditions
+
+
+def stage_selection(routes, adopted, conditions, stage, *, owner, genre, kernel_delivered=False, restore=False, gated=None):
+    """Bodies one reading stage delivers within the adopted closure.
+
+    The registry's stage map names whole resources. This narrows ECONOMIST to the headings the stage and owner
+    need and WRITING to its common core unless a text is the deliverable; the full text stays one read away.
+    Returns (selection, active rules, kernel omitted).
+    """
+    delivery = routes.get('stage_delivery', {})
+    gated = [] if gated is None else gated
+    refs = select_reading_sections(routes, {'resource_sections': adopted,
+        'selection': {'conditions': list(conditions)}}, stage)
+    kernel_omitted = False
+    if kernel_delivered and not restore:
+        packet = {('core', 'all'), ('prose', 'common-output'), ('prose', 'common-core'),
+                  ('research', 'turn-the-question-into-an-operation')}
+        kept = [row for row in refs if (row['resource_id'], row['section_id']) not in packet]
+        kernel_omitted = len(kept) != len(refs)
+        refs = kept
+    kernel_first = {'core': 0, 'prose': 1}
+    refs = sorted(refs, key=lambda row: kernel_first.get(row['resource_id'], 2))
+    prose_delivery = delivery.get('prose', {})
+    if not text_deliverable(delivery, owner, genre, conditions):
+        prose_core = prose_delivery.get('non_text')
+    else:
+        prose_core = prose_delivery.get('text_entry') if stage == 'entry' else None
+    core_headings = stage_core_headings(delivery, stage, owner)
+    selection, active = {}, []
+    for row in refs:
+        rid = row['resource_id']
+        locator = routes['sections'][rid][row['section_id']]
+        if rid == 'core' and core_headings is not None and locator.get('whole_resource'):
+            narrowed = core_headings
+        elif rid == 'prose' and prose_core is not None:
+            narrowed = prose_core
+        else:
+            narrowed = None
+        if narrowed is not None:
+            if narrowed:
+                known = routes['sections'][rid]
+                narrowed = [known[name].get('heading', name) if name in known else name for name in narrowed]
+                merge_selection(selection, {rid: {'sections': narrowed}})
+        else:
+            merge_selection(selection, {rid: {'whole_resource': True}
+                if locator.get('whole_resource') else {'sections': [locator['heading']]}})
+        active.extend(row['rule_ids'])
+    for rid, gate in delivery.get('conditional', {}).items():
+        if rid in selection and stage in gate['stages'] and not set(gate['conditions']) & set(conditions):
+            known = routes['sections'][rid]
+            kept = [known[name]['heading'] for name in gate['keep'] if 'heading' in known[name]]
+            if kept:
+                selection[rid] = {'sections': kept}
+            else:
+                del selection[rid]
+            if gate.get('notice') == stage:
+                gated.append(rid)
+    active = [rule for rule in dict.fromkeys(active) if routes['rules'][rule]['resource_id'] in selection]
+    return selection, active, kernel_omitted
+
+
+def covered_later(selection, later):
+    """Whether a later stage delivers everything this selection names for the resource."""
+    if later.get('whole_resource'):
+        return True
+    return not selection.get('whole_resource') and set(selection.get('sections', [])) <= set(later.get('sections', []))
+
+
+def defer_entry(routes, adopted, conditions, selection, *, owner, genre):
+    """Entry keeps the common core and the owner skill; a body a later stage delivers in full waits for that stage."""
+    names = set(routes.get('stage_delivery', {}).get('defer_entry', ()))
+    deferred = []
+    for rid in list(selection):
+        if rid not in names or rid == owner:
+            continue
+        for stage in ('contract', 'compose', 'review'):
+            later, _, _ = stage_selection(routes, adopted, conditions, stage, owner=owner, genre=genre)
+            if rid in later and covered_later(selection[rid], later[rid]):
+                deferred.append(rid)
+                del selection[rid]
+                break
+    return deferred
 
 
 def native_index(routes, *, links=False, operation=None, family=None, query=None, all_conditions=False):
@@ -457,26 +583,17 @@ def read_selected(routes, root, selector, *, layout='source', mode=None, conditi
             if not custom_profile.is_absolute():
                 custom_profile = Path(root) / custom_profile
     adopted_rules = list(active)
+    deferred, gated = [], []
     if stage is not None:
-        refs = select_reading_sections(routes, {'resource_sections': selection,
-            'selection': {'conditions': list(conditions)}}, stage)
-        selection = {}
-        active = []
-        if kernel_delivered and not restore:
-            packet = {('core', 'all'), ('prose', 'common-output'),
-                      ('research', 'turn-the-question-into-an-operation')}
-            kept = [row for row in refs
-                    if (row['resource_id'], row['section_id']) not in packet]
-            kernel_omitted = len(kept) != len(refs)
-            refs = kept
-        kernel_first = {'core': 0, 'prose': 1}
-        refs = sorted(refs, key=lambda row: kernel_first.get(row['resource_id'], 2))
-        for row in refs:
-            locator = routes['sections'][row['resource_id']][row['section_id']]
-            merge_selection(selection, {row['resource_id']: {'whole_resource': True}
-                if locator.get('whole_resource') else {'sections': [locator['heading']]}})
-            active.extend(row['rule_ids'])
-        active = list(dict.fromkeys(active))
+        owner = operation['owner_skill'] if selector not in routes['rules'] else None
+        adopted = selection
+        gated = []
+        selection, active, kernel_omitted = stage_selection(
+            routes, adopted, conditions, stage, owner=owner, genre=genre,
+            kernel_delivered=kernel_delivered, restore=restore, gated=gated)
+        if stage == 'entry':
+            deferred = defer_entry(routes, adopted, conditions, selection, owner=owner, genre=genre)
+            active = [rule for rule in active if routes['rules'][rule]['resource_id'] not in deferred]
         if stage not in ('contract', 'compose', 'review'):
             custom_profile = None
     bodies, sources = {}, []
@@ -528,6 +645,16 @@ def read_selected(routes, root, selector, *, layout='source', mode=None, conditi
                 unread.append(body)
         if unread:
             delivered.append('# Resource: ' + rid + '\n\n' + ''.join(unread).rstrip())
+    if reused:
+        names = list(dict.fromkeys(key.partition('#')[0] for key in reused))
+        shown = ', '.join(names[:6]) + (f' and {len(names) - 6} more' if len(names) > 6 else '')
+        delivered.append('Already delivered in this session (bodies omitted): ' + shown + '.')
+    if gated:
+        delivered.append('Delivered with a matching condition: ' + ', '.join(
+            rid + ' (' + routes['resources'][rid]['source_path'] + ')' for rid in gated) + '.')
+    if deferred:
+        delivered.append('Delivered with a later stage: ' + ', '.join(
+            rid + ' (' + routes['resources'][rid]['source_path'] + ')' for rid in deferred) + '.')
     if stage == 'contract':
         knowledge = list(dict.fromkeys(kid for cid in conditions
                          for kid in routes['condition_definitions'][cid].get('knowledge', [])))
@@ -550,7 +677,7 @@ def read_selected(routes, root, selector, *, layout='source', mode=None, conditi
     if compact:
         return {'content_sha256': content_hash,
                 'offset': offset, 'next_offset': end if end < len(text) else None,
-                'bodies': body_hashes, 'reused': reused,
+                'bodies': body_hashes, 'reused': reused, 'deferred': deferred,
                 'omitted': ['core', 'prose#common-output'] if kernel_omitted else [], 'text': text[offset:end]}
     result = {'selector': selector, 'stage': stage, 'required_rules': active,
             'adopted_required_rules': adopted_rules, 'sources': sources,
@@ -559,6 +686,7 @@ def read_selected(routes, root, selector, *, layout='source', mode=None, conditi
             'next_offset': end if end < len(text) else None,
             'text': text[offset:end]}
     result['bodies'] = body_hashes
+    result['deferred'] = deferred
     if seen:
         result['reused'] = reused
     return result
@@ -1021,7 +1149,8 @@ def required_closure(routes, rule_ids, conditions=(), origin='registry'):
         active.append(rule_id)
         rule = routes['rules'][rule_id]
         pending.extend(rule.get('requires', []))
-        if routes['sections'][rule['resource_id']][rule['section_id']].get('whole_resource'):
+        locator = routes['sections'][rule['resource_id']][rule['section_id']]
+        if locator.get('whole_resource') and not locator.get('index_only'):
             # Whole bodies include their registered sections. Keep each section's
             # prerequisite edges operative without duplicating them on *.all.
             for child_id, child in routes['rules'].items():
@@ -1052,6 +1181,7 @@ def load_registry(root, layout='source'):
               'condition_definitions': op_data.get('conditions', {}),
               'genre_conditions': op_data.get('genre_conditions', {}),
               'reading_stages': resource_data.get('reading_stages', {}),
+              'stage_delivery': op_data.get('stage_delivery', {}),
               'registry_source_paths': names,
               'placements': {k: v for k, v in placement_data.items() if k not in ('schema_version', 'resources')}}
     # Runtime consumers get joined pointer records.
@@ -1228,15 +1358,14 @@ def role_entry_paths(routes):
 
 
 def public_codex_role(text):
-    """Leave model selection to the receiving Codex client."""
+    """Leave model selection to the receiving Codex client; each role keeps its reasoning effort."""
     import tomllib
     header = re.search(r'(?m)^[ \t]*\[', text)
     boundary = header.start() if header else len(text)
     preamble, tables = text[:boundary], text[boundary:]
     current = tomllib.loads(text)
-    for key in ('model', 'model_reasoning_effort'):
-        preamble = re.sub(rf'(?m)^[ \t]*{key}[ \t]*=[^\n]*(?:\n|$)', '', preamble)
-        current.pop(key, None)
+    preamble = re.sub(r'(?m)^[ \t]*model[ \t]*=[^\n]*(?:\n|$)', '', preamble)
+    current.pop('model', None)
     updated = preamble + tables
     if tomllib.loads(updated) != current:
         raise ValueError('Codex model removal changed unrelated settings')
@@ -1370,17 +1499,26 @@ def reading_command(root, args, *, stage=None, restore=False, include_seen=True)
     return command
 
 
+def argparse_copy(args, **changes):
+    """A shallow copy of parsed arguments; a sessionless next command carries the hashes it can reuse."""
+    import copy
+    clone = copy.copy(args)
+    for key, value in changes.items():
+        setattr(clone, key, value)
+    return clone
+
+
 def next_reading_stage(routes, root, args, stage, options, delivered):
     if stage is None:
-        return None
+        return None, []
     options = {**options, 'seen': delivered, 'restore': False}
     for candidate in READING_STAGES[READING_STAGES.index(stage) + 1:]:
         result = read_selected(routes, root, args.operation, stage=candidate, limit=1, **options)
         knowledge = candidate == 'contract' and any(
             routes['condition_definitions'][condition].get('knowledge') for condition in args.condition)
         if knowledge or set(result['bodies'].values()) - set(delivered):
-            return candidate
-    return None
+            return candidate, sorted(set(result['bodies'].values()) & set(delivered))
+    return None, []
 
 
 def main(argv=None, *, routes=None):
@@ -1453,10 +1591,11 @@ def main(argv=None, *, routes=None):
                 if args.layout == 'installed':
                     output['reference'] = '.agents/' + output['reference']
                 result['output'] = output
-            following = next_reading_stage(routes, root, args, stage, options, delivered)
+            following, reusable = next_reading_stage(routes, root, args, stage, options, delivered)
             if following:
                 result['next_stage'] = following
-                result['next_command'] = command_in(root, reading_command(root, args, stage=following))
+                carried = argparse_copy(args, seen=list(args.seen) if args.session else sorted(set(args.seen) | set(reusable)))
+                result['next_command'] = command_in(root, reading_command(root, carried, stage=following))
         if args.format == 'text':
             print(result['text'], end='')
             print('\nWorking directory: ' + result['working_directory'])

@@ -6,6 +6,7 @@ export PROJECT_ROOT
 exec python3 -B - "$@" <<'PY'
 import argparse
 import copy
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -499,12 +500,12 @@ def main():
             raise ValueError('Inline Codex hooks already exist at this configuration layer')
         if config_path not in plan:
             plan[config_path] = (config_bytes, config_bytes)
-        template_path = ROOT / 'hooks/hooks.json'
+        table_path = ROOT / 'hooks/events.py'
         wrapper_path = ROOT / 'hooks/check.py'
-        template_bytes, wrapper_bytes = read(template_path), read(wrapper_path)
-        if template_bytes is None or wrapper_bytes is None:
-            raise ValueError('Codex hook template or wrapper is missing')
-        plan[template_path] = (template_bytes, template_bytes)
+        table_bytes, wrapper_bytes = read(table_path), read(wrapper_path)
+        if table_bytes is None or wrapper_bytes is None:
+            raise ValueError('Codex hook event table or handler is missing')
+        plan[table_path] = (table_bytes, table_bytes)
         plan[wrapper_path] = (wrapper_bytes, wrapper_bytes)
         relative = 'hooks.json' if args.scope == 'user' else '.codex/hooks.json'
         path = target_root / relative
@@ -513,15 +514,11 @@ def main():
         if not isinstance(document, dict) or not isinstance(document.get('hooks'), dict):
             raise ValueError('Invalid Codex hooks configuration')
         configured = document['hooks']
-        expected = json.loads(template_bytes)['hooks']
-        expected.pop('PreToolUse', None)
-        data_path = target_root / '.agents/state/codex-hooks'
-        for event, entries in expected.items():
-            for item in entries:
-                for handler in item['hooks']:
-                    handler['command'] = ('env PLUGIN_ROOT=' + shlex.quote(str(ROOT)) +
-                                          ' PLUGIN_DATA=' + shlex.quote(str(data_path)) + ' python3 ' +
-                                          shlex.quote(str(wrapper_path)) + ' ' + shlex.quote(event))
+        # The same event table feeds hooks/hooks.json and .claude/settings.json.
+        spec = importlib.util.spec_from_file_location('ers_hook_events', table_path)
+        events = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(events)
+        expected = events.render('codex', root=ROOT, data=target_root / '.agents/state/codex-hooks')['hooks']
         prior = state.get(relative, {})
         owned = prior.get('owned', {}) if isinstance(prior, dict) else {}
         updated_owned = {}

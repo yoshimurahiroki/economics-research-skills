@@ -83,7 +83,9 @@ class ReaderSelection(unittest.TestCase):
                 entry = self.scopes(self.read(operation, 'entry', genre=genre))
                 self.assertNotIn('writing-artifacts', entry)
                 self.assertNotIn('paper-workflow', entry)
-                self.assertEqual(entry['prose']['sections'], ['3. Expression rules'])
+                self.assertEqual(entry['prose']['sections'], ['Common core'])
+                contract = self.scopes(self.read(operation, 'contract', genre=genre))
+                self.assertIn('3. Expression rules', contract['prose']['sections'])
                 compose = self.scopes(self.read(operation, 'compose', genre=genre))
                 self.assertEqual('paper-workflow' in compose, genre == 'paper')
                 self.assertEqual('S1. Talk plan' in compose['writing-artifacts']['sections'], genre == 'seminar')
@@ -106,7 +108,8 @@ class ReaderSelection(unittest.TestCase):
         self.assertIn('project-practice.artifacts-and-integration', handover[0]['rule_ids'])
         first = self.read(operation, 'contract', conditions=conditions)
         second = self.read(operation, 'contract', conditions=conditions, seen=list(first['bodies'].values()))
-        self.assertEqual(second['text'], '')
+        self.assertTrue(second['text'].startswith('Already delivered in this session (bodies omitted): '))
+        self.assertNotIn('# Resource:', second['text'])
         self.assertEqual(first['bodies'], second['bodies'])
 
 

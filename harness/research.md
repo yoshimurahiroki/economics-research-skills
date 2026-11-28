@@ -251,7 +251,7 @@ Use the existing `econ-design` and `econ-data` operations with the condition mat
 | `method_extended_causal` | [Causal models](../skills/econ-design/references/causal-models.md): official Python/R estimators, sample IDs, named inference and reported-parameter covariance. |
 | `method_extended_markets` | [Market models](../skills/econ-design/references/market-models.md): joint PyBLP estimation, market interventions, auction-record estimation, search, bargaining, platforms and matching. |
 | `method_extended_dynamic` | [Dynamic models](../skills/econ-design/references/dynamic-models.md): observed panels, official pinned Rust criterion, CCP, simulation moments, sequential estimators, continuous-time and capacity estimation, hidden types and dynamic adoption. |
-| `method_extended_macro` | [General equilibrium](../skills/econ-design/references/macro-models.md) and [stochastic equilibrium](../skills/econ-design/references/dsge-models.md): observed productivity, household/firm clearing, lifecycle choices, Sequence-Space Jacobians and shocks. |
+| `method_extended_macro` | The method index of [general equilibrium](../skills/econ-design/references/macro-models.md) and [stochastic equilibrium](../skills/econ-design/references/dsge-models.md): observed productivity, household/firm clearing, lifecycle choices, Sequence-Space Jacobians and shocks. Select the listed method's condition for its complete body. |
 | `method_agent_simulation` | [Agent models](../skills/econ-design/references/agent-models.md): explicit behavior, transaction conservation, learning, policy experiments and next candidates. |
 | `method_extended_numerics` | [Numerical methods](../skills/econ-design/references/numerical-models.md): moment rank, derivatives, sparse Python/Julia solves, JAX devices, original-equation surrogate verification and Monte Carlo. |
 
@@ -273,9 +273,9 @@ For a package with `parallel_stages: true` in `metadata.json`, run `reproduce PA
 
 ## Native lifecycle and child returns
 
-The [state manual's hook contract](state.md#governing-context) defines task binding, callback evidence and compaction recovery. The registered events in `hooks/hooks.json` cover session start, prompt submission, tool pre/post callbacks, child start/stop, stop, interruption and post-compaction. Host permission and command-trust controls remain authoritative; callback records retain the task's declared targets, holds and completion evidence.
+The [state manual's hook contract](state.md#governing-context) defines task binding, callback evidence and compaction recovery. The event table in `hooks/events.py` registers four events on both hosts: session start, prompt submission, the pre-edit worksheet gate and stop. `hooks/hooks.json`, `.claude/settings.json` and the Codex configuration are generated from it. Host permission and command-trust controls remain authoritative; callback records retain the task's declared targets, holds and completion evidence.
 
-`SubagentStop` retains the exact observed child response as its assigned contribution and queues a parent handoff. The next eligible parent `PostToolUse` presents pending responses identities once; a child callback preserves that queue. Governing-text restoration follows the state manual's entry, binding and recovery boundaries. [TEAM](../runtime/TEAM.md#return-and-integration) owns parent integration and [ECONOMIST](../runtime/ECONOMIST.md) owns final completion.
+The parent receives each child's response as the child's return and integrates it. A brief with the Inputs and Done-when sections is a hand-off, so its return goes through the Stop check. Governing-text restoration follows the state manual's entry, binding and recovery boundaries. [TEAM](../runtime/TEAM.md#return-and-integration) owns parent integration and [ECONOMIST](../runtime/ECONOMIST.md) owns final completion.
 
 ## Formulation interface
 

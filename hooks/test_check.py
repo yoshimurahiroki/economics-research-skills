@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import sys
 import tempfile
 import subprocess
@@ -19,6 +20,9 @@ from harness import slop
 spec = importlib.util.spec_from_file_location('economics_check', Path(__file__).with_name('check.py'))
 check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check)
+spec = importlib.util.spec_from_file_location('ers_hook_events', Path(__file__).with_name('events.py'))
+events = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(events)
 
 
 os.environ['ERS_SLOP_HAND_ONLY'] = '1'   # the generated block (gen-) is data measured by harness/slopmine.py
@@ -361,6 +365,56 @@ class HookTests(unittest.TestCase):
         self.assertEqual(self.writing_signals('最適価格は704円。目的関数は677万円。切替弾力性は1.94。'), [])
 
 
+
+
+class EventTableTests(unittest.TestCase):
+    """hooks/events.py is the one table behind hooks/hooks.json, .claude/settings.json and the Codex config."""
+
+    FORMS = ('claude-plugin', 'claude-project', 'codex')
+
+    def rendered(self, form):
+        return events.render(form, root=events.ROOT, data=Path('/data'))['hooks']
+
+    def test_generated_files_match_the_table(self):
+        for relative, text in events.outputs().items():
+            self.assertEqual((events.ROOT / relative).read_text(encoding='utf-8'), text, relative)
+
+    def test_hosts_register_the_same_events_with_the_same_handler(self):
+        shape = {}
+        for form in self.FORMS:
+            shape[form] = {}
+            for event, (entry,) in self.rendered(form).items():
+                (handler,) = entry['hooks']
+                words = shlex.split(handler['command'])
+                self.assertEqual(words[-1], event)
+                self.assertTrue(words[-2].endswith('hooks/check.py'), handler['command'])
+                shape[form][event] = entry.get('matcher')
+        self.assertEqual(list(shape['codex']), [row['event'] for row in events.EVENTS])
+        self.assertEqual(shape['claude-plugin'], shape['codex'])
+        self.assertEqual(shape['claude-project'], shape['codex'])
+        self.assertNotIn('SubagentStop', shape['codex'])
+
+    def test_missing_event_runs_its_check_at_completion(self):
+        rows = tuple(dict(row, hosts={**row['hosts'], 'codex': 'completion'}) if row['event'] == 'PreToolUse' else row
+                     for row in events.EVENTS)
+        with patch.object(events, 'EVENTS', rows):
+            self.assertNotIn('PreToolUse', events.render('codex', root=events.ROOT, data=Path('/data'))['hooks'])
+            self.assertIn('PreToolUse', events.render('claude-project')['hooks'])
+            self.assertEqual(events.completion_events('codex'), {'PreToolUse': 'Stop'})
+        bare = tuple(dict(row, hosts={**row['hosts'], 'codex': 'completion'}, completion=None)
+                     if row['event'] == 'SessionStart' else row for row in events.EVENTS)
+        with patch.object(events, 'EVENTS', bare), self.assertRaises(ValueError):
+            events.render('codex', root=events.ROOT, data=Path('/data'))
+        # The Stop worksheet check (stages 1-7) contains every edit-gate problem (stages 1-3).
+        with tempfile.TemporaryDirectory() as folder:
+            sheet = Path(folder) / 'work.md'
+            sheet.write_text('# Worksheet\n', encoding='utf-8')
+            _, gate = check.worksheet_problems(folder, 0, 3, str(sheet))
+            _, stop = check.worksheet_problems(folder, 0, 7, str(sheet))
+            self.assertTrue(gate)
+            self.assertTrue(set(gate) <= set(stop))
+            self.assertEqual(check.worksheet_problems(folder, 0, 3, None)[1], ['BINDING_REQUIRED'])
+            self.assertEqual(check.worksheet_problems(folder, 0, 7, None)[1], ['BINDING_REQUIRED'])
 
 
 class WorksheetInterpretationTests(unittest.TestCase):

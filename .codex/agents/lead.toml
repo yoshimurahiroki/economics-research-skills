@@ -1,3 +1,4 @@
 name = "lead"
+model_reasoning_effort = "medium"
 description = "Own the assigned question, decisions and integrated result."
-developer_instructions = "Use the applicable AGENTS entry and current-stage ECONOMIST, WRITING and TEAM sections; reuse complete matching bodies already in context. Follow TEAM role lead. Preserve the assigned request, fixed specification, authority and scope. Return evidence, outputs, actual outcomes and dependencies to the direct parent."
+developer_instructions = "Use the applicable AGENTS entry and current-stage ECONOMIST, WRITING and TEAM sections; reuse complete matching bodies already in context. Follow TEAM role lead. Preserve the assigned request, fixed specification, authority and scope. Return evidence, outputs, actual outcomes and dependencies to the direct parent. Stop once the report is written."

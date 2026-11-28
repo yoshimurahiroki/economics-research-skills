@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Manage delegation series, briefs, execution, integration and status."""
+"""Manage delegation series, briefs, execution, integration and status.
+
+`run` takes PKG or PKG:TASK_TYPE, sets effort and a time cap by task type
+and supports --dry-run; see delegate_run.py.
+"""
 
 import argparse
 import csv

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Check delegation reports, stage ownership and package acceptance commands."""
+"""Accept a finished delegation by three records: its own changes since its start snapshot (inside the
+ticket's owned paths), its run receipt, and its declared outputs with their versions."""
 
 import argparse
 import codecs
-import contextlib
 import csv
+import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -12,7 +13,7 @@ import re
 import shlex
 import subprocess
 import sys
-import traceback
+import tempfile
 
 sys.dont_write_bytecode = True
 if __package__:
@@ -31,41 +32,171 @@ LAUNCH_ERROR = re.compile(
     re.IGNORECASE,
 )
 SHELL_TOKEN = re.compile(r"""'[^']*'|"(?:[^"\\]|\\.)*"|\\.|&&|[&|;<>]""")
+LEGACY_SNAPSHOT = re.compile(r"^ers branch:\n([^\n]*)\ners HEAD:\n([0-9a-f]{40,64})\ners status:\n(.*?)(?:^exit: \d+\n?)?\Z",
+                             re.M | re.S)
 
 
-def git(repo, *args):
-    result = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, check=True)
+def git(repo, *args, stdin=None):
+    result = subprocess.run(["git", "--no-optional-locks", "-C", str(repo), *args], input=stdin,
+                            capture_output=True, check=True)
     return result.stdout
 
 
-def stage_changes(repo, base):
-    """Use the stage's fixed commit, including both sides of renamed paths."""
-    revision = git(repo, "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}").decode().strip()
-    tracked = git(repo, "diff", "--no-renames", "--name-only", "-z", revision, "--")
+# --- snapshots -------------------------------------------------------------------------------------
+
+def blob_id(path, algorithm):
+    """The Git object id the file would have, so a working file compares with a committed one."""
+    try:
+        if path.is_symlink():
+            data = os.fsencode(os.readlink(path))
+        elif path.is_dir():
+            return "tree"
+        else:
+            data = path.read_bytes()
+    except FileNotFoundError:
+        return None
+    digest = hashlib.new(algorithm)
+    digest.update(b"blob %d\0" % len(data))
+    digest.update(data)
+    return digest.hexdigest()
+
+
+def snapshot(repo):
+    """HEAD plus the content id of every path that differs from HEAD (None marks a deleted path)."""
+    repo = Path(repo)
+    head = git(repo, "rev-parse", "--verify", "HEAD").decode().strip()
+    algorithm = "sha256" if len(head) == 64 else "sha1"
+    tracked = git(repo, "diff", "--no-renames", "--name-only", "-z", "HEAD", "--")
     untracked = git(repo, "ls-files", "--others", "--exclude-standard", "-z")
-    return revision, sorted({os.fsdecode(path) for path in (tracked + untracked).split(b"\0") if path})
+    names = sorted({os.fsdecode(name) for name in (tracked + untracked).split(b"\0") if name})
+    return {"head": head, "algorithm": algorithm,
+            "dirty": {name: blob_id(repo / name, algorithm) for name in names}}
 
 
-def stage_base(directory, rows, stage, explicit=None):
-    """Use the lead's baseline or the ERS HEAD recorded by run before dispatch."""
-    if explicit is not None:
-        return explicit
-    baseline = directory / "impl" / "stage-base.txt"
-    if baseline.is_file():
-        return baseline.read_text(encoding="utf-8").strip()
-    revisions = set()
-    for package, row in rows.items():
-        if row["stage"] != stage:
+def blobs_at(repo, head, paths):
+    """Content ids at a commit; None for a path absent from it."""
+    paths = sorted(paths)
+    if not paths:
+        return {}
+    request = "".join(f"{head}:{path}\n" for path in paths if "\n" not in path).encode()
+    lines = git(repo, "cat-file", "--batch-check", stdin=request).decode().splitlines()
+    found = {}
+    for path, line in zip((path for path in paths if "\n" not in path), lines):
+        fields = line.split()
+        found[path] = fields[0] if fields[1:2] == ["blob"] else "tree" if fields[1:2] == ["tree"] else None
+    return found
+
+
+def version(path):
+    """Content version of a file, or of a directory as the digest of its files; None when absent or empty."""
+    path = Path(path)
+    if path.is_file():
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    if path.is_dir():
+        files = sorted(item for item in path.rglob("*") if item.is_file() and "__pycache__" not in item.parts)
+        if not files:
+            return None
+        digest = hashlib.sha256()
+        for item in files:
+            digest.update(item.relative_to(path).as_posix().encode() + b"\0")
+            digest.update(hashlib.sha256(item.read_bytes()).digest())
+        return digest.hexdigest()
+    return None
+
+
+def output_targets(directory, repo, row):
+    """Declared outputs of a ticket as (label, absolute path): the series report and the ticket outputs."""
+    package = row["package"]
+    targets = [(f"reports/{package}.md", Path(directory) / "reports" / f"{package}.md")]
+    targets += [(path.as_posix(), Path(repo) / path) for path in ticket.output_paths(row)]
+    return targets
+
+
+def write_json(path, record):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, suffix=".tmp", delete=False) as stream:
+        temp = Path(stream.name)
+        json.dump(record, stream, ensure_ascii=False, indent=1)
+        stream.write("\n")
+    try:
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+def record(directory, package, phase, repo=None):
+    """Record the worktree when a task starts ('start') or ends ('end'). The runner calls this around a launch."""
+    directory = Path(directory).resolve()
+    rows = ticket.load_packages(directory)
+    repo = Path(repo).resolve() if repo else ticket.find_repo(directory)
+    state = snapshot(repo)
+    state["package"] = package
+    state["outputs"] = {label: version(path) for label, path in output_targets(directory, repo, rows[package])}
+    write_json(directory / f"{package}-{phase}.json", state)
+    return state
+
+
+def legacy_snapshot(path):
+    """Read a launcher's porcelain record. It carries the dirty paths but not their content."""
+    text = Path(path).read_text(encoding="utf-8")
+    match = LEGACY_SNAPSHOT.search(text)
+    if not match:
+        raise ValueError(f"{path}: no ers branch/HEAD/status record")
+    names, directories = set(), set()
+    for line in match[3].splitlines():
+        if not line.strip():
             continue
-        snapshot = directory / f"{package}-git-before.txt"
-        if snapshot.is_file():
-            match = re.search(r"^ers HEAD:\n([0-9a-f]{40,64})$", snapshot.read_text(encoding="utf-8"), re.M)
-            if match:
-                revisions.add(match[1])
-    if len(revisions) == 1:
-        return revisions.pop()
-    raise ValueError(f"stage {stage}: {'conflicting' if revisions else 'missing'} baseline; supply --base")
+        if not re.fullmatch(r"[ MADRCUT?!]{2} .+", line):
+            raise ValueError(f"{path}: invalid porcelain line {line!r}")
+        if line[:2] == "!!":
+            continue
+        for name in line[3:].split(" -> ") if line[0] in "RC" else [line[3:]]:
+            if name.startswith('"') and name.endswith('"'):
+                name = os.fsdecode(codecs.escape_decode(os.fsencode(name[1:-1]))[0])
+            (directories if name.endswith("/") else names).add(name.rstrip("/") if name.endswith("/") else name)
+    return {"head": match[2], "legacy": True, "dirty": dict.fromkeys(names, "?"), "dirs": sorted(directories)}
 
+
+def load_snapshot(directory, package, phase, repo):
+    """A recorded snapshot, else the launcher's porcelain record, else (for the end) the live worktree."""
+    named = Path(directory) / f"{package}-{phase}.json"
+    if named.is_file():
+        return json.loads(named.read_text(encoding="utf-8"))
+    legacy = Path(directory) / f"{package}-git-{'before' if phase == 'start' else 'after'}.txt"
+    if legacy.is_file():
+        return legacy_snapshot(legacy)
+    if phase == "end":
+        return snapshot(repo)
+    raise ValueError(f"{package}: no start snapshot ({named.name} or {legacy.name}); record one when the task starts")
+
+
+def covered(path, state):
+    return path in state["dirty"] or any(path == d or path.startswith(d + "/") for d in state.get("dirs", ()))
+
+
+def committed_paths(repo, start, end):
+    if start["head"] == end["head"]:
+        return set()
+    out = git(repo, "diff", "--no-renames", "--name-only", "-z", start["head"], end["head"], "--")
+    return {os.fsdecode(name) for name in out.split(b"\0") if name}
+
+
+def window(repo, start, end):
+    """Paths the task changed between its two snapshots, and paths dirty at both ends whose content is unknown."""
+    committed = committed_paths(repo, start, end)
+    if start.get("legacy") or end.get("legacy"):
+        later = set(end["dirty"]) | set(end.get("dirs", ())) | committed
+        changed = {path for path in later if not covered(path, start)} | committed
+        shared = {path for path in end["dirty"] if covered(path, start)} - committed
+        return {"mode": "paths", "changed": sorted(changed), "shared": sorted(shared)}
+    candidates = set(start["dirty"]) | set(end["dirty"]) | committed
+    before, after = blobs_at(repo, start["head"], candidates), blobs_at(repo, end["head"], candidates)
+    changed = [path for path in candidates
+               if start["dirty"].get(path, before.get(path)) != end["dirty"].get(path, after.get(path))]
+    return {"mode": "content", "changed": sorted(changed), "shared": []}
+
+
+# --- scope -----------------------------------------------------------------------------------------
 
 def owners_for(row, directory=None, repo=None):
     owners = ticket.owned_paths(row)
@@ -73,12 +204,13 @@ def owners_for(row, directory=None, repo=None):
         package = row["package"]
         for output in (directory / "impl" / package,
                        directory / f"{package}-progress.md",
+                       directory / f"{package}-start.json",
+                       directory / f"{package}-end.json",
                        directory / "reports" / f"{package}.md"):
             try:
                 owners.append(PurePosixPath(output.relative_to(repo).as_posix()))
             except ValueError:
-                # A sibling series is outside the ERS worktree and does not
-                # contribute to its dirty count. Its evidence paths stay real.
+                # A series outside the worktree leaves no trace in it.
                 pass
     return owners
 
@@ -88,28 +220,71 @@ def matches(path, owners):
     return any(path == owner or owner in path.parents for owner in owners)
 
 
-def scope_for(package, rows, changed, directory=None, repo=None):
-    mine = owners_for(rows[package], directory, repo)
-    peers = {
-        other: owners_for(row, directory, repo)
-        for other, row in rows.items()
-        if other != package and row["stage"] == rows[package]["stage"]
-    }
+def window_for(directory, repo, package):
+    start = load_snapshot(directory, package, "start", repo)
+    end = load_snapshot(directory, package, "end", repo)
+    return window(repo, start, end), start, end
 
-    scope = {"owned": [], "peers": [], "outside": [], "peer_owners": {}}
-    for path in changed:
+
+def scope_for(package, rows, span, directory, repo):
+    mine = owners_for(rows[package], directory, repo)
+    peers = {}
+    for other, row in rows.items():
+        if other == package:
+            continue
+        try:
+            other_span = window_for(directory, repo, other)[0]
+        except (OSError, ValueError, subprocess.CalledProcessError):
+            continue
+        peers[other] = (owners_for(row, directory, repo), set(other_span["changed"]) | set(other_span["shared"]))
+    scope = {"mode": span["mode"], "owned": [], "peers": [], "outside": [], "peer_owners": {}, "unverified": []}
+    for path in span["changed"]:
         if matches(path, mine):
             scope["owned"].append(path)
+            continue
+        owner = next((other for other, (paths, touched) in peers.items()
+                      if path in touched and matches(path, paths)), None)
+        if owner is None:
+            scope["outside"].append(path)
         else:
-            owner = next((other for other, paths in peers.items() if matches(path, paths)), None)
-            if owner is None:
-                scope["outside"].append(path)
-            else:
-                scope["peers"].append(path)
-                scope["peer_owners"][path] = owner
+            scope["peers"].append(path)
+            scope["peer_owners"][path] = owner
+    scope["unverified"] = [path for path in span["shared"] if matches(path, mine)]
+    scope["owned"] = sorted(set(scope["owned"]) | set(scope["unverified"]))
     scope["status"] = "failed" if scope["outside"] else "passed"
     return scope
 
+
+# --- run receipt and outputs -------------------------------------------------------------------------
+
+def run_receipt(directory, package):
+    """The runner's state record: a finished task is state done with exit 0."""
+    path = Path(directory) / "status" / f"{package}.json"
+    if not path.is_file():
+        return {"status": "absent"}
+    try:
+        state = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"status": "failed", "reason": "unreadable run state"}
+    ok = state.get("state") == "done" and state.get("exit") == 0
+    return {"status": "passed" if ok else "failed", "state": state.get("state"), "exit": state.get("exit"),
+            "attempt": state.get("attempt"), "ended": state.get("ended")}
+
+
+def check_outputs(directory, repo, row, start):
+    """Each declared output exists and, when its start version is known, differs from it."""
+    began = start.get("outputs") or {}
+    results = []
+    for label, path in output_targets(directory, repo, row):
+        current = version(path)
+        earlier = began.get(label)
+        status = "missing" if current is None else "unchanged" if earlier == current else "passed"
+        results.append({"path": label, "version": current, "start_version": earlier, "status": status})
+    return {"status": "passed" if all(item["status"] == "passed" for item in results) else "failed",
+            "items": results}
+
+
+# --- acceptance commands -----------------------------------------------------------------------------
 
 def test_commands(value):
     """Read ticket argv and the supported conjunction without evaluating shell code."""
@@ -140,9 +315,9 @@ def test_commands(value):
             yield ["pixi", "run", "--locked", *command]
 
 
-def pytest_no_tests(record):
-    argv = record["argv"][3:]
-    return record["exit"] == 5 and (
+def pytest_no_tests(item):
+    argv = item["argv"][3:]
+    return item["exit"] == 5 and (
         Path(argv[0]).name == "pytest"
         or (Path(argv[0]).name.startswith("python") and
             any(argv[index:index + 2] == ["-m", "pytest"] for index in range(1, len(argv))))
@@ -154,8 +329,7 @@ def run_logged(argv, repo, log, timeout=None):
     log.flush()
     start = log.tell()
     try:
-        result = subprocess.run(argv, cwd=repo, stdout=log, stderr=subprocess.STDOUT,
-                                timeout=timeout)
+        result = subprocess.run(argv, cwd=repo, stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
     except (OSError, subprocess.TimeoutExpired) as error:
         log.seek(0, os.SEEK_END)
         log.write(f"\n{error}\n".encode(errors="backslashreplace"))
@@ -171,177 +345,103 @@ def run_logged(argv, repo, log, timeout=None):
             "output": output}
 
 
-def worker_snapshot(path):
-    """Read the launcher's final porcelain record, never the report's claims."""
-    text = path.read_text(encoding="utf-8")
-    match = re.search(r"^ers branch:\n([^\n]+)\ners HEAD:\n([0-9a-f]{40,64})\n"
-                      r"ers status:\n(.*?)\nexit: 0\n?$", text, re.M | re.S)
-    if not match:
-        raise ValueError("missing successful worker Git snapshot")
-    branch, head, status = match.groups()
-    paths = set()
-    for line in status.splitlines():
-        if not re.fullmatch(r"[ MADRCUT?!]{2} .+", line) or line[:2] == "!!":
-            raise ValueError("invalid worker porcelain record")
-        # Old snapshots use porcelain v1 with rename detection and may collapse
-        # untracked directories. Neither represents the per-file dirty set.
-        if any(code in line[:2] for code in "RC") or line.endswith("/"):
-            raise ValueError("ambiguous worker porcelain record; use a package count")
-        name = line[3:]
-        if name.startswith('"'):
-            if not name.endswith('"'):
-                raise ValueError("invalid quoted worker path")
-            name = os.fsdecode(codecs.escape_decode(os.fsencode(name[1:-1]))[0])
-        if not name or PurePosixPath(name).is_absolute() or ".." in PurePosixPath(name).parts or name in paths:
-            raise ValueError("invalid or duplicate worker path")
-        paths.add(name)
-    return branch, head, paths
+def tests_key(value, end):
+    """Same command, same revision and same worktree content give the same key."""
+    state = json.dumps([value, end["head"], sorted(end["dirty"].items())], sort_keys=True)
+    return hashlib.sha256(state.encode()).hexdigest()
 
 
-DIRTY = re.compile(r"(?:作業ツリー差分|working-tree changes)\D{0,4}(\d+)", re.I)
-SAVED_HEADINGS = ("保存", "Saved")
-SECTION = re.compile(r"^## (.+)$", re.M)
-PACKAGE_LABEL = re.compile(r"(?:担当(?:の)?\s*|package\s+)$", re.I)
+def reusable(earlier, argvs, key, allow_unkeyed, log):
+    """A passed receipt for the same command and inputs stands; an older receipt without a key stands on request."""
+    tests = (earlier or {}).get("tests") or {}
+    if tests.get("status") != "passed" or [c.get("argv") for c in tests.get("commands", ())] != argvs:
+        return False
+    if tests.get("key") is not None:
+        return tests["key"] == key
+    if not allow_unkeyed or not log.is_file():
+        return False
+    return not ZERO_TESTS.search(log.read_bytes())
 
 
-def saved_section(text):
-    parts = SECTION.split(text)
-    found = [body for name, body in zip(parts[1::2], parts[2::2]) if name.strip() in SAVED_HEADINGS]
-    return found[0] if len(found) == 1 else None
-
-
-def package_diff(text, row, directory, repo, repository):
-    """Check the Saved count against the dirty paths the ticket owns.
-
-    Returns the repository narrowed to those paths, an audit record and the problems found. A count
-    from an older report that stated the whole worktree is accepted when the worker's post-run
-    snapshot confirms that total, the branch, the tip and the package's own dirty paths.
-    """
-    root, branch, head, changed = repository
-    owners = owners_for(row, directory, repo)
-    owned = {name: value for name, value in changed.items() if matches(name, owners)}
-    scoped = (root, branch, head, owned)
-    audit = {"basis": "package", "owned_paths": sorted(owned), "count": len(owned)}
-    saved = saved_section(text)
-    stated = DIRTY.search(saved) if saved is not None else None
-    if not stated:
-        return scoped, audit, []
-    count = int(stated.group(1))
-    audit["stated_count"] = count
-    if count == len(owned):
-        return scoped, audit, []
-    mismatch = [{"code": "SAVED_CHANGES", "expected": len(owned), "stated": count}]
-    if PACKAGE_LABEL.search(saved[:stated.start()]):
-        return scoped, audit, mismatch
-
-    snapshot = directory / f"{row['package']}-git-after.txt"
-    audit["legacy_snapshot"] = str(snapshot)
+def check_tests(repo, value, target, earlier=None, key=None, allow_unkeyed=False):
     try:
-        old_branch, old_head, old_paths = worker_snapshot(snapshot)
-        audit["snapshot_count"] = len(old_paths)
-        old_owned = {name for name in old_paths if matches(name, owners)}
-        if (old_branch, old_head) != (branch, head):
-            raise ValueError("worker branch or tip changed")
-        if len(old_paths) != count:
-            raise ValueError("stated total differs from worker snapshot")
-        if old_owned != owned.keys():
-            raise ValueError("package dirty paths differ from worker snapshot")
-    except (OSError, UnicodeError, ValueError) as error:
-        audit["legacy_error"] = str(error)
-        return scoped, audit, mismatch
-    audit["basis"] = "verified-worker-snapshot"
-    return scoped, audit, []
-
-
-def check_report(repo, report, target, directory, row, conduct, repository):
-    with target.open("w", encoding="utf-8", errors="backslashreplace") as log:
-        if not report.is_file():
-            log.write(f"Missing report: {report}\n")
-            return {"status": "missing", "exit": None, "file": str(report)}
-        checker = str(repo / "hooks/conduct.py") + ":lint_report"
-        record = {"checker": checker, "file": str(report)}
-        log.write(f"{checker} {report} (repo {repo})\n")
-        try:
-            text = report.read_text(encoding="utf-8")
-            scoped, audit, counted = package_diff(text, row, directory, repo, repository)
-            record["changes"] = audit
-            log.write(json.dumps(audit, ensure_ascii=True, indent=2) + "\n")
-            with contextlib.chdir(repo), contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
-                problems = counted + conduct.lint_report(text, repo, repository=scoped)
-            code = int(bool(problems))
-            log.write(json.dumps({"status": "blocked" if problems else "ok", "problems": problems},
-                                 ensure_ascii=False, indent=1) + "\n")
-        except SystemExit as error:
-            code = error.code if isinstance(error.code, int) and error.code else 1
-            log.write(f"Report checker terminated: {error}\n")
-        except Exception:
-            code = 1
-            traceback.print_exc(file=log)
-        log.write(f"\nexit: {code}\n")
-        record.update(exit=code, status="passed" if code == 0 else "failed")
-        return record
-
-
-def check_tests(repo, value, target):
+        commands = list(test_commands(value))
+    except ValueError as error:
+        target.write_text(f"{error}\n", encoding="utf-8")
+        return {"status": "invalid", "commands": [], "key": key}
+    if reusable(earlier, commands, key, allow_unkeyed, target):
+        return {"status": "passed", "commands": earlier["tests"]["commands"], "key": key, "reused": True}
     records = []
     with target.open("w+b") as log:
-        try:
-            commands = list(test_commands(value))
-        except ValueError as error:
-            log.write(f"{error}\n".encode())
-            return {"status": "invalid", "commands": records}
         for command in commands:
-            record = run_logged(command, repo, log, timeout=1800)
-            output = record.pop("output", b"")
-            if ZERO_TESTS.search(output) or pytest_no_tests(record):
-                record["status"] = "no_tests"
-            elif record["status"] == "failed" and LAUNCH_ERROR.search(output):
-                record["status"] = "launch_failed"
-            records.append(record)
-            if record["status"] != "passed":
-                log.write(f"gate: {record['status']}\n".encode())
+            item = run_logged(command, repo, log, timeout=1800)
+            output = item.pop("output", b"")
+            if ZERO_TESTS.search(output) or pytest_no_tests(item):
+                item["status"] = "no_tests"
+            elif item["status"] == "failed" and LAUNCH_ERROR.search(output):
+                item["status"] = "launch_failed"
+            records.append(item)
+            if item["status"] != "passed":
+                log.write(f"gate: {item['status']}\n".encode())
                 break
-    return {"status": records[-1]["status"], "commands": records}
+    return {"status": records[-1]["status"], "commands": records, "key": key}
 
 
-def gate_package(directory, repo, base, rows, package, changed, scope_error, conduct, repository):
+# --- gate ------------------------------------------------------------------------------------------
+
+def gate_package(directory, repo, rows, package, reuse=False):
     target = directory / "impl" / package
     target.mkdir(parents=True, exist_ok=True)
-    scope = scope_for(package, rows, changed, directory, repo)
-    if scope_error:
-        scope.update(status="error", error=scope_error)
+    gate_file = target / "gate.json"
+    earlier = json.loads(gate_file.read_text(encoding="utf-8")) if gate_file.is_file() else None
+    reasons = []
+    try:
+        span, start, end = window_for(directory, repo, package)
+        scope = scope_for(package, rows, span, directory, repo)
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        detail = " ".join(str(error).splitlines())
+        start, end = {}, None
+        scope = {"mode": None, "owned": [], "peers": [], "outside": [], "unverified": [], "peer_owners": {},
+                 "status": "error", "error": detail}
+        reasons.append(f"scope: {detail}")
+    if scope["status"] == "failed":
+        shown = ", ".join(scope["outside"][:5]) + (" ..." if len(scope["outside"]) > 5 else "")
+        reasons.append(f"scope: {len(scope['outside'])} writes outside the owned paths ({shown})")
     with (target / "scope.log").open("w", encoding="utf-8", errors="backslashreplace") as log:
-        log.write(f"{package}: base {base}, changed {len(changed)}, owned {len(scope['owned'])}\n")
-        if scope_error:
-            log.write(scope_error + "\n")
-        for kind in ("owned", "peers", "outside"):
+        log.write(f"{package}: mode {scope['mode']}, start {start.get('head')}, owned {len(scope['owned'])}, "
+                  f"outside {len(scope['outside'])}\n")
+        if scope.get("error"):
+            log.write(scope["error"] + "\n")
+        for kind in ("owned", "peers", "outside", "unverified"):
             for path in scope[kind]:
                 owner = f" ({scope['peer_owners'][path]})" if kind == "peers" else ""
                 log.write(f"{kind.upper()} {path}{owner}\n")
-    report = check_report(repo, directory / "reports" / f"{package}.md", target / "report.log",
-                          directory, rows[package], conduct, repository)
-    tests = check_tests(repo, rows[package]["tests"], target / "gate-tests.log")
-    reasons = []
-    if scope["status"] != "passed":
-        reasons.append(f"scope: {scope_error or str(len(scope['outside'])) + ' outside paths'}")
-    if report["status"] != "passed":
-        reasons.append(f"report: {report['status']}")
+    run = run_receipt(directory, package)
+    if run["status"] == "failed":
+        reasons.append(f"run: state {run.get('state')}, exit {run.get('exit')}")
+    outputs = check_outputs(directory, repo, rows[package], start)
+    for item in outputs["items"]:
+        if item["status"] != "passed":
+            reasons.append(f"outputs: {item['path']} {item['status']}")
+    key = tests_key(rows[package]["tests"], end) if end is not None and not end.get("legacy") else None
+    tests = check_tests(repo, rows[package]["tests"], target / "gate-tests.log", earlier, key, reuse)
     if tests["status"] != "passed":
         reasons.append(f"tests: {tests['status']}")
-    record = {"package": package, "repo": str(repo), "base": base, "status": "failed" if reasons else "passed",
-              "scope": scope, "report": report, "tests": tests, "reason": "; ".join(reasons)}
-    (target / "gate.json").write_text(json.dumps(record, ensure_ascii=True, indent=2) + "\n", encoding="utf-8")
-    return record
+    result = {"package": package, "repo": str(repo), "start": start.get("head"),
+              "status": "failed" if reasons else "passed", "scope": scope, "run": run, "outputs": outputs,
+              "tests": tests, "reason": "; ".join(reasons)}
+    write_json(gate_file, result)
+    return result
 
 
 def write_summary(directory, records):
-    passed = [record["package"] for record in records if record["status"] == "passed"]
-    failed = [record for record in records if record["status"] != "passed"]
-    lines = ["# Delegation gate", "", f"Passed ({len(passed)}): {', '.join(passed) or '-'}",
+    passed = [item["package"] for item in records if item["status"] == "passed"]
+    failed = [item for item in records if item["status"] != "passed"]
+    lines = ["# Delegation gate", "", f"Passed ({len(passed)}/{len(records)}): {', '.join(passed) or '-'}",
              "", f"Failed ({len(failed)}):"]
-    lines.extend(f"- {record['package']}: {record['reason']}" for record in failed)
-    owned = sorted({path for record in records if record["status"] == "passed" for path in record["scope"]["owned"]})
-    outside = sorted({path for record in records for path in record["scope"]["outside"]})
+    lines.extend(f"- {item['package']}: {item['reason']}" for item in failed)
+    owned = sorted({path for item in records if item["status"] == "passed" for path in item["scope"]["owned"]})
+    outside = sorted({path for item in records for path in item["scope"]["outside"]})
     lines.extend(["", f"Integration files from passed packages ({len(owned)}):"])
     lines.extend(f"- {path}" for path in owned)
     lines.extend(["", f"Outside paths for lead review ({len(outside)}):"])
@@ -357,7 +457,10 @@ def main(argv=None):
     parser.add_argument("directory", type=Path)
     parser.add_argument("packages", nargs="*")
     parser.add_argument("--repo", type=Path)
-    parser.add_argument("--base", help="stage baseline commit (default: DIR/impl/stage-base.txt)")
+    parser.add_argument("--start", action="store_true", help="record the start snapshot of the packages")
+    parser.add_argument("--end", action="store_true", help="record the end snapshot of the packages")
+    parser.add_argument("--reuse", action="store_true",
+                        help="accept a recorded passing test receipt that carries no input key")
     args = parser.parse_args(argv)
     directory = args.directory.resolve()
     try:
@@ -371,40 +474,14 @@ def main(argv=None):
         repo = args.repo.resolve() if args.repo else ticket.find_repo(directory)
         if not repo.is_dir():
             raise ValueError(f"ERS worktree not found: {repo}")
-    except (OSError, ValueError, csv.Error) as error:
-        print(error, file=sys.stderr)
-        return 1
-
-    snapshots = {}
-    for stage in dict.fromkeys(rows[package]["stage"] for package in packages):
-        base, changed, scope_error = None, [], None
-        try:
-            base = stage_base(directory, rows, stage, args.base)
-            if not base:
-                raise ValueError(f"stage {stage}: empty baseline")
-            base, changed = stage_changes(repo, base)
-        except (OSError, ValueError, subprocess.CalledProcessError) as error:
-            scope_error = " ".join(str(error).splitlines())
-            if isinstance(error, subprocess.CalledProcessError) and error.stderr:
-                scope_error += ": " + " ".join(error.stderr.decode(errors="replace").splitlines())
-        snapshots[stage] = (base, changed, scope_error)
-    try:
-        conduct = ticket.load_conduct(repo)
-        # Capture the current dirty paths once, before any gate output or
-        # acceptance command changes the shared worktree. Stage diffs may also
-        # contain committed changes and are not the Saved dirty count.
-        with contextlib.chdir(repo):
-            repository = conduct.repository_state(repo)
-        root, branch, head, _ = repository
-        if root != repo or not branch or not head:
-            raise ValueError(f"cannot read repository state: {repo}")
-        records = []
-        for package in packages:
-            base, changed, scope_error = snapshots[rows[package]["stage"]]
-            records.append(gate_package(directory, repo, base, rows, package, changed, scope_error,
-                                        conduct, repository))
-        return write_summary(directory, records)
-    except (OSError, ValueError) as error:
+        if args.start or args.end:
+            for package in packages:
+                phase = "start" if args.start else "end"
+                print(f"{package}: {phase} snapshot at {record(directory, package, phase, repo)['head']}")
+            return 0
+        return write_summary(directory, [gate_package(directory, repo, rows, package, args.reuse)
+                                         for package in packages])
+    except (OSError, ValueError, csv.Error, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)
         return 1
 

@@ -11,6 +11,7 @@ import re
 import sys
 import time
 from decimal import Decimal, InvalidOperation
+from textwrap import shorten
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -72,7 +73,41 @@ def entry_route(prompt, continued=()):
         route = ['econ-writing:explain', 'paper_reading']
         if re.search(r'実証|\bempirical\b', prompt, re.I):
             route.append('paper_empirical')
+    if not route and (depth_requested(prompt) or re.search(request_signal('research'), prompt, re.I)):
+        stated = route_registry().purpose_candidates(root, prompt)
+        if len({row[0] for row in stated}) == 1:
+            route = stated[0]
     return route
+
+
+def entry_candidates(prompt):
+    """Operations to offer when no single operation is decided: the purposes the request states, else the default entries."""
+    root = Path(__file__).resolve().parent.parent
+    registry = route_registry()
+    if not (depth_requested(prompt) or re.search(request_signal('research'), prompt, re.I)):
+        return []
+    return registry.purpose_candidates(root, prompt) or registry.default_candidates(root)
+
+
+def index_command(*, current=None):
+    """Start command for a research request that matches no operation: read the operation index."""
+    root = Path(__file__).resolve().parent.parent
+    layout = ['--layout', 'installed'] if root.name == '.agents' else []
+    registry = route_registry()
+    argv = ['python3', str(root / 'scripts/route_registry.py'), *layout, 'index']
+    return registry.command_in(root.parent if layout else root, registry.reader_environment(current) + argv)
+
+
+def candidate_context(candidates, session, current):
+    """Undecided operation: the candidates with their direct read commands, and the index for the rest."""
+    root = Path(__file__).resolve().parent.parent
+    operations = {row['id']: row['trigger'] for row in
+                  route_registry()._read_registry(root, 'registry/operations.json')['operations']}
+    lines = ['Start with `' + index_command(current=current) + '`, or read a candidate operation directly:']
+    for route in candidates:
+        lines.append('- ' + route[0] + ' (' + shorten(operations.get(route[0], '').split('. ')[0].rstrip('.'), 80, placeholder='') + '): `'
+                     + route_command(route, session, current=current) + '`')
+    return '\n'.join(lines)
 
 
 def route_command(route, session, *, stage='entry', restore=False, current=None):
@@ -276,9 +311,14 @@ def context_fragments(role, cwd, session, state, event, payload):
             fragments.append(f'Finish with `{route[-1]}`.')
         elif route[0] == 'econ-writing:explain' and role == 'research' and not paper_reading:
             fragments.append('Finish with `hooks/check.py finish --claim-record` and the marked writer draft.')
+    elif event == 'UserPromptSubmit' and role == 'research' and not paper_reading and state.get('entry_candidates'):
+        fragments.append(candidate_context(state['entry_candidates'], session, state.get('client')))
     new = [part for part in fragments if sha(part) not in seen]
     state['context_seen'] = sorted(seen | {sha(part) for part in fragments})
     lines = new or [role.capitalize() + ' role.']
+    label = role.capitalize() + ' role.'
+    if event == 'UserPromptSubmit' and new and not any(part.startswith(label) for part in new):
+        lines.insert(0, label)
     if outlet_line:
         lines.append(outlet_line)
     if event == 'UserPromptSubmit' and state.get('problem_setting'):
@@ -2791,6 +2831,7 @@ def handle_event(event, payload, revision):
                                           prompt.strip(), re.I))
         if route:
             state['entry_route'] = route
+        state['entry_candidates'] = [] if route else entry_candidates(prompt)
         state['prompt'] = prompt
         stripped = prompt.strip()
         state['question_prompt'] = bool(
@@ -2981,7 +3022,7 @@ if __name__ == '__main__':
     review.add_argument('--replay', type=Path, help='Replay saved review sidecar')
     review.add_argument('--format', choices=('json', 'text'), default='json')
     review.add_argument('--fail-on', choices=('block', 'review', 'none'), default='block')
-    for name in ('SessionStart', 'UserPromptSubmit', 'PreToolUse', 'SubagentStop', 'Stop'):
+    for name in ('SessionStart', 'UserPromptSubmit', 'PreToolUse', 'Stop'):
         sub.add_parser(name)
     args = parser.parse_args()
     publish = args.command.startswith('publish-')

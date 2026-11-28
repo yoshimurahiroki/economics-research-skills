@@ -19,13 +19,29 @@ from contextlib import contextmanager
 from datetime import datetime
 
 if __package__:
+    from . import delegate_gate as gate
     from . import delegate_ticket as ticket
 else:
+    import delegate_gate as gate
     import delegate_ticket as ticket
 
 TERMINAL = {'done', 'refused', 'stalled', 'failed'}
 POLL_SECONDS = 0.25
 SHORT_RUN = 5000
+# Task type -> (reasoning effort, wall-clock cap in seconds per worker command).
+# Effort stays at low or medium; high needs a stated hard judgment and ultra is
+# unavailable here. Model names are host-specific: set ERS_DELEGATE_MODEL_<ROLE>
+# (upper case) or ERS_DELEGATE_MODEL to pick one, otherwise the host default applies.
+PROFILES = {
+    'retriever': ('low', 300),
+    'implementer': ('low', 600),
+    'reviewer': ('medium', 600),
+    'specialist': ('medium', 900),
+    'lead': ('medium', 900),
+}
+DEFAULT_ROLE = 'implementer'
+EFFORTS = ('low', 'medium', 'high')
+REPORT_GRACE = 10.0
 REFUSAL = re.compile(
     r"できません|安全上の制約|安全上の理由|I can.t help|cannot help|"
     r"cannot assist|can.t assist|cannot comply|can.t comply|"
@@ -164,6 +180,43 @@ def stop_worker(process):
     return process.returncode
 
 
+def split_selection(selection, default_role):
+    """Return [(package, role)] from PKG or PKG:ROLE selections."""
+    chosen = []
+    for item in selection:
+        package, _, role = item.partition(':')
+        role = role or default_role
+        if role not in PROFILES:
+            raise ValueError(f'{item}: unknown task type {role}; use {", ".join(PROFILES)}')
+        chosen.append((package, role))
+    return chosen
+
+
+def plan_worker(role, effort=None, hard_reason=None, cap=None, environ=None):
+    """Return the launch plan (command, environment, effort, model, cap) for a task type."""
+    environ = os.environ if environ is None else environ
+    default_effort, default_cap = PROFILES[role]
+    effort = effort or default_effort
+    if effort not in EFFORTS:
+        raise ValueError(f'effort {effort} is outside {", ".join(EFFORTS)}')
+    if effort == 'high' and not hard_reason:
+        raise ValueError('effort high needs --hard-reason naming the hard judgment')
+    cap = cap or default_cap
+    model = (environ.get(f'ERS_DELEGATE_MODEL_{role.upper()}')
+             or environ.get('ERS_DELEGATE_MODEL') or '')
+    custom = environ.get('ERS_DELEGATE_CMD')
+    command = shlex.split(custom if custom is not None else 'codex exec')
+    if not command:
+        raise ValueError('ERS_DELEGATE_CMD is empty')
+    if custom is None:
+        command += ['-c', f'model_reasoning_effort="{effort}"']
+        if model:
+            command += ['-m', model]
+    env = dict(environ, ERS_DELEGATE_ROLE=role, ERS_DELEGATE_EFFORT=effort,
+               ERS_DELEGATE_MODEL_NAME=model, ERS_DELEGATE_TIMEOUT=f'{cap:g}')
+    return command, env, effort, model, cap
+
+
 def emit(record):
     print(f'{record["package"]}: {record["state"]} '
           f'(attempt {record["attempt"]}, exit {record["exit"]}) — {record["reason"]}',
@@ -171,9 +224,17 @@ def emit(record):
 
 
 class Package:
-    def __init__(self, directory, package, prompt, prior, repo, cwd):
+    def __init__(self, directory, package, prompt, prior, repo, cwd, plan, role):
         self.directory, self.package = directory, package
         self.prompt, self.repo, self.cwd = prompt, repo, cwd
+        self.command, self.env, self.effort, self.model, self.cap = plan
+        self.role = role
+        self.report_seen = None
+        self.restart_reason = ''
+        self.label = f'{role}, effort {self.effort}, cap {self.cap:g}s'
+        if self.model:
+            self.label += f', model {self.model}'
+        self.report_stable_since = None
         self.log = directory / f'{package}.log'
         self.report = directory / 'reports' / f'{package}.md'
         self.before = directory / f'{package}-git-before.txt'
@@ -198,13 +259,21 @@ class Package:
                 self.before.read_text(encoding='utf-8').splitlines(keepends=True)[1:],
                 after.splitlines(keepends=True)[1:],
                 fromfile=self.before.name, tofile=self.after.name)), encoding='utf-8')
+            try:
+                gate.record(self.directory, self.package, 'end', self.repo)
+            except (OSError, ValueError, subprocess.CalledProcessError) as error:
+                reason += f'; end snapshot failed: {error}'
+        if self.tries > 1 and self.restart_reason:
+            reason += f'; restart: {self.restart_reason}'
         self.update(state=state, exit=code, ended=timestamp(), reason=reason)
         emit(self.record)
 
-    def launch(self, command):
+    def launch(self):
+        command = self.command
         try:
             if not self.tries:
                 self.before.write_text(git_snapshot(self.repo, self.cwd), encoding='utf-8')
+                gate.record(self.directory, self.package, 'start', self.repo)
             number = archive_log(self.directory, self.package, self.record['attempt']) + 1
             self.tries += 1
             self.update(attempt=number, started=timestamp(), ended=None, exit=None)
@@ -214,49 +283,82 @@ class Package:
                 prompt.seek(0)
                 self.process = subprocess.Popen(command, cwd=self.cwd, stdin=prompt,
                                                 stdout=output, stderr=subprocess.STDOUT,
-                                                start_new_session=True)
+                                                env=self.env, start_new_session=True)
             self.last_signatures = (signature(self.log), self.original_report)
-            self.last_activity = time.monotonic()
-            self.update(state='running', pid=self.process.pid, reason='worker started')
-        except OSError as error:
+            self.last_activity = self.started_at = time.monotonic()
+            self.report_stable_since = None
+            note = f'worker started ({self.label})'
+            if self.restart_reason and self.record['attempt'] > 1:
+                note += f'; restart: {self.restart_reason}'
+            self.update(state='running', pid=self.process.pid, reason=note)
+        except (OSError, subprocess.CalledProcessError) as error:
             code = stop_worker(self.process) if self.process is not None else None
             self.process = None
             self.update(pid=None)
             self.finish('failed', f'launch failed: {error}', code)
 
-    def poll(self, command, stall_seconds, max_attempts):
+    def poll(self, stall_seconds, max_attempts, grace):
         code = self.process.poll()
         if code is not None:
             state, reason, retry = classify(self.log, code, self.report, self.original_report)
             self.process = None
             if retry and self.tries < max_attempts:
                 self.update(state='queued', pid=os.getpid(), exit=code, reason=reason + '; retrying')
-                self.launch(command)
+                self.launch()
             else:
                 if retry:
                     reason += '; attempt limit reached'
                 self.finish(state, reason, code)
             return
-        signatures = (signature(self.log), signature(self.report))
+        now = time.monotonic()
+        report = signature(self.report)
+        if report not in (None, self.original_report):
+            # The report is the deliverable: end the worker once it has been stable.
+            if report != self.report_seen:
+                self.report_seen, self.report_stable_since = report, now
+            elif now - self.report_stable_since >= grace:
+                code = stop_worker(self.process)
+                self.process = None
+                self.finish('done', f'report written; worker ended after {grace:g} seconds '
+                            'without report changes', code)
+                return
+        if now - self.started_at >= self.cap:
+            code = stop_worker(self.process)
+            self.process = None
+            self.finish('failed', f'time cap of {self.cap:g} seconds reached ({self.label})', code)
+            return
+        signatures = (signature(self.log), report)
         if signatures != self.last_signatures:
-            self.last_signatures, self.last_activity = signatures, time.monotonic()
-        elif time.monotonic() - self.last_activity >= stall_seconds:
+            self.last_signatures, self.last_activity = signatures, now
+        elif now - self.last_activity >= stall_seconds:
             code = stop_worker(self.process)
             self.process = None
             self.finish('stalled', f'no log or report update for {stall_seconds:g} seconds', code)
 
 
-def run(directory, packages, maximum, stall_seconds, max_attempts):
+def run(directory, selection, maximum, stall_seconds, max_attempts, role=DEFAULT_ROLE,
+        effort=None, hard_reason=None, cap=None, grace=REPORT_GRACE, restart_reason=None,
+        dry_run=False):
     rows = ticket.load_packages(directory)
     repo, cwd = ticket.find_repo(directory), Path.cwd()
-    command = shlex.split(os.environ.get('ERS_DELEGATE_CMD', 'codex exec'))
-    if not command:
-        raise ValueError('ERS_DELEGATE_CMD is empty')
+    chosen = split_selection(selection, role)
+    packages = [package for package, _ in chosen]
     if len(set(packages)) != len(packages):
         raise ValueError('duplicate package selection')
     for package in packages:
         if package not in rows:
             raise ValueError(f'unknown package: {package}')
+    if max_attempts > 1 and not restart_reason:
+        raise ValueError('--max-attempts above 1 needs --restart-reason (the reason or change)')
+    plans = {p: plan_worker(r, effort, hard_reason, cap) for p, r in chosen}
+    roles = dict(chosen)
+    if dry_run:
+        for package in packages:
+            _, _, used_effort, model, limit = plans[package]
+            print(f'{package}: role {roles[package]}, effort {used_effort}, '
+                  f'model {model or "host default"}, time cap {limit:g}s, '
+                  f'report grace {grace:g}s, attempts {max_attempts}', flush=True)
+        return 0
     prompts = {p: (directory / f'{p}-prompt.md').read_bytes() for p in packages}
     (directory / 'reports').mkdir(exist_ok=True)
     with run_lock(directory) as acquired:
@@ -269,13 +371,16 @@ def run(directory, packages, maximum, stall_seconds, max_attempts):
                             or record['reason'].startswith('runner missing;'))
                     and pid_alive(record['pid'])):
                 raise ValueError(f'{package}: previous execution PID {record["pid"]} still alive')
-        tasks = {p: Package(directory, p, prompts[p], prior[p], repo, cwd) for p in packages}
+        tasks = {p: Package(directory, p, prompts[p], prior[p], repo, cwd, plans[p], roles[p])
+                 for p in packages}
+        for task in tasks.values():
+            task.restart_reason = restart_reason or ''
         active = {}
         pending = list(packages)
         try:
             while pending or active:
                 for package, task in list(active.items()):
-                    task.poll(command, stall_seconds, max_attempts)
+                    task.poll(stall_seconds, max_attempts, grace)
                     if task.record['state'] in TERMINAL:
                         del active[package]
                 for package in pending[:]:
@@ -288,7 +393,7 @@ def run(directory, packages, maximum, stall_seconds, max_attempts):
                     if blocked:
                         task.finish('failed', 'dependency not done: ' + ', '.join(blocked), None)
                     elif len(active) < maximum and all(r['state'] == 'done' for r in records):
-                        task.launch(command)
+                        task.launch()
                         if task.record['state'] == 'running':
                             active[package] = task
                     else:
@@ -362,10 +467,25 @@ def main(argv=None):
     commands = parser.add_subparsers(dest='operation', required=True)
     launch = commands.add_parser('run')
     launch.add_argument('directory', type=Path)
-    launch.add_argument('packages', nargs='+')
+    launch.add_argument('packages', nargs='+', help='PKG or PKG:TASK_TYPE '
+                        f'({", ".join(PROFILES)})')
     launch.add_argument('--max', type=positive_int, default=1)
-    launch.add_argument('--stall-seconds', type=positive, default=1800)
-    launch.add_argument('--max-attempts', type=positive_int, default=3)
+    launch.add_argument('--role', choices=sorted(PROFILES), default=DEFAULT_ROLE,
+                        help='task type for packages without PKG:TASK_TYPE')
+    launch.add_argument('--effort', choices=EFFORTS,
+                        help='override the task type effort (high needs --hard-reason)')
+    launch.add_argument('--hard-reason', help='the declared hard judgment that justifies high')
+    launch.add_argument('--timeout-seconds', type=positive,
+                        help='per-command time cap (default by task type)')
+    launch.add_argument('--stall-seconds', type=positive, default=600)
+    launch.add_argument('--report-grace', type=positive, default=REPORT_GRACE,
+                        help='seconds of unchanged report after which the worker is ended')
+    launch.add_argument('--max-attempts', type=positive_int, default=1,
+                        help='above 1 allows restarts and needs --restart-reason')
+    launch.add_argument('--restart-reason',
+                        help='the reason or change that justifies a restart')
+    launch.add_argument('--dry-run', action='store_true',
+                        help='print the effort and time cap per package and exit')
     collect = commands.add_parser('wait')
     collect.add_argument('directory', type=Path)
     collect.add_argument('packages', nargs='*')
@@ -380,7 +500,9 @@ def main(argv=None):
             signal.signal(signal.SIGTERM, interrupt)
             try:
                 return run(args.directory.resolve(), args.packages, args.max,
-                           args.stall_seconds, args.max_attempts)
+                           args.stall_seconds, args.max_attempts, args.role, args.effort,
+                           args.hard_reason, args.timeout_seconds, args.report_grace,
+                           args.restart_reason, args.dry_run)
             finally:
                 signal.signal(signal.SIGTERM, previous)
         return wait(args.directory.resolve(), args.packages)

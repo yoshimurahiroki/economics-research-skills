@@ -4,7 +4,7 @@ Economics Research Skills provides research procedures, economic models, numeric
 
 The shared instructions and tools sync from `econ-project-mini`. Run `make sync` to install the locked Pixi environment and `make exemplars` to restore the writing library from the archive source supplied through `ERS_EXEMPLARS_SOURCE`.
 
-Claude Code reads the project hooks from `.claude/settings.json`. For Codex, run `scripts/setup_ide_mcp.sh --codex-hooks`. The plugin includes its hook registration.
+Both hosts register the same four events from `hooks/events.py`. Claude Code reads the project hooks from `.claude/settings.json`. For Codex, run `scripts/setup_ide_mcp.sh --codex-hooks`. The plugin includes its hook registration.
 
 ## Start a research task
 

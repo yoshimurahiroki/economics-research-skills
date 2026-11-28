@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise integration evidence with a disposable worktree and read-only Git fixture."""
+"""Accept finished tasks by their own changes since the start snapshot, run receipt and declared outputs."""
 
 import contextlib
 import csv
@@ -7,6 +7,7 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -19,8 +20,7 @@ import delegate
 import delegate_gate
 import delegate_ticket
 
-
-BASE = 'a' * 40
+HEADER = ('package', 'files', 'outputs', 'tests', 'depends')
 
 
 class DelegateGateTest(unittest.TestCase):
@@ -31,322 +31,235 @@ class DelegateGateTest(unittest.TestCase):
         self.repo = self.root / 'ers'
         self.series = self.root / 'series'
         self.bin = self.root / 'bin'
-        for directory in (self.repo / 'hooks', self.repo / 'runtime',
-                          self.series / 'impl', self.series / 'reports', self.bin):
+        for directory in (self.repo, self.series / 'impl', self.series / 'reports', self.series / 'status', self.bin):
             directory.mkdir(parents=True)
-        (self.repo / 'runtime/HANDOFF.md').touch()
-        (self.series / 'impl/stage-base.txt').write_text(BASE + '\n')
-        self.executable(self.bin / 'git', '''
-import json, os, sys
-args = sys.argv[1:]
-if args[:1] == ['-C']:
-    os.chdir(args[1])
-    args = args[2:]
-assert os.getcwd() == os.environ['GATE_REPO']
-command = args[0]
-if command == 'rev-parse':
-    print(os.environ['GATE_BASE'])
-elif command == 'diff':
-    assert '-z' in args and os.environ['GATE_BASE'] in args
-    sys.stdout.buffer.write(b''.join(os.fsencode(name) + b'\\0'
-                                    for name in json.loads(os.environ['GATE_DIFF'])))
-elif command == 'ls-files':
-    assert '-z' in args and '--others' in args
-    sys.stdout.buffer.write(b''.join(os.fsencode(name) + b'\\0'
-                                    for name in json.loads(os.environ['GATE_UNTRACKED'])))
-else:
-    sys.exit('unexpected Git operation: ' + repr(args))
-''')
-        self.executable(self.bin / 'pixi', '''
-import os, sys
-assert os.getcwd() == os.environ['GATE_REPO']
-assert sys.argv[1:3] == ['run', '--locked']
-print('pixi test environment', flush=True)
-os.execvp(sys.argv[3], sys.argv[3:])
-''')
-        (self.repo / 'hooks/conduct.py').write_text('''
-import json, os, pathlib, re
-REPORT = {'ja': ['結論', '分かったこと', '実施', '保存', '残り', '判断を求める事項'],
-          'en': ['Result', 'Findings', 'Work', 'Saved', 'Remaining', 'Decisions']}
-
-def sections(body):
-    parts = re.split(r'^## (.+)$', body, flags=re.M)
-    return [(name, content.strip()) for name, content in zip(parts[1::2], parts[2::2])]
-
-def repository_state(cwd):
-    assert pathlib.Path(cwd) == pathlib.Path(os.environ['GATE_REPO'])
-    changed = json.loads(os.environ.get('GATE_DIRTY', os.environ['GATE_DIFF']))
-    changed += json.loads(os.environ['GATE_UNTRACKED'])
-    return pathlib.Path(cwd), 'academic-features', os.environ['GATE_BASE'], dict.fromkeys(changed, ['fixture'])
-
-def lint_report(body, cwd, *, repository):
-    assert pathlib.Path(cwd) == pathlib.Path(os.environ['GATE_REPO'])
-    root, branch, head, changed = repository
-    assert (root, branch, head) == (pathlib.Path(cwd), 'academic-features', os.environ['GATE_BASE'])
-    print('report checked: ' + body)
-    print('checked paths: ' + json.dumps(sorted(changed)))
-    if body == 'bad':
-        raise SystemExit(3)
-    return []
-''')
-        (self.repo / 'test input.py').write_text("print('Ran 1 test\\nOK')\n")
+        self.git('init', '-q')
+        for name in ('owned.py', 'peer.py', 'other.py', 'legacy.py'):
+            (self.repo / name).write_text('base\n')
+        (self.repo / 'ok.py').write_text("print('Ran 1 test\\nOK')\n")
         (self.repo / 'zero.py').write_text("print('Ran 0 tests\\nNO TESTS RAN')\n")
         (self.repo / 'fail.py').write_text("import sys\nprint('assertion failed', file=sys.stderr)\nsys.exit(2)\n")
-        self.env = {
-            'PATH': str(self.bin) + os.pathsep + os.environ['PATH'],
-            'GATE_REPO': str(self.repo),
-            'GATE_BASE': BASE,
-            'GATE_DIFF': json.dumps(['source dir/changed file.py']),
-            'GATE_UNTRACKED': json.dumps(['peer.py']),
-        }
-        self.good = "python 'test input.py'"
+        self.git('add', '.')
+        self.git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'base')
+        # The stand-in launcher keeps the pixi wrapper contract and counts executions.
+        stub = self.bin / 'pixi'
+        stub.write_text(f'#!{sys.executable}\nimport os, sys\nassert sys.argv[1:3] == ["run", "--locked"]\n'
+                        f'open(os.environ["PIXI_COUNT"], "a").write("x")\nos.execvp(sys.argv[3], sys.argv[3:])\n')
+        stub.chmod(0o755)
+        self.count = self.root / 'count'
+        self.env = {'PATH': str(self.bin) + os.pathsep + os.environ['PATH'], 'PIXI_COUNT': str(self.count)}
+        self.good = 'python ok.py'
 
-    @staticmethod
-    def executable(path, code):
-        path.write_text(f'#!{sys.executable}\n' + code.lstrip(), encoding='utf-8')
-        path.chmod(0o755)
+    def git(self, *args):
+        return subprocess.run(['git', '-C', str(self.repo), *args], check=True, capture_output=True).stdout
 
     def table(self, *rows):
         with (self.series / 'packages.tsv').open('w', encoding='utf-8', newline='') as stream:
             writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
-            writer.writerow(delegate_ticket.COLUMNS)
+            writer.writerow(HEADER)
             writer.writerows(rows)
 
     def report(self, package, body='ok'):
         (self.series / 'reports' / f'{package}.md').write_text(body, encoding='utf-8')
 
-    def gate(self, *arguments):
+    def status(self, package, state='done', code=0):
+        (self.series / 'status' / f'{package}.json').write_text(json.dumps(
+            {'package': package, 'state': state, 'exit': code, 'attempt': 1}))
+
+    def cli(self, *arguments):
         with patch.dict(os.environ, self.env), contextlib.redirect_stdout(io.StringIO()) as output:
             with contextlib.redirect_stderr(io.StringIO()):
-                result = delegate.main(['gate', str(self.series), *arguments])
+                result = delegate.main(['gate', str(self.series), '--repo', str(self.repo), *arguments])
         return result, output.getvalue()
 
-    def evidence(self, package):
-        return self.series / 'impl' / package
+    def start(self, *packages):
+        self.assertEqual(self.cli('--start', *packages)[0], 0)
+
+    def end(self, *packages):
+        self.assertEqual(self.cli('--end', *packages)[0], 0)
+
+    def gate(self, *arguments):
+        return self.cli(*arguments)
 
     def receipt(self, package):
-        return json.loads((self.evidence(package) / 'gate.json').read_text())
+        return json.loads((self.series / 'impl' / package / 'gate.json').read_text())
 
-    def after_snapshot(self, package, *paths, head=BASE, branch='academic-features'):
-        snapshot = self.series / f'{package}-git-after.txt'
-        snapshot.write_text(f'time: now\ners branch:\n{branch}\ners HEAD:\n{head}\ners status:\n'
-                            + ''.join(f' M {name}\n' for name in paths) + 'exit: 0\n')
+    def write(self, name, text):
+        (self.repo / name).write_text(text)
 
-    def report_log(self, package):
-        return (self.evidence(package) / 'report.log').read_text()
-
-    def test_each_report_counts_its_own_dirty_paths(self):
-        self.table(['P1', '1', 'Source', 'source dir', self.good, ''],
-                   ['P2', '1', 'Peer', 'peer.py', self.good, ''])
-        self.env['GATE_DIFF'] = json.dumps(['source dir/changed file.py', 'source dir/committed.py'])
-        self.env['GATE_DIRTY'] = json.dumps(['source dir/changed file.py'])
-        for package in ('P1', 'P2'):
-            self.report(package, '## Saved\npackage working-tree changes: 1\n')
-        result, output = self.gate()
-        self.assertEqual(result, 0, output)
-        self.assertEqual(self.receipt('P1')['scope']['owned'],
-                         ['source dir/changed file.py', 'source dir/committed.py'])
-        self.assertIn('checked paths: ["source dir/changed file.py"]', self.report_log('P1'))
-        self.assertIn('checked paths: ["peer.py"]', self.report_log('P2'))
-
-    def test_legacy_report_count_is_verified_against_post_run_snapshot(self):
-        self.table(['P1', '1', 'Source', 'source dir', self.good, ''],
-                   ['P2', '1', 'Peer', 'peer.py;another.py', self.good, ''])
-        original = '## Saved\nworking-tree changes: 2\n'
-        self.report('P1', original)
-        self.env['GATE_UNTRACKED'] = json.dumps(['peer.py', 'another.py'])
-        self.after_snapshot('P1', 'source dir/changed file.py', 'peer.py')
-        result, output = self.gate('P1')
-        self.assertEqual(result, 0, output)
-        self.assertIn('verified-worker-snapshot', self.report_log('P1'))
-        self.assertEqual((self.series / 'reports/P1.md').read_text(), original)
-        self.assertEqual(self.receipt('P1')['report']['exit'], 0)
-
-    def test_unverified_or_explicitly_wrong_count_still_fails(self):
-        self.table(['P1', '1', 'Source', 'source dir', self.good, ''],
-                   ['P2', '1', 'Peer', 'peer.py', self.good, ''])
-        for scenario in ('no snapshot', 'wrong count', 'wrong head', 'wrong branch',
-                         'different owned path', 'explicit package count'):
-            with self.subTest(scenario=scenario):
-                snapshot = self.series / 'P1-git-after.txt'
-                if snapshot.exists():
-                    snapshot.unlink()
-                if scenario != 'no snapshot':
-                    path = 'source dir/missing.py' if scenario == 'different owned path' else 'source dir/changed file.py'
-                    self.after_snapshot('P1', path, 'peer.py',
-                                        head='b' * 40 if scenario == 'wrong head' else BASE,
-                                        branch='other' if scenario == 'wrong branch' else 'academic-features')
-                count = 3 if scenario == 'wrong count' else 2
-                qualifier = 'package ' if scenario == 'explicit package count' else ''
-                self.report('P1', f'## Saved\n{qualifier}working-tree changes: {count}\n')
-                result, output = self.gate('P1')
-                self.assertNotEqual(result, 0, output)
-                self.assertEqual(self.receipt('P1')['report']['status'], 'failed')
-                self.assertIn('SAVED_CHANGES', self.report_log('P1'))
-
-    def test_repo_contained_series_outputs_belong_to_their_packages(self):
-        self.series = self.repo / 'series'
-        (self.series / 'impl').mkdir(parents=True)
-        (self.series / 'reports').mkdir()
-        self.table(['P1', '1', 'Source', 'source dir', self.good, ''],
-                   ['P2', '1', 'Peer', 'peer.py', self.good, ''])
-        self.env['GATE_UNTRACKED'] = json.dumps(['peer.py', 'series/impl/P1/evidence.json',
-                                                'series/P1-progress.md', 'series/reports/P1.md',
-                                                'series/impl/P2/evidence.json', 'series/reports/P2.md'])
-        self.report('P1', '## Saved\npackage working-tree changes: 4\n')
-        self.report('P2', '## Saved\npackage working-tree changes: 3\n')
-        result, output = self.gate('--repo', str(self.repo), '--base', BASE)
-        self.assertEqual(result, 0, output)
-        mine = ['series/P1-progress.md', 'series/impl/P1/evidence.json', 'series/reports/P1.md',
-                'source dir/changed file.py']
-        peers = ['peer.py', 'series/impl/P2/evidence.json', 'series/reports/P2.md']
-        self.assertEqual(self.receipt('P1')['scope']['owned'], mine)
-        self.assertEqual(self.receipt('P1')['scope']['peers'], peers)
-        self.assertIn('checked paths: ' + json.dumps(mine), self.report_log('P1'))
-        self.assertIn('checked paths: ' + json.dumps(peers), self.report_log('P2'))
-
-    def test_actual_conduct_retains_other_report_checks_and_real_evidence_roots(self):
-        self.table(['P1', '1', 'Source', 'source dir', self.good, ''],
-                   ['P2', '1', 'Peer', 'peer.py;another.py', self.good, ''])
-        row = delegate_ticket.load_packages(self.series)['P1']
-        self.after_snapshot('P1', 'source dir/changed file.py', 'peer.py')
-        (self.repo / 'peer.py').touch()
-        (self.series / 'impl/P1').mkdir()
-        (self.series / 'impl/P1/evidence.txt').touch()
-        original = f'''## 結論
-この係数は正である。
-
-## 分かったこと
-係数は0.5です。
-
-## 実施
-| 操作 | 対象 | 結果 | 証拠 |
-| --- | --- | --- | --- |
-| 記録 | `peer.py` | 追記 | `../series/impl/P1/evidence.txt` |
-| 記録 | `peer.py` | 追記 | `missing.py` |
-
-## 保存
-academic-features {BASE} 作業ツリー差分 2件
-
-## 残り
-1件
-- 修正を担当者へ渡す。
-
-## 判断を求める事項
-0件
-'''
-        paths = dict.fromkeys(['source dir/changed file.py', 'peer.py', 'another.py'], ['fixture'])
-        repository = (self.repo, 'academic-features', BASE, paths)
-        conduct = delegate_ticket.load_conduct(REPO)
-        before = conduct.lint_report(original, self.repo, repository=repository, runs={})
-        scoped_repository, _, counted = delegate_gate.package_diff(original, row, self.series, self.repo, repository)
-        after = conduct.lint_report(original, self.repo, repository=scoped_repository, runs={})
-        self.assertEqual(scoped_repository[:3], repository[:3])
-        self.assertEqual(scoped_repository[3], {'source dir/changed file.py': ['fixture']})
-        self.assertEqual(counted, [])
-        self.assertIn('MISSING_PATH', {problem['code'] for problem in after})
-        self.assertEqual([problem['text'] for problem in after if problem['code'] == 'MISSING_PATH'], ['missing.py'])
-
-    def test_scope_and_chained_commands(self):
-        self.table(
-            ['P1', '1', 'Source', 'source dir', self.good + ' && pixi run --locked ' + self.good, ''],
-            ['P2', '1', 'Peer', 'peer.py', self.good, ''],
-        )
+    def test_own_change_inside_owned_paths_is_accepted(self):
+        self.table(['P1', 'owned.py', 'owned.py', self.good, ''])
+        self.start('P1')
+        self.write('owned.py', 'changed\n')
         self.report('P1')
-        self.report('P2')
+        self.status('P1')
         result, output = self.gate()
         self.assertEqual(result, 0, output)
         receipt = self.receipt('P1')
-        self.assertEqual(receipt['status'], 'passed')
-        self.assertEqual(receipt['base'], BASE)
-        self.assertEqual(Path(receipt['repo']), self.repo)
-        self.assertEqual(receipt['scope']['owned'], ['source dir/changed file.py'])
-        self.assertEqual(receipt['scope']['peers'], ['peer.py'])
-        self.assertEqual(receipt['scope']['outside'], [])
-        self.assertEqual(receipt['report']['exit'], 0)
-        self.assertEqual(receipt['tests']['status'], 'passed')
-        commands = receipt['tests']['commands']
-        self.assertEqual(len(commands), 2)
-        self.assertEqual([command['argv'] for command in commands],
-                         [['pixi', 'run', '--locked', 'python', 'test input.py']] * 2)
-        self.assertEqual(self.receipt('P2')['scope']['peers'], ['source dir/changed file.py'])
-        self.assertEqual(self.receipt('P2')['scope']['owned'], ['peer.py'])
-        evidence = self.evidence('P1')
-        self.assertIn('source dir/changed file.py', (evidence / 'scope.log').read_text())
-        self.assertIn('report checked: ok', (evidence / 'report.log').read_text())
-        self.assertEqual((evidence / 'gate-tests.log').read_text().count('pixi test environment'), 2)
-        summary = (self.series / 'gate-summary.md').read_text()
-        self.assertIn('P1', summary)
-        self.assertIn('P2', summary)
-        self.assertIn('peer.py', summary)
+        self.assertEqual(receipt['scope']['owned'], ['owned.py'])
+        self.assertEqual(receipt['scope']['mode'], 'content')
+        self.assertEqual({item['path'] for item in receipt['outputs']['items']}, {'reports/P1.md', 'owned.py'})
+        self.assertTrue(all(item['version'] for item in receipt['outputs']['items']))
+        self.assertEqual(receipt['run']['status'], 'passed')
 
-    def test_outside_different_stage_and_report_failure(self):
-        self.table(
-            ['P1', '1', 'Source', 'source dir', self.good, ''],
-            ['P2', '2', 'Later', 'peer.py', self.good, 'P1'],
-        )
-        self.report('P1', 'bad')
-        self.env['GATE_UNTRACKED'] = json.dumps(['peer.py', 'source directory/outside.py'])
-        result, output = self.gate('P1', '--repo', str(self.repo), '--base', BASE)
-        self.assertNotEqual(result, 0, output)
+    def test_changes_present_before_the_start_are_not_attributed(self):
+        self.write('other.py', 'dirty before the task\n')
+        (self.repo / 'untracked.py').write_text('x\n')
+        self.table(['P1', 'owned.py', '', self.good, ''])
+        self.start('P1')
+        self.write('owned.py', 'changed\n')
+        self.report('P1')
+        result, output = self.gate()
+        self.assertEqual(result, 0, output)
+        scope = self.receipt('P1')['scope']
+        self.assertEqual((scope['owned'], scope['outside']), (['owned.py'], []))
+
+    def test_write_outside_owned_paths_is_rejected(self):
+        self.table(['P1', 'owned.py', '', self.good, ''])
+        self.start('P1')
+        self.write('owned.py', 'changed\n')
+        self.write('other.py', 'out of scope\n')
+        (self.repo / 'new_outside.py').write_text('x\n')
+        self.report('P1')
+        result, output = self.gate()
+        self.assertEqual(result, 1, output)
         receipt = self.receipt('P1')
-        self.assertEqual(receipt['status'], 'failed')
-        self.assertEqual(receipt['scope']['peers'], [])
-        self.assertEqual(set(receipt['scope']['outside']), {'peer.py', 'source directory/outside.py'})
-        self.assertEqual(receipt['report']['exit'], 3)
-        self.assertIn('report checked: bad', (self.evidence('P1') / 'report.log').read_text())
-        self.assertFalse(self.evidence('P2').exists())
+        self.assertEqual(receipt['scope']['outside'], ['new_outside.py', 'other.py'])
+        self.assertIn('2 writes outside the owned paths', receipt['reason'])
+        self.assertIn('OUTSIDE other.py', (self.series / 'impl/P1/scope.log').read_text())
 
-    def test_zero_nonzero_and_missing_report(self):
-        self.env['GATE_DIFF'] = '[]'
-        self.env['GATE_UNTRACKED'] = '[]'
-        self.table(
-            ['P1', '1', 'Zero', 'zero.py', 'python zero.py', ''],
-            ['P2', '1', 'Fail', 'fail.py', 'python fail.py && ' + self.good, ''],
-            ['P3', '1', 'Missing report', 'third.py', self.good, ''],
-        )
+    def test_rewriting_a_path_that_was_already_dirty_is_attributed(self):
+        self.write('other.py', 'dirty before\n')
+        self.table(['P1', 'owned.py', '', self.good, ''])
+        self.start('P1')
+        self.write('other.py', 'dirty before and rewritten\n')
+        self.report('P1')
+        self.gate()
+        self.assertEqual(self.receipt('P1')['scope']['outside'], ['other.py'])
+
+    def test_committed_changes_count_through_the_head_move(self):
+        self.table(['P1', 'owned.py', '', self.good, ''])
+        self.start('P1')
+        self.write('owned.py', 'changed\n')
+        self.write('other.py', 'committed outside\n')
+        self.git('add', '.')
+        self.git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'worker')
+        self.report('P1')
+        self.gate()
+        scope = self.receipt('P1')['scope']
+        self.assertEqual((scope['owned'], scope['outside']), (['owned.py'], ['other.py']))
+
+    def test_concurrent_peer_changes_belong_to_the_peer(self):
+        self.table(['P1', 'owned.py', '', self.good, ''], ['P2', 'peer.py', '', self.good, ''])
+        self.start('P1', 'P2')
+        self.write('owned.py', 'p1\n')
+        self.write('peer.py', 'p2\n')
+        self.end('P2')
         self.report('P1')
         self.report('P2')
-        result, output = self.gate()
-        self.assertNotEqual(result, 0, output)
+        result, output = self.gate('P1', 'P2')
+        self.assertEqual(result, 0, output)
+        self.assertEqual(self.receipt('P1')['scope']['peers'], ['peer.py'])
+        self.assertEqual(self.receipt('P2')['scope']['peers'], ['owned.py'])
+
+    def test_peer_path_without_the_peers_own_change_is_outside(self):
+        self.table(['P1', 'owned.py', '', self.good, ''], ['P2', 'peer.py', '', self.good, ''])
+        self.start('P1')
+        self.write('peer.py', 'written by P1\n')
+        self.report('P1')
+        self.gate('P1')
+        self.assertEqual(self.receipt('P1')['scope']['outside'], ['peer.py'])
+
+    def test_run_receipt_must_show_done_with_exit_zero(self):
+        self.table(['P1', 'owned.py', '', self.good, ''], ['P2', 'peer.py', '', self.good, ''])
+        self.start('P1', 'P2')
+        self.report('P1')
+        self.report('P2')
+        self.status('P1', 'failed', 7)
+        self.status('P2')
+        result, _ = self.gate()
+        self.assertEqual(result, 1)
+        self.assertEqual(self.receipt('P1')['reason'], 'run: state failed, exit 7')
+        self.assertEqual(self.receipt('P2')['status'], 'passed')
+
+    def test_declared_outputs_must_exist_and_change(self):
+        self.table(['P1', 'owned.py;made.py', 'owned.py;made.py', self.good, ''])
+        (self.repo / 'made.py').write_text('present at start\n')
+        self.start('P1')
+        # The report is missing, made.py is unchanged and owned.py is untouched.
+        result, _ = self.gate()
+        self.assertEqual(result, 1)
+        items = {item['path']: item['status'] for item in self.receipt('P1')['outputs']['items']}
+        self.assertEqual(items, {'reports/P1.md': 'missing', 'owned.py': 'unchanged', 'made.py': 'unchanged'})
+        (self.repo / 'made.py').unlink()
+        result, _ = self.gate()
+        self.assertEqual({item['path']: item['status'] for item in self.receipt('P1')['outputs']['items']}['made.py'],
+                         'missing')
+
+    def test_output_directory_version_follows_its_files(self):
+        self.table(['P1', 'products', 'products', self.good, ''])
+        (self.repo / 'products').mkdir()
+        self.start('P1')
+        self.assertIsNone(delegate_gate.version(self.repo / 'products'))
+        (self.repo / 'products/a.csv').write_text('1\n')
+        first = delegate_gate.version(self.repo / 'products')
+        (self.repo / 'products/a.csv').write_text('2\n')
+        self.assertNotEqual(first, delegate_gate.version(self.repo / 'products'))
+
+    def test_zero_failing_and_missing_launcher_runs_are_rejected(self):
+        self.table(['P1', 'owned.py', '', 'python zero.py', ''],
+                   ['P2', 'peer.py', '', 'python fail.py && ' + self.good, ''])
+        self.start('P1', 'P2')
+        self.report('P1')
+        self.report('P2')
+        result, _ = self.gate()
+        self.assertEqual(result, 1)
         self.assertEqual(self.receipt('P1')['tests']['status'], 'no_tests')
-        self.assertEqual(self.receipt('P1')['tests']['commands'][0]['exit'], 0)
-        self.assertIn('NO TESTS RAN', (self.evidence('P1') / 'gate-tests.log').read_text())
         self.assertEqual(self.receipt('P2')['tests']['status'], 'failed')
-        self.assertEqual(self.receipt('P2')['tests']['commands'][0]['exit'], 2)
         self.assertEqual(len(self.receipt('P2')['tests']['commands']), 1)
-        self.assertIn('assertion failed', (self.evidence('P2') / 'gate-tests.log').read_text())
-        self.assertEqual(self.receipt('P3')['status'], 'failed')
-        self.assertEqual(self.receipt('P3')['report']['status'], 'missing')
-        self.assertTrue((self.evidence('P3') / 'report.log').is_file())
-
-    def test_test_launcher_missing(self):
-        self.env['GATE_DIFF'] = '[]'
-        self.env['GATE_UNTRACKED'] = '[]'
-        self.env['PATH'] = str(self.bin)
+        self.assertIn('assertion failed', (self.series / 'impl/P2/gate-tests.log').read_text())
         (self.bin / 'pixi').unlink()
-        self.table(['P1', '1', 'Source', 'source dir', self.good, ''])
-        self.report('P1')
-        result, output = self.gate()
-        self.assertNotEqual(result, 0, output)
+        self.env['PATH'] = str(self.bin)
+        self.table(['P1', 'owned.py', '', self.good, ''])
+        self.gate('P1')
         self.assertEqual(self.receipt('P1')['tests']['status'], 'launch_failed')
-        self.assertIn('pixi', (self.evidence('P1') / 'gate-tests.log').read_text())
 
-    def test_baseline_from_run_snapshot(self):
-        (self.series / 'impl/stage-base.txt').unlink()
-        self.table(['P1', '1', 'Source', 'source dir', self.good, ''],
-                   ['P2', '1', 'Peer', 'peer.py', self.good, ''])
+    def test_passed_test_receipt_is_reused_for_same_command_and_inputs(self):
+        self.table(['P1', 'owned.py', '', self.good, ''])
+        self.start('P1')
+        self.write('owned.py', 'changed\n')
         self.report('P1')
-        snapshot = self.series / 'P2-git-before.txt'
-        snapshot.write_text(f'time: now\nproject HEAD:\n{"b" * 40}\ners HEAD:\n{BASE}\ners status:\n')
-        result, output = self.gate('P1')
-        self.assertEqual(result, 0, output)
-        self.assertEqual(self.receipt('P1')['base'], BASE)
-        snapshot.unlink()
-        result, output = self.gate('P1')
-        self.assertNotEqual(result, 0, output)
-        self.assertEqual(self.receipt('P1')['scope']['status'], 'error')
-        self.assertIn('missing baseline', self.receipt('P1')['scope']['error'])
+        self.gate()
+        self.assertEqual(self.count.read_text(), 'x')
+        self.gate()
+        self.assertEqual(self.count.read_text(), 'x')
+        self.assertTrue(self.receipt('P1')['tests']['reused'])
+        self.write('owned.py', 'changed again\n')
+        self.gate()
+        self.assertEqual(self.count.read_text(), 'xx')
+        self.assertNotIn('reused', self.receipt('P1')['tests'])
+
+    def test_launcher_records_accepted_in_place_of_snapshots(self):
+        self.table(['P1', 'owned.py', '', self.good, ''])
+        head = self.git('rev-parse', 'HEAD').decode().strip()
+
+        def porcelain(*names):
+            return (f'time: now\nproject HEAD:\n{"b" * 40}\ners branch:\nmain\ners HEAD:\n{head}\ners status:\n'
+                    + ''.join(f' M {name}\n' for name in names))
+        (self.series / 'P1-git-before.txt').write_text(porcelain('legacy.py'))
+        (self.series / 'P1-git-after.txt').write_text(porcelain('legacy.py', 'owned.py', 'other.py') + 'exit: 0\n')
+        self.report('P1')
+        self.gate()
+        scope = self.receipt('P1')['scope']
+        self.assertEqual((scope['mode'], scope['owned'], scope['outside']), ('paths', ['owned.py'], ['other.py']))
+        self.assertNotIn('legacy.py', scope['outside'])
+
+    def test_missing_start_snapshot_is_reported(self):
+        self.table(['P1', 'owned.py', '', self.good, ''])
+        self.report('P1')
+        result, _ = self.gate()
+        self.assertEqual(result, 1)
+        self.assertIn('no start snapshot', self.receipt('P1')['reason'])
 
     def test_argv_literals_and_quiet_pytest(self):
         self.assertEqual(list(delegate_gate.test_commands("python script.py '&&' '|' &&python other.py")),
@@ -354,13 +267,12 @@ academic-features {BASE} 作業ツリー差分 2件
                           ['pixi', 'run', '--locked', 'python', 'other.py']])
         with self.assertRaisesRegex(ValueError, 'unsupported shell operator'):
             list(delegate_gate.test_commands('python script.py; python other.py'))
-        self.env['GATE_DIFF'] = '[]'
-        self.env['GATE_UNTRACKED'] = '[]'
-        self.executable(self.bin / 'pytest', 'import sys; sys.exit(5)')
-        self.table(['P1', '1', 'Zero', 'zero.py', 'pytest -qq', ''])
+        (self.bin / 'pytest').write_text(f'#!{sys.executable}\nimport sys; sys.exit(5)\n')
+        (self.bin / 'pytest').chmod(0o755)
+        self.table(['P1', 'owned.py', '', 'pytest -qq', ''])
+        self.start('P1')
         self.report('P1')
-        result, output = self.gate('P1')
-        self.assertNotEqual(result, 0, output)
+        self.gate()
         self.assertEqual(self.receipt('P1')['tests']['status'], 'no_tests')
         self.assertEqual(self.receipt('P1')['tests']['commands'][0]['exit'], 5)
 

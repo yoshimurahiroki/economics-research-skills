@@ -2,9 +2,9 @@
 
 ## Native Codex hooks
 
-Codex registers SessionStart, UserPromptSubmit, Stop and SubagentStop. Research agents receive the economist's procedure and finish with a completed worksheet. Missing worksheet entries trigger at most three completion requests. Economic and writing reviews precede the first answer. The coordinator role handles harness work directly through `ERS_HARNESS_ROLE` or local `.codex/harness-role`.
+Codex registers SessionStart, UserPromptSubmit, PreToolUse and Stop from the table in `hooks/events.py`, the same table that generates the Claude registrations. Research agents receive the economist's procedure and finish with a completed worksheet. Missing worksheet entries trigger at most three completion requests. Economic and writing reviews precede the first answer. The coordinator role handles harness work directly through `ERS_HARNESS_ROLE` or local `.codex/harness-role`.
 
-Claude's packaged PreToolUse matcher covers Write, Edit, MultiEdit and NotebookEdit. Codex installations omit this editing gate and retain the seven-step economic procedure and worksheet completion. Updating an owned configuration removes its retired handlers while preserving unrelated hooks.
+The PreToolUse matcher covers Write, Edit, MultiEdit, NotebookEdit and apply_patch on both hosts. It checks the worksheet before an edit, and Stop repeats the same check at completion. Updating an owned configuration removes its retired handlers while preserving unrelated hooks.
 
 Preview, write and check the existing lifecycle handlers at project scope:
 

@@ -2,21 +2,35 @@
 
 ## Native model roles
 
-The lead, implementer, retriever, specialist and reviewer inherit the client's model and reasoning settings. Explicit assignments can select supported overrides. Run independent delegations concurrently and reserve the lead's work for design and integration.
+The lead, implementer, retriever, specialist and reviewer apply the same rules in every host. Usage quota ranks above elapsed time: choose the plan that spends the least quota for the same deliverable.
 
-The lead owns the question, specification, adoption and integration. Assign each operation by the decision it serves and the evidence it must obtain. Give the most consequential open comparison priority. Delegate a bounded operation when its benefit exceeds coordination cost. Apply the supported model fields and the user's tighter settings. Use the available child slots under the [native limits](../docs/ai/config-templates/README.md#native-roles-and-model-selection), the user's concurrency and sequential-execution instructions, and any recorded resource or active-task limits. A single available slot gives sequential delegation. On a single-agent host, the lead executes the operations.
+Assign the model and reasoning effort by task type. The user's tighter settings and the host's supported fields prevail.
+
+| Task type | Work | Effort | Model |
+|---|---|---|---|
+| retriever | settled search, extraction, comparison, conversion | low | cheapest adequate |
+| implementer | bounded change or calculation | low, medium for diagnosis | cheaper tier |
+| reviewer | independent review in fresh context | medium | host default |
+| specialist | exceptional hard core | medium | host default |
+| lead | question, decisions, integration | medium | host default |
+
+High effort needs a declared hard judgment (identification, counterfactual, economic interpretation) written in the assignment. Ultra effort stays outside every default and needs the user's explicit instruction. Mechanical work goes to the cheaper tier. Model names are host-specific and come from the host configuration or `ERS_DELEGATE_MODEL_<TYPE>`.
+
+Cap each worker command in time (retriever 300 s, implementer 600 s, reviewer 600 s, specialist and lead 900 s by default). A worker ends when its report is written. A restart states the reason or the change that sets the second run apart from the first; an unchanged rerun spends quota for the same result.
+
+The lead owns the question, specification, adoption and integration. Assign each operation by the decision it serves and the evidence it must obtain. Give the most consequential open comparison priority. Delegate a bounded operation when its benefit exceeds coordination cost; a single available slot, a single-agent host or a small task gives direct execution by the lead.
 
 ## Shared work
 
-Give each worker a brief in the form of [HANDOFF](HANDOFF.md): the user's request verbatim, settled decisions, inputs, owned scope, operations and done-when checks. Check it with `python3 hooks/conduct.py brief FILE`. Use one writer per file or owned region. Workers consult the current-stage procedure and reuse supplied source bodies. Preserve others' edits.
+Give each worker a brief in the form of [HANDOFF](HANDOFF.md): the user's request verbatim, settled decisions, inputs, owned scope, operations and done-when checks. Check it with `python3 hooks/conduct.py brief FILE`. Cite fixed specifications and settled sources by path and section, and pass the excerpts and paths the operation needs. Use one writer per file or owned region. Workers consult the current-stage procedure and reuse supplied source bodies. Preserve others' edits.
 
 ## Parallel delegation
 
-Order the work by result dependencies and write scope. Share fixed inputs for concurrent reading. Assign precedence when one operation writes an input of another, when write scopes overlap, or when operations change the same external target. For persistent project work, select eligible tasks through [the existing state and project views](../harness/state.md#dispatch-and-completion); for ordinary work, use the ordered assignments in the worksheet and briefs.
+Sequential execution is the default. Run assignments in parallel when they are independent in results and write scope and their shared context is small, so that each brief stays short and the combined usage stays below the sequential plan. Shared fixed inputs are read concurrently. Assign precedence when one operation writes an input of another, when write scopes overlap, or when operations change the same external target. For persistent project work, select eligible tasks through [the existing state and project views](../harness/state.md#dispatch-and-completion); for ordinary work, use the ordered assignments in the worksheet and briefs.
 
-1. Fill the available child slots in priority order with eligible independent assignments. Start each assignment through the native host and register its completion notification in the same operation, or retain its ID for the host's wait interface. Retain each assignment's owned scope. After filling the slots, the lead advances its own independent design or interpretation while the children work. When it needs a child result or has completed its independent work, wait for any active assignment to finish through the host's event or wait interface.
-2. On each completion event or returned wait result, receive that assignment's report, release its slot through the host's completion interface and use its result to update the comparison. Restore any interrupted assignment through Resumption. Reconsider the next operations using the received evidence and the remaining active assignments. When a slot becomes available, start the operations that the received results have made eligible. Other independent children continue running.
-3. Repeat until the requested results and their dependent operations are complete. Preserve the completed results for reuse and perform the final comparison and adoption. When reporting that a task is being delegated, start it first and report its actual running state. Report a completed assignment with its result.
+1. Take the eligible assignment of highest priority and start it through the native host; keep its ID and owned scope. When the conditions above hold for further assignments, start them within the available child slots and the user's concurrency instruction. The lead advances its own design or interpretation meanwhile and waits for a result through the host's event or wait interface when it needs one.
+2. On each completion event, receive that assignment's report, release its slot and record the result for reuse. Restore an interrupted assignment through Resumption. Reconsider the next operations using the received evidence, and start the operations that the results have made eligible.
+3. Repeat until the requested results and their dependent operations are complete. Reuse the received results in later briefs and in the final comparison; repeat an operation when its inputs changed. When reporting that a task is being delegated, start it first and report its actual running state. Report a completed assignment with its result.
 
 ## Return and integration
 
@@ -38,7 +52,7 @@ For concurrent assignments, restore their running IDs from the host and existing
 
 ## Requested usage accounting
 
-Use actual host usage through the [usage interface](../harness/state.md#observed-execution-usage). Record requested and returned model settings, time and exposed usage fields. Compare work under the same inputs and deliverable.
+Use actual host usage through the [usage interface](../harness/state.md#observed-execution-usage). Record requested and returned model settings, effort, time and exposed usage fields. Compare work under the same inputs and deliverable, and move a task type to a cheaper setting when the cheaper result meets the done-when checks.
 
 ## Review findings and independence
 

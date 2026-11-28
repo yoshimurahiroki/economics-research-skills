@@ -727,7 +727,7 @@ def _prepare_distribution(root, routes=None, *, check=False, manifest_only=False
     root = Path(root).resolve()
     validate_package_versions(root, required=True)
     registration = json.loads((root / 'hooks/hooks.json').read_text(encoding='utf-8'))
-    for event in ('UserPromptSubmit', 'SessionStart', 'PreToolUse', 'Stop', 'SubagentStop'):
+    for event in ('UserPromptSubmit', 'SessionStart', 'PreToolUse', 'Stop'):
         handlers = [hook for entry in registration['hooks'].get(event, [])
                     for hook in entry.get('hooks', [])
                     if isinstance(hook.get('command'), str) and 'hooks/check.py' in hook['command']
@@ -738,18 +738,10 @@ def _prepare_distribution(root, routes=None, *, check=False, manifest_only=False
     routes = load_routes(root) if routes is None else routes
     if not manifest_only:
         path = '.claude/settings.json'
-        settings = json.loads((root / path).read_text(encoding='utf-8')) if (root / path).is_file() else {}
-        settings['hooks'] = {
-            event: [{
-                **({'matcher': entry['matcher']} if event != 'SessionStart' and 'matcher' in entry else {}),
-                'hooks': [{**{key: value for key, value in hook.items()
-                              if key not in {'statusMessage', 'additionalContextLimit', 'commandWindows'}},
-                           'command': hook['command'].replace('$PLUGIN_ROOT/', '$CLAUDE_PROJECT_DIR/')}
-                          for hook in entry['hooks']],
-            } for entry in entries]
-            for event, entries in registration['hooks'].items()
-        }
-        outputs[path] = (json.dumps(settings, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+        spec = importlib.util.spec_from_file_location('ers_hook_events', root / 'hooks/events.py')
+        events = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(events)
+        outputs[path] = events.project_settings(root).encode('utf-8')
         generate_entries(root, routes, outputs=outputs)
     if check:
         ordered = sorted(routes['rules'], key=lambda key: bool(

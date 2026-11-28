@@ -309,6 +309,10 @@
       "deployment_path": ".agents/hooks/hooks.json",
       "export_alias": "ECON_HOOKS.json"
     },
+    "hook-events": {
+      "deployment_path": ".agents/hooks/events.py",
+      "export_alias": "ECON_HOOK_EVENTS.py"
+    },
     "research-runner": {
       "deployment_path": ".agents/harness/research.py",
       "export_alias": "research.py"

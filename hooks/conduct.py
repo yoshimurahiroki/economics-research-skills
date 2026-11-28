@@ -1013,10 +1013,12 @@ def scope_stop(message, project, state):
 
 
 def brief_return_path(prompt, cwd):
-    """The report path named in the Return section of a handoff brief, or None for other prompts."""
+    """The report path named in the Return section of a handoff brief, or None for other prompts.
+
+    A brief with the Inputs and Done when sections is a handoff; the generated brief carries all nine."""
     found = sections(prompt or '')
     names = {name for name, _ in found}
-    lang = next((lang for lang, headings in BRIEF.items() if set(headings) <= names), None)
+    lang = next((lang for lang, headings in BRIEF.items() if {headings[4], headings[7]} <= names), None)
     if lang is None:
         return None
     returned = dict(found).get(BRIEF[lang][-1], '')

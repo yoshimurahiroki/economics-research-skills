@@ -438,6 +438,10 @@
       "source_path": "hooks/hooks.json",
       "resource_kind": "support"
     },
+    "hook-events": {
+      "source_path": "hooks/events.py",
+      "resource_kind": "support"
+    },
     "research-runner": {
       "source_path": "harness/research.py",
       "resource_kind": "support",
@@ -714,7 +718,10 @@
         "models-macro-extended.stationary-aiyagari-equilibrium",
         "models-macro-extended.closed-city-commuting-and-floor-space-equilibrium",
         "models-macro-extended.open-city-commuting-with-free-migration",
-        "models-macro-extended.city-and-hinterland-with-imperfect-mobility"
+        "models-macro-extended.city-and-hinterland-with-imperfect-mobility",
+        "models-dsge.stochastic-rbc-model-and-estimation",
+        "models-dsge.one-asset-hank-equilibrium-and-transitions",
+        "models-dsge.dolo-yaml-and-time-iteration"
       ]
     },
     "research-dsge": {
@@ -2432,6 +2439,9 @@
       },
       "completion-and-reporting": {
         "heading": "Choosing what to do next"
+      },
+      "common-core": {
+        "heading": "Common core"
       }
     },
     "prose": {
@@ -2455,6 +2465,9 @@
       },
       "common-output": {
         "heading": "3. Expression rules"
+      },
+      "common-core": {
+        "heading": "Common core"
       }
     },
     "team": {
@@ -3220,6 +3233,11 @@
         "whole_resource": true
       }
     },
+    "hook-events": {
+      "all": {
+        "whole_resource": true
+      }
+    },
     "research-execution": {
       "all": {
         "whole_resource": true
@@ -3477,6 +3495,10 @@
     "models-macro-extended": {
       "all": {
         "whole_resource": true
+      },
+      "select-a-method": {
+        "whole_resource": true,
+        "index_only": true
       }
     },
     "research-dsge": {
@@ -4928,6 +4950,10 @@
         "prose.common-output"
       ]
     },
+    "core.common-core": {
+      "resource_id": "core",
+      "section_id": "common-core"
+    },
     "core.task-entry": {
       "resource_id": "core",
       "section_id": "task-entry",
@@ -4966,6 +4992,10 @@
     "prose.all": {
       "resource_id": "prose",
       "section_id": "all"
+    },
+    "prose.common-core": {
+      "resource_id": "prose",
+      "section_id": "common-core"
     },
     "prose.select-the-economic-argument": {
       "resource_id": "prose",
@@ -6100,8 +6130,13 @@
       "resource_id": "hook-registration",
       "section_id": "all",
       "requires": [
-        "hook-wrapper.all"
+        "hook-wrapper.all",
+        "hook-events.all"
       ]
+    },
+    "hook-events.all": {
+      "resource_id": "hook-events",
+      "section_id": "all"
     },
     "research-execution.all": {
       "resource_id": "research-execution",
@@ -6395,6 +6430,10 @@
         "models-macro-extended.open-city-commuting-with-free-migration",
         "models-macro-extended.city-and-hinterland-with-imperfect-mobility"
       ]
+    },
+    "models-macro-extended.select-a-method": {
+      "resource_id": "models-macro-extended",
+      "section_id": "select-a-method"
     },
     "research-dsge.all": {
       "resource_id": "research-dsge",
@@ -8562,6 +8601,7 @@
         "all"
       ],
       "prose": [
+        "common-core",
         "common-output"
       ],
       "team": [
@@ -8643,7 +8683,7 @@
         "all"
       ],
       "models-macro-extended": [
-        "all"
+        "select-a-method"
       ],
       "models-dsge": [
         "all"
@@ -8944,7 +8984,7 @@
         "all"
       ],
       "models-macro-extended": [
-        "all"
+        "select-a-method"
       ],
       "models-dsge": [
         "all"
@@ -9301,7 +9341,7 @@
         "all"
       ],
       "models-macro-extended": [
-        "all"
+        "select-a-method"
       ],
       "models-dsge": [
         "all"

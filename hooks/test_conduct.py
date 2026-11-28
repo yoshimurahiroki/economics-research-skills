@@ -438,6 +438,8 @@ def main():
     brief_text += '\n\n## 返却\n`reports/T1.md`、`runtime/REPORT.md` の形式。\n'
     assert conduct.brief_return_path(brief_text, work) == work / 'reports/T1.md'
     assert conduct.brief_return_path('作業を進めてください。', work) is None
+    short_brief = '## 入力\n`data.csv`\n\n## 完了条件\n集計済み\n\n## 返却\n`reports/T2.md`\n'
+    assert conduct.brief_return_path(short_brief, work) == work / 'reports/T2.md'
     state = {'original_prompt': brief_text, 'turn_start': time.time()}
     assert conduct.requested_report_path(dict(state, prompt='続けてください。'), work) == work / 'reports/T1.md'
     refused = conduct.brief_stop('この作業には対応できません。', work, state)

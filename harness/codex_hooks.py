@@ -144,7 +144,6 @@ def load_context(path, request):
             **({'task_id': context['task_id'], 'effective_request_sha256': gate.sha(effective)} if version == 2 else {})}
 
 
-CONTEXT_EVENTS = {'UserPromptSubmit', 'PostToolUse', 'SubagentStart', 'SessionStart'}
 TERMINAL = {'completed', 'interrupted', 'cancelled'}
 
 
@@ -301,10 +300,6 @@ def bind_operation(context_path, state_root, operation, conditions=(), profile=N
             save_record(path.parent / 'task-holds.json', session_record.get('holds', []), replace=False)
             for identity, child in session_record['children'].items():
                 save_record(path.parent / 'children' / (gate.sha(identity.encode()) + '.json'), child, replace=False)
-                if child.get('pending'):
-                    _queue_parent_return(path.parent, {'agent_id': identity, 'agent_type': child['agent_type'],
-                        'return_sha256': child['return_sha256'], 'payload_sha256': child['return_observation']['payload_sha256'],
-                        'status': child['status'], 'scope': 'child-assignment-only'})
             pending = {key: {'pending_restoration': True} for key, value in
                        session_record.get('pending_restoration', {}).items() if value}
             if pending:
@@ -696,26 +691,6 @@ def focus_saved_research(module, task, *, view='selected', offset=0, limit=100):
             'content_version': record['version'], 'returncode': value.get('returncode'),
             'view': view, 'offset': offset, 'total_lines': len(lines),
             'next_offset': offset + len(chosen) if offset + len(chosen) < len(lines) else None, 'lines': chosen}
-
-
-def _pending_parent_returns(directory):
-    record = _read(directory / 'pending-parent-returns.json', {'returns': []})
-    gate.require(isinstance(record, dict) and set(record) == {'returns'}
-                 and isinstance(record['returns'], list), 'invalid pending child responses')
-    for row in record['returns']:
-        gate.require(isinstance(row, dict) and isinstance(row.get('agent_id'), str)
-                     and isinstance(row.get('agent_type'), str)
-                     and gate.hexhash(row.get('return_sha256'))
-                     and gate.hexhash(row.get('payload_sha256')),
-                     'invalid pending child response')
-    return record['returns']
-
-
-def _queue_parent_return(directory, row):
-    """Retain each observed response until a parent context callback presents it."""
-    pending = _pending_parent_returns(directory)
-    pending = [old for old in pending if old['payload_sha256'] != row['payload_sha256']]
-    save_record(directory / 'pending-parent-returns.json', {'returns': pending + [row]})
 
 
 def bind_child_assignment(context_path, state_root, agent_id, source_id, source_sha256):

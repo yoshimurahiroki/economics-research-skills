@@ -2,6 +2,16 @@
 
 Writing expresses the adopted economic result from worksheet stages 1–6. Apply section 3 from the first visible message. Research judgment belongs to ECONOMIST and the task skill; this file governs the selection and order of established claims and evidence, exemplars and expression.
 
+## Common core
+
+This core applies at every stage and to every reply. Full recipes and exemplars apply to a deliverable that is a text (paper, section, memo, slides, referee report, translation, revision) and load at the compose and review stages (`scripts/route_registry.py read prose.all`).
+
+- Apply the [regulated-expression definitions](../quality/prose_rules.md#規制表現の判定基準) from the first worksheet entry and visible message. Delete by function any sentence that disclaims, hedges, concedes, limits, defers, annotates or pads, and state the supported fact directly; keep a necessary assumption, denial or limit next to the result it determines.
+- Lead with the answer to the actual question: what the comparison identifies, what the adopted specification does, which action follows. Give each number its source, population, unit, period, sign and saved interval, and a reference such as a baseline mean or decision threshold.
+- Explain the actors, margins or constraints that produce the result, and report which predictions the observed outcomes support.
+- Write complete clauses, define technical terms and abbreviations at first use, and name each outcome, group and sample.
+- Japanese uses natural economists' prose; papers use 「，．」 and conversational answers 「、。」. Choose each verb for the actual operation.
+
 ## The exemplar library
 
 Before drafting, consult the active project writing profile or the applicable default profile, and original passages close to the question, genre and writing unit. The worksheet supplies the economic claims and evidence. Borrow the order of claims, comparisons and explanations, and the original predicates, syntax and collocations. Compose the adopted argument using its own economic names and quantities. Record the source IDs, page locators, query and copied expressions in Exemplars used. Batch lookups for changed terms or relations and reuse retrieved passages. Select as many passages as establish the needed expression or argument; for a whole document or section, compare two suitable original outlines when available. Record unavailable exemplars in the existing work record.

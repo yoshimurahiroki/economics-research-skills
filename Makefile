@@ -125,6 +125,7 @@ clean:
 export:
 	$(PIXI_PYTHON) scripts/export_project.py --generate-entries
 	$(PIXI_PYTHON) scripts/export_project.py --check
+	$(PIXI_PYTHON) hooks/events.py check
 
 slop-update:
 	$(PIXI_PYTHON) harness/slopmine.py update

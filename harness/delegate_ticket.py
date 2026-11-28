@@ -6,11 +6,14 @@ import io
 import json
 from pathlib import Path, PurePosixPath
 import re
-import subprocess
-import sys
 from itertools import combinations
 
+# A ticket needs the owner (files), the done-when command (tests) and the dependencies; outputs, stage and
+# title are optional. COLUMNS is the full header; the inputs live in the series brief.
 COLUMNS = ('package', 'stage', 'title', 'files', 'tests', 'depends')
+REQUIRED_COLUMNS = ('package', 'files', 'tests', 'depends')
+OPTIONAL_COLUMNS = ('stage', 'title', 'outputs')
+NEW_COLUMNS = ('package', 'files', 'outputs', 'tests', 'depends')
 STATE_COLUMNS = ('package', 'state', 'pid', 'attempt', 'exit', 'started', 'ended', 'reason')
 IDENTIFIER = re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]*')
 
@@ -19,14 +22,37 @@ def split_list(value):
     return [item.strip() for item in value.split(';') if item.strip()]
 
 
-def owned_paths(row):
+def relative_paths(row, column):
     paths = []
-    for value in split_list(row['files']):
+    for value in split_list(row.get(column, '')):
         path = PurePosixPath(value)
         if path.is_absolute() or '..' in path.parts or '\\' in value or not path.parts:
             raise ValueError(f"{row['package']}: use ERS-relative file paths: {value}")
         paths.append(path)
     return paths
+
+
+def owned_paths(row):
+    return relative_paths(row, 'files')
+
+
+def output_paths(row):
+    """Declared outputs inside the worktree; the series report is always declared as well."""
+    return relative_paths(row, 'outputs')
+
+
+def covers(owner, path):
+    return owner == path or owner in path.parents
+
+
+def ordered(rows, left, right):
+    """True when one package depends, directly or through others, on the other."""
+    def reaches(source, target, seen=()):
+        for dependency in split_list(rows[source]['depends']):
+            if dependency == target or (dependency not in seen and reaches(dependency, target, (*seen, dependency))):
+                return True
+        return False
+    return reaches(left, right) or reaches(right, left)
 
 
 def load_packages(directory):
@@ -36,30 +62,31 @@ def load_packages(directory):
     if b'\r' in raw:
         raise ValueError(f'{table}: use LF line endings (CRLF found)')
     reader = csv.DictReader(io.StringIO(raw.decode('utf-8')), delimiter='\t', strict=True)
-    if tuple(reader.fieldnames or ()) != COLUMNS:
-        raise ValueError(f'{table}: expected columns {", ".join(COLUMNS)}')
+    header = tuple(reader.fieldnames or ())
+    unknown = [name for name in header if name not in REQUIRED_COLUMNS + OPTIONAL_COLUMNS]
+    missing = [name for name in REQUIRED_COLUMNS if name not in header]
+    if unknown or missing or len(set(header)) != len(header):
+        raise ValueError(f'{table}: required columns {", ".join(REQUIRED_COLUMNS)}; '
+                         f'optional {", ".join(OPTIONAL_COLUMNS)}')
     rows = {}
-    ownership = {}
     for row in reader:
         if None in row or any(value is None for value in row.values()):
-            raise ValueError(f'{table}:{reader.line_num}: expected {len(COLUMNS)} fields')
+            raise ValueError(f'{table}:{reader.line_num}: expected {len(header)} fields')
         row = {key: value.strip() for key, value in row.items()}
         package = row['package']
         if not IDENTIFIER.fullmatch(package) or package in rows:
             raise ValueError(f'{table}:{reader.line_num}: invalid or duplicate package {package!r}')
-        if not row['stage'] or not row['title']:
-            raise ValueError(f'{package}: stage and title are required')
+        row.setdefault('stage', '1')
+        row.setdefault('outputs', '')
+        row['title'] = row.get('title') or package
+        row['stage'] = row['stage'] or '1'
         if not row['tests']:
             raise ValueError(f'{package}: tests is empty; name the acceptance command')
-        ownership[package] = owned_paths(row)
+        owners = owned_paths(row)
+        for output in output_paths(row):
+            if not any(covers(owner, output) for owner in owners):
+                raise ValueError(f'{package}: output {output} lies outside the owned paths')
         rows[package] = row
-    for left, right in combinations(rows, 2):
-        if rows[left]['stage'] != rows[right]['stage']:
-            continue
-        for a in ownership[left]:
-            for b in ownership[right]:
-                if a == b or a in b.parents or b in a.parents:
-                    raise ValueError(f'stage {rows[left]["stage"]}: {left} ({a}) overlaps {right} ({b})')
     for package, row in rows.items():
         for dependency in split_list(row['depends']):
             if dependency not in rows:
@@ -78,6 +105,12 @@ def load_packages(directory):
 
     for package in rows:
         visit(package)
+    # Two packages may own the same path only when one runs after the other.
+    for left, right in combinations(rows, 2):
+        for a in owned_paths(rows[left]):
+            for b in owned_paths(rows[right]):
+                if (covers(a, b) or covers(b, a)) and not ordered(rows, left, right):
+                    raise ValueError(f'{left} ({a}) overlaps {right} ({b}); declare a dependency between them')
     return rows
 
 
@@ -101,7 +134,7 @@ def new_series(directory):
     directory.mkdir(parents=True)
     for name in ('impl', 'reports', 'status'):
         (directory / name).mkdir()
-    (directory / 'packages.tsv').write_text('\t'.join(COLUMNS) + '\n', encoding='utf-8')
+    (directory / 'packages.tsv').write_text('\t'.join(NEW_COLUMNS) + '\n', encoding='utf-8')
     return directory
 
 
@@ -126,6 +159,8 @@ def load_conduct(repo):
 
 
 def render_brief(directory, package, repo=None):
+    """Render a worker prompt. Only Inputs and Done when are required of the author; the owner, outputs
+    and dependencies come from the ticket."""
     directory = Path(directory).resolve()
     rows = load_packages(directory)
     if package not in rows:
@@ -146,13 +181,13 @@ def render_brief(directory, package, repo=None):
                     raise ValueError(f'{source}: duplicate section {name}')
                 seen.add(name)
                 bodies[name] = body
-    language = next((lang for lang, names in conduct.BRIEF.items() if names[0] in bodies), None)
+    language = next((lang for lang, names in conduct.BRIEF.items()
+                     if names[4] in bodies or names[7] in bodies), None)
     if language is None:
-        raise ValueError(f'{plan}: supply a Goal or its Japanese counterpart')
+        raise ValueError(f'{plan}: supply Inputs and Done when (or their Japanese counterparts)')
     names = conduct.BRIEF[language]
     goal, _, _, _, inputs, scope, operation, done, returned = names
-    required = [name for name in names if name not in (scope, returned)]
-    missing = [name for name in required if not bodies.get(name)]
+    missing = [name for name in (inputs, done) if not bodies.get(name)]
     if missing:
         raise ValueError(f'{plan}: missing sections: {", ".join(missing)}')
     if set(bodies) - set(names):
@@ -162,38 +197,41 @@ def render_brief(directory, package, repo=None):
     report = directory / 'reports' / f'{package}.md'
     tests = row['tests']
     dependencies = split_list(row['depends'])
+    outputs = [repo / path for path in output_paths(row)] + [report]
     paths = [repo / path for path in owned_paths(row)] + [impl, progress, report]
     bodies[scope] = '\n'.join(f'- `{path}`' for path in paths)
     bodies[inputs] += '\n\n' + '\n'.join(f'- `{source}`' for source in sources)
     if dependencies:
         bodies[inputs] += '\n' + '\n'.join(
             f'- `{directory / "reports" / (dep + ".md")}`' for dep in dependencies)
+    heading = row['title'] if row['title'] != package else ''
+    label = f'{package}：{heading}' if language == 'ja' else f'{package}: {heading}'
+    bodies[goal] = (bodies[goal] + '\n\n' if bodies.get(goal) else '') + label.rstrip(' ：:')
+    listed = '\n'.join(f'- `{path}`' for path in outputs)
     if language == 'ja':
-        bodies[goal] += f'\n\n{package}：{row["title"]}'
         steps = [
             f'`{repo}` で `{tests}` を実行し、出力を `{impl / "tests.log"}` に保存する。',
             f'マイルストーンごとに `- HH:MM | いまやっていること | 分かったこと | 次に分かること` の形の1行を `{progress}` の末尾に書く。時刻は環境のタイムゾーンに従う。',
             f'報告を `{report}` に書く。']
-
-        bodies[done] += f'\n- 作業票のテストが終了コード0で終わり、`{report}` がある。'
+        bodies[done] += f'\n- 作業票のテストが終了コード0で終わり、次の成果物がある。\n{listed}'
         return_path = f'`{report}`、`runtime/REPORT.md` の形式。'
     else:
-        bodies[goal] += f'\n\n{package}: {row["title"]}'
         steps = [
             f'Run `{tests}` in `{repo}` and save the output to `{impl / "tests.log"}`.',
             f'Append milestone progress to `{progress}` using the environment time zone.',
             f'Write the report to `{report}`.']
-
-        bodies[done] += f'\n- The ticket test exits 0 and `{report}` exists.'
+        bodies[done] += f'\n- The ticket test exits 0 and these outputs exist.\n{listed}'
         return_path = f'`{report}`, in the form of `runtime/REPORT.md`.'
-    previous = re.findall(r'^([0-9]+)\. ', bodies[operation], re.M)
+    previous = re.findall(r'^([0-9]+)\. ', bodies.get(operation, ''), re.M)
     start = int(previous[-1]) + 1 if previous else 1
-    bodies[operation] += '\n' + '\n'.join(f'{i}. {step}' for i, step in enumerate(steps, start))
+    bodies[operation] = (bodies.get(operation, '') + '\n' if bodies.get(operation) else '') + '\n'.join(
+        f'{i}. {step}' for i, step in enumerate(steps, start))
     bodies[returned] = return_path + ('\n' + bodies[returned] if bodies.get(returned) else '')
-    return '\n\n'.join(f'## {name}\n{bodies[name]}' for name in names) + '\n'
+    return '\n\n'.join(f'## {name}\n{bodies[name]}' for name in names if bodies.get(name)) + '\n'
 
 
 def brief(directory, package, repo=None):
+    """Write the prompt only when it renders completely."""
     directory = Path(directory).resolve()
     repo = Path(repo).resolve() if repo is not None else find_repo(directory)
     text = render_brief(directory, package, repo)
@@ -202,8 +240,7 @@ def brief(directory, package, repo=None):
         path.mkdir(parents=True, exist_ok=True)
     target.write_text(text, encoding='utf-8')
     print(target, flush=True)
-    return subprocess.run([sys.executable, str(repo / 'hooks/conduct.py'), 'brief', str(target)],
-                          cwd=repo).returncode
+    return 0
 
 
 def status(directory):

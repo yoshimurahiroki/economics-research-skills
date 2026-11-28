@@ -77,15 +77,19 @@ class DelegateTicketTest(unittest.TestCase):
         ticket.new_series(self.series)
         peer = ['R2', '1', 'Peer', 'harness/intake.py', 'python test.py', 'R1']
         self.table(self.row, peer)
+        self.assertEqual(ticket.load_packages(self.series)['R2']['depends'], 'R1')
+        peer[5] = ''
+        self.table(self.row, peer)
         with self.assertRaisesRegex(ValueError, 'overlaps'):
             ticket.load_packages(self.series)
+        # A different stage without a dependency does not order two writers of the same path.
         peer[1] = '2'
         self.table(self.row, peer)
-        self.assertEqual(ticket.load_packages(self.series)['R2']['depends'], 'R1')
-        peer[1], peer[3] = '1', 'harness'
-        self.table(self.row, peer)
-        with self.assertRaisesRegex(ValueError, 'overlaps'):
+        with self.assertRaisesRegex(ValueError, 'declare a dependency'):
             ticket.load_packages(self.series)
+        peer[1], peer[3], peer[5] = '1', 'harness', 'R1'
+        self.table(self.row, peer)
+        self.assertIn('R2', ticket.load_packages(self.series))
         self.table(self.row, newline='\r\n')
         with self.assertRaisesRegex(ValueError, 'CRLF'):
             ticket.load_packages(self.series)
@@ -96,26 +100,50 @@ class DelegateTicketTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unknown dependency'):
             ticket.load_packages(self.series)
 
-    def test_brief_uses_worktree_and_conduct(self):
+    def test_ticket_needs_only_owner_done_when_and_dependencies(self):
+        ticket.new_series(self.series)
+        (self.series / 'packages.tsv').write_text(
+            'package\tfiles\toutputs\ttests\tdepends\n'
+            'R1\tharness/a.py;data\tdata\tpython t.py\t\n'
+            'R2\tdocs\t\tpython t.py\tR1\n', encoding='utf-8')
+        rows = ticket.load_packages(self.series)
+        self.assertEqual((rows['R1']['title'], rows['R1']['stage']), ('R1', '1'))
+        self.assertEqual([str(path) for path in ticket.output_paths(rows['R1'])], ['data'])
+        (self.series / 'packages.tsv').write_text('package\tfiles\ttests\n', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'required columns'):
+            ticket.load_packages(self.series)
+        (self.series / 'packages.tsv').write_text(
+            'package\tfiles\toutputs\ttests\tdepends\nR1\tdocs\tdata\tpython t.py\t\n', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'outside the owned paths'):
+            ticket.load_packages(self.series)
+
+    def test_brief_requires_only_inputs_and_done_when(self):
         ticket.new_series(self.series)
         self.table(self.row)
+        (self.root / 'ers').symlink_to(REPO, target_is_directory=True)
+        (self.series / 'R1.md').write_text('## Inputs\n- `data/intake.csv`\n', encoding='utf-8')
+        prompt = self.series / 'R1-prompt.md'
+        with self.assertRaisesRegex(ValueError, 'missing sections: Done when'):
+            ticket.render_brief(self.series, 'R1')
+        (self.series / 'R1.md').write_text('## Inputs\n- `data/intake.csv`\n\n## Done when\n- The test exits 0.\n',
+                                           encoding='utf-8')
+        self.assertEqual(delegate.main(['brief', str(self.series), 'R1']), 0)
+        text = prompt.read_text(encoding='utf-8')
+        self.assertIn(str(REPO / 'harness/intake.py'), text)
+        self.assertIn(str(self.series / 'reports/R1.md'), text)
+        self.assertNotIn('## Mode', text)
+        # A full nine-section brief is accepted unchanged.
         (self.series / 'common.md').write_text(SPEC, encoding='utf-8')
         (self.series / 'R1.md').write_text('# Intake plan\nImplement the check.\n', encoding='utf-8')
-        (self.root / 'ers').symlink_to(REPO, target_is_directory=True)
-        self.assertEqual(ticket.find_repo(self.series), self.root / 'ers')
         self.assertEqual(delegate.main(['brief', str(self.series), 'R1']), 0)
-        prompt = self.series / 'R1-prompt.md'
-        text = prompt.read_text(encoding='utf-8')
-        self.assertIn('> Add a duplicate identifier check.\n\nSource: user (2026-11-27)', text)
-        self.assertIn(str(REPO / 'harness/intake.py'), text)
-        self.assertIn(str(self.series / 'R1.md'), text)
-        self.assertIn(str(self.series / 'reports/R1.md'), text)
-        self.assertIn(self.row[4], text)
-        self.assertTrue((self.series / 'impl/R1').is_dir())
-        # Verify that a conduct failure is the brief command's result.
+        self.assertIn('> Add a duplicate identifier check.\n\nSource: user (2026-11-27)', prompt.read_text(encoding='utf-8'))
+        (self.series / 'common.md').unlink()
+        # An invalid brief leaves no prompt behind.
+        prompt.unlink()
         (self.series / 'R1.md').write_text('## Mode\nArbitrary mode.\n', encoding='utf-8')
-        self.assertEqual(delegate.main(['brief', str(self.series), 'R1']), 1)
-        self.assertIn('Arbitrary mode.', prompt.read_text(encoding='utf-8'))
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(delegate.main(['brief', str(self.series), 'R1']), 1)
+        self.assertFalse(prompt.exists())
 
     def test_status_and_dispatch(self):
         ticket.new_series(self.series)

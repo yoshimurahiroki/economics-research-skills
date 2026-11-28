@@ -1002,8 +1002,7 @@
     },
     "method_extended_macro": {
       "required_rules": [
-        "models-macro-extended.all",
-        "models-dsge.all"
+        "models-macro-extended.select-a-method"
       ],
       "applies_to": "*"
     },
@@ -3165,8 +3164,10 @@
     }
   },
   "request_signals": {
-    "research": "論文|推定|モデル|分析|経済|文献|スライド|識別|研究|最低賃金|雇用|\\b(?:estimate|model|analysis|paper|literature)\\b",
-    "paper_reading_exclusion": "推定結果.*説明文を書|分析結果を論文の結果節にまとめ"
+    "research": "論文|推定|モデル|分析|経済|文献|スライド|識別|研究|最低賃金|雇用|適正株価|先行研究|差の差|\\b(?:estimate|model|analysis|paper|literature|identification|estimand|regression|equilibrium|valuation|difference-in-differences|prior studies|published studies)\\b",
+    "paper_reading_exclusion": "推定結果.*説明文を書|分析結果を論文の結果節にまとめ",
+    "denied_statement": "ではありません|ではない|\\bis not\\b|\\bisn't\\b|\\bnot an? ",
+    "request_marker": "ください|お願い|てほしい|\\bplease\\b"
   },
   "request_routes": [
     ["(?=.*(?:未知の研究分野|未調査の研究分野|研究分野の全体像|unfamiliar (?:research )?(?:field|literature)))(?=.*(?:探索地図|文献地図|探索|landscape|map))", ["econ-literature:investigate", "literature_landscape"]],
@@ -3185,7 +3186,7 @@
     ["先行研究.*探|論文を探し|研究を見つけ|\\bfind published studies\\b", ["econ-literature:investigate"]],
     ["推定結果.*説明文を書|分析結果を論文の結果節にまとめ|\\bdraft an abstract\\b.*\\bmain result\\b", ["econ-writing:compose", "results_paragraph"]],
     ["(?:段落|文章).*自然な日本語.*直|段落を口頭発表で聞き取りやすい文章に直|翻訳調を取って.*日本語|\\brevise this paragraph\\b.*\\beasier to follow\\b", ["econ-writing:revise"]],
-    ["英語に訳|translate|英訳|日本語に訳", ["econ-writing:translate"]],
+    ["英語に訳|(?:^|[\\n。.!?]\\s*)(?:please\\s+)?translate\\b|translate (?:this|the|these|it|into)\\b|英訳|和訳|日本語に訳|翻訳して", ["econ-writing:translate"]],
     ["発表スライド.*作|スライド(?:を作|にして)|公開用の研究サイトを作|\\bturn\\b.*\\binto a slide deck\\b", ["econ-writing:convert"]],
     ["書き直した一文.*理由|どの語順なら.*修正文と理由|結論を出す位置.*書き方を示|\\bwhere to put\\b.*\\bin this sentence\\b.*\\bexplain why\\b", ["econ-writing:guidance"]],
     ["文体のプロファイル.*作|文体設定に登録|\\bbuild a reusable writing profile\\b", ["econ-writing:profile"]],
@@ -3220,6 +3221,165 @@
     ["割当済み.*(?:分析|実行)|採択済み.*(?:方針|作業).*実行", ["project-work:contribute"]],
     ["(?:進捗|保留事項|割当(?:の)?管理).*確認", ["project-work:manage"]]
   ],
+  "purpose_routes": [
+    {"route": ["econ-data:equity", "equity_investment_decision"],
+     "all": ["適正株価|理論株価|株価|一株|企業価値|時価総額|intrinsic value|share price|per share|fair value|\\bDCF\\b|equity valuation|valuation of", "評価|算定|見積|推定|計算|織り込|\\b(?:value|valuation|evaluate|estimate|compute|calculate|appraise)\\b"],
+     "none": ["書い|執筆|スライド|\\b(?:write|draft|slides?)\\b"]},
+    {"route": ["econ-literature:investigate"],
+     "all": ["先行研究|文献|既存研究|\\b(?:prior (?:work|research|studies)|existing (?:studies|research)|literature|published (?:studies|papers)|studies on|papers on)\\b|論文", "探|見つけ|調べ|検索|集め|\\b(?:find|search|look for|survey|identify|locate|collect)\\b"],
+     "none": ["書い|執筆|スライド|説明|解説|\\b(?:write|draft|slides?|explain|this (?:paper|article))\\b"]},
+    {"route": ["econ-writing:translate"],
+     "all": ["(?:^|[\\n。.!?]\\s*)(?:please\\s+)?translate\\b|(?:英訳|和訳|翻訳)し|(?:英語|日本語)に(?:訳|翻訳)"],
+     "none": []},
+    {"route": ["econ-writing:convert"],
+     "all": ["スライド|発表資料|プレゼン|\\b(?:slide deck|slides?|presentation|talk)\\b", "作|にして|用意|まとめ|\\b(?:make|create|build|prepare|turn|convert|produce)\\b"],
+     "none": ["訳"]},
+    {"route": ["econ-writing:compose", "results_paragraph"],
+     "all": ["結果節|結果の節|\\bresults? (?:section|paragraph)\\b", "書|作成|まとめ|\\b(?:write|draft|compose|prepare)\\b"],
+     "none": []},
+    {"route": ["econ-writing:compose"],
+     "all": ["要旨|序論|イントロ|結論節|政策メモ|メモ|レポート|\\b(?:abstract|introduction|memo|briefing|policy brief|report)\\b", "書|作成|作って|まとめ|\\b(?:write|draft|compose|prepare|produce|create)\\b"],
+     "none": ["訳|スライド|\\bslides?\\b|\\btranslate\\b|検討|評価|点検"]},
+    {"route": ["econ-review:code"],
+     "all": ["コード|スクリプト|do-?file|\\b(?:code|script|pipeline|notebook|program)\\b", "点検|レビュー|デバッグ|バグ|誤り|エラー|間違い|\\b(?:review|debug|audit|inspect|bugs?|errors?|mistakes?|simplify)\\b"],
+     "none": ["実装|\\b(?:write|implement)\\b"]},
+    {"route": ["econ-review:assess"],
+     "all": ["結論|主張|推定結果|\\b(?:conclusions?|claims?|findings?|results?)\\b", "導け|支持され|成り立つ|妥当|整合|\\b(?:follows?|supported|supports?|justified|valid|holds up)\\b", "評価|検討|判断|確か|審査|\\b(?:assess|evaluate|judge|check|determine|review)\\b"],
+     "none": ["直し|修正|\\b(?:fix|repair|correct)\\b"]},
+    {"route": ["econ-design:design"],
+     "all": ["識別戦略|識別方法|識別|研究設計|実験設計|調査設計|ランダム化|割り付け|割付|\\b(?:identification strateg\\w+|identify the|research design|study design|experimental design|estimand|quasi-experiment\\w*|natural experiment|randomi[sz]\\w+)\\b", "設計|立て|考え|提案|選ぶ|どの|どう|どんな|\\b(?:what|which|how|design|propose|plan|devise|choose|outline|construct|develop)\\b"],
+     "none": []},
+    {"route": ["econ-knowledge:verify"],
+     "all": ["(?:モデル|均衡|理論|ゲーム|クールノー|ベルトラン|ナッシュ|ケインジアン|ＤＳＧＥ|DSGE|最適化|独占|寡占|\\b(?:model|equilibri\\w+|theor\\w+|game|cournot|bertrand|nash|keynesian|dsge|optimi[sz]ation|monopol\\w+|oligopol\\w+)\\b)", "導出|導い|証明|説明|なぜ|メカニズム|機序|比較静学|符号|条件|\\b(?:derive|prove|show that|explain|why|mechanism|comparative static|conditions? (?:under which|for)|how (?:does|do|would|can))\\b"],
+     "none": ["論文|記事|\\b(?:paper|article|manuscript)\\b", "計算|推定|シミュレ|\\b(?:estimate|regress\\w*|simulate|calculate|compute)\\b"]},
+    {"route": ["econ-writing:explain"],
+     "all": ["論文|記事|\\b(?:paper|article|manuscript)\\b", "解説|説明|読んで|\\b(?:explain|summari[sz]e|walk through)\\b"],
+     "none": []},
+    {"route": ["econ-data:execute"],
+     "all": ["推定|回帰|計算|算出|シミュレ|較正|キャリブ|定量|反実仮想|\\b(?:estimat(?:e|es|ed|ing|ion)|regress\\w*|run (?:a|an|the)|compute|calculate|simulat\\w+|calibrat\\w+|quantif\\w+)\\b", "(?:データ|パネル|標本|サンプル|回帰|差の差|イベントスタディ|操作変数|不連続|合成コントロール|ロジット|需要|供給|効果|影響|応答|反応|政策|税|賃金|価格|\\b(?:data|panel|sample|regression|did|diff-in-diff\\w*|difference-in-differences|event[- ]study|iv|rd|synthetic control|logit|blp|demand|supply|effects?|impact|response|policy|tax|wage|price)\\b)"],
+     "none": ["導出|証明|コード|審査|\\b(?:derive|prove|code)\\b", "適正株価|理論株価|株価|intrinsic value|share price|per share|\\bDCF\\b"]}
+  ],
+  "stage_delivery": {
+    "owner_groups": {
+      "econ-data": "analysis",
+      "econ-design": "analysis",
+      "econ-knowledge": "theory",
+      "econ-review": "review",
+      "econ-writing": "text",
+      "econ-literature": "support",
+      "project-work": "support"
+    },
+    "core": {
+      "entry": {
+        "*": [
+          "common-core"
+        ]
+      },
+      "contract": {
+        "analysis": [
+          "common-core",
+          "Economic priority",
+          "Requested work",
+          "Anti-defensive conduct and minimal checking",
+          "R1 depth on explicit request",
+          "Resume routine work from adopted records",
+          "Data analysis sequence",
+          "1. Situation and stakes",
+          "2. Question",
+          "3. Mechanism and predictions",
+          "4. Estimand and identification",
+          "5. Execution",
+          "4–5. Analytical solution"
+        ],
+        "support": [
+          "common-core",
+          "1. Situation and stakes",
+          "2. Question",
+          "Sources and literature"
+        ],
+        "text": [
+          "common-core"
+        ],
+        "theory": [
+          "common-core",
+          "Economic priority",
+          "Requested work",
+          "Anti-defensive conduct and minimal checking",
+          "R1 depth on explicit request",
+          "1. Situation and stakes",
+          "2. Question",
+          "3. Mechanism and predictions",
+          "4–5. Analytical solution"
+        ],
+        "review": [
+          "common-core",
+          "Economic priority",
+          "Requested work",
+          "Anti-defensive conduct and minimal checking",
+          "R1 depth on explicit request",
+          "3. Mechanism and predictions"
+        ]
+      },
+      "compose": {
+        "analysis": [
+          "6. Interpretation",
+          "7. Expression",
+          "Selecting an action",
+          "Choosing what to do next",
+          "Authority"
+        ],
+        "text": [
+          "Economic priority",
+          "Requested work",
+          "6. Interpretation",
+          "7. Expression",
+          "Authority"
+        ],
+        "support": [
+          "7. Expression",
+          "Authority"
+        ],
+        "theory": [
+          "6. Interpretation",
+          "7. Expression",
+          "Selecting an action",
+          "Choosing what to do next",
+          "Authority"
+        ],
+        "review": [
+          "6. Interpretation",
+          "7. Expression",
+          "Authority"
+        ]
+      },
+      "review": {
+        "*": []
+      },
+      "finalize": {
+        "*": []
+      }
+    },
+    "prose": {
+      "non_text": ["common-core"],
+      "text_entry": ["common-core"]
+    },
+    "conditional": {
+      "project-exploration": {
+        "stages": ["contract"],
+        "notice": "contract",
+        "conditions": ["project_exploration", "economic_exploration"],
+        "keep": ["classification"]
+      }
+    },
+    "defer_entry": [
+      "design-workflow",
+      "data-workflow",
+      "knowledge-guide",
+      "review-procedure",
+      "literature-methods"
+    ]
+  },
+  "default_candidates": ["econ-design:design", "econ-data:execute", "econ-knowledge:verify", "econ-literature:investigate"],
   "aliases": {
     "econ-workflow": {
       "runtime_action": "boundary",

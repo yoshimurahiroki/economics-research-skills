@@ -11,7 +11,26 @@ from empirical_analysis import coordinates, figure
 from research_data import digest, write_json
 
 
-RESULT_ID = 'district-study-v1'
+# Result-to-exhibit contract. A study in another field replaces this mapping: the saved result key, the model
+# labels, the focal estimate, and each scalar as (name, source, path into that source, unit).
+# A unit is a literal or ('from', source, key).
+STUDY = {
+    'result_id': 'district-study-v1',
+    'models': {'baseline': '全標本 OLS', 'common_baseline': '共通標本 OLS', 'adjusted': '共通標本 調整OLS'},
+    'focal': {'model': '共通標本 調整OLS', 'term': 'program'},
+    'population': '合成地区',
+    'scalars': [
+        ('training_coefficient', 'focal', ('estimate',), ('from', 'focal', 'unit')),
+        ('training_ci_lower', 'focal', ('ci_low',), ('from', 'focal', 'unit')),
+        ('training_ci_upper', 'focal', ('ci_high',), ('from', 'focal', 'unit')),
+        ('sample_size', 'focal', ('n',), '地区月'),
+        ('population_coverage', 'spatial', ('population_coverage',), '割合'),
+        ('prediction_rmse', 'prediction', ('regression', 'test', 'metrics', 'rmse'), '2020年円'),
+        ('did_contrast', 'causal', ('panel', 'contrast'), '2020年円'),
+    ],
+    'formats': {'sample_size': {'format': '.0f'}, 'population_coverage': {'scale': 100}},
+}
+RESULT_ID = STUDY['result_id']
 
 
 def load(path):
@@ -25,8 +44,7 @@ def sample(path):
     return data.set_index('id', drop=False)
 
 
-def result_rows(models, data, definitions):
-    labels = {'baseline': '全標本 OLS', 'common_baseline': '共通標本 OLS', 'adjusted': '共通標本 調整OLS'}
+def result_rows(models, data, definitions, labels=STUDY['models']):
     outcome = definitions['wage']['measurement']
     reference = definitions['program']['measurement']['reference']
     output, manifest = [], {}
@@ -51,12 +69,27 @@ def result_rows(models, data, definitions):
     return output, manifest
 
 
-def displays(empirical, prediction, causal, spatial, data, sources):
+def scalar_values(study, sources):
+    """Resolve the study's scalar table against the named result sources."""
+    def walk(value, path):
+        for key in path:
+            value = value[key]
+        return value
+    scalars = {}
+    for name, source, path, unit in study['scalars']:
+        if isinstance(unit, tuple):
+            unit = sources[unit[1]][unit[2]]
+        scalars[name] = {'value': walk(sources[source], path), 'unit': unit}
+    return scalars
+
+
+def displays(empirical, prediction, causal, spatial, data, sources, study=STUDY):
     definitions = empirical['variables']['definitions']
-    estimates, model_samples = result_rows(empirical['models'], data, definitions)
+    estimates, model_samples = result_rows(empirical['models'], data, definitions, study['models'])
     labels = {'Intercept': '定数項', **{name: definitions[name]['measurement']['label_ja']
                                     for name in ('x', 'program', 'capacity')}}
-    selected = next(row for row in estimates if row['model'] == '共通標本 調整OLS' and row['term'] == 'program')
+    selected = next(row for row in estimates
+                    if row['model'] == study['focal']['model'] and row['term'] == study['focal']['term'])
     matching = causal['matching']
     spatial_values = spatial['geography']
     synth = causal['synthetic_control']['adopted']
@@ -109,14 +142,9 @@ def displays(empirical, prediction, causal, spatial, data, sources):
          for row in event['rows']], '制度施行からの月数', '時給の変化（2020年円）', **event['metadata'],
         cohort_contributions=[{key: row[key] for key in ('event_time', 'treated_units', 'control_units', 'cohort_weight')}
                               for row in event['rows'] if 'cohort' in row])
-    scalars = {'training_coefficient': {'value': selected['estimate'], 'unit': selected['unit']},
-               'training_ci_lower': {'value': selected['ci_low'], 'unit': selected['unit']},
-               'training_ci_upper': {'value': selected['ci_high'], 'unit': selected['unit']},
-               'sample_size': {'value': selected['n'], 'unit': '地区月'},
-               'population_coverage': {'value': spatial_values['population_coverage'], 'unit': '割合'},
-               'prediction_rmse': {'value': prediction['regression']['test']['metrics']['rmse'], 'unit': '2020年円'},
-               'did_contrast': {'value': causal['panel']['contrast'], 'unit': '2020年円'}}
-    return {'result_id': RESULT_ID, 'source_files': sources, 'sample': model_samples,
+    scalars = scalar_values(study, {'focal': selected, 'spatial': spatial_values,
+                                    'prediction': prediction, 'causal': causal})
+    return {'result_id': study['result_id'], 'source_files': sources, 'sample': model_samples,
             'contracts': {'variable_design': empirical['variables']['definitions'],
                 'shape': {key: empirical['shape'][key] for key in ('bin_definition', 'projection')},
                 'prediction': prediction['contract'], 'identification': causal['panel']['estimand_and_controls']},
@@ -125,16 +153,16 @@ def displays(empirical, prediction, causal, spatial, data, sources):
                          for item in (reg, coefficient, balance_plot, time_plot, coverage, calibration, event_plot)}}
 
 
-def scalar_bindings(root, source, specification):
+def scalar_bindings(root, source, specification, study=STUDY):
     saved = load(source)
     quantities, bindings = {}, {}
     source_ref = {'path': source.relative_to(root).as_posix(), 'sha256': digest(source.read_bytes())}
     for key, statistic in saved['statistics'].items():
-        quantities[key] = {'label': key, 'unit': statistic['unit'], 'population': '合成地区',
+        quantities[key] = {'label': key, 'unit': statistic['unit'], 'population': study['population'],
             'saved': {**source_ref, 'keys': ['statistics', key, 'value'], 'unit_keys': ['statistics', key, 'unit']}}
         bindings[key] = {'quantity': key, 'format': '.2f', 'sign': 'unicode'}
-    bindings['sample_size']['format'] = '.0f'
-    bindings['population_coverage']['scale'] = 100
+    for key, settings in study['formats'].items():
+        bindings[key].update(settings)
     write_json(specification, {'schema': 'ers-scalar-projection-v1', 'quantities': quantities, 'bindings': bindings})
 
 

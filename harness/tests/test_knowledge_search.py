@@ -125,6 +125,48 @@ class KnowledgeSearchTests(unittest.TestCase):
         self.assertEqual([row['search_mode'] for row in result['searches']], ['metadata', 'metadata'])
         self.assertFalse(any(row['path'].startswith('units/') for row in result['files']))
 
+    def test_one_synonym_source_serves_both_languages(self):
+        lexicon = self.reader.semantic('lexicon.json')
+        self.assertFalse(hasattr(knowledge, 'ALIASES'))
+        self.assertIn(['staggered', '段階導入'], lexicon['synonyms'])
+        # A pair that one concept already carries is not stored a second time.
+        self.assertNotIn(['demand', '需要'], lexicon['synonyms'])
+        for query in ('money demand', '貨幣需要'):
+            with self.subTest(query=query):
+                self.assertEqual(self.reader.search(None, query, 6)['candidates'][0]['id'], 'MONETARY-07')
+
+    def test_plan_names_only_the_contracts_of_the_chosen_ids(self):
+        plan = self.reader.plan(['DEMAND-03'])
+        self.assertEqual([row['id'] for row in plan['contracts']], ['MC-pyblp-bertrand'])
+        self.assertIn('MC-business-allocation', plan['prerequisite_contract_ids'])
+        by_contract = self.reader.plan(['MC-pyblp-bertrand'])
+        self.assertEqual([row['id'] for row in by_contract['contracts']], ['MC-pyblp-bertrand'])
+
+    def test_focus_reads_the_named_body_and_lists_prerequisites(self):
+        result = self.reader.units(['DEMAND-03'], only=['DEMAND-03'])
+        self.assertEqual([row['id'] for row in result['units']], ['DEMAND-03'])
+        self.assertEqual(result['prerequisite_ids'][-1], 'DEMAND-02')
+        self.assertEqual(result['closure_ids'][-1], 'DEMAND-03')
+        command = [sys.executable, str(SCRIPT), '--base', str(self.base), 'plan', 'DEMAND-03', '--read', '--focus']
+        view = json.loads(subprocess.check_output(command, text=True, cwd=ROOT))
+        self.assertEqual([row['id'] for row in view['units']], ['DEMAND-03'])
+        self.assertEqual([row['id'] for row in view['contracts']], ['MC-pyblp-bertrand'])
+        self.assertTrue(all(row['type'] in knowledge.PREMISE_RELATIONS for row in view['eligible_relations']))
+
+    def test_contracts_state_a_method_once_and_label_value_kinds(self):
+        contracts = {row['id']: row for row in self.reader.semantic('model-contracts.json')['contracts']}
+        authored = {row['id']: row for row in json.loads((knowledge.SOURCE_BASE / 'catalog.json').read_text())['model_contracts']}
+        collapsed = [key for key, row in authored.items() if 'defined_in' in row]
+        self.assertGreaterEqual(len(collapsed), 40)
+        for key in collapsed:
+            for field in knowledge.CONTRACT_DEFINITION_FIELDS:
+                locators = [{k: v for k, v in row.items() if k in ('unit', 'anchor')} for row in contracts[key][field]]
+                self.assertEqual(locators, authored[key].get(field, authored[key]['defined_in']))
+        self.assertTrue(all(example['value_kind'] == 'worked_example'
+                            for row in contracts.values() for example in row['examples']))
+        self.assertTrue(all(result['value_kind'] == 'measured'
+                            for row in contracts.values() for result in row['results']))
+
 
 class ShippedDeliveryTests(unittest.TestCase):
     """The delivered references answer a search and then the body fetch of every candidate."""

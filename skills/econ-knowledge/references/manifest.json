@@ -1,5 +1,5 @@
 {
-  "catalog_sha256": "3f4b685d22a1d24f7b7624e6fa2189c83672452b9cb18da9e0c12971312b4900",
+  "catalog_sha256": "6d9facd1249a2d35e1b9438a0f3bac91650eb7df4cc03463d21cd3bd0aa24675",
   "chapters": {
     "chapters/01-mathematics.md": "a0a13039752d86d2300240242180fccc2428b6a4888193db706a2d172e1f669e",
     "chapters/02-probability-statistics.md": "b59874719657dd7c5782b32ea5c7f6e38f6c05daeaf8c0ea18a91631e2c6df29",
@@ -874,11 +874,11 @@
   "semantic_assets": {
     "lexicon.json": {
       "path": "lexicon.json",
-      "sha256": "e471f9e47add59dff21fa9b4d930e5996f34e9a5981c24754f15c1ecf041bdee"
+      "sha256": "c3fa5ce6c597bc6c1af232b01612b9c67b105b88702038557e399e62d568f2aa"
     },
     "model-contracts.json": {
       "path": "model-contracts.json",
-      "sha256": "d93432759df8dc385c026d00080db08443f18f2d99f348b19e2969c1857e2ea9"
+      "sha256": "b4b6a25d207a47b41e6e5c83f3668f88a7e465c43a5c42be030583e906f4a668"
     },
     "relations.json": {
       "path": "relations.json",

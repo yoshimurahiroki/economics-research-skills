@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Reconstruct LUV at 2025-10-31 from issuer filings and public market data.
+"""Standalone reproduction example: LUV at 2025-10-31 from issuer filings and public market data.
+
+The accounting and valuation transforms are in equity.py; this file holds the issuer sources and the fixed
+filing cells.
 
 Run equity_airline_case.py in the same --directory first. Generated source
 documents, inputs and results stay in that directory. This is a conditional

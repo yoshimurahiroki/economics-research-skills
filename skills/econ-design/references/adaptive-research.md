@@ -28,7 +28,7 @@
 - Priority and transformed claims are supplied by the host; source evidence identifies the closest comparison. Establish the proposed claim from its own evidence.
 
 - The command constructs each candidate's complete five-dimensional comparison and invokes the existing `assess` function.
-- It returns all candidate comparisons, observed feasibility, proposed priority, the first feasible candidate, its next operation, source and data hashes, and `adoption_required: true`.
+- It returns all candidate comparisons, observed feasibility, proposed priority, source and data hashes, and `adoption_required: true`. `proposed_candidate` and `proposed_operation` name the first feasible candidate and its next operation at once; `selected_candidate` and `next_operation` stay `null` until the host adopts a formulation, and they alone authorize execution.
 - The operation preserves the input specification, state context and selection rule.
 - The host compares the competing mechanisms and identification restrictions and records its own adoption through the existing parent state before executing a newly selected scientific design.
 - Re-run against new source or data versions by updating their declared hashes and preserving the adopted design until its authorized revision.

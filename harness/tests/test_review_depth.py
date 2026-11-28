@@ -11,6 +11,9 @@ import sys
 import tempfile
 import unittest
 
+# Sibling test modules and harness modules resolve under both `python -m unittest harness.tests.X`
+# and `unittest discover -s harness/tests`.
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 from test_writing_review import imported_run
 from test_writing_review_events import ReaderHost
 import paragraph as p

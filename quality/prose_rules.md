@@ -105,7 +105,7 @@ The dictionary accepts at most 1 MiB, 256 entries, 64 regex entries, 256 charact
 | provisional 暫定 | 判断や数値が仮の状態にあり、時点や改訂によって変わると述べる。 | 暫定的／現時点では／仮決定／今のところ／速報値 | tentative／preliminary／provisional／interim results／for now | 2026年4月公表／4月時点の在庫数1,000個／p = 0.03 |
 | `connection` 関係の比喩・抽象化 | 知見、制度、行為、人などの関係を、接合、移送、編み込み、合流などの語で述べる。実際の操作、因果、判断または分担を書く。 | `結果を政策に結びつける`／`研究と実務の架け橋`／`知見を計画に落とし込む` | `link evidence to a decision`／`bridge theory and practice`／`weave findings into the plan` | `レコードの接続`／`joint estimation`／`network links` |
 
-`connection` は語形と格助詞、前置詞、修飾語から比喩を判定し、技術用法は [固定例](../hooks/test_check.py) に従って保護する。一文に両方が現れる場合は、該当箇所ごとに判定する。`結果を政策に結びつける` は `推定値から補助率を決める` と書き、`departments aligned their priorities` は `both departments set the same deadline` と書く。
+`connection` は語形と格助詞、前置詞、修飾語から比喩を判定し、技術用法は 固定例（`hooks/test_check.py`） に従って保護する。一文に両方が現れる場合は、該当箇所ごとに判定する。`結果を政策に結びつける` は `推定値から補助率を決める` と書き、`departments aligned their priorities` は `both departments set the same deadline` と書く。
 
 ### 数量・状態・方法の名称
 

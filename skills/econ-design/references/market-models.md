@@ -243,6 +243,159 @@ See the [structural execution reference](../../econ-data/references/implementati
 - Required arrays `intercepts`, `cross_effects`, `costs` each have two entries.
 - Policy or externality changes enter the scenario arrays.
 
+## Cost, entry, switching and vertical-contract identification
+
+These models are shared by firm research and equity valuation. Equity-specific conversions to cash flow stay in [equity-models.md](../../econ-data/references/equity-models.md), and bracketed source numbers keep its numbering.
+
+### Production-based costs and markups
+
+Separate production technology from demand. For physical output of plant or business \(i,t\), write
+
+\[
+\log Q_{it}=f(k_{it},l_{it},m_{it};\beta)+\omega_{it}+\epsilon_{it}
+\]
+
+where \(\omega\) is productivity known to the firm when choosing inputs and \(\epsilon\) is the output or measurement shock learned later.
+- Inputs respond to \(\omega\), so ordinary OLS conflates technological coefficients with input choices.
+- Log revenue adds log selling price to log physical output and reflects demand, quality and market power.
+- Estimate physical technology from quantity data or a model separating prices.
+- [2]
+
+With panel output and input data, construct the control function at the input decision date.
+
+1. Verify whether investment or intermediate input policy \(d_{it}=d_t(\omega_{it},K_{it},X_{it})\) is monotone in scalar productivity at fixed values of the other variables. Treat inversion separately at zero investment or binding capacity. Condition on firm-level input prices, demand or quality when they enter the policy.
+2. Estimate \(\widehat\phi_{it}=E[\log Q_{it}\mid d_{it},K_{it},X_{it}]\) flexibly. Recover technological elasticities from second-stage structural coefficients.
+3. For each candidate \(\beta\), form \(\widehat\omega_{it}(\beta)=\widehat\phi_{it}-f(\cdot;\beta)\) and estimate \(\omega_{it}=g(\omega_{i,t-1})+\xi_{it}\). When exit depends on state or productivity, condition on survival probability as well.
+4. Select \(Z_{it}\) using decision timing, such as capital set before the current innovation and suitably lagged variable inputs. Solve \(E[Z_{it}\xi_{it}(\beta)]=0\) by GMM. Align capital accumulation \(K_t=(1-\delta)K_{t-1}+I_{t-1}\) with order timing.
+5. Use multiple starting values, search for other solutions or examine local rank when requested or to correct an observed local error.
+Under price taking, zero adjustment costs and interior cost minimization for variable input \(V\), calculate the markup from output elasticity \(\theta^V\) and input expenditure share in revenue \(\alpha^V=P^VV/(PQ)\).
+
+\[
+\mu=\frac{P}{MC}=\frac{\theta^V}{\alpha^V}
+\]
+
+
+- The formula divides output elasticity by that variable input's expenditure share.
+- Add price or adjustment wedges to the input first-order condition when labor or inputs have adjustment costs, quantity discounts, buyer power or rationing.
+- For multiproduct firms, identify input allocation, common costs and output prices by product.
+- Use product-specific observations or defensible allocations for product input shares.
+
+
+### Restrictions from observed entry
+
+For identical firms sharing variable profit \(V(N,x)\) and fixed cost \(F\) in a market where variable profit falls with the number of firms, observed entry \(N\) implies
+
+\[
+V(N,x)\ge F>V(N+1,x)
+\]
+
+
+- For fixed-cost distribution \(\Phi(F\mid x)\), the probability of this entry count is \(\Phi(V(N,x)\mid x)-\Phi(V(N+1,x)\mid x)\). Maximize the log likelihood over independent markets.
+- Account for the upper bound from the pool of entrants and the lower bound of zero entry.
+- This specification uses independent market profits. Add shared costs or interactions when chains enter several regions together.
+
+
+
+### Switching as state-dependent demand
+
+The customer state records the last supplier \(b\), remaining contract term, product ownership and usage, and customer characteristics. Write dynamic choice value as
+
+\[
+v_{hj}(s)=x_j'\beta_h-\alpha_hp_j
+ -\kappa_h1\{j\ne b\}
+ +\beta_cE[J_h(s')\mid s,j]
+\]
+
+Use choice probabilities that respond to prices and contract terms to estimate renewal, cancellation and switching. Represent switching costs with administrative time, lost compatibility and termination fees. Record the firm's receipts and consumers' time costs separately.
+
+- Observe contracts, quotes, usage, renewals, destinations and customer characteristics by customer and period. Use expirations, fee changes, portability or contract rules.
+- To separate persistent brand tastes from switching costs, use variation that gives them distinct predictions, alongside past purchases and retention.
+- Condition the likelihood on customer heterogeneity, initial suppliers and presample contracts.
+- Solve the model and maximize renewal, cancellation and switching likelihood. Check switching destinations and responses to price changes.
+- [5]
+
+Account for acquisition and retention costs in firm payoffs and transitions. Model introductory discounts and renewal prices and how rivals attract customers. The customer-base transition is
+
+\[
+B_{i,t+1}=\sum_j B_{jt}P(j\to i\mid p_t,s_t)+N_{it}
+\]
+
+Solve these transitions jointly across competitors. Deduct acquisition, service, capacity and working-capital costs from monetary gross profit each period. Higher switching costs can raise incumbent-customer profit and change acquisition competition and expectations of future prices. Retention affects value through period profits and required investment.
+
+- Where segment-specific prices are feasible, optimize prices and profits within the limits imposed by eligibility, resale or arbitrage, contracts and regulation.
+- Estimate purchase rates related to customer characteristics and identify segment-specific price sensitivity from price variation.
+- Specify further identifying conditions for group coefficients when group price experiments or exogenous price variation are unavailable.
+- [1,5]
+
+### Profit allocation through bargaining
+
+Let \(C_{ud}\) be the contract between upstream firm \(u\) and downstream firm \(d\), and \(C_{-ud}\) the other contracts. Define the gains relative to bargaining breakdown as
+
+\[
+\Delta\pi_d=\pi_d(C_{ud},C_{-ud})-\pi_d(0,C_{-ud}),\qquad
+\Delta\pi_u=\pi_u(C_{ud},C_{-ud})-\pi_u(0,C_{-ud})
+\]
+
+and solve the following over contracts with nonnegative gains for both sides.
+
+\[
+\max_{C_{ud}}\;
+b_{ud}\log\Delta\pi_d+(1-b_{ud})\log\Delta\pi_u
+\]
+
+
+- Nash-in-Nash satisfies these conditions for all contracts simultaneously.
+- Specify downstream retail pricing in each case holding other contracts fixed.
+- When retail prices adjust after bargaining, solve the downstream equilibrium both with agreement and with breakdown.
+- Calculate disagreement payoffs from alternative supply, customer loss, inventories and termination costs.
+- [5]
+
+- Provide counterparties, unit prices, fixed fees and rebates, volume, purchase minima, terms, wholesale and retail costs and options after interruption.
+- Estimate demand by contract and market. Solve operating and pricing equilibria inside and every contract's bargaining first-order conditions outside with SciPy `root` or constrained optimization.
+- For joint estimation of bargaining weight \(b\) and marginal costs, specify which cost observations, partner-specific outside options or demand and cost shifters identify each coefficient.
+- Infer bargaining strength using observed margins and the cost, option or shifter evidence needed for identification.
+
+
+### Two-sided participation and network equilibrium
+
+For users A, providers B and platform \(k\), solve
+
+\[
+q_A=D_A(p_A,q_B,x_A),\qquad
+q_B=D_B(p_B,q_A,x_B)
+\]
+
+simultaneously.
+- Use discrete choice with an outside option for the single-homing side. Model adoption and use on each platform for the multihoming side.
+- For agents who can join concurrently, use participation rates on each service that allows multihoming.
+- Define transaction volume \(T(q_A,q_B)\) separately from usage frequency, matching rates, capacity and conversion.
+
+\[
+R_k=p_{Ak}q_{Ak}+p_{Bk}q_{Bk}+\tau_kT_k,\qquad
+\pi_k=R_k-C_k(q_A,q_B,T)-F_k.
+\]
+
+- Match fee bases to participation, use or completed transactions as contracted.
+- Use observed transaction counts or derive them from the member matching model.
+- Observe participation, fees, listed products, completed transactions, subsidies, single-homing and multihoming, and outside options for both sides.
+- Fees and participation on the other side are endogenous.
+- Use side-specific cost, policy and population shifters to separate price sensitivity from cross-side network effects.
+- Account for firm-wide popularity or quality shocks affecting both sides.
+- [5]
+
+At each candidate price, solve \(q-D(p,q)=0\). The interior participation response is
+
+\[
+\frac{dq}{dp}=(I-D_q)^{-1}D_p
+\]
+
+Use that response to solve firms' price first-order conditions with revenue and cost on both sides.
+- Search negative fees when subsidies can make them feasible.
+- Use constrained best responses at participation boundaries, capacity limits or minimum fees.
+- Check Jacobians and roots when requested or to correct an observed local error. Retain profits and values under each participation equilibrium when there are several.
+- Simple fixed-point iteration examines local stability. Check existence and uniqueness for the economic equilibrium.
+
+
 ## Matching
 
 - The matching market consists of equal-size sets with strict complete preferences and one-to-one assignments.

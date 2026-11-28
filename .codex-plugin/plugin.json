@@ -8,13 +8,13 @@
     ],
     "developerName": "Economics Research Skills",
     "displayName": "Economics Research Skills",
-    "longDescription": "Supports empirical microeconomics research, paper explanation, literature search, paper and slide writing, and review. The five research skills also support long-run valuation of Japanese, U.S. and other international equities. Use free filings, investor disclosures, news and industry data to estimate demand and competition, calculate sustainable FCF, net cash, fair share prices and investment returns, and attribute valuation changes. Register EDINET and other API keys through the authenticated MCP settings page.",
+    "longDescription": "Supports empirical microeconomics research, paper explanation, literature search, paper and slide writing, and review. The research skills also support long-run valuation of Japanese, U.S. and other international equities. Use free filings, investor disclosures, news and industry data to estimate demand and competition, calculate sustainable FCF, net cash, fair share prices and investment returns, and attribute valuation changes. Register EDINET and other API keys through the authenticated MCP settings page.",
     "shortDescription": "Economics research and long-run equity valuation",
     "capabilities": []
   },
   "name": "economics-research-skills",
   "version": "0.96.0",
-  "description": "Applied microeconomics research and long-horizon equity valuation: structural demand and competition, financial statements, sustainable FCF, net cash, news attribution, reproducible estimation and academic writing.",
+  "description": "Economics research procedures and tools: economic design, literature, data and estimation, writing and review, with long-horizon equity valuation as one workflow.",
   "author": {
     "name": "Economics Research Skills"
   },

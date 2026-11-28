@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from route_registry import load_routes, resource_path, resolve_operation, native_index, policy_pointer, relative, merge_selection, rule_selection, required_closure, generate_entries, role_entry_paths, public_codex_role, validate_rule_bodies, markdown_sections, heading_id, transform_entry_references, inline_code_mask, optional_reference, extract_sections
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_MANIFESTS = ('plugin.json', '.codex-plugin/plugin.json')
+PLUGIN_IDENTITY = 'registry/plugin_identity.json'
 PUBLIC_AUTHOR = 'Economics Research Skills'
 
 
@@ -37,7 +38,10 @@ def validate_package_versions(root, *, required=False):
                 raise ValueError('Duplicate plugin manifest field: ' + key)
             result[key] = value
         return result
-    versions = [json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique).get('version') for path in paths]
+    identity = root / PLUGIN_IDENTITY
+    # The identity registry owns the release version; the manifests are generated from it.
+    versions = ([json.loads(identity.read_text(encoding='utf-8'), object_pairs_hook=unique).get('version')] if identity.is_file()
+                else [json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique).get('version') for path in paths])
     tree = ast.parse((root / 'harness/policy_assets.py').read_text(encoding='utf-8'))
     policies = [ast.literal_eval(node.value) for node in tree.body
                 if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'POLICY_ID' for t in node.targets)]
@@ -45,6 +49,20 @@ def validate_package_versions(root, *, required=False):
             or len(set(versions)) != 1 or policies != ['economics-native-' + versions[0]]):
         raise ValueError('Root plugin, Codex plugin and policy versions must match')
     return versions[0]
+
+
+def plugin_manifests(root):
+    """Both host manifests, generated from the identity registry."""
+    identity = json.loads((Path(root) / PLUGIN_IDENTITY).read_text(encoding='utf-8'))
+    shared = {'name': identity['name'], 'version': identity['version'], 'description': identity['description'],
+              'author': {'name': identity['author']}, 'keywords': identity['keywords']}
+    interface = identity['interface']
+    claude = {'author': shared['author'], 'description': shared['description'],
+              'extensions': {'com.openai': {'interface': interface}},
+              'keywords': shared['keywords'], 'name': shared['name'], 'version': shared['version']}
+    codex = {'interface': {**interface, 'capabilities': []}, **shared, 'skills': './skills'}
+    return {name: (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+            for name, manifest in zip(PLUGIN_MANIFESTS, (claude, codex))}
 
 
 def public_plugin_manifest(root, name):
@@ -90,13 +108,31 @@ def rewrite_code_paths(text, replacements):
                        if all(mask[match.start():match.end()]) else match.group(), text)
 
 
+def runtime_io():
+    from sync_common_core import runtime_io as load
+    return load()
+
+
 def canonical(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
-def publish_directory(staging, target):
-    from sync_common_core import runtime_io
-    runtime_io().atomic_publish(staging, target)
+GENERATED_ASSET_SUFFIXES = ('.svg', '.png', '.pdf')
+BINARY_SUFFIXES = ('.xlsx', '.png')
+
+
+def binary_resource(resource):
+    return Path(resource['source_path']).suffix.lower() in BINARY_SUFFIXES
+
+
+def external_reference(root, source_path, link_path):
+    """Links in templates resolve in the user's project, and a figure that no source file
+    provides is produced by the documented workflow, so neither belongs to the package."""
+    source = Path(source_path)
+    if 'templates' in source.parts:
+        return True
+    target = Path(os.path.normpath(str(source.parent / unquote(link_path))))
+    return target.suffix.lower() in GENERATED_ASSET_SUFFIXES and not (Path(root) / target).exists()
 
 
 
@@ -229,7 +265,7 @@ def validate_required_bodies(routes, operations, selections, read_resource):
     return required_selections
 
 
-def validate_internal_links(contents, contexts=None, non_prose=()):
+def validate_internal_links(contents, contexts=None, non_prose=(), external=(), assets=()):
     """Check local file and anchor targets without rewriting or optionalizing them."""
     contexts = contexts or {}
     for name, text in contents.items():
@@ -241,6 +277,10 @@ def validate_internal_links(contents, contexts=None, non_prose=()):
                 return link
             destination_name = os.path.normpath(str(Path(name).parent / unquote(parts.path))) if parts.path else name
             destination_name = destination_name.replace(os.sep, '/')
+            if link in external and destination_name not in contents:
+                return link
+            if destination_name in assets:
+                return link
             if destination_name not in contents:
                 raise ValueError(f'Missing packaged reference in {name}: {link}; {contexts.get(name, "generated package")}')
             if parts.fragment:
@@ -461,6 +501,7 @@ def export(target, profile='standalone', skills=None, *, task=None, support=(), 
             raise ValueError('Project file output collision or non-flat alias')
         project_aliases[(root / relative(entry['path'])).resolve()] = name
     omitted = set()
+    external = set()
     generated_sources, previous_optional = {}, {}
     if layout == 'installed':
         input_root = root / routes.get('placements', {}).get('deployed', {}).get('policy_root', '.')
@@ -521,6 +562,9 @@ def export(target, profile='standalone', skills=None, *, task=None, support=(), 
         if rid:
             omitted.add(rid)
             return local(generated['OPTIONAL_INPUTS.md']) + '#' + heading_id(rid)
+        if external_reference(root, os.path.relpath(source, root), clean):
+            external.add(link)
+            return link
         raise ValueError(f'Unregistered local reference in {source.name}: {link}')
     # Commands in documentation use package-root paths. Include unambiguous
     # basenames because guides often name a sibling executable or dictionary.
@@ -700,7 +744,7 @@ def export(target, profile='standalone', skills=None, *, task=None, support=(), 
                              lambda rid: contents[output_paths[rid]])
     data_outputs = {output_paths[rid] for rid in selected if not prose_resource(resources[rid])}
     validate_internal_links({k: v for k, v in contents.items() if k not in knowledge_outputs},
-                            contexts, data_outputs)
+                            contexts, data_outputs, external)
     # Validate all content before publishing the directory. No Git or network needed.
     target.parent.mkdir(parents=True, exist_ok=True)
     temporary = Path(tempfile.mkdtemp(prefix='.econ-export-', dir=target.parent))
@@ -710,7 +754,7 @@ def export(target, profile='standalone', skills=None, *, task=None, support=(), 
             (temporary / name).write_bytes(text.encode('utf-8'))
         if target.exists() or target.is_symlink():
             raise ValueError('Output appeared while preparing export')
-        publish_directory(temporary, target)
+        runtime_io().atomic_publish(temporary, target)
     finally:
         if temporary.exists():
             shutil.rmtree(temporary)
@@ -742,6 +786,7 @@ def _prepare_distribution(root, routes=None, *, check=False, manifest_only=False
         events = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(events)
         outputs[path] = events.project_settings(root).encode('utf-8')
+        outputs.update(plugin_manifests(root))
         generate_entries(root, routes, outputs=outputs)
     if check:
         ordered = sorted(routes['rules'], key=lambda key: bool(
@@ -808,9 +853,12 @@ def export_plugin(target, *, details=None):
     relocated = {resources[rid]['source_path']: output_paths[rid] for rid in owners}
     paths = {item['source_path']: rid for rid, item in resources.items()}
     raw = {rid: resource_path(root, resources[rid]).read_bytes() for rid in selected}
-    contents, omitted = {}, set()
+    contents, omitted, external, blobs = {}, set(), set(), {}
     for rid in sorted(selected):
         name = resources[rid]['source_path']
+        if binary_resource(resources[rid]):
+            blobs[output_paths[rid]] = raw[rid]
+            continue
         text = raw[rid].decode('utf-8')
         if rid.startswith('policy-codex-agent-'):
             text = public_codex_role(text)
@@ -825,6 +873,9 @@ def export_plugin(target, *, details=None):
                 path = os.path.normpath(str(Path(name).parent / unquote(parts.path))).replace(os.sep, '/')
                 target_id = paths.get(path)
                 if target_id is None:
+                    if external_reference(root, name, parts.path):
+                        external.add(link)
+                        return link
                     raise ValueError('Unregistered plugin reference in ' + name + ': ' + link)
                 if target_id in selected:
                     destination_path = os.path.relpath(output_paths[target_id], Path(output_paths[rid]).parent).replace(os.sep, '/')
@@ -850,6 +901,7 @@ def export_plugin(target, *, details=None):
                             lambda rid: contents[output_paths[rid]])
     base, knowledge = knowledge_assets(root, 'source')
     files = {name: body.encode('utf-8') for name, body in contents.items()}
+    files.update(blobs)
     # Keep the collection outside Skill directories: cloud hosts append every
     # Skill-local filename to its entrance, even when its body is short.
     files.update({(Path('knowledge/references') / name).as_posix(): data for name, data in knowledge.items()})
@@ -920,7 +972,7 @@ def export_plugin(target, *, details=None):
         files[name] = body.encode('utf-8')
         linked_contents[name] = body
     non_prose = {output_paths[rid] for rid in selected if not prose_resource(resources[rid])}
-    validate_internal_links(linked_contents, non_prose=non_prose)
+    validate_internal_links(linked_contents, non_prose=non_prose, external=external, assets=set(blobs))
     for name in PLUGIN_MANIFESTS:
         files[name] = public_plugin_manifest(root, name)
     for entry in sorted((root / 'skills').glob('*/agents/openai.yaml')):
@@ -936,7 +988,7 @@ def export_plugin(target, *, details=None):
             source = root / (Path(name).relative_to(shared) if Path(name).is_relative_to(shared) else name)
             if source.is_file():
                 shutil.copymode(source, output)
-        publish_directory(staging, target)
+        runtime_io().atomic_publish(staging, target)
     finally:
         if staging.exists():
             shutil.rmtree(staging)
@@ -973,7 +1025,8 @@ def _generate_distribution(root, *, manifest_only=False, details=None):
     owners = sorted({op['owner_skill'] for op in routes['operations']} | knowledge_owner_ids(routes))
     targets = [Path(name) for name in (
         'docs/ai/compiled_ai_skills.md',
-        'docs/ai/project_instructions.txt', 'skills/econ-writing/agents/openai.yaml', '.claude/settings.json')]
+        'docs/ai/project_instructions.txt', 'skills/econ-writing/agents/openai.yaml', '.claude/settings.json',
+        *PLUGIN_MANIFESTS)]
     targets += [Path(pointer['source_path']) for pointer in routes['placements']['policy_pointers']]
     targets += [Path(routes['resources'][owner]['source_path']) for owner in owners]
     targets += [Path(resource['source_path']) for resource in routes['resources'].values()
@@ -986,7 +1039,7 @@ def _generate_distribution(root, *, manifest_only=False, details=None):
     targets = list(dict.fromkeys(targets))
     source_paths = {Path(record['source_path']) for record in routes['resources'].values()
                     if not record.get('source_distribution_only')}
-    source_paths.update(Path(name) for name in (*PLUGIN_MANIFESTS, 'AGENTS.md', '.claude/settings.json'))
+    source_paths.update(Path(name) for name in (*PLUGIN_MANIFESTS, PLUGIN_IDENTITY, 'AGENTS.md', '.claude/settings.json'))
     if any(condition.get('knowledge') for condition in routes['condition_definitions'].values()):
         source_paths.update(Path('skills/econ-knowledge/references') / name
                             for name in ('model-contracts.json', 'manifest.json'))
@@ -1121,6 +1174,12 @@ def main():
             if changed:
                 print('\n'.join(changed))
                 raise SystemExit(1)
+            # Run the release path itself, so a distribution failure appears here.
+            scratch = Path(tempfile.mkdtemp(prefix='ers-check-'))
+            try:
+                export_plugin(scratch / 'release')
+            finally:
+                shutil.rmtree(scratch, ignore_errors=True)
             return
         if args.generate_entries or args.generate_manifest:
             details = {}

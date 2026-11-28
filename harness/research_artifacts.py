@@ -122,7 +122,43 @@ def gallery_registry(root, path):
         raise ValueError('gallery requires a saved research-artifact-registry-v1 registry')
     if not isinstance(registry.get('records'), dict) or not isinstance(registry.get('items', {}), dict):
         raise ValueError('registry records and items must be objects')
+    validate_superseded(registry)
     return path, registry
+
+
+def validate_superseded(registry):
+    """The superseded map sends a saved result to the saved result that replaces it, without cycles."""
+    superseded = registry.get('superseded', {})
+    if not isinstance(superseded, dict):
+        raise ValueError('registry superseded must be an object')
+    for old, new in superseded.items():
+        if not (isinstance(new, str) and old in registry['records'] and new in registry['records'] and old != new):
+            raise ValueError('registry superseded maps a saved result to a different saved result: ' + str(old))
+    for old in superseded:
+        seen = {old}
+        while superseded.get(old) is not None:
+            old = superseded[old]
+            if old in seen:
+                raise ValueError('registry superseded results form a cycle')
+            seen.add(old)
+
+
+def supersede_replaced_results(registry, prepared):
+    """Mark the old result superseded when an item moves from one saved result to another."""
+    superseded = registry.setdefault('superseded', {})
+    for item_id, item in prepared.items():
+        old_ids = registry.get('items', {}).get(item_id, {}).get('result_ids', [])
+        new_ids = item.get('result_ids', [])
+        if len(old_ids) == 1 and len(new_ids) == 1 and old_ids != new_ids and new_ids[0] in registry['records']:
+            old, new = old_ids[0], new_ids[0]
+            if old in registry['records'] and old not in superseded and new not in superseded:
+                chain = new
+                while chain in superseded:
+                    chain = superseded[chain]
+                if chain != old:
+                    superseded[old] = new
+    if not superseded:
+        del registry['superseded']
 
 
 def adopted_statistics(root, manifest):
@@ -2583,6 +2619,7 @@ def register_gallery(root, gallery_spec_path, definitions=None, output=None, ass
                 item['files'] = render_gallery_item(root, item, assets or target.parent / 'gallery-assets', formats)
             else:
                 item['files'] = []
+        supersede_replaced_results(registry, prepared)
         registry.setdefault('items', {}).update(prepared)
         save_registry(target, registry)
     return {'registry': target.relative_to(root).as_posix(), 'item_ids': list(prepared)}

@@ -40,48 +40,8 @@ if (_script.parent / 'RESOURCES.json').is_file():
 elif (not (BASE / 'manifest.json').exists() and len(_script.parents) > 3
       and (_script.parents[3] / 'knowledge/references/runtime.json').is_file()):
     BASE = _script.parents[3] / 'knowledge/references'
-# Lexical aliases only: the research owner chooses the method and IDs.
-ALIASES = (
-    ('graph', 'グラフ'), ('centrality', '中心性'), ('network', 'ネットワーク'),
-    ('demand', '需要'), ('equilibrium', '均衡'), ('dynamic', '動学'),
-    ('estimation', '推定'), ('welfare', '厚生'), ('migration', '移住'),
-    ('forecast', '予測'), ('identification', '識別'), ('price', '価格'),
-    ('shadow price', '影価格'), ('comparative statics', '比較静学'),
-    ('cohort', '群'), ('staggered', '段階導入'), ('aggregate', '集約'),
-    ('merger', '合併'), ('markup', 'マークアップ'), ('tax', '税'),
-    ('externality', '外部性'), ('housing', '住宅'), ('spatial', '空間'),
-    ('transport', '交通'), ('loss', '損失'), ('distribution', '分布'),
-    ('ssj', 'sequence-space jacobian'), ('difference in differences', '差の差'),
-    ('blp', 'ランダム係数'),
-    ('iv', '操作変数'), ('instrumental variable', '操作変数'),
-    ('carbon', '炭素'), ('emission', '排出'), ('emissions', '排出'),
-    ('dynamic programming', 'bellman'), ('price index', '価格指数'),
-    ('cost of living', '生活費'), ('valuation', '価値'),
-    ('optimization', '最適化'), ('convexity', '凸'),
-    ('probability', '確率'), ('statistics', '統計'), ('bayesian', 'ベイズ'), ('inference', '推論'),
-    ('consumer', '消費者'), ('producer', '生産者'), ('producer', '生産'),
-    ('general equilibrium', '一般均衡'),
-    ('information', '情報'), ('signaling', 'シグナル'), ('signalling', 'シグナル'),
-    ('persuasion', '情報開示'),
-    ('heterogeneous treatment effects', '異質効果'), ('treatment', '処置'), ('dml', '直交'),
-    ('competition', '競争'), ('platform', 'プラットフォーム'), ('platforms', 'プラットフォーム'),
-    ('political economy', '政治'), ('law', '法'), ('crime', '犯罪'),
-    ('institution', '制度'), ('institutions', '制度'),
-    ('numerical', '数値'), ('simulation', 'シミュレーション'), ('monte carlo', 'モンテカルロ'),
-    ('firm valuation', '企業価値'), ('open economy', '開放経済'),
-    ('current account', '経常収支'), ('consumption', '消費'), ('exchange rate', '為替'),
-    ('医師', '医療提供者'), ('処方', '診療'), ('炭素価格', '排出'),
-    ('株式価値', '株主価値'),
-    ('physician', '医師'), ('doctor', '医師'), ('patient', '患者'),
-    ('prescription', '処方'), ('prescribing', '処方'), ('referral', '紹介'),
-    ('substitution', '代替'), ('restriction', '制約'), ('enforcement', '取締り'),
-    ('buyer', '買い手'), ('seller', '売り手'), ('supply', '供給'),
-    ('diversion ratio', 'diversion'), ('diversion ratio', '転換率'),
-    ('elasticity', '弾力性'), ('baseline', '基準期'), ('trend', 'トレンド'),
-    ('confounding', '交絡'), ('confounded', '交絡'), ('commuting', '通勤'),
-    ('measurement', '測定'), ('causal', '因果'), ('selection', '選択'),
-    ('income', '所得'), ('employment', '雇用'), ('population', '人口'),
-)
+CONTRACT_DEFINITION_FIELDS = ('assumptions', 'identification', 'equations', 'selection', 'numerical_diagnostics')
+PARAMETER_KINDS = {'calibrated', 'estimated', 'assumed', 'worked_example'}
 
 
 class StaleKnowledge(ValueError):
@@ -182,14 +142,14 @@ def normalized_text(text):
     return unicodedata.normalize('NFKC', text).casefold()
 
 
-def query_groups(query, matched_labels):
-    """Use authored aliases and concepts as alternatives to a query term."""
+def query_groups(query, matched_labels, synonyms):
+    """Use the catalog's synonym pairs and concept labels as alternatives to a query term."""
     words = lexical_words(query)
     groups = {word: {word} for word in sorted(words)}
     for segment in re.findall(r'[一-龯ぁ-ゖァ-ヺー]+', query):
         if len(segment) > 1:
             groups[segment] = {segment}
-    for left, right in ALIASES:
+    for left, right in synonyms:
         for source, target in ((left, right), (right, left)):
             if not contains_term(query, source) and source not in words:
                 continue
@@ -202,7 +162,7 @@ def query_groups(query, matched_labels):
     # Reuse one additional lexical link (an English term, its translation, then a related term).
     for alternatives in groups.values():
         known = set(alternatives)
-        alternatives.update(target for left, right in ALIASES
+        alternatives.update(target for left, right in synonyms
                             for source, target in ((left, right), (right, left)) if source in known)
     for labels in matched_labels:
         terms = [term for term in labels if contains_term(query, term)]
@@ -348,6 +308,13 @@ def normalize_semantics(catalog, base, citation):
             result[item['id']] = item
         return result
 
+    synonyms = catalog['synonyms']
+    if (not isinstance(synonyms, list) or any(
+            not isinstance(pair, list) or len(pair) != 2 or pair[0] == pair[1]
+            or any(not isinstance(term, str) or not term.strip() or term != term.strip() for term in pair)
+            for pair in synonyms)
+            or len({tuple(sorted(pair)) for pair in synonyms}) != len(synonyms)):
+        raise ValueError('Invalid synonym pairs')
     concept_map = records(concepts, 'C')
     records(relations, 'R')
     contract_map = records(contracts, 'MC')
@@ -434,6 +401,10 @@ def normalize_semantics(catalog, base, citation):
     contract_views = []
     source_files, source_trees = {}, {}
     for contract in contracts:
+        # `defined_in` names the bodies that define the method once; a listed field overrides it.
+        if 'defined_in' in contract:
+            contract = {**{key: contract['defined_in'] for key in CONTRACT_DEFINITION_FIELDS},
+                        **{key: value for key, value in contract.items() if key != 'defined_in'}}
         projected = {**contract, **{key: [] for key in ('implementation', 'checks', 'results')}}
         expected = {'id', 'owner', 'units', 'inputs', 'parameters', 'outputs', 'assumptions',
                     'identification', 'equations', 'implementation', 'checks', 'results', 'counterfactual_inputs'}
@@ -464,6 +435,7 @@ def normalize_semantics(catalog, base, citation):
             fields = ({'name', 'unit', 'meaning'} if key in ('inputs', 'outputs') else
                       {'name', 'meaning'} if key == 'parameters' else
                       {'path', 'meaning'} if key == 'results' else {'path', 'symbol'})
+            optional = {'unit', 'value_kind'} if key == 'parameters' else set()
             for row in contract[key]:
                 external = (key == 'implementation' and isinstance(row, dict)
                             and {'module', 'symbol'} <= set(row)
@@ -471,10 +443,12 @@ def normalize_semantics(catalog, base, citation):
                             and not set(row) - {'module', 'symbol', 'version', 'revision', 'source_url'})
                 internal = (key == 'implementation' and isinstance(row, dict)
                             and fields <= set(row) and not set(row) - fields - {'command'})
-                valid_fields = isinstance(row, dict) and (set(row) == fields or external or internal)
+                valid_fields = isinstance(row, dict) and (fields <= set(row) <= fields | optional or external or internal)
                 if (not valid_fields
                         or any(not isinstance(v, str) or not v.strip() for v in row.values())):
                     raise ValueError(f'Invalid {key} record')
+                if 'value_kind' in row and row['value_kind'] not in PARAMETER_KINDS:
+                    raise ValueError('Invalid parameter value kind')
                 if 'symbol' in row and not dotted_identifier(row['symbol']):
                     raise ValueError('Invalid contract symbol')
                 if 'command' in row and not row['command'].isidentifier():
@@ -526,6 +500,8 @@ def normalize_semantics(catalog, base, citation):
                         if registered: descriptor['resource_id'] = registered[0]
                     else:
                         descriptor.update(role='validation_provenance', runtime_required=False)
+                        if key == 'results':
+                            descriptor['value_kind'] = 'measured'   # produced by running the implementation at `path`
                     projected[key].append(descriptor)
                 elif key == 'implementation':
                     projected[key].append({**row, 'role': 'execution_binding', 'source_only': False,
@@ -533,7 +509,9 @@ def normalize_semantics(catalog, base, citation):
         examples = projected['examples'] or [
             {'unit': item, 'anchor': by_unit[item]['anchor']} for item in contract['units']
             if by_unit[item]['kind'] == 'worked_example']
-        projected['examples'] = examples
+        # A worked example fixes a computation from assumed inputs; it carries no observed value.
+        projected['examples'] = [{**row, 'value_kind': 'worked_example'} for row in examples]
+        examples = projected['examples']
         projected['availability'] = ['theory_reference']
         if examples or any(row.get('source_only') for row in projected['implementation']):
             projected['availability'].append('numerical_example')
@@ -584,7 +562,8 @@ def normalize_semantics(catalog, base, citation):
         for key in ('prerequisites', 'related', 'alternatives'):
             if len(unit[key]) != len(set(unit[key])): raise ValueError(f'Duplicate {key} edge')
     assets = {
-        'lexicon.json': encoded_semantic({'spec_version': SPEC_VERSION, 'concepts': concept_views, 'jel': jel}),
+        'lexicon.json': encoded_semantic({'spec_version': SPEC_VERSION, 'concepts': concept_views, 'jel': jel,
+                                           'synonyms': synonyms}),
         'relations.json': encoded_semantic({'spec_version': SPEC_VERSION, 'relations': relations,
                                    'by_source': by_source, 'by_target': by_target}),
         'model-contracts.json': encoded_semantic({'spec_version': SPEC_VERSION, 'contracts': contract_views}),
@@ -824,6 +803,17 @@ def build(base, *, strict=True):
     return summary
 
 
+def check_generated(base):
+    """Compare the bytes `build` would write with the tracked files, writing nothing."""
+    files = generate(base)
+    differing = sorted(name for name, data in files.items()
+                       if not local(base, name).is_file() or local(base, name).read_bytes() != data)
+    if differing:
+        raise ValueError('Tracked knowledge files differ from the build output (run knowledge.py build): '
+                         + ', '.join(differing[:10]) + (' ...' if len(differing) > 10 else ''))
+    return {'files': len(files), 'differing': 0}
+
+
 class Reader:
     def __init__(self, base, external=None):
         if Path(base).absolute() == SOURCE_BASE and BASE != SOURCE_BASE:
@@ -854,6 +844,11 @@ class Reader:
             self.read('catalog.json')
             if self.digests['catalog.json'] != self.manifest['catalog_sha256']:
                 raise self.stale('catalog.json')
+            # units/ and domains/ are generated from chapters/ and catalog.json and are not authored.
+            generated = [row['path'] for row in self.manifest['units'].values()] + [
+                row['path'] for row in self.manifest['domains'].values()]
+            if any(not local(base, name).is_file() for name in generated):
+                build(Path(base))
         self.indexes = {}
         self.selection = None
         selection_path = local(base, 'selection.json')
@@ -1048,7 +1043,7 @@ class Reader:
                 **(self.search_report() if include_report else {})}
 
     def rank_sections(self, query, ranked, labels, concept_labels, limit):
-        groups = query_groups(query, labels)
+        groups = query_groups(query, labels, self.semantic('lexicon.json')['synonyms'])
         expanded = ' '.join(dict.fromkeys(value for term, values in groups.items()
                                           for value in values if value != term))
         units = [unit for _, unit in ranked]
@@ -1362,9 +1357,15 @@ class Reader:
                 elif state == 'unresolved': unresolved[edge_id] = annotated
                 else: inapplicable[edge_id] = annotated
         required_set = set(required)
-        selected_contracts = [self.contract(contract['id']) for contract in contracts['contracts']
-                              if set(contract['units']) & required_set
-                              and self.semantic_available(contract['id'])]
+        # The chosen IDs own their contracts; contracts of prerequisites are named, not expanded.
+        chosen_units = {item for item in selected if not item.startswith('MC-')}
+        chosen = [contract['id'] for contract in contracts['contracts']
+                  if (contract['id'] in selected or set(contract['units']) & chosen_units)
+                  and self.semantic_available(contract['id'])]
+        selected_contracts = [self.contract(item) for item in chosen]
+        prerequisite_contracts = [contract['id'] for contract in contracts['contracts']
+                                  if contract['id'] not in chosen and set(contract['units']) & required_set
+                                  and self.semantic_available(contract['id'])]
         locators = []
         for item in required:
             if item in self.external:
@@ -1381,7 +1382,8 @@ class Reader:
                 'eligible_relations': list(eligible.values()), 'unresolved_conditions': list(unresolved.values()),
                 'inapplicable_relations': list(inapplicable.values()),
                 'application_cycles': cycles,
-                'contracts': selected_contracts, **self.report()}
+                'contracts': selected_contracts, 'prerequisite_contract_ids': prerequisite_contracts,
+                **self.report()}
 
     def for_method(self, method, design, stage, *, implementation=None, model=None, contract_id=None, target=None, context=None, cached=None, additional_ids=()):
         """Retrieve the selected method's current-stage bodies, using the saved generation."""
@@ -1450,7 +1452,8 @@ class Reader:
         return {'stage': stage, 'method': method, 'status': 'read_blocked' if blocked else 'ready',
                 'plan': plan, 'contracts': contracts, **bodies}
 
-    def units(self, selected, cached=None):
+    def units(self, selected, cached=None, *, only=None):
+        """Bodies in dependency order; with `only`, just those IDs carry bodies and the rest stay as IDs."""
         order, visiting, done = [], set(), set()
         def visit(item):
             if self.selection and item not in self.external and item not in self.selection['closure_ids']:
@@ -1468,7 +1471,10 @@ class Reader:
         for item in selected: visit(item)
         values, omitted = [], []
         manifest_sha256 = self.digests['manifest.json']
+        prerequisite_ids = [item for item in order if only is not None and item not in only]
         for item in order:
+            if only is not None and item not in only:
+                continue
             if item in self.external:
                 row = self.external[item]
                 source = row['value']
@@ -1501,6 +1507,7 @@ class Reader:
             values.append({'id': item, 'metadata': self.metadata(item), 'path': info['path'], 'version': version, 'body': body.decode('utf-8'), 'reused': False})
         return {'selected_ids': selected, 'closure_ids': order, 'read_ids': [v['id'] for v in values if not v['reused']],
                 'omitted_ids': omitted, 'units': values,
+                **({'prerequisite_ids': prerequisite_ids} if only is not None else {}),
                 'references': [row['reference'] for row in values if 'reference' in row], **self.report()}
 
 
@@ -1670,15 +1677,52 @@ def save_units(call, task_id, units, external):
                  '--value', json.dumps(value, ensure_ascii=False), '--no-dependencies')
 
 
+PREMISE_RELATIONS = ('prerequisite_to_understand', 'requires_to_apply', 'requires_assumption', 'alternative_under')
+
+
+def compact_contract(contract):
+    """Contract view for the CLI: locators grouped by the body that defines them, one citation, no path repeats."""
+    groups = {}
+    for key in CONTRACT_LOCATORS:
+        units = tuple(row['unit'] for row in contract.get(key, []))
+        if units:
+            groups.setdefault(units, []).append(key)
+    view = {key: value for key, value in contract.items()
+            if key not in CONTRACT_LOCATORS and key not in ('unit_locators', 'implementation')}
+    view['defined_in'] = [{'fields': fields, 'units': list(units)} for units, fields in groups.items()]
+    view['implementation'] = [{key: value for key, value in row.items()
+                               if key not in ('citation', 'path_scope', 'execution_owner', 'source_only')}
+                              for row in contract['implementation']]
+    return view
+
+
+def compact_plan(plan):
+    """CLI view of a plan: the premise edges and the chosen contracts, without per-edge prose."""
+    def edge(row):
+        return {key: row[key] for key in ('id', 'source', 'target', 'type', 'when') if key in row}
+    def keep(rows):
+        return [edge(row) for row in rows if row['type'] in PREMISE_RELATIONS]
+    view = {key: value for key, value in plan.items()
+            if key not in ('eligible_relations', 'unresolved_conditions', 'inapplicable_relations', 'files')}
+    view['contracts'] = [compact_contract(contract) for contract in plan['contracts']]
+    view['eligible_relations'] = keep(plan['eligible_relations'])
+    view['unresolved_conditions'] = keep(plan['unresolved_conditions'])
+    view['inapplicable_relations'] = keep(plan['inapplicable_relations'])
+    view['files'] = len(plan['files'])
+    return view
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base', type=Path, default=BASE)
     sub = parser.add_subparsers(dest='action', required=True)
     sub.add_parser('build')
+    sub.add_parser('check', help='Compare the tracked generated files with the build output')
     sub.add_parser('domains')
     s = sub.add_parser('search'); s.add_argument('--domain'); s.add_argument('--query', required=True, action='append', help='Repeat to rank each question separately'); s.add_argument('--limit', type=int, default=8); s.add_argument('--metadata-only', action='store_true', help='Search the compact metadata and concept indexes without reading bodies')
     r = sub.add_parser('read'); r.add_argument('ids', nargs='+')
     r.add_argument('--restore', action='store_true', help='Output saved full bodies without updating task outputs')
+    r.add_argument('--focus', action='store_true', help='Output only the named bodies; prerequisites are listed by ID')
     r.add_argument('--as-sources', action='store_true', help='Output the original bodies in argument.source_catalog form')
     r.add_argument('--offset', type=int, default=0, help='Character offset in the complete prerequisite body stream')
     r.add_argument('--limit', type=int, help='Report a bounded body page; follow next_offset with the same content_sha256')
@@ -1687,7 +1731,7 @@ def main():
     rel = sub.add_parser('relations'); rel.add_argument('ids', nargs='+'); rel.add_argument('--type', action='append', default=[]); rel.add_argument('--context', action='append', default=[])
     plan = sub.add_parser('plan'); plan.add_argument('ids', nargs='+'); plan.add_argument('--context', action='append', default=[])
     plan.add_argument('--read', action='store_true', help='Output the full bodies of the resolved required IDs in dependency order')
-    plan.add_argument('--focus', action='store_true', help='With --read, display selected unit bodies and retain prerequisite locators')
+    plan.add_argument('--focus', action='store_true', help='With --read, read only the selected bodies and list prerequisites by ID')
     method = sub.add_parser('method', help='Read selected-method knowledge for the pending stage')
     method.add_argument('--method', required=True)
     method.add_argument('--design', required=True)
@@ -1722,6 +1766,7 @@ def main():
         if a.action != 'acquire':
             cache, external = task_knowledge(task)
     if a.action == 'build': result = build(a.base)
+    elif a.action == 'check': result = check_generated(a.base)
     elif a.action == 'acquire':
         result = acquire_external(json.loads(a.source.read_text(encoding='utf-8')), task, call)
     else:
@@ -1750,18 +1795,24 @@ def main():
                     # Keep the complete plan, including the reason it has no readable dependency order.
                     result['read_blocked'] = True
                 else:
-                    result['units'] = reader.units(result['required_ids'])['units']
-                    result.update(reader.report())
+                    only = None
                     if a.focus:
-                        focused = [unit for unit in result['units'] if unit['id'] in a.ids]
-                        if focused:
-                            result['prerequisite_ids'] = [unit['id'] for unit in result['units'] if unit['id'] not in a.ids]
-                            result['units'] = focused
+                        # A contract is chosen through the bodies that define it; a unit through itself.
+                        only = [unit for item in a.ids for unit in (
+                            [row['unit'] for key in CONTRACT_LOCATORS for row in reader.contract(item).get(key, [])]
+                            + reader.contract(item)['units'] if item.startswith('MC-') else [item])
+                                if unit in result['required_ids']]
+                    read = reader.units(result['required_ids'], only=only or None)
+                    result['units'] = read['units']
+                    if read.get('prerequisite_ids') is not None:
+                        result['prerequisite_ids'] = read['prerequisite_ids']
+                    result.update(reader.report())
+            result = compact_plan(result)
         else:
             restore = a.restore or a.as_sources
             if task and not restore and task['status'] != 'running':
                 raise ValueError('Knowledge caching requires a running task; use --restore for saved bodies')
-            result = reader.units(a.ids, None if restore else cache)
+            result = reader.units(a.ids, None if restore else cache, only=a.ids if a.focus else None)
             if task and not restore:
                 save_units(call, a.task, result['units'], external)
             if a.as_sources:

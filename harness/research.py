@@ -356,8 +356,13 @@ def execution_environment(root, stage):
 
 
 def environment_hashes(environment):
-    """Configure exact child environment values without persisting inherited secrets."""
-    return {name: state.content_hash(value) for name, value in environment.items()}
+    """Hash the child environment values without persisting inherited secrets.
+
+    PATH only locates programs, and the signature already records the resolved path and content
+    hash of every program the stage runs (`executable`, `executables`, `runtime`). Its raw text is
+    left out so that an unrelated PATH entry does not recompute a stage.
+    """
+    return {name: state.content_hash(value) for name, value in environment.items() if name != 'PATH'}
 
 
 def call(root, store, *args):
@@ -1721,9 +1726,30 @@ def stage_resources(stage, memory_per_worker_mb):
     return cpus, declared.get('memory_mb', memory_per_worker_mb) * 1024 * 1024
 
 
+def target_closure(stages, targets):
+    """The requested stages with every stage they consume, directly or through a selection."""
+    by_id = {stage['id']: stage for stage in stages}
+    unknown = sorted(set(targets) - set(by_id))
+    if unknown:
+        fail('Required stage is not in the manifest: ' + ', '.join(unknown))
+    needed, queue = set(), list(targets)
+    while queue:
+        sid = queue.pop()
+        if sid in needed:
+            continue
+        needed.add(sid)
+        stage = by_id[sid]
+        queue.extend(stage['depends'])
+        if 'select' in stage:
+            queue.extend(candidate['stage'] for candidate in stage['select']['candidates'].values())
+    return [stage for stage in stages if stage['id'] in needed]
+
+
 def run(root, store, manifest, parent=None, retry_failed=None, retry_reason=None, retry_evidence=None,
-        profile=None, *, workers=None, memory_per_worker_mb=0, minimum_memory_mb=0):
+        profile=None, *, workers=None, memory_per_worker_mb=0, minimum_memory_mb=0, targets=()):
     stages = validate(root, manifest, profile)
+    if targets:
+        stages = target_closure(stages, targets)
     bounded = workers is not None or memory_per_worker_mb or minimum_memory_mb
     if bounded or any('resources' in stage for stage in stages):
         resources = available_resources('cpu', 1 if workers is None else workers,
@@ -2270,18 +2296,28 @@ def main(argv=None):
         with interruption_signals():
             result, failed = run(root, args.store, manifest, args.parent, args.retry_failed, args.retry_reason, args.retry_evidence, args.profile,
                                  workers=args.workers, memory_per_worker_mb=args.memory_per_worker_mb,
-                                 minimum_memory_mb=args.minimum_memory_mb)
+                                 minimum_memory_mb=args.minimum_memory_mb,
+                                 targets=[request.partition(':')[0] for request in args.require_output])
     print(json.dumps(result, ensure_ascii=False, indent=2))
     if any('signal' in row for row in result.values()):
         return 128 + next(row['signal'] for row in result.values() if 'signal' in row)
+    if not args.require_output:
+        return 1 if failed else 0
+    # Requested outputs decide the exit status; other failures are listed apart from it.
+    unavailable = False
     for request in args.require_output:
         stage, _, name = request.partition(':')
         row = result.get(stage, {})
         if row.get('status') not in {'executed', 'reused', 'recovered'} or name not in row.get('outputs', {}):
             print(f'Required output {request} is unavailable (stage status: {row.get("status", "absent")})',
                   file=sys.stderr)
-            failed = True
-    return 1 if failed else 0
+            unavailable = True
+    if failed:
+        required = {request.partition(':')[0] for request in args.require_output}
+        others = [key for key, row in result.items() if key not in required and row['status'] in {'failed', 'blocked'}]
+        if others:
+            print('Other stages not requested failed or blocked: ' + ', '.join(others), file=sys.stderr)
+    return 1 if unavailable else 0
 
 
 if __name__ == '__main__':

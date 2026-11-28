@@ -71,13 +71,13 @@ python scripts/export_project.py --task econ-data \
   --format deployed --output /tmp/native-team-deployed-new
 ```
 
-Flat output names role templates with the `CODEX_AGENT_` prefix and stores the client settings in `CONFIG_codex.example.toml`. Deployed output maps role templates to `.codex/agents/`. The complete source distribution supplies the configuration generator. The `--layout installed` option uses the same registered deployment mappings. Every child inherits its parent's permissions, provider and source access. The parent's authority bounds every role choice.
+Flat output names role templates with the `CODEX_AGENT_` prefix and stores the client settings in `CONFIG_codex.example.toml`. Deployed output maps role templates to `.codex/agents/`. The complete source distribution supplies the configuration generator. Every child inherits its parent's permissions, provider and source access. The parent's authority bounds every role choice.
 
 ChatGPT Work uses its exposed native schema: fresh `fork_turns="none"` with the necessary brief, and omitted model/effort fields for inheritance or supported explicit overrides when selected. The inspected CLI V1 spells fresh context `fork_context=false`; CLI V2 uses `fork_turns="none"`. Work configuration uses its native controls. A fixed primary can retain one lead for substantive work while it handles transport; count that lead among the shared worker slots.
 
 ## Preview and selected application
 
-Python 3.11+ is required. Run `bash scripts/setup_ide_mcp.sh` for a read-only structural diff. It previews registered clients, omitting an absent devcontainer. The diff displays structure and masks values. Select narrower targets with repeated `--client`, for example:
+Python 3.11+ is required. Run `bash scripts/setup_ide_mcp.sh` for a read-only structural diff. It previews the registered clients and shows a devcontainer when one exists and declares `settings.mcpServers`. The usual order is one preview, one `--write` with explicit clients, then one `--check`; a live service is attached in the client as its own step. The diff displays structure and masks values. Select narrower targets with repeated `--client`, for example:
 
 ```sh
 bash scripts/setup_ide_mcp.sh --client cursor --client codex
@@ -91,9 +91,9 @@ bash scripts/setup_ide_mcp.sh --check --client cursor --client codex
 
 The generator uses `.agents/state/mcp-generated.json` to track managed settings. Follow the [integration instructions](../integration.md#distribution-contract) for ownership, interrupted writes and recovery.
 
-Runtime configuration and ownership state stay local and ignored. Generated credentials remain environment or secret-store references. Optional integrations are enabled by `BRAVE_API_KEY`, `EXA_API_KEY`, `GITHUB_PERSONAL_ACCESS_TOKEN`, `DATABASE_URL`, `ENABLE_GOOGLE_DRIVE_MCP=1`, or `ENABLE_CONTEXT_MCP=1`. Google Drive requires the existing `secrets/credentials.json`; context integrations require both local executables. The generator retains references to environment secrets. Use public endpoints and placeholder values in public examples.
+Runtime configuration and ownership state stay local and ignored. Generated credentials remain environment or secret-store references. Optional integrations are enabled by `BRAVE_API_KEY`, `EXA_API_KEY`, `GITHUB_PERSONAL_ACCESS_TOKEN`, `DATABASE_URL`, `ENABLE_GOOGLE_DRIVE_MCP=1`, or `ENABLE_CONTEXT_MCP=1`. An enabled integration whose key, `secrets/credentials.json` or local executable is absent is skipped with a notice on stderr, and the other servers are generated. The generator retains references to environment secrets. Use public endpoints and placeholder values in public examples.
 
-Economics Checked Artifacts requires a configured server. Enable it with both `ENABLE_ECONOMICS_CHECKED_MCP=1` and `ECONOMICS_CHECKED_MCP_URL`, selecting Git-ignored local clients. See [private endpoint setup](../plugin-integration.md#checked-artifacts-endpoint-setup). The generator produces connection configuration. The client handles authentication and data submission.
+Economics Checked Artifacts requires a configured server. Enable it with both `ENABLE_ECONOMICS_CHECKED_MCP=1` and `ECONOMICS_CHECKED_MCP_URL`, selecting Git-ignored local clients. See [private endpoint setup](../integration.md#checked-artifacts-endpoint-setup). The generator produces connection configuration. The client handles authentication and data submission.
 
 ### Codex user configuration
 

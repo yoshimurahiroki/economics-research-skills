@@ -12,7 +12,10 @@ When the task asks for the direction of an effect in a stated model, run [econ-k
 ```sh
 python3 skills/econ-knowledge/scripts/knowledge.py search --query "<economic interaction>" --limit 6
 python3 skills/econ-knowledge/scripts/knowledge.py plan UNIT-ID --read --focus
+python3 skills/econ-knowledge/scripts/knowledge.py read UNIT-ID --focus
 ```
+
+`--focus` reads the named bodies and lists their prerequisites by ID; `plan` names the model contracts of the chosen IDs and lists the contracts of prerequisites by ID. A known ID goes straight to `read`, and the search step is skipped.
 
 Record the retrieved unit IDs and the prediction or definition they supply in worksheet step 3, then connect the adopted comparison to the determining knowledge and its economic implication at step 6. Follow the [retrieval procedure](references/retrieval.md) to reuse saved units and their prerequisites, with interpretation knowledge from method contracts.
 

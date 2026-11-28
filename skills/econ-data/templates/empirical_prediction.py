@@ -23,9 +23,19 @@ FEATURES = {
     'past_hours': ['district', 'month', 'x'],
 }
 NUMERIC = ['hours', 'log_capacity', 'interaction', 'notice_flag', 'past_hours']
+# Column roles. A study in another field maps its own columns here and passes the map on.
+COLUMNS = {'group': 'district', 'time': 'month', 'available': 'label_at', 'released': 'feature_at',
+           'history': 'x', 'outcome': 'wage', 'id': 'id'}
+# Split design: held-out groups and window of the final test, then one validation fold per entry.
+SPLIT = {'mode': 'group_time', 'test_groups': [5, 6, 7], 'origin': 8, 'end': 9, 'lookback': 6, 'horizon': 2,
+         'folds': [{'groups': [1, 2], 'origin': 5, 'end': 5}, {'groups': [3, 4], 'origin': 5, 'end': 6}],
+         'alternatives': [('group', 'district', [7]), ('group', 'program', [1]), ('time', 'district', [7])]}
 
 
-def split_rows(d, mode, test_groups, start, end, *, group='district', lookback=None):
+def split_rows(d, mode, test_groups, start, end, *, group=None, lookback=None, columns=COLUMNS):
+    """Hold out groups, a time window, or both; training rows have their labels available by `start`."""
+    group = group or columns['group']
+    time, available = columns['time'], columns['available']
     ordered = d.sort_index()
     training = pd.Series(True, index=ordered.index)
     evaluation = training.copy()
@@ -33,21 +43,22 @@ def split_rows(d, mode, test_groups, start, end, *, group='district', lookback=N
         training &= ~ordered[group].isin(test_groups)
         evaluation &= ordered[group].isin(test_groups)
     if mode in ('time', 'group_time'):
-        training &= ordered.label_at <= start
-        evaluation &= ordered.month.between(start, end)
+        training &= ordered[available] <= start
+        evaluation &= ordered[time].between(start, end)
         if lookback is not None:
-            training &= ordered.month >= start - lookback
+            training &= ordered[time] >= start - lookback
     if mode not in ('group', 'time', 'group_time') or not training.any() or not evaluation.any():
         raise ValueError('Split requires a supported mode and populated training and evaluation sets')
     return ordered.loc[training], ordered.loc[evaluation]
 
 
-def features(rows, training):
-    if (rows.feature_at > rows.month).any():
+def features(rows, training, columns=COLUMNS):
+    group, time, history_column = columns['group'], columns['time'], columns['history']
+    if (rows[columns['released']] > rows[time]).any():
         raise ValueError('A feature was released after its prediction origin')
-    earlier = training[['district', 'month', 'x']].rename(columns={'month': 'history_month', 'x': 'history_hours'})
-    history = rows[['id', 'district', 'month']].rename_axis(None).merge(earlier, on='district')
-    history = history.loc[history.history_month < history.month].groupby('id').history_hours.mean()
+    earlier = training[[group, time, history_column]].rename(columns={time: 'history_month', history_column: 'history_hours'})
+    history = rows[[columns['id'], group, time]].rename_axis(None).merge(earlier, on=group)
+    history = history.loc[history.history_month < history[time]].groupby(columns['id']).history_hours.mean()
     return pd.DataFrame({'hours': rows.x, 'log_capacity': np.log1p(rows.capacity),
         'interaction': rows.x * rows.program, 'notice_flag': rows.notice.str.contains('evening').astype(int),
         'past_hours': history.reindex(rows.index), 'capacity': rows.capacity, 'wait': rows.wait,
@@ -105,12 +116,13 @@ def fit_candidate(model, training, evaluation, outcome, *, simple=False, log=Fal
     return preprocessing, fitted, eval_x, x, record
 
 
-def loss_rows(rows, prediction):
-    error = rows.wage.to_numpy() - prediction
-    return [{'id': identity, 'district': int(district), 'actual': actual, 'prediction': float(p),
+def loss_rows(rows, prediction, columns=COLUMNS):
+    outcome = rows[columns['outcome']]
+    error = outcome.to_numpy() - prediction
+    return [{'id': identity, 'district': int(group), 'actual': actual, 'prediction': float(p),
              'squared': float(e**2), 'absolute': float(abs(e)),
              'asymmetric': float(max(2 * e, -e))}
-            for identity, district, actual, p, e in zip(rows.id, rows.district, rows.wage, prediction, error)]
+            for identity, group, actual, p, e in zip(rows[columns['id']], rows[columns['group']], outcome, prediction, error)]
 
 
 def losses(rows):
@@ -295,24 +307,24 @@ def prediction_panel(d):
 
 
 
-def prediction(d):
+def prediction(d, split=SPLIT):
     d = prediction_panel(d)
-    training, test = split_rows(d, 'group_time', [5, 6, 7], 8, 9)
-    periods = [([1, 2], 5, 5), ([3, 4], 5, 6)]
-    folds = [split_rows(training, 'group_time', groups, start, end, lookback=6) for groups, start, end in periods]
+    training, test = split_rows(d, split['mode'], split['test_groups'], split['origin'], split['end'])
+    periods = [(fold['groups'], fold['origin'], fold['end']) for fold in split['folds']]
+    folds = [split_rows(training, 'group_time', groups, start, end, lookback=split['lookback'])
+             for groups, start, end in periods]
     alternatives = {}
-    for mode, column in [('group', 'district'), ('group', 'program'), ('time', 'district')]:
-        groups = [1] if column == 'program' else [7]
-        left, right = split_rows(d, mode, groups, 8, 9, group=column)
+    for mode, column, groups in split['alternatives']:
+        left, right = split_rows(d, mode, groups, split['origin'], split['end'], group=column)
         alternatives[f'{mode}_{column}'] = {'train': left.id.tolist(), 'evaluation': right.id.tolist()}
     reg, reg_model = regression(folds, training, test)
     clf, clf_model = classify(folds, training, test)
-    contract = {'seed': SEED, 'scope': 'future months in new districts', 'horizon': 2,
+    contract = {'seed': SEED, 'scope': 'future months in new districts', 'horizon': split['horizon'],
              'label_clock': 'months after prediction origin', 'features': FEATURES,
              'text_rule': 'evening substring', 'category_source': 'district service roster',
-             'training': training.id.tolist(), 'test': test.id.tolist(), 'test_window': [8, 9],
+             'training': training.id.tolist(), 'test': test.id.tolist(), 'test_window': [split['origin'], split['end']],
              'folds': [{'training': tr.id.tolist(), 'validation': va.id.tolist(), 'window': [start, end],
-                        'lookback': 6, 'held_districts': groups}
+                        'lookback': split['lookback'], 'held_districts': groups}
                        for (tr, va), (groups, start, end) in zip(folds, periods)],
              'alternatives': alternatives,
              'availability': d[['id', 'month', 'label_at', 'feature_at', 'notice']].to_dict('records')}

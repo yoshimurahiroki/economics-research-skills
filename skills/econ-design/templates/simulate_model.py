@@ -78,16 +78,28 @@ def optimum_verified(p, b_star, q, upper=float('inf')):
     slope = float(f @ g) / q['c']
     curvature = float(g @ g) / q['c'] + q['r'] * q['sigma2']
     gradient = slope - curvature * b_star
-    residual = max(gradient, 0.) if b_star == 0 else min(gradient, 0.) if b_star == upper else gradient
+    if upper == 0:                                   # the feasible set is the single point b = 0
+        residual = 0.
+    elif b_star == 0:
+        residual = max(gradient, 0.)
+    elif b_star == upper:
+        residual = min(gradient, 0.)
+    else:
+        residual = gradient
     return bool(0 <= b_star <= upper and curvature > 0 and abs(residual) < 1e-9)
 
 
 def nesting_verified(level, p):
+    """With its feature off, a rung reproduces the rung below in reward rate and in every outcome."""
     if level == 0:
         return True
     name, rung, feature = LADDER[level]
     off = {**p, **OFF[feature]}
-    return bool(abs(rung(off)[0] - LADDER[level - 1][1](off)[0]) < 1e-9)
+    (b_hi, q_hi), (b_lo, q_lo) = rung(off), LADDER[level - 1][1](off)
+    hi, lo = outcomes(q_hi, b_hi), outcomes(q_lo, b_lo)
+    keys = ('expected_kpi', 'fixed_pay', 'expected_pay', 'principal_payoff')
+    return bool(abs(b_hi - b_lo) < 1e-9 and all(abs(hi[k] - lo[k]) < 1e-9 for k in keys)
+                and np.allclose(hi['effort'], lo['effort'], atol=1e-9))
 
 
 # 4. DECISION: the action at each parameter point and the gain that decides it.

@@ -114,7 +114,7 @@ cat "$1" >> "$2"
     receipt = json.loads((package / 'metadata.json').read_text())['provenance']['replicate']
     assert receipt['argv'][-2] == str(source) and len(receipt['argv']) == len(stage['argv']), receipt
     assert str(Path(receipt['argv'][-1]).parent) == str(root / receipt['cwd']), receipt
-    assert receipt['execution_returncode'] == 0 and set(receipt['environment_sha256']) == {'PATH', 'OMP_NUM_THREADS'}
+    assert receipt['execution_returncode'] == 0 and set(receipt['environment_sha256']) == {'OMP_NUM_THREADS'}
     runtime = receipt['runtime']
     assert runtime['files']['pixi.lock'] == reproduction.state.digest(lock), runtime
     assert runtime['observed']['executable']['sha256'] == reproduction.state.digest(Path(sys.executable).resolve()), runtime

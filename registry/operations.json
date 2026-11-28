@@ -1868,8 +1868,8 @@
     "distribution_plugin": {
       "required_rules": [
         "integration.distribution-and-settings-contract",
-        "publication.all",
-        "plugin-integration-guide.all"
+        "integration.plugin-publication",
+        "publication.all"
       ],
       "applies_to": "*"
     },

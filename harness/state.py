@@ -2614,7 +2614,8 @@ def _project_references(root, tasks, task, graph, *, resolve=True, values=False,
                             scientific = {'bodies': {u['id']: u['version']['body_sha256'] for u in units['units']},
                                 'relations': [e for e in plan['eligible_relations'] if e['type'] in
                                               {'prerequisite_to_understand', 'requires_to_apply', 'requires_assumption'}],
-                                'unresolved': unresolved, 'contracts': plan['contracts']}
+                                'unresolved': unresolved, 'contracts': plan['contracts'],
+                                'prerequisite_contract_ids': plan['prerequisite_contract_ids']}
                             version = content_hash(scientific)
                             detail = {'required_ids': plan['required_ids'], 'locators': plan['locators'],
                                       'unresolved_conditions': unresolved, 'read': reader.report()}

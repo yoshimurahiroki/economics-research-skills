@@ -240,6 +240,8 @@ def main():
     parser.add_argument('--codex-hooks', action='store_true', help='Install the existing Codex lifecycle hooks')
     parser.add_argument('--scope', choices=('project', 'user'), default='project', help='Configuration destination (user is supported for the Codex team only)')
     args = parser.parse_args()
+    if args.codex_hooks and not args.client:
+        args.client = ['codex']
     # Client paths have one definition shared with deployment/export.
     routes = load_routes(ROOT)
     clients = routes['placements']['configuration']['configuration_clients']
@@ -256,13 +258,27 @@ def main():
     if args.mode == 'write' and not args.client:
         parser.error('--write requires at least one --client')
     selected = list(dict.fromkeys(args.client))
+    def usable(spec):
+        # A default preview skips a devcontainer that has no MCP settings target.
+        if spec['format'] != 'devcontainer':
+            return True
+        try:
+            data = json.loads((ROOT / spec['path']).read_text())
+        except (OSError, ValueError):
+            return False
+        return any('mcpServers' in customization.get('settings', {})
+                   for customization in data.get('customizations', {}).values())
     if not selected and args.mode != 'print':
-        selected = [name for name, specs in clients.items()
-                    if all(spec['format'] != 'devcontainer' or (ROOT / spec['path']).exists() for spec in specs)]
+        selected = [name for name, specs in clients.items() if all(usable(spec) for spec in specs)]
+    def skipped(message):
+        print('Optional MCP server skipped: ' + message, file=sys.stderr)
     if not (args.codex_team or args.codex_hooks):
         servers = {}
         if os.environ.get('ENABLE_ECONOMICS_CHECKED_MCP') == '1':
             endpoint = os.environ.get('ECONOMICS_CHECKED_MCP_URL', '').strip()
+            if not endpoint:
+                skipped('economics-checked-artifacts has no ECONOMICS_CHECKED_MCP_URL')
+        if os.environ.get('ENABLE_ECONOMICS_CHECKED_MCP') == '1' and endpoint:
             parsed = urlsplit(endpoint)
             parsed.port  # Validate a supplied port before writing any settings.
             if (parsed.scheme != 'https' or not parsed.hostname or parsed.username
@@ -294,12 +310,14 @@ def main():
                 servers[name] = definitions[name]
         if os.environ.get('ENABLE_GOOGLE_DRIVE_MCP') == '1':
             if not (ROOT / 'secrets/credentials.json').is_file():
-                raise ValueError('Enabled Google Drive requires secrets/credentials.json')
-            servers['google-drive'] = {'command': 'bash', 'args': ['-lc', 'cd ' + shlex.quote(str(ROOT / 'secrets')) + ' && exec mcp-server-gdrive']}
+                skipped('google-drive has no secrets/credentials.json')
+            else:
+                servers['google-drive'] = {'command': 'bash', 'args': ['-lc', 'cd ' + shlex.quote(str(ROOT / 'secrets')) + ' && exec mcp-server-gdrive']}
         if os.environ.get('ENABLE_CONTEXT_MCP') == '1':
             for command in ('codebase-memory-mcp', 'token-optimizer-mcp'):
                 if not shutil.which(command):
-                    raise ValueError('Enabled context integration missing command: ' + command)
+                    skipped(command + ' is not installed')
+                    continue
                 servers[command] = {'command': command, 'args': []}
     if args.mode == 'print':
         print(json.dumps({'mcpServers': servers}, indent=2))

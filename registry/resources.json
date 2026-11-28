@@ -298,10 +298,6 @@
       "source_path": "docs/ai/config-templates/codex.example.toml",
       "resource_kind": "support"
     },
-    "plugin-integration-guide": {
-      "source_path": "docs/ai/plugin-integration.md",
-      "resource_kind": "support"
-    },
     "paragraph-workflow": {
       "source_path": "skills/econ-writing/references/paragraph-workflow.md",
       "resource_kind": "rule",
@@ -1759,6 +1755,10 @@
       "source_path": "skills/econ-writing/references/models/reading-metrics-ja.md",
       "resource_kind": "support"
     },
+    "writing-model-reading-metrics-figure": {
+      "source_path": "skills/econ-writing/references/models/reading-metrics-results.png",
+      "resource_kind": "support"
+    },
     "writing-model-reading-slides-theory-en": {
       "source_path": "skills/econ-writing/references/models/reading-slides-theory-en.tex",
       "resource_kind": "support"
@@ -2796,6 +2796,9 @@
       },
       "distribution-contract": {
         "heading": "Distribution contract"
+      },
+      "plugin-publication": {
+        "heading": "Plugin publication"
       }
     },
     "team-state-helper": {
@@ -3059,11 +3062,6 @@
       }
     },
     "config-template-codex-example-toml": {
-      "all": {
-        "whole_resource": true
-      }
-    },
-    "plugin-integration-guide": {
       "all": {
         "whole_resource": true
       }
@@ -5973,10 +5971,6 @@
       "resource_id": "config-template-codex-example-toml",
       "section_id": "all"
     },
-    "plugin-integration-guide.all": {
-      "resource_id": "plugin-integration-guide",
-      "section_id": "all"
-    },
     "paragraph-workflow.all": {
       "resource_id": "paragraph-workflow",
       "section_id": "all",
@@ -8567,6 +8561,10 @@
     "writing-artifacts.other-documents": {
       "resource_id": "writing-artifacts",
       "section_id": "compose-a-research-site"
+    },
+    "integration.plugin-publication": {
+      "resource_id": "integration",
+      "section_id": "plugin-publication"
     }
   },
   "examples": {},
@@ -9257,9 +9255,6 @@
       "integration": [
         "all"
       ],
-      "plugin-integration-guide": [
-        "all"
-      ],
       "config-template-readme-md": [
         "all"
       ],
@@ -9497,9 +9492,6 @@
         "all"
       ],
       "integration": [
-        "all"
-      ],
-      "plugin-integration-guide": [
         "all"
       ],
       "config-template-readme-md": [

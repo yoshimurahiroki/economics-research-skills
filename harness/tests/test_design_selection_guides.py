@@ -1,8 +1,10 @@
 """Design selection contracts and guide-based examples (H1–H5)."""
 import copy
+import hashlib
 from pathlib import Path
-import sys
+import tempfile
 import unittest
+import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "skills/econ-design/scripts"))
@@ -237,6 +239,41 @@ class GuideSelection(unittest.TestCase):
         result = select(request)
         self.assertEqual(result["selected_method"], "dml_pliv")
         self.assertIn("moment coefficient", result["estimand"])
+
+
+class ProposalNextOperation(unittest.TestCase):
+    def test_propose_returns_candidates_and_the_first_feasible_operation(self):
+        body = "Synthetic exercise: subsidy adoption, employment rate and four town-year observations."
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "source.txt").write_text(body)
+            (root / "panel.csv").write_text("town,year,treated,employment\nA,2024,0,50\nA,2025,1,55\nB,2024,0,51\nB,2025,0,52\n")
+            ref = lambda name: {"path": name, "sha256": hashlib.sha256((root / name).read_bytes()).hexdigest()}
+            span = {"source_id": "s", "start": 0, "end": len(body), "quote": body}
+            base = {"mechanism": "subsidy changes work incentives", "estimand": "employment contrast",
+                    "identifying_variation": "adoption comparison", "measurement": "employment count",
+                    "population": "two towns"}
+            dataset = {**ref("panel.csv"), "unit": "town-year", "population": base["population"],
+                       "period": {"start": 2024, "end": 2025}, "documentation": [span],
+                       "grain": ["town", "year"], "definition_versions": {"employment": "v1"}}
+            requirements = {"unit": "town-year", "population": base["population"], "period": dataset["period"],
+                            "year_field": "year", "required_fields": ["treated", "employment"], "variation": {"treated": 2}}
+            def candidate(name, fields):
+                return {"id": name, "base": "p1", "changes": {"measurement": name}, "evidence": [span],
+                        "dataset": "panel", "requirements": {**requirements, "required_fields": fields},
+                        "next_operation": {"argv": ["run-" + name], "cwd": "."}}
+            result = design.propose({
+                "design_sources": {"s": ref("source.txt")},
+                "design_propositions": [{"id": "p1", "dimensions": {k: {"claim": v, "evidence": span} for k, v in base.items()}}],
+                "datasets": {"panel": dataset}, "permitted_dimensions": ["measurement"],
+                "priority_order": ["rate", "hours"],
+                "transformations": [candidate("rate", ["treated", "employment"]), candidate("hours", ["treated", "workhours"])]},
+                root)
+        self.assertEqual([row["id"] for row in result["candidates"]], ["rate", "hours"])
+        self.assertEqual(result["proposed_candidate"], "rate")
+        self.assertEqual(result["proposed_operation"]["argv"], ["run-rate"])
+        self.assertIsNone(result["next_operation"])
+        self.assertTrue(result["adoption_required"])
 
 
 if __name__ == "__main__":

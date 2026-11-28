@@ -10,6 +10,11 @@ from sklearn.preprocessing import StandardScaler
 
 SEED = 1709
 BALANCE_FIELDS = ['prior_wage', 'prior_hours', 'prior_placement', 'prior_hours_squared']
+# Design parameters. A study in another field states its own pre-period, strata, bands, caliper and cohorts.
+MATCH = {'baseline_before': 4, 'stratum_size': 4, 'breaks': [3, 6], 'bands': ['low', 'middle', 'high'],
+         'caliper': .35, 'neighbors': 2}
+TRIAL = {'baseline_period': 0, 'stratum_size': 4, 'assigned_per_stratum': 2}
+COHORTS = {0: 0, 1: 5, 2: 0, 3: 7, 4: 0, 5: 5, 6: 0, 7: 7}
 
 
 def balance(d, weights):
@@ -44,12 +49,12 @@ def balance(d, weights):
     return {'covariates': diagnostics, 'distributions': distributions, 'weight_summary': weight_summary}
 
 
-def match(d):
-    annual = d.loc[d.month < 4].copy()
+def match(d, parameters=MATCH):
+    annual = d.loc[d.month < parameters['baseline_before']].copy()
     annual = annual.rename(columns={'wage': 'prior_wage', 'x': 'prior_hours', 'placed': 'prior_placement'})
-    annual = annual.assign(treated=annual.program, region=annual.district // 4,
+    annual = annual.assign(treated=annual.program, region=annual.district // parameters['stratum_size'],
                            prior_hours_squared=annual.prior_hours**2)
-    annual['cem'] = pd.cut(annual.prior_hours, [-np.inf, 3, 6, np.inf], right=False, labels=['low', 'middle', 'high'])
+    annual['cem'] = pd.cut(annual.prior_hours, [-np.inf, *parameters['breaks'], np.inf], right=False, labels=parameters['bands'])
     propensity_model = make_pipeline(StandardScaler(), LogisticRegression())
     propensity_model.fit(annual[BALANCE_FIELDS], annual.treated)
     annual['score'] = propensity_model.predict_proba(annual[BALANCE_FIELDS])[:, 1]
@@ -64,7 +69,7 @@ def match(d):
             cem_weights.update(dict.fromkeys(treated.id, 1.))
             cem_weights.update(dict.fromkeys(control.id, len(treated) / len(control)))
     neighbors, weights = [], {}
-    caliper, k = .35, 2
+    caliper, k = parameters['caliper'], parameters['neighbors']
     for row in annual.loc[annual.treated.eq(1)].itertuples():
         controls = annual.loc[annual.region.eq(row.region) & annual.treated.eq(0)].copy()
         controls['distance'] = (controls.score - row.score).abs()
@@ -88,17 +93,17 @@ def match(d):
 
     return {'data': annual[['id', 'region', 'treated', 'score', *BALANCE_FIELDS]].to_dict('records'),
             'unadjusted': balance(annual, dict.fromkeys(annual.id, 1.)),
-            'cem': {**design(cem_weights), 'strata': support, 'breaks': [3, 6], 'right_closed': False},
+            'cem': {**design(cem_weights), 'strata': support, 'breaks': parameters['breaks'], 'right_closed': False},
             'propensity': {**design(weights), 'pairs': neighbors, 'caliper': caliper, 'neighbors': k,
                            'replacement': True, 'tie_break': 'distance, then control ID'}}
 
 
-def trial(d):
-    roster = d.loc[d.month.eq(0), ['district', 'wage']].sort_values('district').reset_index(drop=True)
+def trial(d, design=TRIAL):
+    roster = d.loc[d.month.eq(design['baseline_period']), ['district', 'wage']].sort_values('district').reset_index(drop=True)
     roster = roster.rename(columns={'wage': 'baseline'})
-    roster['stratum'] = roster.district // 4
+    roster['stratum'] = roster.district // design['stratum_size']
     rng = np.random.default_rng(SEED)
-    assigned = [int(district) for _, group in roster.groupby('stratum') for district in rng.permutation(group.district)[:2]]
+    assigned = [int(district) for _, group in roster.groupby('stratum') for district in rng.permutation(group.district)[:design['assigned_per_stratum']]]
     assignment = roster[['district', 'stratum']].assign(z=roster.district.isin(assigned).astype(int))
     receipt = assignment[['district']].assign(received=assignment.z * (assignment.district % 3 != 0))
     exposure = receipt[['district']].assign(neighbor_received=receipt.received.shift(1, fill_value=0),)
@@ -129,8 +134,8 @@ def trial(d):
             'rd_support': {'cutoff': 0, 'bandwidth': 3, 'rows': rd.to_dict('records')}}
 
 
-def panel(d):
-    d = d.assign(cohort=d.district.map({0: 0, 1: 5, 2: 0, 3: 7, 4: 0, 5: 5, 6: 0, 7: 7}))
+def panel(d, cohorts=COHORTS):
+    d = d.assign(cohort=d.district.map(cohorts))
     d['event_time'] = d.month.sub(d.cohort).where(d.cohort.gt(0))
     d['announcement'] = d.cohort.sub(1).where(d.cohort.gt(0))
     d['exposed'] = d.cohort.gt(0) & d.month.ge(d.cohort)

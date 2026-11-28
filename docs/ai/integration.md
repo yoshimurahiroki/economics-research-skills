@@ -12,13 +12,13 @@ The economist's procedure owns complete-body consultation, reuse and retrieval c
 
 Known operations go directly to their pending stage. Entry delivers the kernel and later stages omit it; `--restore` delivers it again after context loss, handoff or model change. `--seen BODY_SHA256` remains available for callers that track complete bodies. Use the operation/resource index to select conditions or methods. Schema-3 conditions declare `applies_to`; operation indexes filter them and read/resolve enforce the same applicability. Purpose choices come from operation metadata. Shared scientific methods remain available across specialists; workflow-specific conditions route to their declared owners. Family-wide cases retain complete references; identified methods select individual bodies. At contract, bound method conditions print exact `knowledge.py plan ID --read` commands using the selected layout's reader; follow them before adoption. GitHub project operations select `project_github_operations`.
 
-A deployed snapshot retains registries, reader and selected bodies; `--layout installed` locates it for reading/re-export. Use canonical source to supply any missing snapshot bodies. Distribution selects `distribution_sync`, `distribution_plugin` or `distribution_snapshot` for its actual destination.
+A deployed snapshot retains registries, reader and selected bodies; `--layout installed` locates it for reading. Use canonical source to supply any missing snapshot bodies. Distribution selects `distribution_sync`, `distribution_plugin` or `distribution_snapshot` for its actual destination.
 
 Native callbacks reuse complete matching bodies observed in the intact context; new/lost contexts restore original bodies and adopted decisions. Full delivery is the default. Callback reuse requires that evidence. Prior consultation comes from the complete body in context; a hash or receipt locates it. Oversized callback `text` stays in its saved packet with locator/hash and must be opened; delivery events, lifecycle stops and source checks are implemented by the existing adapters.
 
 ## Economics knowledge source and retrieval
 
-Run `knowledge.py build` after editing the authored catalog or chapters. Export and synchronization use the saved generation. The [knowledge retrieval procedure](../../skills/econ-knowledge/references/retrieval.md) specifies search, prerequisite bodies, model bindings, caching and acquisition. Plugin runtimes share one collection under `knowledge/references`; executor-free hosts use the installed entrance's pinned references.
+Run `knowledge.py build` after editing the authored catalog or chapters. The tracked generation stays in version control because the distribution and plugin generation read it, and `knowledge.py check` confirms it equals the build output. Export and synchronization use the saved generation. The [knowledge retrieval procedure](../../skills/econ-knowledge/references/retrieval.md) specifies search, prerequisite bodies, model bindings, caching and acquisition. Plugin runtimes share one collection under `knowledge/references`; executor-free hosts use the installed entrance's pinned references.
 
 ## Supplied document defaults
 
@@ -94,7 +94,7 @@ Working source bytes are supported. Regenerate the local instruction package whe
 
 ## Layout and generated index
 
-The canonical source layout is skills/, runtime/, harness/, registry/, profiles/ and references/repository-policy/. The deployment paths in registry/placements.json map these to .agents/skills/, .agents/runtime/, .agents/harness/, .agents/registry/, .agents/profiles/ and repository-root policy pointers. Generate a fresh deployment package with the command below. Each selected resource is written at its declared deployment path, relative links are calculated from its destination, and client entrances are generated for that package. This creates a new package; applying it to an existing project is a separate requested operation. Export an already installed tree with --layout installed; this loads the three registries under .agents/registry/ and each declared deployment path. The exporter takes the layout from its argument.
+The canonical source layout is skills/, runtime/, harness/, registry/, profiles/ and references/repository-policy/. The deployment paths in registry/placements.json map these to .agents/skills/, .agents/runtime/, .agents/harness/, .agents/registry/, .agents/profiles/ and repository-root policy pointers. Generate a fresh deployment package with the command below. Each selected resource is written at its declared deployment path, relative links are calculated from its destination, and client entrances are generated for that package. This creates a new package; applying it to an existing project is a separate requested operation.
 
 ```sh
 python scripts/export_project.py --task econ-writing --mode revise --format deployed --output /tmp/revision-deployed-new
@@ -130,7 +130,7 @@ Use the actual selected generation and synchronization results to establish pack
 
 TEAM owns assignment and inherited authority; the selected host adapter supplies its native defaults. The exporter preserves executable and data-resource bytes. Configuration files enter the package through the selected installation condition.
 
-Installed-layout export consumes the same deployment mappings and complete registry versions. The [configuration generator](config-templates/README.md#native-roles-and-model-selection) supplies the generic inherited roles, explicit Codex presets and Claude, OpenCode and Gemini adapters from the canonical role templates.
+The [configuration generator](config-templates/README.md#native-roles-and-model-selection) supplies the generic inherited roles, explicit Codex presets and Claude, OpenCode and Gemini adapters from the canonical role templates.
 
 The shared source repositories store the canonical files. Deployments are generated at selected destinations. An explicitly selected research destination can install a generated `.agents` tree. The source policy uses `quality/policy_manifest.json`; the deployed policy uses its registered `.agents/quality/policy_manifest.json` with repository-root deployment paths. Discovery matches the actual policy module against the installed placement before treating the nested registry as a source root. Each layout registers its own resources and policy manifest; a changed resource invalidates the corresponding manifest. Deployment adoption preserves canonical root documents and records the exact adopted bytes through the deployed manifest and source snapshot.
 
@@ -138,11 +138,11 @@ The shared source repositories store the canonical files. Deployments are genera
 
 For instruction maintenance, edit canonical owners and regenerate affected consumers once.
 
-Consult this section for requested export, installation, synchronization or configuration work. The [operation registry](../../registry/operations.json) defines modes and conditional rule selection, the [resource registry](../../registry/resources.json) defines logical resource IDs and rule dependencies, and the [placement registry](../../registry/placements.json) defines physical locations and export aliases. Use the registered resource IDs and the selected layout when exporting or synchronizing. Consult the relevant command section and its supported options. Compare common inputs once per batch boundary and recheck each destination immediately before writing.
+Consult this section for requested export, installation, synchronization or configuration work. The [operation registry](../../registry/operations.json) defines modes and conditional rule selection, the [resource registry](../../registry/resources.json) defines logical resource IDs and rule dependencies, and the [placement registry](../../registry/placements.json) defines physical locations and export aliases. Use the registered resource IDs and the selected layout when exporting or synchronizing; `python scripts/route_registry.py index --resource RESOURCE_ID` lists a resource's sections and prerequisites. Consult the relevant command section and its supported options. Compare common inputs once per batch boundary and recheck each destination immediately before writing.
 
 For an operation export, select ECONOMIST (resource `core`), the final operation and its activated support/resources. Select the sections required by those operations. Short prose activates the bounded writing instructions. Check every active mandatory reference inside a standalone package. Request omitted optional capabilities as additional inputs when needed. Remote-repository fetches require explicit authorization. Locate resource paths through the declared placement and export aliases. Check required files, references, unique output names and requested size limits before producing the complete package in a new destination.
 
-A plugin export uses `--format plugin`: native execution retains the runtime root, specialist resources remain in their own Skill, the knowledge collection is outside Skill directories, and project-work exposes common reference views plus one compressed cloud execution runtime. Entrances point directly to each owner's `instructions.md`; open known resources directly. Repository source retains its canonical layout. [Plugin publication](plugin-integration.md#publish-the-plugin) owns the complete package layout, account overlay and update procedure; The economist's procedure owns consultation and bundle acquisition on a Skill-scoped host.
+A plugin export (complete package layout in [Plugin publication](#plugin-publication)) uses `--format plugin`: native execution retains the runtime root, specialist resources remain in their own Skill, the knowledge collection is outside Skill directories, and project-work exposes common reference views plus one compressed cloud execution runtime. Entrances point directly to each owner's `instructions.md`; open known resources directly. Repository source retains its canonical layout. The economist's procedure owns consultation and bundle acquisition on a Skill-scoped host.
 
 The configuration interface defaults to a diff, changes the explicitly selected clients or adopted project targets, and rejects unrecognized arguments or incompatible modes before writing. Load every selected destination and required input, then assemble all intended changes. An explicit devcontainer selection activates its update. Identify relative paths from the command's declared project root.
 
@@ -152,6 +152,106 @@ For each generated setting, compare the previous generated content, current cont
 
 Use references to secrets in the existing environment or approved storage. Required configuration or installation failures must propagate as failures with the affected targets. Preserve successful work, diagnose failed items and retry the affected operation. Report the returned statuses; a successful operation result comes from the operation's response.
 
+
+## Plugin publication
+
+The plugin is built from tracked source by `scripts/export_project.py --format plugin`; Both hosts read `plugin.json` and `.codex-plugin/plugin.json`, both generated from `registry/plugin_identity.json`. Public manifests distribute the skills. Account-specific apps, MCP endpoints and credentials belong to the private distribution, outside the common resource registry. Plugin knowledge files live at root `knowledge/references` and in the execution bundle, outside Skill-local file inventories. Native lookup retains the same CLI; cloud lookup on an executor-free host uses the entrance's fixed source revision and the same prerequisite graph. For a Codex setup request, use the [Codex user configuration guide](config-templates/README.md#codex-user-configuration).
+
+### Writing-record compatibility
+
+Record format versions are independent of the plugin release version.
+The paragraph schema defines the persisted writing contracts; a writing bundle
+is a selected projection of a registered manuscript version; resumption starts
+from a paragraph checkpoint. The reproduction inventory continues to describe the
+files and their hashes in either kind of reproduction package.
+
+| Record family | Version | Read and validate | Resume or transform |
+| --- | --- | --- | --- |
+| Paragraph checkpoint | 0 | `paragraph.py record check` validates the historical same-layout checkpoint with a migration warning. | Migrate into a new version-1 file before resuming or exporting. |
+| Paragraph checkpoint | 1 | Read current and historical version-1 records that satisfy their existing contracts. | Resume under the existing state checks; regenerate selected unit and manuscript output with `record export`. |
+| Writing bundle | 1 | `reproduction.py verify` checks the manifest, inventory, selected body and record. | Receive through `restore --root ROOT` into a separate working record. A paragraph checkpoint is the resume point. |
+| Unrecognized or inconsistent format | Any | Reject an unsupported version or report failed validation. | Keep the record's version and checksum as the tool wrote them. |
+
+For a version change, record the changed fields, compatibility with old
+readers and writers, necessary transformations and tests in this release
+procedure. A backward-compatible feature addition uses a minor plugin
+release; a correction that preserves the existing record contract uses a
+patch release. A change to a persisted contract requiring readers to transform
+old records uses a new record format version and a major plugin release.
+Describe the supported migration direction and recovery instructions before
+publishing an incompatible format. Retain the old reader or migration path
+for the expressly supported versions.
+
+On migration, retain the original file bytes, its SHA-256 and the embedded
+manuscript versions. Run `record check` on the original, then
+`record migrate --state OLD --output NEW` with a new output path. The
+migration result binds the old and new files by `original_sha256` and
+`output_sha256`; validate the new file and compare the preserved original
+hash before using it. Repair a corrupt checkpoint by migration and keep its
+saved checksum as written. See the
+[paper workflow](../../skills/econ-writing/references/paper-workflow.md#regenerate-manuscript-and-record)
+for the operation and the [paragraph schema](../../harness/paragraph.schema.json)
+for the `WritingCheckpoint` (current schema), `WritingBundleRecord`,
+`WritingBundleUnit` and `WritingBundleReceipt` definitions.
+
+#### Writing-record format history
+
+| Format | Change | Compatibility |
+| --- | --- | --- |
+| Paragraph 0 → 1 | Current checkpoint envelope and its explicit same-layout legacy conversion. | Migration to a distinct copy; original bytes and manuscript history remain intact. |
+| Paragraph 1 (W1–W6) | Versioned requirements, designs, manuscript and unit history, editorial review and final check evidence; projected Markdown, Quarto, LaTeX and JSONL output. | Existing version-1 records remain valid when additions are absent and their applicable contracts hold. |
+| Writing bundle 1 (W7) | Select a registered document revision, authorized paragraph projection and permitted evidence references and attachments; receive with distinct origin and reuse permissions. | New record family; the existing reproduction inventory stays as it is, and received text stays out of private author checkpoints. |
+
+Before distribution, run the writing-record compatibility test in
+`harness/tests/test_writing_record_compatibility.py` along with the existing
+writing tests. It exercises the published workflow examples and the legacy
+read and migration path. Build the plugin with the same canonical registry
+and generated policy inventory used by those checks.
+
+### Build a local package
+
+1. Use the requested source commit and its registered source files. Edit `registry/plugin_identity.json` for the plugin name, version and description. From that Git repository run `python scripts/export_project.py --generate-entries` (it writes both manifests, the entries and the policy manifest), then `python scripts/export_project.py --check` (it builds the plugin into a temporary directory, so a distribution failure appears here), then `python scripts/export_project.py --format plugin --output /tmp/ers-release-new`. Omit `--output` to use a fresh directory under the system temporary directory. The policy ID and the identity version match, and every local reference in the packaged prose is registered.
+2. Use the package, archive and extracted runtime paths in the exporter response. Record their hashes with the reported source commit and release version. Keep consulted originals, excerpts, reading logs and acquisition records in the private working record. Keep development environments, maintenance tools and local state in the source workspace. Preserve required notices and package requirements. The package and its record complete a local packaging request.
+
+The native plugin exposes each Skill through its own `instructions.md` and common prose through `project-work/references/shared/`. Cloud execution uses `project-work/bundle`. Extract `references/runtime.zip` with `python -m zipfile -e references/runtime.zip RUNTIME` and execute from `RUNTIME`. The archive matches the native runtime and places its knowledge files in `knowledge/references`. On executor-free hosts, use the entrance's pinned domain index and semantic prerequisites at that revision. Authored knowledge changes trigger a rebuild.
+
+`--format flat` and `--format deployed` select the requested operation and its activated rule bodies. Keep generated packages outside canonical Git tracking. After interruption, rerun generation from the same canonical source.
+
+### Update an account release
+
+Use the completed package and its recorded commit and hashes for an authorized account update. Obtain a missing package record through the local build procedure. Retrieve the target plugin's current release, manifests and App binding. Preserve the identity, complete prompts, presentation, ownership and connections as you apply the authorized changes. For a release version change, update `registry/plugin_identity.json` and the policy version together, then regenerate. Keep account-specific bindings in the private distribution.
+
+Submit with the retrieved `expected_release_id` and explicit `delete_paths` for superseded files. Verify replacements and the execution archive before deleting replaced paths in a layout migration. Match the returned release, Skill entrances, resource owners, common views, binary runtime archive and full inventory to the candidate. Confirm authorized deletions and preserved connections.
+
+### Reuse an exact release baseline
+
+For an incremental account update, retain the complete candidate archive and file hashes from its immutable source commit. Match the target's current plugin and release IDs to a previously inspected and verified inventory and content baseline. Compare every candidate path and hash with that exact baseline. A transport archive carries all additions and modifications to files and manifests; explicit deletion paths identify retired files present in the current inventory. The account update overlays uploaded files and preserves omitted files under its declared interface. Submit with the matched `expected_release_id`; a release conflict requires retrieving and reconciling the changed source before retrying.
+
+After saving, match the returned release and resulting inventory to the candidate and confirm every requested deletion. Verify the saved entry points, their affected rule or implementation bodies, and the provider-generated compatibility manifest. Reuse the exporter's completed reference and rule-body resolution for unchanged dependencies. Compare the effective App bindings and prompts with the retrieved baseline. Keep the candidate, baseline identity and actual update response in the existing publication record.
+
+Open known common bodies directly through project-work. Consult a specialist body through its own package and known resource path. The runtime manifest identifies the native root and its identical archive. When a host appends a Skill file inventory to its main entry, count inventory tokens and authored-text tokens in their respective totals. Subsequent releases use the canonical source and the same account-metadata overlay.
+
+### Data and authentication ownership
+
+Public calculations load public sources or the current operator's explicitly configured credentials. EDINET and e-Stat use `EDINET_API_KEY` and `ESTAT_APP_ID`; absence is an error with registration instructions. The operator's key is required for credentialed requests. Save inputs, raw documents and valuation histories outside tracked source paths.
+
+A private browser integration authenticates the caller before invoking MCP tools. API credentials, raw-object access, valuation lookup, parent references and history queries all use that authenticated identity. A global encryption key protects storage. API tools use caller-specific credentials. Configure encrypted credentials to both user and provider, and redact their values from status, URLs and logs. Keep the private app manifest, hosting configuration, service bindings and persistent data in the private distribution. Common-source synchronization preserves those private assets.
+
+Public archives contain the canonical public source and selected generated dependencies. Private account updates retain the retrieved App bindings, prompts and configuration. Historical public commits and their source archives remain accessible after an ordinary cleanup commit; removing those objects requires a separately authorized history rewrite and, where applicable, host cache removal.
+
+<a id="checked-artifacts-connection"></a>
+
+### Checked Artifacts endpoint setup
+
+Economics Checked Artifacts remains a separately selected integration. Its instruction package and the research plugin retain their existing identities. For Claude, supply the selected endpoint to the configuration generator:
+
+```sh
+ENABLE_ECONOMICS_CHECKED_MCP=1 \
+ECONOMICS_CHECKED_MCP_URL='<your HTTPS MCP endpoint>' \
+bash scripts/setup_ide_mcp.sh --write --client claude
+```
+
+For Codex, follow the [user configuration instructions](config-templates/README.md#codex-user-configuration). Keep personal endpoints and credentials in local configuration and credential storage. Preserve manually owned settings during regeneration. Authentication and research-data submission follow the user's authorization and the receiving service's controls. The selected certified workflow uses its existing policy, guidance, validation and publication operations.
 
 ## State migration
 

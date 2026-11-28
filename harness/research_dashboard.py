@@ -383,8 +383,40 @@ def validate_geometry(kind, choice, block, coordinates, dash, rule_id):
         require(dash['axes'] == {}, 'table axes must be empty')
 
 
+def current_result(registry, result_id):
+    """Follow the registry's superseded map to the result a dashboard should bind now."""
+    chain = [result_id]
+    while chain[-1] in registry.get('superseded', {}):
+        chain.append(registry['superseded'][chain[-1]])
+        require(len(chain) <= len(registry['records']) + 1, 'superseded results form a cycle')
+    return chain[-1]
+
+
+def require_current(registry, selected):
+    rid, iid = selected['result_id'], selected['item_id']
+    successor = current_result(registry, rid)
+    if successor != rid:
+        raise ValueError(f"spec {iid} result {rid} is superseded by {successor}; "
+                         f"bind result_version {state.content_hash(registry['records'][successor]['source_result'])}")
+
+
+def supersede(root, gallery, old, new):
+    """Record that `new` replaces `old`, so dashboards still bound to `old` are refused."""
+    path, _ = p6.gallery_registry(root, gallery)
+    with state.locked(path):
+        _, registry = p6.gallery_registry(root, path)
+        require(old in registry['records'] and new in registry['records'] and old != new,
+                'supersede needs two different saved results')
+        require(current_result({**registry, 'superseded': {**registry.get('superseded', {}), old: new}}, new) == new,
+                'superseded results form a cycle')
+        registry.setdefault('superseded', {})[old] = new
+        p6.save_registry(path, registry)
+    return {'superseded': old, 'by': new}
+
+
 def source_item(registry, selected):
     rid, iid = selected['result_id'], selected['item_id']
+    require_current(registry, selected)
     with rule('spec'):
         require(rid in registry['records'] and iid in registry['items'], f'{iid} result or item outside Gallery')
         saved = registry['records'][rid]['source_result']
@@ -1149,6 +1181,11 @@ def main():
     generator.add_argument('--root', type=Path, default=Path.cwd())
     for key in ('spec', 'gallery', 'data-record', 'manifest', 'output', 'record'):
         generator.add_argument('--' + key, type=Path, required=True)
+    successor = subcommands.add_parser('supersede')
+    successor.add_argument('--root', type=Path, default=Path.cwd())
+    successor.add_argument('--gallery', type=Path, required=True)
+    successor.add_argument('old')
+    successor.add_argument('new')
     checker = subcommands.add_parser('check')
     checker.add_argument('html', type=Path)
     checker.add_argument('--record', type=Path)
@@ -1159,6 +1196,8 @@ def main():
             paths = [(root / getattr(args, key)).resolve() for key in
                      ('spec', 'gallery', 'data_record', 'manifest', 'output', 'record')]
             result = build(root, *paths)
+        elif args.operation == 'supersede':
+            result = supersede(args.root.resolve(), args.gallery, args.old, args.new)
         else:
             record = args.record or args.html.with_name('version.json')
             expected = read_json(record.read_bytes()) if args.record or record.exists() else None

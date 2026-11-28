@@ -17,6 +17,7 @@ import math
 import os
 from pathlib import Path, PurePosixPath
 import re
+import shutil
 import stat
 import sys
 import unicodedata
@@ -1007,8 +1008,53 @@ def scan(artifacts, dictionary, *, inspect=False, source_views=None):
                 require(len(hits) <= 10000, 'too many dictionary hits')
     return hits
 
+NO_REPLACE_RENAME_ERRORS = {errno.EINVAL, errno.ENOSYS, errno.ENOTSUP, errno.EOPNOTSUPP}
+
+
+def _tree_snapshot(root):
+    """Map each regular file under root to its sha256 and executable bit."""
+    snapshot = {}
+    for directory, dirs, files in os.walk(root, followlinks=False):
+        for name in dirs + files:
+            require(not (Path(directory) / name).is_symlink(), 'Symlink in published directory')
+        for name in files:
+            path = Path(directory) / name
+            snapshot[path.relative_to(root).as_posix()] = (
+                hashlib.sha256(path.read_bytes()).hexdigest(), bool(path.stat().st_mode & stat.S_IXUSR))
+    return snapshot
+
+
 def atomic_publish(staging, output):
-    """Install a staged local directory atomically without replacing its destination."""
+    """Install a staged local directory at a new name without replacing anything.
+
+    The no-replace rename is atomic where the filesystem supports it. Filesystems such as 9p
+    refuse it, so the name is claimed with mkdir (which fails when the target exists), the staged
+    tree is renamed over that empty directory, and a copy verified against the staged hashes
+    covers a filesystem that refuses the rename as well.
+    """
+    staging, output = Path(staging), Path(output)
+    try:
+        return _rename_no_replace(staging, output)
+    except OSError as error:
+        if error.errno not in NO_REPLACE_RENAME_ERRORS:
+            raise
+    output.mkdir()
+    try:
+        try:
+            os.rename(staging, output)
+            return
+        except OSError:
+            pass
+        require(not any(output.iterdir()), 'Publication target is not empty: ' + str(output))
+        expected = _tree_snapshot(staging)
+        shutil.copytree(staging, output, dirs_exist_ok=True, copy_function=shutil.copy2)
+        require(_tree_snapshot(output) == expected, 'Published directory differs from the staged directory')
+    except BaseException:
+        shutil.rmtree(output, ignore_errors=True)
+        raise
+
+
+def _rename_no_replace(staging, output):
     if sys.platform == 'win32':
         return _windows_move(staging, output)
     libc = ctypes.CDLL(None, use_errno=True)

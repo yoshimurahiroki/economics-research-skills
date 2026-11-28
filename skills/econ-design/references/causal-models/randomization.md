@@ -1,6 +1,6 @@
 ## RCT design, assignment and diagnosis
 
-Use the [experiment method card](rd-iv-experiments.md#rct-design) to choose the outcome population, assignment unit and target.
+Use the [experiment method card](rd-iv-experiments.md#rct_design) to choose the outcome population, assignment unit and target.
 
 - The existing command `python skills/econ-data/scripts/research_causal.py run SPEC.json --output RESULT.json` accepts `method="rct_design"` and `inference={"type":"official"}`.
 - Its R calculation lives in the sibling `research_rct.R` and inherits the project's R startup profile, working directory and library paths.

@@ -21855,7 +21855,8 @@
           "Friedman rule",
           "optimum quantity of money",
           "gross Fisher relation",
-          "interest on money balances"
+          "interest on money balances",
+          "money demand"
         ],
         "ja": [
           "貨幣保有の最適性条件",
@@ -21865,7 +21866,8 @@
           "ゼロ名目金利",
           "総インフレ率",
           "付利貨幣",
-          "フィッシャー関係"
+          "フィッシャー関係",
+          "貨幣需要"
         ]
       },
       "broader": [
@@ -34411,24 +34413,6 @@
           "meaning": "Derivative of those moments with respect to theta."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "STRUCT-01",
-          "anchor": "struct-01"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "STRUCT-01",
-          "anchor": "struct-01"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "STRUCT-01",
-          "anchor": "struct-01"
-        }
-      ],
       "implementation": [
         {
           "path": "skills/econ-data/scripts/research_numerics.py",
@@ -34443,22 +34427,16 @@
       "checks": [],
       "results": [],
       "counterfactual_inputs": [],
-      "selection": [
-        {
-          "unit": "STRUCT-01",
-          "anchor": "struct-01"
-        }
-      ],
-      "numerical_diagnostics": [
-        {
-          "unit": "STRUCT-01",
-          "anchor": "struct-01"
-        }
-      ],
       "selection_binding": {
         "design": "structural",
         "structural_model": "binary_logit"
-      }
+      },
+      "defined_in": [
+        {
+          "unit": "STRUCT-01",
+          "anchor": "struct-01"
+        }
+      ]
     },
     {
       "id": "MC-ramsey-cf",
@@ -34533,24 +34511,6 @@
           "meaning": "Maximum resource residual."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "STRUCT-06",
-          "anchor": "struct-06"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "STRUCT-06",
-          "anchor": "struct-06"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "STRUCT-06",
-          "anchor": "struct-06"
-        }
-      ],
       "implementation": [
         {
           "path": "skills/econ-data/scripts/research_macro.py",
@@ -34568,23 +34528,17 @@
       "counterfactual_inputs": [
         "scenario"
       ],
-      "selection": [
-        {
-          "unit": "STRUCT-06",
-          "anchor": "struct-06"
-        }
-      ],
-      "numerical_diagnostics": [
-        {
-          "unit": "STRUCT-06",
-          "anchor": "struct-06"
-        }
-      ],
       "examples": [],
       "selection_binding": {
         "design": "structural",
         "structural_model": "finite_horizon_growth"
-      }
+      },
+      "defined_in": [
+        {
+          "unit": "STRUCT-06",
+          "anchor": "struct-06"
+        }
+      ]
     },
     {
       "id": "MC-replacement-ddc",
@@ -34640,12 +34594,6 @@
           "name": "inversion_max_residual",
           "unit": "log odds",
           "meaning": "Sample CCP inversion residual."
-        }
-      ],
-      "assumptions": [
-        {
-          "unit": "STRUCT-03",
-          "anchor": "struct-03"
         }
       ],
       "identification": [
@@ -34712,12 +34660,6 @@
       "counterfactual_inputs": [
         "costs"
       ],
-      "selection": [
-        {
-          "unit": "STRUCT-03",
-          "anchor": "struct-03"
-        }
-      ],
       "numerical_diagnostics": [
         {
           "unit": "STRUCT-03",
@@ -34737,7 +34679,13 @@
       "selection_binding": {
         "design": "structural",
         "structural_model": "replacement"
-      }
+      },
+      "defined_in": [
+        {
+          "anchor": "struct-03",
+          "unit": "STRUCT-03"
+        }
+      ]
     },
     {
       "id": "MC-pyblp-bertrand",
@@ -34877,18 +34825,6 @@
           "meaning": "Rows of the saved fitted population used by the changed market system. A wholly exited market retains its original population at outside-option surplus zero in welfare outputs."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "DEMAND-02",
-          "anchor": "demand-02"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "DEMAND-02",
-          "anchor": "demand-02"
-        }
-      ],
       "equations": [
         {
           "unit": "DEMAND-02",
@@ -34922,12 +34858,6 @@
       "counterfactual_inputs": [
         "counterfactual"
       ],
-      "selection": [
-        {
-          "unit": "DEMAND-02",
-          "anchor": "demand-02"
-        }
-      ],
       "numerical_diagnostics": [
         {
           "unit": "DEMAND-02",
@@ -34942,7 +34872,13 @@
       "selection_binding": {
         "design": "structural",
         "structural_model": "blp"
-      }
+      },
+      "defined_in": [
+        {
+          "anchor": "demand-02",
+          "unit": "DEMAND-02"
+        }
+      ]
     },
     {
       "id": "MC-cournot-fcff",
@@ -35012,18 +34948,6 @@
           "meaning": "Discounted business valuation produced by equity.value from the adopted operating forecasts and accounting inputs."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "CASE-01",
-          "anchor": "case-01"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "CASE-01",
-          "anchor": "case-01"
-        }
-      ],
       "equations": [
         {
           "unit": "CASE-01",
@@ -35059,12 +34983,6 @@
       "counterfactual_inputs": [
         "counterfactual"
       ],
-      "selection": [
-        {
-          "unit": "CASE-01",
-          "anchor": "case-01"
-        }
-      ],
       "numerical_diagnostics": [
         {
           "unit": "CASE-01",
@@ -35078,7 +34996,13 @@
       "selection_binding": {
         "design": "structural",
         "structural_model": "cournot"
-      }
+      },
+      "defined_in": [
+        {
+          "anchor": "case-01",
+          "unit": "CASE-01"
+        }
+      ]
     },
     {
       "id": "MC-housing-toy",
@@ -35107,34 +35031,17 @@
           "meaning": "Market-clearing rent by district."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "CASE-03",
-          "anchor": "case-03"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "CASE-03",
-          "anchor": "case-03"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "CASE-03",
-          "anchor": "case-03"
-        }
-      ],
       "implementation": [],
       "checks": [],
       "results": [],
       "counterfactual_inputs": [
         "housing"
       ],
-      "selection": [
+      "numerical_diagnostics": [],
+      "defined_in": [
         {
-          "unit": "CASE-03",
-          "anchor": "case-03"
+          "anchor": "case-03",
+          "unit": "CASE-03"
         }
       ]
     },
@@ -35197,24 +35104,6 @@
           "meaning": "Baseline/scenario paths and differences."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "MACRO-05",
-          "anchor": "macro-05"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "MACRO-05",
-          "anchor": "macro-05"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "MACRO-05",
-          "anchor": "macro-05"
-        }
-      ],
       "implementation": [
         {
           "path": "skills/econ-data/scripts/research_dsge.py",
@@ -35271,22 +35160,16 @@
       "counterfactual_inputs": [
         "technology_shock"
       ],
-      "selection": [
-        {
-          "unit": "MACRO-05",
-          "anchor": "macro-05"
-        }
-      ],
-      "numerical_diagnostics": [
-        {
-          "unit": "MACRO-05",
-          "anchor": "macro-05"
-        }
-      ],
       "selection_binding": {
         "design": "structural",
         "structural_model": "stochastic_rbc"
-      }
+      },
+      "defined_in": [
+        {
+          "unit": "MACRO-05",
+          "anchor": "macro-05"
+        }
+      ]
     },
     {
       "id": "MC-sdf-moments",
@@ -35329,32 +35212,15 @@
           "meaning": "Original pricing moment residual."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "ASSET-02",
-          "anchor": "asset-02"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "ASSET-02",
-          "anchor": "asset-02"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "ASSET-02",
-          "anchor": "asset-02"
-        }
-      ],
       "implementation": [],
       "checks": [],
       "results": [],
       "counterfactual_inputs": [],
-      "selection": [
+      "numerical_diagnostics": [],
+      "defined_in": [
         {
-          "unit": "ASSET-02",
-          "anchor": "asset-02"
+          "anchor": "asset-02",
+          "unit": "ASSET-02"
         }
       ]
     },
@@ -35408,32 +35274,15 @@
           "meaning": "Sequential-payment service fraction in the specified run."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "FINANCE-05",
-          "anchor": "finance-05"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FINANCE-05",
-          "anchor": "finance-05"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FINANCE-05",
-          "anchor": "finance-05"
-        }
-      ],
       "implementation": [],
       "checks": [],
       "results": [],
       "counterfactual_inputs": [],
-      "selection": [
+      "numerical_diagnostics": [],
+      "defined_in": [
         {
-          "unit": "FINANCE-05",
-          "anchor": "finance-05"
+          "anchor": "finance-05",
+          "unit": "FINANCE-05"
         }
       ]
     },
@@ -35468,34 +35317,17 @@
           "meaning": "First-good clearing price."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "MICRO-05",
-          "anchor": "micro-05"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "MICRO-05",
-          "anchor": "micro-05"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "MICRO-05",
-          "anchor": "micro-05"
-        }
-      ],
       "implementation": [],
       "checks": [],
       "results": [],
       "counterfactual_inputs": [
         "endowments"
       ],
-      "selection": [
+      "numerical_diagnostics": [],
+      "defined_in": [
         {
-          "unit": "MICRO-05",
-          "anchor": "micro-05"
+          "anchor": "micro-05",
+          "unit": "MICRO-05"
         }
       ]
     },
@@ -35561,32 +35393,15 @@
           "meaning": "Contribution sum to target update."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "FORECAST-04",
-          "anchor": "forecast-04"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORECAST-04",
-          "anchor": "forecast-04"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORECAST-04",
-          "anchor": "forecast-04"
-        }
-      ],
       "implementation": [],
       "checks": [],
       "results": [],
       "counterfactual_inputs": [],
-      "selection": [
+      "numerical_diagnostics": [],
+      "defined_in": [
         {
-          "unit": "FORECAST-04",
-          "anchor": "forecast-04"
+          "anchor": "forecast-04",
+          "unit": "FORECAST-04"
         }
       ]
     },
@@ -35687,38 +35502,10 @@
           "meaning": "Budget, mass, labor and interior or boundary Euler checks."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "HET-03",
-          "anchor": "het-03"
-        },
-        {
-          "unit": "HET-04",
-          "anchor": "het-04"
-        },
-        {
-          "unit": "HET-05",
-          "anchor": "het-05"
-        }
-      ],
       "identification": [
         {
           "unit": "HET-04",
           "anchor": "het-04"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "HET-03",
-          "anchor": "het-03"
-        },
-        {
-          "unit": "HET-04",
-          "anchor": "het-04"
-        },
-        {
-          "unit": "HET-05",
-          "anchor": "het-05"
         }
       ],
       "implementation": [
@@ -35775,25 +35562,25 @@
           "anchor": "het-04"
         }
       ],
-      "numerical_diagnostics": [
-        {
-          "unit": "HET-03",
-          "anchor": "het-03"
-        },
-        {
-          "unit": "HET-04",
-          "anchor": "het-04"
-        },
-        {
-          "unit": "HET-05",
-          "anchor": "het-05"
-        }
-      ],
       "examples": [],
       "selection_binding": {
         "design": "structural",
         "structural_model": "hank_one_asset"
-      }
+      },
+      "defined_in": [
+        {
+          "anchor": "het-03",
+          "unit": "HET-03"
+        },
+        {
+          "anchor": "het-04",
+          "unit": "HET-04"
+        },
+        {
+          "anchor": "het-05",
+          "unit": "HET-05"
+        }
+      ]
     },
     {
       "id": "MC-physician-enforcement",
@@ -35821,34 +35608,17 @@
           "meaning": "Health less real resources with payment and fine transfers canceled."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "CASE-02",
-          "anchor": "case-02"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "CASE-02",
-          "anchor": "case-02"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "CASE-02",
-          "anchor": "case-02"
-        }
-      ],
       "implementation": [],
       "checks": [],
       "results": [],
       "counterfactual_inputs": [
         "probability"
       ],
-      "selection": [
+      "numerical_diagnostics": [],
+      "defined_in": [
         {
-          "unit": "CASE-02",
-          "anchor": "case-02"
+          "anchor": "case-02",
+          "unit": "CASE-02"
         }
       ]
     },
@@ -35894,30 +35664,10 @@
           "meaning": "Benefits less victim harm and enforcement costs; fines cancel."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "POL-03",
-          "anchor": "pol-03"
-        },
-        {
-          "unit": "POL-07",
-          "anchor": "pol-07"
-        }
-      ],
       "identification": [
         {
           "unit": "POL-03",
           "anchor": "pol-03"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "POL-03",
-          "anchor": "pol-03"
-        },
-        {
-          "unit": "POL-07",
-          "anchor": "pol-07"
         }
       ],
       "implementation": [],
@@ -35930,6 +35680,17 @@
         {
           "unit": "POL-03",
           "anchor": "pol-03"
+        }
+      ],
+      "numerical_diagnostics": [],
+      "defined_in": [
+        {
+          "anchor": "pol-03",
+          "unit": "POL-03"
+        },
+        {
+          "anchor": "pol-07",
+          "unit": "POL-07"
         }
       ]
     },
@@ -35978,24 +35739,6 @@
           "meaning": "Expected utility of each player under the returned joint recommendation distribution."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "GAME-07",
-          "anchor": "game-07"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "GAME-07",
-          "anchor": "game-07"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "GAME-07",
-          "anchor": "game-07"
-        }
-      ],
       "implementation": [
         {
           "path": "skills/econ-data/scripts/research_numerics.py",
@@ -36011,22 +35754,16 @@
       ],
       "results": [],
       "counterfactual_inputs": [],
-      "selection": [
-        {
-          "unit": "GAME-07",
-          "anchor": "game-07"
-        }
-      ],
-      "numerical_diagnostics": [
-        {
-          "unit": "GAME-07",
-          "anchor": "game-07"
-        }
-      ],
       "selection_binding": {
         "design": "structural",
         "structural_model": "correlated_equilibrium"
-      }
+      },
+      "defined_in": [
+        {
+          "unit": "GAME-07",
+          "anchor": "game-07"
+        }
+      ]
     },
     {
       "id": "MC-finite-tu-shapley-core",
@@ -36064,24 +35801,6 @@
           "meaning": "Whether this Shapley allocation satisfies every coalition inequality."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "GAME-09",
-          "anchor": "game-09"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "GAME-09",
-          "anchor": "game-09"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "GAME-09",
-          "anchor": "game-09"
-        }
-      ],
       "implementation": [
         {
           "path": "skills/econ-data/scripts/research_numerics.py",
@@ -36099,22 +35818,16 @@
       "counterfactual_inputs": [
         "values"
       ],
-      "selection": [
-        {
-          "unit": "GAME-09",
-          "anchor": "game-09"
-        }
-      ],
-      "numerical_diagnostics": [
-        {
-          "unit": "GAME-09",
-          "anchor": "game-09"
-        }
-      ],
       "selection_binding": {
         "design": "structural",
         "structural_model": "tu_shapley_core"
-      }
+      },
+      "defined_in": [
+        {
+          "unit": "GAME-09",
+          "anchor": "game-09"
+        }
+      ]
     },
     {
       "id": "MC-interbank-clearing",
@@ -36176,24 +35889,6 @@
           "meaning": "Maximum absolute residual after substituting the returned payments into the original clearing equation."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "FINANCE-08",
-          "anchor": "finance-08"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FINANCE-08",
-          "anchor": "finance-08"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FINANCE-08",
-          "anchor": "finance-08"
-        }
-      ],
       "implementation": [
         {
           "path": "skills/econ-data/scripts/research_numerics.py",
@@ -36213,22 +35908,16 @@
         "liabilities",
         "outside_liabilities"
       ],
-      "selection": [
-        {
-          "unit": "FINANCE-08",
-          "anchor": "finance-08"
-        }
-      ],
-      "numerical_diagnostics": [
-        {
-          "unit": "FINANCE-08",
-          "anchor": "finance-08"
-        }
-      ],
       "selection_binding": {
         "design": "structural",
         "structural_model": "interbank_clearing"
-      }
+      },
+      "defined_in": [
+        {
+          "unit": "FINANCE-08",
+          "anchor": "finance-08"
+        }
+      ]
     },
     {
       "id": "MC-sir-finite-policy",
@@ -36304,24 +35993,6 @@
           "meaning": "Cumulative infections less initial susceptible minus current susceptible."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "HEALTH-08",
-          "anchor": "health-08"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "HEALTH-08",
-          "anchor": "health-08"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "HEALTH-08",
-          "anchor": "health-08"
-        }
-      ],
       "implementation": [
         {
           "path": "skills/econ-data/scripts/research_numerics.py",
@@ -36342,22 +36013,16 @@
         "control_cost",
         "terminal_cost"
       ],
-      "selection": [
-        {
-          "unit": "HEALTH-08",
-          "anchor": "health-08"
-        }
-      ],
-      "numerical_diagnostics": [
-        {
-          "unit": "HEALTH-08",
-          "anchor": "health-08"
-        }
-      ],
       "selection_binding": {
         "design": "structural",
         "structural_model": "finite_policy_sir"
-      }
+      },
+      "defined_in": [
+        {
+          "unit": "HEALTH-08",
+          "anchor": "health-08"
+        }
+      ]
     },
     {
       "id": "MC-queue-capacity",
@@ -36405,19 +36070,7 @@
           "meaning": "Mean number waiting."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "MATH-09",
-          "anchor": "math-09"
-        }
-      ],
       "identification": [],
-      "equations": [
-        {
-          "unit": "MATH-09",
-          "anchor": "math-09"
-        }
-      ],
       "implementation": [
         {
           "path": "skills/econ-data/scripts/research_numerics.py",
@@ -36431,22 +36084,16 @@
         "arrival_rate",
         "service_rate"
       ],
-      "selection": [
-        {
-          "unit": "MATH-09",
-          "anchor": "math-09"
-        }
-      ],
-      "numerical_diagnostics": [
-        {
-          "unit": "MATH-09",
-          "anchor": "math-09"
-        }
-      ],
       "selection_binding": {
         "design": "structural",
         "structural_model": "queue_capacity"
-      }
+      },
+      "defined_in": [
+        {
+          "anchor": "math-09",
+          "unit": "MATH-09"
+        }
+      ]
     },
     {
       "id": "MC-multitask-incentives",
@@ -36539,19 +36186,7 @@
           "meaning": "Maximum nonnegativity and stationarity condition residual."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "CONTRACT-07",
-          "anchor": "contract-07"
-        }
-      ],
       "identification": [],
-      "equations": [
-        {
-          "unit": "CONTRACT-07",
-          "anchor": "contract-07"
-        }
-      ],
       "implementation": [
         {
           "path": "skills/econ-data/scripts/research_numerics.py",
@@ -36574,22 +36209,16 @@
         "vq",
         "vqly"
       ],
-      "selection": [
-        {
-          "unit": "CONTRACT-07",
-          "anchor": "contract-07"
-        }
-      ],
-      "numerical_diagnostics": [
-        {
-          "unit": "CONTRACT-07",
-          "anchor": "contract-07"
-        }
-      ],
       "selection_binding": {
         "design": "structural",
         "structural_model": "multitask_incentives"
-      }
+      },
+      "defined_in": [
+        {
+          "anchor": "contract-07",
+          "unit": "CONTRACT-07"
+        }
+      ]
     },
     {
       "id": "MC-decision-rights",
@@ -36657,19 +36286,7 @@
           "meaning": "Maximum residual against the original clipped best responses."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "CONTRACT-08",
-          "anchor": "contract-08"
-        }
-      ],
       "identification": [],
-      "equations": [
-        {
-          "unit": "CONTRACT-08",
-          "anchor": "contract-08"
-        }
-      ],
       "implementation": [
         {
           "path": "skills/econ-data/scripts/research_numerics.py",
@@ -36693,22 +36310,16 @@
         "alpha",
         "beta"
       ],
-      "selection": [
-        {
-          "unit": "CONTRACT-08",
-          "anchor": "contract-08"
-        }
-      ],
-      "numerical_diagnostics": [
-        {
-          "unit": "CONTRACT-08",
-          "anchor": "contract-08"
-        }
-      ],
       "selection_binding": {
         "design": "structural",
         "structural_model": "decision_rights"
-      }
+      },
+      "defined_in": [
+        {
+          "anchor": "contract-08",
+          "unit": "CONTRACT-08"
+        }
+      ]
     },
     {
       "id": "MC-state-price-bounds",
@@ -36785,24 +36396,6 @@
           "meaning": "Maximum original asset pricing equation residual."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "ASSET-01",
-          "anchor": "asset-01"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "ASSET-01",
-          "anchor": "asset-01"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "ASSET-01",
-          "anchor": "asset-01"
-        }
-      ],
       "implementation": [
         {
           "path": "skills/econ-data/scripts/research_numerics.py",
@@ -36822,13 +36415,7 @@
         "claim",
         "payoffs"
       ],
-      "selection": [
-        {
-          "unit": "ASSET-01",
-          "anchor": "asset-01"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "ASSET-01",
           "anchor": "asset-01"
@@ -36902,30 +36489,10 @@
           "meaning": "Internal run saves evaluated policies and values, declared population-weighted means, scenario differences, Euler gaps and borrowing complementarity; optional simulation saves official histories."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "HET-01",
-          "anchor": "het-01"
-        },
-        {
-          "unit": "DYN-03",
-          "anchor": "dyn-03"
-        }
-      ],
       "identification": [
         {
           "unit": "HET-01",
           "anchor": "het-01"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "HET-01",
-          "anchor": "het-01"
-        },
-        {
-          "unit": "DYN-03",
-          "anchor": "dyn-03"
         }
       ],
       "implementation": [
@@ -36955,16 +36522,6 @@
         "consumer_options",
         "income_shocks"
       ],
-      "selection": [
-        {
-          "unit": "HET-01",
-          "anchor": "het-01"
-        },
-        {
-          "unit": "DYN-03",
-          "anchor": "dyn-03"
-        }
-      ],
       "numerical_diagnostics": [
         {
           "unit": "HET-01",
@@ -36980,7 +36537,17 @@
       "selection_binding": {
         "design": "structural",
         "structural_model": "consumption_saving"
-      }
+      },
+      "defined_in": [
+        {
+          "anchor": "het-01",
+          "unit": "HET-01"
+        },
+        {
+          "anchor": "dyn-03",
+          "unit": "DYN-03"
+        }
+      ]
     },
     {
       "id": "MC-respy-finite-choice",
@@ -37045,26 +36612,6 @@
           "anchor": "dyn-02"
         }
       ],
-      "identification": [
-        {
-          "unit": "STRUCT-03",
-          "anchor": "struct-03"
-        },
-        {
-          "unit": "STRUCT-02",
-          "anchor": "struct-02"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "STRUCT-03",
-          "anchor": "struct-03"
-        },
-        {
-          "unit": "STRUCT-02",
-          "anchor": "struct-02"
-        }
-      ],
       "implementation": [
         {
           "path": "skills/econ-data/scripts/research_dynamic.py",
@@ -37113,20 +36660,20 @@
           "anchor": "dyn-02"
         }
       ],
-      "numerical_diagnostics": [
-        {
-          "unit": "STRUCT-03",
-          "anchor": "struct-03"
-        },
-        {
-          "unit": "STRUCT-02",
-          "anchor": "struct-02"
-        }
-      ],
       "selection_binding": {
         "design": "structural",
         "structural_model": "finite_horizon_choice"
-      }
+      },
+      "defined_in": [
+        {
+          "anchor": "struct-03",
+          "unit": "STRUCT-03"
+        },
+        {
+          "anchor": "struct-02",
+          "unit": "STRUCT-02"
+        }
+      ]
     },
     {
       "id": "MC-lifecycle-regimes",
@@ -37174,16 +36721,6 @@
           "name": "policy_value",
           "unit": "adopted utility or currency",
           "meaning": "Initial-population weighted policy values with the specified discount, horizon, terminal evaluation and conversion."
-        }
-      ],
-      "assumptions": [
-        {
-          "unit": "DYN-02",
-          "anchor": "dyn-02"
-        },
-        {
-          "unit": "DYN-03",
-          "anchor": "dyn-03"
         }
       ],
       "identification": [
@@ -37237,16 +36774,6 @@
           "anchor": "dyn-02"
         }
       ],
-      "numerical_diagnostics": [
-        {
-          "unit": "DYN-02",
-          "anchor": "dyn-02"
-        },
-        {
-          "unit": "DYN-03",
-          "anchor": "dyn-03"
-        }
-      ],
       "examples": [
         {
           "unit": "DYN-02",
@@ -37256,7 +36783,17 @@
       "selection_binding": {
         "design": "structural",
         "structural_model": "lifecycle_choice"
-      }
+      },
+      "defined_in": [
+        {
+          "anchor": "dyn-02",
+          "unit": "DYN-02"
+        },
+        {
+          "anchor": "dyn-03",
+          "unit": "DYN-03"
+        }
+      ]
     },
     {
       "id": "MC-aiyagari-stationary",
@@ -37356,12 +36893,6 @@
           "anchor": "het-02"
         }
       ],
-      "identification": [
-        {
-          "unit": "HET-02",
-          "anchor": "het-02"
-        }
-      ],
       "equations": [
         {
           "unit": "HET-01",
@@ -37393,22 +36924,16 @@
       "counterfactual_inputs": [
         "scenario.productivity"
       ],
-      "selection": [
-        {
-          "unit": "HET-02",
-          "anchor": "het-02"
-        }
-      ],
-      "numerical_diagnostics": [
-        {
-          "unit": "HET-02",
-          "anchor": "het-02"
-        }
-      ],
       "selection_binding": {
         "design": "structural",
         "structural_model": "aiyagari"
-      }
+      },
+      "defined_in": [
+        {
+          "anchor": "het-02",
+          "unit": "HET-02"
+        }
+      ]
     },
     {
       "id": "MC-qse-commuting",
@@ -37416,36 +36941,6 @@
       "units": [
         "SPATIAL-02",
         "SPATIAL-03"
-      ],
-      "selection": [
-        {
-          "unit": "SPATIAL-02",
-          "anchor": "spatial-02"
-        }
-      ],
-      "assumptions": [
-        {
-          "unit": "SPATIAL-02",
-          "anchor": "spatial-02"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "SPATIAL-02",
-          "anchor": "spatial-02"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "SPATIAL-02",
-          "anchor": "spatial-02"
-        }
-      ],
-      "numerical_diagnostics": [
-        {
-          "unit": "SPATIAL-02",
-          "anchor": "spatial-02"
-        }
       ],
       "inputs": [
         {
@@ -37574,7 +37069,13 @@
       "selection_binding": {
         "design": "structural",
         "structural_model": "qse_commuting"
-      }
+      },
+      "defined_in": [
+        {
+          "unit": "SPATIAL-02",
+          "anchor": "spatial-02"
+        }
+      ]
     },
     {
       "id": "MC-qse-open-city",
@@ -37582,36 +37083,6 @@
       "units": [
         "SPATIAL-02",
         "SPATIAL-03"
-      ],
-      "selection": [
-        {
-          "unit": "SPATIAL-02",
-          "anchor": "spatial-02"
-        }
-      ],
-      "assumptions": [
-        {
-          "unit": "SPATIAL-02",
-          "anchor": "spatial-02"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "SPATIAL-02",
-          "anchor": "spatial-02"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "SPATIAL-02",
-          "anchor": "spatial-02"
-        }
-      ],
-      "numerical_diagnostics": [
-        {
-          "unit": "SPATIAL-02",
-          "anchor": "spatial-02"
-        }
       ],
       "inputs": [
         {
@@ -37725,7 +37196,13 @@
       "selection_binding": {
         "design": "structural",
         "structural_model": "qse_open_city"
-      }
+      },
+      "defined_in": [
+        {
+          "unit": "SPATIAL-02",
+          "anchor": "spatial-02"
+        }
+      ]
     },
     {
       "id": "MC-qse-imperfect-mobility",
@@ -37733,36 +37210,6 @@
       "units": [
         "SPATIAL-02",
         "SPATIAL-03"
-      ],
-      "selection": [
-        {
-          "unit": "SPATIAL-02",
-          "anchor": "spatial-02"
-        }
-      ],
-      "assumptions": [
-        {
-          "unit": "SPATIAL-02",
-          "anchor": "spatial-02"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "SPATIAL-02",
-          "anchor": "spatial-02"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "SPATIAL-02",
-          "anchor": "spatial-02"
-        }
-      ],
-      "numerical_diagnostics": [
-        {
-          "unit": "SPATIAL-02",
-          "anchor": "spatial-02"
-        }
       ],
       "inputs": [
         {
@@ -37894,7 +37341,13 @@
       "selection_binding": {
         "design": "structural",
         "structural_model": "qse_imperfect_mobility"
-      }
+      },
+      "defined_in": [
+        {
+          "unit": "SPATIAL-02",
+          "anchor": "spatial-02"
+        }
+      ]
     },
     {
       "id": "MC-bayesian-workflow",
@@ -37948,12 +37401,6 @@
           "name": "decision",
           "unit": "currency or utility and original action units",
           "meaning": "One feasible action maximizing posterior expected utility or minimizing expected loss; EVSI/EVPI on the same information and action set."
-        }
-      ],
-      "assumptions": [
-        {
-          "unit": "STAT-07",
-          "anchor": "stat-07"
         }
       ],
       "identification": [
@@ -38049,12 +37496,6 @@
         "future covariate/scenario and observation process",
         "loss or utility and information acquisition cost"
       ],
-      "selection": [
-        {
-          "unit": "STAT-07",
-          "anchor": "stat-07"
-        }
-      ],
       "numerical_diagnostics": [
         {
           "unit": "ECON-09",
@@ -38067,7 +37508,13 @@
       ],
       "selection_binding": {
         "design": "bayesian_model"
-      }
+      },
+      "defined_in": [
+        {
+          "anchor": "stat-07",
+          "unit": "STAT-07"
+        }
+      ]
     },
     {
       "id": "MC-marketing-mmm",
@@ -38117,30 +37564,10 @@
           "meaning": "One feasible budget maximizing posterior expected incremental contribution after spend, with cross-product cannibalization and carryover retained."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "INNOV-04",
-          "anchor": "innov-04"
-        },
-        {
-          "unit": "STAT-07",
-          "anchor": "stat-07"
-        }
-      ],
       "identification": [
         {
           "unit": "INNOV-04",
           "anchor": "innov-04"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "INNOV-04",
-          "anchor": "innov-04"
-        },
-        {
-          "unit": "STAT-07",
-          "anchor": "stat-07"
         }
       ],
       "implementation": [
@@ -38186,7 +37613,17 @@
       "selection_binding": {
         "design": "marketing_mmm",
         "implementation": "pymc_marketing"
-      }
+      },
+      "defined_in": [
+        {
+          "anchor": "innov-04",
+          "unit": "INNOV-04"
+        },
+        {
+          "anchor": "stat-07",
+          "unit": "STAT-07"
+        }
+      ]
     },
     {
       "id": "MC-customer-lifetime",
@@ -38240,30 +37677,10 @@
           "meaning": "Compare feasible acquisition and retention actions using their separately identified incremental CLV and common budget."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "INNOV-04",
-          "anchor": "innov-04"
-        },
-        {
-          "unit": "STAT-07",
-          "anchor": "stat-07"
-        }
-      ],
       "identification": [
         {
           "unit": "INNOV-04",
           "anchor": "innov-04"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "INNOV-04",
-          "anchor": "innov-04"
-        },
-        {
-          "unit": "STAT-07",
-          "anchor": "stat-07"
         }
       ],
       "implementation": [
@@ -38305,7 +37722,17 @@
       "selection_binding": {
         "design": "customer_lifetime_value",
         "implementation": "pymc_marketing"
-      }
+      },
+      "defined_in": [
+        {
+          "anchor": "innov-04",
+          "unit": "INNOV-04"
+        },
+        {
+          "anchor": "stat-07",
+          "unit": "STAT-07"
+        }
+      ]
     },
     {
       "id": "MC-demand-inventory",
@@ -38353,20 +37780,6 @@
           "name": "inventory_action",
           "unit": "product quantities, currency and service fraction",
           "meaning": "Feasible order/replenishment action from expected loss or profit, capacity shadow value, fill rate and same-lead-time economic evaluation."
-        }
-      ],
-      "assumptions": [
-        {
-          "unit": "FORECAST-01",
-          "anchor": "forecast-01"
-        },
-        {
-          "unit": "FORECAST-02",
-          "anchor": "forecast-02"
-        },
-        {
-          "unit": "FORECAST-03",
-          "anchor": "forecast-03"
         }
       ],
       "identification": [
@@ -38419,24 +37832,24 @@
           "anchor": "forecast-01"
         }
       ],
-      "numerical_diagnostics": [
-        {
-          "unit": "FORECAST-01",
-          "anchor": "forecast-01"
-        },
-        {
-          "unit": "FORECAST-02",
-          "anchor": "forecast-02"
-        },
-        {
-          "unit": "FORECAST-03",
-          "anchor": "forecast-03"
-        }
-      ],
       "selection_binding": {
         "design": "demand_forecast",
         "implementation": "statsforecast"
-      }
+      },
+      "defined_in": [
+        {
+          "anchor": "forecast-01",
+          "unit": "FORECAST-01"
+        },
+        {
+          "anchor": "forecast-02",
+          "unit": "FORECAST-02"
+        },
+        {
+          "anchor": "forecast-03",
+          "unit": "FORECAST-03"
+        }
+      ]
     },
     {
       "id": "MC-business-allocation",
@@ -38485,30 +37898,10 @@
           "meaning": "Native objective/best bound, primal feasibility and remaining improvement; finite capacity changes are valued by re-solving the same model."
         }
       ],
-      "assumptions": [
-        {
-          "unit": "NUM-01",
-          "anchor": "num-01"
-        },
-        {
-          "unit": "MATH-04",
-          "anchor": "math-04"
-        }
-      ],
       "identification": [
         {
           "unit": "NUM-01",
           "anchor": "num-01"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "NUM-01",
-          "anchor": "num-01"
-        },
-        {
-          "unit": "MATH-04",
-          "anchor": "math-04"
         }
       ],
       "implementation": [
@@ -38537,20 +37930,20 @@
           "anchor": "num-01"
         }
       ],
-      "numerical_diagnostics": [
-        {
-          "unit": "NUM-01",
-          "anchor": "num-01"
-        },
-        {
-          "unit": "MATH-04",
-          "anchor": "math-04"
-        }
-      ],
       "selection_binding": {
         "design": "operations_optimization",
         "implementation": "ortools"
-      }
+      },
+      "defined_in": [
+        {
+          "anchor": "num-01",
+          "unit": "NUM-01"
+        },
+        {
+          "anchor": "math-04",
+          "unit": "MATH-04"
+        }
+      ]
     },
     {
       "id": "MC-form-M01",
@@ -38579,31 +37972,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-01",
-          "anchor": "form-01"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-01",
-          "anchor": "form-01"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-01",
-          "anchor": "form-01"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-01",
-          "anchor": "form-01"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-01",
           "anchor": "form-01"
@@ -38637,31 +38006,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-02",
-          "anchor": "form-02"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-02",
-          "anchor": "form-02"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-02",
-          "anchor": "form-02"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-02",
-          "anchor": "form-02"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-02",
           "anchor": "form-02"
@@ -38695,31 +38040,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-03",
-          "anchor": "form-03"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-03",
-          "anchor": "form-03"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-03",
-          "anchor": "form-03"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-03",
-          "anchor": "form-03"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-03",
           "anchor": "form-03"
@@ -38753,31 +38074,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-04",
-          "anchor": "form-04"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-04",
-          "anchor": "form-04"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-04",
-          "anchor": "form-04"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-04",
-          "anchor": "form-04"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-04",
           "anchor": "form-04"
@@ -38811,31 +38108,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-05",
-          "anchor": "form-05"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-05",
-          "anchor": "form-05"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-05",
-          "anchor": "form-05"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-05",
-          "anchor": "form-05"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-05",
           "anchor": "form-05"
@@ -38869,31 +38142,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-06",
-          "anchor": "form-06"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-06",
-          "anchor": "form-06"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-06",
-          "anchor": "form-06"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-06",
-          "anchor": "form-06"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-06",
           "anchor": "form-06"
@@ -38927,31 +38176,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-07",
-          "anchor": "form-07"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-07",
-          "anchor": "form-07"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-07",
-          "anchor": "form-07"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-07",
-          "anchor": "form-07"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-07",
           "anchor": "form-07"
@@ -38985,31 +38210,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-08",
-          "anchor": "form-08"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-08",
-          "anchor": "form-08"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-08",
-          "anchor": "form-08"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-08",
-          "anchor": "form-08"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-08",
           "anchor": "form-08"
@@ -39043,31 +38244,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-09",
-          "anchor": "form-09"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-09",
-          "anchor": "form-09"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-09",
-          "anchor": "form-09"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-09",
-          "anchor": "form-09"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-09",
           "anchor": "form-09"
@@ -39101,31 +38278,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-10",
-          "anchor": "form-10"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-10",
-          "anchor": "form-10"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-10",
-          "anchor": "form-10"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-10",
-          "anchor": "form-10"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-10",
           "anchor": "form-10"
@@ -39159,31 +38312,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-11",
-          "anchor": "form-11"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-11",
-          "anchor": "form-11"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-11",
-          "anchor": "form-11"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-11",
-          "anchor": "form-11"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-11",
           "anchor": "form-11"
@@ -39217,31 +38346,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-12",
-          "anchor": "form-12"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-12",
-          "anchor": "form-12"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-12",
-          "anchor": "form-12"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-12",
-          "anchor": "form-12"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-12",
           "anchor": "form-12"
@@ -39275,31 +38380,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-13",
-          "anchor": "form-13"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-13",
-          "anchor": "form-13"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-13",
-          "anchor": "form-13"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-13",
-          "anchor": "form-13"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-13",
           "anchor": "form-13"
@@ -39333,31 +38414,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-14",
-          "anchor": "form-14"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-14",
-          "anchor": "form-14"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-14",
-          "anchor": "form-14"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-14",
-          "anchor": "form-14"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-14",
           "anchor": "form-14"
@@ -39391,31 +38448,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-15",
-          "anchor": "form-15"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-15",
-          "anchor": "form-15"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-15",
-          "anchor": "form-15"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-15",
-          "anchor": "form-15"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-15",
           "anchor": "form-15"
@@ -39449,31 +38482,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-16",
-          "anchor": "form-16"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-16",
-          "anchor": "form-16"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-16",
-          "anchor": "form-16"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-16",
-          "anchor": "form-16"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-16",
           "anchor": "form-16"
@@ -39507,31 +38516,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-17",
-          "anchor": "form-17"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-17",
-          "anchor": "form-17"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-17",
-          "anchor": "form-17"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-17",
-          "anchor": "form-17"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-17",
           "anchor": "form-17"
@@ -39565,31 +38550,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-18",
-          "anchor": "form-18"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-18",
-          "anchor": "form-18"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-18",
-          "anchor": "form-18"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-18",
-          "anchor": "form-18"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-18",
           "anchor": "form-18"
@@ -39623,31 +38584,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-19",
-          "anchor": "form-19"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-19",
-          "anchor": "form-19"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-19",
-          "anchor": "form-19"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-19",
-          "anchor": "form-19"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-19",
           "anchor": "form-19"
@@ -39681,31 +38618,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-20",
-          "anchor": "form-20"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-20",
-          "anchor": "form-20"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-20",
-          "anchor": "form-20"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-20",
-          "anchor": "form-20"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-20",
           "anchor": "form-20"
@@ -39739,31 +38652,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-21",
-          "anchor": "form-21"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-21",
-          "anchor": "form-21"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-21",
-          "anchor": "form-21"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-21",
-          "anchor": "form-21"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-21",
           "anchor": "form-21"
@@ -39797,31 +38686,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-22",
-          "anchor": "form-22"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-22",
-          "anchor": "form-22"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-22",
-          "anchor": "form-22"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-22",
-          "anchor": "form-22"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-22",
           "anchor": "form-22"
@@ -39855,31 +38720,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-23",
-          "anchor": "form-23"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-23",
-          "anchor": "form-23"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-23",
-          "anchor": "form-23"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-23",
-          "anchor": "form-23"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-23",
           "anchor": "form-23"
@@ -39913,31 +38754,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-24",
-          "anchor": "form-24"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-24",
-          "anchor": "form-24"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-24",
-          "anchor": "form-24"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-24",
-          "anchor": "form-24"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-24",
           "anchor": "form-24"
@@ -39971,31 +38788,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-25",
-          "anchor": "form-25"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-25",
-          "anchor": "form-25"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-25",
-          "anchor": "form-25"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-25",
-          "anchor": "form-25"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-25",
           "anchor": "form-25"
@@ -40029,31 +38822,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-26",
-          "anchor": "form-26"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-26",
-          "anchor": "form-26"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-26",
-          "anchor": "form-26"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-26",
-          "anchor": "form-26"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-26",
           "anchor": "form-26"
@@ -40087,31 +38856,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-27",
-          "anchor": "form-27"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-27",
-          "anchor": "form-27"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-27",
-          "anchor": "form-27"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-27",
-          "anchor": "form-27"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-27",
           "anchor": "form-27"
@@ -40145,31 +38890,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-28",
-          "anchor": "form-28"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-28",
-          "anchor": "form-28"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-28",
-          "anchor": "form-28"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-28",
-          "anchor": "form-28"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-28",
           "anchor": "form-28"
@@ -40203,31 +38924,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-29",
-          "anchor": "form-29"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-29",
-          "anchor": "form-29"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-29",
-          "anchor": "form-29"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-29",
-          "anchor": "form-29"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-29",
           "anchor": "form-29"
@@ -40261,31 +38958,7 @@
       "counterfactual_inputs": [
         "institution_or_shock"
       ],
-      "assumptions": [
-        {
-          "unit": "FORM-30",
-          "anchor": "form-30"
-        }
-      ],
-      "identification": [
-        {
-          "unit": "FORM-30",
-          "anchor": "form-30"
-        }
-      ],
-      "equations": [
-        {
-          "unit": "FORM-30",
-          "anchor": "form-30"
-        }
-      ],
-      "selection": [
-        {
-          "unit": "FORM-30",
-          "anchor": "form-30"
-        }
-      ],
-      "numerical_diagnostics": [
+      "defined_in": [
         {
           "unit": "FORM-30",
           "anchor": "form-30"
@@ -40942,5 +39615,343 @@
         ]
       }
     }
+  ],
+  "synonyms": [
+    [
+      "dynamic",
+      "動学"
+    ],
+    [
+      "estimation",
+      "推定"
+    ],
+    [
+      "welfare",
+      "厚生"
+    ],
+    [
+      "migration",
+      "移住"
+    ],
+    [
+      "forecast",
+      "予測"
+    ],
+    [
+      "identification",
+      "識別"
+    ],
+    [
+      "price",
+      "価格"
+    ],
+    [
+      "cohort",
+      "群"
+    ],
+    [
+      "staggered",
+      "段階導入"
+    ],
+    [
+      "aggregate",
+      "集約"
+    ],
+    [
+      "tax",
+      "税"
+    ],
+    [
+      "externality",
+      "外部性"
+    ],
+    [
+      "housing",
+      "住宅"
+    ],
+    [
+      "spatial",
+      "空間"
+    ],
+    [
+      "transport",
+      "交通"
+    ],
+    [
+      "loss",
+      "損失"
+    ],
+    [
+      "distribution",
+      "分布"
+    ],
+    [
+      "blp",
+      "ランダム係数"
+    ],
+    [
+      "carbon",
+      "炭素"
+    ],
+    [
+      "emission",
+      "排出"
+    ],
+    [
+      "emissions",
+      "排出"
+    ],
+    [
+      "dynamic programming",
+      "bellman"
+    ],
+    [
+      "cost of living",
+      "生活費"
+    ],
+    [
+      "valuation",
+      "価値"
+    ],
+    [
+      "optimization",
+      "最適化"
+    ],
+    [
+      "convexity",
+      "凸"
+    ],
+    [
+      "probability",
+      "確率"
+    ],
+    [
+      "statistics",
+      "統計"
+    ],
+    [
+      "bayesian",
+      "ベイズ"
+    ],
+    [
+      "inference",
+      "推論"
+    ],
+    [
+      "consumer",
+      "消費者"
+    ],
+    [
+      "producer",
+      "生産者"
+    ],
+    [
+      "producer",
+      "生産"
+    ],
+    [
+      "information",
+      "情報"
+    ],
+    [
+      "signaling",
+      "シグナル"
+    ],
+    [
+      "signalling",
+      "シグナル"
+    ],
+    [
+      "persuasion",
+      "情報開示"
+    ],
+    [
+      "treatment",
+      "処置"
+    ],
+    [
+      "dml",
+      "直交"
+    ],
+    [
+      "competition",
+      "競争"
+    ],
+    [
+      "platform",
+      "プラットフォーム"
+    ],
+    [
+      "platforms",
+      "プラットフォーム"
+    ],
+    [
+      "political economy",
+      "政治"
+    ],
+    [
+      "law",
+      "法"
+    ],
+    [
+      "crime",
+      "犯罪"
+    ],
+    [
+      "institution",
+      "制度"
+    ],
+    [
+      "institutions",
+      "制度"
+    ],
+    [
+      "numerical",
+      "数値"
+    ],
+    [
+      "simulation",
+      "シミュレーション"
+    ],
+    [
+      "monte carlo",
+      "モンテカルロ"
+    ],
+    [
+      "firm valuation",
+      "企業価値"
+    ],
+    [
+      "open economy",
+      "開放経済"
+    ],
+    [
+      "current account",
+      "経常収支"
+    ],
+    [
+      "consumption",
+      "消費"
+    ],
+    [
+      "exchange rate",
+      "為替"
+    ],
+    [
+      "医師",
+      "医療提供者"
+    ],
+    [
+      "処方",
+      "診療"
+    ],
+    [
+      "炭素価格",
+      "排出"
+    ],
+    [
+      "physician",
+      "医師"
+    ],
+    [
+      "doctor",
+      "医師"
+    ],
+    [
+      "patient",
+      "患者"
+    ],
+    [
+      "prescription",
+      "処方"
+    ],
+    [
+      "prescribing",
+      "処方"
+    ],
+    [
+      "referral",
+      "紹介"
+    ],
+    [
+      "substitution",
+      "代替"
+    ],
+    [
+      "restriction",
+      "制約"
+    ],
+    [
+      "enforcement",
+      "取締り"
+    ],
+    [
+      "buyer",
+      "買い手"
+    ],
+    [
+      "seller",
+      "売り手"
+    ],
+    [
+      "supply",
+      "供給"
+    ],
+    [
+      "diversion ratio",
+      "diversion"
+    ],
+    [
+      "diversion ratio",
+      "転換率"
+    ],
+    [
+      "elasticity",
+      "弾力性"
+    ],
+    [
+      "baseline",
+      "基準期"
+    ],
+    [
+      "trend",
+      "トレンド"
+    ],
+    [
+      "confounding",
+      "交絡"
+    ],
+    [
+      "confounded",
+      "交絡"
+    ],
+    [
+      "commuting",
+      "通勤"
+    ],
+    [
+      "measurement",
+      "測定"
+    ],
+    [
+      "causal",
+      "因果"
+    ],
+    [
+      "selection",
+      "選択"
+    ],
+    [
+      "income",
+      "所得"
+    ],
+    [
+      "employment",
+      "雇用"
+    ],
+    [
+      "population",
+      "人口"
+    ]
   ]
 }

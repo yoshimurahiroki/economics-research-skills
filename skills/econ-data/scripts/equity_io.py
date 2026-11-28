@@ -84,6 +84,69 @@ def conditional_logit(products, alpha, counterfactual=None):
             "costs": new_costs, "equilibrium_residuals": residuals}
 
 
+def absorbed_iv(products, reference_shares, effects, instrument="demand_instruments0"):
+    """Residualize relative price, instrument and relative log share on absorbed fixed effects."""
+    import pyhdfe
+
+    ids = np.column_stack([pd.factorize(products[key])[0] for key in effects])
+    absorb = pyhdfe.create(ids, drop_singletons=False)
+    x = absorb.residualize((products.prices - products.reference_price).to_numpy()[:, None])[:, 0]
+    z = absorb.residualize(products[[instrument]].to_numpy())[:, 0]
+    y = absorb.residualize(np.log(products.shares / products.market_ids.map(reference_shares))
+                           .to_numpy()[:, None])[:, 0]
+    return x, z, y
+
+
+def cluster_iv_diagnostics(products, reference_shares, *, effects, clusters, common_shock,
+                           instrument="demand_instruments0", level=.95, unit="route", shock_name="quarters"):
+    """Just-identified IV price response with cluster-robust first stages, Anderson-Rubin inversion
+    over the common-shock clusters, and leave-one-group-out estimates."""
+    from scipy.stats import t
+
+    x, z, y = absorbed_iv(products, reference_shares, effects, instrument)
+    zz, zx, zy = float(z @ z), float(z @ x), float(z @ y)
+    if zz <= 0 or zx == 0:
+        raise ValueError("The observed cost shifter does not identify a price response")
+    pi, alpha = zx / zz, zy / zx
+    result = {"inside_observations": len(products), "routes": products[unit].nunique(),
+              shock_name: sorted(products[common_shock].unique()), "price_coefficient": alpha,
+              "first_stage_coefficient": pi, "instrument_within_std": float(np.std(z)),
+              "within_price_instrument_correlation": float(np.corrcoef(x, z)[0, 1]),
+              "absorbed_fixed_effects": list(effects), "clusters": {}}
+    for group in clusters:
+        codes = pd.factorize(products[group])[0]
+        count = len(np.unique(codes))
+        correction = count / (count - 1)
+        scores = np.bincount(codes, weights=z * (x - pi * z))
+        pi_se = float(np.sqrt(correction * (scores @ scores) / zz**2))
+        iv_scores = np.bincount(codes, weights=z * (y - alpha * x))
+        alpha_se = float(np.sqrt(correction * (iv_scores @ iv_scores) / zx**2))
+        result["clusters"][group] = {"count": count, "first_stage_F": (pi / pi_se)**2,
+                                      "price_coefficient_se": alpha_se}
+    # Invert the AR moment-regression test. This does not divide by a possibly
+    # weak first stage to form a symmetric Wald interval for the price effect.
+    codes = pd.factorize(products[common_shock])[0]
+    count = len(np.unique(codes))
+    u = np.bincount(codes, weights=z * (y - zy / zz * z))
+    v = np.bincount(codes, weights=z * (x - pi * z))
+    critical = float(t.ppf((1 + level) / 2, count - 1)**2)
+    factor = critical * count / (count - 1)
+    coefficients = [zx*zx - factor*(v @ v), -2*zy*zx + 2*factor*(u @ v), zy*zy - factor*(u @ u)]
+    roots = np.roots(coefficients)
+    bounded = bool(coefficients[0] > 0 and np.isreal(roots).all())
+    interval = sorted(float(value.real) for value in roots) if bounded else None
+    result["anderson_rubin"] = {"confidence": level, "common_shock_clusters": count,
+        "reference_degrees_of_freedom": count - 1, "critical_F": critical,
+        "quadratic_coefficients": coefficients, "bounded": bounded, "interval": interval,
+        "inference": "Quarter-cluster AR-type inversion with a small-cluster t approximation; not an exact randomization test."}
+    result["leave_one_quarter_out"] = []
+    for quarter in sorted(products[common_shock].unique()):
+        xx, zz2, yy = absorbed_iv(products.loc[products[common_shock] != quarter], reference_shares, effects, instrument)
+        result["leave_one_quarter_out"].append({"excluded": quarter,
+            "price_coefficient": float(zz2 @ yy / (zz2 @ xx)), "first_stage_coefficient": float(zz2 @ xx / (zz2 @ zz2))})
+    return result
+
+
 def cournot(spec):
     """Estimate inverse demand by 2SLS and solve convex-cost capacity games."""
     demand = spec["inverse_demand"]

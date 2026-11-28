@@ -34,7 +34,7 @@ HOOK_TEST = ('env -u ERS_HARNESS_ROLE {PY} -I -c '
              '\'import sys,runpy; sys.path.insert(0,"."); runpy.run_path("hooks/test_check.py", run_name="__main__")\'')
 # name: (command, scope, entry script or discovery directory)
 STEPS = {
-    'export': ('{PY} scripts/export_project.py --check && {PY} hooks/events.py check', 'tree', None),
+    'export': ('{PY} scripts/export_project.py --check && {PY} skills/econ-knowledge/scripts/knowledge.py check && {PY} hooks/events.py check', 'tree', None),
     'json': ('{PY} -c \'import json; from pathlib import Path; [json.loads(path.read_text()) for directory in ("registry", "quality") for path in sorted(Path(directory).glob("*.json"))]\'', 'closure', None),
     'templates': ('{PY} -I skills/econ-design/templates/test_simulate_model.py', 'closure', 'skills/econ-design/templates/test_simulate_model.py'),
     'regulated-prose': ('{PY} harness/regulated_prose.py --check', 'closure', 'harness/regulated_prose.py'),

@@ -148,8 +148,12 @@ def _environment_record(record):
     result = dict(record)
     if 'environment' in result:
         hashes = research.environment_hashes(result.pop('environment'))
-        require(result.get('environment_sha256', hashes) == hashes, 'Recorded environment hashes differ')
+        recorded = {k: v for k, v in result.get('environment_sha256', hashes).items() if k != 'PATH'}
+        require(recorded == hashes, 'Recorded environment hashes differ')
         result['environment_sha256'] = hashes
+    elif 'environment_sha256' in result:
+        # Records saved before PATH left the fingerprint carry its hash; the program hashes decide.
+        result['environment_sha256'] = {k: v for k, v in result['environment_sha256'].items() if k != 'PATH'}
     if 'companions' in result:
         result['companions'] = [_environment_record(companion) for companion in result['companions']]
     return result

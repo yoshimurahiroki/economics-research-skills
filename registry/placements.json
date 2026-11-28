@@ -229,10 +229,6 @@
       "deployment_path": "docs/ai/config-templates/codex.example.toml",
       "export_alias": "CONFIG_codex.example.toml"
     },
-    "plugin-integration-guide": {
-      "deployment_path": "docs/ai/plugin-integration.md",
-      "export_alias": "PLUGIN_INTEGRATION.md"
-    },
     "paragraph-workflow": {
       "deployment_path": ".agents/skills/econ-writing/references/paragraph-workflow.md",
       "export_alias": "PARAGRAPH_WORKFLOW.md"
@@ -1120,6 +1116,10 @@
     "writing-model-reading-metrics-ja": {
       "deployment_path": ".agents/skills/econ-writing/references/models/reading-metrics-ja.md",
       "export_alias": "MODEL_READING_METRICS_JA.md"
+    },
+    "writing-model-reading-metrics-figure": {
+      "deployment_path": ".agents/skills/econ-writing/references/models/reading-metrics-results.png",
+      "export_alias": "MODEL_READING_METRICS_RESULTS.png"
     },
     "writing-model-reading-slides-theory-en": {
       "deployment_path": ".agents/skills/econ-writing/references/models/reading-slides-theory-en.tex",

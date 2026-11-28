@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Reproduce an observed airline demand case using free BTS/EIA data and PyBLP.
+"""Standalone reproduction example: an observed airline demand case from free BTS/EIA data and PyBLP.
+
+The shared estimation and equilibrium code is in equity.py and equity_io.py; this file holds the BTS and EIA
+acquisition and the fixed carrier, period and route choices.
 
     python equity_airline_case.py --directory /path/to/user/work
 
@@ -23,10 +26,9 @@ import zipfile
 
 import numpy as np
 import pandas as pd
-import pyhdfe
-from scipy.stats import t
 
 import equity
+import equity_io
 
 PREPERIOD = "2022Q1"
 BASELINE = "2025Q2"
@@ -115,59 +117,10 @@ def aggregate(path, source):
     return output
 
 
-def residualized(products, reference):
-    ids = np.column_stack([pd.factorize(products[key])[0] for key in EFFECTS])
-    absorb = pyhdfe.create(ids, drop_singletons=False)
-    x = absorb.residualize((products.prices - products.reference_price).to_numpy()[:, None])[:, 0]
-    z = absorb.residualize(products[["demand_instruments0"]].to_numpy())[:, 0]
-    y = absorb.residualize(np.log(products.shares / products.market_ids.map(reference.shares))
-                           .to_numpy()[:, None])[:, 0]
-    return x, z, y
-
-
 def diagnostics(products, reference):
     """Report common-shock uncertainty as well as the many-route statistics."""
-    x, z, y = residualized(products, reference)
-    zz, zx, zy = float(z @ z), float(z @ x), float(z @ y)
-    if zz <= 0 or zx == 0:
-        raise ValueError("The observed cost shifter does not identify a price response")
-    pi, alpha = zx / zz, zy / zx
-    result = {"inside_observations": len(products), "routes": products.route.nunique(),
-              "quarters": sorted(products.period.unique()), "price_coefficient": alpha,
-              "first_stage_coefficient": pi, "instrument_within_std": float(np.std(z)),
-              "within_price_instrument_correlation": float(np.corrcoef(x, z)[0, 1]),
-              "absorbed_fixed_effects": EFFECTS, "clusters": {}}
-    for group in ["route", "period", "carrier_period"]:
-        codes = pd.factorize(products[group])[0]
-        count = len(np.unique(codes))
-        correction = count / (count - 1)
-        scores = np.bincount(codes, weights=z * (x - pi * z))
-        pi_se = float(np.sqrt(correction * (scores @ scores) / zz**2))
-        iv_scores = np.bincount(codes, weights=z * (y - alpha * x))
-        alpha_se = float(np.sqrt(correction * (iv_scores @ iv_scores) / zx**2))
-        result["clusters"][group] = {"count": count, "first_stage_F": (pi / pi_se)**2,
-                                      "price_coefficient_se": alpha_se}
-    # Invert the AR moment-regression test. This does not divide by a possibly
-    # weak first stage to form a symmetric Wald interval for the price effect.
-    codes = pd.factorize(products.period)[0]
-    count = len(np.unique(codes))
-    u = np.bincount(codes, weights=z * (y - zy / zz * z))
-    v = np.bincount(codes, weights=z * (x - pi * z))
-    critical = float(t.ppf(.975, count - 1)**2)
-    factor = critical * count / (count - 1)
-    coefficients = [zx*zx - factor*(v @ v), -2*zy*zx + 2*factor*(u @ v), zy*zy - factor*(u @ u)]
-    roots = np.roots(coefficients)
-    bounded = bool(coefficients[0] > 0 and np.isreal(roots).all())
-    interval = sorted(float(value.real) for value in roots) if bounded else None
-    result["anderson_rubin"] = {"confidence": .95, "common_shock_clusters": count,
-        "reference_degrees_of_freedom": count - 1, "critical_F": critical,
-        "quadratic_coefficients": coefficients, "bounded": bounded, "interval": interval,
-        "inference": "Quarter-cluster AR-type inversion with a small-cluster t approximation; not an exact randomization test."}
-    result["leave_one_quarter_out"] = []
-    for quarter in sorted(products.period.unique()):
-        xx, zz, yy = residualized(products.loc[products.period != quarter], reference)
-        result["leave_one_quarter_out"].append({"excluded": quarter,
-            "price_coefficient": float(zz @ yy / (zz @ xx)), "first_stage_coefficient": float(zz @ xx / (zz @ zz))})
+    result = equity_io.cluster_iv_diagnostics(products, reference.shares, effects=EFFECTS,
+        clusters=["route", "period", "carrier_period"], common_shock="period")
     result["interpretation"] = ("Common fuel shocks occur in 13 quarters. The quarter-cluster first stage is weak, "
         "and the magnitude interval is wide. Treat point counterfactuals as conditional sensitivity calculations; "
         "the exclusion restriction is an economic assumption, not a consequence of the first-stage statistic.")

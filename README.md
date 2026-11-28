@@ -2,9 +2,26 @@
 
 Economics Research Skills provides research procedures, economic models, numerical interfaces and academic writing tools.
 
-The shared instructions and tools sync from `econ-project-mini`. Run `make sync` to install the locked Pixi environment and `make exemplars` to restore the writing library from the archive source supplied through `ERS_EXEMPLARS_SOURCE`.
+## Set up
 
-Both hosts register the same four events from `hooks/events.py`. Claude Code reads the project hooks from `.claude/settings.json`. For Codex, run `scripts/setup_ide_mcp.sh --codex-hooks`. The plugin includes its hook registration.
+Each path below starts a research task in a few commands. Hooks on both hosts come from the table in `hooks/events.py`.
+
+**Native plugin.** Build once, then load the output directory in the host.
+
+```sh
+python scripts/export_project.py --format plugin --output /tmp/ers-release-new
+claude --plugin-dir /tmp/ers-release-new
+```
+
+Codex reads the same directory through `.codex-plugin/plugin.json`. The plugin carries its hook registration.
+
+**Claude Code.** Open this repository. `.claude/settings.json` registers the hooks. Run `bash scripts/setup_ide_mcp.sh --write --client claude` only to add optional MCP servers.
+
+**Codex.** Open this repository and run `bash scripts/setup_ide_mcp.sh --codex-hooks --write`. Approve the hooks through the Codex trust controls.
+
+**Manual use.** Read [AGENTS.md](AGENTS.md), pick the operation in the [operation index](docs/ai/compiled_ai_skills.md), and paste its text into any chat. For a Project instruction package, run `python scripts/export_project.py --task econ-writing --mode compose --output /tmp/project-new` and attach the output.
+
+`make sync` installs the locked Pixi environment for estimation and typesetting. `make exemplars` restores the writing library from the archive source in `ERS_EXEMPLARS_SOURCE`. [Configuration commands](docs/ai/config-templates/README.md) cover roles, MCP servers and extensions.
 
 ## Start a research task
 
@@ -22,7 +39,7 @@ Use public filings, company disclosures or local inputs with the equity workflow
 
 ## Package the plugin
 
-Follow the [plugin publication procedure](docs/ai/plugin-integration.md#publish-the-plugin). Assemble the plugin from tracked source in a disposable staging directory with `scripts/export_project.py --format plugin`. The output contains seven top-level Skill entrances and a shared runtime. The plugin manifests identify the release version.
+The [plugin publication procedure](docs/ai/integration.md#plugin-publication) covers the build, the account release and authentication. `registry/plugin_identity.json` is the one source for the plugin name, version and description in both manifests. The package contains seven top-level Skill entrances and a shared runtime.
 
 Keep project data, scientific results, user credentials and saved valuations in the projects or services that own them. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) records the supplied third-party material.
 ERS is distributed under the [MIT License](LICENSE).

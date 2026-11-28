@@ -54,6 +54,18 @@ class ModelDecisionTests(unittest.TestCase):
             self.assertEqual(row['parameters']['K'], 0.)
             self.assertEqual(row['actor_response'], model.outcomes(row['parameters'], row['b']))
 
+    def test_zero_cap_leaves_one_feasible_bonus_and_passes_every_check(self):
+        p = self.parameters(cap=0., K=0.)
+        b, q = model.rung_relational_cap(p)
+        self.assertEqual(b, 0.)
+        self.assertTrue(model.optimum_verified(p, b, q, upper=0.))
+        self.assertTrue(model.nesting_verified(2, p))
+        with tempfile.TemporaryDirectory() as folder, patch.dict(model.RANGES, {k: [v] for k, v in p.items()}, clear=True):
+            with contextlib.redirect_stdout(io.StringIO()):
+                result = model.main(Path(folder) / 'result.json')
+        self.assertEqual(result['ladder'][2]['b_range'], [0., 0.])
+        self.assertTrue(all(rung['checks_ok'] for rung in result['ladder']))
+
 
 if __name__ == '__main__':
     unittest.main()

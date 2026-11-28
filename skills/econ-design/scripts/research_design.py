@@ -622,6 +622,7 @@ def assess(contract, root):
     selected = pending if pending is not None and results[pending]['formulation'] is not None else None
     return {'status': 'selected' if selected else 'formulation_required' if pending else 'no_feasible_candidate',
             'pending_formulation': pending if pending and not selected else None, 'selection': ranking, 'selected_candidate': selected, 'next_operation': results[selected]['next_operation'] if selected else None,
+            'proposed_candidate': pending, 'proposed_operation': results[pending]['next_operation'] if pending else None,
             'sources': {k: {'path': v['path'], 'sha256': v['sha256']} for k, v in sources.items()},
             'datasets': {k: {key: value for key, value in v.items() if key != 'rows'} for k, v in datasets.items()},
             'candidates': [results[k] for k in ranking['order']],

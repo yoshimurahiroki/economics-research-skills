@@ -521,19 +521,26 @@ def monthly_sales():
     return pd.DataFrame({'period': periods, 'sales': sales, 'activity': activity})
 
 
-def forecast(panel):
+# Forecast design: horizon, seasonal period, rolling window, first forecast origin, and the release schedule
+# as (lag in months, revision to the final value). Another study passes its own monthly series
+# (columns `period`, `sales`, `activity`) and design.
+FORECAST = {'horizon': 3, 'season': 12, 'rolling': 24, 'first_origin': 26, 'releases': [(0, -1.5), (2, 0)]}
+
+
+def forecast(panel, series=None, design=FORECAST):
     # Release dates are monthly indices. The first release is available at the close of its month.
-    series = monthly_sales()
+    series = monthly_sales() if series is None else series
+    releases = design['releases']
     actual = series.sales.to_numpy()
     activity = series.activity.to_numpy()
     vintages = pd.DataFrame([{'t': t, 'released': t + lag, 'value': float(value + adjustment)}
-                            for t, value in enumerate(actual) for lag, adjustment in [(0, -1.5), (2, 0)]])
+                            for t, value in enumerate(actual) for lag, adjustment in releases])
     predictions, snapshots = [], []
-    h_max, season = 3, 12
-    for origin in range(26, len(actual) - h_max):
+    h_max, season = design['horizon'], design['season']
+    for origin in range(design['first_origin'], len(actual) - h_max):
         available = vintages.loc[vintages.released.le(origin)].drop_duplicates('t', keep='last')
         for window in ('expanding', 'rolling'):
-            train = available if window == 'expanding' else available.tail(24)
+            train = available if window == 'expanding' else available.tail(design['rolling'])
             y = train.value.to_numpy()
             snapshots.append({'origin': origin, 'window': window, 'training_periods': train.t.tolist(),
                               'release_periods': train.released.tolist(), 'values': y.tolist()})
@@ -585,8 +592,8 @@ def forecast(panel):
                                                'ci': response.conf_int().ravel().tolist(), 'contrast': r.tolist()}},
             'time_definition': {'frequency': 'monthly', 'first_month': str(series.period.iloc[0]),
                                 'origin_information': 'all vintages released by month end',
-                                'target': 'second-release monthly sales', 'release_lags': [0, 2],
-                                'season': season, 'rolling_periods': 24},
+                                'target': 'second-release monthly sales', 'release_lags': [lag for lag, _ in releases],
+                                'season': season, 'rolling_periods': design['rolling']},
             'vintages': rows(vintages), 'snapshots': snapshots,
             'predictions': rows(scores), 'scores': rows(loss.reset_index())}
 

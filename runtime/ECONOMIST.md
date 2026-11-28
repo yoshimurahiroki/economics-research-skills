@@ -1,6 +1,6 @@
 # The economist's procedure
 
-Research agents follow [AGENTS](../AGENTS.md) and [TEAM](TEAM.md). Work through all seven stages and save compact [worksheet](WORKSHEET.md) entries in `work/<topic>.md`. Preserve its headings, source tags, Status, Current step and Next action. Consult and reuse the current skill and applicable references through the stage reader.
+Research agents follow [AGENTS](../references/repository-policy/AGENTS.md) and [TEAM](TEAM.md). Work through all seven stages and save compact [worksheet](WORKSHEET.md) entries in `work/<topic>.md`. Preserve its headings, source tags, Status, Current step and Next action. Consult and reuse the current skill and applicable references through the stage reader.
 
 ## Common core
 

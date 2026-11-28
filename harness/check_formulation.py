@@ -1,5 +1,6 @@
 """Fixed worksheet and rubric fixtures for formulation."""
 from copy import deepcopy
+import importlib.util
 import json
 import re
 import sys
@@ -162,11 +163,15 @@ def check_catalog():
         for model in rivals.split('/'):
             assert re.fullmatch(r'M[0-9]{2}', model), model
     base = ROOT / 'skills/econ-knowledge/references'
+    spec = importlib.util.spec_from_file_location('formulation_knowledge', ROOT / 'skills/econ-knowledge/scripts/knowledge.py')
+    knowledge = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(knowledge)
+    reader = knowledge.Reader(base)
     contracts = {record['id']: record for record in json.loads((base / 'model-contracts.json').read_text())['contracts']}
     assert set(routes_by_model) == {f'M{i:02}' for i in range(1, 31)}
     for model, triggers in routes_by_model.items():
         owner = contracts[f'MC-form-{model}']['owner']
-        body = (base / 'units' / f'{owner}.md').read_text()
+        body = reader.units([owner], only=[owner])['units'][0]['body']
         assert all(trigger in body for trigger in triggers), model
     return len(routes_by_model)
 

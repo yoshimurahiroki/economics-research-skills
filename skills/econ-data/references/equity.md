@@ -324,6 +324,7 @@ JSON
 
 ## Reproducible company examples using public data
 
+- These two scripts are standalone reproductions of one carrier's demand estimate and valuation at a fixed date. Each valuation of another company runs directly on the shared `equity.py` and `equity_io.py` engines with its own inputs.
 - The [demand estimation script](../scripts/equity_airline_case.py) and [company valuation script](../scripts/equity_company_case.py) retrieve BTS airline tickets, EIA fuel prices, Southwest statutory filings and original earnings releases, Treasury yields and published cost-of-capital data. They run estimation through investor decisions.
 - Acquisition uses open, credential-free connections.
 - Install `requirements-equity.txt` and specify the user's work directory.

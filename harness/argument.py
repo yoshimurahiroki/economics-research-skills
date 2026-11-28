@@ -46,15 +46,15 @@ EMPTY_SUMMARY = re.compile(
 )
 OPERATIONS = {
     'select': 'Select the central research question, its direct answer and the source passages needed by the reader. Give each retained passage a concrete contribution; preserve adopted definitions, quantities and authority.',
-    'decompose': 'Construct a complete argument graph from the selected question and answer. Recursively give each parent a concrete claim, the reader questions it raises, children answering those questions, an explicit deductive or inductive inference, a common sibling classification and a meaningful order. Bind leaves to source ranges. Keep parent-child hierarchy separate from cross-node dependencies. Return graph.',
+    'decompose': 'Construct a complete argument graph from the selected question and answer. Recursively give each parent a concrete claim, the reader questions it raises, children answering those questions, an explicit deductive or inductive inference, a common sibling classification and a meaningful order. Adopt the storyline before assigning sections: record the claim that gives rise to the next question and the proposition that answers it in the existing dependency relation. Bind leaves to source ranges. Keep parent-child hierarchy separate from cross-node dependencies. Return graph.',
     'extract': 'Extract atomic propositions from the selected source passages. Record subject, predicate, object, period, unit, comparison, logical role, exact source ranges and the new information conveyed. Distinguish observations, definitions, assumptions, causal claims, calculations and actions. Return propositions.',
     'classify': 'Partition the supplied frontier into logical groups using a stated common property, role, abstraction level and comparison axis. Return groups with member_ids, classification_basis, logical_role, inference_form, order and reader_question. Classification does not supply a summary claim. Every frontier member belongs to exactly one group. Reduce the frontier toward the central question.',
     'derive': 'Derive one concrete parent proposition from this classified group. For facts, explain the relation, result, comparison or mechanism jointly established. For actions, identify the directly achieved joint outcome. Preserve scope, conditions, quantities and source identity. Supply an explicit integration or deductive inference. The parent claim must add the meaning jointly established by the children. Return node.',
     'introduction': 'Connect the supplied shared situation and explanation problem to the research question, direct answer and supporting body nodes. Distinguish the research question from reader comprehension questions. Let information dependencies determine paragraph order. Return introduction.',
     'problem': 'Define the system, initial state, change, current result, target result, gap, previous actions and research question. Classify the question. Describe actors, constraints, information, choices and outcomes. For competing mechanisms, derive different observable implications under common conditions and specify the comparison and evidence that distinguish them. Derive a verification_plan from the identified relationships and mechanisms; each task names the question, relation_ids or mechanism_ids, evidence_ids, comparison and acceptance_condition. Return problem.',
     'review': 'Assess the complete argument against source passages and the requested purpose. Inspect the parent-child inferences, ordering, economic objects, quantities and source support through one substantive review. Return assessment and findings, each with finding_id, node_ids, cause_level (expression, grouping, inference or global), message and repair. When independent checks are explicitly supplied, include their concrete assessments and required_node_ids and identify each finding by its check_id. Apply the claim-specific econ-review procedure and WRITING in that same review; derive the weakest sufficient premises and strongest supported conclusion for the same target and evidence. Keep routine identifying conditions, definitions and technical mappings internal. Follow ECONOMIST Requested work: extra sensitivity analysis, premise testing and routine procedure explanation serve explicit user requests. Lead with the strongest substantive judgment and its decisive economic derivation in affirmative clauses under WRITING. Put consequential strengthenings and completed wording in assessment; findings and failed semantic checks contain only evident errors established directly by the adopted theorem, saved calculation or original source. Disregard conjectural doubts; findings can be empty. For choice claims apply ECONOMIST Selecting an action: derive changed economic settings, their different preferred actions and one adopted choice. Omit self-evident premises and objective-restatement boundaries. Preserve exact source, claim and manuscript versions.',
-    'reverse': 'Reconstruct the argument from the supplied completed manuscript alone. Extract each paragraph claim and role using exact text spans. Group paragraphs into section claims and recover the central question and answer. Return paragraphs, sections, central_question and central_answer. Each paragraph record requires paragraph_id, central_claim, role, section_id and text_spans.',
-    'compare': 'Compare the reconstructed manuscript argument with the design in both directions. Trace each designed claim to text and each actual claim to its source and design role. Apply econ-review to derive weaker sufficient premises and stronger conclusions for the same target and evidence, while correcting only evident errors under ECONOMIST Economic priority. Disregard conjectural concerns and harmless formal details. Return assessment and findings, each with finding_id, node_ids, cause_level (expression, grouping, inference or global), message and repair. When independent checks are explicitly supplied, include their assessments and required_node_ids and identify each finding by its check_id.',
+    'reverse': 'Reconstruct the argument from the supplied completed manuscript alone. Extract each paragraph claim and role using exact text spans, in the actual reading order. Group paragraphs into section claims and recover the central question and answer. Return paragraphs, sections, central_question and central_answer. Each paragraph record requires paragraph_id, central_claim, role, section_id and text_spans.',
+    'compare': 'Compare the reconstructed manuscript argument with the design in both directions. Trace each designed claim to text and each actual claim to its source and design role. Read the paragraph claims in sequence: identify the question each result raises, the next claim that answers it and the evidence for that answer. Check dependent exhibits and implications against the current adopted result. Apply econ-review to derive weaker sufficient premises and stronger conclusions for the same target and evidence, while correcting only evident errors under ECONOMIST Economic priority. Disregard conjectural concerns and harmless formal details. Return assessment and findings, each with finding_id, node_ids, cause_level (expression, grouping, inference or global), message and repair. When independent checks are explicitly supplied, include their assessments and required_node_ids and identify each finding by its check_id.',
     'repair': 'Repair each finding at its producing level: expression, grouping, inference or global argument. Change only authorized affected nodes and required connecting nodes. Preserve other nodes and original sources. Return graph and a changes list tying each changed node to a finding. Rebuild affected descendant specifications and invalidate their old checks.',
 }
 
@@ -202,6 +202,61 @@ def _normalize_claim(text):
 
 def _ids(value):
     return isinstance(value, list) and all(_text(item) for item in value)
+
+
+def _consuming_dependencies(graph):
+    return [dep for dep in graph.get('dependencies', [])
+            if dep.get('effect') != 'reference' and
+            dep['relation'].strip().casefold() not in {'related', 'alternative', 'alternative_under'}]
+
+
+def paragraph_dependencies(graph):
+    """Project the adopted explanatory prerequisites onto their paragraph owners."""
+    nodes = {n['node_id']: n for n in graph['nodes']}
+    def owners(nid):
+        """Locate visible paragraphs establishing an unprinted proposition."""
+        visible, seen, pending = set(), set(), [nid]
+        while pending:
+            current = pending.pop()
+            if current in seen:
+                continue
+            seen.add(current)
+            node = nodes[current]
+            if node['paragraph_ids']:
+                visible.update(node['paragraph_ids'])
+            else:
+                pending.extend(node['child_ids'])
+        return visible
+
+    prerequisites = {nid: [] for nid in nodes}
+    for dep in _consuming_dependencies(graph):
+        # Conditional alternatives belong in the analysis record until a
+        # choice is adopted. The current body registers its active dependency.
+        if dep.get('when'):
+            continue
+        prerequisites[dep['to']].append(dep['from'])
+    result = {pid: set() for node in nodes.values() for pid in node['paragraph_ids']}
+    for nid, node in nodes.items():
+        upstream, pending = set(), list(prerequisites[nid])
+        while pending:
+            source = pending.pop()
+            if source not in upstream:
+                upstream.add(source)
+                pending.extend(prerequisites[source])
+        if not upstream:
+            continue
+        required = {pid for source in upstream for pid in owners(source)}
+        for pid in owners(nid):
+            result[pid].update(required - {pid})
+    return {pid: sorted(required) for pid, required in result.items()}
+
+
+def paragraph_order_conflicts(graph, paragraph_ids):
+    """Compare the reading order with explicit explanatory dependencies."""
+    positions = {pid: position for position, pid in enumerate(paragraph_ids)}
+    return [(before, after) for after, prerequisites in paragraph_dependencies(graph).items()
+            if after in positions for before in prerequisites
+            if before in positions and positions[before] >= positions[after]]
 
 
 def _shape_errors(graph):
@@ -728,8 +783,9 @@ def reverse_outline(manuscript, host, *, instructions=None):
     output, record = _call(host, 'reverse', {'manuscript': paragraphs}, instructions)
     rows = output.get('paragraphs', [])
     originals = {p['paragraph_id']: p for p in paragraphs}
-    if not isinstance(rows, list) or len(rows) != len(originals) or {p.get('paragraph_id') for p in rows if isinstance(p, dict)} != set(originals):
-        raise ArgumentError('Reverse outline must reconstruct every manuscript paragraph once')
+    if (not isinstance(rows, list) or not all(isinstance(p, dict) for p in rows)
+            or [p.get('paragraph_id') for p in rows] != list(originals)):
+        raise ArgumentError('Reverse outline must reconstruct every paragraph in manuscript order')
     for row in rows:
         source = originals[row['paragraph_id']]
         if any(not _text(row.get(k)) for k in ('central_claim', 'role', 'section_id')) or row['section_id'] != source['section_id'] or not row.get('text_spans'):
@@ -747,10 +803,10 @@ def reverse_outline(manuscript, host, *, instructions=None):
             or {s['section_id'] for s in sections} != expected_sections):
         raise ArgumentError('Reverse outline must reconstruct every section')
     for section in sections:
-        expected = {p['paragraph_id'] for p in paragraphs if p['section_id'] == section['section_id']}
+        expected = [p['paragraph_id'] for p in paragraphs if p['section_id'] == section['section_id']]
         ids = section.get('paragraph_ids')
-        if not _text(section.get('claim')) or not _ids(ids) or len(ids) != len(expected) or set(ids) != expected:
-            raise ArgumentError('Reconstructed section must integrate its complete paragraph set')
+        if not _text(section.get('claim')) or not _ids(ids) or ids != expected:
+            raise ArgumentError('Reconstructed section must integrate its paragraphs in manuscript order')
     if not _text(output.get('central_question')) or not _text(output.get('central_answer')):
         raise ArgumentError('Reverse outline must recover the central question and answer')
     output.update(manuscript_sha256=sha256(paragraphs), manuscript=paragraphs, record=record)
@@ -766,6 +822,16 @@ def compare_outline(graph, outline, sources, host, *, instructions=None, indepen
         raise ArgumentError('Reconstructed outline or manuscript has changed')
     planned = {p for n in graph['nodes'] for p in n.get('paragraph_ids', [])}
     actual = {p['paragraph_id'] for p in outline['paragraphs']}
+    if structural['valid']:
+        owners = {pid: node for node in graph['nodes'] for pid in node['paragraph_ids']}
+        for before, after in paragraph_order_conflicts(graph, [p['paragraph_id'] for p in outline['manuscript']]):
+            structural['issues'].append({'check_id': 'dependency_order',
+                'node_ids': [owners[before]['node_id'], owners[after]['node_id']],
+                'paragraph_ids': [before, after],
+                'section_ids': sorted({owners[before]['section_id'], owners[after]['section_id']}),
+                'location': 'manuscript', 'message': f'{after} precedes its explanatory prerequisite {before}',
+                'repair': 'Place the established proposition before the claim that uses it'})
+        structural['valid'] = not structural['issues']
     output, record = _call(host, 'compare', {'graph': graph, 'outline': outline,
         'sources': catalog, 'required_checks': list(SEMANTIC_CHECKS) if independent else [],
         'required_node_ids': _required_review_nodes(graph) if independent else {},
@@ -821,9 +887,7 @@ def affected_nodes(graph, changed_node_ids, *, context=None, changes=None):
     else:
         todo = [(node_id, None) for node_id in descendants]
     consumers = {}
-    for dep in graph.get('dependencies', []):
-        if dep.get('effect') == 'reference' or dep['relation'].strip().casefold() in {'related', 'alternative', 'alternative_under'}:
-            continue
+    for dep in _consuming_dependencies(graph):
         consumers.setdefault(dep['from'], []).append(dep)
     while todo:
         nid, action = todo.pop()
@@ -854,12 +918,6 @@ def affected_nodes(graph, changed_node_ids, *, context=None, changes=None):
                     target_action = dep.get('effect', action)
                     if action == 'authority' or action == 'review' and target_action in {'recalculate', 'regenerate'}:
                         target_action = 'authority'
-                actions = node_actions.setdefault(consumer, set())
-                if target_action not in actions:
-                    actions.add(target_action)
-                    affected.add(consumer)
-                    todo.append((consumer, target_action))
-                continue
             # A consumer's supporting subtree depends on the changed input.
             # Ancestor review invalidation alone does not invalidate siblings.
             branches = [consumer]
@@ -870,12 +928,20 @@ def affected_nodes(graph, changed_node_ids, *, context=None, changes=None):
                     continue
                 visited.add(other)
                 branches.extend(nodes[other].get('child_ids', []))
-                if other not in affected:
+                if typed:
+                    actions = node_actions.setdefault(other, set())
+                    if target_action not in actions:
+                        actions.add(target_action)
+                        affected.add(other)
+                        todo.append((other, target_action))
+                elif other not in affected:
                     affected.add(other)
                     todo.append((other, None))
     result = {'affected_node_ids': sorted(affected), 'descendant_node_ids': sorted(descendants),
             'affected_paragraph_ids': sorted({p for n in affected for p in nodes[n].get('paragraph_ids', [])}),
-            'affected_section_ids': sorted({nodes[n]['section_id'] for n in affected})}
+            'affected_section_ids': sorted({nodes[n]['section_id'] for n in affected}),
+            'affected_exhibit_ids': sorted({exhibit['exhibit_id'] for exhibit in graph.get('exhibits', [])
+                                            if affected.intersection(exhibit['node_ids'])})}
     if typed:
         result['node_actions'] = {node_id: sorted(actions) for node_id, actions in sorted(node_actions.items())}
         result['unresolved_conditions'] = sorted(unresolved, key=lambda row: (
@@ -909,10 +975,7 @@ def composition_context(graph, sources, node_ids):
         raise ArgumentError('Composition requires unique adopted node IDs')
     selected, pending = set(), list(node_ids)
     prerequisites = {nid: list(node['child_ids']) for nid, node in nodes.items()}
-    for dependency in graph['dependencies']:
-        if (dependency.get('effect') == 'reference' or
-                dependency['relation'].strip().casefold() in {'related', 'alternative', 'alternative_under'}):
-            continue
+    for dependency in _consuming_dependencies(graph):
         prerequisites[dependency['to']].append(dependency['from'])
     while pending:
         nid = pending.pop()

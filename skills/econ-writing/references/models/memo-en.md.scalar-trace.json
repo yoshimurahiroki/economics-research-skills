@@ -1,6 +1,6 @@
 {
-  "body_sha256": "49091518b570093465705178b952a90beaf60d22aeba0458af8a1d5dc6c2d785",
-  "final_sha256": "f2698f453959ffba274f3bb74865aac63d3549127e80b66cec2253cea97e8523",
+  "body_sha256": "5c0ece85418ac2937b9b9bc0eabca662e87c7120d78014d6ea66135e92cdfdfa",
+  "final_sha256": "0b3aeec9ebcd30dce4b677f56ab88e261bdf904fc9380a0a6bdead90fb909efa",
   "occurrences": [
     {
       "alias": "memo-en_md_n1",
@@ -131,44 +131,12 @@
       "value": "4"
     },
     {
-      "alias": "memo-en_md_n5",
-      "display": {
-        "format": ".0f",
-        "quantity": "memo-en_md_n5_constant"
-      },
-      "id": "memo-en_md_n5-5",
-      "outcome": "memo-en.md: **To:** Disability policy committee  **From:** Research team  **Decision requested:** Stop removing SSI recipients at the age-18 medical redetermination.",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "memo-en_md_n5_constant",
-      "rendered_unit": "",
-      "rendered_value": "18",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "memo-en.md: numeric occurrence 5"
-        }
-      ],
-      "target": {
-        "end": 644,
-        "quote": "18",
-        "start": 642
-      },
-      "unit": "presentation or bibliographic constant",
-      "unit_target": {
-        "end": 644,
-        "quote": "",
-        "start": 644
-      },
-      "value": "18"
-    },
-    {
       "alias": "memo-en_md_n6",
       "display": {
         "format": ".0f",
         "quantity": "memo-en_md_n6_constant"
       },
-      "id": "memo-en_md_n6-6",
+      "id": "memo-en_md_n6-5",
       "outcome": "memo-en.md: End removals at the age-18 redetermination and let benefits phase out through the existing earnings test, which terminates benefits once earnings exceed the substantial threshold ($1,310 a month for nonblind recipients in 2021). Each removal saves the government $8,100 over two decades and costs society $77,500.",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -182,15 +150,15 @@
         }
       ],
       "target": {
-        "end": 991,
+        "end": 820,
         "quote": "18",
-        "start": 989
+        "start": 818
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 991,
+        "end": 820,
         "quote": "",
-        "start": 991
+        "start": 820
       },
       "value": "18"
     },
@@ -201,7 +169,7 @@
         "prefix": "$",
         "quantity": "monthly_earnings_threshold"
       },
-      "id": "memo-en_md_n7-7",
+      "id": "memo-en_md_n7-6",
       "outcome": "monthly earnings threshold",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -215,15 +183,15 @@
         }
       ],
       "target": {
-        "end": 1151,
+        "end": 946,
         "quote": "$1,310",
-        "start": 1145
+        "start": 940
       },
       "unit": "dollars per month",
       "unit_target": {
-        "end": 1151,
+        "end": 946,
         "quote": "",
-        "start": 1151
+        "start": 946
       },
       "value": "1310"
     },
@@ -233,7 +201,7 @@
         "format": ".0f",
         "quantity": "memo-en_md_n8_constant"
       },
-      "id": "memo-en_md_n8-8",
+      "id": "memo-en_md_n8-7",
       "outcome": "memo-en.md: End removals at the age-18 redetermination and let benefits phase out through the existing earnings test, which terminates benefits once earnings exceed the substantial threshold ($1,310 a month for nonblind recipients in 2021). Each removal saves the government $8,100 over two decades and costs society $77,500.",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -247,15 +215,15 @@
         }
       ],
       "target": {
-        "end": 1191,
+        "end": 986,
         "quote": "2021",
-        "start": 1187
+        "start": 982
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 1191,
+        "end": 986,
         "quote": "",
-        "start": 1191
+        "start": 986
       },
       "value": "2021"
     },
@@ -266,7 +234,7 @@
         "prefix": "$",
         "quantity": "net_government_saving"
       },
-      "id": "memo-en_md_n9-9",
+      "id": "memo-en_md_n9-8",
       "outcome": "net_government_saving",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -280,15 +248,15 @@
         }
       ],
       "target": {
-        "end": 1234,
+        "end": 1028,
         "quote": "$8,100",
-        "start": 1228
+        "start": 1022
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 1234,
+        "end": 1028,
         "quote": "",
-        "start": 1234
+        "start": 1028
       },
       "value": "8100"
     },
@@ -299,7 +267,7 @@
         "prefix": "$",
         "quantity": "social_loss"
       },
-      "id": "memo-en_md_n10-10",
+      "id": "memo-en_md_n10-9",
       "outcome": "social_loss",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -313,15 +281,15 @@
         }
       ],
       "target": {
-        "end": 1277,
+        "end": 1071,
         "quote": "$77,500",
-        "start": 1270
+        "start": 1064
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 1277,
+        "end": 1071,
         "quote": "",
-        "start": 1277
+        "start": 1071
       },
       "value": "77500"
     },
@@ -331,7 +299,7 @@
         "format": ".0f",
         "quantity": "memo-en_md_n12_constant"
       },
-      "id": "memo-en_md_n12-11",
+      "id": "memo-en_md_n12-10",
       "outcome": "memo-en.md: 1. **Removal raises crime.** Youth removed at 18 face 20 percent more criminal charges over the next two decades (2.04 to 2.50 per person) and a 60 percent higher annual likelihood of incarceration (4.7 to 7.6 percent).",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -345,15 +313,15 @@
         }
       ],
       "target": {
-        "end": 2077,
+        "end": 1764,
         "quote": "18",
-        "start": 2075
+        "start": 1762
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2077,
+        "end": 1764,
         "quote": "",
-        "start": 2077
+        "start": 1764
       },
       "value": "18"
     },
@@ -364,7 +332,7 @@
         "quantity": "memo-en_md_n13_constant",
         "suffix": " percent"
       },
-      "id": "memo-en_md_n13-12",
+      "id": "memo-en_md_n13-11",
       "outcome": "memo-en.md: 1. **Removal raises crime.** Youth removed at 18 face 20 percent more criminal charges over the next two decades (2.04 to 2.50 per person) and a 60 percent higher annual likelihood of incarceration (4.7 to 7.6 percent).",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -378,15 +346,15 @@
         }
       ],
       "target": {
-        "end": 2093,
+        "end": 1780,
         "quote": "20 percent",
-        "start": 2083
+        "start": 1770
       },
       "unit": "percent",
       "unit_target": {
-        "end": 2093,
+        "end": 1780,
         "quote": " percent",
-        "start": 2085
+        "start": 1772
       },
       "value": "20"
     },
@@ -396,7 +364,7 @@
         "format": ".2f",
         "quantity": "charges_kept"
       },
-      "id": "memo-en_md_n14-13",
+      "id": "memo-en_md_n14-12",
       "outcome": "charges kept",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -410,15 +378,15 @@
         }
       ],
       "target": {
-        "end": 2147,
+        "end": 1834,
         "quote": "2.04",
-        "start": 2143
+        "start": 1830
       },
       "unit": "charges per person",
       "unit_target": {
-        "end": 2147,
+        "end": 1834,
         "quote": "",
-        "start": 2147
+        "start": 1834
       },
       "value": "2.04"
     },
@@ -428,7 +396,7 @@
         "format": ".2f",
         "quantity": "charges_removed"
       },
-      "id": "memo-en_md_n15-14",
+      "id": "memo-en_md_n15-13",
       "outcome": "charges removed",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -442,15 +410,15 @@
         }
       ],
       "target": {
-        "end": 2155,
+        "end": 1842,
         "quote": "2.50",
-        "start": 2151
+        "start": 1838
       },
       "unit": "charges per person",
       "unit_target": {
-        "end": 2155,
+        "end": 1842,
         "quote": "",
-        "start": 2155
+        "start": 1842
       },
       "value": "2.50"
     },
@@ -461,7 +429,7 @@
         "quantity": "memo-en_md_n16_constant",
         "suffix": " percent"
       },
-      "id": "memo-en_md_n16-15",
+      "id": "memo-en_md_n16-14",
       "outcome": "memo-en.md: 1. **Removal raises crime.** Youth removed at 18 face 20 percent more criminal charges over the next two decades (2.04 to 2.50 per person) and a 60 percent higher annual likelihood of incarceration (4.7 to 7.6 percent).",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -475,15 +443,15 @@
         }
       ],
       "target": {
-        "end": 2184,
+        "end": 1871,
         "quote": "60 percent",
-        "start": 2174
+        "start": 1861
       },
       "unit": "percent",
       "unit_target": {
-        "end": 2184,
+        "end": 1871,
         "quote": " percent",
-        "start": 2176
+        "start": 1863
       },
       "value": "60"
     },
@@ -493,7 +461,7 @@
         "format": ".1f",
         "quantity": "incarceration_kept"
       },
-      "id": "memo-en_md_n17-16",
+      "id": "memo-en_md_n17-15",
       "outcome": "incarceration kept",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -507,15 +475,15 @@
         }
       ],
       "target": {
-        "end": 2231,
+        "end": 1918,
         "quote": "4.7",
-        "start": 2228
+        "start": 1915
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 2231,
+        "end": 1918,
         "quote": "",
-        "start": 2231
+        "start": 1918
       },
       "value": "4.7"
     },
@@ -526,7 +494,7 @@
         "quantity": "incarceration_removed",
         "suffix": " percent"
       },
-      "id": "memo-en_md_n18-17",
+      "id": "memo-en_md_n18-16",
       "outcome": "incarceration removed",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -540,15 +508,15 @@
         }
       ],
       "target": {
-        "end": 2246,
+        "end": 1933,
         "quote": "7.6 percent",
-        "start": 2235
+        "start": 1922
       },
       "unit": "percent per year",
       "unit_target": {
-        "end": 2246,
+        "end": 1933,
         "quote": " percent",
-        "start": 2238
+        "start": 1925
       },
       "value": "7.6"
     },
@@ -559,7 +527,7 @@
         "quantity": "illicit_income_charge_change",
         "suffix": " percentage points"
       },
-      "id": "memo-en_md_n20-18",
+      "id": "memo-en_md_n20-17",
       "outcome": "illicit income charge change",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -573,15 +541,15 @@
         }
       ],
       "target": {
-        "end": 2397,
+        "end": 2101,
         "quote": "9.3 percentage points",
-        "start": 2376
+        "start": 2080
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 2397,
+        "end": 2101,
         "quote": " percentage points",
-        "start": 2379
+        "start": 2083
       },
       "value": "9.3"
     },
@@ -592,7 +560,7 @@
         "quantity": "steady_employment_change",
         "suffix": " points"
       },
-      "id": "memo-en_md_n21-19",
+      "id": "memo-en_md_n21-18",
       "outcome": "steady employment change",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -606,50 +574,82 @@
         }
       ],
       "target": {
-        "end": 2455,
+        "end": 2159,
         "quote": "4.4 points",
-        "start": 2445
+        "start": 2149
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 2455,
+        "end": 2159,
         "quote": " points",
-        "start": 2448
+        "start": 2152
       },
       "value": "4.4"
     },
     {
-      "alias": "memo-en_md_n23",
+      "alias": "memo-en_md_n25",
       "display": {
-        "format": ".1f",
-        "quantity": "late_income_crime_gap",
-        "suffix": " points"
+        "format": ".0f",
+        "quantity": "memo-en_md_n25_constant"
       },
-      "id": "memo-en_md_n23-20",
-      "outcome": "late income crime gap",
+      "id": "memo-en_md_n25-19",
+      "outcome": "memo-en.md: 3. **The damage lasts.** Twenty years on, the gap in income-generating charges is wider (5.7 points) than in the first five years (3.6 points), while the gap in benefit receipt has shrunk from 45 to 14 points.",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
-      "quantity_id": "late_income_crime_gap",
-      "rendered_unit": " points",
-      "rendered_value": "5.7",
+      "quantity_id": "memo-en_md_n25_constant",
+      "rendered_unit": "",
+      "rendered_value": "45",
       "sources": [
         {
           "document_id": "f9279ba29dff",
-          "locator": "meeting-en.md: | 2007–2012 | 14 points | 5.7 points |"
+          "locator": "memo-en.md: numeric occurrence 25"
         }
       ],
       "target": {
-        "end": 2554,
-        "quote": "5.7 points",
-        "start": 2544
+        "end": 2211,
+        "quote": "45",
+        "start": 2209
+      },
+      "unit": "presentation or bibliographic constant",
+      "unit_target": {
+        "end": 2211,
+        "quote": "",
+        "start": 2211
+      },
+      "value": "45"
+    },
+    {
+      "alias": "memo-en_md_n26",
+      "display": {
+        "format": ".0f",
+        "quantity": "memo-en_md_n26_constant",
+        "suffix": " points"
+      },
+      "id": "memo-en_md_n26-20",
+      "outcome": "memo-en.md: 3. **The damage lasts.** Twenty years on, the gap in income-generating charges is wider (5.7 points) than in the first five years (3.6 points), while the gap in benefit receipt has shrunk from 45 to 14 points.",
+      "period": "1997–2017",
+      "population": "Youth removed from SSI at age 18",
+      "quantity_id": "memo-en_md_n26_constant",
+      "rendered_unit": " points",
+      "rendered_value": "14",
+      "sources": [
+        {
+          "document_id": "f9279ba29dff",
+          "locator": "memo-en.md: numeric occurrence 26"
+        }
+      ],
+      "target": {
+        "end": 2224,
+        "quote": "14 points",
+        "start": 2215
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 2554,
+        "end": 2224,
         "quote": " points",
-        "start": 2547
+        "start": 2217
       },
-      "value": "5.7"
+      "value": "14"
     },
     {
       "alias": "memo-en_md_n24",
@@ -672,82 +672,50 @@
         }
       ],
       "target": {
-        "end": 2596,
+        "end": 2286,
         "quote": "3.6 points",
-        "start": 2586
+        "start": 2276
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 2596,
+        "end": 2286,
         "quote": " points",
-        "start": 2589
+        "start": 2279
       },
       "value": "3.6"
     },
     {
-      "alias": "memo-en_md_n25",
+      "alias": "memo-en_md_n23",
       "display": {
-        "format": ".0f",
-        "quantity": "memo-en_md_n25_constant"
-      },
-      "id": "memo-en_md_n25-22",
-      "outcome": "memo-en.md: 3. **The damage lasts.** Twenty years on, the gap in income-generating charges is wider (5.7 points) than in the first five years (3.6 points), while the gap in benefit receipt has shrunk from 45 to 14 points.",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "memo-en_md_n25_constant",
-      "rendered_unit": "",
-      "rendered_value": "45",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "memo-en.md: numeric occurrence 25"
-        }
-      ],
-      "target": {
-        "end": 2650,
-        "quote": "45",
-        "start": 2648
-      },
-      "unit": "presentation or bibliographic constant",
-      "unit_target": {
-        "end": 2650,
-        "quote": "",
-        "start": 2650
-      },
-      "value": "45"
-    },
-    {
-      "alias": "memo-en_md_n26",
-      "display": {
-        "format": ".0f",
-        "quantity": "memo-en_md_n26_constant",
+        "format": ".1f",
+        "quantity": "late_income_crime_gap",
         "suffix": " points"
       },
-      "id": "memo-en_md_n26-23",
-      "outcome": "memo-en.md: 3. **The damage lasts.** Twenty years on, the gap in income-generating charges is wider (5.7 points) than in the first five years (3.6 points), while the gap in benefit receipt has shrunk from 45 to 14 points.",
+      "id": "memo-en_md_n23-22",
+      "outcome": "late income crime gap",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
-      "quantity_id": "memo-en_md_n26_constant",
+      "quantity_id": "late_income_crime_gap",
       "rendered_unit": " points",
-      "rendered_value": "14",
+      "rendered_value": "5.7",
       "sources": [
         {
           "document_id": "f9279ba29dff",
-          "locator": "memo-en.md: numeric occurrence 26"
+          "locator": "meeting-en.md: | 2007–2012 | 14 points | 5.7 points |"
         }
       ],
       "target": {
-        "end": 2663,
-        "quote": "14 points",
-        "start": 2654
+        "end": 2324,
+        "quote": "5.7 points",
+        "start": 2314
       },
       "unit": "percentage points",
       "unit_target": {
-        "end": 2663,
+        "end": 2324,
         "quote": " points",
-        "start": 2656
+        "start": 2317
       },
-      "value": "14"
+      "value": "5.7"
     },
     {
       "alias": "memo-en_md_n27",
@@ -755,7 +723,7 @@
         "format": ".0f",
         "quantity": "memo-en_md_n27_constant"
       },
-      "id": "memo-en_md_n27-24",
+      "id": "memo-en_md_n27-23",
       "outcome": "memo-en.md: ## Fiscal ledger per removal, 1997–2017",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -769,15 +737,15 @@
         }
       ],
       "target": {
-        "end": 2700,
+        "end": 2377,
         "quote": "1997",
-        "start": 2696
+        "start": 2373
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2700,
+        "end": 2377,
         "quote": "",
-        "start": 2700
+        "start": 2377
       },
       "value": "1997"
     },
@@ -787,7 +755,7 @@
         "format": ".0f",
         "quantity": "memo-en_md_n28_constant"
       },
-      "id": "memo-en_md_n28-25",
+      "id": "memo-en_md_n28-24",
       "outcome": "memo-en.md: ## Fiscal ledger per removal, 1997–2017",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -801,15 +769,15 @@
         }
       ],
       "target": {
-        "end": 2705,
+        "end": 2382,
         "quote": "2017",
-        "start": 2701
+        "start": 2378
       },
       "unit": "presentation or bibliographic constant",
       "unit_target": {
-        "end": 2705,
+        "end": 2382,
         "quote": "",
-        "start": 2705
+        "start": 2382
       },
       "value": "2017"
     },
@@ -820,7 +788,7 @@
         "prefix": "$",
         "quantity": "ssi_saving"
       },
-      "id": "memo-en_md_n29-26",
+      "id": "memo-en_md_n29-25",
       "outcome": "ssi saving",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -834,15 +802,15 @@
         }
       ],
       "target": {
-        "end": 3238,
+        "end": 2915,
         "quote": "$37,700",
-        "start": 3231
+        "start": 2908
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3238,
+        "end": 2915,
         "quote": "",
-        "start": 3238
+        "start": 2915
       },
       "value": "37700"
     },
@@ -853,7 +821,7 @@
         "prefix": "$",
         "quantity": "medicaid_saving"
       },
-      "id": "memo-en_md_n30-27",
+      "id": "memo-en_md_n30-26",
       "outcome": "medicaid saving",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -867,15 +835,15 @@
         }
       ],
       "target": {
-        "end": 3268,
+        "end": 2945,
         "quote": "$8,400",
-        "start": 3262
+        "start": 2939
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3268,
+        "end": 2945,
         "quote": "",
-        "start": 3268
+        "start": 2945
       },
       "value": "8400"
     },
@@ -886,7 +854,7 @@
         "prefix": "$",
         "quantity": "tax_gain"
       },
-      "id": "memo-en_md_n31-28",
+      "id": "memo-en_md_n31-27",
       "outcome": "tax gain",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -900,15 +868,15 @@
         }
       ],
       "target": {
-        "end": 3299,
+        "end": 2976,
         "quote": "$3,000",
-        "start": 3293
+        "start": 2970
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3299,
+        "end": 2976,
         "quote": "",
-        "start": 3299
+        "start": 2976
       },
       "value": "3000"
     },
@@ -919,7 +887,7 @@
         "prefix": "$",
         "quantity": "gross_saving"
       },
-      "id": "memo-en_md_n32-29",
+      "id": "memo-en_md_n32-28",
       "outcome": "gross_saving",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -933,15 +901,15 @@
         }
       ],
       "target": {
-        "end": 3333,
+        "end": 3010,
         "quote": "$49,100",
-        "start": 3326
+        "start": 3003
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3333,
+        "end": 3010,
         "quote": "",
-        "start": 3333
+        "start": 3010
       },
       "value": "49100"
     },
@@ -952,7 +920,7 @@
         "prefix": "$",
         "quantity": "police_court_cost"
       },
-      "id": "memo-en_md_n33-30",
+      "id": "memo-en_md_n33-29",
       "outcome": "police court cost",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -966,15 +934,15 @@
         }
       ],
       "target": {
-        "end": 3373,
+        "end": 3050,
         "quote": "$10,800",
-        "start": 3366
+        "start": 3043
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3373,
+        "end": 3050,
         "quote": "",
-        "start": 3373
+        "start": 3050
       },
       "value": "10800"
     },
@@ -985,7 +953,7 @@
         "prefix": "$",
         "quantity": "incarceration_cost"
       },
-      "id": "memo-en_md_n34-31",
+      "id": "memo-en_md_n34-30",
       "outcome": "incarceration cost",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -999,15 +967,15 @@
         }
       ],
       "target": {
-        "end": 3408,
+        "end": 3085,
         "quote": "$30,200",
-        "start": 3401
+        "start": 3078
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3408,
+        "end": 3085,
         "quote": "",
-        "start": 3408
+        "start": 3085
       },
       "value": "30200"
     },
@@ -1018,7 +986,7 @@
         "prefix": "$",
         "quantity": "net_government_saving"
       },
-      "id": "memo-en_md_n35-32",
+      "id": "memo-en_md_n35-31",
       "outcome": "net_government_saving",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1032,15 +1000,15 @@
         }
       ],
       "target": {
-        "end": 3445,
+        "end": 3122,
         "quote": "$8,100",
-        "start": 3439
+        "start": 3116
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3445,
+        "end": 3122,
         "quote": "",
-        "start": 3445
+        "start": 3122
       },
       "value": "8100"
     },
@@ -1051,7 +1019,7 @@
         "prefix": "$",
         "quantity": "victim_cost"
       },
-      "id": "memo-en_md_n36-33",
+      "id": "memo-en_md_n36-32",
       "outcome": "victim cost",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1065,15 +1033,15 @@
         }
       ],
       "target": {
-        "end": 3475,
+        "end": 3152,
         "quote": "$85,600",
-        "start": 3468
+        "start": 3145
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3475,
+        "end": 3152,
         "quote": "",
-        "start": 3475
+        "start": 3152
       },
       "value": "85600"
     },
@@ -1084,7 +1052,7 @@
         "prefix": "$",
         "quantity": "social_loss"
       },
-      "id": "memo-en_md_n37-34",
+      "id": "memo-en_md_n37-33",
       "outcome": "social_loss",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1098,15 +1066,15 @@
         }
       ],
       "target": {
-        "end": 3511,
+        "end": 3188,
         "quote": "$77,500",
-        "start": 3504
+        "start": 3181
       },
       "unit": "dollars per removal",
       "unit_target": {
-        "end": 3511,
+        "end": 3188,
         "quote": "",
-        "start": 3511
+        "start": 3188
       },
       "value": "77500"
     },
@@ -1116,7 +1084,7 @@
         "format": ".1f",
         "quantity": "mvpf"
       },
-      "id": "memo-en_md_n38-35",
+      "id": "memo-en_md_n38-34",
       "outcome": "mvpf",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1130,15 +1098,15 @@
         }
       ],
       "target": {
-        "end": 3941,
+        "end": 3618,
         "quote": "5.6",
-        "start": 3938
+        "start": 3615
       },
       "unit": "dollars per net public dollar",
       "unit_target": {
-        "end": 3941,
+        "end": 3618,
         "quote": "",
-        "start": 3941
+        "start": 3618
       },
       "value": "5.60"
     },
@@ -1149,7 +1117,7 @@
         "prefix": "$",
         "quantity": "mvpf"
       },
-      "id": "memo-en_md_n39-36",
+      "id": "memo-en_md_n39-35",
       "outcome": "mvpf",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1163,15 +1131,15 @@
         }
       ],
       "target": {
-        "end": 3992,
+        "end": 3669,
         "quote": "$5.60",
-        "start": 3987
+        "start": 3664
       },
       "unit": "dollars per net public dollar",
       "unit_target": {
-        "end": 3992,
+        "end": 3669,
         "quote": "",
-        "start": 3992
+        "start": 3669
       },
       "value": "5.60"
     },
@@ -1181,7 +1149,7 @@
         "format": ".1f",
         "quantity": "mvpf_with_victims"
       },
-      "id": "memo-en_md_n40-37",
+      "id": "memo-en_md_n40-36",
       "outcome": "mvpf with victims",
       "period": "1997–2017",
       "population": "Youth removed from SSI at age 18",
@@ -1195,15 +1163,15 @@
         }
       ],
       "target": {
-        "end": 4048,
+        "end": 3725,
         "quote": "16.1",
-        "start": 4044
+        "start": 3721
       },
       "unit": "dollars per net public dollar",
       "unit_target": {
-        "end": 4048,
+        "end": 3725,
         "quote": "",
-        "start": 4048
+        "start": 3725
       },
       "value": "16.1"
     }
@@ -1591,23 +1559,6 @@
       "unit": "presentation or bibliographic constant",
       "value": "4"
     },
-    "memo-en_md_n5_constant": {
-      "formula": null,
-      "input_ids": [],
-      "label": "memo-en.md: **To:** Disability policy committee  **From:** Research team  **Decision requested:** Stop removing SSI recipients at the age-18 medical redetermination.",
-      "outcome": "memo-en.md: **To:** Disability policy committee  **From:** Research team  **Decision requested:** Stop removing SSI recipients at the age-18 medical redetermination.",
-      "period": "1997–2017",
-      "population": "Youth removed from SSI at age 18",
-      "quantity_id": "memo-en_md_n5_constant",
-      "sources": [
-        {
-          "document_id": "f9279ba29dff",
-          "locator": "memo-en.md: numeric occurrence 5"
-        }
-      ],
-      "unit": "presentation or bibliographic constant",
-      "value": "18"
-    },
     "memo-en_md_n6_constant": {
       "formula": null,
       "input_ids": [],
@@ -1822,9 +1773,9 @@
   "schema": "ers-scalar-trace-v1",
   "specification": {
     "path": "skills/econ-writing/references/models/quantities.json",
-    "sha256": "a16a4efc555f9e28263a432cd0d731b6a232cefcbc7a7dd4d31c5ff552fb1a57"
+    "sha256": "3d680a8708d09ee596eda7affb76e1e9614f6d1de598d7f06543154a186e9166"
   },
   "template": {
-    "sha256": "aa6d6ec4d949c364417723dbd05fe12ea29aba0ef51e6eeabe6b25d6d2bcdee6"
+    "sha256": "a85876adff55ff5d56977dbba3bb3de032b3e4aaa34405e57dc1abfcf1fb85af"
   }
 }

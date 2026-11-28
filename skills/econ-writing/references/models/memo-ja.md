@@ -6,33 +6,21 @@
 
 <!-- ers-structure {"genre":"memo","research_type":"general","language":"ja","format":"markdown","exhibit_ids":["fiscal_ledger"],"storyline_id":"ssi_removal"} -->
 
-## 求める決定
-
-<!-- ers-slot {"slot":"decision_requested","primary_message_id":"decision_requested","message_role":"management_decision","exhibit_ids":[],"quantities":[]} -->
-
-18歳時の医学的再審査による補足的保障所得（SSI）の打ち切りを止める．
-
 ## 提言
 
-<!-- ers-slot {"slot":"recommendation","primary_message_id":"recommendation","message_role":"answer","exhibit_ids":[],"quantities":[{"id":"monthly_earnings_threshold","role":"main"},{"id":"net_government_saving","role":"summary"},{"id":"social_loss","role":"summary"}]} -->
+<!-- ers-slot {"slot":"recommendation","primary_message_id":"recommendation","message_role":"answer","supporting_slots":["decision_requested"],"exhibit_ids":[],"quantities":[{"id":"monthly_earnings_threshold","role":"main"},{"id":"net_government_saving","role":"summary"},{"id":"social_loss","role":"summary"}]} -->
 
-18歳時の再審査による打ち切りを廃止し，給付の終了は既存の所得基準に委ねる．所得が基準額（2021年に視覚障害者以外で月1,310ドル）を超えた時点で給付は終わる．打ち切り1件あたり，政府の節約は20年間で8,100ドルであり，社会は77,500ドルを失う．
+18歳時の医学的再審査で補足的保障所得（SSI）を打ち切る制度を廃止し，給付の終了は既存の所得基準に委ねる．所得が基準額（2021年に視覚障害者以外で月1,310ドル）を超えると給付は終わる．打ち切り1件で政府は20年間に8,100ドルを節約するが，社会全体では77,500ドルの損失となる．
 
-## 比較対象
+## 犯罪・就労への影響
 
-<!-- ers-slot {"slot":"comparison","primary_message_id":"comparison","message_role":"comparison","exhibit_ids":[],"quantities":[]} -->
+<!-- ers-slot {"slot":"evidence","primary_message_id":"evidence","message_role":"estimate","supporting_slots":["comparison"],"exhibit_ids":[],"quantities":[{"id":"charges_kept","role":"main"},{"id":"charges_removed","role":"main"},{"id":"incarceration_kept","role":"main"},{"id":"incarceration_removed","role":"main"},{"id":"illicit_income_charge_change","role":"main"},{"id":"steady_employment_change","role":"main"},{"id":"late_income_crime_gap","role":"main"},{"id":"early_income_crime_gap","role":"main"}]} -->
 
-誕生日の境界の直前と直後に成人基準の再審査を割り当てられた若者を比較する．
+推定では，誕生日の境界をはさんで2群，すなわち成人基準の再審査を受けた群と受給を続けた群を比較する．18歳で打ち切られた若者の刑事訴追は以後20年間で20%増え（1人2.04件から2.50件），年間の収監確率は60%上がる（4.7%から7.6%）．
 
-## 根拠
+犯罪と就労では，前者の反応の方が大きい．打ち切りは，所得目的の違法行為で訴追される確率を9.3%ポイント，最低賃金水準の安定就労に就く確率を4.4%ポイント高める．
 
-<!-- ers-slot {"slot":"evidence","primary_message_id":"evidence","message_role":"estimate","exhibit_ids":[],"quantities":[{"id":"charges_kept","role":"main"},{"id":"charges_removed","role":"main"},{"id":"incarceration_kept","role":"main"},{"id":"incarceration_removed","role":"main"},{"id":"illicit_income_charge_change","role":"main"},{"id":"steady_employment_change","role":"main"},{"id":"late_income_crime_gap","role":"main"},{"id":"early_income_crime_gap","role":"main"}]} -->
-
-**打ち切りは犯罪を増やす．** 18歳で打ち切られた若者の刑事訴追は以後20年間で20%増え（1人2.04件から2.50件），年間の収監確率は60%上がる（4.7%から7.6%）．
-
-**失った所得を補う手段では犯罪が就労を上回る．** 打ち切りは，所得目的の違法行為で訴追される確率を9.3%ポイント，最低賃金水準の安定就労に就く確率を4.4%ポイント高める．
-
-**損害は長く続く．** 20年後の所得目的の訴追確率の差（5.7%ポイント）は，最初の5年間（3.6%ポイント）より大きい．同じ期間に，受給率の差は45%ポイントから14%ポイントへ縮んでいる．
+最初の5年間と20年後を比べると，受給率の差は45%ポイントから14%ポイントへ縮み，所得目的の訴追確率の差は3.6%ポイントから5.7%ポイントへ拡大した．
 
 ## 打ち切り1件あたりの財政収支（1997–2017年）
 

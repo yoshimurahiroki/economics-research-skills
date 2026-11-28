@@ -2107,15 +2107,33 @@ def labeled_lines(draft, *, signed=False):
     return lines
 
 
+def claim_reason(claim, reason, *, separator=None):
+    if separator is None:
+        separator = '' if claim.rstrip('*_').endswith(('。', '．', '！', '？')) else ' '
+    return claim + separator + reason
+
+
+def result_blocks(draft, *, signed=False, bullets=False):
+    """Keep a result's explanation with its validated quantity and comparison."""
+    blocks = []
+    for row, line in zip(draft_results(draft), labeled_lines(draft, signed=signed)):
+        if 'reason' in row:
+            reason, = draft_fields(row, 'reason')
+            line = claim_reason(line, reason, separator='  \n  ' if bullets else '  \n')
+        blocks.append(f'- {line}' if bullets else line)
+    return blocks
+
+
 def labeled_body(draft):
-    paragraphs = labeled_lines(draft)
+    paragraphs = result_blocks(draft)
     if 'recommendation' in draft:
         label, action = draft_fields(draft['recommendation'], 'label', 'action')
         paragraphs.append(f'{label} — {action}')
     reason = draft.get('reason', '')
     if not isinstance(reason, str):
         raise ValueError('Supply reason as text.')
-    if 'recommendation' in draft and not reason.strip():
+    if ('recommendation' in draft and not reason.strip()
+            and not all('reason' in row for row in draft_results(draft))):
         raise ValueError('Supply the reason for the recommendation.')
     if reason.strip():
         paragraphs.append(reason.strip())
@@ -2124,20 +2142,22 @@ def labeled_body(draft):
 
 def referee_body(draft):
     finding, evidence, decision, implication = draft_fields(draft, 'finding', 'evidence', 'decision', 'implication')
-    return '\n\n'.join((f'{finding} {evidence}', *labeled_lines(draft), f'Editorial decision — {decision}', implication))
+    return '\n\n'.join((claim_reason(finding, evidence), *result_blocks(draft),
+                        f'Editorial decision — {decision}', implication))
 
 
 def brief_body(draft):
     decision, = draft_fields(draft, 'decision')
-    reason = draft.get('reason')
-    if not isinstance(reason, str) or not reason.strip():
-        raise ValueError('Supply reason as nonempty Markdown text.')
+    results = '\n'.join(result_blocks(draft, signed=True, bullets=True))
+    reason = draft.get('reason', '')
+    if not isinstance(reason, str) or (not reason.strip()
+                                       and not all('reason' in row for row in draft_results(draft))):
+        raise ValueError('Supply reason as nonempty Markdown text or a reason for each result.')
     implementation = draft.get('implementation')
     if not isinstance(implementation, str) or not implementation.strip():
         raise ValueError('Supply implementation as nonempty Markdown text.')
-    results = '\n'.join(f'- {line}' for line in labeled_lines(draft, signed=True))
-    return '\n\n'.join(('## Page 1 | Decision', decision, results, reason.strip(), '---',
-                        '## Page 2 | Implementation', implementation.strip()))
+    return '\n\n'.join(part for part in ('## Page 1 | Decision', decision, results, reason.strip(), '---',
+                                         '## Page 2 | Implementation', implementation.strip()) if part)
 
 
 def decision_reply_body(draft):
@@ -2148,11 +2168,7 @@ def decision_reply_body(draft):
     if effect.count('{change}') != 1:
         raise ValueError('Place {change} once in the effect sentence.')
     effect = effect.replace('{change}', change)
-    paragraphs = []
-    for claim, reason in ((decision, mechanism), (effect, derivation)):
-        separator = '' if claim.rstrip('*_').endswith(('。', '．', '！', '？')) else ' '
-        paragraphs.append(claim + separator + reason)
-    return '\n\n'.join(paragraphs)
+    return '\n\n'.join((claim_reason(decision, mechanism), claim_reason(effect, derivation)))
 
 
 def table_body(draft):

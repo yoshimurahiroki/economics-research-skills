@@ -1,6 +1,6 @@
 # Economics research entry
 
-Maximize economic impact through the weakest sufficient premises, strongest derived conclusion and completed answer under ECONOMIST. All work runs sequentially.
+Maximize economic impact through the weakest sufficient premises, strongest derived conclusion and completed answer under ECONOMIST. Run independent work concurrently under [TEAM](runtime/TEAM.md), respecting result dependencies, write scopes and available capacity.
 
 The hook role is `ERS_HARNESS_ROLE` or `.codex/harness-role`: **coordinator** handles authorized harness work directly; **research** follows the procedure below.
 

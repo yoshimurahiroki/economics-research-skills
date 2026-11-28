@@ -553,7 +553,7 @@ def _state_io():
     return module
 
 
-def validate_blueprint(blueprint, sources=None):
+def validate_blueprint(blueprint, sources=None, *, current_order=True):
     _texts(blueprint, ('version', 'purpose', 'reader', 'central_question', 'central_answer', 'contribution'), 'blueprint')
     _fields(blueprint, ('schema_version', 'completion_conditions', 'argument_structure', 'sections',
                         'paragraphs', 'definitions', 'quantities', 'conditions', 'writing_rules', 'prohibited_rules'), 'blueprint')
@@ -572,8 +572,6 @@ def validate_blueprint(blueprint, sources=None):
         require(pid not in ids and paragraph['section_id'] in sections, 'paragraph id or section differs')
         require(isinstance(paragraph['depends_on'], list) and isinstance(paragraph['source_ids'], list), 'paragraph dependencies must be lists')
         ids.add(pid)
-    deps = {p['paragraph_id']: p['depends_on'] for p in blueprint['paragraphs']}
-    _layers(deps)
     graph = blueprint['argument_structure']
     checked = _argument_io().validate_argument(graph, sources)
     require(checked['valid'], 'blueprint argument is invalid: ' + '; '.join(r['message'] for r in checked['issues']))
@@ -590,6 +588,12 @@ def validate_blueprint(blueprint, sources=None):
         node = owners[paragraph['paragraph_id']]
         require(node['claim'] == paragraph['central_proposition'] and node['section_id'] == paragraph['section_id'],
                 'blueprint paragraph differs from its argument node')
+    if current_order:
+        _validate_storyline_order(blueprint)
+    else:
+        # Archived plans retain the structural contract under which they were
+        # accepted. Resuming a draft uses the current order before dispatch.
+        _layers({p['paragraph_id']: p['depends_on'] for p in blueprint['paragraphs']})
     if 'requirements' in blueprint:
         brief = _verify_version(blueprint['requirements'])
         validate_brief(brief, sources)
@@ -599,12 +603,30 @@ def validate_blueprint(blueprint, sources=None):
     return content_hash({k: v for k, v in blueprint.items() if k != 'sha256'})
 
 
+def _paragraph_dependencies(blueprint):
+    projected = _argument_io().paragraph_dependencies(blueprint['argument_structure'])
+    return {p['paragraph_id']: list(dict.fromkeys(p['depends_on'] + projected[p['paragraph_id']]))
+            for p in blueprint['paragraphs']}
+
+
+def _validate_storyline_order(blueprint):
+    # The adopted claim sequence governs the document, rather than the order
+    # of separate headings or an independently entered dependency list.
+    deps = _paragraph_dependencies(blueprint)
+    _layers(deps)
+    positions = {pid: index for index, pid in enumerate(deps)}
+    for pid, predecessors in deps.items():
+        for predecessor in predecessors:
+            require(positions[predecessor] < positions[pid],
+                    f'{pid} precedes its explanatory prerequisite {predecessor}')
+
+
 def _layers(dependencies):
     ids = set(dependencies)
     require(all(set(values) <= ids for values in dependencies.values()), 'dependency target absent')
     pending, done, layers = set(ids), set(), []
     while pending:
-        ready = sorted(key for key in pending if set(dependencies[key]) <= done)
+        ready = [key for key in dependencies if key in pending and set(dependencies[key]) <= done]
         require(bool(ready), 'paragraph dependency cycle')
         layers.append(ready)
         done.update(ready)
@@ -710,11 +732,15 @@ def generate_blueprint(brief, sources, rules, host, observe, *, execution_kind='
     sources = normalize_sources(sources, research_results=brief.get('research_results'))
     validate_brief(brief, sources)
     contract = seal_requirements(brief, sources) if any(key in brief for key in BRIEF_FIELDS) else None
-    payload = {'brief': brief, 'sources': sources}
+    payload = {'brief': brief, 'sources': sources,
+        'design_instruction': ('Use the adopted W1–W2/G1 storyline. Select the ordered paragraph claims from the '
+            'reader’s question and adopted result before assigning section headings. Identify the question raised '
+            'by the preceding claim and the proposition answering it; bind explanatory prerequisites through the '
+            'existing argument dependencies. Preserve saved results, conditions and quantities.')}
     if contract is not None:
         payload['requirements'] = contract
         payload['audience_review'] = audience_review(contract)
-        payload['design_instruction'] = ('Bind each paragraph to its content requirement IDs, predecessor relation, '
+        payload['design_instruction'] += (' Bind each paragraph to its content requirement IDs, predecessor relation, '
             'scope_ids and audience_fields. Assign required scope notes to specific paragraphs. '
             'Use source-backed definitions only; preserve estimand, certainty and author voice. '
             'Do not turn outlet constraints, private notes or unverifiable facts into evidence or prose.')
@@ -738,10 +764,13 @@ def generate_specifications(blueprint, sources, rules, host, observe, *, request
                             completed_run=None, paragraph_ids=(), brief=None):
     sources = normalize_sources(sources, research_results=brief.get('research_results') if brief is not None else None)
     blueprint = seal_blueprint(blueprint, sources)
-    payload = {'blueprint': blueprint, 'sources': sources, 'original_request': request, 'authority': authority}
+    payload = {'blueprint': blueprint, 'sources': sources, 'original_request': request, 'authority': authority,
+        'design_instruction': ('Specify the paragraphs in the adopted claim order. In the existing relationships '
+            'and logical_structure, explain what the earlier claim establishes, the question it raises and the '
+            'next proposition and evidence. Use the current adopted claims, quantities and exhibits.')}
     if 'requirements' in blueprint:
         payload['audience_review'] = audience_review(blueprint['requirements'])
-        payload['design_instruction'] = ('Keep the adopted scientific scope and claims; explain necessary boundaries '
+        payload['design_instruction'] += (' Keep the adopted scientific scope and claims; explain necessary boundaries '
             'in scope_note_paragraph_ids. Do not use private notes or outlet constraints as evidence.')
     if brief is not None:
         validate_brief(brief, sources)
@@ -905,7 +934,8 @@ def _design_versions(state):
     versions = list(state.get('design_history', [])) + [_current_design(state)]
     for row in versions:
         require(row['sha256'] == content_hash({k: v for k, v in row.items() if k != 'sha256'}), 'design history hash differs')
-        require(row['blueprint']['sha256'] == validate_blueprint(row['blueprint']), 'historical blueprint differs')
+        require(row['blueprint']['sha256'] == validate_blueprint(row['blueprint'], current_order=False),
+                'historical blueprint differs')
         for pid, spec in row['specifications'].items():
             require(pid == spec['paragraph_id'], 'historical specification identity differs')
             validate_specification(spec, row['blueprint'])
@@ -2088,6 +2118,12 @@ class ParagraphRun:
     def _bp(self, pid):
         return next(p for p in self.state['blueprint']['paragraphs'] if p['paragraph_id'] == pid)
 
+    def _paragraph_ids(self):
+        return [p['paragraph_id'] for p in self.state['blueprint']['paragraphs']]
+
+    def _prerequisites(self, pid):
+        return _paragraph_dependencies(self.state['blueprint'])[pid]
+
     def review_argument(self, host, observe):
         self._active()
         argument = _argument_io()
@@ -2120,7 +2156,7 @@ class ParagraphRun:
                    'blueprint_sha256': self.state['blueprint']['sha256'], 'rules_sha256': self.state['rules_sha256'],
                    'request_sha256': self.state['request_sha256'],
                    'sources': {key: self.state['sources'][key]['sha256'] for key in sorted(source_ids)},
-                   'dependencies': {key: self.state['paragraphs'][key]['text_sha256'] for key in self._bp(pid)['depends_on']}}
+                   'dependencies': {key: self.state['paragraphs'][key]['text_sha256'] for key in self._prerequisites(pid)}}
         blueprint = self.state['blueprint']
         if 'requirements' in blueprint:
             binding.update(requirement_sha256=blueprint['requirements']['sha256'],
@@ -2195,7 +2231,7 @@ class ParagraphRun:
         """Readable core plus indispensable supporting evidence; no original text is edited."""
         annotations = self.state.get('sentence_annotations')
         require(annotations is not None, 'core view requires sentence annotations')
-        ids = list(self.state['paragraphs'] if paragraph_ids is None else paragraph_ids)
+        ids = self._paragraph_ids() if paragraph_ids is None else list(paragraph_ids)
         graph = self.state['blueprint']['argument_structure']
         return {pid: _sentence_io().core_view(annotations, pid, graph=graph,
                   spec=self.state['paragraphs'][pid]['spec'], binding=self.contract_binding(pid)) for pid in ids}
@@ -2204,7 +2240,7 @@ class ParagraphRun:
                                 path='manuscript.md', genre=None, outline=None, host=None, observe=None):
         """Freeze raw, mechanical candidates and explicit semantic judgments before repairs."""
         self._active()
-        ids = list(self.state['paragraphs'] if paragraph_ids is None else paragraph_ids)
+        ids = self._paragraph_ids() if paragraph_ids is None else list(paragraph_ids)
         snapshot = _review_input(self, ids)
         text, spans, units = snapshot['text'], snapshot['spans'], snapshot['units']
         blueprint = self.state['blueprint']
@@ -2560,7 +2596,7 @@ class ParagraphRun:
 
     def editing_packet(self, *, project=None, genre=None, field=None):
         """Private version-fixed handoff to an editor, distinct from the public reader packet."""
-        snapshot = _review_input(self, list(self.state['paragraphs']))
+        snapshot = _review_input(self, self._paragraph_ids())
         slop = _prose_io()
         resolved = project if isinstance(project, dict) else slop.resolve(project or Path.cwd())
         brief = self.state['blueprint'].get('requirements')
@@ -2592,7 +2628,7 @@ class ParagraphRun:
         require(any(r['event'] == 'editing-packet' and r['packet'] == packet for r in _review_events(self.state)),
                 'editing packet not frozen in review history')
         _verify_editing_packet(self.state, packet)
-        current = _review_input(self, list(self.state['paragraphs']))
+        current = _review_input(self, self._paragraph_ids())
         require(all(packet.get(key) == val for key, val in current.items()) and
                 packet['design_sha256'] == _current_design(self.state)['sha256'] and
                 packet['sources'] == self.state['sources'] and packet['manuscript_sha256'] == sha(current['text']),
@@ -2988,7 +3024,7 @@ class ParagraphRun:
     def _check_sentence_intent(self, pid, intent):
         require(pid in self.state['editable_ids'], 'sentence intent is outside the authorized paragraph scope')
         require(intent.get('binding') == self._binding(pid), 'sentence intent depends on a different contract')
-        require(all(self._current_draft(dep) for dep in self._bp(pid)['depends_on']),
+        require(all(self._current_draft(dep) for dep in self._prerequisites(pid)),
                 'sentence intent requires completed paragraph dependencies')
         self._check_unit_references(pid, intent)
 
@@ -3191,7 +3227,7 @@ class ParagraphRun:
             context = argument.composition_context(blueprint['argument_structure'], self.state['sources'],
                                                    list(dict.fromkeys(node_ids)))
             expanded = selected | {pid for node in context['nodes'] for pid in node['paragraph_ids']}
-            expanded.update(dep for pid in selected for dep in self._bp(pid)['depends_on'])
+            expanded.update(dep for pid in selected for dep in self._prerequisites(pid))
             if expanded == selected:
                 break
             selected = expanded
@@ -3234,12 +3270,13 @@ class ParagraphRun:
 
     def tasks(self):
         self._active()
+        _validate_storyline_order(self.state['blueprint'])
         result = []
         for bp in self.state['blueprint']['paragraphs']:
             pid, row = bp['paragraph_id'], self.state['paragraphs'][bp['paragraph_id']]
             if row['status'] != 'source-ready' or pid not in self.state['editable_ids']:
                 continue
-            if not all(self._current_draft(dep) for dep in bp['depends_on']):
+            if not all(self._current_draft(dep) for dep in self._prerequisites(pid)):
                 continue
             annotation = None
             if 'sentence_annotations' in self.state:
@@ -3253,7 +3290,7 @@ class ParagraphRun:
                        'sources': {sid: self.state['sources'][sid] for sid in self._binding(pid)['sources']},
                        'neighbors': {neighbor: self.state['paragraphs'][neighbor]['text'] for neighbor in
                                      (row['spec']['relationships']['preceding_paragraph'], row['spec']['relationships']['following_paragraph'])
-                                     if neighbor in self.state['paragraphs']},
+                                     if neighbor in self.state['paragraphs'] and self._current_draft(neighbor)},
                        'binding': self._binding(pid), 'original_text': self.state['original_paragraphs'].get(pid),
                        'required_return': {'paragraph_id': pid, 'text': 'Complete paragraph text', 'binding': self._binding(pid)}}
             if annotation is not None:
@@ -3315,13 +3352,12 @@ class ParagraphRun:
                 'host assignments are still running; restore their original responses before continuation')
         require(type(max_workers) is int and max_workers > 0, 'writer capacity must be positive')
         capacity = max_workers if self.state['execution_kind'] == 'independent-subagent' else 1
-        retained = [pid for layer in _layers({p['paragraph_id']: p['depends_on']
-                    for p in self.state['blueprint']['paragraphs']}) for pid in layer
+        retained = [pid for layer in _layers(_paragraph_dependencies(self.state['blueprint'])) for pid in layer
                     if pid not in self.state['editable_ids']]
         produced = []
         while True:
             for pid in retained:
-                if self._current_draft(pid) or not all(self._current_draft(dep) for dep in self._bp(pid)['depends_on']):
+                if self._current_draft(pid) or not all(self._current_draft(dep) for dep in self._prerequisites(pid)):
                     continue
                 row = self.state['paragraphs'][pid]
                 require(row['text'] == self.state['original_paragraphs'][pid], 'retained paragraph changed')
@@ -3498,6 +3534,7 @@ class ParagraphRun:
 
     def _integration(self, ids, host, observe, *, section_id=None):
         self._active()
+        _validate_storyline_order(self.state['blueprint'])
         independent = self.state['execution_kind'] == 'independent-subagent'
         require(all(self._current_draft(pid) for pid in ids), 'integration requires current source-bound paragraphs')
         annotations = self.state.get('sentence_annotations')
@@ -3623,8 +3660,9 @@ class ParagraphRun:
         require(kind in ('text-regeneration', 'integration-edit', 'specification-change', 'source-change', 'rules-change', 'dependency-change', 'argument-change'), 'invalidation kind differs')
         affected = set(paragraph_ids)
         require(affected <= set(self.state['paragraphs']), 'invalidation paragraph absent')
+        dependencies = _paragraph_dependencies(self.state['blueprint'])
         while True:
-            expanded = affected | {p['paragraph_id'] for p in self.state['blueprint']['paragraphs'] if set(p['depends_on']) & affected}
+            expanded = affected | {pid for pid, predecessors in dependencies.items() if set(predecessors) & affected}
             if expanded == affected:
                 break
             affected = expanded
@@ -3728,7 +3766,7 @@ class ParagraphRun:
         self._active()
         blueprint = seal_blueprint(blueprint, self.state['sources'])
         ids = [p['paragraph_id'] for p in blueprint['paragraphs']]
-        require(ids == list(self.state['paragraphs']) and [s.get('paragraph_id') for s in specifications] == ids,
+        require(ids == self._paragraph_ids() and [s.get('paragraph_id') for s in specifications] == ids,
                 'blueprint update must retain the authorized paragraph set and order')
         claimed = set()
         for spec in specifications:
@@ -4431,7 +4469,8 @@ class ParagraphRun:
         require(type(state.get('schema_version')) is int and state['schema_version'] == SCHEMA_VERSION, 'state schema differs')
         require(state['request_sha256'] == sha(state['request']), 'restored original request differs')
         require(state['rules_sha256'] == validate_rules(state['rules']), 'restored rules differ')
-        require(state['blueprint']['sha256'] == validate_blueprint(state['blueprint']), 'restored blueprint differs')
+        require(state['blueprint']['sha256'] == validate_blueprint(state['blueprint'], current_order=False),
+                'restored blueprint differs')
         normalize_sources(state['sources'])
         for pid, row in state['paragraphs'].items():
             require(row['status'] in STATES and row['spec_sha256'] == content_hash(row['spec']), 'restored specification differs')
@@ -4873,7 +4912,7 @@ def execute_operation(run, operation, host, observe, *, paragraph_id=None, secti
         run.write(host, observe, max_workers=max_workers)
         if run.state['execution_kind'] == 'single-agent-sequential' and 'sentence_annotations' not in run.state:
             return run.state['manuscript'] or run.integrate_manuscript(host, observe)
-    ids = [paragraph_id] if paragraph_id is not None else list(run.state['paragraphs'])
+    ids = [paragraph_id] if paragraph_id is not None else run._paragraph_ids()
     require(set(ids) <= set(run.state['paragraphs']), 'review paragraph absent')
     reviews = {}
     for pid in ids:

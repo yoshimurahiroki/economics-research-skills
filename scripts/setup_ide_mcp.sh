@@ -368,11 +368,13 @@ def main():
                         raise ValueError('Codex agents capacity aliases cannot both be set')
                     capacity_key = capacity_keys[0] if capacity_keys else 'max_concurrent_threads_per_session'
                     settings = {'': {}, 'agents': {'enabled': True}}
-                    for key, limit in ((capacity_key, template['agents']['max_concurrent_threads_per_session']), ('max_depth', 2)):
-                        value = agents.get(key, limit)
+                    for key, default in ((capacity_key, template['agents']['max_concurrent_threads_per_session']),
+                                         ('max_depth', template['agents'].get('max_depth', 2))):
+                        value = agents.get(key, default)
                         if type(value) is not int or (key == capacity_key and value < 1) or (key == 'max_depth' and not -(2**31) <= value < 2**31):
                             raise ValueError('Invalid Codex agents ' + key)
-                        settings['agents'][key] = min(value, limit)
+                        if key not in agents:
+                            settings['agents'][key] = value
                     features = configured.get('features', {})
                     if not isinstance(features, dict):
                         raise ValueError('Codex features setting must be a table')
@@ -382,8 +384,6 @@ def main():
                         value = v2[capacity_field]
                         if type(value) is not int or value < 1:
                             raise ValueError('Invalid Codex V2 session capacity')
-                        if value > 2:
-                            settings['features.multi_agent_v2'] = {capacity_field: 2}
                     if args.openai_preset:
                         root_keys = ('model', 'model_reasoning_effort', 'forced_login_method')
                         if args.scope == 'user':

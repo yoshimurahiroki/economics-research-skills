@@ -38,8 +38,7 @@
             "command": "python3 \"$PLUGIN_ROOT/hooks/check.py\" Stop",
             "timeout": 30,
             "statusMessage": "Economics task context",
-            "commandWindows": "py -3 -c \"import os,runpy,sys;sys.argv=['check.py','Stop'];runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'hooks','check.py'),run_name='__main__')\"",
-            "additionalContextLimit": 6000
+            "commandWindows": "py -3 -c \"import os,runpy,sys;sys.argv=['check.py','Stop'];runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'hooks','check.py'),run_name='__main__')\""
           }
         ]
       }
@@ -67,8 +66,7 @@
             "command": "python3 \"$PLUGIN_ROOT/hooks/check.py\" SubagentStop",
             "timeout": 30,
             "statusMessage": "Economics task context",
-            "commandWindows": "py -3 -c \"import os,runpy,sys;sys.argv=['check.py','SubagentStop'];runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'hooks','check.py'),run_name='__main__')\"",
-            "additionalContextLimit": 6000
+            "commandWindows": "py -3 -c \"import os,runpy,sys;sys.argv=['check.py','SubagentStop'];runpy.run_path(os.path.join(os.environ['PLUGIN_ROOT'],'hooks','check.py'),run_name='__main__')\""
           }
         ]
       }

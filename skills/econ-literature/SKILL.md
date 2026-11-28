@@ -6,11 +6,37 @@ description: Find literature, assess novelty, check citations against the cited 
 # Economic literature
 
 1. State the claim, institutional fact, method or prior finding to establish in the worksheet.
-2. Select the [search purpose](references/literature-methods.md#l1-source-question): `targeted` for a single source question, `landscape` for an unfamiliar field or broad research coverage, and `monitor` for explicitly requested continuing discovery. Reuse a determining passage first. Search sequentially with `scripts/literature_search.py` under ECONOMIST Economic priority and Requested work. Previously read explanations and local knowledge lookup retain their existing owners.
+2. Select the [search purpose](references/literature-methods.md#l1-source-question): `targeted` for a single source question, `landscape` for an unfamiliar field or broad research coverage, and `monitor` for explicitly requested continuing discovery. Reuse a determining passage first. Search the shared full-text index when available before starting a new search with `scripts/literature_search.py` under ECONOMIST Economic priority and Requested work. Run independent searches concurrently under [TEAM](../../runtime/TEAM.md) and start dependent searches when their inputs and a slot are available. Previously read explanations and local knowledge lookup retain their existing owners.
 3. Record the edition, population, period and original locator on the [paper-reading sheet](references/paper-reading.md). For institutional facts, use the [date and authority procedure](references/search-priority.md#read-and-hand-forward-the-selected-evidence).
 
 
 For broad discovery, activate `literature_landscape` and carry issue IDs through the [initial map and rounds](references/literature-methods.md#initial-map-and-successive-rounds), `scripts/landscape.py` and evidence contract. When the request explicitly asks to track new editions, activate `literature_monitor` and follow [official media monitoring](references/literature-methods.md#official-media-monitoring) with `scripts/literature_watch.py`. For a single citation use the original targeted path. Acquire the selected [original](references/source-discovery.md#acquire-a-selected-public-original), pin its edition and actual passage, and use [evidence extracts and source locations](references/paper-reading.md#evidence-extracts-and-source-locations) for quoted or translated evidence. The search log retains zero, failed and open searches; the source record assigns a status: lead, acquired, read or adopted.
+
+## Full-text search across studies
+
+To reuse acquired literature across studies, point each project's `curation.json` to the same private SQLite index. Register existing corpus records and local originals, for example:
+
+```json
+{
+  "corpus_index": {
+    "path": "/path/to/private/corpus-index.sqlite",
+    "corpora": [{"path": "study-a/corpus/source_record.json", "research_id": "study-a"}],
+    "files": [{"path": "/path/to/holdings", "research_id": "holdings"}]
+  }
+}
+```
+
+The index also takes registered `literature_audit[].source_records` and current reading documents in the curation configuration. Run these commands from the ERS root:
+
+```bash
+export ERS_CORPUS_INDEX=/path/to/private/corpus-index.sqlite
+pixi run --locked python harness/research_curation.py corpus-index --root /path/to/project
+pixi run --locked python harness/research_curation.py corpus-search --root /path/to/project --query "employment" --query "standard errors" --limit 20
+```
+
+`--index PATH` overrides the configured index path, which takes precedence over `ERS_CORPUS_INDEX` and the project default `.agents/state/corpus-index.sqlite`. Repeat `--research-id` to search selected studies. Keeping `ERS_CORPUS_INDEX` set lets the existing [corpus command](references/source-discovery.md#source-scope) reuse extracted pages as well. The index reuses pages when the original hash, extractor version, settings and extraction context match. Study-specific document IDs and editions remain attached to each source.
+
+The index searches the full text of each page and the recorded propositions. Each hit returns the document ID, page, zero-based character range in the extracted text, extraction quality and matching proposition IDs. Read the indicated passage in the selected edition before adopting it as evidence; the [corpus and passage procedures](references/source-discovery.md) govern that decision.
 
 <!-- BEGIN GENERATED MODES -->
 ## Registered operations

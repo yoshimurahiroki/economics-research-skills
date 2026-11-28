@@ -261,11 +261,11 @@ def stop(cwd, conduct, session, start, rejected):
 
 
 def make_check(script):
-    """Run the check recipe and keep the failing command and its first output line."""
+    """Run the check recipe and record the failing stage and its first output line."""
     started = time.time()
     marker = f'+ers-promotion-{os.getpid()}:'
     recipe = f'PS4={shlex.quote(marker)}; set -x; {script}'
-    failing_command, first_line = '', ''
+    failing_command, first_line, check_name, check_command = '', '', '', ''
     with subprocess.Popen(['bash', '-c', recipe], stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as run:
         for line in run.stdout:
             text = line.decode(errors='replace').rstrip()
@@ -273,13 +273,19 @@ def make_check(script):
             if trace.startswith(marker.lstrip('+')):
                 command = trace.removeprefix(marker.lstrip('+'))
                 if re.fullmatch(r'result=[1-9][0-9]*', command):
-                    name = next((word for word in words(failing_command) if word.endswith('.py')), failing_command)
+                    name = check_name or next((word for word in words(failing_command)
+                                               if word.endswith('.py')), failing_command)
                     append(Path(MAKE_FAILURES), {'start': started, 'end': time.time(),
-                                                'check_name': name, 'first_failing_line': first_line or failing_command})
-                failing_command, first_line = command, ''
+                                                'check_name': name,
+                                                'first_failing_line': first_line or check_command or failing_command})
+                failing_command, first_line, check_name, check_command = command, '', '', ''
             else:
                 sys.stdout.buffer.write(line)
-                if not first_line and text.strip():
+                if stage := re.fullmatch(r'check_cache: running ([^:\s]+): (.+)', text):
+                    check_name, check_command, first_line = stage[1], stage[2], ''
+                elif text == 'check_cache: inputs changed during make check; retry make check':
+                    check_name, check_command, first_line = '', '', text
+                elif not first_line and text.strip():
                     first_line = brief(text)
         return run.wait()
 

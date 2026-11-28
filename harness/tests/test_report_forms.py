@@ -142,7 +142,7 @@ Return the recommended capacity and the revenue estimate.
         report, handoff, team = map(runtime, ('REPORT.md', 'HANDOFF.md', 'TEAM.md'))
         self.assertIn('Research memos, papers and slides follow their own genres', report)
         self.assertIn('measured precision, adverse evidence and sensitivity results', report)
-        self.assertIn('A finding can occupy a developed paragraph', report)
+        self.assertIn('Develop the reasoning in paragraphs', report)
         self.assertIn('comparison that could change the decision', handoff)
         self.assertIn('why the adopted result is more informative', team)
         for body in (report, handoff):

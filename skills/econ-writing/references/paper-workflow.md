@@ -10,7 +10,7 @@ Three rules hold throughout:
 
 ## W1. Argument sheet
 
-Establish the following before drafting, using the adopted question in worksheet 2 and result and decision in worksheet 6. For a short research memo, use the existing brief and worksheet to settle the question, answer, importance, strongest evidence and conditions; a separate argument sheet serves a paper or a section.
+Establish the following before drafting, using the adopted question in worksheet 2 and result and decision in worksheet 6. W1–W2 and [G1](paragraph-workflow.md#g1-paragraph-sheet) are the body-design procedure for papers, sections, research memos and other answers in both languages. For a short research memo or reply, use the existing brief and worksheet to settle the question, answer, importance, strongest evidence and conditions; a separate argument sheet serves a paper or a section.
 
 ```
 Question:                 the reader's decision; actors, choice, change, outcome (worksheet 2)
@@ -27,7 +27,7 @@ Research type:            causal / theory / structural / descriptive / historica
 
 Select the strongest answer established by the adopted evidence. A bound can be the strongest answer. State the contribution through a specific comparison with the closest existing answer: what the existing study establishes under its conditions and what different economic object or implication the new result establishes. Prefer the evidence that changes the reader's decision over an inventory of results.
 
-The research type fixes the chain the paper must make visible:
+The research type identifies the inferential relations the paper must make visible. W2 places them in the order the reader needs:
 
 | Type | Chain |
 | --- | --- |
@@ -41,31 +41,31 @@ The research type fixes the chain the paper must make visible:
 
 ## W2. Section plan
 
-Consult the applicable writing profile and two original papers of the same research type and genre when available. Select distinct document IDs from the exemplar results and use `--doc DOC_ID` for each outline:
+Consult the applicable writing profile and two suitable originals of the same research type and genre when available. Select distinct document IDs from the exemplar results and use `--doc DOC_ID` for each outline in the applicable language. For example, for a paper introduction:
 
 ```sh
-python3 skills/econ-writing/scripts/exemplars.py outline --lang en --function introduction --query "<topic words>"
-python3 skills/econ-writing/scripts/exemplars.py outline --lang en --function results --query "<topic words>"
+python3 skills/econ-writing/scripts/exemplars.py outline --lang en --function introduction --doc DOC_ID_1
+python3 skills/econ-writing/scripts/exemplars.py outline --lang en --function introduction --doc DOC_ID_2
 ```
 
-Read the original outlines and select the sequence of propositions that suits the adopted question. Record the source IDs, borrowed moves and unavailable exemplars in the existing Exemplars used entry.
+Read several successive topic sentences and the passages that explain how one claim leads to the next. Adopt the order of moves that suits the reader's question and the evidence in W1. Record the source IDs, borrowed moves and unavailable exemplars in the existing Exemplars used entry. For each adopted proposition, ask what question the reader needs answered next and what evidence answers it; parallel results answer a shared question. For example, a finding that the outcome fell after treatment relative to the comparison group leads to a comparison of the margins that contributed to the decline, then to the implication of that comparison. Let the actual signs, magnitudes and scope determine the next question.
 
-Use the closest design precedent selected at exploration intake and the [storyline and exhibits table](../../project-work/templates/storyline-exhibits.md). For each A4 claim, record its question, primary specification, data, placement reason and storyline-change condition before running the candidate analyses. In the placement reason state the role (central answer, evidence required by the answer, supplementary result that changes the interpretation, or work record) and what the reader would lose by omitting the item. For competing measures of the same object, compare the population covered, measurement, denominator and identifying conditions before choosing which result establishes the claim. Let the evidence revise the anticipated argument.
+Use the closest design precedent selected at exploration intake and the [storyline and exhibits table](../../project-work/templates/storyline-exhibits.md). For each A4 claim, record its question, primary specification, data, placement reason and storyline-change condition before running the candidate analyses. In the placement reason state the question raised by the preceding adopted claim (the research question for the opening claim), the proposition the exhibit establishes, its role (central answer, evidence required by the answer, supplementary result that changes the interpretation, or work record) and what the reader would lose by omitting the item. For competing measures of the same object, compare the population covered, measurement, denominator and identifying conditions before choosing which result establishes the claim. Let the evidence revise the anticipated argument.
 
-Adopt and place the main-text exhibits by claim in A5 of the [analysis sequence](../../econ-data/references/workflow.md#six-stages-of-data-analysis), then select inference and the minimum robustness work needed for those claims in A6. Record the actual adoption or rejection, its reason and placement in the existing A5/A6 rows. Evidence that changes the answer or interpretation reopens the claims and exhibits that depend on it; revise the affected A3–A5 decisions before completing A6. The current plan carries the latest adopted results and their IDs; earlier specifications and unadopted results remain in the work record.
+Adopt and place the main-text exhibits by claim in A5 of the [analysis sequence](../../econ-data/references/workflow.md#six-stages-of-data-analysis), then select inference and the minimum robustness work needed for those claims in A6. Record the actual adoption or rejection, its reason and placement in the existing A5/A6 rows. Evidence that changes the answer or interpretation reopens the claims and exhibits that depend on it; revise the affected A3–A5 decisions before completing A6. Use the same dependency relations to update the questions and topic sentences of dependent paragraphs, the exhibits that establish them and the implications they yield. For example, when the treated group's aggregate outcome stays at the comparison group's level, examine whether changes in the underlying margins offset one another. The question of which margin drove an increase belongs to the earlier plan. The current claim sequence carries the latest adopted results and their IDs; earlier claims, specifications and unadopted results remain in the run and revision history.
 
 For a new structured document, use the existing storyline's answer and its supporting result IDs (`answer.support_result_ids`). In the current `main_results` records identify the adopted result's claim ID, `revision`, `adoption`, `result_role` and `placement`; record the appendix `placement_reason`. Use the role names `central`, `essential` and `interpretation`; reserve work-record results for the analysis record. Reuse the current brief and worksheet for ordinary short or unmarked text.
 
-Fill one line per section and per paragraph:
+Use the existing W2 section and [G1 paragraph](paragraph-workflow.md#g1-paragraph-sheet) lines to express the selected topic-sentence sequence:
 
 ```
 Section:      <name>: reader's question; answer; evidence/exhibit IDs; premise from preceding section; why next section follows
-  Para <n>:   <exemplar's move>; <question>; <answer>; <supporting worksheet item>; <premise carried forward>; <next question>
+  Para <n>:   <exemplar's move>; <question>; <answer as topic sentence>; <supporting worksheet item>; <premise carried forward>; <next question>
 ```
 
 Ordering rules: institutions before the comparisons that use them; variable construction before the results that depend on it; dependent results in the order of inference; parallel results by their weight in the answer; symbols defined at or before first use.
 
-Choose headings whose sequence conveys the argument. Keep the outlet's or author's specified headings and supply their substantive answers in the opening passages. The introduction previews the motivation, contribution and main result; the body establishes them in the order of their dependencies. Compare the actual heading and paragraph sequence against W2 at W5.
+Choose headings after establishing the sequence of substantive answers. Use the genre registry's section and move requirements as a projection of the adopted argument. Combine required roles when they serve the same substantive proposition; preserve separate comparisons that establish distinct propositions. Keep the outlet's or author's specified headings and supply their substantive answers in the opening passages. The introduction previews the motivation, contribution and main result; the body establishes them in the order of their dependencies. In the versioned design, record a prerequisite relation from the established claim to the dependent claim and the corresponding paragraph's `depends_on` IDs. Compare the actual heading and paragraph sequence against W2 and G1 at W5.
 
 Allocate space by the strength and role of the evidence and the reader's purpose. Put the answer, decisive evidence, identifying conditions and consequential counterevidence in the main text. Give a reader the definitions, units, benchmark and source of an exhibit in its immediate context or notes. Put derivations, measurement details and supplementary comparisons needed to read the paper in the appendix; keep the full execution record, alternative specifications and superseded drafts in the work record. In prose, draw out the comparison or interpretation that the exhibit alone leaves to the reader. Give a repeated result a distinct purpose such as a summary, comparison or conclusion. A short memo opens with the central answer and proceeds to the decisive comparison, its size and the evidence that changes the reader's decision.
 
@@ -86,7 +86,7 @@ interpretations from the current worksheet and saved results.
 
 **Abstract.** Use the abstract projection in the [genre registry](../../../registry/genre_structures.json). Open with the method, model or motivation as the study calls for. State the answer and its magnitude from the storyline.
 
-**Introduction.** For a three-part Japanese empirical introduction with a policy decision, use the [introduction recipe](../../../runtime/WRITING.md#three-paragraph-japanese-empirical-policy-introductions). For a paper manuscript, use `harness/genre_structures.py skeleton --genre paper` with the research type and either `--format ecta` or `--format quarto`. Take the moves and default order from the registry. Preview why the economic question matters, what this paper establishes beyond the closest answer, and what result the paper establishes and why. Use paragraphs for the argument and lists for genuinely parallel items. Use Markdown bullets in Quarto and the native `itemize` environment when editing the generated ECTA source.
+**Introduction.** For a three-part Japanese empirical introduction with a policy decision, use the [introduction recipe](../../../runtime/WRITING.md#three-paragraph-japanese-empirical-policy-introductions). For a paper manuscript, use `harness/genre_structures.py skeleton --genre paper` with the research type and either `--format ecta` or `--format quarto`. The registry supplies the moves and a default order; W2 selects the order of the substantive propositions. Preview why the economic question matters, what this paper establishes beyond the closest answer, and what result the paper establishes and why. Use paragraphs for the argument and lists for genuinely parallel items. Use Markdown bullets in Quarto and the native `itemize` environment when editing the generated ECTA source.
 
 **Literature review or survey.** Organize studies by the question and the object compared, explain which differences in population and design account for the findings, and end with the synthesis the paper uses.
 
@@ -125,7 +125,7 @@ For theory, interpret the decisive inequality, equilibrium comparison and bounda
 
 ## W4. Exhibits
 
-Use the storyline and exhibits table to record the claim, question, primary specification, data, placement and adoption reason for each figure or table. Draw each exhibit's numbers from one saved result file and give its result ID. Present result tables and figures in English in the paper's format. Select figures under [data preparation P8](../../econ-data/references/data-preparation.md#p8-figures) and apply the outlet’s table settings for orientation, column count and placement.
+Use the storyline and exhibits table to record the claim, question, primary specification, data, placement and adoption reason for each figure or table. Name the preceding claim's question and the next proposition the exhibit establishes in the same placement reason. Draw each exhibit's numbers from one saved result file and give its result ID. Present result tables and figures in English in the paper's format. Select figures under [data preparation P8](../../econ-data/references/data-preparation.md#p8-figures) and apply the outlet’s table settings for orientation, column count and placement.
 
 Order rows, columns and panels by the comparison that establishes the claim, with the primary result receiving the most salient placement and decisive alternative assumptions or scales nearby. Keep the saved estimates, intervals, denominators, weights, units and periods unchanged when adapting the display. A title in the paper's usual noun-phrase style can name the object and comparison; the adjacent text or note explains the economic reading. Put definitions and the comparative and inferential conditions required by the claim in the notes; give a reference for the reproduction details.
 
@@ -133,10 +133,10 @@ Bind each stable exhibit ID to its adopted result ID and version, and use the cu
 
 ## W5. Integrate and revise
 
-1. Read the completed document as a reader. Recover the central answer from its title, opening, heading sequence and decisive exhibits. Compare the propositions of the actual paragraphs with the W1 answer and W2 section plan. Check which evidence each claim depends on, where the reader learns its magnitude and conditions, which observations favor each explanation and what the reader should conclude.
+1. Read the completed document as a reader. Recover the central answer from its title, opening, sequence of paragraph topic sentences and decisive exhibits. Compare the propositions of the actual paragraphs with the W1 answer and W2/G1 plan; check what each result establishes and what question it raises for the next paragraph. Check which evidence each claim depends on, where the reader learns its magnitude and conditions, which observations favor each explanation and what the reader should conclude.
 2. Trace the answer from the results to the discussion and back to title, abstract, introduction and conclusion. They state the same object and numbers. Compare result IDs, roles and versions against the adopted A5/A6 records; compare the mapping from exhibit IDs to the actual number in each title, note and cross-reference. Material from an earlier version belongs in the current argument as an explicitly defined historical comparison or in the history.
 3. Record each consequential mismatch in the existing review with the actual passage or frame, the supporting evidence, the effect on a reader's judgment and the proposed repair. Reuse the existing `review.assessment`, rationale and source-span bindings where available. Select the review by its effect on the answer; run a coverage audit at explicit user direction or to repair an evident local omission or unsupported claim. ID and version checks establish reference integrity; decide importance, sufficient evidence and economic interpretation by reading the argument.
-4. A changed estimate, source or definition reopens every passage and exhibit that uses it. Revise the other current memos, slides and plans that use it. Revise the adopted result and its linked interpretations, numbers and references and archive the superseded text with its earlier evidence. Reopen the producing research step where a revised conclusion requires evidence.
+4. A changed estimate, source or definition reopens every passage and exhibit that uses it and the downstream claims whose prerequisites change. In the versioned design use the existing argument dependencies and `ParagraphRun` dependency updates to locate those units. Revise their questions, propositions, evidence, placement and implications in the other current memos, slides and plans that use them. Revise the adopted result and its linked interpretations, numbers and references and archive the superseded text with its earlier evidence. Reopen the producing research step where a revised conclusion requires evidence.
 5. Complete WRITING’s shared finish pass, using the Japanese passages already selected. Resolve the argument and preserve necessary scientific conditions before expression repair. Recheck the repaired passages and their dependents. For an ordinary or unmarked memo, use the known genre and its worksheet or brief for the same reader's review; the generated structure markers and detailed manuscript record serve their existing selected paths.
 
 For a manuscript with versioned sentences, use [G2b and G3a of the paragraph

@@ -65,13 +65,32 @@ print('pixi test environment', flush=True)
 os.execvp(sys.argv[3], sys.argv[3:])
 ''')
         (self.repo / 'hooks/conduct.py').write_text('''
-import os, pathlib, sys
-assert sys.argv[1] == 'report'
-assert sys.argv[3:] == ['--repo', os.environ['GATE_REPO']]
-assert os.getcwd() == os.environ['GATE_REPO']
-body = pathlib.Path(sys.argv[2]).read_text()
-print('report checked: ' + body)
-sys.exit(3 if body == 'bad' else 0)
+import json, os, pathlib, re
+REPORT = {'ja': ['結論', '分かったこと', '実施', '保存', '残り', '判断を求める事項'],
+          'en': ['Result', 'Findings', 'Work', 'Saved', 'Remaining', 'Decisions']}
+DIRTY = re.compile(r'(?:作業ツリー差分|working-tree changes)\\D{0,4}(\\d+)', re.I)
+
+def sections(body):
+    parts = re.split(r'^## (.+)$', body, flags=re.M)
+    return [(name, content.strip()) for name, content in zip(parts[1::2], parts[2::2])]
+
+def repository_state(cwd):
+    assert pathlib.Path(cwd) == pathlib.Path(os.environ['GATE_REPO'])
+    changed = json.loads(os.environ.get('GATE_DIRTY', os.environ['GATE_DIFF']))
+    changed += json.loads(os.environ['GATE_UNTRACKED'])
+    return pathlib.Path(cwd), 'academic-features', os.environ['GATE_BASE'], dict.fromkeys(changed, ['fixture'])
+
+def lint_report(body, cwd, *, repository):
+    assert pathlib.Path(cwd) == pathlib.Path(os.environ['GATE_REPO'])
+    root, branch, head, changed = repository
+    assert (root, branch, head) == (pathlib.Path(cwd), 'academic-features', os.environ['GATE_BASE'])
+    print('report checked: ' + body)
+    print('checked paths: ' + json.dumps(sorted(changed)))
+    if body == 'bad':
+        raise SystemExit(3)
+    saved = dict(sections(body)).get('Saved', '')
+    stated = DIRTY.search(saved)
+    return [{'code': 'SAVED_CHANGES', 'expected': len(changed)}] if stated and int(stated[1]) != len(changed) else []
 ''')
         (self.repo / 'test input.py').write_text("print('Ran 1 test\\nOK')\n")
         (self.repo / 'zero.py').write_text("print('Ran 0 tests\\nNO TESTS RAN')\n")
@@ -110,6 +129,128 @@ sys.exit(3 if body == 'bad' else 0)
 
     def receipt(self, package):
         return json.loads((self.evidence(package) / 'gate.json').read_text())
+
+    def after_snapshot(self, package, *paths, head=BASE, branch='academic-features'):
+        snapshot = self.series / f'{package}-git-after.txt'
+        snapshot.write_text(f'time: now\ners branch:\n{branch}\ners HEAD:\n{head}\ners status:\n'
+                            + ''.join(f' M {name}\n' for name in paths) + 'exit: 0\n')
+
+    def report_log(self, package):
+        return (self.evidence(package) / 'report.log').read_text()
+
+    def test_each_report_counts_its_own_dirty_paths(self):
+        self.table(['P1', '1', 'Source', 'source dir', self.good, ''],
+                   ['P2', '1', 'Peer', 'peer.py', self.good, ''])
+        self.env['GATE_DIFF'] = json.dumps(['source dir/changed file.py', 'source dir/committed.py'])
+        self.env['GATE_DIRTY'] = json.dumps(['source dir/changed file.py'])
+        for package in ('P1', 'P2'):
+            self.report(package, '## Saved\npackage working-tree changes: 1\n')
+        result, output = self.gate()
+        self.assertEqual(result, 0, output)
+        self.assertEqual(self.receipt('P1')['scope']['owned'],
+                         ['source dir/changed file.py', 'source dir/committed.py'])
+        self.assertIn('checked paths: ["source dir/changed file.py"]', self.report_log('P1'))
+        self.assertIn('checked paths: ["peer.py"]', self.report_log('P2'))
+
+    def test_legacy_report_count_is_verified_against_post_run_snapshot(self):
+        self.table(['P1', '1', 'Source', 'source dir', self.good, ''],
+                   ['P2', '1', 'Peer', 'peer.py;another.py', self.good, ''])
+        original = '## Saved\nworking-tree changes: 2\n'
+        self.report('P1', original)
+        self.env['GATE_UNTRACKED'] = json.dumps(['peer.py', 'another.py'])
+        self.after_snapshot('P1', 'source dir/changed file.py', 'peer.py')
+        result, output = self.gate('P1')
+        self.assertEqual(result, 0, output)
+        self.assertIn('working-tree changes: 1', self.report_log('P1'))
+        self.assertEqual((self.series / 'reports/P1.md').read_text(), original)
+        self.assertEqual(self.receipt('P1')['report']['exit'], 0)
+
+    def test_unverified_or_explicitly_wrong_count_still_fails(self):
+        self.table(['P1', '1', 'Source', 'source dir', self.good, ''],
+                   ['P2', '1', 'Peer', 'peer.py', self.good, ''])
+        for scenario in ('no snapshot', 'wrong count', 'wrong head', 'wrong branch',
+                         'different owned path', 'explicit package count'):
+            with self.subTest(scenario=scenario):
+                snapshot = self.series / 'P1-git-after.txt'
+                if snapshot.exists():
+                    snapshot.unlink()
+                if scenario != 'no snapshot':
+                    path = 'source dir/missing.py' if scenario == 'different owned path' else 'source dir/changed file.py'
+                    self.after_snapshot('P1', path, 'peer.py',
+                                        head='b' * 40 if scenario == 'wrong head' else BASE,
+                                        branch='other' if scenario == 'wrong branch' else 'academic-features')
+                count = 3 if scenario == 'wrong count' else 2
+                qualifier = 'package ' if scenario == 'explicit package count' else ''
+                self.report('P1', f'## Saved\n{qualifier}working-tree changes: {count}\n')
+                result, output = self.gate('P1')
+                self.assertNotEqual(result, 0, output)
+                self.assertEqual(self.receipt('P1')['report']['status'], 'failed')
+                self.assertIn('SAVED_CHANGES', self.report_log('P1'))
+
+    def test_repo_contained_series_outputs_belong_to_their_packages(self):
+        self.series = self.repo / 'series'
+        (self.series / 'impl').mkdir(parents=True)
+        (self.series / 'reports').mkdir()
+        self.table(['P1', '1', 'Source', 'source dir', self.good, ''],
+                   ['P2', '1', 'Peer', 'peer.py', self.good, ''])
+        self.env['GATE_UNTRACKED'] = json.dumps(['peer.py', 'series/impl/P1/evidence.json',
+                                                'series/P1-progress.md', 'series/reports/P1.md',
+                                                'series/impl/P2/evidence.json', 'series/reports/P2.md'])
+        self.report('P1', '## Saved\npackage working-tree changes: 4\n')
+        self.report('P2', '## Saved\npackage working-tree changes: 3\n')
+        result, output = self.gate('--repo', str(self.repo), '--base', BASE)
+        self.assertEqual(result, 0, output)
+        mine = ['series/P1-progress.md', 'series/impl/P1/evidence.json', 'series/reports/P1.md',
+                'source dir/changed file.py']
+        peers = ['peer.py', 'series/impl/P2/evidence.json', 'series/reports/P2.md']
+        self.assertEqual(self.receipt('P1')['scope']['owned'], mine)
+        self.assertEqual(self.receipt('P1')['scope']['peers'], peers)
+        self.assertIn('checked paths: ' + json.dumps(mine), self.report_log('P1'))
+        self.assertIn('checked paths: ' + json.dumps(peers), self.report_log('P2'))
+
+    def test_actual_conduct_retains_other_report_checks_and_real_evidence_roots(self):
+        self.table(['P1', '1', 'Source', 'source dir', self.good, ''],
+                   ['P2', '1', 'Peer', 'peer.py;another.py', self.good, ''])
+        row = delegate_ticket.load_packages(self.series)['P1']
+        self.after_snapshot('P1', 'source dir/changed file.py', 'peer.py')
+        (self.repo / 'peer.py').touch()
+        (self.series / 'impl/P1').mkdir()
+        (self.series / 'impl/P1/evidence.txt').touch()
+        original = f'''## 結論
+この係数は正である。
+
+## 分かったこと
+係数は0.5です。
+
+## 実施
+| 操作 | 対象 | 結果 | 証拠 |
+| --- | --- | --- | --- |
+| 記録 | `peer.py` | 追記 | `../series/impl/P1/evidence.txt` |
+| 記録 | `missing.py` | 追記 | `../series/impl/P1/evidence.txt` |
+
+## 保存
+academic-features {BASE} 作業ツリー差分 2件
+
+## 残り
+1件
+- 修正を担当者へ渡す。
+
+## 判断を求める事項
+0件
+'''
+        paths = dict.fromkeys(['source dir/changed file.py', 'peer.py', 'another.py'], ['fixture'])
+        repository = (self.repo, 'academic-features', BASE, paths)
+        conduct = delegate_ticket.load_conduct(REPO)
+        before = conduct.lint_report(original, self.repo, repository=repository, runs={})
+        scoped_text, scoped_repository, _ = delegate_gate.report_view(
+            conduct, original, row, self.series, self.repo, repository)
+        after = conduct.lint_report(scoped_text, self.repo, repository=scoped_repository, runs={})
+        self.assertEqual(scoped_repository[:3], repository[:3])
+        self.assertEqual(scoped_repository[3], {'source dir/changed file.py': ['fixture']})
+        self.assertEqual(after, [problem for problem in before if problem['code'] != 'SAVED_CHANGES'])
+        self.assertIn('SAVED_CHANGES', {problem['code'] for problem in before})
+        self.assertTrue({'PROSE', 'MISSING_PATH', 'REMAINING_RESULT'} <= {problem['code'] for problem in after})
+        self.assertEqual([problem['text'] for problem in after if problem['code'] == 'MISSING_PATH'], ['missing.py'])
 
     def test_scope_and_chained_commands(self):
         self.table(

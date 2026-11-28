@@ -15,7 +15,7 @@ Build a TeX deck with `make build-slides SLIDES=path` and a Quarto Beamer deck w
 
 The [genre registry](../../../../registry/genre_structures.json) supplies structural defaults, optional roles, projections and density ranges. Consult the model’s `ers-structure` and slot markers alongside its storyline in the quantity record. The abstract-and-introduction excerpts use the corresponding paper roles.
 
-Each body frame has one primary message. Body titles use the registry’s `label_message` form, with the role label followed by a colon and the localized storyline message. A reading frame can cover related roles from the same reading group under one message. Parallel versions share the role sequence and placement of headline quantities. Named quantities carry their main and re-display roles in the slot records.
+Each body frame has one primary message. By default, body titles use the registry’s `label_message` form, with the role label followed by a colon and the localized storyline message. Set `title_kind` in the storyline’s frame message to `question`, `figure_comparison` (with a registered exhibit), or `result` when the title itself conveys that message. The empirical reading decks use the question as the opening title and state the main findings, interpretation and policy result directly in their titles. A reading frame can cover related roles from the same reading group under one message. Parallel versions share the role sequence and placement of headline quantities. Named quantities carry their main and re-display roles in the slot records.
 
 ## Variations by use
 

@@ -45,6 +45,20 @@ Every successful stage publishes an immutable generation by completing its state
 
 Consult the [interface](research.md#interface-run-an-adopted-pipeline) for the exact input forms.
 
+## Run independent numerical stages concurrently
+
+Use the same manifest to run independent command stages in parallel:
+
+```sh
+pixi run --locked python harness/research.py --root PROJECT --workers 4 --memory-per-worker-mb 512 --minimum-memory-mb 2048 research.json
+```
+
+`--workers N` sets the maximum number of concurrent stages. The runner limits that number by available CPUs and state capacity, and schedules ready stages whose declared CPU and memory requirements fit the available resources. By default, a manifest runs serially and retains its original environment. `--memory-per-worker-mb M` sets the default memory requirement of each command stage in MiB; `--minimum-memory-mb M` requires that much available memory at startup. Both memory options default to zero.
+
+For a command with its own resource requirements, add `"resources": {"cpus": 2, "memory_mb": 1024}` to that stage. The CPU count must be positive, cover its declared inner workers and numerical threads, and the memory estimate must be nonnegative. The runner schedules stages by these declared estimates. It checks the combined requirements of active command stages before starting another. Render, select, adaptive, learn and final stages still run serially.
+
+With worker or nonzero memory options, the runner supplies `RESEARCH_WORKERS=1` and single-thread defaults for OpenMP, BLAS and Julia. Explicit values in `env` and `inherit_env` take precedence. Declare the CPUs and memory required by an estimator that manages its own parallelism. The effective worker environment enters the execution signature and reproduction package, so a change in those settings invalidates affected results. A failed stage still blocks its descendants; independent stages can finish and completed results remain reusable.
+
 ## Acquire the selected literature and data
 
 Use the [source connector](../skills/econ-literature/scripts/research_sources.py) to inspect public bibliographic metadata, indicator definitions and observed series. Each result retains its query, exact response bytes, retrieval identity and SHA-256. An explicitly selected original can be fetched and parsed through the existing equity document reader. Read the original argument establishing a paper's result before adopting that result in the research design.
@@ -254,6 +268,8 @@ Select `research_adaptive_experiments` for [proposals and result-dependent searc
 Select `research_result_artifacts` for [automatic registration and article/slide production](../skills/econ-writing/references/result-artifacts.md). Registration retains the complete fitted result and names quantities, units, covariance, inferential reference, sample counts and intervals. The same bindings generate tables, SVG, Quarto, HTML, LaTeX and PDF. Converters consume the checked model contract; changed model, code or result bytes invalidate dependent exports. The saved-result gallery and [meeting materials](meetings.md) use registered display rows and figures as their producing inputs.
 
 `environment PACKAGE --workers N` reports runtime closure and CPU/memory/device bounds. `restore PACKAGE --output NEW_ENV --python PYTHON3.12` creates an independent Python environment from the same exact pins and commit-pinned sources used by runtime capture. Its installation plan loads the packaged runtime records and declared requirement files regardless of their names. After installation, it compares the selected runtime and companion closures with those records. A failed or interrupted restoration removes its partial new environment. `reproduce PACKAGE --python NEW_ENV/bin/python --output NEW_PROJECT` retains a fresh replay and compares its selected outputs with saved quantities and units. R and Julia use the declared project environments and compound identities. Preserve the existing Pixi, R and Julia manifests and locks with the selected inputs.
+
+For a package with `parallel_stages: true` in `metadata.json`, run `reproduce PACKAGE --workers 4 --memory-per-worker-mb 512 --minimum-memory-mb 2048` to pass the same scheduling options to its packaged DAG runner. Older packages use the bundled serial runner: an explicit worker count sets the bounded inner worker and thread counts of each command, and the stages run one at a time. The memory options bound the available resources reported for that replay. Omitting `--workers` preserves the recorded thread settings.
 
 ## Native lifecycle and child returns
 

@@ -490,10 +490,36 @@ def title_width(text, form, language):
     return units * form["font_size_pt"][language] / (1000 * 72.27 / 72)
 
 
-def frame_title(slot, message, form, language, *, measure=None, heading=None):
+def title_exception(slot, message, form, language, *, title_kind=None, exhibit_ids=(), heading=None):
+    """Check an author's display-only classification of a primary message."""
+    if not isinstance(title_kind, str) or title_kind not in form.get("exceptions", {}):
+        return False
+    text = " ".join(message.split())
+    labels = {label.casefold() for role in registry()["roles"]
+              for label in frame_labels(role, language)}
+    labels.update(label.casefold() for label in frame_labels(slot, language, heading))
+    if (not text or text.casefold() in labels or text == form["draft_message"][language]
+            or EXHIBIT_NUMBER.fullmatch(text)):
+        return False
+    if title_kind == "question":
+        return (bool(text.rstrip("?？").strip()) and text.endswith(("?", "？"))
+                or (language == "ja" and len(text) > 1 and text.endswith("か")))
+    if title_kind == "figure_comparison":
+        return isinstance(exhibit_ids, (list, tuple)) and bool(exhibit_ids) and ids(list(exhibit_ids))
+    # A result is a finding, selected by the author from the slide's evidence.
+    return title_kind == "result"
+
+
+def frame_title(slot, message, form, language, *, measure=None, heading=None,
+                title_kind=None, exhibit_ids=()):
     full, short = frame_labels(slot, language, heading)
     if not form or slot in form["exempt_roles"]:
         return full
+    if title_kind is not None:
+        if not title_exception(slot, message, form, language, title_kind=title_kind,
+                               exhibit_ids=exhibit_ids, heading=heading):
+            raise ValueError(f"Invalid slide title exception: {title_kind} ({slot})")
+        return " ".join(message.split())
     message = " ".join(message.split()) or form["draft_message"][language]
     suffix = form["separator"][language] + message
     measured = measure(full + suffix) if measure else STAT.sub("00000", full + suffix)
@@ -501,9 +527,20 @@ def frame_title(slot, message, form, language, *, measure=None, heading=None):
     return label + suffix
 
 
-def frame_title_message(title, slot, form, language, *, heading=None):
+def frame_title_message(title, slot, form, language, *, heading=None,
+                        title_kind=None, exhibit_ids=()):
     label, _, message = title.partition(form["separator"][language])
-    return message.strip() if label in frame_labels(slot, language, heading) else ""
+    if label in frame_labels(slot, language, heading):
+        message = message.strip()
+        if title_kind is None or title_exception(
+                slot, message, form, language, title_kind=title_kind,
+                exhibit_ids=exhibit_ids, heading=heading):
+            return message
+        return ""
+    if title_exception(slot, title, form, language, title_kind=title_kind,
+                       exhibit_ids=exhibit_ids, heading=heading):
+        return title.strip()
+    return ""
 
 
 def markdown_message(body):
@@ -599,9 +636,18 @@ def validate_storyline(storyline, research_type):
         raise ValueError("Missing storyline fields: " + ", ".join(missing))
     if not isinstance(storyline["main_results"], list) or not isinstance(storyline.get("slots", {}), dict):
         raise ValueError("Use an ordered main_results array and a slots object")
+    fields = storyline.get("slots", {})
+    moves = registry()["components"]["introduction_moves"]["default_order"]
+    sequences = [value for key, value in fields.items() if isinstance(value, list)]
+    if any(key not in moves for key, value in fields.items() if isinstance(value, list)):
+        raise ValueError("Use ordered record arrays for introduction moves")
+    for sequence in sequences:
+        move_ids = [record.get("id") if isinstance(record, dict) else None for record in sequence]
+        if not sequence or not ids(move_ids) or len(set(move_ids)) != len(move_ids):
+            raise ValueError("Introduction moves require distinct message IDs")
     records = [storyline["answer"], *storyline["main_results"],
-               *(value for value in storyline.get("slots", {}).values()
-                 if isinstance(value, dict) and "text" in value)]
+               *(value for value in fields.values() if isinstance(value, dict) and "text" in value),
+               *(record for sequence in sequences for record in sequence)]
     for record in records:
         if (not isinstance(record, dict) or set(schema["result"]["required"]) - record.keys()
                 or not all(ids(record[field]) for field in ("quantity_ids", "exhibit_ids"))):
@@ -637,7 +683,8 @@ def validate_storyline(storyline, research_type):
             raise ValueError("Link each exhibit in the answer to an adopted supporting result")
 
 
-def selected_slots(entry, optional):
+def selected_slots(entry, optional, *, order=None):
+    """Select semantic roles; adopt an explicit order when the argument supplies one."""
     required = entry["required_slots"]
     unknown = set(optional) - set(entry["optional_slots"]) - set(required)
     if unknown:
@@ -649,7 +696,88 @@ def selected_slots(entry, optional):
             if dependency not in selected:
                 selected.add(dependency)
                 pending.append(dependency)
-    return [slot for slot in entry["default_order"] if slot in selected]
+    default = [slot for slot in entry["default_order"] if slot in selected]
+    if order is None:
+        return default
+    if not ids(order) or len(order) != len(selected) or set(order) != selected:
+        raise ValueError("Adopted display order must contain each selected slot once")
+    if entry.get("fixed_order") and order != default:
+        raise ValueError("Adopted display order changes a fixed slot order")
+    ranks = {slot: index for index, slot in enumerate(order)}
+    if any(ranks[dep] > ranks[slot] for slot in order for dep in entry["dependencies"].get(slot, [])):
+        raise ValueError("Adopted display order changes a slot dependency")
+    return order
+
+
+def group_slots(group):
+    """Semantic membership and the accepted projection of that reading group."""
+    return {*group["slots"], *(slot for unit in group.get("display_units", []) for slot in unit)}
+
+
+def supporting_roles(layout, slot, group=None):
+    """Roles that one displayed passage may cover, independent of its heading."""
+    if layout.get("shared_display"):
+        return set(layout["default_order"]) - {slot}
+    allowed = set(layout.get("supporting_slots", {}).get(slot, []))
+    if group is not None:
+        allowed.update(group_slots(group))
+    return allowed - {slot}
+
+
+def shared_rows(rows, layout):
+    """Project registered supporting roles onto one prose unit.
+
+    The author supplies a passage covering several roles. A default projection
+    combines identical or empty passages; distinct source passages remain
+    available to compose. Independently sourced claims retain their placements.
+    """
+    rows = list(rows)
+    hidden = set()
+    for index, row in enumerate(rows):
+        if index in hidden:
+            continue
+        slot = row["slot"]
+        explicit = "supporting_slots" in row
+        supporting = row.get("supporting_slots", layout.get("default_supporting_slots", {}).get(slot, []))
+        if not ids(supporting) or len(supporting) != len(set(supporting)) or not set(supporting) <= supporting_roles(layout, slot):
+            raise ValueError("Invalid supporting slots for " + slot)
+        if not supporting:
+            continue
+        candidates = [i for i, other in enumerate(rows) if i != index and i not in hidden and other["slot"] in supporting]
+        if set(rows[i]["slot"] for i in candidates) != set(supporting):
+            if explicit:
+                raise ValueError("A supporting slot must be selected and distinct")
+            continue
+        # Explicit outlet headings and independent evidence records retain their
+        # own visible unit. An integrated semantic role is not an extra source.
+        if any(rows[i]["slot"] in layout.get("headings", {}) or
+               (rows[i].get("claim_id") and rows[i].get("claim_id") != row.get("claim_id"))
+               or rows[i].get("result_refs") or rows[i].get("moves") or rows[i].get("supporting_slots")
+               or rows[i].get("decision_id") or rows[i].get("meeting_evidence") for i in candidates):
+            if explicit:
+                raise ValueError("Retain independent evidence or template headings in their own display units")
+            continue
+        indexes = sorted([index, *candidates])
+        if indexes != list(range(indexes[0], indexes[-1] + 1)):
+            if explicit:
+                raise ValueError("Supporting roles must be adjacent in the adopted display order")
+            continue
+        if not explicit:
+            # Equal wording or a verbatim included passage needs no second
+            # display. Two differently phrased claims require composition,
+            # which the author's integrated record supplies explicitly.
+            if any(rows[i]["body"].strip() not in row["body"] for i in candidates):
+                continue
+        row["supporting_slots"] = list(supporting)
+        # Text-only roles usually have no placement metadata, but preserve any
+        # shared metadata without double-registering a quantity or exhibit.
+        for i in candidates:
+            for key in ("exhibit_ids", "quantities", "source_references", "support_exhibit_ids"):
+                if key in rows[i]:
+                    values = row.get(key, [])
+                    row[key] = [*values, *(value for value in rows[i][key] if value not in values)]
+        hidden.update(candidates)
+    return [row for index, row in enumerate(rows) if index not in hidden]
 
 
 def slot_rows(genre, research_type, language, storyline, optional=(), *, long_talk=False, selection=None):
@@ -664,6 +792,9 @@ def slot_rows(genre, research_type, language, storyline, optional=(), *, long_ta
     form = title_form(entry)
     frame_messages = storyline.get("frame_messages", {}).get(genre, {})
     fields = storyline.get("slots", {})
+    display_order = storyline.get("display_order", {})
+    if not isinstance(display_order, dict) or set(display_order) - (registry()["genres"].keys() | {"introduction_moves"}):
+        raise ValueError("Display order must name a genre or introduction_moves")
     unknown = fields.keys() - roles.keys()
     if unknown:
         raise ValueError("Unknown storyline slots: " + ", ".join(sorted(unknown)))
@@ -719,7 +850,19 @@ def slot_rows(genre, research_type, language, storyline, optional=(), *, long_ta
         explicit = fields.get(slot)
         answer = storyline["answer"]
         result = [(slot, None)]
-        if contract and slot == compressed_slot and main_results[slot]:
+        # The existing ordered results supply distinct introductory findings
+        # unless the author has composed a different preview.
+        automatic_preview = False
+        if slot == "intro_findings" and explicit is None:
+            preview_records = [item for item in storyline["main_results"]
+                               if not contract or item["placement"] == "body"]
+            if len(preview_records) > 1:
+                explicit = preview_records
+                automatic_preview = True
+        move_sequence = isinstance(explicit, list)
+        if move_sequence:
+            result = [(record["id"], record) for record in explicit]
+        elif contract and slot == compressed_slot and main_results[slot]:
             records = main_results[slot]
             # A short talk keeps three frames. The comparison frame supports its
             # single answer with the adopted body results.
@@ -754,12 +897,15 @@ def slot_rows(genre, research_type, language, storyline, optional=(), *, long_ta
             finding_first = contract or (genre == "memo" and research_type == "research")
             if finding_first and slot == "question_answer" and result_slots != ["question_answer"]:
                 quantity_role = "summary"
-            if record is not None and not projection:
+            if record is not None and not automatic_preview and (not projection or move_sequence):
                 quantity_role = record.get("redisplay_role", quantity_role)
-            if slot == answer_slot and explicit is not None:
+            if move_sequence:
+                body = localized(record["text"], language)
+            elif slot == answer_slot and explicit is not None:
                 body = joined((text(slot), text("answer")), "\n\n")
             elif projection:
-                body = joined((text(field) for field in projection["fields"]), " ")
+                body = text(slot) if slot in ("recommendation", "intro_findings") and explicit is not None else joined(
+                    (text(field) for field in projection["fields"]), " ")
             elif slot == "question_answer":
                 fields_in_order = ("answer", "research_question") if finding_first else ("research_question", "answer")
                 body = joined((text(field) for field in fields_in_order), "\n\n")
@@ -776,8 +922,11 @@ def slot_rows(genre, research_type, language, storyline, optional=(), *, long_ta
                          "ja": {"actual": "実例：", "hypothetical": "仮想例："}}[language][storyline["case_kind"]]
                 if not body.startswith(label):
                     body = label + body
+            title_kind = None
             if form:
-                message = localized(frame_messages.get(message_id), language)
+                frame_message = frame_messages.get(message_id)
+                title_kind = frame_message.get("title_kind") if isinstance(frame_message, dict) else None
+                message = localized(frame_message, language)
                 message = message or localized((record or {}).get("primary_message"), language)
                 if not message:
                     if slot == "conclusion":
@@ -788,22 +937,28 @@ def slot_rows(genre, research_type, language, storyline, optional=(), *, long_ta
                         message = next(filter(None, map(text, definition["storyline_fields"])), "")
                     else:
                         message = markdown_message(body) if contract or genre == "research_meeting" else body
-                title = frame_title(slot, message, form, language, heading=custom_heading)
             if slot == "question_answer" and record is answer and (not finding_first or quantity_role == "main"):
                 exhibits = list(answer["exhibit_ids"])
             else:
                 exhibits = record["exhibit_ids"] if record and record is not answer and not projection else []
+            if form:
+                title = frame_title(slot, message, form, language, heading=custom_heading,
+                                    title_kind=title_kind, exhibit_ids=exhibits)
+            display_record = (explicit if projection and slot in ("recommendation", "intro_findings")
+                              and isinstance(explicit, dict) and "text" in explicit else record)
             row = {
                 "slot": slot, "title": title, "body": body, "primary_message_id": message_id,
                 "message_role": definition["message_role"], "exhibit_ids": exhibits,
-                **({"claim_id": record.get("claim_id", record.get("id", "answer" if record is answer else message_id)),
-                    "source_references": record.get("source_references", []),
-                    **({"meeting_evidence": record["meeting_evidence"]} if "meeting_evidence" in record else {}),
-                    **({"decision_id": record["decision_id"]} if record.get("decision_id") else {}),
-                    **({"support_exhibit_ids": record["exhibit_ids"]} if projection and record["exhibit_ids"] else {})}
-                   if record else {}),
+                **({"title_kind": title_kind} if title_kind is not None else {}),
+                **({"claim_id": display_record.get("claim_id", display_record.get("id", "answer" if display_record is answer else message_id)),
+                    "source_references": display_record.get("source_references", []),
+                    **({"meeting_evidence": display_record["meeting_evidence"]} if "meeting_evidence" in display_record else {}),
+                    **({"decision_id": display_record["decision_id"]} if display_record.get("decision_id") else {}),
+                    **({"support_exhibit_ids": display_record["exhibit_ids"]} if projection and display_record["exhibit_ids"] else {}),
+                    **({"supporting_slots": display_record["supporting_slots"]} if "supporting_slots" in display_record else {})}
+                   if display_record else {}),
                 "quantities": [{"id": key, "role": quantity_role}
-                               for key in record["quantity_ids"]] if record else [],
+                               for key in display_record["quantity_ids"]] if display_record else [],
             }
             if contract:
                 refs = []
@@ -813,6 +968,14 @@ def slot_rows(genre, research_type, language, storyline, optional=(), *, long_ta
                     refs = [adopted[key] for key in contract["support_result_ids"]]
                     row["support_exhibit_ids"] = list(dict.fromkeys(
                         key for ref in refs for key in ref["exhibit_ids"]))
+                elif move_sequence and slot == "intro_findings":
+                    usage = "preview"
+                    keys = record.get("support_result_ids", [record["id"]] if record["id"] in adopted
+                                      else contract["support_result_ids"])
+                    if not ids(keys) or not keys or not set(keys) <= {key for key, value in adopted.items() if value["placement"] == "body"}:
+                        raise ValueError("Introduction previews require adopted supporting results")
+                    refs = [adopted[key] for key in keys]
+                    row["support_exhibit_ids"] = list(dict.fromkeys(key for ref in refs for key in ref["exhibit_ids"]))
                 elif record and main_results.get(slot):
                     usage = "appendix" if slot == "appendix" else "evidence"
                     refs = ([adopted[item["id"]] for item in main_results[slot]]
@@ -830,15 +993,17 @@ def slot_rows(genre, research_type, language, storyline, optional=(), *, long_ta
                                                  if key in reference_ids}
             yield row
 
-    selected = selected_slots(entry, optional)
+    selected = selected_slots(entry, optional, order=display_order.get(genre))
     moves = registry()["components"]["introduction_moves"]
     output = []
     for slot in selected:
         for row in rows(slot):
             if roles[slot].get("component") == "introduction_moves":
-                row["moves"] = [move for key in selected_slots(moves, fields.keys() & set(moves["optional_slots"]))
-                                for move in rows(key)]
+                move_slots = selected_slots(moves, fields.keys() & set(moves["optional_slots"]),
+                                            order=display_order.get("introduction_moves"))
+                row["moves"] = shared_rows([move for key in move_slots for move in rows(key)], moves)
             output.append(row)
+    output = shared_rows(output, entry)
     if contract:
         # A second display of a result quantity is a comparison; an appendix-only
         # quantity can remain in the appendix. Main placements remain unique.
@@ -872,7 +1037,7 @@ def document_marker(genre, research_type, language, format_name, rows, exhibits=
 def slot_marker(row, *, tex=False, move=False):
     keys = ("slot", "primary_message_id", "message_role", "exhibit_ids", "quantities")
     optional = ("claim_id", "source_references", "decision_id", "support_exhibit_ids", "supporting_slots",
-                "meeting_evidence", "result_refs", "result_usage", "exhibit_references")
+                "meeting_evidence", "result_refs", "result_usage", "exhibit_references", "title_kind")
     return marker("move" if move else "slot", {key: row[key] for key in (*keys, *optional) if key in row}, tex=tex)
 
 
@@ -906,14 +1071,21 @@ def model_deck_titles(template, storylines, measure):
 
     def project(match):
         row = json.loads(match[2])
-        message = messages[row["primary_message_id"]][language]
-        title = frame_title(row["slot"], message, form, language, measure=measure)
+        frame_message = messages[row["primary_message_id"]]
+        message = frame_message[language]
+        title_kind = frame_message.get("title_kind")
+        title = frame_title(row["slot"], message, form, language, measure=measure,
+                            title_kind=title_kind, exhibit_ids=row.get("exhibit_ids", []))
         visible_title = measure(title)
         if title_width(visible_title, form, language) > localized(form["title_width_bp"], language):
             overlong.append(visible_title)
         if document["format"] == "beamer":
             title = tex_text(title)
-        return title + match[1]
+        marker_suffix = match[1]
+        if title_kind is not None:
+            row["title_kind"] = title_kind
+            marker_suffix = marker_suffix.replace(match[2], json.dumps(row, ensure_ascii=False, separators=(",", ":")), 1)
+        return title + marker_suffix
 
     result = re.sub(r"@frame-title@((?:\})?\n\s*(?:<!--|%) ers-slot (\{[^\n]*\})[^\n]*)", project, template)
     if overlong:
@@ -931,6 +1103,7 @@ def row_body(row, tex=False):
 
 
 def render_rows(rows, *, tex=False, deck=False, level=1, meeting=False):
+    """Render adopted display rows; supporting roles stay in metadata."""
     blocks = []
     for row in rows:
         title = row["title"]
@@ -1168,11 +1341,17 @@ def prose_paragraphs(body, tex):
 
 
 def layout_findings(layout, actual, name, errors, information):
-    present = set(actual)
+    # One display row can carry several semantic roles at the same position.
+    units = [[item] if isinstance(item, str) else item for item in actual]
+    actual = [slot for unit in units for slot in unit]
+    positions = {}
+    for i, unit in enumerate(units):
+        for slot in unit:
+            positions.setdefault(slot, i)
+    present = set(positions)
     missing = [slot for slot in layout["required_slots"] if slot not in present]
     if missing:
         errors.append({"code": "missing_slots", "component": name, "slots": missing})
-    positions = {slot: actual.index(slot) for slot in present}
     for slot, dependencies in layout["dependencies"].items():
         if slot not in positions:
             continue
@@ -1754,17 +1933,19 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
     by_move = registry()["components"]["introduction_moves"]
     groups = entry.get("reading_groups", [])
 
-    def record_slots(row, location, group=None):
+    def record_slots(row, location, group=None, *, layout=entry, order=None):
         slot = row["slot"]
         supporting = row.get("supporting_slots", [])
-        if supporting and group is None:
-            group = next((item for item in groups if slot in item["slots"]), None)
-        if not ids(supporting) or (
-                supporting and (group is None or any(key not in group["slots"] or key == slot for key in supporting))):
+        if supporting and group is None and layout is entry and ids(supporting):
+            group = next((item for item in groups if {slot, *supporting} <= group_slots(item)), None)
+        if (not ids(supporting) or len(supporting) != len(set(supporting)) or
+                not set(supporting) <= supporting_roles(layout, slot, group)):
             errors.append({"code": "invalid_supporting_slots", "location": location})
             supporting = []
         covered = {slot, *supporting}
-        actual.extend(key for key in entry["default_order"] if key in covered)
+        (actual if order is None else order).append([key for key in layout["default_order"] if key in covered])
+        if any(key in layout.get("headings", {}) for key in supporting):
+            errors.append({"code": "template_heading", "slot": slot})
 
     def placements(row, location, start, end, heading=""):
         if contract is not None:
@@ -1778,10 +1959,17 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
             valid_refs = isinstance(refs, list) and all(
                 isinstance(ref, dict) and isinstance(ref.get("id"), str) and adopted.get(ref["id"]) == ref
                 for ref in refs)
-            if not valid_refs or (refs and usage not in ("answer", "evidence", "appendix")):
+            if not valid_refs or (refs and usage not in ("answer", "preview", "evidence", "appendix")):
                 errors.append({"code": "invalid_adopted_result_reference", "location": location})
                 refs = []
-            if is_answer and (usage != "answer" or [ref["id"] for ref in refs] != contract["support_result_ids"]):
+            preview = (slot == "intro_findings" and usage == "preview" and refs
+                       and all(ref["placement"] == "body" for ref in refs)
+                       and {item.get("id") for item in row.get("quantities", [])} <= {
+                           key for ref in refs for key in ref["quantity_ids"]}
+                       and all(item.get("role") != "main" for item in row.get("quantities", [])))
+            if usage == "preview" and not preview:
+                errors.append({"code": "invalid_adopted_result_reference", "location": location})
+            if is_answer and not preview and (usage != "answer" or [ref["id"] for ref in refs] != contract["support_result_ids"]):
                 errors.append({"code": "answer_support_reference", "location": location})
             if usage in ("evidence", "appendix"):
                 placement = "appendix" if slot == "appendix" else "body"
@@ -1866,7 +2054,9 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
                     plain = re.sub(r"(?<!\\)\$", "", title) if tex else title
                     if tex:
                         plain = re.sub(r"\\([%&#_$}{])", r"\1", plain)
-                    message_text = frame_title_message(plain, slot, form, language, heading=custom_heading)
+                    message_text = frame_title_message(
+                        plain, slot, form, language, heading=custom_heading,
+                        title_kind=row.get("title_kind"), exhibit_ids=row.get("exhibit_ids", []))
                     if (not message_text or message_text in frame_labels(slot, language, custom_heading)
                             or (contract is not None and not draft and message_text == form["draft_message"][language])
                             or (meeting and content_slot and message_text == form["draft_message"][language])):
@@ -1912,7 +2102,7 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
             reading_group = None
             if numbered:
                 group = sum(heading.start() < start for heading in numbered) - 1
-                if group < 0 or slot not in groups[group]["slots"]:
+                if group < 0 or slot not in group_slots(groups[group]):
                     errors.append({"code": "reading_group_slot", "slot": slot})
                 else:
                     reading_group = groups[group]
@@ -1938,7 +2128,7 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
                     if name not in by_move["default_order"]:
                         errors.append({"code": "unknown_move", "slot": name})
                         continue
-                    move_order.append(name)
+                    record_slots(move, name, layout=by_move, order=move_order)
                     move_end = moves[move_index + 1][0] if move_index + 1 < len(moves) else end
                     placements(move, name, pos, move_end)
                 layout_findings(by_move, move_order, "introduction", errors, information)

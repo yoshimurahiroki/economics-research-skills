@@ -13,7 +13,7 @@ Fill the template below from the current worksheet or task card.
 - Copy the original request into Goal. Describe the operation to be performed and the answer it will establish. Put the adopted decision and its source in Settled.
 - Give the question and decision under Issues and hypotheses; for exploratory work, prioritize the comparison or observation that would change the answer. For routine work, give the facts and acceptance conditions.
 - Use the recorded input revisions in Inputs, with the location of the decisive evidence, and the approved write paths in Scope.
-- Start Operation with the recorded next action. Carry the result path and the condition for accepting it into Done when and Return. Specify the finding or choice the lead needs from the work, together with its evidence.
+- Start Operation with the recorded next action. Put execution checks in Done when. In Return, specify the finding or choice the lead needs and the comparison or evidence that establishes it; give the report path and the form in REPORT.
 
 Validate and hand over the same saved brief. Reuse a successful receipt when the command, input hashes and revision match.
 
@@ -29,7 +29,7 @@ For example, an exploratory brief for a decision about service expansion names t
 | `## 担当範囲` | `## Scope` | The files and directories the agent writes. Consult other paths as inputs; write to the assigned paths. |
 | `## 操作` | `## Operation` | Numbered operations, in execution order. |
 | `## 完了条件` | `## Done when` | List items, each one a check the hook or a command can decide: a file exists, a command exits 0, a count equals N. For 探索, require `python3 harness/research_task.py explore FILE` with the record path and follow [the exploration procedure](../skills/project-work/references/exploration.md). |
-| `## 返却` | `## Return` | The report path and the statement that the report follows `runtime/REPORT.md`. Specify the conclusion, comparison and any decision needed for integration. |
+| `## 返却` | `## Return` | The report path and the statement that the report follows `runtime/REPORT.md`. Specify the central judgment and its decisive evidence together, and any decision needed for integration. |
 
 ```markdown
 ## 目的
@@ -112,7 +112,7 @@ Copy the block below into the brief file and replace each `<...>`. Keep the nine
 
 ## Return
 
-The work report starts with the answer and the evidence that matters to the lead. Its `## 残り` counts the brief's operations and done-when items that are still open. Its `## 判断を求める事項` lists the choices that belong to the lead or the user, each with the recommended option.
+Start the work report with the central judgment and its decisive evidence in the same paragraph. Develop the findings in the order needed for the lead's decision. For a research task, put hypothesis verdicts, issue IDs and the history of adopted decisions in the exploration record and cite the relevant entries in Work. For a delivery or implementation task, give counts in Result when they establish acceptance. Its `## 残り` counts the brief's open operations, open done-when items and assigned integration. Its `## 判断を求める事項` lists the choices that belong to the lead or the user, each with the recommended option. Give the lead the answer, evidence and report path in the conversation; keep the complete six-section record at the return path.
 
 ## Settled decisions
 

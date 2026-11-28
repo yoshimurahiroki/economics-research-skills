@@ -613,6 +613,8 @@ def transferred_items(text, state):
         operation = line[handover.end():]
         if re.search(r'コミット|\bcommit(?:s|ting)?\b', operation, re.I) and any(
                 re.search(r'コミット[^\n]{0,100}' + owner + r'\s*(?:が担う|が担当|が行う)|'
+                          r'コミット(?:[，、,]\s*`[^`\n]+`)+\s*の更新は\s*' + owner +
+                          r'\s*が\s*(?:`[^`\n]+`\s*で\s*)?行う|'
                           r'\b' + owner + r'\b[^\n]{0,40}\b(?:owns|handles|performs)\b[^\n]{0,60}\bcommits?\b',
                           row, re.I) for row in settled.splitlines()):
             # Explicit commit ownership does not grant permission to hand over edits of owned files.
@@ -626,6 +628,7 @@ def transferred_items(text, state):
 
 
 def lint_report(text, cwd, since=0.0, *, state=None, repository=None, runs=None, include_advisories=False):
+    """Check the saved six-section record; the question determines its opening claim."""
     found = sections(text)
     lang, body, problems = structure(found, REPORT)
     root, branch, head, changed_paths = repository if repository is not None else repository_state(cwd)
@@ -721,10 +724,19 @@ def lint_report(text, cwd, since=0.0, *, state=None, repository=None, runs=None,
         grouped = sum(remaining_units(line) for line in items)
         if left != grouped:
             problems.append({'code': 'REMAINING_ITEMS', 'count': left, 'items': len(items)})
-        if left and not re.search(r'(?<!\d)' + str(left) + r'\s*(?:件|items?\b)', body.get(result_name, ''), re.I):
+        # A completed contribution can lead with its finding; the authorized
+        # transfer is accounted for in Remaining, rather than repeated in Result.
+        if left > transfer_count and not re.search(r'(?<!\d)' + str(left) + r'\s*(?:件|items?\b)', body.get(result_name, ''), re.I):
             problems.append({'code': 'REMAINING_RESULT', 'expected': left})
-        if left == 0 and dirty_count:
-            problems.append({'code': 'UNCOMMITTED', 'changes': dirty_count})
+        # Saved counts the entire worktree. A report-only turn with a recorded
+        # initial snapshot does not acquire the pre-existing changes as work.
+        uncommitted = dirty_count
+        initial = state.get('snapshot') or {}
+        if dirty_count and 'paths' in initial:
+            previous = initial['paths']
+            uncommitted = sum(previous.get(name) != value for name, value in changed_paths.items())
+        if left == 0 and uncommitted:
+            problems.append({'code': 'UNCOMMITTED', 'changes': uncommitted})
     findings = body.get(findings_name, '')
     problems.extend(outcome_problems('FINDINGS', findings))
     if lang == 'ja':
@@ -1120,9 +1132,10 @@ def brief_stop(message, cwd, state, *, repository=None, runs=None):
     reason = {'status': 'blocked', 'code': code, 'report': str(path), 'form': str(HERE.parent / 'runtime/REPORT.md'),
               'instruction': ('Complete the requested operations and check their acceptance conditions. '
                               'Write or revise the named report using runtime/REPORT.md. Answer the original '
-                              'question, explain the decisive evidence and its interpretation, and retain necessary '
+                              'question with its decisive evidence in the opening paragraph, and retain necessary '
                               'conditions. Record actual receipts, saved state and remaining work; identify a failed '
-                              'operation by its command, recorded exit and evidence. Keep the conversational reply concise.'),
+                              'operation by its command, recorded exit and evidence. Return the answer and evidence '
+                              'with the report path in the conversation.'),
               'problems': problems or [problem]}
     return {'decision': 'block', 'reason': json.dumps(reason, ensure_ascii=False)}
 
@@ -1175,7 +1188,8 @@ def stop(message, cwd, state):
                    'when they help the reader compare parallel items. Correct the identified facts using existing '
                    'commits, paths and run:ID receipts, and complete any remaining required operations.')
     if formal:
-        instruction += ' Keep the six sections of runtime/REPORT.md and the actual saved state and remaining count.'
+        instruction += (' Put the central finding and decisive evidence in the opening paragraph. Keep the six '
+                        'sections of runtime/REPORT.md, execution evidence in Work, and the actual saved state and remaining count.')
     reason = {'status': 'blocked', 'code': 'REPORT_REJECTED' if formal else 'REPLY_REJECTED',
               'form': str(HERE.parent / ('runtime/REPORT.md' if formal else 'runtime/WRITING.md')),
               'instruction': instruction,

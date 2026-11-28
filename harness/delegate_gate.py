@@ -2,6 +2,8 @@
 """Check delegation reports, stage ownership and package acceptance commands."""
 
 import argparse
+import codecs
+import contextlib
 import csv
 import json
 import os
@@ -10,6 +12,7 @@ import re
 import shlex
 import subprocess
 import sys
+import traceback
 
 sys.dont_write_bytecode = True
 if __package__:
@@ -64,17 +67,34 @@ def stage_base(directory, rows, stage, explicit=None):
     raise ValueError(f"stage {stage}: {'conflicting' if revisions else 'missing'} baseline; supply --base")
 
 
-def scope_for(package, rows, changed):
-    mine = ticket.owned_paths(rows[package])
+def owners_for(row, directory=None, repo=None):
+    owners = ticket.owned_paths(row)
+    if directory is not None and repo is not None:
+        package = row["package"]
+        for output in (directory / "impl" / package,
+                       directory / f"{package}-progress.md",
+                       directory / "reports" / f"{package}.md"):
+            try:
+                owners.append(PurePosixPath(output.relative_to(repo).as_posix()))
+            except ValueError:
+                # A sibling series is outside the ERS worktree and does not
+                # contribute to its dirty count. Its evidence paths stay real.
+                pass
+    return owners
+
+
+def matches(path, owners):
+    path = PurePosixPath(path)
+    return any(path == owner or owner in path.parents for owner in owners)
+
+
+def scope_for(package, rows, changed, directory=None, repo=None):
+    mine = owners_for(rows[package], directory, repo)
     peers = {
-        other: ticket.owned_paths(row)
+        other: owners_for(row, directory, repo)
         for other, row in rows.items()
         if other != package and row["stage"] == rows[package]["stage"]
     }
-
-    def matches(path, owners):
-        path = PurePosixPath(path)
-        return any(path == owner or owner in path.parents for owner in owners)
 
     scope = {"owned": [], "peers": [], "outside": [], "peer_owners": {}}
     for path in changed:
@@ -151,15 +171,109 @@ def run_logged(argv, repo, log, timeout=None):
             "output": output}
 
 
-def check_report(repo, report, target):
-    with target.open("w+b") as log:
+def worker_snapshot(path):
+    """Read the launcher's final porcelain record, never the report's claims."""
+    text = path.read_text(encoding="utf-8")
+    match = re.search(r"^ers branch:\n([^\n]+)\ners HEAD:\n([0-9a-f]{40,64})\n"
+                      r"ers status:\n(.*?)\nexit: 0\n?$", text, re.M | re.S)
+    if not match:
+        raise ValueError("missing successful worker Git snapshot")
+    branch, head, status = match.groups()
+    paths = set()
+    for line in status.splitlines():
+        if not re.fullmatch(r"[ MADRCUT?!]{2} .+", line) or line[:2] == "!!":
+            raise ValueError("invalid worker porcelain record")
+        # Old snapshots use porcelain v1 with rename detection and may collapse
+        # untracked directories. Neither represents the per-file dirty set.
+        if any(code in line[:2] for code in "RC") or line.endswith("/"):
+            raise ValueError("ambiguous worker porcelain record; use a package count")
+        name = line[3:]
+        if name.startswith('"'):
+            if not name.endswith('"'):
+                raise ValueError("invalid quoted worker path")
+            name = os.fsdecode(codecs.escape_decode(os.fsencode(name[1:-1]))[0])
+        if not name or PurePosixPath(name).is_absolute() or ".." in PurePosixPath(name).parts or name in paths:
+            raise ValueError("invalid or duplicate worker path")
+        paths.add(name)
+    return branch, head, paths
+
+
+def report_view(conduct, text, row, directory, repo, repository):
+    """Project the real dirty set to the ticket; retain root, tip and evidence."""
+    root, branch, head, changed = repository
+    owners = owners_for(row, directory, repo)
+    owned = {name: value for name, value in changed.items() if matches(name, owners)}
+    scoped = (root, branch, head, owned)
+    audit = {"basis": "package", "owned_paths": sorted(owned), "count": len(owned)}
+    saved_headings = {headings[3] for headings in conduct.REPORT.values()}
+    saved_sections = [body for name, body in conduct.sections(text) if name in saved_headings]
+    if len(saved_sections) != 1:
+        return text, scoped, audit
+    saved = saved_sections[0]
+    stated = conduct.DIRTY.search(saved)
+    if not stated:
+        return text, scoped, audit
+    count = int(stated.group(1))
+    audit["stated_count"] = count
+    if count == len(owned) or re.search(r"(?:担当(?:の)?\s*|package\s+)$", saved[:stated.start()], re.I):
+        return text, scoped, audit
+
+    # REPORT.md historically asked workers for the full worktree count. A
+    # legacy claim is convertible only with independent evidence of that count
+    # and the same package-owned dirty set. Never infer a count from prose.
+    snapshot = directory / f"{row['package']}-git-after.txt"
+    audit["legacy_snapshot"] = str(snapshot)
+    try:
+        old_branch, old_head, old_paths = worker_snapshot(snapshot)
+        audit["snapshot_count"] = len(old_paths)
+        old_owned = {name for name in old_paths if matches(name, owners)}
+        if (old_branch, old_head) != (branch, head):
+            raise ValueError("worker branch or tip changed")
+        if len(old_paths) != count:
+            raise ValueError("stated total differs from worker snapshot")
+        if old_owned != owned.keys():
+            raise ValueError("package dirty paths differ from worker snapshot")
+        if text.count(saved) != 1:
+            raise ValueError("ambiguous Saved section")
+    except (OSError, UnicodeError, ValueError) as error:
+        audit["legacy_error"] = str(error)
+        return text, scoped, audit
+
+    start, end = stated.span(1)
+    offset = text.index(saved)
+    # Only the verified legacy numeric claim is expressed in package units for
+    # lint_report. Keep the original report on disk and every other character.
+    projected = text[:offset + start] + str(len(owned)) + text[offset + end:]
+    audit["basis"] = "verified-worker-snapshot"
+    return projected, scoped, audit
+
+
+def check_report(repo, report, target, directory, row, conduct, repository):
+    with target.open("w", encoding="utf-8", errors="backslashreplace") as log:
         if not report.is_file():
-            log.write(f"Missing report: {report}\n".encode())
+            log.write(f"Missing report: {report}\n")
             return {"status": "missing", "exit": None, "file": str(report)}
-        record = run_logged([sys.executable, str(repo / "hooks/conduct.py"), "report",
-                             str(report), "--repo", str(repo)], repo, log)
-        record.pop("output", None)
-        record["file"] = str(report)
+        checker = str(repo / "hooks/conduct.py") + ":lint_report"
+        record = {"checker": checker, "file": str(report)}
+        log.write(f"{checker} {report} (repo {repo})\n")
+        try:
+            text, scoped, audit = report_view(conduct, report.read_text(encoding="utf-8"),
+                                               row, directory, repo, repository)
+            record["changes"] = audit
+            log.write(json.dumps(audit, ensure_ascii=True, indent=2) + "\n")
+            with contextlib.chdir(repo), contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
+                problems = conduct.lint_report(text, repo, repository=scoped)
+            code = int(bool(problems))
+            log.write(json.dumps({"status": "blocked" if problems else "ok", "problems": problems},
+                                 ensure_ascii=False, indent=1) + "\n")
+        except SystemExit as error:
+            code = error.code if isinstance(error.code, int) and error.code else 1
+            log.write(f"Report checker terminated: {error}\n")
+        except Exception:
+            code = 1
+            traceback.print_exc(file=log)
+        log.write(f"\nexit: {code}\n")
+        record.update(exit=code, status="passed" if code == 0 else "failed")
         return record
 
 
@@ -185,10 +299,10 @@ def check_tests(repo, value, target):
     return {"status": records[-1]["status"], "commands": records}
 
 
-def gate_package(directory, repo, base, rows, package, changed, scope_error):
+def gate_package(directory, repo, base, rows, package, changed, scope_error, conduct, repository):
     target = directory / "impl" / package
     target.mkdir(parents=True, exist_ok=True)
-    scope = scope_for(package, rows, changed)
+    scope = scope_for(package, rows, changed, directory, repo)
     if scope_error:
         scope.update(status="error", error=scope_error)
     with (target / "scope.log").open("w", encoding="utf-8", errors="backslashreplace") as log:
@@ -199,7 +313,8 @@ def gate_package(directory, repo, base, rows, package, changed, scope_error):
             for path in scope[kind]:
                 owner = f" ({scope['peer_owners'][path]})" if kind == "peers" else ""
                 log.write(f"{kind.upper()} {path}{owner}\n")
-    report = check_report(repo, directory / "reports" / f"{package}.md", target / "report.log")
+    report = check_report(repo, directory / "reports" / f"{package}.md", target / "report.log",
+                          directory, rows[package], conduct, repository)
     tests = check_tests(repo, rows[package]["tests"], target / "gate-tests.log")
     reasons = []
     if scope["status"] != "passed":
@@ -269,12 +384,22 @@ def main(argv=None):
                 scope_error += ": " + " ".join(error.stderr.decode(errors="replace").splitlines())
         snapshots[stage] = (base, changed, scope_error)
     try:
+        conduct = ticket.load_conduct(repo)
+        # Capture the current dirty paths once, before any gate output or
+        # acceptance command changes the shared worktree. Stage diffs may also
+        # contain committed changes and are not the Saved dirty count.
+        with contextlib.chdir(repo):
+            repository = conduct.repository_state(repo)
+        root, branch, head, _ = repository
+        if root != repo or not branch or not head:
+            raise ValueError(f"cannot read repository state: {repo}")
         records = []
         for package in packages:
             base, changed, scope_error = snapshots[rows[package]["stage"]]
-            records.append(gate_package(directory, repo, base, rows, package, changed, scope_error))
+            records.append(gate_package(directory, repo, base, rows, package, changed, scope_error,
+                                        conduct, repository))
         return write_summary(directory, records)
-    except OSError as error:
+    except (OSError, ValueError) as error:
         print(error, file=sys.stderr)
         return 1
 

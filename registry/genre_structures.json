@@ -301,7 +301,8 @@
       "mechanism": "localized_text",
       "contribution": "localized_text",
       "economic_consequence": "localized_text",
-      "slots": "role ID to localized text or result",
+      "slots": "role ID to localized text or result; introduction moves can have an ordered array of result records, each with an ID",
+      "display_order": "optional adopted order of selected semantic role IDs, keyed by genre or introduction_moves",
       "frame_messages": "deck genre to primary message ID to localized one-line message",
       "exhibit_ids": "ordered array of gallery exhibit IDs",
       "case_kind": "actual or hypothetical for public_column",
@@ -310,7 +311,7 @@
     "result": {
       "required": ["text", "quantity_ids", "exhibit_ids"],
       "main_results_required": ["id"],
-      "optional": ["redisplay_role", "title", "primary_message", "slot", "claim_id", "source_references", "decision_id", "support_result_ids", "result_role", "adoption", "revision", "placement", "placement_reason", "exhibit_references"],
+      "optional": ["redisplay_role", "title", "primary_message", "slot", "claim_id", "source_references", "decision_id", "support_result_ids", "result_role", "adoption", "revision", "placement", "placement_reason", "exhibit_references", "supporting_slots"],
       "quantity_roles": ["main", "summary", "conclusion", "comparison", "appendix"]
     },
     "adopted_result_fields": ["claim_id", "result_role", "adoption", "revision", "placement"],
@@ -355,6 +356,12 @@
       "title_width_bp": {"en": 920, "ja": 817.7777777778},
       "font_size_pt": {"en": 32, "ja": 32},
       "message": "For each body frame, state its answer or what the definition, data, model or identifying comparison establishes. Use the shorter registered role label when needed.",
+      "exceptions": {
+        "question": "A direct question that advances the argument.",
+        "figure_comparison": "A title naming the comparison shown in a bound exhibit.",
+        "result": "A title stating a concrete finding supported by the frame."
+      },
+      "exception_selection": "The author may set title_kind on a frame message when its wording performs one of these functions without the role label. This changes the displayed title only; the slot, message identity, quantities and dependencies remain in force.",
       "draft_message": {"en": "[State the primary message]", "ja": "［主メッセージを記入］"},
       "exempt_roles": ["appendix"],
       "exempt_headings": {
@@ -364,7 +371,8 @@
       "exempt_classes": ["title-slide", "references", "appendix", "backup"],
       "provenance": {
         "economists_baseline": {"source": "S8 §1.2", "topic_label_percent_in_s11_brief": 86, "topic_labels": 12971, "body_frames": 14847, "english_decks": 352},
-        "user_decision": {"step": "S11", "date": "2026-11-18", "default": "label_message", "supersedes": "S9 topic-label default"}
+        "user_decision": {"step": "S11", "date": "2026-11-18", "default": "label_message", "supersedes": "S9 topic-label default"},
+        "exception_decision": {"step": "Y1 (U1 P06)", "date": "2026-11-28", "authority": "user", "decision": "例外を入れてよい"}
       }
     }
   },
@@ -417,7 +425,8 @@
       "required_slots": ["intro_motivation", "intro_method", "intro_findings", "contribution"],
       "optional_slots": ["intro_roadmap"],
       "default_order": ["intro_motivation", "intro_method", "intro_findings", "contribution", "intro_roadmap"],
-      "dependencies": {}
+      "dependencies": {},
+      "shared_display": true
     }
   },
   "roles": {
@@ -774,6 +783,8 @@
         "optional_slots": ["fiscal", "summary"],
         "default_order": ["decision_requested", "recommendation", "comparison", "evidence", "fiscal", "incidence", "summary"],
         "dependencies": {},
+        "supporting_slots": {"recommendation": ["decision_requested"], "evidence": ["comparison"]},
+        "default_supporting_slots": {"recommendation": ["decision_requested"]},
         "names": {
           "en": "Policy memo",
           "ja": "政策メモ"
@@ -1070,7 +1081,7 @@
         "optional_slots": [],
         "default_order": ["question", "economic_importance", "policy_importance", "case_selection", "model", "data_type", "observation_unit", "data_collection", "estimation", "variables", "identification", "summary", "results", "interpretation", "policy_implication", "publication_verdict", "design_evaluation"],
         "dependencies": {},
-        "reading_groups": [{"id": "question", "names": {"en": "Research question", "ja": "研究の問い"}, "slots": ["question"]}, {"id": "importance", "names": {"en": "Economic and policy outcomes", "ja": "経済と政策の帰結"}, "slots": ["economic_importance", "policy_importance", "case_selection"]}, {"id": "method", "names": {"en": "How", "ja": "方法"}, "slots": ["model", "data_type", "observation_unit", "data_collection", "estimation", "variables", "identification"]}, {"id": "results", "names": {"en": "Results", "ja": "結果"}, "slots": ["summary", "results", "interpretation", "policy_implication"]}, {"id": "publication", "names": {"en": "Publication", "ja": "掲載評価"}, "slots": ["publication_verdict", "design_evaluation"]}],
+        "reading_groups": [{"id": "question", "names": {"en": "Research question", "ja": "研究の問い"}, "slots": ["question"]}, {"id": "importance", "names": {"en": "Economic and policy outcomes", "ja": "経済と政策の帰結"}, "slots": ["economic_importance", "policy_importance", "case_selection"], "display_units": [["economic_importance", "policy_importance", "case_selection", "model"]]}, {"id": "method", "names": {"en": "How", "ja": "方法"}, "slots": ["model", "data_type", "observation_unit", "data_collection", "estimation", "variables", "identification"], "display_units": [["data_type", "observation_unit", "data_collection"], ["estimation", "variables"], ["identification"]]}, {"id": "results", "names": {"en": "Results", "ja": "結果"}, "slots": ["summary", "results", "interpretation", "policy_implication"], "display_units": [["summary", "results", "interpretation"], ["policy_implication"]]}, {"id": "publication", "names": {"en": "Publication", "ja": "掲載評価"}, "slots": ["publication_verdict", "design_evaluation"]}],
         "fixed_order": true,
         "operation": "paper-reading",
         "names": {
@@ -1193,7 +1204,7 @@
         "optional_slots": [],
         "default_order": ["question", "economic_importance", "policy_importance", "case_selection", "agents_information", "assumptions", "proof", "summary", "theorem", "comparative_statics", "interpretation", "policy_implication", "publication_verdict", "design_evaluation"],
         "dependencies": {},
-        "reading_groups": [{"id": "question", "names": {"en": "Research question", "ja": "研究の問い"}, "slots": ["question"]}, {"id": "importance", "names": {"en": "Economic and policy outcomes", "ja": "経済と政策の帰結"}, "slots": ["economic_importance", "policy_importance", "case_selection"]}, {"id": "method", "names": {"en": "How", "ja": "方法"}, "slots": ["agents_information", "assumptions", "proof"]}, {"id": "results", "names": {"en": "Results", "ja": "結果"}, "slots": ["summary", "theorem", "comparative_statics", "interpretation", "policy_implication"]}, {"id": "publication", "names": {"en": "Publication", "ja": "掲載評価"}, "slots": ["publication_verdict", "design_evaluation"]}],
+        "reading_groups": [{"id": "question", "names": {"en": "Research question", "ja": "研究の問い"}, "slots": ["question"]}, {"id": "importance", "names": {"en": "Economic and policy outcomes", "ja": "経済と政策の帰結"}, "slots": ["economic_importance", "policy_importance", "case_selection"], "display_units": [["economic_importance", "policy_importance", "case_selection"]]}, {"id": "method", "names": {"en": "How", "ja": "方法"}, "slots": ["agents_information", "assumptions", "proof"], "display_units": [["agents_information", "assumptions"], ["proof"]]}, {"id": "results", "names": {"en": "Results", "ja": "結果"}, "slots": ["summary", "theorem", "comparative_statics", "interpretation", "policy_implication"], "display_units": [["summary", "theorem"], ["comparative_statics", "interpretation"], ["policy_implication"]]}, {"id": "publication", "names": {"en": "Publication", "ja": "掲載評価"}, "slots": ["publication_verdict", "design_evaluation"]}],
         "fixed_order": true,
         "operation": "paper-reading",
         "names": {
@@ -1316,7 +1327,7 @@
         "optional_slots": [],
         "default_order": ["question", "economic_importance", "policy_importance", "case_selection", "estimand", "estimator", "asymptotics", "summary", "guarantees", "simulation", "application", "interpretation", "practice", "publication_verdict", "design_evaluation"],
         "dependencies": {},
-        "reading_groups": [{"id": "question", "names": {"en": "Research question", "ja": "研究の問い"}, "slots": ["question"]}, {"id": "importance", "names": {"en": "Economic and policy outcomes", "ja": "経済と政策の帰結"}, "slots": ["economic_importance", "policy_importance", "case_selection"]}, {"id": "method", "names": {"en": "How", "ja": "方法"}, "slots": ["estimand", "estimator", "asymptotics"]}, {"id": "results", "names": {"en": "Results", "ja": "結果"}, "slots": ["summary", "guarantees", "simulation", "application", "interpretation", "practice"]}, {"id": "publication", "names": {"en": "Publication", "ja": "掲載評価"}, "slots": ["publication_verdict", "design_evaluation"]}],
+        "reading_groups": [{"id": "question", "names": {"en": "Research question", "ja": "研究の問い"}, "slots": ["question"]}, {"id": "importance", "names": {"en": "Economic and policy outcomes", "ja": "経済と政策の帰結"}, "slots": ["economic_importance", "policy_importance", "case_selection"], "display_units": [["economic_importance", "policy_importance", "case_selection"]]}, {"id": "method", "names": {"en": "How", "ja": "方法"}, "slots": ["estimand", "estimator", "asymptotics"], "display_units": [["estimand", "estimator"], ["asymptotics"]]}, {"id": "results", "names": {"en": "Results", "ja": "結果"}, "slots": ["summary", "guarantees", "simulation", "application", "interpretation", "practice"], "display_units": [["summary", "guarantees"], ["simulation"], ["application", "interpretation"], ["practice"]]}, {"id": "publication", "names": {"en": "Publication", "ja": "掲載評価"}, "slots": ["publication_verdict", "design_evaluation"]}],
         "fixed_order": true,
         "operation": "paper-reading",
         "names": {

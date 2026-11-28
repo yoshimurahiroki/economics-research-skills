@@ -6,33 +6,21 @@ Model policy memo (English). Evidence: Deshpande and Mueller-Smith (2022), *Quar
 
 <!-- ers-structure {"genre":"memo","research_type":"general","language":"en","format":"markdown","exhibit_ids":["fiscal_ledger"],"storyline_id":"ssi_removal"} -->
 
-## Decision requested
-
-<!-- ers-slot {"slot":"decision_requested","primary_message_id":"decision_requested","message_role":"management_decision","exhibit_ids":[],"quantities":[]} -->
-
-Stop removing SSI recipients at the age-18 medical redetermination.
-
 ## Recommendation
 
-<!-- ers-slot {"slot":"recommendation","primary_message_id":"recommendation","message_role":"answer","exhibit_ids":[],"quantities":[{"id":"monthly_earnings_threshold","role":"main"},{"id":"net_government_saving","role":"summary"},{"id":"social_loss","role":"summary"}]} -->
+<!-- ers-slot {"slot":"recommendation","primary_message_id":"recommendation","message_role":"answer","supporting_slots":["decision_requested"],"exhibit_ids":[],"quantities":[{"id":"monthly_earnings_threshold","role":"main"},{"id":"net_government_saving","role":"summary"},{"id":"social_loss","role":"summary"}]} -->
 
-End removals at the age-18 redetermination and let benefits phase out through the existing earnings test, which terminates benefits once earnings exceed the substantial threshold ($1,310 a month for nonblind recipients in 2021). Each removal saves the government $8,100 over two decades and costs society $77,500.
+End removals from Supplemental Security Income (SSI) at the age-18 medical redetermination and let benefits phase out under the existing earnings test. Benefits end once earnings exceed $1,310 a month for nonblind recipients in 2021. Each removal saves the government $8,100 over two decades but costs society $77,500.
 
-## Comparison
+## Crime and employment
 
-<!-- ers-slot {"slot":"comparison","primary_message_id":"comparison","message_role":"comparison","exhibit_ids":[],"quantities":[]} -->
+<!-- ers-slot {"slot":"evidence","primary_message_id":"evidence","message_role":"estimate","supporting_slots":["comparison"],"exhibit_ids":[],"quantities":[{"id":"charges_kept","role":"main"},{"id":"charges_removed","role":"main"},{"id":"incarceration_kept","role":"main"},{"id":"incarceration_removed","role":"main"},{"id":"illicit_income_charge_change","role":"main"},{"id":"steady_employment_change","role":"main"},{"id":"late_income_crime_gap","role":"main"},{"id":"early_income_crime_gap","role":"main"}]} -->
 
-The estimates compare youth on either side of the birthday cutoff that assigned the adult eligibility review.
+The estimates compare youth just before and after the birthday cutoff that determined assignment to the adult eligibility review. Youth removed at 18 face 20 percent more criminal charges over the next two decades (2.04 to 2.50 per person) and a 60 percent higher annual likelihood of incarceration (4.7 to 7.6 percent).
 
-## Why
+The response is larger in income-generating crime than in employment. Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and of steady work at minimum-wage earnings by 4.4 points.
 
-<!-- ers-slot {"slot":"evidence","primary_message_id":"evidence","message_role":"estimate","exhibit_ids":[],"quantities":[{"id":"charges_kept","role":"main"},{"id":"charges_removed","role":"main"},{"id":"incarceration_kept","role":"main"},{"id":"incarceration_removed","role":"main"},{"id":"illicit_income_charge_change","role":"main"},{"id":"steady_employment_change","role":"main"},{"id":"late_income_crime_gap","role":"main"},{"id":"early_income_crime_gap","role":"main"}]} -->
-
-**Removal raises crime.** Youth removed at 18 face 20 percent more criminal charges over the next two decades (2.04 to 2.50 per person) and a 60 percent higher annual likelihood of incarceration (4.7 to 7.6 percent).
-
-**Crime replaces lost income more often than work.** Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and of steady work at minimum-wage earnings by 4.4 points.
-
-**The damage lasts.** Twenty years on, the gap in income-generating charges is wider (5.7 points) than in the first five years (3.6 points), while the gap in benefit receipt has shrunk from 45 to 14 points.
+Even as the gap in benefit receipt shrank from 45 to 14 points, the gap in income-generating charges widened from 3.6 points in the first five years to 5.7 points twenty years on.
 
 ## Fiscal ledger per removal, 1997–2017
 

@@ -156,7 +156,7 @@ def connect(path):
 
 
 def connect_corpus_index(path):
-    """Open the full-page text cache, stored beside the writing exemplar library."""
+    """Open the full-page text cache."""
     path = Path(path).expanduser().resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(path, timeout=60)
@@ -204,7 +204,7 @@ def load_corpus_text(db, key):
 
 def _corpus_offsets(text, spans):
     """Map case-folded, space-normalized ranges back to exact Unicode page offsets."""
-    # Mapping covers the endpoints of matched phrases; avoid retaining an offset
+    # Map the endpoints of matched phrases; avoid retaining an offset
     # for every character of a long page (HTML/JATS can contain an entire article).
     boundaries = sorted({point for start, end in spans for point in (start, end - 1)})
     offsets = {}
@@ -235,7 +235,7 @@ def search_corpus_text(db, queries, *, keys=None, limit=20, context_chars=250):
     """Find full-page literal phrases, ranked by term coverage and FTS5 BM25.
 
     The returned text and locators refer to original page offsets. A page hit
-    holds a bounded window around the first match; page_matched_queries
+    returns a bounded window around the first match; page_matched_queries
     records other terms on the same page, outside the returned window.
     """
     if isinstance(queries, str):

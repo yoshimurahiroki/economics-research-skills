@@ -126,5 +126,26 @@ class KnowledgeSearchTests(unittest.TestCase):
         self.assertFalse(any(row['path'].startswith('units/') for row in result['files']))
 
 
+class ShippedDeliveryTests(unittest.TestCase):
+    """The delivered references answer a search and then the body fetch of every candidate."""
+
+    def test_search_then_fetch_for_three_fields(self):
+        queries = ('staggered adoption difference in differences', 'tax incidence', 'environmental policy carbon tax')
+        for query in queries:
+            with self.subTest(query=query):
+                search = subprocess.run([sys.executable, str(SCRIPT), 'search', '--query', query, '--limit', '4'],
+                                        capture_output=True, text=True, cwd=ROOT)
+                self.assertEqual(search.returncode, 0, search.stderr)
+                ids = [row['id'] for row in json.loads(search.stdout)['candidates']]
+                self.assertTrue(ids)
+                fetch = subprocess.run([sys.executable, str(SCRIPT), 'read', *ids],
+                                       capture_output=True, text=True, cwd=ROOT)
+                self.assertEqual(fetch.returncode, 0, fetch.stderr)
+
+    def test_only_the_current_specification_is_accepted(self):
+        self.assertEqual(knowledge.SPEC_VERSION, 'knowledge-v2')
+        self.assertFalse(hasattr(knowledge, 'SEMANTIC_VERSION'))
+
+
 if __name__ == '__main__':
     unittest.main()

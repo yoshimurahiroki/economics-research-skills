@@ -2,6 +2,8 @@
 
 Use for stochastic DSGE models: the RBC model and its estimation, HANK and Dolo models with policy solution and residual checks.
 
+The `model` field takes `stochastic_rbc`, `hank_one_asset` or `dolo_yaml`; any other or missing value stops the run with an error naming these three.
+
 Contents:
 
 - [Stochastic RBC model and estimation](#stochastic-rbc-model-and-estimation)

@@ -1,4 +1,12 @@
-"""Derive comparative statics from a YAML or JSON economics model."""
+"""Derive comparative statics from a YAML or JSON economics model.
+
+Each result line states its scope. The sign comes from a regular local branch:
+a Karush-Kuhn-Tucker point with strict complementarity and the second-order
+sufficient condition. The line also reports the domain used (declared choice
+signs and the real domain of log, sqrt and fractional powers), the constraints
+that bind on the branch, and whether global optimality is certified (strictly
+concave objective, linear constraints and a convex domain) or left open.
+"""
 
 import argparse
 import ast
@@ -82,6 +90,20 @@ def condition(relation, expression):
     return sp.simplify(relation(signed_part, 0))
 
 
+def domain_requirements(*expressions):
+    """Real-domain conditions of log, sqrt and non-integer powers: (argument, relation)."""
+    found = {}
+    for expr in expressions:
+        for atom in expr.atoms(sp.log):
+            found[atom.args[0]] = sp.Gt
+        for atom in expr.atoms(sp.Pow):
+            base, power = atom.args
+            if power.is_integer is True or base.is_number:
+                continue
+            found.setdefault(base, sp.Ge if power.is_positive and power.is_Rational else sp.Gt)
+    return found
+
+
 def negative_definite(hessian):
     return sp.And(*(
         condition(sp.Gt, (-1) ** size * hessian[:size, :size].det())
@@ -118,7 +140,7 @@ def second_order(lagrangian, choices, active, solution):
     return sp.Or(*regions)
 
 
-def stationary_branches(objective, choices, equalities, inequalities, assumptions):
+def stationary_branches(objective, choices, equalities, inequalities, assumptions, domain=()):
     """Enumerate regular KKT branches on open parameter regions."""
     for count in range(min(len(inequalities), len(choices) - len(equalities)) + 1):
         for binding in itertools.combinations(inequalities, count):
@@ -153,6 +175,9 @@ def stationary_branches(objective, choices, equalities, inequalities, assumption
                     condition(sp.Gt, solution[multiplier])
                     for multiplier in multipliers[len(equalities):]
                 )
+                requirements.extend(
+                    condition(relation, argument.xreplace(solution)) for argument, relation in domain
+                )
                 for choice in choices:
                     if choice.is_positive:
                         requirements.append(condition(sp.Gt, solution[choice]))
@@ -164,7 +189,37 @@ def stationary_branches(objective, choices, equalities, inequalities, assumption
                 curvature = second_order(lagrangian, choices, active, solution)
                 region = sp.simplify(sp.And(feasible, curvature))
                 if sp.simplify(sp.And(assumptions, region)) is not sp.false:
-                    yield solution, region
+                    yield solution, region, binding
+
+
+def global_certificate(objective, choices, equalities, inequalities, domain, assumptions):
+    """Return True when strict concavity on a convex domain makes a regular branch the unique global maximizer."""
+    linear = [*equalities, *inequalities, *(argument for argument, _ in domain)]
+    if any(not sp.hessian(item, choices).is_zero_matrix for item in linear):
+        return False
+    # A choice whose domain is its own log or sqrt argument is positive on the domain.
+    positive = {
+        choice: sp.Dummy(choice.name, real=True, positive=True)
+        for choice in choices
+        if any(argument == choice for argument, _ in domain) and not choice.is_positive
+    }
+    hessian = sp.hessian(objective, choices).xreplace(positive)
+    return sp.simplify(sp.Implies(assumptions, negative_definite(hessian))) is sp.true
+
+
+def describe_branches(choices, choice_signs, branches, domain, certified):
+    """One scope clause: what the sign covers, its domain, its boundary and its global status."""
+    domain_parts = [f"{name}{ {'positive': '>0', 'negative': '<0', 'nonnegative': '>=0', 'nonpositive': '<=0'}[sign]}"
+                    for name, sign in choice_signs.items() if sign != "real"]
+    domain_parts += [f"{argument}{'>0' if relation is sp.Gt else '>=0'} (real domain)" for argument, relation in domain
+                     if not (argument in choices and argument.is_positive and relation is sp.Gt)]
+    bindings = sorted({tuple(sorted(str(gap) for gap in binding)) for _, _, binding in branches})
+    boundary = "; ".join("interior" if not binding else "binding " + ", ".join(f"{gap}=0" for gap in binding)
+                         for binding in bindings)
+    global_text = ("unique global maximizer (strictly concave objective, linear constraints, convex domain)"
+                   if certified else "not established; the sign describes the local branch only")
+    return (f"scope: local regular branch (strict complementarity, second-order sufficient condition); "
+            f"domain: {', '.join(domain_parts) or 'unrestricted'}; boundary: {boundary}; global: {global_text}")
 
 
 def format_result(outcome, parameter, values, assumptions):
@@ -227,11 +282,21 @@ def verify(model):
     outcomes = decisions | {
         name: expression(value, symbols) for name, value in model.get("outcomes", {}).items()
     }
+    domain = tuple(domain_requirements(
+        objective, *(outcomes[name] for name in model.get("outcomes", {}))
+    ).items())
+    choices = tuple(decisions.values())
     branches = list(stationary_branches(
-        objective, tuple(decisions.values()), equalities, inequalities, assumptions
+        objective, choices, equalities, inequalities, assumptions, domain
     ))
     if not branches:
-        raise ValueError("No regular optimum satisfies feasibility and the second-order condition")
+        raise ValueError(
+            "No regular local optimum: feasibility, the declared domain or the second-order condition fails, "
+            "or the optimum is a boundary or degenerate case (zero multiplier on a binding constraint, "
+            "zero curvature) outside this local computation; compare the boundary cases directly"
+        )
+    certified = global_certificate(objective, choices, equalities, inequalities, domain, assumptions)
+    scope = describe_branches(choices, choice_signs, branches, domain, certified)
     requests = model["comparative_statics"]
     if not requests:
         raise ValueError("Provide at least one comparative static")
@@ -239,11 +304,11 @@ def verify(model):
     for request in requests:
         outcome, parameter = request["outcome"], request["parameter"]
         values = {}
-        for solution, region in branches:
+        for solution, region, _ in branches:
             optimum = outcomes[outcome].xreplace(solution)
             derivative = sp.factor(optimum.diff(parameters[parameter]))
             values.setdefault(derivative, []).append(region)
-        results.append(format_result(outcome, parameter, values, assumptions))
+        results.append(f"{format_result(outcome, parameter, values, assumptions)}; {scope}")
     return results
 
 

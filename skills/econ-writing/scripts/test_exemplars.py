@@ -240,6 +240,36 @@ class ExemplarLibraryTests(unittest.TestCase):
         self.assertEqual(positions, sorted(positions), outline)
 
     @unittest.skipUnless(PDF_AVAILABLE, 'PyMuPDF is required for PDF integration tests')
+    def test_condition_crossing_a_page_stays_whole_and_footnotes_stay_apart(self):
+        import pymupdf
+        import importlib
+        sys.path.insert(0, str(SCRIPT.parent))
+        exemplars = importlib.import_module('exemplars')
+        path = self.root / 'pages.pdf'
+        first = ('Where sanctions are to be employed the optimal form will be monetary, so imprisonment '
+                 'is desirable only if monetary sanctions cannot deter appropriately and then only if the deter-')
+        second = ('rence gained by use of imprisonment is worth the added costs. This implies several factors.')
+        with pymupdf.open() as pdf:
+            for number in range(3):
+                page = pdf.new_page(width=450, height=650)
+                page.insert_text((150, 40), 'THE JOURNAL OF LAW', fontsize=7)
+                if number == 0:
+                    page.insert_textbox((50, 70, 400, 200), first, fontsize=11)
+                    page.insert_textbox((50, 515, 400, 560), 'See Becker, Crime and Punishment, 76 J. Pol. Econ. 169.', fontsize=8.5)
+                elif number == 1:
+                    page.insert_textbox((50, 70, 400, 200), second, fontsize=11)
+                else:
+                    page.insert_textbox((50, 70, 400, 200), 'Later text on the third page of the article.', fontsize=11)
+            pdf.save(path)
+        pages = exemplars.extract_pdf(path)
+        self.assertEqual([b['kind'] for b in pages[0]['blocks'] if b['text']][-1], 'footnote')
+        self.assertEqual({b['kind'] for p in pages for b in p['blocks'] if b['text'].startswith('THE JOURNAL')}, {'header'})
+        units = [u[3] for u in exemplars.pdf_prose_units(pages, 'en')]
+        whole = [u for u in units if 'only if the deterrence gained' in u]
+        self.assertEqual(len(whole), 1, units)
+        self.assertNotIn('Becker', whole[0])
+
+    @unittest.skipUnless(PDF_AVAILABLE, 'PyMuPDF is required for PDF integration tests')
     def test_slide_layout_image_refresh_and_removal(self):
         import pymupdf
         path = self.root / 'slides.pdf'

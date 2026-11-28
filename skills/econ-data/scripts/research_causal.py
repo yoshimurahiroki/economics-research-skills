@@ -24,6 +24,70 @@ from research_design import (R_METHODS, GRF_METHODS, QTE_METHODS, MARGINAL_FUNCT
     DML_METHODS, DML_TREATMENT_METHODS, INFERENCE_METHODS, CAUSAL_EXTENSIONS, select_method)
 
 
+def _honest_binding(opt, source):
+    """Bind HonestDiD pre/post terms to saved event times, a named target contrast and the aggregation population."""
+    import math
+    pre, post = opt['pre_terms'], opt['post_terms']
+    rows = {r.get('term'): r for r in source.get('display', {}).get('rows', []) if isinstance(r, dict)}
+    meta = source.get('display', {}).get('metadata', {})
+    missing = [t for t in pre + post if not isinstance(rows.get(t, {}).get('event_time'), (int, float))
+               or isinstance(rows[t]['event_time'], bool)]
+    if missing:
+        raise ValueError('HonestDiD needs a saved event_time for every pre/post term; missing for ' + ', '.join(missing))
+    reference = meta.get('reference_event_time')
+    if isinstance(reference, bool) or not isinstance(reference, (int, float)):
+        raise ValueError('HonestDiD needs the saved reference_event_time of the source event study')
+    times_pre = [rows[t]['event_time'] for t in pre]; times_post = [rows[t]['event_time'] for t in post]
+    ordered = times_pre + [reference] + times_post
+    if any(b <= a for a, b in zip(ordered, ordered[1:])):
+        raise ValueError(f'HonestDiD pre_terms {pre} and post_terms {post} must follow increasing saved event times around '
+                         f'reference {reference}; they have event times {times_pre} and {times_post}')
+    step = times_post[0] - reference
+    expected_pre = [reference - step*k for k in range(len(pre), 0, -1)]
+    expected_post = [reference + step*k for k in range(1, len(post)+1)]
+    if step <= 0 or times_pre != expected_pre or times_post != expected_post:
+        raise ValueError(f'HonestDiD pre/post terms must follow event time with a constant step around reference {reference}: '
+                         f'pre_terms have event times {times_pre} (expected {expected_pre}), '
+                         f'post_terms have {times_post} (expected {expected_post})')
+    for t in pre + post:
+        row = rows[t]
+        if t not in source['coefficients'] or not math.isclose(source['coefficients'][t], row['estimate'], rel_tol=1e-9, abs_tol=1e-12):
+            raise ValueError(f'HonestDiD coefficient for {t} disagrees with the saved event-study row')
+        if source['covariance'][t][t] is None or source['covariance'][t][t] < 0:
+            raise ValueError(f'HonestDiD covariance diagonal for {t} must be nonnegative')
+        for u in pre + post:
+            if not math.isclose(source['covariance'][t][u], source['covariance'][u][t], rel_tol=1e-9, abs_tol=1e-12):
+                raise ValueError(f'HonestDiD covariance is not symmetric for {t}, {u}')
+    target = opt['target']
+    if (not isinstance(target, dict) or set(target) != {'event_times', 'weights'} or not isinstance(target['event_times'], list)
+            or not isinstance(target['weights'], list) or not target['event_times']
+            or len(target['event_times']) != len(target['weights']) or len(set(target['event_times'])) != len(target['event_times'])
+            or any(e not in times_post for e in target['event_times'])
+            or any(isinstance(w, bool) or not isinstance(w, (int, float)) or not math.isfinite(w) for w in target['weights'])):
+        raise ValueError(f'options.target must be {{"event_times": [...], "weights": [...]}} with distinct post event times from {times_post}')
+    l_vec = [0.0]*len(post)
+    for e, w in zip(target['event_times'], target['weights']): l_vec[times_post.index(e)] = float(w)
+    given = opt.get('args', {}).get('l_vec')
+    if given is not None and (not isinstance(given, list) or len(given) != len(l_vec)
+                              or any(not math.isclose(a, b, abs_tol=1e-12) for a, b in zip(given, l_vec))):
+        raise ValueError(f'args.l_vec {given} contradicts options.target, which gives {l_vec} over post event times {times_post}')
+    cohorts = {c['index']: sorted(c.get('cohorts', [])) for c in meta.get('cohort_contributions', []) if isinstance(c, dict) and 'index' in c}
+    term_cohorts = {t: cohorts.get(rows[t]['event_time']) for t in pre + post}
+    population = opt['aggregation_population']
+    known = [c for c in term_cohorts.values() if c is not None]
+    if population == 'event_time_specific':
+        pass
+    elif isinstance(population, dict) and set(population) == {'cohorts'} and isinstance(population['cohorts'], list):
+        wanted = sorted(population['cohorts'])
+        if len(known) != len(term_cohorts) or any(c != wanted for c in known):
+            raise ValueError(f'aggregation_population cohorts {wanted} differ from the cohorts aggregated at each term: {term_cohorts}')
+    else:
+        raise ValueError('options.aggregation_population must be "event_time_specific" or {"cohorts": [...]}')
+    return {'pre_event_times': times_pre, 'post_event_times': times_post, 'reference_event_time': reference, 'step': step,
+            'target': {'event_times': target['event_times'], 'weights': target['weights']}, 'l_vec': l_vec,
+            'aggregation_population': population, 'term_cohorts': term_cohorts}
+
+
 def _hash(path):
     with path.open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
@@ -614,7 +678,7 @@ def _official_r(spec, spec_path):
         'drdid_panel': {'entity','time','pre','post','treatment'},
         'drdid_rc': {'time','pre','post','treatment'},
         'did_multiplegt_dyn': {'entity','time','treatment'},
-        'honest_did': {'pre_terms','post_terms','restriction'},
+        'honest_did': {'pre_terms','post_terms','restriction','target','aggregation_population'},
         'wild_cluster_bootstrap': set(), 'club_sandwich': set(),
         'rdrobust_r': {'running'}, 'rddensity': {'running'}, 'rdpower': {'running'}, 'grf': {'treatment'},
         'grf_instrumental': {'treatment','instrument','definitions'},
@@ -832,6 +896,8 @@ def _official_r(spec, spec_path):
         covariance = source.get('covariance', {})
         if any(t not in covariance or any(u not in covariance[t] or covariance[t][u] is None for u in terms) for t in terms):
             raise ValueError('HonestDiD requires the saved full joint covariance for every ordered pre/post term')
+        opt['binding'] = _honest_binding(opt, source)
+        opt.setdefault('args', {})['l_vec'] = opt['binding']['l_vec']
     helper = Path(__file__).with_suffix('.R')
     helper_bytes = helper.read_bytes()
     helper_sha256 = hashlib.sha256(helper_bytes).hexdigest()

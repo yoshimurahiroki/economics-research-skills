@@ -623,10 +623,16 @@ def solve_dolo(spec, base_dir):
     return numeric_json(result)
 
 
+MODELS = ('stochastic_rbc', 'hank_one_asset', 'dolo_yaml')
+
+
 def solve(spec, base_dir=Path.cwd()):
-    if spec.get('model') == 'hank_one_asset':
+    model = spec.get('model')
+    if model not in MODELS:
+        raise ValueError(f'unknown model {model!r}; model must be one of ' + ', '.join(MODELS))
+    if model == 'hank_one_asset':
         return solve_hank(spec, base_dir)
-    if spec.get('model') == 'dolo_yaml' or spec.get('options', {}).get('algorithm') == 'dolo_time_iteration':
+    if model == 'dolo_yaml' or spec.get('options', {}).get('algorithm') == 'dolo_time_iteration':
         return solve_dolo(spec, base_dir)
     p = spec['parameters']
     alpha, beta, delta = (float(p[k]) for k in ('alpha', 'beta', 'delta'))

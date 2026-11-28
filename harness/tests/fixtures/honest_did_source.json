@@ -1,0 +1,240 @@
+{
+ "method": "staggered_did",
+ "coefficients": {
+  "event_m2": -0.10838006192043997,
+  "event_m3": 0.005966459197477292,
+  "event_p0": 1.8167592557279186,
+  "event_p1": 3.7871693475408574,
+  "event_p2": 5.803897934942119,
+  "event_p3": 7.6282846051951525,
+  "overall": 4.7590277858515115
+ },
+ "covariance": {
+  "event_m2": {
+   "event_m2": 0.010073752024592864,
+   "event_m3": 0.009870331649794459,
+   "event_p0": 0.0048988772596927814,
+   "event_p1": 0.006268000795872576,
+   "event_p2": 0.004654699555353979,
+   "event_p3": 0.0009617518574742537,
+   "overall": 0.004195832367098397
+  },
+  "event_m3": {
+   "event_m2": 0.009870331649794459,
+   "event_m3": 0.022957625861352308,
+   "event_p0": 0.004625616901057698,
+   "event_p1": 0.008684059500450857,
+   "event_p2": 0.006073200028315664,
+   "event_p3": 3.130500013043727e-05,
+   "overall": 0.004853545357488663
+  },
+  "event_p0": {
+   "event_m2": 0.0048988772596927814,
+   "event_m3": 0.004625616901057698,
+   "event_p0": 0.01202249605706093,
+   "event_p1": 0.011587991823120406,
+   "event_p2": 0.008161957584672978,
+   "event_p3": 0.00907870647186373,
+   "overall": 0.01021278798417951
+  },
+  "event_p1": {
+   "event_m2": 0.006268000795872576,
+   "event_m3": 0.008684059500450857,
+   "event_p0": 0.011587991823120406,
+   "event_p1": 0.020071145585629214,
+   "event_p2": 0.013750174991884525,
+   "event_p3": 0.011108387486999126,
+   "overall": 0.01412942497190832
+  },
+  "event_p2": {
+   "event_m2": 0.004654699555353979,
+   "event_m3": 0.006073200028315664,
+   "event_p0": 0.008161957584672978,
+   "event_p1": 0.013750174991884525,
+   "event_p2": 0.016034642624360905,
+   "event_p3": 0.014292540387870332,
+   "overall": 0.013059828897197185
+  },
+  "event_p3": {
+   "event_m2": 0.0009617518574742537,
+   "event_m3": 3.130500013043727e-05,
+   "event_p0": 0.00907870647186373,
+   "event_p1": 0.011108387486999126,
+   "event_p2": 0.014292540387870332,
+   "event_p3": 0.028513974858523663,
+   "overall": 0.01574840230131421
+  },
+  "overall": {
+   "event_m2": 0.004195832367098397,
+   "event_m3": 0.004853545357488663,
+   "event_p0": 0.01021278798417951,
+   "event_p1": 0.01412942497190832,
+   "event_p2": 0.013059828897197185,
+   "event_p3": 0.01574840230131421,
+   "overall": 0.013287611038649803
+  }
+ },
+ "covariance_kind": "analytical covariance from official influence functions with adopted clustering",
+ "standard_errors": {
+  "event_m2": 0.10165075409318583,
+  "event_m3": 0.14396564897954636,
+  "event_p0": 0.1109582161446981,
+  "event_p1": 0.14977397376457421,
+  "event_p2": 0.13552698932799298,
+  "event_p3": 0.1681170912170142,
+  "overall": 0.11694004398415278
+ },
+ "options": {
+  "base_period": "universal"
+ },
+ "diagnostics": {
+  "base_period": "universal"
+ },
+ "sample": {
+  "included_ids": [
+   "0-1",
+   "0-2",
+   "0-3"
+  ]
+ },
+ "display": {
+  "rows": [
+   {
+    "ci_high": 0.3600495164446986,
+    "ci_low": -0.34811659804974404,
+    "estimate": 0.005966459197477292,
+    "event_time": -3,
+    "n": 20,
+    "p_value": 0.9669422303462429,
+    "role": "pre_diagnostic",
+    "se": 0.14396564897954636,
+    "term": "event_m3",
+    "unit": "employment points"
+   },
+   {
+    "ci_high": 0.14162964550576934,
+    "ci_low": -0.3583897693466493,
+    "estimate": -0.10838006192043997,
+    "event_time": -2,
+    "n": 40,
+    "p_value": 0.2863331180903854,
+    "role": "pre_diagnostic",
+    "se": 0.10165075409318583,
+    "term": "event_m2",
+    "unit": "employment points"
+   },
+   {
+    "ci_high": null,
+    "ci_low": null,
+    "estimate": 0,
+    "event_time": -1,
+    "n": 40,
+    "p_value": null,
+    "role": "reference",
+    "se": null,
+    "term": "event_m1",
+    "unit": "employment points"
+   },
+   {
+    "ci_high": 2.089660636562138,
+    "ci_low": 1.5438578748936995,
+    "estimate": 1.8167592557279186,
+    "event_time": 0,
+    "n": 40,
+    "p_value": 2.9637013364413476e-60,
+    "role": "att",
+    "se": 0.1109582161446981,
+    "term": "event_p0",
+    "unit": "employment points"
+   },
+   {
+    "ci_high": 4.155537961182574,
+    "ci_low": 3.4188007338991406,
+    "estimate": 3.7871693475408574,
+    "event_time": 1,
+    "n": 40,
+    "p_value": 4.5658102708485594e-141,
+    "role": "att",
+    "se": 0.14977397376457421,
+    "term": "event_p1",
+    "unit": "employment points"
+   },
+   {
+    "ci_high": 6.137226135529644,
+    "ci_low": 5.470569734354595,
+    "estimate": 5.803897934942119,
+    "event_time": 2,
+    "n": 40,
+    "p_value": 0.0,
+    "role": "att",
+    "se": 0.13552698932799298,
+    "term": "event_p2",
+    "unit": "employment points"
+   },
+   {
+    "ci_high": 8.041768058057492,
+    "ci_low": 7.214801152332813,
+    "estimate": 7.6282846051951525,
+    "event_time": 3,
+    "n": 20,
+    "p_value": 0.0,
+    "role": "att",
+    "se": 0.1681170912170142,
+    "term": "event_p3",
+    "unit": "employment points"
+   }
+  ],
+  "metadata": {
+   "reference_event_time": -1,
+   "cohort_contributions": [
+    {
+     "index": -3,
+     "cohorts": [
+      4
+     ]
+    },
+    {
+     "index": -2,
+     "cohorts": [
+      3,
+      4
+     ]
+    },
+    {
+     "index": -1,
+     "cohorts": [
+      3,
+      4
+     ]
+    },
+    {
+     "index": 0,
+     "cohorts": [
+      3,
+      4
+     ]
+    },
+    {
+     "index": 1,
+     "cohorts": [
+      3,
+      4
+     ]
+    },
+    {
+     "index": 2,
+     "cohorts": [
+      3,
+      4
+     ]
+    },
+    {
+     "index": 3,
+     "cohorts": [
+      3
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -172,6 +172,56 @@ class GuideSelection(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "common treated block"):
             select(request)
 
+    def test_synthetic_control_requires_a_panel(self):
+        request = dict(
+            question="Effect of a regional infrastructure program on GDP",
+            estimand="Treated-minus-synthetic GDP path",
+            identification="Stable untreated gaps and comparable donor regions",
+            design="synthetic_control", outcome_scale="level",
+            data_structure="cross_section", treatment_pattern="absorbing_common",
+            dependence="independent", target={"kind": "treated_trajectory"},
+        )
+        with self.assertRaisesRegex(ValueError, "unit-period panel"):
+            select(request)
+        request["data_structure"] = "panel"
+        result = select(request)
+        self.assertEqual(result["selected_method"], "synthetic_control")
+        self.assertEqual(result["official_implementation"]["execution_specification"]["command"][2], "run")
+
+    def test_finite_state_price_interval_reaches_the_numerical_solver(self):
+        request = dict(
+            question="State claim pricing", estimand="No-arbitrage claim-price interval",
+            identification="Positive state prices satisfy linear pricing equalities",
+            design="structural", outcome_scale="level", data_structure="finite_states",
+            treatment_pattern="none", dependence="none",
+            model_contract_id="MC-state-price-bounds", structural_model="state_price_bounds",
+            target={"kind": "price_bounds"},
+            conditions={"free_trading": True, "all_states_possible": True},
+            numerical={"solution_method": "linear_program", "operation": "solve"},
+            adopted_specification={"model": "state_price_bounds", "unit": "currency", "inputs": {
+                "payoffs": [[1, 0], [1, 1], [1, 2]], "prices": [1, 1], "claim": [0, 1, 0]}},
+        )
+        execution = select(request)["official_implementation"]["execution_specification"]
+        self.assertEqual(execution["status"], "specified")
+        self.assertEqual(execution["schema_owner"]["entry_point"], "skills/econ-data/scripts/research_numerics.py run")
+
+    def test_municipal_did_selection_hands_over_the_runner_options(self):
+        request = dict(
+            question="Dynamic effects of municipal childcare subsidies", estimand="ATT by event time",
+            identification="No anticipation and parallel untreated trends between treated and never treated",
+            design="did", outcome_scale="level", data_structure="panel",
+            treatment_pattern="absorbing_staggered", dependence="clustered",
+            target={"kind": "event_time_att"},
+            conditions={"parallel_trends": True, "parallel_trends_assumption": "PT-GT-NEV"},
+            options={"entity": "municipality", "time": "year", "cohort": "first_subsidy_year"},
+            outcome="employment_rate", inference={"framework": "sampling", "clusters": ["state"]},
+        )
+        result = select(request)
+        self.assertEqual(result["selected_method"], "staggered_did")
+        options = result["official_implementation"]["execution_specification"]["specification"]["options"]
+        self.assertEqual(options["control_group"], "nevertreated")
+        self.assertEqual(options["clustervars"], ["state"])
+
     def test_orthogonal_iv_scores_select_distinct_estimands(self):
         request = self.iv_request()
         request.update(design="orthogonal_score", dependence="independent", inference={})

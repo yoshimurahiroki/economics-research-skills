@@ -10,7 +10,7 @@
     "chapters/07-market-design.md": "2af64339dede6e2c861f60be7bbc1c115a00a5de38e23d9ff99f79ff9ac60193",
     "chapters/08-networks.md": "3ac3a4baaf6aad5b16a42fdf8188f90dab5d710b21daaf83dc4041e314cfa8bc",
     "chapters/09-dynamic-computation.md": "90bd66ed300d1aed72ee568a8f35a743c9471f619e039729eedf61f0c92327f7",
-    "chapters/10-econometrics.md": "85db55a7659c66877278d1f3cdaae256ede0099117b08ecc20096ebc6e643355",
+    "chapters/10-econometrics.md": "ee597a81b79074f16b5fb4b86926d2df2cbcf827f78a353a88f53cf5c3e3b7ab",
     "chapters/11-causal-designs.md": "8b6cd76986fdb9f36ffa5aa782e4071b883a942f97ed49b1f480b97f3581bfe4",
     "chapters/12-causal-extensions.md": "b1825eb0a4452175547940e078ab79c017bbb032e5699555127fdb238a748bdd",
     "chapters/13-time-series.md": "5de94845c937bc4b28534121626e8927427ed0a64221aa6b4d38fe3f4f02fb6f",
@@ -36,7 +36,7 @@
     "chapters/33-numerical-simulation.md": "4f8936ba537f52d5db79d418b0abb28de4a5ab9e13470bc3707e1c7ed06b2861",
     "chapters/34-integrated-cases.md": "b42d1ca3344d3e5fdda850763b94332fc3500a95055b2dd93ddce3c2dfe3c3e5",
     "chapters/35-measurement-aggregation.md": "f23e9e0d25ec0168dab0c230919968bd5e4ffb8053a6573beed19c6cbe248a83",
-    "chapters/36-problem-formulation.md": "1592f856f2bc7209652f7f7544e942ff76384533db7ceb84acf91cd1d46ba2c0"
+    "chapters/36-problem-formulation.md": "a96160b581bb8845a8ab197ad8fdd1fa2ccb4d02a8f2948c95a985fbc8758e70"
   },
   "domain_listing_sha256": "08b96fbd850e5346a779f316929e7dd9bab2725c33bd98bb7b12ca7717e7f00b",
   "domains": {
@@ -878,7 +878,7 @@
     },
     "model-contracts.json": {
       "path": "model-contracts.json",
-      "sha256": "40a4d71693089e7e9d50a6771095b0c61f86e5af836012adc5b33f726c035f1b"
+      "sha256": "d93432759df8dc385c026d00080db08443f18f2d99f348b19e2969c1857e2ea9"
     },
     "relations.json": {
       "path": "relations.json",
@@ -1323,7 +1323,7 @@
       "chapter": "chapters/10-econometrics.md",
       "domain": "計量",
       "path": "units/ECON-07.md",
-      "sha256": "81a35364ef372c17475f412dedce6c38003e9c97a1e4a661706d4afe928a2d62"
+      "sha256": "16e959ae94d2dd7216728eff60584b6edc7feef7ae8ccf19779251da89a33977"
     },
     "ECON-08": {
       "chapter": "chapters/10-econometrics.md",
@@ -1581,7 +1581,7 @@
       "chapter": "chapters/36-problem-formulation.md",
       "domain": "問題定式化",
       "path": "units/FORM-18.md",
-      "sha256": "346b58d6c5d133908a597c2be3d0776133e211d8d98b97b5c631fd5ae573480c"
+      "sha256": "bceb8d73869457b96160f4dc796dcf8709e0a1b0f8c75dfd086d066cfe1e742f"
     },
     "FORM-19": {
       "chapter": "chapters/36-problem-formulation.md",

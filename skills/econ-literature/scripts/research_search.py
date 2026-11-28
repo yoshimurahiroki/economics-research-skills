@@ -2,6 +2,7 @@
 
 The caller supplies existing source I/O owners; the derived cross-research index uses the exemplar FTS owner.
 """
+import bisect
 import hashlib
 import codecs
 import copy
@@ -1319,13 +1320,38 @@ class CorpusIndex:
             create table if not exists corpus_claims(
                 text_key text primary key, alias text not null, claim text not null);
             create index if not exists corpus_claims_alias on corpus_claims(alias);
+            create table if not exists corpus_scopes(scope text primary key);
+            create table if not exists corpus_current(
+                scope text not null, registration text not null, primary key(scope, registration));
         ''')
+        self._scope, self._seen = None, set()
 
     def __enter__(self):
         return self
 
     def __exit__(self, *exc):
         self.db.close()
+
+    def begin_scope(self, scope):
+        """Start naming the current search target of one project; earlier registrations stay as retained versions."""
+        with self.db:
+            self.db.execute('insert or ignore into corpus_scopes values(?)', (scope,))
+        self._scope, self._seen = scope, set()
+
+    def end_scope(self):
+        """Keep exactly the registrations made since begin_scope as the project's current target."""
+        scope, seen = self._scope, self._seen
+        self._scope, self._seen = None, set()
+        with self.db:
+            for (registration,) in self.db.execute('select registration from corpus_current where scope=?', (scope,)).fetchall():
+                if registration not in seen:
+                    self.db.execute('delete from corpus_current where scope=? and registration=?', (scope, registration))
+
+    def _mark_current(self, registration):
+        if self._scope is not None:
+            self._seen.add(registration)
+            with self.db:
+                self.db.execute('insert or ignore into corpus_current values(?,?)', (self._scope, registration))
 
     def _complete_key(self, key):
         row = self.db.execute('select extraction from corpus_texts where key=?', (key,)).fetchone()
@@ -1402,6 +1428,7 @@ class CorpusIndex:
         if expected_sha256 is not None and digest != expected_sha256:
             raise ValueError('corpus source record hash differs from the adopted hash')
         registration = _index_key('corpus', str(path), research_id)
+        self._mark_current(registration)
         prior = self.db.execute('select digest, documents from corpus_registrations where id=?', (registration,)).fetchone()
         if prior and prior[0] == digest:
             return self._counts(unchanged=prior[1])
@@ -1445,6 +1472,7 @@ class CorpusIndex:
         context = {'source_url': None, 'content_type': None, 'expected_doi': None, **(context or {})}
         key = corpus_extraction_key(kind, raw_hash, options, context)
         registration = _index_key('file', str(path), research_id, document_id)
+        self._mark_current(registration)
         prior = self.db.execute('select digest from corpus_registrations where id=?', (registration,)).fetchone()
         cached = self._searchable_key(key)
         if prior and cached and prior[0] == _index_key(cached, version):
@@ -1473,7 +1501,20 @@ class CorpusIndex:
                                           if e['page'] == page and e['start'] < end and e['end'] > start})
         return result
 
-    def search(self, queries, *, research_ids=None, limit=20, context_chars=250):
+    @staticmethod
+    def _located(source):
+        """The original (or, for a record without one, the source record) is on disk."""
+        base = Path(source['record_path']).parent if source.get('record_path') else None
+        name = source.get('path') or source.get('record_path')
+        if not name:
+            return False
+        path = Path(name)
+        return path.is_file() or base is not None and not path.is_absolute() and (base / path).is_file()
+
+    def search(self, queries, *, research_ids=None, limit=20, context_chars=250, scope=None, include_retained=False):
+        """Search the current target. With a scope, registrations the project no longer names are retained
+        versions: left out, or returned as status 'retained' without evidence use when include_retained is set.
+        A source whose original cannot be located has status 'unavailable' and is never evidence."""
         if isinstance(queries, str):
             queries = [queries]
         query_filter = ''
@@ -1481,15 +1522,28 @@ class CorpusIndex:
         if research_ids:
             query_filter = ' where research_id in (' + ','.join('?' for _ in research_ids) + ')'
             params = list(research_ids)
+        current = None
+        if scope is not None and self.db.execute('select 1 from corpus_scopes where scope=?', (scope,)).fetchone():
+            current = {row[0] for row in self.db.execute('select registration from corpus_current where scope=?', (scope,))}
         by_text, aliases = {}, {}
-        for alias, key, source in self.db.execute('select alias,text_key,source from corpus_sources' + query_filter +
-                                                 ' order by research_id, alias', params):
-            aliases[alias] = (key, json.loads(source))
-            by_text.setdefault(key, []).append(aliases[alias][1])
+        for alias, registration, key, source in self.db.execute(
+                'select alias,registration,text_key,source from corpus_sources' + query_filter + ' order by research_id, alias', params):
+            source = json.loads(source)
+            if current is not None and registration not in current:
+                if not include_retained:
+                    continue
+                source['status'] = 'retained'
+            aliases[alias] = (key, source)
+            by_text.setdefault(key, []).append(source)
         claims = {key: (alias, json.loads(claim)) for key, alias, claim in
                   self.db.execute('select text_key,alias,claim from corpus_claims') if alias in aliases}
         if not by_text:
             return []
+
+        def placed(source):
+            source.setdefault('status', 'current' if self._located(source) else 'unavailable')
+            return source
+
         hits = self.text.search_corpus_text(self.db, queries, keys=[*by_text, *claims], limit=limit,
                                            context_chars=context_chars)
         result = []
@@ -1498,6 +1552,7 @@ class CorpusIndex:
             if key in claims:
                 alias, claim = claims[key]
                 page_key, source = aliases[alias]
+                usable = placed(source)['status'] == 'current'
                 pages, extraction = self.text.load_corpus_text(self.db, page_key)
                 for e in claim['evidence']:
                     page = pages[e['page'] - 1]
@@ -1508,17 +1563,21 @@ class CorpusIndex:
                         'document_id': source['document_id'], 'page': page['page'], 'start': start, 'end': end,
                         'text': page['text'][start:end], 'text_sha256': page['text_sha256'], 'quality': page['quality'],
                         'locators': [loc for loc in page['locators'] if loc['start'] < end and loc['end'] > start],
-                        'evidence_allowed': page_evidence_allowed(extraction, page), 'match_kind': 'proposition',
+                        'status': source['status'],
+                        'evidence_allowed': usable and page_evidence_allowed(extraction, page), 'match_kind': 'proposition',
                         'proposition_ids': [claim['id']], 'matched_proposition': claim['text'],
                         'sources': [self._source_range(source, page['page'], start, end)]})
                     if len(result) >= limit:
                         return result
                 continue
             page, start, end = hit['page'], hit['start'], hit['end']
-            sources = [self._source_range(source, page, start, end) for source in by_text[key]]
+            sources = [self._source_range(placed(source), page, start, end) for source in by_text[key]]
             extraction = json.loads(self.db.execute('select extraction from corpus_texts where key=?', (key,)).fetchone()[0])
+            statuses = [s['status'] for s in sources]
             result.append({**{k: v for k, v in hit.items() if k != 'key'},
-                'evidence_allowed': page_evidence_allowed(extraction, {'quality': hit['quality'], 'text': hit['text']}),
+                'status': 'current' if 'current' in statuses else statuses[0],
+                'evidence_allowed': any(s['status'] == 'current' for s in sources)
+                                    and page_evidence_allowed(extraction, {'quality': hit['quality'], 'text': hit['text']}),
                 'document_id': sources[0]['document_id'], 'raw_sha256': sources[0]['raw_sha256'],
                 'sources': sources, 'match_kind': 'page',
                 'proposition_ids': sorted({ident for source in sources for ident in source['proposition_ids']})})
@@ -1824,6 +1883,10 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None, index=None):
                 raise ValueError('evidence locator falls outside extracted text')
             if not page_evidence_allowed(extraction, page_rows[page-1]):
                 raise ValueError('evidence page requires extraction or original-image review before adoption')
+            try:
+                span_quantities(page_rows[page-1]['text'], start, end)
+            except ValueError as exc:
+                raise ValueError(f'{kind} evidence on page {page} of {ident} rejected: {exc}') from exc
             if kind != 'use':
                 source = page_rows[page-1]
                 quote_text = source['text'][start:end]
@@ -2299,41 +2362,59 @@ def _quote_key(text):
     return ''.join(normalized), offsets
 
 
-def _writing_owner():
-    # Both repository and .agents installations place harness beside skills.
-    harness = Path(__file__).resolve().parents[3] / 'harness'
-    if harness.is_dir() and str(harness) not in sys.path:
-        sys.path.insert(0, str(harness))
-    import claim_record
-    return claim_record
-
-
-# The raw boundary pattern supplements the writing owner's quantity parser: spaces
-# after mathematical signs, superscripts and literal math punctuation must survive.
-_SIGNED = r'[+\-−–﹣＋－]?\s*(?:\d+(?:[,.]\d+)*|[.,]\d+)(?:[eE][+\-−]?\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)?'
-_RAW_QUANTITY = re.compile(r'(?<![\w.])' + _SIGNED +
-    r'(?:\s*(?:[–—~〜～−-]|\bto\b)\s*' + _SIGNED + r')?'
-    r'(?:[ \t]*(?:percentage points?\b|percent\b|pp\b|bps?\b|[%％‰]|ポイント|円|人|ドル|万円|USD\b|JPY\b))?', re.I)
+# One bounded, regex-only reader of the quantities in original text, shared by proposition
+# registration, citation candidates and reports. Every quantity is a signed number with its
+# unit, or a range of two such numbers with its unit; a span may not cut through one.
+_SIGN = r'[+\-−–﹣＋－]'
+_NUMBER = r'(?:\d+(?:[,.]\d+)*|[.,]\d+)(?:[eE][+\-−]?\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)?'
+_SIGNED = r'(?:' + _SIGN + r'[ \t]{0,2})?' + _NUMBER
+_UNIT = (r'(?:percentage[ -]points?\b|per[ -]?cent\b|percent\b|pp\b|bps?\b|basis points?\b|[%％‰]|ポイント|円|人|ドル|万円|'
+         r'(?:thousand|million|billion|trillion)s?\b|USD\b|JPY\b|EUR\b|'
+         r'(?:standard deviations?|SDs?|hours?|days?|weeks?|months?|years?|kg|km|mm|cm)\b)')
+_RAW_QUANTITY = re.compile(r'(?<![\w.])[$€£¥]?' + _SIGNED +
+    r'(?:\s{0,8}(?:[–—~〜～−-]|\bto\b)\s{0,8}[$€£¥]?' + _SIGNED + r')?'
+    r'(?:[ \t]{0,2}' + _UNIT + r')*', re.I)
 _MATH_RANGE = re.compile(r'(?<!\$)\$\$[^$]+\$\$|(?<!\$)\$[^$\n]+\$|\\\([^\n]+?\\\)|\\\[[\s\S]+?\\\]')
+_SIGN_ONLY = re.compile(_SIGN)
+_QUANTITY_CACHE = {}
+
+
+def source_quantities(text):
+    """Quantities and delimited equations of one page: (start, end, raw, kind) sorted by start, one linear scan each."""
+    key = hashlib.sha256(text.encode('utf-8', 'surrogatepass')).digest()
+    if key not in _QUANTITY_CACHE:
+        found = [(m.start(), m.end(), m[0], 'quantity') for m in _RAW_QUANTITY.finditer(text)]
+        found += [(m.start(), m.end(), m[0], 'equation') for m in _MATH_RANGE.finditer(text)]
+        if len(_QUANTITY_CACHE) >= 8:
+            _QUANTITY_CACHE.pop(next(iter(_QUANTITY_CACHE)))
+        _QUANTITY_CACHE[key] = sorted(found)
+    return _QUANTITY_CACHE[key]
+
+
+def span_quantities(text, start, end):
+    """Verify the unit, sign and range of every quantity the span touches against the page, then list those it holds.
+
+    A span that starts or ends inside a quantity (0.8 of 0.8%, 1.2 of -1.2, 0.8 of 0.8 to 1.7%) or inside a
+    delimited equation is rejected with the part it drops."""
+    quantities = source_quantities(text)
+    hit = bisect.bisect_left(quantities, (end,))
+    for a, b, raw, kind in quantities[:hit]:
+        for point, side in ((start, 'start'), (end, 'end')):
+            if a < point < b:
+                dropped = raw[:point - a] if side == 'start' else raw[point - a:]
+                raise ValueError(f'quote cuts through a signed quantity, unit, range or equation: {raw.strip()!r} '
+                                 f'at [{a},{b}); the span drops {dropped.strip()!r}')
+    if (start and unicodedata.combining(text[start]) or end < len(text) and unicodedata.combining(text[end])):
+        raise ValueError('quote cuts through a combined character')
+    return [{'start': a, 'end': b, 'raw': raw.strip(), 'negative': bool(_SIGN_ONLY.match(raw.lstrip('$€£¥ '))),
+             'range': bool(re.search(r'\d\s{0,8}(?:[–—~〜～−-]|\bto\b)\s{0,8}[$€£¥]?[+\-−–﹣＋－]?[ \t]{0,2}[\d.,]', raw))}
+            for a, b, raw, kind in quantities[bisect.bisect_left(quantities, (start,)):hit]
+            if kind == 'quantity' and b <= end]
 
 
 def check_quote_boundary(text, start, end):
     """Reject an excerpt that cuts through a signed quantity, range, unit or delimited equation."""
-    _writing_owner()
-    import research_artifacts
-    # For original text, raw rather than rendered Markdown boundaries are decisive.
-    spans = [(m.start() + len(m[0]) - len(m[0].lstrip()), m.end())
-             for pattern in (_RAW_QUANTITY, _MATH_RANGE, research_artifacts.QUANTITY)
-             for m in pattern.finditer(text)]
-    for quantity in research_artifacts.revision_quantities(text):
-        a, b = quantity['raw_start'], quantity['raw_end']
-        # Equality is often a table-cell separator rather than part of the value.
-        equals = re.match(r'=\s*', text[a:b])
-        spans.append((a + (equals.end() if equals else 0), b))
-    if any(a < start < b or a < end < b for a, b in spans):
-        raise ValueError('quote cuts through a signed quantity, unit, range or equation')
-    if (start and unicodedata.combining(text[start]) or end < len(text) and unicodedata.combining(text[end])):
-        raise ValueError('quote cuts through a combined character')
+    span_quantities(text, start, end)
 
 
 def quote_candidates(document, page, transcription):
@@ -2351,13 +2432,22 @@ def quote_candidates(document, page, transcription):
         if _quote_key(text[start:end])[0].strip() != target:
             continue
         try:
-            check_quote_boundary(text, start, end)
+            quantities = span_quantities(text, start, end)
         except ValueError:
             continue
-        span = verified_passage(document, page, start, end)
+        span = {**verified_passage(document, page, start, end), 'quantities': quantities}
         if span not in found:
             found.append(span)
     return {'normalization': 'NFC + collapsed whitespace (candidate only)', 'candidates': found}
+
+
+def _writing_owner():
+    # Both repository and .agents installations place harness beside skills.
+    harness = Path(__file__).resolve().parents[3] / 'harness'
+    if harness.is_dir() and str(harness) not in sys.path:
+        sys.path.insert(0, str(harness))
+    import claim_record
+    return claim_record
 
 
 def _report_text(row, key):
@@ -2446,7 +2536,7 @@ def evidence_extracts(path, expected_sha256, specification):
             if not any(_contained(span, evidence) for evidence in claim['evidence']):
                 raise ValueError('fragment falls outside the cited proposition evidence')
             page_text = doc['pages'][span['page']-1]['text']
-            check_quote_boundary(page_text, span['start'], span['end'])
+            quantities = span_quantities(page_text, span['start'], span['end'])
             if fragments:
                 prev = fragments[-1]
                 if (span['page'], span['start']) < (prev['page'], prev['end']):
@@ -2459,7 +2549,7 @@ def evidence_extracts(path, expected_sha256, specification):
                                (span['end'], min(len(page_text), span['end']+120))):
                 if start < end:
                     context.append(verified_passage(doc, span['page'], start, end))
-            value = {**span, 'passage_id': passage_id, 'study_id': doc.get('paper_id', doc['id']),
+            value = {**span, 'quantities': quantities, 'passage_id': passage_id, 'study_id': doc.get('paper_id', doc['id']),
                      **_language(locator), 'context': context,
                      'page_path': doc['pages'][span['page']-1]['text_path'],
                      'locators': [loc for loc in doc['pages'][span['page']-1].get('locators', [])

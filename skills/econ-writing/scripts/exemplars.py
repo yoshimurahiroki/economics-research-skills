@@ -603,6 +603,35 @@ def split_pdf_blocks(raw):
     return groups
 
 
+def is_page_note(block, spans, body_size, rect):
+    """Small type in the lower page marks a page note; the note stays its own block, apart from the paragraph above it."""
+    small = max(s['size'] for s in spans) < body_size * (.88 if rect.width <= rect.height else .8)
+    return small and block['bbox'][1] > rect.height * (.6 if rect.width <= rect.height else .8)
+
+
+def mark_running_headers(pages):
+    """A line repeated in the top or bottom band of several portrait pages is a running header or footer.
+
+    Left as a heading it would open a new section at every page break and cut a passage in two."""
+    portrait = [p for p in pages if p['width'] <= p['height']]
+    if len(portrait) < 3:
+        return pages
+
+    def band(page, block):
+        top, bottom = block['bbox'][1], block['bbox'][3]
+        return block['kind'] in ('heading', 'body') and block['text'] and (
+            bottom < page['height'] * .12 or top > page['height'] * .92)
+    seen = Counter()
+    for page in portrait:
+        keys = {re.sub(r'\d+', '#', ' '.join(b['text'].casefold().split())) for b in page['blocks'] if band(page, b)}
+        seen.update(keys)
+    for page in portrait:
+        for block in page['blocks']:
+            if band(page, block) and seen[re.sub(r'\d+', '#', ' '.join(block['text'].casefold().split()))] >= 2:
+                block['kind'] = 'header'
+    return pages
+
+
 def extract_pdf(path, ocr_language=None):
     pdf = pymupdf_module()
     pages = []
@@ -644,7 +673,7 @@ def extract_pdf(path, ocr_language=None):
                     block['kind'] = 'list'
                 elif re.match(r'^(?:Figure|Fig\.|Table|図|表)\s*\d', text, re.IGNORECASE):
                     block['kind'] = 'caption'
-                elif max(s['size'] for s in spans) < body_size * .8 and block['bbox'][1] > page.rect.height * .8:
+                elif is_page_note(block, spans, body_size, page.rect):
                     block['kind'] = 'footnote'
                 elif word_share(text) < .55:
                     block['kind'] = 'equation'
@@ -659,7 +688,7 @@ def extract_pdf(path, ocr_language=None):
             pages.append({'page': number, 'width': page.rect.width, 'height': page.rect.height,
                           'coordinate_unit': 'pt', 'body_font_size': body_size,
                           'ocr': used_ocr, 'blocks': ordered})
-    return pages
+    return mark_running_headers(pages)
 
 
 def pdf_prose_units(pages, lang):
@@ -831,7 +860,7 @@ def rectangle_area(boxes, width, height):
 
 def slide_layout(page):
     blocks = page['blocks']
-    text_blocks = [b for b in blocks if b['text'] and b['kind'] != 'footnote']
+    text_blocks = [b for b in blocks if b['text'] and b['kind'] not in ('footnote', 'header')]
     title = min(text_blocks, key=lambda b: (b['bbox'][1], b['bbox'][0]), default=None)
     sizes, colors, bullets = Counter(), Counter(), []
     for block in text_blocks:
@@ -911,7 +940,7 @@ def cmd_add(args, db):
         if kind == 'slide':
             # Read slides in visual top-to-bottom order.
             pages = ['\n'.join(b['text'] for b in sorted(p['blocks'], key=lambda b: (b['bbox'][1], b['bbox'][0]))
-                               if b['text'] and b['kind'] != 'footnote') for p in records] if records else pages
+                               if b['text'] and b['kind'] not in ('footnote', 'header')) for p in records] if records else pages
             units = slide_units(pages, lang)
         else:
             units = pdf_prose_units(records, lang) if records else prose_units(pages, lang)

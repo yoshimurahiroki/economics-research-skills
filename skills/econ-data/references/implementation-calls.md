@@ -75,6 +75,8 @@ Contents:
 - `options.args` carries native scalar/vector arguments; `options.columns` supplies analysis columns as native arguments.
 - The runner checks the installed exported function or selected S3 method against `formals`, rejects names absent from the installed implementation, records the actual interface and package version, and saves the official numerical result with a native serialized fit.
 - Subsequent `wild_cluster_bootstrap`, `club_sandwich` and `honest_did` operations consume saved results.
+- `honest_did` additionally requires `target` and `aggregation_population` and binds the pre and post terms to the saved event times (see its [card](../../econ-design/references/causal-models/did.md#honest_did)).
+- `research_dsge.py` selects its model through `model`, which takes `stochastic_rbc`, `hank_one_asset` or `dolo_yaml`; any other or missing value stops with exit code 2 ([DSGE models](../../econ-design/references/dsge-models.md)).
 - Preserve the original coefficient, model and sample when adding a requested inference calculation to a saved fit.
 
 - Restore the selected R dependencies and any pinned author-source revisions from [the existing requirements file](../scripts/requirements-causal-r.json).

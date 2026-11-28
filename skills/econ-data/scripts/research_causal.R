@@ -509,11 +509,18 @@ if(method=='heckman') {
   kind <- 'event-study'
 } else if(method=='honest_did') {
   terms <- c(o$pre_terms,o$post_terms)
+  event_of <- function(t) { r <- Filter(function(r) identical(r$term,t),source$display$rows); if(length(r)!=1L) NA_real_ else as.numeric(r[[1]]$event_time) }
+  bound_times <- c(unlist(o$binding$pre_event_times),unlist(o$binding$post_event_times))
+  if(anyNA(bound_times) || length(bound_times)!=length(terms) || !isTRUE(all.equal(vapply(terms,event_of,numeric(1)),bound_times,check.attributes=FALSE)) ||
+     is.unsorted(bound_times,strictly=TRUE))
+    stop('HonestDiD terms must follow strictly increasing saved event times that match the bound pre/post event times')
+  if(!isTRUE(all.equal(as.numeric(unlist(call_args$l_vec)),as.numeric(unlist(o$binding$l_vec)))) || length(call_args$l_vec)!=length(o$post_terms))
+    stop('HonestDiD l_vec must equal the bound target contrast over the post terms')
   bhat <- vapply(terms,function(t) source$coefficients[[t]],numeric(1))
   sigma <- do.call(rbind,lapply(terms,function(t) vapply(terms,function(u) source$covariance[[t]][[u]],numeric(1))))
   owned <- list(betahat=bhat,sigma=sigma,numPrePeriods=length(o$pre_terms),numPostPeriods=length(o$post_terms))
   ids <- unlist(source$sample$included_ids); d <- NULL; kind <- 'sensitivity'
-  diagnostics <- list(terms=terms,source_covariance_kind=source$covariance_kind)
+  diagnostics <- list(terms=terms,source_covariance_kind=source$covariance_kind,binding=o$binding)
 } else if(method=='wild_cluster_bootstrap') {
   supported <- intersect(class(fit_source),c('fixest','lm','felm'))
   if(!length(supported)) stop('boottest requires a supported saved linear-model object')

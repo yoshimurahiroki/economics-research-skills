@@ -18,8 +18,7 @@ import tempfile
 import unicodedata
 from urllib.parse import quote, unquote, urlsplit
 
-SPEC_VERSION = 'knowledge-v1'
-SEMANTIC_VERSION = 'knowledge-v2'
+SPEC_VERSION = 'knowledge-v2'
 PROJECTION_VERSION = 'knowledge-runtime-v1'
 FIELDS = {'id', 'title', 'chapter', 'domain', 'subdomain', 'kind', 'topic', 'use_when',
           'inputs', 'outputs', 'prerequisites', 'related', 'alternatives', 'file', 'anchor'}
@@ -83,6 +82,10 @@ ALIASES = (
     ('measurement', '測定'), ('causal', '因果'), ('selection', '選択'),
     ('income', '所得'), ('employment', '雇用'), ('population', '人口'),
 )
+
+
+class StaleKnowledge(ValueError):
+    """A knowledge file differs from the manifest; rebuild before reading."""
 
 
 def sha(data):
@@ -581,10 +584,10 @@ def normalize_semantics(catalog, base, citation):
         for key in ('prerequisites', 'related', 'alternatives'):
             if len(unit[key]) != len(set(unit[key])): raise ValueError(f'Duplicate {key} edge')
     assets = {
-        'lexicon.json': encoded_semantic({'spec_version': SEMANTIC_VERSION, 'concepts': concept_views, 'jel': jel}),
-        'relations.json': encoded_semantic({'spec_version': SEMANTIC_VERSION, 'relations': relations,
+        'lexicon.json': encoded_semantic({'spec_version': SPEC_VERSION, 'concepts': concept_views, 'jel': jel}),
+        'relations.json': encoded_semantic({'spec_version': SPEC_VERSION, 'relations': relations,
                                    'by_source': by_source, 'by_target': by_target}),
-        'model-contracts.json': encoded_semantic({'spec_version': SEMANTIC_VERSION, 'contracts': contract_views}),
+        'model-contracts.json': encoded_semantic({'spec_version': SPEC_VERSION, 'contracts': contract_views}),
     }
     return list(normalized.values()), assets
 
@@ -696,19 +699,16 @@ def generate(base, *, strict=True):
     catalog_raw = local(base, 'catalog.json').read_bytes()
     catalog = json.loads(catalog_raw)
     chapters, units = catalog['chapters'], catalog['units']
-    schema = catalog.get('schema_version', 1)
-    if schema not in (1, 2): raise ValueError('Unsupported knowledge catalog schema')
-    semantic_assets = {}
-    if schema == 2:
-        if any(set(chapter) & {'prerequisites', 'related', 'alternatives'} for chapter in chapters):
-            raise ValueError('Schema 2 chapter contains legacy edge fields')
-        author, title, date = (catalog.get(key) for key in ('author', 'title', 'date'))
-        if (any(not isinstance(value, str) or not value.strip() for value in (author, title, date))
-                or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', date)):
-            raise ValueError('Invalid canonical source bibliography')
-        citation = {'author': author, 'title': title, 'year': int(date[:4])}
-        units, semantic_assets = normalize_semantics(catalog, base, citation)
-    version = SEMANTIC_VERSION if schema == 2 else SPEC_VERSION
+    if catalog.get('schema_version') != 2: raise ValueError('Unsupported knowledge catalog schema')
+    if any(set(chapter) & {'prerequisites', 'related', 'alternatives'} for chapter in chapters):
+        raise ValueError('Chapter contains legacy edge fields')
+    author, title, date = (catalog.get(key) for key in ('author', 'title', 'date'))
+    if (any(not isinstance(value, str) or not value.strip() for value in (author, title, date))
+            or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', date)):
+        raise ValueError('Invalid canonical source bibliography')
+    citation = {'author': author, 'title': title, 'year': int(date[:4])}
+    units, semantic_assets = normalize_semantics(catalog, base, citation)
+    version = SPEC_VERSION
     if strict and (not chapters or not units):
         raise ValueError('Knowledge collection must contain chapters and units')
     counts = {'chapter_count': len(chapters), 'unit_count': len(units),
@@ -718,7 +718,7 @@ def generate(base, *, strict=True):
             raise ValueError(f'Incorrect catalog {name}')
     metadata = {}
     for u in units:
-        fields = FIELDS | ({'concept_ids', 'jel_codes', 'contract_ids'} if schema == 2 else set())
+        fields = FIELDS | {'concept_ids', 'jel_codes', 'contract_ids'}
         if set(u) != fields or not ID.fullmatch(u.get('id', '')) or u['id'] in metadata:
             raise ValueError(f'Invalid or duplicate metadata: {u.get("id")}')
         for k in FIELDS - LISTS - {'chapter'}:
@@ -756,10 +756,9 @@ def generate(base, *, strict=True):
             seen_units.add(item)
             end = matches[pos + 1].start() if pos + 1 < len(matches) else len(text)
             body = text[match.start():end]
-            if schema == 2:
-                project = (base.resolve().parents[2] if base.name == 'references' and base.parent.name == 'econ-knowledge'
-                           and base.parent.parent.name == 'skills' else None)
-                body = project_unit_links(body, local(base, path), project, citation)
+            project = (base.resolve().parents[2] if base.name == 'references' and base.parent.name == 'econ-knowledge'
+                       and base.parent.parent.name == 'skills' else None)
+            body = project_unit_links(body, local(base, path), project, citation)
             body = body.encode('utf-8')
             files[f'units/{item}.md'] = body
             domains.setdefault(u['domain'], []).append(u)
@@ -794,9 +793,8 @@ def generate(base, *, strict=True):
                     for ids in row['stages'].values())):
             raise ValueError('Invalid method-to-knowledge binding')
     manifest['method_knowledge'] = bindings
-    if schema == 2:
-        manifest['semantic_assets'] = {name: {'path': name, 'sha256': sha(data)}
-                                       for name, data in semantic_assets.items()}
+    manifest['semantic_assets'] = {name: {'path': name, 'sha256': sha(data)}
+                                   for name, data in semantic_assets.items()}
     files['manifest.json'] = encoded(manifest)
     return files
 
@@ -840,7 +838,7 @@ class Reader:
         self._search_sections = {}
         self.manifest = json.loads(self.read('manifest.json'))
         self.spec_version = self.manifest['spec_version']
-        if self.spec_version not in (SPEC_VERSION, SEMANTIC_VERSION):
+        if self.spec_version != SPEC_VERSION:
             raise ValueError('Knowledge specification version mismatch')
         projection_path = local(base, 'runtime.json')
         self.projection = projection_path.exists()
@@ -875,7 +873,7 @@ class Reader:
 
     def stale(self, path):
         follow_up = 'Export the runtime again.' if self.projection else 'Repeat retrieval or synchronization.'
-        return ValueError(f'Stale knowledge file: {Path(self.base) / path}. From the canonical source root run '
+        return StaleKnowledge(f'Stale knowledge file: {Path(self.base) / path}. From the canonical source root run '
                           f'python3 skills/econ-knowledge/scripts/knowledge.py build. {follow_up}')
 
     def read(self, path, expected=None):
@@ -968,8 +966,6 @@ class Reader:
         return self._search_sections[item]
 
     def search_plan(self, item):
-        if self.spec_version != SEMANTIC_VERSION:
-            return {'read_ids': [item]}
         plan = self.plan([item])
         return {'selected_ids': plan['selected_ids'], 'required_ids': plan['required_ids'],
                 'contract_ids': [contract['id'] for contract in plan['contracts']],
@@ -985,24 +981,20 @@ class Reader:
         exact_contract_ids = set(re.findall(r'(?<![a-z0-9_-])mc-[a-z0-9][a-z0-9_-]*', normalized))
         concept_labels, classifications, matched_concepts, matched_classifications = {}, {}, {}, {}
         jel_matches = set()
-        if self.spec_version == SEMANTIC_VERSION:
-            lexicon = self.semantic('lexicon.json')
-            jel_matches = matched_jel_codes(normalized, lexicon['jel'])
-            visible = self.visible_concepts()
-            for concept in lexicon['concepts']:
-                if visible is not None and concept['id'] not in visible:
-                    continue
-                labels = [*concept['preferred'].values(), *concept['aliases']['en'], *concept['aliases']['ja']]
-                target = classifications if concept.get('kind', 'concept') == 'classification' else concept_labels
-                target[concept['id']] = sorted({unicodedata.normalize('NFKC', value).casefold() for value in labels})
-                matches = [label for label in target[concept['id']] if contains_term(normalized, label)]
-                if matches:
-                    matched = matched_concepts if target is concept_labels else matched_classifications
-                    matched[concept['id']] = {'id': concept['id'], 'labels': matches,
-                                              'definition': concept['definition']}
-            expanded = set()
-        else:
-            expanded = {target for source, target in ALIASES if contains_term(normalized, source)}
+        lexicon = self.semantic('lexicon.json')
+        jel_matches = matched_jel_codes(normalized, lexicon['jel'])
+        visible = self.visible_concepts()
+        for concept in lexicon['concepts']:
+            if visible is not None and concept['id'] not in visible:
+                continue
+            labels = [*concept['preferred'].values(), *concept['aliases']['en'], *concept['aliases']['ja']]
+            target = classifications if concept.get('kind', 'concept') == 'classification' else concept_labels
+            target[concept['id']] = sorted({unicodedata.normalize('NFKC', value).casefold() for value in labels})
+            matches = [label for label in target[concept['id']] if contains_term(normalized, label)]
+            if matches:
+                matched = matched_concepts if target is concept_labels else matched_classifications
+                matched[concept['id']] = {'id': concept['id'], 'labels': matches,
+                                          'definition': concept['definition']}
         if domain is not None:
             domains = [domain]
         elif self.selection:
@@ -1034,7 +1026,6 @@ class Reader:
         for (u, text), primary, field_score in zip(indexed, scores, field_scores):
             # A concept contributes once, irrespective of its number of aliases.
             primary += sum(concept_weights[cid] for cid in u.get('concept_ids', []) if cid in concept_weights)
-            primary += 4 * sum(contains_term(text, term) for term in expanded)
             defining = sum(match['definition']['unit'] == u['id'] for match in matched_concepts.values())
             matched_codes = sorted(set(u.get('jel_codes', [])) & jel_matches)
             exact = (u['id'] in exact_ids or u['id'].casefold() == normalized
@@ -1100,14 +1091,13 @@ class Reader:
         direct = {item: .65 * body[item] + .20 * metadata[item]
                   + .15 * max(scores[item] for scores in axis_scores.values()) for item in ids}
         related = {}
-        if self.spec_version == SEMANTIC_VERSION:
-            seeds = set(sorted(ids, key=lambda item: (-direct[item], item))[:min(6, limit)])
-            for edge in self.semantic('relations.json')['relations']:
-                if edge['type'] not in ('related', 'alternative_under'):
-                    continue
-                for source, target in ((edge['source'], edge['target']), (edge['target'], edge['source'])):
-                    if source in seeds and target in ids and direct[source] > 0:
-                        related.setdefault(target, []).append((direct[source], edge, source))
+        seeds = set(sorted(ids, key=lambda item: (-direct[item], item))[:min(6, limit)])
+        for edge in self.semantic('relations.json')['relations']:
+            if edge['type'] not in ('related', 'alternative_under'):
+                continue
+            for source, target in ((edge['source'], edge['target']), (edge['target'], edge['source'])):
+                if source in seeds and target in ids and direct[source] > 0:
+                    related.setdefault(target, []).append((direct[source], edge, source))
         score = {item: direct[item] + .24 * max((value for value, _, _ in related.get(item, [])), default=0)
                  for item in ids}
         # Select the strongest answer first, then reward still-unrepresented
@@ -1147,8 +1137,6 @@ class Reader:
                           'truncated': truncated}
 
     def semantic(self, name):
-        if self.spec_version != SEMANTIC_VERSION:
-            raise ValueError('Semantic views require knowledge-v2')
         if name not in SEMANTIC_FILES:
             raise ValueError(f'Unknown semantic view: {name}')
         record = self.manifest['semantic_assets'][name]

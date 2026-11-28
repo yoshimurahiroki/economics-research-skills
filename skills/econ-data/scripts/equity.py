@@ -601,6 +601,10 @@ def _fcff(model):
             growth_capex = number(row["growth_capex"], "growth_capex")
             if min(maintenance, growth_capex) < 0:
                 raise ValueError("maintenance and growth capital expenditure must be nonnegative")
+            if "capex" in row and not math.isclose(number(row["capex"], "capex"), maintenance + growth_capex,
+                                                   rel_tol=1e-9, abs_tol=1e-9):
+                raise ValueError(f"capex {row['capex']} in {year} contradicts maintenance_capex + growth_capex = "
+                                 f"{maintenance + growth_capex}")
             row["capex"] = maintenance + growth_capex
         capex = number(row["capex"], "capex")
         working = number(row["change_working_capital"], "change_working_capital")

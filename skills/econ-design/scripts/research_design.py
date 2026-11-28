@@ -1996,6 +1996,8 @@ def _select_method(request, *, spec_path=None):
             'adopted alpha and inversion of the Anderson-Rubin test']
         method_quantity = 'Anderson-Rubin confidence set for the specified endogenous-regressor coefficient'
     elif design == 'synthetic_control':
+        if structure != 'panel':
+            raise ValueError('synthetic control requires a unit-period panel: the treated unit and donors need outcomes before and after treatment')
         method = 'synthdid' if facts.get('counterfactual_model') == 'synthetic_did' or target_kind == 'treated_block_att' else 'synthetic_control'
         if facts.get('counterfactual_model') == 'interactive_fixed_effects': method = 'generalized_synth'
         conditions = ['one treated unit and at least two balanced eligible donors', 'adopted training, untreated validation and post-treatment periods', 'nonnegative donor weights summing to one and held-out gap inference']
@@ -2027,6 +2029,8 @@ def _select_method(request, *, spec_path=None):
              'data_fit':{'required':['balanced panel, never-treated units and at least five pretreatment periods'], 'data_structures':['panel']},
              'inference':{'procedure':'seeded official parametric bootstrap'}}]
     elif design == 'generalized_synth':
+        if structure != 'panel':
+            raise ValueError('generalized synthetic control requires a unit-period panel')
         method = 'generalized_synth'
         conditions = ['balanced panel with never-treated controls and one common absorbing adoption date', 'adopted factor rank and two-way interactive-effects specification', 'parametric bootstrap under the adopted error model']
         method_quantity = 'treated-block average and event-time effects relative to the interactive fixed-effects counterfactual'
@@ -3501,7 +3505,7 @@ def _select_method(request, *, spec_path=None):
             else 'adopted simulation precision and parameter-draw propagation when requested')
         inference_contract['parameter_operation'] = 'hold fixed or previously estimated parameters'
         inference_contract['interval_type'] = comparison.get('interval_type',comparison.get('ci_kind',
-            inherited_inference.get('interval_type',inherited_inference.get('ci_kind'))))
+            requested_inference.get('interval_type',requested_inference.get('ci_kind'))))
         inference_contract['official_output_required'] = False
         if numerical_kernel is not None:
             inference_contract['procedure'] = 'original feasibility, obedience, allocation, clearing or KKT residuals'
@@ -4141,7 +4145,6 @@ def select_method(request, *, spec_path=None, stage='contract', task=None, root=
     path = (ROOT.parent if ROOT.name == '.agents' else ROOT) / relative
     module_spec = importlib.util.spec_from_file_location('method_knowledge', path)
     knowledge = importlib.util.module_from_spec(module_spec); module_spec.loader.exec_module(knowledge)
-    reader = knowledge.Reader(knowledge.BASE)
     selection = result['method_selection']
     retained = {}
     base = Path(root or (Path(spec_path).resolve().parent if spec_path else Path.cwd()))
@@ -4177,18 +4180,23 @@ def select_method(request, *, spec_path=None, stage='contract', task=None, root=
     design = selection.get('reason', {}).get('design', request.get('design'))
     contract_id = (selection.get('model_contract') or {}).get('id')
     model = request.get('structural_model', request.get('adopted_specification', {}).get('structural_model', result.get('method')))
-    cache, call = {}, None
+    cache, call, external = {}, None, None
     if task:
         call = knowledge.state_command(Path(root or Path.cwd()), store)
         current = call('show', task)
         require(restore or current['status'] == 'running', 'Task-bound knowledge requires a running task; use --restore for saved work')
         cache, external = knowledge.task_knowledge(current)
+    try:
         reader = knowledge.Reader(knowledge.BASE, external)
-    delivered = reader.for_method(result.get('method'), design, stage, model=model, contract_id=contract_id,
-                                  implementation=selection['official_implementation'].get('implementation'),
-                                  target=selection.get('target', {}).get('kind'),
-                                  context=request.get('conditions', request.get('adopted_specification', {}).get('conditions')),
-                                  cached=None if restore else cache, additional_ids=request.get('knowledge_ids', ()))
+        delivered = reader.for_method(result.get('method'), design, stage, model=model, contract_id=contract_id,
+                                      implementation=selection['official_implementation'].get('implementation'),
+                                      target=selection.get('target', {}).get('kind'),
+                                      context=request.get('conditions', request.get('adopted_specification', {}).get('conditions')),
+                                      cached=None if restore else cache, additional_ids=request.get('knowledge_ids', ()))
+    except knowledge.StaleKnowledge as error:
+        # The method choice stands on its own; report the unreadable knowledge instead of losing the choice.
+        delivered = {'stage': stage, 'method': result.get('method'), 'status': 'read_blocked',
+                     'units': [], 'contracts': [], 'error': str(error)}
     if call and not restore:
         for unit in delivered['units']:
             if not unit['reused'] and not unit['id'].startswith('external:'):

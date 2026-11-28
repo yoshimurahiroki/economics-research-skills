@@ -157,6 +157,59 @@ class CorpusIndexTest(unittest.TestCase):
         self.assertEqual(hits[0]['document_id'], 'prior-paper')
         self.assert_range(hits[0], BODY)
 
+    def test_retained_versions_and_unlocated_sources_are_not_current_evidence(self):
+        path = self.original('old.txt', b'The obsoleteword estimate appears only in the first version.')
+        config = {'corpus_index': {'path': 'index.sqlite', 'files': [{'path': str(path), 'research_id': 'holdings'}]}}
+        sys.path.insert(0, str(PACKAGE / 'harness'))
+        import research_curation as curation
+        curation.build_corpus_index(self.root, config)
+        found = curation.search_corpus_index(self.root, config, ['obsoleteword'])['matches']
+        self.assertEqual([(h['status'], h['evidence_allowed']) for h in found], [('current', True)])
+        # The configuration drops the source and the file is deleted: a retained version, not the current target.
+        config['corpus_index']['files'] = []
+        path.unlink()
+        curation.build_corpus_index(self.root, config)
+        self.assertEqual(curation.search_corpus_index(self.root, config, ['obsoleteword'])['matches'], [])
+        kept = curation.search_corpus_index(self.root, config, ['obsoleteword'], include_retained=True)['matches']
+        self.assertEqual([(h['status'], h['evidence_allowed']) for h in kept], [('retained', False)])
+        # Without a project scope the original's location decides: a missing file is unavailable.
+        with search.CorpusIndex(self.root / 'index.sqlite') as index:
+            hit, = index.search(['obsoleteword'])
+        self.assertEqual((hit['status'], hit['evidence_allowed']), ('unavailable', False))
+
+    def test_evidence_keeps_the_unit_sign_and_range_of_a_quantity(self):
+        body = 'Wrongful-discharge rules reduced state employment rates by 0.8% and shifted wages by -1.2 to 1.7%.'
+        path = self.original('quantity.txt', body.encode())
+
+        def register(start, end):
+            claim = {'id': 'effect', 'kind': 'result', 'claim': 'Employment fell.',
+                     'attribution': {'actor': 'fixture', 'role': 'researcher'},
+                     'evidence': [{'page': 1, 'start': start, 'end': end}]}
+            doc = {'id': 'q', 'path': str(path), 'format': 'text', 'propositions': [claim]}
+            return search.corpus(sources, {'query': 'employment', 'documents': [doc], 'limit': 3}, self.root / f'q{start}-{end}')
+        at = body.index('0.8%')
+        for start, end, dropped in ((at, at + 3, '%'), (body.index('-1.2'), body.index('-1.2') + 4, ' to 1.7%'),
+                                    (body.index('1.2 to'), body.index('1.7') + 3, '-')):
+            with self.subTest(span=body[start:end]):
+                with self.assertRaisesRegex(ValueError, 'signed quantity'):
+                    register(start, end)
+        record = register(at, at + 4)
+        self.assertEqual(record['ranked_propositions'][0]['evidence'][0]['quote'], '0.8%')
+
+    def test_quote_candidates_on_a_long_page_are_bounded(self):
+        import time
+        page = ('Table 3  employment  rate  0.8%  (1.2)  -3.4  to  5.6  percent\n' + ' ' * 400 + '7.1 ' * 40 + '\n') * 120
+        path = self.original('long.txt', page.encode())
+        record = search.corpus(sources, {'query': 'employment', 'limit': 3,
+                                         'documents': [{'id': 'long', 'path': str(path), 'format': 'text'}]}, self.root / 'long')
+        doc = record['documents'][0]
+        started = time.monotonic()
+        found = search.quote_candidates(doc, 1, '0.8%')['candidates']
+        self.assertEqual(len(found), 120)
+        self.assertEqual(found[0]['quantities'][0]['raw'], '0.8%')
+        self.assertEqual(search.quote_candidates(doc, 1, '0.8')['candidates'], [])
+        self.assertLess(time.monotonic() - started, 5)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -945,22 +945,27 @@ def build_corpus_index(root, config, *, index_path=None):
     corpora, files = corpus_index_entries(root, config)
     totals = Counter()
     with corpus_index_owner()(path) as index:
+        # The configuration names the current search target; registrations it no longer names stay as retained versions.
+        index.begin_scope(str(root))
         for record, options in corpora:
             totals.update(index.register_corpus(record, **options))
         for source, options in files:
             totals.update(index.register_file(source, **options))
+        index.end_scope()
     return {'index_path': str(path), 'corpus_records': len(corpora), 'files': len(files),
             'counts': dict(totals)}
 
 
-def search_corpus_index(root, config, queries, *, index_path=None, research_ids=None, limit=20, context_chars=250):
-    """Return original source ranges across the named research collection."""
+def search_corpus_index(root, config, queries, *, index_path=None, research_ids=None, limit=20, context_chars=250,
+                        include_retained=False):
+    """Return original source ranges across the named research collection; retained past versions only on request."""
     root = Path(root).resolve()
     path = corpus_index_location(root, config, index_path)
     if not path.is_file():
         raise ValueError(f'Build the corpus index first: {path}')
     with corpus_index_owner()(path) as index:
-        matches = index.search(queries, research_ids=research_ids, limit=limit, context_chars=context_chars)
+        matches = index.search(queries, research_ids=research_ids, limit=limit, context_chars=context_chars,
+                               scope=str(root), include_retained=include_retained)
     return {'index_path': str(path), 'matches': matches}
 
 
@@ -1286,6 +1291,8 @@ def main():
     parser.add_argument('--index', type=Path, help='Corpus index path (default: corpus_index.path or ERS_CORPUS_INDEX)')
     parser.add_argument('--query', action='append', help='Full-text query; repeat to search for several terms')
     parser.add_argument('--research-id', action='append', help='Filter search by registered research ID')
+    parser.add_argument('--include-retained', action='store_true',
+                        help='Also return retained past versions (status retained, never evidence)')
     parser.add_argument('--limit', type=int, default=20, help='Maximum corpus search results')
     parser.add_argument('--context-chars', type=int, default=250, help='Characters of context around matches')
     args = parser.parse_args()
@@ -1310,7 +1317,8 @@ def main():
             if not args.query:
                 parser.error('corpus-search requires --query')
             result = search_corpus_index(root, read(root / CONFIG, {}), args.query, index_path=args.index,
-                                         research_ids=args.research_id, limit=args.limit, context_chars=args.context_chars)
+                                         research_ids=args.research_id, limit=args.limit, context_chars=args.context_chars,
+                                         include_retained=args.include_retained)
             print(json.dumps(result, ensure_ascii=False))
         else:
             problems = check(root)

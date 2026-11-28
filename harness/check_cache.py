@@ -38,7 +38,7 @@ STEPS = {
     'json': ('{PY} -c \'import json; from pathlib import Path; [json.loads(path.read_text()) for directory in ("registry", "quality") for path in sorted(Path(directory).glob("*.json"))]\'', 'closure', None),
     'templates': ('{PY} -I skills/econ-design/templates/test_simulate_model.py', 'closure', 'skills/econ-design/templates/test_simulate_model.py'),
     'regulated-prose': ('{PY} harness/regulated_prose.py --check', 'closure', 'harness/regulated_prose.py'),
-    'hook-tests': (HOOK_TEST, 'tree', None),
+    'hook-tests': (HOOK_TEST + ' && env -u ERS_HARNESS_ROLE {PY} -I hooks/test_entry_delivery.py', 'tree', None),
     'conduct-tests': ('env -u ERS_HARNESS_ROLE {PY} -I hooks/test_conduct.py', 'closure', 'hooks/test_conduct.py'),
     # Discovery includes future test files and their fixtures.
     'academic-tests': ("{PY} -m unittest discover -s harness/tests -p 'test_*.py'", 'closure', 'harness/tests'),

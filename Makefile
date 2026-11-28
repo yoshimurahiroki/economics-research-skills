@@ -29,6 +29,7 @@ export LATEX_SLIDES := $(value SLIDES)
 unexport PAPER SLIDES
 export TEXINPUTS := $(CURDIR)/tex/paper:$(TEXINPUTS)
 export BSTINPUTS := $(CURDIR)/tex/paper:$(BSTINPUTS)
+export BIBINPUTS := $(CURDIR)/tex/paper:$(BIBINPUTS)
 
 help:
 	@echo "Run these targets from the repository root."
@@ -104,6 +105,8 @@ r-install r-plan:
 	'
 
 build-paper:
+	@d=$$(cd -- "$$(dirname -- "$$LATEX_PAPER")" && pwd) && \
+	TEXINPUTS="$$d:$$TEXINPUTS" BSTINPUTS="$$d:$$BSTINPUTS" BIBINPUTS="$$d:$$BIBINPUTS" \
 	$(PIXI_PYTHON) scripts/build_latex.py -- "$$LATEX_PAPER"
 build-slides:
 	$(PIXI_PYTHON) scripts/build_latex.py -- "$$LATEX_SLIDES"

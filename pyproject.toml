@@ -30,6 +30,7 @@ scipy = "*"
 sympy = ">=1.14,<2"
 pyyaml = "*"
 statsmodels = "*"
+linearmodels = "*"
 scikit-learn = "*"
 pyarrow = "*"
 shapely = "*"
@@ -104,6 +105,7 @@ r-ecosolver = ">=0.6.2,<0.7"
 # Saved-result viewing and figure editing.
 marimo = ">=0.23.4,<1"
 pysyncon = ">=1.5,<2"
+rdrobust = ">=2,<3"
 # Add project-specific PyPI dependencies for the adopted analysis.
 
 [tool.pixi.environments]

@@ -154,7 +154,6 @@
     {"glob": "skills/econ-writing/references/guidance.md", "ids": ["A13", "E6"]},
     {"glob": "skills/econ-writing/references/models/*", "ids": ["C11"]},
     {"glob": "skills/econ-writing/references/models/reading-exemplar-empirical-ja.md", "ids": ["C8", "D7", "D11"], "ledger_ids": ["D12", "D14"]},
-    {"glob": "skills/econ-writing/references/models/reading-framework-models-ja.json", "ids": ["D7", "D8", "D9"], "ledger_ids": ["D14"]},
     {"glob": "skills/econ-writing/references/models/reading-metrics-results.png", "ids": ["D7", "D9"], "ledger_ids": ["D14"]},
     {"glob": "skills/econ-writing/references/models/meeting-*", "ids": ["A11"]},
     {"glob": "skills/econ-writing/references/models/research-publication/*", "ids": ["D1", "D8", "D9"]},

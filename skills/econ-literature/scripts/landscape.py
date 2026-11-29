@@ -8,6 +8,7 @@ import copy
 import csv
 import fcntl
 import hashlib
+import io
 import json
 import os
 import re
@@ -572,6 +573,23 @@ def read_search_events(output):
         return events
 
 
+_VERIFIED_LEDGERS = {}  # ledger path -> (sha256 of the verified bytes, event ids, edge ids)
+
+
+def _verified_history(output, raw):
+    """History and response hashes are verified once per ledger content (first load or resume); an append
+    that finds the ledger exactly as this process last left it chains onto that verified state."""
+    key = str((output / SEARCH_EVENTS).resolve())
+    digest = hashlib.sha256(raw).hexdigest()
+    state = _VERIFIED_LEDGERS.get(key)
+    if state is not None and state[0] == digest:
+        return state[1], state[2]
+    previous = search_event_lines(io.StringIO(raw.decode('utf-8'), newline=None))
+    verify_response_paths(output, previous)
+    return ({row['event_id'] for row in previous},
+            {edge['edge_id'] for row in previous for edge in row.get('edges', [])})
+
+
 def append_search_events(output, events):
     """Validate the batch before appending; malformed history is never overwritten."""
     incoming = validate_search_events(events)
@@ -579,23 +597,35 @@ def append_search_events(output, events):
     output = Path(output)
     verify_response_paths(output, incoming)
     output.mkdir(parents=True, exist_ok=True)
-    with (output / SEARCH_EVENTS).open('a+', encoding='utf-8') as handle:
+    ledger = output / SEARCH_EVENTS
+    with ledger.open('a+', encoding='utf-8') as handle:
         fcntl.flock(handle, fcntl.LOCK_EX)
-        handle.seek(0)
-        previous = search_event_lines(handle)
-        validate_search_events(previous + incoming, lineage=True)
-        verify_response_paths(output, previous)
-        handle.seek(0, os.SEEK_END)
-        if previous:
+        raw = ledger.read_bytes()
+        event_ids, edge_ids = _verified_history(output, raw)
+        for row in incoming:
+            if row['event_id'] in event_ids:
+                raise ValueError(f'duplicate event_id: {row["event_id"]}')
+        for row in incoming:
+            for edge in row.get('edges', []):
+                if edge['edge_id'] in edge_ids:
+                    raise ValueError(f'duplicate edge_id: {edge["edge_id"]}')
+        prior = set(event_ids)
+        for row in incoming:
+            for reference in row['derived_from']:
+                if reference.startswith('search-') and reference not in prior:
+                    raise ValueError(f'unknown prior search event: {reference}')
+            prior.add(row['event_id'])
+        if event_ids and not raw.endswith(b'\n'):
             # A complete JSON object without its line delimiter is not a
             # safely appendable ledger, even if its contents validate.
-            with (output / SEARCH_EVENTS).open('rb') as check:
-                check.seek(-1, os.SEEK_END)
-                if check.read(1) != b'\n':
-                    raise ValueError('search ledger is missing its final newline')
+            raise ValueError('search ledger is missing its final newline')
+        handle.seek(0, os.SEEK_END)
         handle.write(payload)
         handle.flush()
         os.fsync(handle.fileno())
+        _VERIFIED_LEDGERS[str(ledger.resolve())] = (
+            hashlib.sha256(raw + payload.encode('utf-8')).hexdigest(), prior,
+            edge_ids | {edge['edge_id'] for row in incoming for edge in row.get('edges', [])})
     return incoming
 
 

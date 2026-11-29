@@ -1509,12 +1509,20 @@ class CorpusIndex:
         if not name:
             return False
         path = Path(name)
-        return path.is_file() or base is not None and not path.is_absolute() and (base / path).is_file()
+        if not path.is_absolute() and base is not None and not path.is_file():
+            path = base / path
+        if not path.is_file():
+            return False
+        # The indexed text belongs to the recorded original: a file changed since is not that original.
+        if source.get('path') and source.get('raw_sha256'):
+            return path.stat().st_size <= MAX_BYTES and hashlib.sha256(path.read_bytes()).hexdigest() == source['raw_sha256']
+        return True
 
     def search(self, queries, *, research_ids=None, limit=20, context_chars=250, scope=None, include_retained=False):
         """Search the current target. With a scope, registrations the project no longer names are retained
         versions: left out, or returned as status 'retained' without evidence use when include_retained is set.
-        A source whose original cannot be located has status 'unavailable' and is never evidence."""
+        An original that is missing or differs from the indexed one is left out of the current hits;
+        include_retained returns it as status 'unavailable', never as evidence."""
         if isinstance(queries, str):
             queries = [queries]
         query_filter = ''
@@ -1541,8 +1549,13 @@ class CorpusIndex:
             return []
 
         def placed(source):
-            source.setdefault('status', 'current' if self._located(source) else 'unavailable')
+            if 'status' not in source:
+                source['status'] = 'current' if self._located(source) else 'unavailable'
             return source
+
+        def listed(source):
+            # Unlocated originals are not current hits; they appear only with the retained past versions.
+            return placed(source)['status'] == 'current' or include_retained
 
         hits = self.text.search_corpus_text(self.db, queries, keys=[*by_text, *claims], limit=limit,
                                            context_chars=context_chars)
@@ -1552,7 +1565,9 @@ class CorpusIndex:
             if key in claims:
                 alias, claim = claims[key]
                 page_key, source = aliases[alias]
-                usable = placed(source)['status'] == 'current'
+                if not listed(source):
+                    continue
+                usable = source['status'] == 'current'
                 pages, extraction = self.text.load_corpus_text(self.db, page_key)
                 for e in claim['evidence']:
                     page = pages[e['page'] - 1]
@@ -1571,7 +1586,9 @@ class CorpusIndex:
                         return result
                 continue
             page, start, end = hit['page'], hit['start'], hit['end']
-            sources = [self._source_range(placed(source), page, start, end) for source in by_text[key]]
+            sources = [self._source_range(source, page, start, end) for source in by_text[key] if listed(source)]
+            if not sources:
+                continue
             extraction = json.loads(self.db.execute('select extraction from corpus_texts where key=?', (key,)).fetchone()[0])
             statuses = [s['status'] for s in sources]
             result.append({**{k: v for k, v in hit.items() if k != 'key'},
@@ -1994,6 +2011,9 @@ def corpus(owner, spec, directory, reuse=None, *, as_of=None, index=None):
                 if frequency:
                     score += math.log(1 + (len(tokens)-df[term]+.5)/(df[term]+.5))*frequency*2.2/(frequency+1.2*(.25+.75*len(words)/mean))
             row['bm25'] = score
+    # A candidate that matches no query term scores 0: it is not a result.
+    passages = [row for row in passages if row['bm25'] > 0]
+    selected = [row for row in selected if row['bm25'] > 0]
     passages.sort(key=lambda row: (-row['bm25'], row['document_id'], row['page'], row['start']))
     selected.sort(key=lambda row: (-row['bm25'], row['document_id'], row['id']))
     document_scores = {row['document_id']: row['bm25'] for row in ranked_documents}

@@ -104,6 +104,34 @@ class LiteratureEventsTest(unittest.TestCase):
             landscape.append_search_event(self.root, self.event())
         self.assertEqual(ledger.read_bytes(), before)
 
+    def test_sequential_appends_verify_history_once_and_match_a_batch(self):
+        from unittest.mock import patch
+        events = []
+        for number in range(40):
+            raw = self.root / f'response-{number}.json'
+            raw.write_bytes(f'response {number}'.encode())
+            events.append(self.event(query=f'query {number}', response_path=raw.name,
+                                     response_hash=hashlib.sha256(raw.read_bytes()).hexdigest()))
+        sequential, batch = self.root / 'sequential', self.root / 'batch'
+        for directory in (sequential, batch):
+            directory.mkdir()
+            for number in range(40):
+                (directory / f'response-{number}.json').write_bytes(f'response {number}'.encode())
+        with patch.object(landscape, 'search_event_lines', wraps=landscape.search_event_lines) as lines:
+            for event in events:
+                landscape.append_search_event(sequential, event)
+            self.assertEqual(lines.call_count, 1)  # the first append reads the empty ledger; later ones chain onto it
+            landscape._VERIFIED_LEDGERS.clear()  # resuming in a new process verifies the stored history again
+            landscape.append_search_event(sequential, self.event(query='resumed', derived_from=[events[-1]['event_id']]))
+            self.assertEqual(lines.call_count, 2)
+        landscape.append_search_events(batch, events)
+        ledger = landscape.SEARCH_EVENTS
+        self.assertEqual((sequential / ledger).read_bytes().splitlines()[:40], (batch / ledger).read_bytes().splitlines())
+        with self.assertRaisesRegex(ValueError, 'duplicate event_id'):
+            landscape.append_search_event(sequential, events[0])
+        with self.assertRaisesRegex(ValueError, 'unknown prior search event'):
+            landscape.append_search_event(sequential, self.event(derived_from=['search-unknown']))
+
     def test_nested_response_and_retry_hashes_are_verified(self):
         paths = {}
         for name in ('manifest', 'provider', 'first-attempt'):

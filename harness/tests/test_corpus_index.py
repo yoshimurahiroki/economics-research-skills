@@ -172,10 +172,49 @@ class CorpusIndexTest(unittest.TestCase):
         self.assertEqual(curation.search_corpus_index(self.root, config, ['obsoleteword'])['matches'], [])
         kept = curation.search_corpus_index(self.root, config, ['obsoleteword'], include_retained=True)['matches']
         self.assertEqual([(h['status'], h['evidence_allowed']) for h in kept], [('retained', False)])
-        # Without a project scope the original's location decides: a missing file is unavailable.
+        # Without a project scope the original's location decides: a missing file is not a current hit.
         with search.CorpusIndex(self.root / 'index.sqlite') as index:
-            hit, = index.search(['obsoleteword'])
+            self.assertEqual(index.search(['obsoleteword']), [])
+            hit, = index.search(['obsoleteword'], include_retained=True)
         self.assertEqual((hit['status'], hit['evidence_allowed']), ('unavailable', False))
+
+    def test_removed_changed_and_missing_originals_leave_the_current_hits(self):
+        sys.path.insert(0, str(PACKAGE / 'harness'))
+        import research_curation as curation
+        kept = self.original('kept.txt', b'The keptword estimate stays in the current holdings.')
+        gone = self.original('gone.txt', b'The goneword estimate was indexed before the file was deleted.')
+        edited = self.original('edited.txt', b'The editword estimate was indexed before the file changed.')
+        config = {'corpus_index': {'path': 'index.sqlite', 'files': [
+            {'path': str(path), 'research_id': 'holdings'} for path in (kept, gone, edited)]}}
+        curation.build_corpus_index(self.root, config)
+        words = ['keptword', 'goneword', 'editword']
+
+        def found(include_retained=False):
+            return {word: [(h['status'], h['evidence_allowed']) for h in curation.search_corpus_index(
+                self.root, config, [word], include_retained=include_retained)['matches']] for word in words}
+        self.assertEqual(found(), {word: [('current', True)] for word in words})
+        # The configured original is deleted and another is edited in place, before any rebuild.
+        gone.unlink()
+        edited.write_bytes(b'The editword estimate was replaced by a later draft.')
+        self.assertEqual(found(), {'keptword': [('current', True)], 'goneword': [], 'editword': []})
+        self.assertEqual(found(True)['goneword'], [('unavailable', False)])
+        # A rebuild skips the missing original, reports it and keeps the past registration as retained.
+        built = curation.build_corpus_index(self.root, config)
+        self.assertEqual(built['missing'], [str(gone.resolve())])
+        self.assertEqual(found(), {'keptword': [('current', True)], 'goneword': [], 'editword': [('current', True)]})
+        self.assertEqual(found(True)['goneword'], [('retained', False)])
+
+    def test_query_without_a_matching_term_returns_no_candidates(self):
+        path = self.original('nomatch.txt', b'Wages rose in the treated prefectures after the reform.')
+        claim = {'id': 'effect', 'kind': 'result', 'claim': 'Wages rose.',
+                 'attribution': {'actor': 'fixture', 'role': 'researcher'},
+                 'evidence': [{'page': 1, 'start': 0, 'end': 5}]}
+        doc = {'id': 'n', 'path': str(path), 'format': 'text', 'propositions': [claim]}
+        for query, expected in (('wages', (1, 1)), ('zzznosuchtermzzz', (0, 0))):
+            with self.subTest(query=query):
+                record = search.corpus(sources, {'query': query, 'documents': [doc], 'limit': 3}, self.root / query)
+                self.assertEqual((record['passage_count'], record['proposition_count']), expected)
+                self.assertEqual((len(record['ranked_passages']), len(record['ranked_propositions']), record['returned']), (expected[0],) * 2 + (expected[0],))
 
     def test_evidence_keeps_the_unit_sign_and_range_of_a_quantity(self):
         body = 'Wrongful-discharge rules reduced state employment rates by 0.8% and shifted wages by -1.2 to 1.7%.'

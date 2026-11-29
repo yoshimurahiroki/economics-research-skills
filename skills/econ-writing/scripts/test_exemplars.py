@@ -84,6 +84,19 @@ class ExemplarLibraryTests(unittest.TestCase):
                 args = SimpleNamespace(lang='ja', kind='prose', function=None, genre=None, query=query)
                 self.assertEqual(module.candidates(args, db)[0][1], 1)
 
+    def test_named_unit_is_returned_whole_beyond_the_default_length_limit(self):
+        long_text = '資源の配分を考える。' * 276
+        self.assertGreater(len(long_text), 2400)
+        spec = importlib.util.spec_from_file_location('exemplars_unit', SCRIPT)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with module.connect(self.library) as db:
+            db.execute('insert into docs values(?,?,?,?,?,?,?)', ('doc', 'long.txt', '/long.txt', 'ja', 'prose', 1, ''))
+            db.execute('insert into units values(?,?,?,?,?,?,?,?)', ('doc', 0, 'ja', 'prose', None, '', 1, long_text))
+        result = json.loads(self.cli('passages', '--doc', 'doc', '--unit', 0))
+        passage, = result['matches'][0]['passages']
+        self.assertEqual((passage['id'], passage['text']), ('doc:0', long_text))
+
     def test_opening_indexed_library_does_not_read_paragraph_text(self):
         self.add(self.source('indexed.txt', '営業の成果と報酬を計算する。' * 10), '--lang', 'ja')
         spec = importlib.util.spec_from_file_location('exemplars_open', SCRIPT)

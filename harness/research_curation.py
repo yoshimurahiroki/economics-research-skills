@@ -943,6 +943,9 @@ def build_corpus_index(root, config, *, index_path=None):
     root = Path(root).resolve()
     path = corpus_index_location(root, config, index_path)
     corpora, files = corpus_index_entries(root, config)
+    # A named original that is no longer on disk is not part of the current target: its past registration stays retained.
+    missing = [str(item[0]) for item in (*corpora, *files) if not item[0].is_file()]
+    corpora, files = ([item for item in group if item[0].is_file()] for group in (corpora, files))
     totals = Counter()
     with corpus_index_owner()(path) as index:
         # The configuration names the current search target; registrations it no longer names stay as retained versions.
@@ -953,7 +956,7 @@ def build_corpus_index(root, config, *, index_path=None):
             totals.update(index.register_file(source, **options))
         index.end_scope()
     return {'index_path': str(path), 'corpus_records': len(corpora), 'files': len(files),
-            'counts': dict(totals)}
+            'counts': dict(totals), **({'missing': missing} if missing else {})}
 
 
 def search_corpus_index(root, config, queries, *, index_path=None, research_ids=None, limit=20, context_chars=250,

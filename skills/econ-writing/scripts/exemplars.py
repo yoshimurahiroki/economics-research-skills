@@ -1080,7 +1080,7 @@ def cmd_passages(args, db):
         remaining = args.max_chars
         passages = []
         for doc, seq, function, section, page, text in rows:
-            if len(text) > remaining:
+            if args.unit is None and len(text) > remaining:  # a named unit is returned whole
                 continue
             passages.append({'id': f'{doc}:{seq}', 'page': page, 'section': section,
                              'function': function, 'text': text})

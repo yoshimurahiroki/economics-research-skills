@@ -51,15 +51,15 @@
     },
     "registry_operations": {
       "path": "registry/operations.json",
-      "sha256": "2cf5b305087ee9c068b282d4edab8d2bf0362b3fd3495c522de913cc3bb88077"
+      "sha256": "d5511ebb62c8a9a0c2157118bf42096ea189506cd008a43fe132a6ee8e12380d"
     },
     "registry_placements": {
       "path": "registry/placements.json",
-      "sha256": "d38eb4343014f94f17c3cdc9c5d2ed10ab9cb8c66aba7d6d5f73e54c06c1eaf6"
+      "sha256": "3c67d36acd5668a8633a96b93ca6bce3df2202632f2d6a3d6250c300f9352c77"
     },
     "registry_resources": {
       "path": "registry/resources.json",
-      "sha256": "7ad4ed326e0708f37ba1992da0327ac1fb39e0abfcfdfc6495eb6065c823f573"
+      "sha256": "ee9eaf73e4dd22e721a088c2564542b36eb11568030b2ae266b70e1208ff9d52"
     },
     "requirements_check": {
       "path": "harness/requirements_check.py",
@@ -727,7 +727,7 @@
     },
     "resource:paper-workflow": {
       "path": "skills/econ-writing/references/paper-workflow.md",
-      "sha256": "7aeda873ba35887f45ae4b89a6d3ee1ee50e13981cd1423e673c002f09f20b85"
+      "sha256": "d08757bbc0d16539a0aef2e1b7d5fa2bc60b42e2e1a4fbc833475880654bb0fb"
     },
     "resource:paragraph-schema": {
       "path": "harness/paragraph.schema.json",
@@ -815,15 +815,15 @@
     },
     "resource:project-exploration": {
       "path": "skills/project-work/references/exploration.md",
-      "sha256": "48865e124b020fab4c2177861c28e8d0350b3d4d7edc2f08fca6b2e3f3bf663d"
+      "sha256": "d17dc4de7c422c0d19977481aa2004cf521695a353921e6b985a824dfd744bb6"
     },
     "resource:project-exploration-record": {
       "path": "skills/project-work/templates/exploration-record.md",
-      "sha256": "2e5344a503ac079ee0f271f3634bcb8b0f6fe391815f6c1d88a7854e8a5c78f9"
+      "sha256": "a28c049243c8fdc4803abb0aa3b75eec9bf1e72057d078fec85841543e04537e"
     },
     "resource:project-init": {
       "path": "skills/project-work/references/init.md",
-      "sha256": "c25c50ea95847b68e1115912af485b849c4f86b60aab763064534e68bcdc7448"
+      "sha256": "8cbab53871559b4701f401bdfc4101f489cab0e9b3c2dd1efe073a33152dc5f8"
     },
     "resource:project-instructions": {
       "path": "docs/ai/project_instructions.txt",
@@ -831,7 +831,7 @@
     },
     "resource:project-practice": {
       "path": "skills/project-work/references/practice.md",
-      "sha256": "81c423c09d60d7437de655a57024dd031b92ab90a91b95b6bd5df3050aab45cc"
+      "sha256": "aac381f3521be4c44db9eb47bb9219860077c5a63588b7652c0d6e94bb6e0963"
     },
     "resource:project-skill": {
       "path": "skills/project-work/references/skill.md",
@@ -1101,13 +1101,9 @@
       "path": "skills/econ-review/references/code.md",
       "sha256": "664ad19230484513ac8fbc44d240aa981cf0d2835591d72f857f92934474c79e"
     },
-    "resource:review-methods": {
-      "path": "skills/econ-review/references/oversight.md",
-      "sha256": "0fb986c1f432dc3f2cdacb1f6a9efe03c5cc1baa620196316c5cded703b0c141"
-    },
     "resource:review-procedure": {
       "path": "skills/econ-review/references/review.md",
-      "sha256": "be980e76785124a659133a373c686a1c26ecf5b7a8dee57b9fe9132760f1fe6d"
+      "sha256": "b3ce50d8e2784246a7da9f3f6ecc4382f21e1678f5b56d2bfdeb9629451ee181"
     },
     "resource:revision-diff": {
       "path": "harness/revision_diff.py",

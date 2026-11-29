@@ -499,7 +499,7 @@
     },
     "assessment_method_comparison_or_independence_needed": {
       "required_rules": [
-        "review-methods.review-findings-and-independence"
+        "econ-review.compare-versions-or-decisions-when-requested"
       ],
       "applies_to": "*"
     },

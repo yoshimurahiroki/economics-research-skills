@@ -49,10 +49,6 @@
       "deployment_path": ".agents/skills/econ-writing/references/paper-workflow.md",
       "export_alias": "PAPER_WORKFLOW.md"
     },
-    "review-methods": {
-      "deployment_path": ".agents/skills/econ-review/references/oversight.md",
-      "export_alias": "REVIEW_METHODS.md"
-    },
     "default-micro": {
       "deployment_path": ".agents/profiles/default-micro/PROFILE.md",
       "export_alias": "DEFAULT_MICRO.md"

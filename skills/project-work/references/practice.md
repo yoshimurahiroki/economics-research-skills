@@ -67,16 +67,18 @@ Complete the calculation, source comparison or artifact through the specialist s
 
 All text follows [WRITING](../../../runtime/WRITING.md).
 
+## Sections read on condition
 
-## Adapted working principles
+The sections below serve long collaborations and release control. Read one when its condition holds.
 
-Write the research specification from the conversation and its settled economic decisions.
-State the economic question, intended decision, and requested research artifacts.
-Choose the strongest default supported by the stated objective and carry the research forward.
-Hand off the research by referencing existing artifacts by path.
-Record each settled economic decision in one authoritative artifact.
-Delete redundant assumptions, repeated instructions, and unused research tasks before adding work.
-Choose the smallest change that delivers the requested economic result.
+| Section | Read when |
+| --- | --- |
+| Review staged research files | files are staged for a destination that limits who can receive the data or derived results |
+| Write and run one research task card | an analysis, exhibit or manuscript task is assigned |
+| Take an Issue through review and merge | the work runs on an Issue and a branch |
+| Maintain the project boards, Run the weekly research meeting | the project keeps boards and meets on a schedule |
+| Curate research materials | the project keeps curated sources and a materials index |
+| Audit literature exploration across studies | `curation.json` registers research inquiries for comparison |
 
 ## Review staged research files
 
@@ -85,12 +87,7 @@ underlying data or derived results. Apply the terms for the intended recipients 
 
 ### Fix the set of files under review
 
-Use `git diff --cached --name-status` to identify the staged additions, changes, renames and deletions.
-Record the staged blob hashes with `git ls-files -s` and inspect the contents stored in the index. For a regular
-file, `git show :path/to/file` retrieves the staged bytes independently of the working copy.
-Inspect the destination of a renamed path as well as its staged contents.
-For a transfer of earlier commits or attachments, identify those materials before assessing the transfer.
-Record the destination and the version of each body of material the assessment covers.
+Fix the staged set as in [Fix the comparison](../../econ-review/references/code.md#fix-the-comparison): `git diff --cached --name-status` lists the additions, changes, renames and deletions, and `git ls-files -s` records the staged blob hashes. Inspect the index contents: `git show :path/to/file` retrieves the staged bytes, and a renamed path is inspected at its destination. For a transfer of earlier commits or attachments, identify those materials before assessing the transfer. Record the destination and the version of each body of material the assessment covers.
 
 ### Check the terms for each input
 
@@ -147,13 +144,13 @@ permission, identify the clause or provider decision needed to settle its releas
 
 Start with [the research task card](../templates/research-task.md) for an assigned analysis, exhibit, or manuscript task. Give the card one task title and five sections named Inputs, Outputs, Adopted result, Acceptance condition and Regeneration command. Fix the input paths and versions, output paths or IDs, result ID and its economic definition, and the observations that establish completion. Give the command's cwd and put the exact command in a code fence. For a new estimate, name the adopted specification and the result ID to produce. Validate the card with [the local validator](../../../harness/research_task.py) using `pixi run --locked python harness/research_task.py path/to/card.md`.
 
-Use one producer for each saved result. Give a dependent task the producer's chosen output and definition versions. In the example, the drawing task loads the existing state means and changes the article palette. Run the declared command and report the actual exit code, produced paths, result ID and definitions that the next reader uses. Record a failed stage and its command when execution stops there. The public task card and validator above implement this procedure. Originals H §§32.1–32.4 and E `docs/workflow/ai_coding.md:118–147`, revision `6b3ea9b`.
+Use one producer for each saved result. Give a dependent task the producer's chosen output and definition versions. In the example, the drawing task loads the existing state means and changes the article palette. Run the declared command and report the actual exit code, produced paths, result ID and definitions that the next reader uses. Record a failed stage and its command when execution stops there. The public task card and validator above implement this procedure.
 
 ## Take an Issue through review and merge
 
 For Issue `#42`, use the research task card as the Issue body or link to it. Assign the researcher and record the acceptance condition on the Issue. Start `42-employment-palette` from the adopted integration branch. On that branch edit `paper-theme.json`, inspect the scoped diff, run the card's regeneration command and run the repository checks locally with `make check`. Stage the named changed files and commit with `Refs #42`.
 
-Send the branch and its local check output for review. When the project uses a remote, link the authorized PR to the Issue with `Closes #42`. The reviewer compares the diff with the card and reviews the selected result, regenerated figure and local checks at the proposed commit. Apply review changes on the same branch, rerun the local checks and obtain approval for the resulting commit. Merge that reviewed commit into the integration branch. In a local repository, record the review approval, merge SHA and accepted outputs on the Issue record and close it. See the [public Issue procedure](../../../harness/state.md#github-issues-and-projects). Originals H §16.2 and E `docs/workflow/version_control.md:117–167`, revision `6b3ea9b`.
+Send the branch and its local check output for review. When the project uses a remote, link the authorized PR to the Issue with `Closes #42`. The reviewer compares the diff with the card and reviews the selected result, regenerated figure and local checks at the proposed commit. Apply review changes on the same branch, rerun the local checks and obtain approval for the resulting commit. Merge that reviewed commit into the integration branch. In a local repository, record the review approval, merge SHA and accepted outputs on the Issue record and close it. See the [public Issue procedure](../../../harness/state.md#github-issues-and-projects).
 
 ## Maintain the project boards
 
@@ -177,7 +174,7 @@ Write the summary, story and work plan before analysis. For each issue, give the
 - Weekly. On the meeting day draft the next meeting's issues and answers. Use `impact × uncertainty` to order verification. Start with open questions whose answers change the decision. Confirm consequential answers with settled evidence, weigh the cost of resolving open questions with little effect on the decision, and defer settled checks with little effect. Update the summary, story, decisions and work plan from the findings. Turn the story into claim titles and a deck skeleton, then attach the saved exhibits. Confirm the meeting with the [meeting runner](../../../harness/meetings.md#create-a-bundle) to regenerate the boards.
 - Each round. Review the summary with the project owner and decide the open issues. The decision sets the research question, specification, data request, next estimate or submission.
 
-Validate the board with `pixi run --locked python harness/research_task.py board path/to/board.md`. Give a reason in the work-plan row when work with little effect on the decision runs ahead of an open question that changes the decision. The public board template and meeting runner above implement this procedure. Originals `work/inventory4/consulting-reference.md` §§2–7, 8.1 and 13. E `docs/workflow/weekly_iterations.md:18–25,54–65`, revision `6b3ea9b`.
+Validate the board with `pixi run --locked python harness/research_task.py board path/to/board.md`. Give a reason in the work-plan row when work with little effect on the decision runs ahead of an open question that changes the decision. The public board template and meeting runner above implement this procedure.
 
 ## Curate research materials
 
@@ -230,9 +227,3 @@ Run `python3 harness/research_curation.py audit --root PROJECT_PATH` to regenera
 | `literature-feedback.tsv` | Optional assessment from the existing exploration record, associated with run, time, cost and stopping reason; retain the text as supplied. |
 
 Use the report in the weekly research meeting to choose the next consequential investigations. An increase from four to six editions of the same four studies leaves four independent estimates; a search that returns zero hits is a completed search and a failed request is a missing result; a new official release is a search lead until its evidence is inspected and adopted. Compare the denominator of settled issues and the decision each issue affects before drawing conclusions from coverage or cost. When reconciling a discrepancy, add the evidence or the reason to the existing exploration or task record while leaving earlier search, acquisition or watch events as recorded. The [exploration procedure](exploration.md#evidence-for-changing-an-exploration-rule) governs the feedback and rule-evidence entries.
-
-### Repository growth and reviewed records
-
-For each area in the simplification queue, B records proposals in TSV with columns `id path kind requirement reason tests lines user_request`. B identifies the requirement that each file meets and the existing checks that establish it. C applies the approved rows and records the observed change and the retained checks. Review any proposed removal of a user-requested rule or check before C applies it.
-
-After a stage passes review, transfer each adopted decision to the decision log with its source and each changed requirement to the ledger with its review evidence. Verify that those records preserve the decisions, obligations and evidence needed for resumption. Delete that stage's progress, prompt and execution logs after the transfer.

@@ -73,10 +73,6 @@
       "source_path": "skills/econ-writing/references/paper-workflow.md",
       "resource_kind": "rule"
     },
-    "review-methods": {
-      "source_path": "skills/econ-review/references/oversight.md",
-      "resource_kind": "rule"
-    },
     "default-micro": {
       "source_path": "profiles/default-micro/PROFILE.md",
       "resource_kind": "rule"
@@ -2731,17 +2727,6 @@
       },
       "final-manuscript-checks": {
         "heading": "Final checks of a versioned manuscript"
-      }
-    },
-    "review-methods": {
-      "all": {
-        "whole_resource": true
-      },
-      "review-findings-and-independence": {
-        "whole_resource": true
-      },
-      "compare-a-proposed-change-when-requested": {
-        "whole_resource": true
       }
     },
     "default-micro": {
@@ -5639,18 +5624,6 @@
     "paper-workflow.revise-the-integrated-manuscript": {
       "resource_id": "paper-workflow",
       "section_id": "revise-the-integrated-manuscript"
-    },
-    "review-methods.all": {
-      "resource_id": "review-methods",
-      "section_id": "all"
-    },
-    "review-methods.review-findings-and-independence": {
-      "resource_id": "review-methods",
-      "section_id": "review-findings-and-independence"
-    },
-    "review-methods.compare-a-proposed-change-when-requested": {
-      "resource_id": "review-methods",
-      "section_id": "compare-a-proposed-change-when-requested"
     },
     "default-micro.all": {
       "resource_id": "default-micro",
@@ -9430,9 +9403,6 @@
         "output"
       ],
       "econ-review": [
-        "all"
-      ],
-      "review-methods": [
         "all"
       ],
       "prose-check-guide": [

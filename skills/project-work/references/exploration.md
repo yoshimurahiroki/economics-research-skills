@@ -1,12 +1,14 @@
 # Exploration procedure
 
-Exploration uses a fixed procedure and record. Use the results to update which questions to investigate and in what order. Sources are consulting-reference.md §§4–7, [P13 formulation and review routes](../../econ-design/references/formulation.md), and user profile.md Ⅱ.1, Ⅱ.5 and Ⅱ.9.
+Exploration updates which questions to investigate and in what order, using each result. Its sources are the [P13 formulation and review routes](../../econ-design/references/formulation.md).
 
 ## 0. Classification
 
-At the start, write one line for each task giving its classification and the reason. Classify work as routine when it has an established procedure and check. Classify work as exploratory when the problem or best approach remains to be determined, and open an [exploration record](../templates/exploration-record.md). Apply this to both research and coordination. The leading `{#econ}` switch activates economic-model depth under R1.
+At the start, write one line for each task giving its classification and the reason. Classify work as routine when it has an established procedure and check. Classify work as exploratory when the problem or best approach remains to be determined. Apply this to both research and coordination; the leading `{#econ}` switch activates economic-model depth under R1.
 
-Classify each task at intake using this procedure. Use the same procedure for problem setting, planning and review when the best question or approach is still open. Keep the exploration record beside the assigned task card or worksheet, and run `python3 harness/research_task.py explore FILE` before closing the task. Advance the issue tree with each finding and register the record on the project board.
+A short exploratory question (one decision, one round of work) is recorded in four worksheet lines: the request and who decides what by when, the first comparison with its predicted result, the observation after it, and the stopping reason from section 7. A request to choose what to study returns the [problem-setting answer](#problem-setting-answer) form.
+
+Open the full [exploration record](../templates/exploration-record.md) when the question splits into several issues, the work runs over several rounds, or the comparison is saved for the project board or for later reuse. Keep it beside the assigned task card or worksheet, advance the issue tree with each finding, register it on the project board and run `python3 harness/research_task.py explore FILE` before closing the task. The validator matches the record's Japanese section headings, column names and fixed labels (`探索`, the four evidence families, the change types and the stopping reasons) literally, so a record in any language keeps those keys and writes its cell text in the user's language; an English heading fails with `explore_section` and exit 2. Sections 1–8 below describe the full record.
 
 ## 1. Purpose and decision
 
@@ -76,6 +78,8 @@ When a reported number disagrees with a computed one, inspect the affected IDs a
 Choose `判断が確定` when the decision is settled, `残りの不確実性で判断は変わらない` when the decision stays the same throughout the remaining range of answers, `追加調査の価値が費用を下回る` when further investigation costs more than it is worth, or `期限に到達` when the deadline arrives. Record the decision and open issues. Use `なし` when none remain.
 
 ### Evidence for changing an exploration rule
+
+Read this subsection for a project registered for literature audit.
 
 The operative priority and stopping rules are sections 4 and 7 above. The [literature round procedure](../../econ-literature/references/literature-methods.md#initial-map-and-successive-rounds) owns the scope and comparison of known proportions. Use the following identifiers when recording their evidence: `literature.priority` for the impact and residual doubt ordering, `literature.stop` for the search-value decision, and `literature.known_proportion` for the configurable 0.70 reference proportion. The latter compares identical scope and frozen start sets; a high known proportion measures search coverage; the validity of an identification assumption and the value of further evidence follow from the evidence.
 

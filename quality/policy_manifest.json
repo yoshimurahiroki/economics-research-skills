@@ -735,7 +735,7 @@
     },
     "resource:paragraph-workflow": {
       "path": "skills/econ-writing/references/paragraph-workflow.md",
-      "sha256": "ad6d9f855c54ae3990439ca2c2c8cff013f3845f8d2f069c6652fd175051886a"
+      "sha256": "7de863a4ea951f6bb962fbb6195dacc4daf345e839d35ae2ba5a2df2c5a8ec51"
     },
     "resource:policy-agents-agentsmd": {
       "path": "references/repository-policy/.agents/AGENTS.md",

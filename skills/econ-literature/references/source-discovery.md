@@ -257,7 +257,11 @@ The ranked result contains one position per study and retains all `versions`. Sh
 
 `research_sources.py passage --record CORPUS.json --sha256 HASH --document ID --page 3 --start 120 --end 950` outputs that exact range with the original edition, original/page/quote hashes and source identity. Offsets remain zero-based Unicode positions; pages remain one-based. Omit offsets for the entire selected page. The default response bound is 12,000 characters; select smaller ranges or supply `--max-chars` up to 100,000. The reader verifies the adopted record, current original bytes and extracted page. It consults the locator index. Record reading after inspecting the body. After inspecting the returned text, record the actual reading through the existing `reading_observations` input. The original full corpus and proposition-reader interfaces remain supported.
 
-## Discover current Doleac sources
+## Medium-specific example
+
+The procedures above apply to every field. The route below serves one medium, a maintained spreadsheet of crime-research papers, and applies when the question is about crime, policing or criminal justice and the [search priority](search-priority.md) selects it.
+
+### Discover current Doleac sources
 
 `research_sources.py doleac --file-metadata DRIVE_RESPONSE.json --as-of YYYY-MM-DD --theme policing --output DIR` retrieves current public spreadsheet tab metadata and the Resources page, then acquires Accepted, the latest existing annual tab through the execution year, its preceding two existing annual tabs and Overview. Repeat `--older-year YEAR` for additional existing years. Actual sheet IDs come from the returned tab inventory, with zero accepted as a valid ID. The Resources page supplies its currently published crime-research and literature-review links.
 

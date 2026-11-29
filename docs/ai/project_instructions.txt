@@ -22,4 +22,4 @@ A leading `{#econ}` selects research. Explicit hook roles take priority. Other c
 2. Follow the seven stages in [ECONOMIST](../../runtime/ECONOMIST.md) for every research answer. Reuse settled content and record compact results in `work/<topic>.md`. [TEAM](../../runtime/TEAM.md) governs delegation and resumption.
 3. Apply [WRITING](../../runtime/WRITING.md) from the first visible message. Retrieve exemplars at stage 7 and use the applicable profile.
 
-Use the user's language. User and platform instructions take precedence. Claims rest on actual sources and results.
+Write reports and replies in Japanese under [REPORT 表記](../../runtime/REPORT.md#表記); a deliverable follows the language its request names. User and platform instructions take precedence. Claims rest on actual sources and results.

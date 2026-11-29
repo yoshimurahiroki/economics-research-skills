@@ -1,6 +1,6 @@
 # Literature procedure
 
-Literature work serves a step of the [economist's procedure](../../../runtime/ECONOMIST.md): the closest existing answer for the question (step 2), the models and prior estimates for the mechanism (step 3), the designs and calls for the method (step 4), or a citation and an institutional fact. Complete L1–L6 and fill each block in the worksheet; pair each worksheet claim with the passage that supports it.
+Literature work serves a step of the [economist's procedure](../../../runtime/ECONOMIST.md): the closest existing answer for the question (step 2), the models and prior estimates for the mechanism (step 3), the designs and calls for the method (step 4), or a citation and an institutional fact. Complete L1–L6 and fill each block in the worksheet; pair each worksheet claim with the passage that supports it. L1–L6 cover a single source question. `landscape` and `monitor` work adds the [landscape and monitor procedures](#landscape-and-monitor-procedures) after L6.
 
 Three rules hold throughout:
 
@@ -14,8 +14,8 @@ Select the mode within `investigate` when the existing research-discovery condit
 
 | Mode | Purpose and first operation |
 | --- | --- |
-| `targeted` | A single claim, citation, event date, definition or known source: reuse the determining passage and follow the existing L1–L6 sequence below. |
-| `landscape` | Catch up on an unfamiliar literature, compare competing explanations, or cover several research issues: first establish the evidence contract and initial map. |
+| `targeted` | A single claim, citation, event date, definition or known source: reuse the determining passage and follow the L1–L6 sequence below. |
+| `landscape` | Catch up on an unfamiliar literature, compare competing explanations, or cover several research issues: first establish the [evidence contract](#evidence-contract-for-landscape-and-monitor) and [initial map](#initial-map-and-successive-rounds). |
 | `monitor` | The user asks to follow new publications or institutional revisions over time: establish the same contract and initial map, then record the requested update scope, frequency and period. Use [official media monitoring](#official-media-monitoring) on explicit request; resume the affected issue IDs when new evidence could change their answers. |
 
 An explanation of an already read paper starts directly with its reading sheet; a local concept lookup starts directly with [knowledge retrieval](../../econ-knowledge/references/retrieval.md). Use the map for landscape and monitor work. Targeted work fills the following existing block:
@@ -26,6 +26,86 @@ Claim to establish:   <one sentence>
 Claim type:           definition / event / causal effect / frequency / proposition / implementation
 What would settle it: the passage, table, equation, code or record
 ```
+
+## L2. Search
+
+Reuse known determining passages first. Retrieve the original source needed for the pending economic claim; expand the search when it can materially strengthen that claim. In every mode, run independent searches concurrently under [TEAM](../../../runtime/TEAM.md) and start dependent searches as soon as their inputs and a slot are available. The commands also serve the routes selected for `landscape` and `monitor`. A known DOI, OpenAlex ID or title resolves through `literature_search.py lookup` ([resolve a seed](#resolve-a-seed-and-follow-its-relations)).
+
+```sh
+python3 skills/econ-literature/scripts/literature_search.py search --query "minimum wage employment" \
+    --query "minimum wage monopsony" --from 2010 --field labor --output work/lit/<topic>
+python3 skills/econ-literature/scripts/literature_search.py search --query "minimum wage employment" --sources cinii,jstage --output work/lit/<topic>-ja
+python3 skills/econ-literature/scripts/literature_search.py snowball --doi 10.1093/restud/rdad091 --field labor --output work/lit/<topic>-snowball
+python3 skills/econ-literature/scripts/literature_search.py contexts --doi <DOI> --output work/lit/<topic>-contexts
+```
+
+| Source | What it adds |
+| --- | --- |
+| `journals` | Crossref searches the top five, the `--field` journals and NBER: leading publications surface first |
+| `crossref` | general journal and working-paper metadata, reference lists |
+| `openalex` | broad index with abstracts, open-access links and citation graph (`OPENALEX_API_KEY` when the shared quota is used up) |
+| `semanticscholar` | relevance search, forward citations and citation contexts (`SEMANTIC_SCHOLAR_API_KEY` for a higher rate limit) |
+| `arxiv` | econ.EM, econ.GN, econ.TH, q-fin.EC and stat.ME preprints |
+| `cinii`, `jstage` | Japanese journals, bulletins and discussion papers |
+
+Each run writes `ranked.md` (tier, year, title, authors, venue, citations, relevance, sources, link), `works.json` and every raw response under `raw/`. Then:
+
+1. Select the source most directly resolving the pending theorem, institution or estimate; reuse the user's holdings and connected libraries when they contain it.
+2. Use backward or forward citation search (`snowball`) or citation contexts (`contexts`) to settle a consequential gap in that claim.
+3. Stop when the original passages establish the result or further leads repeat the same evidence. Follow ECONOMIST Economic priority when a further search can change the result; record the query and result count when a search yields zero.
+
+```
+Queries and results:   <query: merged n, top tiers>
+Candidates:            <author year, venue, the claim it resolves and its determining evidence>
+```
+
+## L3. Read
+
+Complete the [paper-reading sheet](paper-reading.md) and the applicable method checklist for each selected source: [empirical](read-empirical.md), [theory](read-theory.md) or [structural](read-structural.md).
+Use the edition and original locators recorded in the sheet to state which L1 claim the finding establishes and how it does so.
+
+## L4. Judge
+
+Fill:
+
+```
+Claim settled?          yes / partly / no
+Supporting sources:     <list>
+Conflicting sources:    <list>, resolved at <the passage, measurement or model difference that separates them>
+Remaining gap:          <the unread passage or missing evidence and how to reach it>
+```
+
+Rules:
+
+- Settle conflicts at the determining passage, measurement or model implication; a majority of papers settles nothing.
+- An organization's statement establishes what it said; its effects and quality need the underlying observations.
+- Institutional dates: announcement, effective and implementation dates are different events; use the date of the event claimed.
+
+## L5. Purpose-specific rules
+
+**Novelty.** Write the closest existing answer, the question it leaves open and how the proposed study answers it: a new mechanism, estimand, measurement, variation, population or decision margin, each judged by the prediction or magnitude it changes. When a found paper already answers the question, narrow or replace the question in step D2 of the [design procedure](../../econ-design/references/workflow.md).
+
+**Prior estimates for a model.** Record the parameter, its estimate and interval, population, period and identifying variation; these give the parameter ranges for simulation.
+
+**Methods and replication.** Follow the decision quantity through the paper's equation, identified population, implementation and reported result; consult the replication code when its sample, weights or defaults determine the number. Evidence on a historical effect and evidence on the response to a new policy are recorded separately.
+
+**Structural methods.** Consult the parameter's normalization, the variation or moments that identify it, timing and information, the equilibrium concept and the argument for policy invariance; match the estimator to its implementation: BLP to share inversion and GMM moments, NFXP to the solved likelihood, CCP to its inversion and first stage, MPEC to the equilibrium constraints. Record function, version and inputs for econ-data.
+
+**Numerical acceleration.** Consult the approximation, training design, parameter region, the exact reference solver and the full computing boundary of the reported comparison; record the code commit and license.
+
+**Citations.** Compare the claim with the supporting passage in the cited version and record the version identifier.
+
+**Interviews.** Ask the actor with direct knowledge for concrete episodes, alternatives, constraints and sequences before testing an explanation; probe cases where the prediction failed; corroborate factual claims with records.
+
+**Data discovery.** Match a statistical series by definition, unit, geography, period and release (`research_sources.py indicators`, `series`) and provide source, observation unit, measures, period and keys to the [data procedure](../../econ-data/references/workflow.md). Corpus traversal and verified passages use the [source discovery](source-discovery.md) tools.
+
+## L6. Hand-off
+
+Copy the settled claims with their passages into the worksheet section they serve (2, 3 or 4) and name the remaining gap. Originals, extracted text and reading notes stay in the user's private records.
+
+## Landscape and monitor procedures
+
+Targeted work ends at L6 above. The sections below serve `landscape` and `monitor`: the evidence contract, the initial map and successive rounds, search events, seed relations and official media monitoring. A targeted source question stays within L1–L6.
 
 ### Evidence contract for landscape and monitor
 
@@ -64,38 +144,6 @@ The matching contract just after a zero-result initial route records the search 
 ```
 
 When new evidence arrives, record `sources` entries with `source_id`, `issue_ids`, `url`, `source_type`, `evidence_role`, `status`, and `document_id`/`raw_sha256` for each acquired edition. Add a `passages` entry with `passage_id`, `source_id`, `locator` and `evidence_type` for each inspected passage; use its ID in the issue row. Use `unreachable_reason` and `alternate_urls` for an unreachable source. The `monitor` purpose takes `monitor: {"scope": "...", "cadence": "..."}`; use `unspecified` for an absent requested cadence. At a stop record `reason`, `unresolved_issue_ids`, `rationale`, `additional_search_value` and `additional_search_cost`; qualitative value and cost comparisons are valid. `completed_rounds` counts synchronized rounds after the initial map; `closed_rounds` in the validation result counts synchronized rounds starting at round 0. The checker validates evidence references; scientific judgments continue to use the inspected source and its economic applicability.
-
-## L2. Search
-
-Reuse known determining passages first. Retrieve the original source needed for the pending economic claim; expand the search when it can materially strengthen that claim. In every mode, run independent searches concurrently under [TEAM](../../../runtime/TEAM.md) and start dependent searches as soon as their inputs and a slot are available. The commands also serve the routes selected for `landscape` and `monitor`:
-
-```sh
-python3 skills/econ-literature/scripts/literature_search.py search --query "minimum wage employment" \
-    --query "minimum wage monopsony" --from 2010 --field labor --output work/lit/<topic>
-python3 skills/econ-literature/scripts/literature_search.py search --query "minimum wage employment" --sources cinii,jstage --output work/lit/<topic>-ja
-python3 skills/econ-literature/scripts/literature_search.py snowball --doi 10.1093/restud/rdad091 --field labor --output work/lit/<topic>-snowball
-python3 skills/econ-literature/scripts/literature_search.py contexts --doi <DOI> --output work/lit/<topic>-contexts
-```
-
-| Source | What it adds |
-| --- | --- |
-| `journals` | Crossref searches the top five, the `--field` journals and NBER: leading publications surface first |
-| `crossref` | general journal and working-paper metadata, reference lists |
-| `openalex` | broad index with abstracts, open-access links and citation graph (`OPENALEX_API_KEY` when the shared quota is used up) |
-| `semanticscholar` | relevance search, forward citations and citation contexts (`SEMANTIC_SCHOLAR_API_KEY` for a higher rate limit) |
-| `arxiv` | econ.EM, econ.GN, econ.TH, q-fin.EC and stat.ME preprints |
-| `cinii`, `jstage` | Japanese journals, bulletins and discussion papers |
-
-Each run writes `ranked.md` (tier, year, title, authors, venue, citations, relevance, sources, link), `works.json` and every raw response under `raw/`. Then:
-
-1. Select the source most directly resolving the pending theorem, institution or estimate; reuse the user's holdings and connected libraries when they contain it.
-2. Use backward or forward citation search (`snowball`) or citation contexts (`contexts`) to settle a consequential gap in that claim.
-3. Stop when the original passages establish the result or further leads repeat the same evidence. Follow ECONOMIST Economic priority when a further search can change the result; record the query and result count when a search yields zero.
-
-```
-Queries and results:   <query: merged n, top tiers>
-Candidates:            <author year, venue, the claim it resolves and its determining evidence>
-```
 
 ### Initial map and successive rounds
 
@@ -351,47 +399,3 @@ For the human-readable result, show the field, series, original title/date/URL, 
 The candidate table associates studies, terms, authors and venues with the existing issue IDs. Keep the candidate kind, candidate identifier or observed label, `issue_id`, `evidence_count` and supporting item IDs. Use supplied author names, source titles and subject tags; lexical novelty supplies a search lead, and identity verification requires original evidence. A registered study or edition match helps find the existing reading sheet and evidence; inspect the latest revision for agreement. Count recurring terms and references as leads for renewed search; count independent estimates or findings from the inspected original evidence. For instance, investigate a potential measurement change for E3 through a novel term in two new labor papers; reread the determining estimate and standard error of a revised wage-floor paper.
 
 Select follow-up by its expected contribution to the economic decision. Carry item/run references to the existing issue and search-event route, verify the study, author or venue with original evidence, acquire the exact edition using the public acquisition/corpus procedure, and proceed to L3–L4. Reopen a settled issue when the verified revision changes the supporting passage, condition for identification or population. Adopt evidence after original inspection, Apply source verification before a landscape revision. Add subscriptions through the explicit approval and registration procedure above.
-
-## L3. Read
-
-Complete the [paper-reading sheet](paper-reading.md) and the applicable method checklist for each selected source: [empirical](read-empirical.md), [theory](read-theory.md) or [structural](read-structural.md).
-Use the edition and original locators recorded in the sheet to state which L1 claim the finding establishes and how it does so.
-
-## L4. Judge
-
-Fill:
-
-```
-Claim settled?          yes / partly / no
-Supporting sources:     <list>
-Conflicting sources:    <list>, resolved at <the passage, measurement or model difference that separates them>
-Remaining gap:          <the unread passage or missing evidence and how to reach it>
-```
-
-Rules:
-
-- Settle conflicts at the determining passage, measurement or model implication; a majority of papers settles nothing.
-- An organization's statement establishes what it said; its effects and quality need the underlying observations.
-- Institutional dates: announcement, effective and implementation dates are different events; use the date of the event claimed.
-
-## L5. Purpose-specific rules
-
-**Novelty.** Write the closest existing answer, the question it leaves open and how the proposed study answers it: a new mechanism, estimand, measurement, variation, population or decision margin, each judged by the prediction or magnitude it changes. When a found paper already answers the question, narrow or replace the question in step D2 of the [design procedure](../../econ-design/references/workflow.md).
-
-**Prior estimates for a model.** Record the parameter, its estimate and interval, population, period and identifying variation; these give the parameter ranges for simulation.
-
-**Methods and replication.** Follow the decision quantity through the paper's equation, identified population, implementation and reported result; consult the replication code when its sample, weights or defaults determine the number. Evidence on a historical effect and evidence on the response to a new policy are recorded separately.
-
-**Structural methods.** Consult the parameter's normalization, the variation or moments that identify it, timing and information, the equilibrium concept and the argument for policy invariance; match the estimator to its implementation: BLP to share inversion and GMM moments, NFXP to the solved likelihood, CCP to its inversion and first stage, MPEC to the equilibrium constraints. Record function, version and inputs for econ-data.
-
-**Numerical acceleration.** Consult the approximation, training design, parameter region, the exact reference solver and the full computing boundary of the reported comparison; record the code commit and license.
-
-**Citations.** Compare the claim with the supporting passage in the cited version and record the version identifier.
-
-**Interviews.** Ask the actor with direct knowledge for concrete episodes, alternatives, constraints and sequences before testing an explanation; probe cases where the prediction failed; corroborate factual claims with records.
-
-**Data discovery.** Match a statistical series by definition, unit, geography, period and release (`research_sources.py indicators`, `series`) and provide source, observation unit, measures, period and keys to the [data procedure](../../econ-data/references/workflow.md). Corpus traversal and verified passages use the [source discovery](source-discovery.md) tools.
-
-## L6. Hand-off
-
-Copy the settled claims with their passages into the worksheet section they serve (2, 3 or 4) and name the remaining gap. Originals, extracted text and reading notes stay in the user's private records.

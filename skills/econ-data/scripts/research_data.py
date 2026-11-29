@@ -301,6 +301,30 @@ def numeric(value):
     return result
 
 
+def numeric_column(series):
+    """Column form of numeric(): missing tokens become NaN and every other cell must be a finite number."""
+    import numpy as np
+    result = np.full(len(series), np.nan)
+    present = ~series.isin(MISSING_VALUES).to_numpy(dtype=bool)
+    if present.any():
+        result[present] = [float(value) for value in series[present].tolist()]
+        require(np.isfinite(result[present]).all(), 'Observation must be finite')
+    return result
+
+
+def json_row_keys(frame, columns):
+    """Per-row JSON list of the string forms of `columns`, built one column at a time."""
+    import numpy as np
+    import pandas as pd
+    joined = None
+    for name in columns:
+        codes, uniques = pd.factorize(pd.Series([str(value) for value in frame[name].tolist()], dtype=object))
+        labels = np.array([json.dumps(value, ensure_ascii=False) for value in uniques.tolist()], dtype=object)
+        part = labels[codes]
+        joined = part if joined is None else joined + ',' + part
+    return ('[' + joined + ']').tolist()
+
+
 def census_acs_metadata(year, directory):
     """Select a published ACS five-year release without changing a pinned year."""
     require(year == 'latest' or type(year) is int, 'Census year must be an integer or latest')
@@ -554,10 +578,9 @@ def acquire(spec, directory):
     return record
 
 
-def load_table(root, ref, *, columns=None):
-    """Retain the text-row interface used by the existing descriptive consumer."""
-    frame = load_frame(root, ref, columns=columns).astype('string').fillna('')
-    return list(frame.columns), frame.to_dict('records')
+def load_text_frame(root, ref, *, columns=None):
+    """Read a snapshot as text columns with missing cells as empty strings."""
+    return load_frame(root, ref, columns=columns).astype('string').fillna('')
 
 
 def load_frame(root, ref, *, columns=None):
@@ -858,8 +881,16 @@ def construction_columns(frame, names, *, empty=False):
 
 def construction_numeric(frame, name):
     import pandas as pd
+    import numpy as np
     require(name in frame.columns, 'Numeric input column is absent: ' + str(name))
-    return frame[name].map(lambda value: None if pd.isna(value) else numeric(value)).astype(float)
+    column = frame[name]
+    if isinstance(column.dtype, pd.StringDtype):
+        return pd.Series(numeric_column(column.fillna('')), index=column.index, name=column.name)
+    if pd.api.types.is_numeric_dtype(column.dtype) and not pd.api.types.is_bool_dtype(column.dtype):
+        values = column.to_numpy(dtype=float, na_value=np.nan)
+        require(np.isfinite(values[~np.isnan(values)]).all(), 'Observation must be finite')
+        return pd.Series(values, index=column.index, name=column.name)
+    return column.map(lambda value: None if pd.isna(value) else numeric(value)).astype(float)
 
 
 def calendar_label(value):
@@ -871,6 +902,7 @@ def calendar_label(value):
 
 def construction_clock(frame, step):
     """Give every observed entity-period cell its calendar position."""
+    import numpy as np
     import pandas as pd
     by = construction_columns(frame, step.get('by', []), empty=True)
     time = step.get('time')
@@ -880,10 +912,23 @@ def construction_clock(frame, step):
             and not frame[by + [time]].eq('').any().any(), 'Calendar keys must be complete')
     periods = pd.PeriodIndex(frame[time].map(calendar_label), freq=step['frequency'])
     require(periods.freq.n == 1, 'Use a base calendar frequency; set periods/window for multiples')
-    groups = list(frame[by].itertuples(index=False, name=None)) if by else [()] * len(frame)
-    keys = [(group, period.ordinal) for group, period in zip(groups, periods)]
-    require(len(set(keys)) == len(keys), 'Calendar operations require unique entity-period keys')
-    return groups, periods, keys
+    ordinals = periods.asi8
+    codes = frame.groupby(by, sort=False, dropna=False).ngroup().to_numpy() if by else np.zeros(len(frame), dtype=np.int64)
+    require(not pd.DataFrame({'group': codes, 'period': ordinals}).duplicated().any(),
+            'Calendar operations require unique entity-period keys')
+    groups = list(zip(*(frame[name].tolist() for name in by))) if by else [()] * len(frame)
+    keys = list(zip(groups, ordinals.tolist()))
+    return groups, periods, keys, codes, ordinals
+
+
+def calendar_lookup(values, codes, ordinals, shift):
+    """Value of the same entity at the period `shift` ordinals away, NaN where that cell is not observed."""
+    import numpy as np
+    import pandas as pd
+    cells = pd.MultiIndex.from_arrays([codes, ordinals])
+    position = cells.get_indexer(pd.MultiIndex.from_arrays([codes, ordinals + shift]))
+    found = np.asarray(values, dtype=float)[position]
+    return np.where(position >= 0, found, np.nan)
 
 
 def transform_table(fields, rows, transformations, definitions, column_sources):
@@ -1086,19 +1131,18 @@ def transform_table(fields, rows, transformations, definitions, column_sources):
                                                    'sd': None if pd.isna(sd) else float(sd)})
             put(step.get('output'), result)
         elif op in ('lag', 'lead', 'diff', 'growth', 'cumulative', 'rolling', 'baseline', 'treatment', 'exposure'):
-            groups, periods, keys = construction_clock(frame, step)
+            groups, periods, keys, codes, ordinals = construction_clock(frame, step)
             time, by = step['time'], step.get('by', [])
             stride = periods.freq.n
             inputs = construction_columns(frame, list(dict.fromkeys([step.get('input'), *by, time]
                                         + ([step['weight']] if op == 'exposure' and step.get('weight') else []))))
             clock = {'time': time, 'frequency': step['frequency'], 'by': by, 'alignment': 'calendar_key'}
             values = construction_numeric(frame, step['input']) if op != 'treatment' else frame[step['input']]
-            lookup = dict(zip(keys, values))
             if op in ('lag', 'lead', 'diff', 'growth'):
                 horizon = step.get('periods', 1)
                 require(type(horizon) is int and horizon > 0, 'Calendar horizon must be a positive integer')
                 shift = stride * horizon * (1 if op == 'lead' else -1)
-                previous = pd.Series([lookup.get((group, period + shift), float('nan')) for group, period in keys], index=frame.index)
+                previous = pd.Series(calendar_lookup(values, codes, ordinals, shift), index=frame.index)
                 result = previous if op in ('lag', 'lead') else values - previous
                 if op == 'growth':
                     require(type(step.get('scale', 1)) in (int, float) and math.isfinite(step.get('scale', 1)), 'Growth scale must be finite')
@@ -1108,7 +1152,7 @@ def transform_table(fields, rows, transformations, definitions, column_sources):
             elif op == 'baseline':
                 require('period' in step and step.get('mode', 'value') in ('value', 'difference', 'ratio', 'index'), 'Declare baseline period and mode')
                 base_period = pd.Period(str(step['period']), freq=step['frequency']).ordinal
-                base = pd.Series([lookup.get((group, base_period), float('nan')) for group in groups], index=frame.index)
+                base = pd.Series(calendar_lookup(values, codes, ordinals, base_period - ordinals), index=frame.index)
                 mode = step.get('mode', 'value')
                 result = base if mode == 'value' else values - base
                 if mode in ('ratio', 'index'):
@@ -1124,7 +1168,7 @@ def transform_table(fields, rows, transformations, definitions, column_sources):
                 require(stat in ('sum', 'mean', 'min', 'max'), 'Window statistic must be sum/mean/min/max')
                 if op == 'exposure' and step.get('weight'):
                     values = values * construction_numeric(frame, step['weight'])
-                    lookup = dict(zip(keys, values))
+                lookup = dict(zip(keys, values))
                 window = step.get('window')
                 require(op != 'rolling' or type(window) is int and window > 0, 'rolling requires a positive calendar window')
                 require(window is None or type(window) is int and window > 0, 'window must be positive')
@@ -1238,6 +1282,16 @@ def transform_table(fields, rows, transformations, definitions, column_sources):
                     and len(declared_outputs) == len(set(declared_outputs)) and not set(declared_outputs) & set(by),
                     'All aggregate outputs must be distinct from grouping keys and other outputs')
             result_rows, inputs = [], list(by)
+            numerics = {}
+
+            def group_numeric(group, name):
+                """Parse each input column once for the whole table and cut out the group."""
+                if not frame.index.is_unique:
+                    return construction_numeric(group, name)
+                if name not in numerics:
+                    numerics[name] = construction_numeric(frame, name)
+                return numerics[name].loc[group.index]
+
             grouped = frame.groupby(by, sort=False, dropna=False) if by else [((), frame)]
             detail['support'] = []
             for key, group in grouped:
@@ -1259,7 +1313,7 @@ def transform_table(fields, rows, transformations, definitions, column_sources):
                         values = group[names[0]]
                         usable = values.notna() & ~values.astype(object).isin(MISSING_VALUES)
                     else:
-                        series = [construction_numeric(group, name) for name in names]
+                        series = [group_numeric(group, name) for name in names]
                         usable = pd.concat(series, axis=1).notna().all(axis=1)
                     valid = bool(usable.any()) and (missing == 'complete' or bool(usable.all()))
                     if stat in ('rate', 'weighted_mean'):
@@ -1342,8 +1396,7 @@ def transform_table(fields, rows, transformations, definitions, column_sources):
         elif op == 'row_id':
             inputs = construction_columns(frame, step.get('columns'))
             require(not frame[inputs].isna().any().any() and not frame[inputs].eq('').any().any(), 'row_id inputs must be complete')
-            values = [json.dumps([str(value) for value in row], ensure_ascii=False, separators=(',', ':'))
-                      for row in frame[inputs].itertuples(index=False, name=None)]
+            values = json_row_keys(frame, inputs)
             require(len(values) == len(set(values)), 'row_id inputs must identify rows uniquely')
             put(step.get('output'), values)
         for name in outputs:
@@ -1378,8 +1431,7 @@ def construction_sample(fields, frame, sample, grain):
         require(not frame[row_id].isna().any() and not frame[row_id].eq('').any(), 'Sample IDs must be complete')
         ids = frame[row_id].map(str)
     else:
-        ids = pd.Series([json.dumps([str(value) for value in row], ensure_ascii=False, separators=(',', ':'))
-                         for row in frame[grain].itertuples(index=False, name=None)], index=frame.index, dtype=object)
+        ids = pd.Series(json_row_keys(frame, grain), index=frame.index, dtype=object)
     require(ids.is_unique, 'Sample IDs must be unique')
     accounting = sample.get('accounting')
     if accounting is not None:
@@ -2199,21 +2251,32 @@ def describe_numeric(job, selected_rows):
             'Numeric descriptive engine uses type-7 quantiles of frequency-expanded values')
     engine = 'NumPy frequency-weight summaries and SciPy Gaussian density'
     computed = {'rows': [], 'trends': {}, 'distributions': {}, 'engine': engine}
+    weights = (numeric_column(selected_rows[job['weights']['column']]) if weighted
+               else np.ones(len(selected_rows)))
+    labels = (selected_rows[job['group_column']].replace('', '（群欠損）').to_numpy(dtype=object)
+              if job['grouped'] else None)
+
+    def in_period(period):
+        return (selected_rows[job['period_column']] == period).to_numpy(dtype=bool)
+
     for variable in job['variables']:
         name = variable['name']
         by_period = computed['trends'][name] = []
         distributions = computed['distributions'][name] = {kind: [] for kind in job['distributions'].get(name, {})}
 
+        raw = np.full(len(selected_rows), np.nan)
+        observed = (selected_rows[variable['status']].isin(variable['observed_statuses']).to_numpy(dtype=bool)
+                    if 'status' in variable else np.ones(len(selected_rows), dtype=bool))
+        raw[observed] = numeric_column(selected_rows[name][observed])
+
         def measures(selection):
-            raw = [numeric(row[name]) if 'status' not in variable or
-                   row[variable['status']] in variable['observed_statuses'] else None for row in selection]
-            weights = [numeric(row[job['weights']['column']]) if weighted else 1 for row in selection]
-            usable = sorted(((value, int(w), row) for value, w, row in zip(raw, weights, selection)
-                             if value is not None and w is not None and w > 0), key=lambda pair: pair[0])
-            counts = np.cumsum([entry[1] for entry in usable], dtype=np.int64)
-            total = int(counts[-1]) if usable else 0
-            x = np.array([entry[0] for entry in usable])
-            w = np.array([entry[1] for entry in usable])
+            values, frequency = raw[selection], weights[selection]
+            usable = ~np.isnan(values) & ~np.isnan(frequency) & (frequency > 0)
+            order = np.argsort(values[usable], kind='stable')
+            x = values[usable][order]
+            w = frequency[usable][order].astype(np.int64)
+            counts = np.cumsum(w, dtype=np.int64)
+            total = int(counts[-1]) if len(x) else 0
 
             def quantile(p):
                 if not total:
@@ -2227,23 +2290,24 @@ def describe_numeric(job, selected_rows):
             divisor = total - (job['weights'].get('variance', 'unbiased') == 'unbiased')
             sd = float(np.sqrt(np.sum(w * (x - mean)**2) / divisor)) if divisor > 0 else None
             quantiles = {f'q{100 * p:.15g}'.replace('.', 'p'): quantile(p) for p in job['quantiles']['probabilities']}
+            n_missing = int(np.isnan(values).sum())
             result = {'n': len(x), 'mean': mean, 'sd': sd, 'median': quantile(.5), **quantiles,
                       'min': float(x[0]) if total else None, 'max': float(x[-1]) if total else None,
-                      'n_observations': len(selection), 'n_observed': sum(value is not None for value in raw),
-                      'n_missing': raw.count(None), 'n_zero': raw.count(0), 'n_missing_weight': weights.count(None),
-                      'n_zero_weight': weights.count(0), 'weight_sum': total, 'frequency_n': total if weighted else None,
-                      'n_entities': len({row[job['entity_column']] for _, _, row in usable}) if job['has_entity'] else None}
+                      'n_observations': int(selection.sum()), 'n_observed': len(values) - n_missing,
+                      'n_missing': n_missing, 'n_zero': int((values == 0).sum()),
+                      'n_missing_weight': int(np.isnan(frequency).sum()), 'n_zero_weight': int((frequency == 0).sum()),
+                      'weight_sum': total, 'frequency_n': total if weighted else None,
+                      'n_entities': int(selected_rows[job['entity_column']][selection][usable].nunique()) if job['has_entity'] else None}
             return result, x, w, quantile
 
         for group in [None, *(job['groups'] if job['grouped'] else [])]:
-            selected = [row for row in selected_rows
-                        if group is None or (row[job['group_column']] or '（群欠損）') == group]
+            in_group = np.ones(len(selected_rows), dtype=bool) if group is None else (labels == group)
             metadata = {'variable': name, 'group': '全体' if group is None else group,
                         'group_role': 'full' if group is None else 'group'}
-            measures_all, x, w, quantile = measures(selected)
+            measures_all, x, w, quantile = measures(in_group)
             computed['rows'].append({**metadata, **measures_all, 'unit': variable['unit']})
             for period in job['periods']:
-                subset = [row for row in selected if not job['period_column'] or row[job['period_column']] == period]
+                subset = in_group & (in_period(period) if job['period_column'] else True)
                 by_period.append({**metadata, 'period': period, **measures(subset)[0], 'unit': variable['unit']})
             if not len(x):
                 continue
@@ -2354,16 +2418,17 @@ def describe(spec, root, directory, rscript=None):
         require(isinstance(names, list) and all(isinstance(name, str) for name in names), 'Inference design must name data columns')
         read_columns.extend(names)
     read_columns = list(dict.fromkeys(read_columns))
-    fields, rows = load_table(root, spec['data'], columns=read_columns)
+    rows = load_text_frame(root, spec['data'], columns=read_columns)
+    fields = list(rows.columns)
     input_rows = rows
     require(spec['row_id'] in fields, 'Row identity column is absent')
-    identities = [row[spec['row_id']] for row in rows]
-    require(all(identities) and len(set(identities)) == len(rows), 'Row identities must be complete and unique')
+    identities = rows[spec['row_id']]
+    require(identities.ne('').all() and identities.is_unique, 'Row identities must be complete and unique')
     observation_unit = spec.get('observation_unit', 'records')
     require(isinstance(observation_unit, str) and observation_unit, 'Observation unit must be a nonempty label')
     entity = spec.get('entity')
     if entity is not None:
-        require(isinstance(entity, str) and entity in fields and all(row[entity] for row in rows), 'Entity column must contain complete identities')
+        require(isinstance(entity, str) and entity in fields and rows[entity].ne('').all(), 'Entity column must contain complete identities')
 
     previous_count = len(rows)
 
@@ -2373,7 +2438,7 @@ def describe(spec, root, directory, rscript=None):
         result = {'stage': stage, 'n': count, 'n_observations': count,
                   'newly_excluded_rows': previous_count - count,
                   'cumulative_excluded_rows': len(identities) - count,
-                  'n_entities': len({row[entity] for row in selected}) if entity else None, 'unit': observation_unit}
+                  'n_entities': int(selected[entity].nunique()) if entity else None, 'unit': observation_unit}
         previous_count = count
         return result
 
@@ -2385,7 +2450,7 @@ def describe(spec, root, directory, rscript=None):
     flow = [sample_count('input', rows)]
     for condition in sample.get('filters', []):
         values = {str(value) for value in condition['values']}
-        rows = [row for row in rows if row[condition['column']] in values]
+        rows = rows[rows[condition['column']].isin(values)]
         flow.append(sample_count('filter:' + condition['column'], rows))
     if sample['policy'] == 'fitted':
         reference = sample['result']
@@ -2399,14 +2464,14 @@ def describe(spec, root, directory, rscript=None):
         require(isinstance(selected, list), 'Fitted sample key must contain the recorded row IDs')
         selected_ids = {str(value) for value in selected}
         require(selected_ids <= set(identities), 'Fitted row identities are absent from the input snapshot')
-        rows = [row for row in rows if row[spec['row_id']] in selected_ids]
-        require({row[spec['row_id']] for row in rows} == selected_ids, 'Sample filters changed the adopted fitted sample')
+        rows = rows[rows[spec['row_id']].isin(selected_ids)]
+        require(set(rows[spec['row_id']]) == selected_ids, 'Sample filters changed the adopted fitted sample')
         flow.append(sample_count('fitted sample', rows))
     period = spec.get('period')
     if isinstance(period, dict):
         require(set(period) == {'column', 'values', 'label'} and period['column'] in fields and isinstance(period['values'], list) and period['values'], 'Period requires column, values and label')
         periods = [str(value) for value in period['values']]
-        rows = [row for row in rows if row[period['column']] in periods]
+        rows = rows[rows[period['column']].isin(periods)]
         period_label = period['label']
     else:
         require(isinstance(period, str) and period, 'Adopt the descriptive period')
@@ -2419,7 +2484,7 @@ def describe(spec, root, directory, rscript=None):
         require(len(groups) == len(set(groups)), 'Group levels must be distinct')
         if group['missing'] == 'include':
             groups.append('（群欠損）')
-        rows = [row for row in rows if (row[group['column']] or '（群欠損）') in groups]
+        rows = rows[rows[group['column']].replace('', '（群欠損）').isin(groups)]
     else:
         groups = ['全体']
     flow.append(sample_count('groups', rows))
@@ -2476,52 +2541,59 @@ def describe(spec, root, directory, rscript=None):
     else:
         require(type(quantiles.get('type')) is int and 1 <= quantiles['type'] <= 9, 'Adopt an R quantile type from 1 to 9')
 
-    def validate_design_row(row):
-        for key, column in design_columns.items():
-            value = numeric(row[column]) if key.startswith('fpc') else row[column]
-            require(value is not None and value != '', 'Inference design column has missing values: ' + column)
+    import numpy as np
 
-    row_ids, selected_rows = [], []
-    variable_row_ids = {variable['name']: [] for variable in variables}
-    status_counts = {}
-    for row in rows:
-        weight = numeric(row[weights['column']]) if weighted else 1.0
-        require(weight is None or weight >= 0, 'Weights must be nonnegative')
-        require(weights['kind'] != 'frequency' or weight is None or weight.is_integer(), 'Frequency weights must be integer counts')
-        validate_design_row(row)
-        values = []
-        for variable in variables:
-            status = row[variable['status']] if 'status' in variable else 'observed'
-            observed = 'status' not in variable or status in variable['observed_statuses']
-            value = numeric(row[variable['name']]) if observed else None
-            if 'status' not in variable and value is None:
-                status = 'missing'
-            status_counts.setdefault(variable['name'], {}).setdefault(status, 0)
-            status_counts[variable['name']][status] += 1
-            values.append(value)
-        if sample['policy'] == 'complete-case' and (weight is None or weight == 0 or any(value is None for value in values)):
-            continue
-        identity = row[spec['row_id']]
-        row_ids.append(identity)
-        selected_rows.append(row)
-        if weight is not None and weight > 0:
-            for variable, value in zip(variables, values):
-                if value is not None:
-                    variable_row_ids[variable['name']].append(identity)
+    def check_design_columns(frame):
+        for key, column in design_columns.items():
+            if key.startswith('fpc'):
+                require(not np.isnan(numeric_column(frame[column])).any(), 'Inference design column has missing values: ' + column)
+            else:
+                require(frame[column].ne('').all(), 'Inference design column has missing values: ' + column)
+
+    if weighted:
+        weight = numeric_column(rows[weights['column']])
+        defined = ~np.isnan(weight)
+        failed = defined & ((weight < 0) | (weights['kind'] == 'frequency') & (weight % 1 != 0))
+        require(not failed.any(), 'Weights must be nonnegative' if failed.any() and weight[failed][0] < 0 else 'Frequency weights must be integer counts')
+    else:
+        weight = np.ones(len(rows))
+    check_design_columns(rows)
+    values, status_counts = {}, {}
+    for variable in variables:
+        name = variable['name']
+        if 'status' in variable:
+            status = rows[variable['status']]
+            observed = status.isin(variable['observed_statuses']).to_numpy(dtype=bool)
+            value = np.full(len(rows), np.nan)
+            value[observed] = numeric_column(rows[name][observed])
+            counts = status.value_counts(sort=False)
+            status_counts[name] = {key: int(counts[key]) for key in status.unique()}
+        else:
+            value = numeric_column(rows[name])
+            missing = int(np.isnan(value).sum())
+            tally = [('observed', len(rows) - missing), ('missing', missing)]
+            status_counts[name] = {key: count for key, count in (tally[::-1] if len(rows) and np.isnan(value[0]) else tally) if count}
+        values[name] = value
+    if len(rows) == 0:
+        status_counts = {}
+    selected = np.ones(len(rows), dtype=bool)
+    if sample['policy'] == 'complete-case':
+        selected = ~np.isnan(weight) & (weight != 0) & ~np.isnan(np.column_stack([values[v['name']] for v in variables])).any(axis=1)
+    positive = selected & ~np.isnan(weight) & (weight > 0)
+    selected_rows = rows[selected]
+    row_ids = selected_rows[spec['row_id']].tolist()
+    variable_row_ids = {name: rows[spec['row_id']][positive & ~np.isnan(value)].tolist() for name, value in values.items()}
     flow.append(sample_count(sample['policy'], selected_rows))
     if sample['policy'] == 'fitted':
         require(set(row_ids) == selected_ids, 'Period or group selection changed the adopted fitted sample')
     require(row_ids, 'The adopted sample has no rows')
     survey_count = None
     if balance is not None and balance['inference']['method'] == 'survey':
-        survey_count = 0
-        for row in input_rows:
-            weight = numeric(row[weights['column']])
-            require(weight is None or weight >= 0, 'Survey weights must be nonnegative')
-            if weight is None or weight == 0:
-                continue
-            validate_design_row(row)
-            survey_count += 1
+        survey_weight = numeric_column(input_rows[weights['column']])
+        require((survey_weight[~np.isnan(survey_weight)] >= 0).all(), 'Survey weights must be nonnegative')
+        kept = ~np.isnan(survey_weight) & (survey_weight != 0)
+        check_design_columns(input_rows[kept])
+        survey_count = int(kept.sum())
     distributions = spec.get('distributions', {})
     require(isinstance(distributions, dict) and not set(distributions) - {v['name'] for v in variables}, 'Distribution variables must be selected summaries')
     for name, options in distributions.items():
@@ -2620,7 +2692,7 @@ def describe(spec, root, directory, rscript=None):
     return {'result_id': spec['result_id'], 'specification': spec['specification'], 'status': 'completed',
             'method': method,
             'adopted': spec, 'sample': {'id': sample['id'], 'row_ids': row_ids, 'status_counts': status_counts,
-                'n_observations': len(selected_rows), 'n_entities': len({row[entity] for row in selected_rows}) if entity else None,
+                'n_observations': len(selected_rows), 'n_entities': int(selected_rows[entity].nunique()) if entity else None,
                 'variable_row_ids': variable_row_ids},
             'display': display, 'statistics': {}, 'engine': computed['engine'],
             'provenance': provenance}

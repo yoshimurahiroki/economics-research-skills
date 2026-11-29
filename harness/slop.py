@@ -45,7 +45,7 @@ TOKEN = re.compile(
     r'|(?P<identifier>(?<![A-Za-z0-9_])(?-i:[A-Za-z_][A-Za-z0-9_]*(?:[./][A-Za-z0-9_]+)+'
     r'|[A-Za-z0-9]*_[A-Za-z0-9_]+|[a-z]+[A-Z][A-Za-z0-9]*|[A-Z][a-z]+[A-Z][A-Za-z0-9]*'
     r'|[A-Z]{2,}[a-z][A-Za-z0-9]*)(?![A-Za-z0-9_]))'
-    r'|(?P<quote>[“‘「『«‹＂＇"]|(?<!\w)\x27)'
+    r'|(?P<quote>[“‘「『«‹＂＇"]|(?<![^\s(\[{–—])\x27(?=\w))'
     r'|(?P<quantity>(?<![0-9A-Za-z_])(?:[$¥￥€£][ \t]*[−+-]?\d[\d,.]*\d|[$¥￥€£][ \t]*[−+-]?\d'
     r'|[−+-]?\d(?:[\d,]*\d)?(?:[.．]\d+)?[ \t]*(?:万億円|兆円|億円|万円|円|銭|万人|千人|人|件|個|'
     r'年度|年|か月|ヶ月|月|週間|週|日|時間|分|秒|倍|割|万|億|兆|[%％‰‱]|°[CF]|'
@@ -195,7 +195,13 @@ def token_end(source, token, *, academic=False):
             close = re.compile(r'(?<!\\)' + closer + (r'(?!\w)' if value == "'" else ''))
         else:
             close = re.compile(closer)
-        match = close.search(source, end)
+        limit = len(source)
+        if value in ("'", '"', '＂', '＇'):
+            # ASCII quotes pair within one paragraph; an apostrophe left open would otherwise hide
+            # every sentence up to the next stray quote mark from the checks.
+            paragraph = source.find('\n\n', end)
+            limit = min(paragraph if paragraph >= 0 else limit, end + 400)
+        match = close.search(source, end, limit)
         return match.end() if match else start
     if kind == 'url' and value == '](':
         return group_end(source, end - 1)

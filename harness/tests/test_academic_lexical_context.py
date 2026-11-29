@@ -78,6 +78,14 @@ class AcademicLexicalContextTests(unittest.TestCase):
             with self.subTest(feature=feature, keep=s):
                 self.permit(feature, s, genre=genre)
 
+    def test_apostrophe_leaves_later_sentences_checked(self):
+        policy = slop.dictionary()
+        source = "Player $i$'s choice is set.\n\nThis result is not significant.\n\nThe patients' records stay.\n"
+        rules = {rule['id'] for rule, _ in slop.prose_matches(source, policy) if rule['action'] == 'flag'}
+        self.assertIn('en-negation', rules)
+        quoted = "He said 'this is not a test' today.\n"
+        self.assertFalse([rule for rule, _ in slop.prose_matches(quoted, policy) if rule['action'] == 'flag'])
+
     def test_L014_ornamental_words_versus_defined_terms(self):
         self.contrasting_examples('L014', [
             '識別の手触りが得られた。',

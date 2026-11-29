@@ -21,8 +21,7 @@
     2718
   ],
   "remoteEnv": {
-    "ENABLE_CONTEXT_MCP": "0",
-    "PATH": "${containerWorkspaceFolder}/.pixi/envs/default/bin:${containerEnv:PATH}",
+    "PATH": "${containerWorkspaceFolder}/.pixi/envs/default/bin:${containerWorkspaceFolder}/.pixi/envs/light/bin:${containerEnv:PATH}",
     "QUARTO_PYTHON": "${containerWorkspaceFolder}/.pixi/envs/default/bin/python",
     "QUARTO_R": "${containerWorkspaceFolder}/.pixi/envs/default/bin/Rscript",
     "QUARTO_SHARE_PATH": "${containerWorkspaceFolder}/.pixi/envs/default/share/quarto",

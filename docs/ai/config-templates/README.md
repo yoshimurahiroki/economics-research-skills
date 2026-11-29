@@ -1,5 +1,9 @@
 # Local IDE configuration
 
+## Light environment
+
+Literature search and intake, knowledge search, prose checks and the hooks run in the `light` Pixi environment. Install it with `pixi install --locked -e light` and call a script with `pixi run -e light python <script>`; the devcontainer installs it by default. `bash .devcontainer/setup-environment.sh --full` (or `make sync`) installs the full environment for estimation, R and typesetting, and registers the kernels. MCP servers follow the defaults of `scripts/setup_ide_mcp.sh` in both cases: an environment variable enables each server, and the preview selects the clients that have a settings target.
+
 ## Native Codex hooks
 
 Codex registers SessionStart, UserPromptSubmit, PreToolUse and Stop from the table in `hooks/events.py`, the same table that generates the Claude registrations. Research agents receive the economist's procedure and finish with a completed worksheet. Missing worksheet entries trigger at most three completion requests. Economic and writing reviews precede the first answer. The coordinator role handles harness work directly through `ERS_HARNESS_ROLE` or local `.codex/harness-role`.

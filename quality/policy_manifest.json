@@ -95,7 +95,7 @@
     },
     "resource:config-template-readme-md": {
       "path": "docs/ai/config-templates/README.md",
-      "sha256": "7b5ef6d2056836b3507777b5363f178c625fa9f8c074fcef3c546cdf3a2dd8de"
+      "sha256": "8a9f29a6cf627031e7c0053d36f3a639f956c7e4420357216354f178172af643"
     },
     "resource:context-japan": {
       "path": "runtime/context/japan.md",

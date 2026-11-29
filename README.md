@@ -21,7 +21,9 @@ Codex reads the same directory through `.codex-plugin/plugin.json`. The plugin c
 
 **Manual use.** Read [AGENTS.md](AGENTS.md), pick the operation in the [operation index](docs/ai/compiled_ai_skills.md), and paste its text into any chat. For a Project instruction package, run `python scripts/export_project.py --task econ-writing --mode compose --output /tmp/project-new` and attach the output.
 
-`make sync` installs the locked Pixi environment for estimation and typesetting. `make exemplars` restores the writing library from the archive source in `ERS_EXEMPLARS_SOURCE`. [Configuration commands](docs/ai/config-templates/README.md) cover roles, MCP servers and extensions.
+**Light start.** Literature search and intake, knowledge search, prose checks and the hooks run in the `light` Pixi environment (about 0.8 GB, 48 locked packages). Run `pixi install --locked -e light`, then call scripts with `pixi run -e light python <script>`. The devcontainer installs it by default.
+
+`make sync` installs the locked full Pixi environment for estimation and typesetting (`bash .devcontainer/setup-environment.sh --full` also registers the kernels). `make exemplars` restores the writing library from the archive source in `ERS_EXEMPLARS_SOURCE`. [Configuration commands](docs/ai/config-templates/README.md) cover roles, MCP servers and extensions.
 
 ## Start a research task
 

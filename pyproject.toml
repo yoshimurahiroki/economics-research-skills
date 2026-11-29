@@ -109,8 +109,20 @@ pysyncon = ">=1.5,<2"
 rdrobust = ">=2,<3"
 # Add project-specific PyPI dependencies for the adopted analysis.
 
+# Light environment: literature search and intake, knowledge search, prose checks and
+# hooks/check.py. Estimation, typesetting and R stay in default (make sync-full).
+[tool.pixi.feature.light.dependencies]
+python = "==3.12.13"
+pyyaml = "*"
+feedparser = ">=6.0.11,<7"
+
+[tool.pixi.feature.light.pypi-dependencies]
+# PDF text for literature intake; the PyPI wheel carries its own libraries.
+pymupdf = "*"
+
 [tool.pixi.environments]
 default = ["ai-lexicon", "slop"]
+light = { features = ["light", "ai-lexicon", "slop"], no-default-feature = true }
 
 [tool.pixi.activation]
 scripts = ["scripts/activate-pixi.sh"]

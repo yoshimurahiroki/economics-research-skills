@@ -1,5 +1,5 @@
 # Explicit project operations.
-.PHONY: check check-plan curate export slop-update status exemplars help prepare-pixi sync lexicon-deps setup-extensions register-kernels format clean r-install r-plan build-paper build-slides quarto-html qmd-pdf slides-pdf quarto-pdf quarto-reveal
+.PHONY: check check-plan curate export slop-update status exemplars help prepare-pixi sync sync-light lexicon-deps setup-extensions register-kernels format clean r-install r-plan build-paper build-slides quarto-html qmd-pdf slides-pdf quarto-pdf quarto-reveal
 
 PIXI ?= pixi
 PIXI_RUN = $(PIXI) run --locked
@@ -44,6 +44,7 @@ help:
 	@echo "Environment and exemplar library"
 	@echo "exemplars: restore the library and link its assets (ERS_EXEMPLARS_SOURCE and ERS_EXEMPLARS select the source and database)"
 	@echo "prepare-pixi / sync: create the Pixi directory / install locked dependencies"
+	@echo "sync-light: install the light environment (literature, knowledge, prose checks, hooks)"
 	@echo "setup-extensions / register-kernels: configure the editor / register notebook kernels"
 	@echo "lexicon-deps: cache the English POS model used by harness/slopmine.py"
 	@echo "r-install / r-plan: install R packages / show the installation plan"
@@ -73,6 +74,8 @@ prepare-pixi:
 
 sync: prepare-pixi
 	$(PIXI) install --locked
+sync-light: prepare-pixi
+	$(PIXI) install --locked -e light
 lexicon-deps:
 	$(PIXI_PYTHON) -c "import os, nltk; nltk.download('averaged_perceptron_tagger_eng', download_dir=os.environ.get('NLTK_DATA', '.cache/nltk_data'), quiet=True, raise_on_error=True)"
 setup-extensions:

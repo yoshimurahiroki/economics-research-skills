@@ -2494,6 +2494,22 @@ def fix_deliverables(source, path, artifacts=(), *, inspect=False, previous=None
     return cleaned, reports
 
 
+def blocking_hits(paths, *, policy=None):
+    """Each blocking prose hit as 'FILE:LINE: RULE: TEXT', for rewriting a brief or a delegated deliverable."""
+    policy = dictionary() if policy is None else policy
+    lines = []
+    for path in paths:
+        if path.suffix.lower() in CODE:
+            continue
+        source = file_text(path)
+        for rule, match in prose_matches(source, policy):
+            if rule['action'] == 'flag':
+                start = match.start() if hasattr(match, 'start') else match[0]
+                text = match.group(0) if hasattr(match, 'group') else str(match)
+                lines.append(f"{path}:{source.count(chr(10), 0, start) + 1}: {rule['id']}: {text}")
+    return lines
+
+
 def count(paths, *, policy=None):
     policy = dictionary() if policy is None else policy
     by_rule, review = Counter(), Counter()
@@ -3753,6 +3769,8 @@ def main(argv=None):
     commands = parser.add_subparsers(dest='command', required=True)
     count_parser = commands.add_parser('count')
     count_parser.add_argument('--max-block', type=int, help='Fail above this many blocking hits')
+    count_parser.add_argument('--hits', action='store_true',
+                              help='Also print each blocking hit as FILE:LINE: RULE: TEXT (delegated deliverables, briefs)')
     count_parser.add_argument('files', nargs='+', type=Path)
     fix_parser = commands.add_parser('fix')
     fix_parser.add_argument('--inspect', action='store_true', help='Report review findings')
@@ -3779,6 +3797,9 @@ def main(argv=None):
                 raise ValueError(f'Unsupported slop file type: {path}')
         if args.command == 'count':
             report = count(args.files)
+            if args.hits:
+                for line in blocking_hits(args.files):
+                    print(line)
             print(json.dumps(report, ensure_ascii=False))
             if args.max_block is not None and report['block'] > args.max_block:
                 raise ValueError(f"{report['block']} blocking hits exceed the limit of {args.max_block}")

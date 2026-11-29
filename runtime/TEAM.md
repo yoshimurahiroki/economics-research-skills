@@ -22,7 +22,7 @@ The lead owns the question, specification, adoption and integration. Assign each
 
 ## Shared work
 
-Give each worker a brief in the form of [HANDOFF](HANDOFF.md): the user's request in the user's words, settled decisions, inputs, owned scope, operations and done-when checks. `python3 hooks/conduct.py brief FILE` returns a brief missing the request, the deliverable or the owner. Cite fixed specifications and settled sources by path and section, and pass the excerpts and paths the operation needs. Use one writer per file or owned region. Workers consult the current-stage procedure and reuse supplied source bodies. Preserve others' edits.
+Give each worker a brief in the form of [HANDOFF](HANDOFF.md): the user's request in the user's words, settled decisions, inputs, owned scope, operations and done-when checks. `python3 hooks/conduct.py brief FILE` returns a brief missing the request, the deliverable or the owner. Cite fixed specifications and settled sources by path and section, and pass the excerpts and paths the operation needs. Use one writer per file or owned region. Workers consult the current-stage procedure and reuse supplied source bodies. Preserve others' edits. Run `python3 harness/slop.py count --hits FILE` on the brief before launch and on the worker's prose deliverables within its owned scope before acceptance; a worker's wording carries into every later brief that reads it, so return each listed hit for a rewrite until the count reaches zero.
 
 ## Parallel delegation
 

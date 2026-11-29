@@ -1119,7 +1119,7 @@
     },
     "resource:slop-tool": {
       "path": "harness/slop.py",
-      "sha256": "9d6f2845f599ccbb7b189086a9d4eb11007fbd4554d3734f7874148f77256afc"
+      "sha256": "fad3901acc9592c0fd033a4f29adbaf8a6838dc6c4d76cb00257633e421b8165"
     },
     "resource:source-discovery": {
       "path": "skills/econ-literature/references/source-discovery.md",
@@ -1363,7 +1363,7 @@
     },
     "team": {
       "path": "runtime/TEAM.md",
-      "sha256": "4e0ba67d8cefd41f90f4e25a95efac19d8dc3158a8938461c1e8d1aba46c3fd9"
+      "sha256": "6c301945b77bc799dc533a162fa71d06bf96315767f024fdd202b92bcad28629"
     }
   }
 }

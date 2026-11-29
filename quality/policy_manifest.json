@@ -87,7 +87,7 @@
     },
     "resource:conduct-tool": {
       "path": "hooks/conduct.py",
-      "sha256": "d51f66366bc53e9728694fc9549f927e97845cf383f3db3309b1eb1ceb0266d4"
+      "sha256": "e5643019ac71c124d14bffa04d7cf984a62c006df96ee0425ebfa92c7e735ce1"
     },
     "resource:config-template-codex-example-toml": {
       "path": "docs/ai/config-templates/codex.example.toml",
@@ -219,7 +219,7 @@
     },
     "resource:docs-ai-delegation": {
       "path": "docs/ai/delegation.md",
-      "sha256": "69cf6f9325f20b4746ebb0bc3d4abf9536ac49a35671304e0445e02eec603fb7"
+      "sha256": "484327c2947ab82291bf1288be44c15b2b9a064d04e6a151cee8c24a57d65a82"
     },
     "resource:econ-data": {
       "path": "skills/econ-data/SKILL.md",
@@ -395,7 +395,7 @@
     },
     "resource:handoff-form": {
       "path": "runtime/HANDOFF.md",
-      "sha256": "b2ce9508a682d169992b88d52dc7de5d8a110334230c9ac06e6d78a862f55677"
+      "sha256": "a3106ac85dba2db49c1e0acb8fbcbf3601703fd82bf37642613d2d7e0cc198a2"
     },
     "resource:harness-delegate": {
       "path": "harness/delegate.py",
@@ -1367,7 +1367,7 @@
     },
     "team": {
       "path": "runtime/TEAM.md",
-      "sha256": "b93a1e7c48867fd2d102bddceeb75038a96f1f56ff2a91c1d9cda1979f164aab"
+      "sha256": "4e0ba67d8cefd41f90f4e25a95efac19d8dc3158a8938461c1e8d1aba46c3fd9"
     }
   }
 }

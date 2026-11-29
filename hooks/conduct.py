@@ -27,7 +27,6 @@ REPORT = {'ja': ['結論', '分かったこと', '実施', '保存', '残り', '
           'en': ['Result', 'Findings', 'Work', 'Saved', 'Remaining', 'Decisions']}
 BRIEF = {'ja': ['目的', '区分', '論点と仮説', '確定事項', '入力', '担当範囲', '操作', '完了条件', '返却'],
          'en': ['Goal', 'Mode', 'Issues and hypotheses', 'Settled', 'Inputs', 'Scope', 'Operation', 'Done when', 'Return']}
-BRIEF_MODE = {'ja': ('定型', '探索'), 'en': ('Routine', 'Exploratory')}
 # A turn opened by a handoff brief ends only after the brief's Return report is written in that turn.
 MAX_BRIEF_RETURNS = 4
 BRIEF_REFUSAL = re.compile(
@@ -832,56 +831,39 @@ def completed_paths(line):
             yield name
 
 
-GOAL_QUOTATION = re.compile(
-    r'^\s*>\s*\S[^\n]*\n(?:\s*>[^\n]*\n)*(?:[ \t]*\n)?\s*(?:出典|Source)[:：]\s*\S', re.M)
-QUESTION_END = re.compile(
-    r'[？?]$|(?:ですか|ますか|でしょうか|だろうか|なのか|のか|[たるうくぐすつぬぶむい]か|だか|'
-    r'(?:なぜ|どう|どれ|何|いくつ|どの|なんで|いかに|いつ|誰)[^。．！？\n]*か)[。．.]?$')
-
-
-def question_only_goal(quotation):
-    """Check the quoted request, rather than the lead's following explanation."""
-    slop = load_component('slop')
-    lines = [re.sub(r'^\s*>[ \t]*', '', line).strip()
-             for line in quotation.splitlines() if line.lstrip().startswith('>')]
-    # Inspect each quoted line and sentence. Blanks do not supply an action.
-    statements = [sentence.rstrip('」』”’\"\'').strip()
-                  for line in lines for _, _, sentence, _ in slop.sentence_spans(line)]
-    return bool(statements) and all(QUESTION_END.search(statement) for statement in statements)
+BRIEF_OWNER = re.compile(
+    r'担当|書いてよい|書き込|変更してよい|\b(?:owns?|owned|write scope|writes?|assigned|responsible)\b', re.I)
+BRIEF_DELIVERABLE = re.compile(
+    r'返却|報告|成果物|保存先|に保存|に書[くき]|\b(?:return|report|deliverable|output|save[sd]? (?:to|in)|write (?:to|the))\b', re.I)
 
 
 def lint_brief(text):
-    found = sections(text)
-    lang, body, problems = structure(found, BRIEF)
-    goal, mode, issues, _, inputs, _, operation, done, returned = BRIEF[lang]
-    quotation = GOAL_QUOTATION.search(body.get(goal, '') + '\n')
-    if not quotation:
-        problems.append({'code': 'GOAL_QUOTE', 'expected': 'the user request in a block quote followed by the source line in the matching brief language'})
-    elif question_only_goal(quotation[0]):
-        problems.append({'code': 'GOAL_QUESTION_ONLY',
-                         'expected': 'quote the user instruction to perform the work, rather than a question alone'})
-    routine, exploration = BRIEF_MODE[lang]
-    mode_row = re.fullmatch(rf'(?:- )?({routine}|{exploration})[：:][ \t]*([^\s\n][^\n]*)', body.get(mode, ''))
-    issue_text = body.get(issues, '')
-    if not mode_row:
-        problems.append({'code': 'BRIEF_MODE', 'expected': BRIEF_MODE[lang]})
-    elif mode_row[1] == exploration:
-        question, decision, hypothesis = (('論点', '決めること', '仮説') if lang == 'ja'
-                                           else ('Question', 'Decision', 'Hypothesis'))
-        labels = re.findall(r'^(?:- )?([^：:\n]+)[：:][ \t]*[^\s\n]', issue_text, re.M)
-        if question not in labels or decision not in labels or hypothesis in labels:
-            problems.append({'code': 'EXPLORATION_QUESTION'})
-        if not any(ITEM.match(line) and re.search(r'\bresearch_task\.py\s+explore\s+[^\s`-][^\s`]*', line)
-                   for line in body.get(done, '').splitlines()):
-            problems.append({'code': 'EXPLORATION_CHECK'})
-    elif not re.search(r'判定|decided by|accept', issue_text, re.I):
-        problems.append({'code': 'HYPOTHESIS_TEST'})
-    for name in (operation, done):
-        if not any(ITEM.match(line) for line in body.get(name, '').split('\n')):
-            problems.append({'code': 'LIST_REQUIRED', 'section': name})
-    if 'REPORT.md' not in body.get(returned, ''):
-        problems.append({'code': 'RETURN_FORM'})
-    return problems + prose_problems(text, list_sections=(mode, issues, inputs, operation, done), dated_list_section=BRIEF[lang][3])
+    """A brief gives the receiving agent the request, the deliverable and the owner of the write scope.
+
+    The headings are free: a natural request passes when it states the three, and the nine headings
+    of runtime/HANDOFF.md are one way to state them. The prose regulation applies to the text as before."""
+    found = dict(sections(text))
+    goal, scope, returned = (BRIEF['ja'][0], BRIEF['ja'][5], BRIEF['ja'][8])
+    names = {'goal': (goal, BRIEF['en'][0]), 'scope': (scope, BRIEF['en'][5]), 'return': (returned, BRIEF['en'][8])}
+
+    def given(key):
+        return next((found[name] for name in names[key] if found.get(name)), '')
+
+    body = '\n'.join(line for line in load_component('slop').fenced_prose(text).split('\n')
+                     if line.strip() and not line.startswith('#'))
+    has_headings = any(name in found for pair in names.values() for name in pair)
+    problems = []
+    if not (given('goal') or (not has_headings and body.strip())):
+        problems.append({'code': 'REQUEST_MISSING',
+                         'expected': 'the question or work the agent is asked to do'})
+    if not (given('return') or BRIEF_DELIVERABLE.search(text)):
+        problems.append({'code': 'DELIVERABLE_MISSING',
+                         'expected': 'the result or file the agent returns, and where'})
+    if not (given('scope') or BRIEF_OWNER.search(text)):
+        problems.append({'code': 'OWNER_MISSING',
+                         'expected': 'who does the work and the files the agent may write'})
+    lists = tuple(BRIEF[lang][i] for lang in BRIEF for i in (1, 2, 4, 6, 7))
+    return problems + prose_problems(text, list_sections=lists, dated_list_section=next((BRIEF[l][3] for l in BRIEF if BRIEF[l][3] in found), BRIEF['ja'][3]))
 
 
 def key(problem):

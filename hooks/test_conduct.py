@@ -354,24 +354,19 @@ def main():
     name, previous = sections[3]
     brief_with_list = brief.replace(f'## {name}\n{previous}', f"## {name}\n{fixture['polite']}")
     assert brief_with_list != brief and not (brief_problems := conduct.lint_brief(brief_with_list)), brief_with_list
-    assert 'GOAL_QUOTE' in codes(conduct.lint_brief(brief.replace('> ', '')))
-    assert 'GOAL_QUOTE' in codes(conduct.lint_brief(brief.replace('出典：ユーザー（2026-11-20）', '')))
     quote_line = next(line for line in brief.splitlines() if line.startswith('> '))
     quoted = brief.replace(quote_line, '> 必要なら念のため' + quote_line[2:])
     assert conduct.lint_brief(quoted) == [], conduct.lint_brief(quoted)
-    assert any(p.get('line') == 2 for p in conduct.lint_brief(quoted.replace('出典：ユーザー（2026-11-20）', '')))
-    for quotation in ('> なんで7巡回区が比較から外れるの？',
-                      '> なぜ処方日数が変化したのか。',
-                      '> 処方日数は増えたか。',
-                      '> 第7巡回区は比較群ですか？処方日数は増えましたか？'):
-        assert 'GOAL_QUESTION_ONLY' in codes(conduct.lint_brief(brief.replace(quote_line, quotation)))
-    for quotation in ('> 第7巡回区の割り当てを調べ直してください。',
-                      '> なぜ第7巡回区が比較から外れるの？ 判例を調べ直してください。',
-                      '> 第7巡回区を調べ直してください。\n> 処方日数は増えましたか？'):
-        assert 'GOAL_QUESTION_ONLY' not in codes(conduct.lint_brief(brief.replace(quote_line, quotation)))
-    en_brief = '\n\n'.join('## ' + name + '\n' + ('> Why did dispensing days change?\n\nSource: user (2026-11-27)' if name == 'Goal' else 'Text') for name in conduct.BRIEF['en'])
-    assert 'GOAL_QUESTION_ONLY' in codes(conduct.lint_brief(en_brief))
-    assert 'GOAL_QUESTION_ONLY' not in codes(conduct.lint_brief(en_brief.replace('Why did dispensing days change?', 'Estimate the change in dispensing days.')))
+    # A request in the user's own words passes, a question included, when it states the work, the deliverable and the owner.
+    for quotation in ('> なんで7巡回区が比較から外れるの？', '> 処方日数は増えたか。'):
+        assert conduct.lint_brief(brief.replace(quote_line, quotation)) == []
+    natural = ('第7巡回区が比較から外れる理由を調べてください。担当は N1 で、書いてよいのは `work/N1/` の中です。'
+               '結果は `work/N1/report.md` に報告してください。')
+    assert conduct.lint_brief(natural) == [], conduct.lint_brief(natural)
+    assert codes(conduct.lint_brief('第7巡回区が比較から外れる理由を調べてください。')) == {'DELIVERABLE_MISSING', 'OWNER_MISSING'}
+    assert 'REQUEST_MISSING' in codes(conduct.lint_brief('## 目的\n\n## 担当範囲\n- `work/a.md`\n\n## 返却\n`work/r.md`\n'))
+    assert 'DELIVERABLE_MISSING' in codes(conduct.lint_brief('## Goal\nCompare the groups.\n\n## Scope\n- `work/a.md`\n'))
+    assert 'OWNER_MISSING' in codes(conduct.lint_brief('## Goal\nCompare the groups.\n\n## Return\n`work/r.md`\n'))
     caveats = ('- この分解から因果効果は言えない。\n'
                '- 医師の意思決定は分からない。')
     findings = ('- 処置群の平均調剤日数は0.2日増えた。\n'
@@ -381,7 +376,6 @@ def main():
     assert not conduct.caveat_list_problems(caveats.splitlines()[0] + '\n' + findings + '\n' + caveats.splitlines()[1])
     blocked_caveats = conduct.stop(caveats, root, {'start': time.time() + 60})
     assert 'conversation-caveat-run' in codes(json.loads(blocked_caveats['reason'])['problems'])
-    assert 'HYPOTHESIS_TEST' in codes(conduct.lint_brief(brief.replace('判定条件', '条件')))
     inputs_name, inputs_body = sections[4]
     source_items = brief.replace(f'## {inputs_name}\n{inputs_body}',
                                  f'## {inputs_name}\n作業は次の2種の入力を読む．\n\n- `data/literatures/` の論文\n'

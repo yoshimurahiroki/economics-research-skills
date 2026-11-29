@@ -22,7 +22,7 @@ The lead owns the question, specification, adoption and integration. Assign each
 
 ## Shared work
 
-Give each worker a brief in the form of [HANDOFF](HANDOFF.md): the user's request verbatim, settled decisions, inputs, owned scope, operations and done-when checks. Check it with `python3 hooks/conduct.py brief FILE`. Cite fixed specifications and settled sources by path and section, and pass the excerpts and paths the operation needs. Use one writer per file or owned region. Workers consult the current-stage procedure and reuse supplied source bodies. Preserve others' edits.
+Give each worker a brief in the form of [HANDOFF](HANDOFF.md): the user's request in the user's words, settled decisions, inputs, owned scope, operations and done-when checks. `python3 hooks/conduct.py brief FILE` returns a brief missing the request, the deliverable or the owner. Cite fixed specifications and settled sources by path and section, and pass the excerpts and paths the operation needs. Use one writer per file or owned region. Workers consult the current-stage procedure and reuse supplied source bodies. Preserve others' edits.
 
 ## Parallel delegation
 
@@ -31,6 +31,31 @@ Sequential execution is the default. Run assignments in parallel when they are i
 1. Take the eligible assignment of highest priority and start it through the native host; keep its ID and owned scope. When the conditions above hold for further assignments, start them within the available child slots and the user's concurrency instruction. The lead advances its own design or interpretation meanwhile and waits for a result through the host's event or wait interface when it needs one.
 2. On each completion event, receive that assignment's report, release its slot and record the result for reuse. Restore an interrupted assignment through Resumption. Reconsider the next operations using the received evidence, and start the operations that the results have made eligible.
 3. Repeat until the requested results and their dependent operations are complete. Reuse the received results in later briefs and in the final comparison; repeat an operation when its inputs changed. When reporting that a task is being delegated, start it first and report its actual running state. Report a completed assignment with its result.
+
+## Run state, ownership and acceptance
+
+This section owns the state, ownership and completion rules of an assignment. [The delegation CLI guide](../docs/ai/delegation.md) shows how to launch a series and read its output.
+
+An assignment is in one state:
+
+| State | Meaning |
+|---|---|
+| `queued` | Waiting for a free slot or for predecessor results |
+| `running` | The worker has started |
+| `done` | The worker updated the report and exited with code 0, or the runner ended it after the report stayed unchanged for the report grace period; the gate can check the package |
+| `refused` | The worker's own final response refuses, or short exits leave the report unchanged after the attempt limit |
+| `stalled` | The log, report, progress file and declared outputs stayed unchanged for the stall interval |
+| `failed` | Launch or execution error, time cap reached, a long exit that leaves the report unchanged, an unmet dependency, an interrupted run or a missing runner |
+
+Each package runs once by default. A restart needs the attempt limit raised together with its reason, which is recorded in the package state; it applies to a short execution (under 5,000 reported tokens, or under 5,000 log bytes when the count is absent) that exits with code 0 and leaves its report unchanged. A package starts after its predecessors are `done`. A refusal is the worker's own final response; wording quoted in the log stays in the log.
+
+The ticket fixes ownership before dispatch: the `files` column lists the paths the package writes, `outputs` lists the paths it must produce inside them, and `depends` fixes the order of packages that share a path. A package passes acceptance when three records agree.
+
+1. **Own changes.** The paths whose content ID changed between the package's start snapshot and its end point are its changes, commits made in between among them. A path already modified at the start counts as the package's own when the package rewrote it. A changed path inside the ticket's `files`, `impl/PKG/`, `PKG-progress.md` or `reports/PKG.md` is owned. A path that a concurrent package also changed inside its own window and owns is a peer path. Every other changed path is outside, and one outside path rejects the package.
+2. **Run receipt.** The state is `done` with exit 0.
+3. **Declared outputs.** The report and each path in `outputs` exist and are newer than their versions at the start snapshot.
+
+The ticket's acceptance command then runs, exits 0 and runs at least one test; a command with zero tests is rejected. A passing receipt is reused when the command, HEAD and working-tree content match the earlier run. A package that passes all of these is complete, and the lead merges its changes and performs the lead-owned repository operations. The report format and the saved-state claims follow [REPORT](REPORT.md#saved-state).
 
 ## Return and integration
 

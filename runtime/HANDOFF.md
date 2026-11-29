@@ -1,16 +1,18 @@
 # Handoff between agents
 
-A lead hands work to another agent with a brief. A lead is the user's supervising assistant or an ERS lead. An agent is a Codex stage or an ERS worker. The nine-heading form below applies when a formal brief is requested, as for a delegation series; any other handoff states the original request, the adopted facts, the inputs, the files the agent writes, the operations, the done condition and where to return, in the headings the work needs. `python3 hooks/conduct.py brief FILE` checks a formal brief. A brief that names a report path asks for the report in the form of [REPORT](REPORT.md); `python3 hooks/conduct.py report FILE --repo DIR` checks that report's claims against receipts and the repository it describes.
+A lead hands work to another agent with a brief. A lead is the user's supervising assistant or an ERS lead. An agent is a Codex stage or an ERS worker. A brief states the request in natural sentences, with the question, the deliverable and the owner. `python3 hooks/conduct.py brief FILE` returns a brief missing one of these three. A brief that names a report path asks for the report in the form of [REPORT](REPORT.md); `python3 hooks/conduct.py report FILE --repo DIR` checks that report's claims against receipts and the repository it describes.
 
 ## Brief
 
 For a formal deliverable that requires a caution list, follow [OUTLET](OUTLET.md). Keep the conditions, comparisons and evidence needed for the receiving agent's decision in the brief.
 
-A formal brief has nine headings, in this order, each once. The brief carries the work plan of one issue. Name the decision, the question that governs it and the result that would reverse or change the decision. Specify the evidence needed for that result and where the agent can obtain it. A routine task uses its established operations and acceptance conditions.
+The brief carries the work plan of one issue. Name the decision, the question that governs it and the result that would reverse or change the decision. Specify the evidence needed for that result and where the agent can obtain it. A routine task uses its established operations and acceptance conditions.
 
-Fill the template below from the current worksheet or task card.
+The nine headings in the table and the example below are one arrangement for a delegation series, a long exploration or a brief that other agents will reuse. A short request passes in the user's words as they stand, with the files the agent writes and where the answer goes.
 
-- Copy the original request into Goal. Describe the operation to be performed and the answer it will establish. Put the adopted decision and its source in Settled.
+Fill the arrangement below from the current worksheet or task card when headings help.
+
+- Copy the original request into Goal, in a `>` block when quoting it. Describe the operation to be performed and the answer it will establish. Put the adopted decision and its source in Settled.
 - Give the question and decision under Issues and hypotheses; for exploratory work, prioritize the comparison or observation that would change the answer. For routine work, give the facts and acceptance conditions.
 - Use the recorded input revisions in Inputs, with the location of the decisive evidence, and the approved write paths in Scope.
 - Start Operation with the recorded next action. Put execution checks in Done when. In Return, specify the finding or choice the lead needs and the comparison or evidence that establishes it; give the report path and the form in REPORT.
@@ -21,7 +23,7 @@ For example, an exploratory brief for a decision about service expansion names t
 
 | Japanese | English | Content |
 |---|---|---|
-| `## 目的` | `## Goal` | The user's request, quoted verbatim in a `>` block, then the line `出典：ユーザー（YYYY-MM-DD）` (`Source: user (YYYY-MM-DD)`), then the work to perform and the decision it serves. The source line marks the quote as the user's words, which the regulated-expression check leaves as written. |
+| `## 目的` | `## Goal` | The user's request, quoted in a `>` block, then the line `出典：ユーザー（YYYY-MM-DD）` (`Source: user (YYYY-MM-DD)`), then the work to perform and the decision it serves. The source line marks the quote as the user's words, which the regulated-expression check leaves as written. |
 | `## 区分` | `## Mode` | One line, `定型：根拠` or `探索：根拠` (`Routine: basis` or `Exploratory: basis`). For 定型 give the location of the existing form and its check. For 探索 give the question whose best approach the task will search. |
 | `## 論点と仮説` | `## Issues and hypotheses` | For 定型, give the issue, hypothesis and 判定条件 (decided by). For 探索, write `論点：問い` and `決めること：判断` (`Question:` and `Decision:`) on separate lines. Specify the comparison that could change the decision and the evidence needed to judge it. |
 | `## 確定事項` | `## Settled` | Decisions already made, each with its date and source. Name the adopted result and the premises the agent uses. |
@@ -68,46 +70,6 @@ For example, an exploratory brief for a decision about service expansion names t
 ## 返却
 `work/intake-report.md`、`runtime/REPORT.md` の形式。
 取込の判定結果と検査が扱う識別子の単位を報告する。
-```
-
-## Template
-
-Copy the block below into the brief file and replace each `<...>`. Keep the nine headings in this order. For an exploratory task, write the 論点 and 決めること lines under 論点と仮説 and the `research_task.py explore` check under 完了条件, as the table above describes.
-
-```markdown
-## 目的
-> <ユーザーの依頼を一字一句そのまま引用する>
-
-出典：ユーザー（<YYYY-MM-DD>）
-
-<実施する作業と、それによって決めることを書く。>
-
-## 区分
-定型：<既存の型の場所と、その検査>
-
-## 論点と仮説
-- 論点：<1つの問い>
-- 仮説：<1つの仮説>
-- 判定条件：<仮説を支持する条件と、修正する条件>
-
-## 確定事項
-- <YYYY-MM-DD> <決めた人>: <決定>
-
-## 入力
-- `<パスまたはハッシュ、判断に用いる箇所>`
-
-## 担当範囲
-- `<書いてよいファイルとディレクトリ>`
-
-## 操作
-1. <実行順の操作>
-
-## 完了条件
-- <終了コード0で終わるコマンド、そろうファイル、Nに等しい件数>
-
-## 返却
-`<報告のパス>`、`runtime/REPORT.md` の形式。
-<返却する判断・結果とその根拠。>
 ```
 
 ## Return

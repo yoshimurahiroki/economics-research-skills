@@ -97,7 +97,6 @@ round4 3dd81fb, working-tree changes: 0
         brief = example('HANDOFF.md')
         self.assertEqual([name for name, _ in conduct.sections(brief)], conduct.BRIEF['ja'])
         self.assertEqual(conduct.lint_brief(brief), [])
-        self.assertIn('RETURN_FORM', codes(conduct.lint_brief(brief.replace('runtime/REPORT.md', 'a report'))))
         # The decision turns on revenue relative to a known cost, not the number of models run.
         exploratory = """## Goal
 > Analyse the service expansion and recommend a capacity choice.
@@ -134,10 +133,6 @@ Decision: Expansion requires additional revenue above 10 per period.
 Return the recommended capacity and the revenue estimate.
 """
         self.assertEqual(conduct.lint_brief(exploratory), [])
-        self.assertIn('EXPLORATION_QUESTION', codes(conduct.lint_brief(
-            exploratory.replace('Decision:', 'Hypothesis:'))))
-        self.assertIn('EXPLORATION_CHECK', codes(conduct.lint_brief(
-            exploratory.replace('research_task.py explore', 'research_task.py check'))))
 
     def test_report_and_handoff_link_the_outlet_sheet(self):
         for body in map(runtime, ('REPORT.md', 'HANDOFF.md')):

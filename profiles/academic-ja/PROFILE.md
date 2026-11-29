@@ -4,22 +4,22 @@ Profile family: academic-ja. Language: Japanese.
 
 ## Use
 
-Form conventions for Japanese research documents and slides. [WRITING](../../runtime/WRITING.md) governs expression, exemplars and completion. Use the [genre registry](../../registry/genre_structures.json) for structural defaults shared by both languages.
+Form conventions for Japanese research documents and slides. [WRITING](../../runtime/WRITING.md) governs expression, exemplars and completion. Use the [genre registry](../../registry/genre_structures.json) for structural defaults that both languages share.
 
 ## 1. Characters and punctuation
 
-- Papers, notes and briefs: 「，．」. Slides: 「、」 and endings from the selected slide passages.
+- Papers, notes and briefs: 「，．」. Slides: 「、」, with sentence endings taken from the selected slide passages.
 - Half-width Latin letters, numerals, operators and intervals; full-width Japanese parentheses. Space between a number and a Latin unit; 年・月・人・件・円・% follow the number directly.
 - Quantities in digits; grouping commas from 4 digits, minus 「−」, range 「–」.
 
 ## 2. Numbers
 
-- Estimates, standard errors and intervals share scale and decimals; each table column has one precision. Round once from saved values; use p < 0.001 below that value.
+- Estimates, standard errors and intervals share scale and decimals; each table column has one precision. Round each value once from the saved figure, and write p < 0.001 when the p-value falls below that threshold.
 - Proportion changes in percentage points; give a monetary result's currency, price base year and scale at first use.
 
 ## 3. Terms
 
-- One standard term per concept across all output; introduce a needed abbreviation once as 「日本語術語（原語，略語）」.
+- Use one standard term for each concept across all output; introduce a needed abbreviation once as 「日本語術語（原語，略語）」.
 - Use 推定値 for a number, 推定結果 for results and 推定量 for an estimator; 処置群, 対照群, 識別, 厚生. Retain software and variable spellings; use データ, モデル, パラメータ, クラスター.
 
 ## 4. Symbols and equations
@@ -28,7 +28,7 @@ Form conventions for Japanese research documents and slides. [WRITING](../../run
 
 ## 5. Tables and figures
 
-- Tables use numbered titles, aligned decimals and labelled panels. Regression tables show coefficients, standard errors, observations and specifications. Apply the outlet’s settings for orientation, columns and marks for the specifications shown.
+- Tables use numbered titles, aligned decimals and labelled panels. Regression tables show coefficients, standard errors, observations and specifications. Set orientation, columns and marks for the specifications shown according to the outlet’s settings.
 - Put the selected estimator and standard-error type in table headers; put the saved interval level and type in figure labels.
 - Figures: quantity and unit on axes, labelled intervals, vector PDF, panels a/b/c; common scales for comparisons.
 

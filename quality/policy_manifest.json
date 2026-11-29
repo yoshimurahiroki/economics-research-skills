@@ -67,7 +67,7 @@
     },
     "resource:academic-ja": {
       "path": "profiles/academic-ja/PROFILE.md",
-      "sha256": "a611313b7bf69ad7e412d2c3407ca150fe2ffd7a722931cdda2d43f725d4cc87"
+      "sha256": "cb09507c5532ff728496493460dd022d3ae40dc95cfc238ed2fb2ca81b893523"
     },
     "resource:adaptive-research": {
       "path": "skills/econ-design/references/adaptive-research.md",
@@ -1159,7 +1159,7 @@
     },
     "resource:top-five-en": {
       "path": "profiles/top-five-en/PROFILE.md",
-      "sha256": "83c3332c68c73519c985f341831c29c8c49e5910f879d8091bdaa7857b48ed4f"
+      "sha256": "018b1d51a0e1774f83cddd5df2e2dca8b20089a364a334720546cbc257e1de68"
     },
     "resource:verify-model-examples": {
       "path": "skills/econ-knowledge/references/verify-models.md",

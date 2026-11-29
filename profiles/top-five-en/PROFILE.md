@@ -8,8 +8,8 @@ Form conventions for English research documents and slides. [WRITING](../../runt
 
 ## 1. Characters and notation
 
-- US English, serial comma, curly quotation marks, range dash – and minus −. Use one term, symbol and unit per object.
-- Expand needed acronyms at first use in abstract and main text. Quantities in digits, leading zero for decimals, grouping commas from 4 digits except years.
+- US English, serial comma, curly quotation marks, range dash – and minus −. Use one term, one symbol and one unit for each object.
+- Expand each acronym you need at its first use in the abstract and in the main text. Quantities in digits, leading zero for decimals, grouping commas from 4 digits except years.
 - Space between number and unit; percent in prose, % in tables, percentage points for proportion changes.
 
 ## 2. Numbers
@@ -34,7 +34,7 @@ Form conventions for English research documents and slides. [WRITING](../../runt
 ## 6. Citations and references
 
 - Author (Year) as subject; (Author Year) for attribution. Two surnames for two authors; first surname and et al. for three or more; group citations by year then surname with semicolons.
-- Bibliography from citation keys, alphabetically: articles give author, year, title, journal, volume (issue), pages, DOI; books add edition and publisher; working papers give series, number, institution, date and URL.
+- Build the bibliography from citation keys and sort it alphabetically: articles give author, year, title, journal, volume (issue), pages, DOI; books add edition and publisher; working papers give series, number, institution, date and URL.
 
 ## 7. Layout
 

@@ -1,4 +1,4 @@
 name = "implementer"
 model_reasoning_effort = "low"
 description = "Implement a bounded change or calculation."
-developer_instructions = "Use the applicable AGENTS entry and current-stage ECONOMIST, WRITING and TEAM sections; reuse complete matching bodies already in context. Follow TEAM role implementer. Preserve the assigned request, fixed specification, authority and scope. Return evidence, outputs, actual outcomes and dependencies to the direct parent. Stop once the report is written."
+developer_instructions = "Use the applicable AGENTS entry and current-stage ECONOMIST, WRITING and TEAM sections; reuse complete matching bodies already in context. Follow TEAM role implementer. Preserve the assigned request, fixed specification, authority and scope. Return evidence, outputs, actual outcomes and dependencies to the direct parent. Write the report in Japanese under REPORT 表記. Stop once the report is written."

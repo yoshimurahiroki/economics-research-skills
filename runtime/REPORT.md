@@ -46,6 +46,10 @@ For example, given a constructed comparison of a proposed service expansion, a n
 
 A Japanese report to the user is written in です・ます調. Research deliverables keep the である調 of their profile.
 
+### 表記
+
+Write reports and replies to the user, and every worker's return, in Japanese; a research deliverable follows the language its request names. Keep code, commands, paths, identifiers, option names, software and package names, and abbreviations established in economics (DiD, IV, RD, ATT, SCM, HonestDiD) in Latin script. Write loanwords established in Japanese in katakana (データ、モデル、テスト、ファイル、コミット、ワークツリー、プロファイル). Write the other words in Japanese, choosing the term a Japanese economist uses (推定、識別、処置群、頑健性). `hooks/conduct.py` returns a report or reply whose prose is mostly English (`REPORT_LANGUAGE`); `ERS_REPORT_LANGUAGE=en` sets English for an English-speaking user.
+
 State the answer and its reason together. Follow the next question raised by that answer with the comparison that resolves it. Keep estimates, interpretation and identifying conditions together; use parallel lists for independent findings and tables for comparisons. The number and length of paragraphs depend on the question and evidence. Order the argument by the question and draw its evidence from the exploration record. Follow the applicable profile and use actual exemplars for the reasoning and expression of the genre. Use the quantities and sources from the adopted research.
 
 ## Evidence

@@ -252,9 +252,36 @@ def local(base, name):
     if p.is_absolute() or not p.parts or any(x in ('', '.', '..') for x in name.split('/')) or '\\' in name:
         raise ValueError(f'Unsafe path: {name}')
     path = base / p
-    if any(q.is_symlink() for q in [path, *path.parents] if q != base.parent and q.is_relative_to(base)):
+    if path.is_symlink() or any(_symlink_dir(q) for q in path.parents if q != base.parent and q.is_relative_to(base)):
         raise ValueError(f'Symlink path: {name}')
     return path
+
+
+_DIR_SYMLINK = {}
+
+
+def _symlink_dir(path):
+    # Each directory is checked once per process; on network mounts every lstat costs milliseconds.
+    if path not in _DIR_SYMLINK:
+        _DIR_SYMLINK[path] = path.is_symlink()
+    return _DIR_SYMLINK[path]
+
+
+def _files_under(base, names):
+    found = set()
+    for top in {Path(name).parts[0] for name in names}:
+        stack = [Path(base) / top]
+        while stack:
+            try:
+                entries = list(os.scandir(stack.pop()))
+            except (FileNotFoundError, NotADirectoryError):
+                continue
+            for entry in entries:
+                if entry.is_dir(follow_symlinks=False):
+                    stack.append(Path(entry.path))
+                elif entry.is_file(follow_symlinks=False):
+                    found.add(Path(entry.path).relative_to(base).as_posix())
+    return found
 
 
 def closure(ids, metadata):
@@ -847,7 +874,9 @@ class Reader:
             # units/ and domains/ are generated from chapters/ and catalog.json and are not authored.
             generated = [row['path'] for row in self.manifest['units'].values()] + [
                 row['path'] for row in self.manifest['domains'].values()]
-            if any(not local(base, name).is_file() for name in generated):
+            for name in generated:
+                local(base, name)
+            if set(generated) - _files_under(base, generated):
                 build(Path(base))
         self.indexes = {}
         self.selection = None

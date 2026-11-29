@@ -753,16 +753,64 @@ def revision_detector(check, payload):
     raise ValueError('unknown revision detector')
 
 
+_REVISION_WORKER = []
+
+
+def revision_worker_close():
+    while _REVISION_WORKER:
+        proc = _REVISION_WORKER.pop()
+        if proc.poll() is None:
+            proc.kill()
+        proc.wait()
+
+
+def revision_worker_call(check, payload, remaining):
+    """Run one detector in a resident subprocess, so the heavy imports load once per review."""
+    import selectors
+    import subprocess
+    if not _REVISION_WORKER or _REVISION_WORKER[0].poll() is not None:
+        import atexit
+        revision_worker_close()
+        atexit.register(revision_worker_close)
+        _REVISION_WORKER.append(subprocess.Popen(
+            [sys.executable, str(Path(__file__).resolve()), '_revision-worker'],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL))
+    proc = _REVISION_WORKER[0]
+    proc.stdin.write((json.dumps({'check': check, 'payload': revision_json(payload)}) + '\n').encode('utf-8'))
+    proc.stdin.flush()
+    with selectors.DefaultSelector() as sel:
+        sel.register(proc.stdout, selectors.EVENT_READ)
+        if not sel.select(max(0.001, remaining)):
+            revision_worker_close()
+            raise subprocess.TimeoutExpired('_revision-worker', remaining)
+    line = proc.stdout.readline()
+    if not line:
+        revision_worker_close()
+        return None
+    reply = json.loads(line.decode('utf-8'))
+    return json.loads(reply['value']) if reply['ok'] else None
+
+
+def revision_worker_serve():
+    for line in sys.stdin.buffer:
+        request = json.loads(line.decode('utf-8'))
+        try:
+            value = revision_json(revision_detector(request['check'], json.loads(request['payload'])))
+            reply = {'ok': True, 'value': value}
+        except Exception:
+            # No private text from a failing detector.
+            reply = {'ok': False}
+        sys.stdout.buffer.write((json.dumps(reply) + '\n').encode('utf-8'))
+        sys.stdout.buffer.flush()
+
+
 def revision_execute(check, payload, remaining):
     import subprocess
     started = time.monotonic()
     try:
-        run = subprocess.run([sys.executable, str(Path(__file__).resolve()), '_revision-detector', check],
-                             input=revision_json(payload).encode('utf-8'), capture_output=True,
-                             timeout=max(0.001, remaining), check=False)
-        if run.returncode:
+        result = revision_worker_call(check, payload, remaining)
+        if result is None:
             return 'error', None, 'detector-failed', time.monotonic() - started
-        result = json.loads(run.stdout.decode('utf-8'))
         status = 'executed'
         if (check.startswith('lint-') and any(row.get('severity') == 'error'
                 for row in result['diagnostics'] + result['lexicon']['diagnostics'])):
@@ -1081,6 +1129,7 @@ def revise_check(root, request, *, body=None, replay_budget=None):
             report['checks'][check]['result'] = result
         if check == 'difference' and state == 'executed':
             payload['difference'] = result
+    revision_worker_close()
     report['candidate_index'] = revision_index(report)
     report['candidate_counts'] = {k: sum(r['classification'] == k for r in report['candidate_index'])
                                   for k in ('candidate_info', 'review', 'block')}
@@ -2966,6 +3015,9 @@ def handle_event(event, payload, revision):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) == 2 and sys.argv[1] == '_revision-worker':
+        revision_worker_serve()
+        sys.exit(0)
     if len(sys.argv) == 3 and sys.argv[1] == '_revision-detector':
         try:
             value = revision_detector(sys.argv[2], json.loads(sys.stdin.buffer.read().decode('utf-8')))

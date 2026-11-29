@@ -18,6 +18,10 @@ class ReportLead(unittest.TestCase):
         self.root = Path(folder.name)
         (self.root / 'results.tsv').write_text('treated\tcomparison\n12\t10\n')
         self.repo = (self.root, 'research', 'abcdef0' + '1' * 33, {})
+        # These cases cover the lead and form in both languages; test_conduct covers REPORT_LANGUAGE.
+        language = patch.dict('os.environ', {'ERS_REPORT_LANGUAGE': 'en'})
+        language.start()
+        self.addCleanup(language.stop)
         self.runs = {}
 
     def report(self, lang):

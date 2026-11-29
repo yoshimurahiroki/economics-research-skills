@@ -93,6 +93,17 @@ def main():
     produced.write_text('2')
     assert 'RUN_OUTPUT' in codes(conduct.lint_report(f'集計の再構築は終了コード0でした。{built}', root))
 
+    # Language: an English report is returned; Japanese prose with paths, code and abbreviations passes.
+    english = ('I changed the knowledge search so each directory is checked once per process. '
+               'The search took 7.1 s and now takes 3.3 s, and the knowledge tests pass.')
+    assert 'REPORT_LANGUAGE' in codes(conduct.lint_report(english, root))
+    mixed = ('知識の検索で、ディレクトリの確認を 1 プロセス 1 回にしました。`knowledge.py search` は 7.1 秒から '
+             '3.3 秒になり、[knowledge.py](skills/econ-knowledge/scripts/knowledge.py) の DiD と HonestDiD のテストが通りました。')
+    assert 'REPORT_LANGUAGE' not in codes(conduct.lint_report(mixed, root))
+    os.environ['ERS_REPORT_LANGUAGE'] = 'en'
+    assert 'REPORT_LANGUAGE' not in codes(conduct.lint_report(english, root))
+    del os.environ['ERS_REPORT_LANGUAGE']
+
     # Removed format gates: a report without the six sections, empty ones, a changed table or a stale branch line passes.
     compact = '最適価格は704円です。費用は600円で、利益は104円になります。'
     assert conduct.lint_report(compact, root) == [], conduct.lint_report(compact, root)

@@ -765,6 +765,26 @@ def claim_problems(text, cwd, since, state, repository, runs, *, saved_report=''
 LIST_SECTIONS = tuple(REPORT[lang][index] for lang in REPORT for index in (1, 4, 5))
 
 
+JA_CHAR = re.compile(r'[぀-ヿ㐀-鿿ｦ-ﾟ]')
+LATIN_WORD = re.compile(r'[A-Za-z]{2,}')
+
+
+def language_problems(text):
+    """A report or reply in Japanese: identifiers stay in Latin script, the prose is Japanese.
+
+    ERS_REPORT_LANGUAGE=en turns the check off for an English-speaking user."""
+    if os.environ.get('ERS_REPORT_LANGUAGE', 'ja') != 'ja':
+        return []
+    prose = re.sub(r'```.*?```', ' ', text, flags=re.S)
+    prose = re.sub(r'`[^`\n]*`|\]\([^)\n]*\)|https?://\S+|[\w./-]*[/\\][\w./-]+|\b\w+\.\w{1,5}\b', ' ', prose)
+    ja = len(JA_CHAR.findall(prose))
+    latin = sum(len(w) for w in LATIN_WORD.findall(prose))
+    if latin >= 80 and ja < 0.3 * latin:
+        return [{'code': 'REPORT_LANGUAGE', 'text': f'日本語 {ja} 字、英字 {latin} 字。本文を日本語で書き、'
+                 'コード・パス・識別子・定着した略語はアルファベット、定着した外来語はカタカナで書く（runtime/REPORT.md#表記）。'}]
+    return []
+
+
 def lint_report(text, cwd, since=0.0, *, state=None, repository=None, runs=None, include_advisories=False, base=None):
     """A formal report: its claims against receipts and the repository, then its prose.
 
@@ -777,7 +797,8 @@ def lint_report(text, cwd, since=0.0, *, state=None, repository=None, runs=None,
     if re.search(r'つもり|^(?:意図|申し訳|すみません)|^(?:I (?:intended|meant)|I am sorry|Sorry)\b', opener, re.I):
         problems.append({'code': 'RESULT_OPENER', 'text': opener})
     prose = prose_problems(text, genre='work_report', delivery=True, list_sections=LIST_SECTIONS)
-    return problems + [p for p in prose if include_advisories or not p.get('advisory')] + caveat_list_problems(text)
+    return (problems + [p for p in prose if include_advisories or not p.get('advisory')] + caveat_list_problems(text)
+            + language_problems(text))
 
 
 def lint_reply(text, cwd, since, state, repository, runs, *, saved_report='', base=None):
@@ -785,7 +806,7 @@ def lint_reply(text, cwd, since, state, repository, runs, *, saved_report='', ba
     slop = load_component('slop')
     problems = claim_problems(text, cwd, since, state, repository, runs, saved_report=saved_report, base=base)
     prose = prose_problems(text, genre='conversation', delivery=True)
-    return problems + prose + caveat_list_problems(text) + [
+    return problems + prose + caveat_list_problems(text) + language_problems(text) + [
         {'code': 'PROSE', **hit} for hit in slop.reply_structure(text, state.get('prompt', state.get('original_prompt', '')))]
 
 

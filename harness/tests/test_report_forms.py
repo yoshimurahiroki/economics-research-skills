@@ -40,6 +40,10 @@ class ReportForms(unittest.TestCase):
         target.touch()
         (self.root / 'results.md').write_text('Projected revenue: 12; cost: 10.\n')
         self.repo = (self.root, 'round4', '3dd81fb' + '0' * 33, {})
+        # These cases cover the lead and form in both languages; test_conduct covers REPORT_LANGUAGE.
+        language = patch.dict('os.environ', {'ERS_REPORT_LANGUAGE': 'en'})
+        language.start()
+        self.addCleanup(language.stop)
         self.runs = {'5f0c2a91': {'start': 1, 'command': 'make check',
                                   'exit': 0, 'cwd': str(self.root)}}
 

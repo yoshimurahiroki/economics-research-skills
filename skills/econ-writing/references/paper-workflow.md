@@ -254,29 +254,29 @@ Acceptance requires the author's recorded decision for the relevant version.
 When a unit splits or a requirement or design item is renumbered, record
 the successor explicitly and re-review it. Preserve the old target, the
 original comment and comments whose targets were retired. Validate the
-target version at each action and update the record through the existing
-run's atomic save and version checks.
+target version at each action and update the record through the run's existing save, which
+performs atomic writes and version checks.
 
 ### Reader trial
 
-Use the trial after the first word and argument revision, when the author requests an independent reading for
+Use the trial after the first revision of wording and argument, when the author requests an independent reading for
 the intended audience. In an ordinary local review the writer can apply the
-same eight questions. Scientific review still uses the adopted research
-specification and its evidence.
+same eight questions. Scientific review still uses the research specification as
+adopted, together with its evidence.
 
 1. Freeze the public version after the initial wording review. The reader
    packet contains the audience's prior knowledge and purpose, the body in
    publication order with unit IDs and versions, with headings, figure
    and table captions, and public notes. Generate it with
    `run.reader_packet`, selecting public units explicitly wherever the
-   publication status of a unit has to be established. Omit private notes,
+   publication status of a unit must be confirmed. Omit private notes,
    comments, source records, research design, sentence intentions, previous
    versions, and diagnoses or suggested repairs.
 2. Ask a designated fresh reviewer to read the packet alone. Keep the conversation and the private working
    record out of the reviewer's reach. The reviewer uses the knowledge stipulated for that audience
    (e.g. a structural IO specialist, an economist from another field, or a
-   policy official). Fix the worker ID and observe the return using
-   `run.read_independently` with independent execution explicitly selected
+   policy official). Keep the worker ID fixed and retrieve the return through
+   `run.read_independently`, with independent execution explicitly selected
    (`independent=True`). A reading by the current writer
    (`run.record_reader_review`) is a sequential self-review.
 3. Ask for the eight types below. For each, return one observation with
@@ -292,8 +292,8 @@ specification and its evidence.
 #### Eight questions for the reader
 
 These are examples of editorial problems and of evidence that justifies
-retaining the cited passage. They use illustrative research claims in place of
-findings from a particular study.
+retaining the cited passage. The research claims are illustrative and stand apart from
+any particular study.
 
 | Type | Reader's problem and proposed edit | Evidence for retaining the passage |
 | --- | --- | --- |
@@ -312,7 +312,7 @@ the same observations and conditions; use the existing finding types.
 
 | Type | Finding from a shallow answer | Result that serves the reader's judgment |
 | --- | --- | --- |
-| 4 | Transactions rise from 10 to 12. The answer rejects additional contacts in favor of higher conversion, while both explanations predict more transactions. | The count rises by 20%. Contacts and conversion share that prediction; a comparison of contacts and conditional conversion rates determines which explanation is supported. |
+| 4 | Transactions rise from 10 to 12. The answer rejects additional contacts in favor of higher conversion, while both explanations predict more transactions. | The count rises by 20%. Contacts and conversion share that prediction; a comparison of contacts and of conditional conversion rates determines which explanation is supported. |
 | 5 | Group A contains 13 establishments and group B contains 10 in the same period. The next sentence repeats that A has more establishments. | A has three more establishments, or 30% more than B. Give the baseline and the consequence of the comparison for the question. |
 | 6 | Transactions increase from 40 to 48 among continuing sellers; an adopted comparison of all sellers gives 100 to 95. The answer claims that market transactions increased. | Continuing sellers account for an increase of eight transactions. Market transactions fell by five; the remaining sellers account for a decline of 13. |
 | 7 | An extra service earns 8 and costs 10. The answer recommends operating it because revenue increases. | The extra service reduces profit by 2. With the same cost, revenue of 12 makes operating it profitable; the cost of 10 sets the decision threshold. |
@@ -358,9 +358,9 @@ as above; further trials require a new reason. A substantive evidence review fol
 Registration of a generalized example requires an author-owned manuscript,
 an accepted correction and the author's explicit consent to learning.
 The private project exemplar library retains the approved old and new
-sentence or deletion, the reason for the generalization, language, field,
-genre and examples outside its application, with the versioned approval
-reference. Use `run.approved_example` to register the accepted,
+sentence or deletion, with the versioned approval reference. It also
+retains the reason for the generalization and the language, field, genre and
+examples outside its application. Use `run.approved_example` to register the accepted,
 versioned example with consent through `exemplars.register_approved_example`.
 Use `find_approved_examples` to retrieve forms for composition. Obtain
 research findings from the current worksheet and saved results. For
@@ -375,15 +375,15 @@ Classify each accepted change as a one-off wording choice or a reusable
 terminology rule.
 Keep the dictionary version and hash, source rule, meaning, field,
 contextual matches, consultation result and exemptions with the
-original unit ID, generation and source span. Give each candidate rule
-the generalized term and preferred wording, the sense in which it
-applies, the accepted comment as evidence and the contexts of its exemptions.
+original unit ID, generation and source span. Give each candidate rule its generalized term and preferred wording, and
+the sense in which it applies. Cite the accepted comment as its evidence,
+and record the contexts of its exemptions.
 For example, a rule about the econometric term instrument applies to the
 variable used for identification; policy and survey instruments are exempt.
 Test the candidate against the current manuscript and its exemption
 examples. Obtain explicit author approval and consent before using `run.dictionary_candidate`, which submits the
 candidate to `slop.propose_lexicon_entry`; use the existing project dictionary owner
-for addition and conflict resolution. Lexicon changes require this
+to add the entry and resolve conflicts. Lexicon changes require this
 procedure, even for accepted comments.
 
 ### Example of a sentence function and its evidence binding
@@ -432,7 +432,7 @@ Use the same requirements and evidence for all subsequent wording changes.
 ## W6. Submission and referee response
 
 - **Submission:** apply the journal's current instructions on length, anonymity, abstract, references, exhibits and supplements; keep the document class; build and inspect the output.
-- **Referee comments:** retrieve all comments together; locate each comment's question and premise in the manuscript, equations, exhibits and results; repair shared premises once, at their source; update dependent passages, then abstract, introduction and conclusion. For a versioned run, use the comment ledger above to retain the original and identify each resolution's target version. The response states for each comment the answer, the change made, the evidence or reasoning, and the exact location ([claim coverage and re-review](result-artifacts.md#claims-coverage-and-requested-re-review)).
+- **Referee comments:** retrieve all comments together; locate each comment's question and premise in the manuscript, equations, exhibits and results; repair shared premises once, at their source; update dependent passages, then the abstract, introduction and conclusion. For a versioned run, use the comment ledger above to retain the original and identify each resolution's target version. The response states for each comment the answer, the change made, the evidence or reasoning, and the exact location ([claim coverage and re-review](result-artifacts.md#claims-coverage-and-requested-re-review)).
 
 ### Final checks of a versioned manuscript
 

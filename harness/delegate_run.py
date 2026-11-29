@@ -118,6 +118,15 @@ def signature(path):
         return None
 
 
+def watch_signature(paths):
+    """Modification signature of progress and deliverable paths; a directory counts its files."""
+    found = []
+    for path in paths:
+        files = [item for item in path.rglob('*') if item.is_file()] if path.is_dir() else [path]
+        found.extend((str(item), signature(item)) for item in files)
+    return tuple(found)
+
+
 def git_snapshot(repo, cwd):
     lines = [f'time: {timestamp()}']
     for name, root in [('project', cwd), ('ers', repo)]:
@@ -143,13 +152,30 @@ def archive_log(directory, package, attempt):
     return attempt
 
 
+QUOTATION = re.compile(r'```[\s\S]*?(?:```|\Z)|^[ \t]*>[^\n]*|^(?: {4}|\t)[^\n]*'
+                       r'|「[^」\n]*」|『[^』\n]*』|"[^"\n]*"|“[^”\n]*”|`[^`\n]*`', re.M)
+TOKENS_LINE = re.compile(r'(?m)^tokens used[ \t]*\n[0-9,]+[ \t]*$')
+
+
+def final_response(content):
+    """The worker's own closing statement: text after the last token count, else the log's tail.
+
+    Fenced code, block quotes, indented transcripts and quotation marks are left out, so a
+    refusal wording that the worker only quotes or logs is not the worker's refusal."""
+    marks = list(TOKENS_LINE.finditer(content))
+    tail = content[marks[-1].end():] if marks else ''
+    if not tail.strip():
+        tail = content[:marks[-1].start()] if marks else content
+    return QUOTATION.sub(' ', tail[-4000:] if len(tail) > 4000 else tail)
+
+
 def classify(log, code, report, original_report):
     """Return (state, reason, retry) for an exited worker."""
     content = log.read_text(encoding='utf-8', errors='replace')
-    # Refusal wording without a current report is a terminal stop, not a
+    # The worker's own refusal without a current report is a terminal stop, not a
     # transient short run. Preserve the original brief and log for the lead.
     updated = signature(report) not in (None, original_report)
-    if not updated and REFUSAL.search(content):
+    if not updated and REFUSAL.search(final_response(content)):
         return 'refused', 'explicit refusal; see log', False
     if code != 0:
         return 'failed', f'worker exit {code}; see log', False
@@ -224,8 +250,9 @@ def emit(record):
 
 
 class Package:
-    def __init__(self, directory, package, prompt, prior, repo, cwd, plan, role):
+    def __init__(self, directory, package, prompt, prior, repo, cwd, plan, role, watch=()):
         self.directory, self.package = directory, package
+        self.watch = list(watch)
         self.prompt, self.repo, self.cwd = prompt, repo, cwd
         self.command, self.env, self.effort, self.model, self.cap = plan
         self.role = role
@@ -284,7 +311,7 @@ class Package:
                 self.process = subprocess.Popen(command, cwd=self.cwd, stdin=prompt,
                                                 stdout=output, stderr=subprocess.STDOUT,
                                                 env=self.env, start_new_session=True)
-            self.last_signatures = (signature(self.log), self.original_report)
+            self.last_signatures = (signature(self.log), self.original_report, watch_signature(self.watch))
             self.last_activity = self.started_at = time.monotonic()
             self.report_stable_since = None
             note = f'worker started ({self.label})'
@@ -327,13 +354,13 @@ class Package:
             self.process = None
             self.finish('failed', f'time cap of {self.cap:g} seconds reached ({self.label})', code)
             return
-        signatures = (signature(self.log), report)
+        signatures = (signature(self.log), report, watch_signature(self.watch))
         if signatures != self.last_signatures:
             self.last_signatures, self.last_activity = signatures, now
         elif now - self.last_activity >= stall_seconds:
             code = stop_worker(self.process)
             self.process = None
-            self.finish('stalled', f'no log or report update for {stall_seconds:g} seconds', code)
+            self.finish('stalled', f'no log, report, progress or deliverable update for {stall_seconds:g} seconds', code)
 
 
 def run(directory, selection, maximum, stall_seconds, max_attempts, role=DEFAULT_ROLE,
@@ -371,7 +398,10 @@ def run(directory, selection, maximum, stall_seconds, max_attempts, role=DEFAULT
                             or record['reason'].startswith('runner missing;'))
                     and pid_alive(record['pid'])):
                 raise ValueError(f'{package}: previous execution PID {record["pid"]} still alive')
-        tasks = {p: Package(directory, p, prompts[p], prior[p], repo, cwd, plans[p], roles[p])
+        # Progress notes and declared deliverables show that a worker is still working.
+        tasks = {p: Package(directory, p, prompts[p], prior[p], repo, cwd, plans[p], roles[p],
+                            [directory / f'{p}-progress.md',
+                             *(repo / path for path in ticket.output_paths(rows[p]))])
                  for p in packages}
         for task in tasks.values():
             task.restart_reason = restart_reason or ''

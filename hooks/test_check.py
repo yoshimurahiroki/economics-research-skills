@@ -1345,6 +1345,18 @@ class FinishTests(unittest.TestCase):
             with self.subTest(prompt=prompt):
                 self.assertFalse(check.sequential_requested(prompt), prompt)
 
+    def test_editing_request_ignores_negated_and_quoted_operations(self):
+        for prompt in ('Fix the code in the repository.', 'ファイルを編集してください。', 'Commit the change.'):
+            with self.subTest(prompt=prompt):
+                self.assertTrue(check.editing_requested(prompt), prompt)
+        for prompt in ('Do not commit; explain the estimate.', 'コミットしないで、結果を説明してください。',
+                       'ファイルを編集しないで、集計の意味を説明してください。',
+                       'Explain what "fix the code" means here.'):
+            with self.subTest(prompt=prompt):
+                self.assertFalse(check.editing_requested(prompt), prompt)
+        self.assertNotIn('Commit finished changes', check.COORDINATOR)
+        self.assertIn('unless the user or platform allows parallel work', check.COORDINATOR)
+
     def test_formal_report_request_ignores_negated_quoted_and_reference_text(self):
         for prompt in ('Do not write a formal work report; answer the question directly.',
                        '正式な作業報告を作成しないでください。結論だけを返してください。',

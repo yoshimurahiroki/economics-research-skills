@@ -190,6 +190,28 @@ fi
         self.assertFalse(runner.pid_alive(self.state('S')['pid']))
         self.assertEqual(self.state('R')['state'], 'done')
 
+    def test_quoted_refusal_wording_is_not_a_refusal(self):
+        self.setup_packages(['Q', 'X'], '''
+case "$pkg" in
+Q) printf 'Checked the log:\n```\nI cannot comply with this request\n```\n> 安全上の制約により不可\n'; exit 7 ;;
+X) printf 'tokens used\n2,869\nI cannot comply with this request.\n'; exit 7 ;;
+esac
+''')
+        self.finish(self.start('run', 'Q', 'X', '--max', '2'), expected=1)
+        self.assertEqual((self.state('Q')['state'], self.state('Q')['exit']), ('failed', 7))
+        self.assertEqual(self.state('X')['state'], 'refused')
+
+    def test_progress_updates_keep_a_silent_worker_running(self):
+        self.setup_packages(['P'], '''
+for step in 1 2 3 4 5 6 7 8; do
+    printf -- '- 10:0%s | 集計 | 進んだ | 次\n' "$step" >> "$dir/$pkg-progress.md"
+    sleep 0.2
+done
+printf 'done\n' > "$dir/reports/$pkg.md"
+''')
+        self.finish(self.start('run', 'P', '--stall-seconds', '0.8'))
+        self.assertEqual(self.state('P')['state'], 'done')
+
     def test_task_type_effort_and_time_cap(self):
         self.setup_packages(['A', 'B', 'C'], 'exit 0\n')
         out, _ = self.finish(self.start('run', 'A:retriever', 'B:reviewer', 'C', '--dry-run'))

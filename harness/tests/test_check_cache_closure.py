@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import check_cache as cache
+import promotion
 
 
 class ClosureTests(unittest.TestCase):
@@ -206,6 +207,17 @@ class ClosureTests(unittest.TestCase):
             base = self.fp()
             self.write('unrelated.md', 'edited\n')
             self.assertNotEqual(base, self.fp())
+
+
+class PromotionKeyTests(unittest.TestCase):
+    def test_distinct_scripts_do_not_share_a_key(self):
+        keys = {promotion.normal_command(['python3', f'/work/run{n}/{name}'])
+                for n, name in enumerate(('derive_supply.py', 'simulate_merger.py', 'plot_prices.py'))}
+        self.assertEqual(len(keys), 3)
+        again = promotion.normal_command(['python3', '/elsewhere/derive_supply.py'])
+        self.assertEqual(again, promotion.normal_command(['python3', '/work/run0/derive_supply.py']))
+        self.assertEqual(promotion.normal_command(['python3', 'harness/estimate.py', '--data', '/x/panel.csv']),
+                         'python3 harness/estimate.py --data <path>')
 
 
 if __name__ == '__main__':

@@ -407,7 +407,7 @@
     },
     "resource:harness-delegate-run": {
       "path": "harness/delegate_run.py",
-      "sha256": "5679c402d74f166107b166f1275bf38cc64a20e47701086c8def9dcf8ab8d24c"
+      "sha256": "e03131c76ddcb18665cbcd4c21f4c8a97d080505320be2802bcfaf90d4e8adad"
     },
     "resource:harness-delegate-ticket": {
       "path": "harness/delegate_ticket.py",
@@ -427,7 +427,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "f6575f1c7ba15966f688768a27c8e339836a06367f0fac62bf89505f74069d20"
+      "sha256": "237abedb64761c907e7af565006b67d52543fdf49f3d1e7653d53ca6120fee4d"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",
@@ -695,7 +695,7 @@
     },
     "resource:outlet-promotion": {
       "path": "harness/promotion.py",
-      "sha256": "4c046212e0f344c0a665855f2a901dff309e3be394d31cfa4d97ddbcde0d3cf5"
+      "sha256": "8d0450bf4a4de8f54aba9497909a7b17799be310a6de2a6771beeb74c1a44b2a"
     },
     "resource:outlet-tool": {
       "path": "harness/outlet.py",
@@ -807,7 +807,7 @@
     },
     "resource:project-board-tool": {
       "path": "harness/project_board.py",
-      "sha256": "b4b7ec748c37092e5ab29ea87b531b9023a186e38d967b03003b9df6d8efc2c0"
+      "sha256": "95e0aac851832ce79024148341124832e008360deb3571950a044575ed046127"
     },
     "resource:project-context": {
       "path": "docs/ai/repo_context.md",

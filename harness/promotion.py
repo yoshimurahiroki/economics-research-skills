@@ -29,6 +29,7 @@ COMMANDS = 'run receipt'
 EXPERIENCE = 'experience'
 OUTLETS = '要注意点一覧'
 ID = re.compile(r'(?:run:)?[a-f0-9]{8,64}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}|[A-Z]{1,4}-?\d+[a-z]?')
+SCRIPTS = {'.py', '.sh', '.r', '.R', '.jl', '.do', '.m', '.sas'}
 ID_OPTIONS = {'-p', '--pid', '--session', '--session-id', '--task-id', '--id'}
 
 
@@ -80,8 +81,10 @@ def normal_command(argv):
         elif '/' in value and not value.startswith('-'):
             parts = Path(value).parts
             if (not Path(value).is_absolute() and parts[0] in {'hooks', 'harness', 'scripts'}
-                    and len(parts) == 2 and Path(value).suffix in {'.py', '.sh'}):
+                    and len(parts) == 2 and Path(value).suffix in SCRIPTS):
                 value = '/'.join(parts)
+            elif Path(value).suffix in SCRIPTS:
+                value = Path(value).name  # Different scripts are different operations.
             else:
                 value = '<path>'
         rendered = value if value in {'<id>', '<path>'} else shlex.quote(value)

@@ -20,10 +20,10 @@ conduct = importlib.util.module_from_spec(_conduct_spec)
 _conduct_spec.loader.exec_module(conduct)
 
 COORDINATOR = (
-    'Coordinator role. Follow AGENTS.md. Run evaluations sequentially in separate directories. '
+    'Coordinator role. Follow AGENTS.md. Run evaluations sequentially in separate directories unless the user or platform allows parallel work. '
     'Code, development and file operations skip the worksheet. Complete authorized steps, decide reversible choices, '
     'and preserve execution evidence. Ask about scope changes, documented external blockers, user choices '
-    'and irreversible actions. Use CONDUCT_RUN for cited runs. Commit finished changes. '
+    'and irreversible actions. Use CONDUCT_RUN for cited runs. Commit only when the user or the role authorizes it. '
     'Use runtime/HANDOFF.md for authorized handoffs.'
 )
 CONVERSATION_FORM = (
@@ -366,6 +366,18 @@ SEQUENTIAL_ASK = re.compile(
 def sequential_requested(prompt):
     """An affirmative instruction to work sequentially; quotations, negations and explanations of the rule are not one."""
     return any(conduct.asked(sentence, SEQUENTIAL_ASK) for sentence in conduct.request_sentences(prompt))
+
+
+EDITING_ASK = re.compile(
+    r'実装|改修|リファクタ|コミット|ビルド|(?:コード|ファイル|スクリプト|設定|リポジトリ|フック)(?:を|の).*'
+    r'(?:編集|修正|直す|直し|変更|作成|削除|移動|更新|整え)'
+    r'|\b(?:commit|refactor|build)\b|\b(?:fix|edit|update|create|implement|move|delete|rename)\b'
+    r'.*\b(?:code|scripts?|files?|repository|hooks?|harness|plugins?|templates?|profile|manifest|registry)\b', re.I)
+
+
+def editing_requested(prompt):
+    """An affirmative code or file operation; negations, quotations and explanations are not one."""
+    return any(conduct.asked(sentence, EDITING_ASK) for sentence in conduct.request_sentences(prompt))
 
 
 def delegation_tool(name):
@@ -2810,12 +2822,7 @@ def handle_event(event, payload, revision):
         if not role:
             coordinator_routes = {'project-work:skill', 'project-work:init', 'project-exploration.all',
                                   'tool-export-project-py.all', 'team.resumption'}
-            editing = re.search(
-                r'実装|改修|リファクタ|コミット|ビルド|(?:コード|ファイル|スクリプト|設定|リポジトリ|フック)(?:を|の).*'
-                r'(?:編集|修正|直す|直し|変更|作成|削除|移動|更新|整え)'
-                r'|\b(?:commit|refactor|build)\b|\b(?:fix|edit|update|create|implement|move|delete|rename)\b'
-                r'.*\b(?:code|scripts?|files?|repository|hooks?|harness|plugins?|templates?|profile|manifest|registry)\b',
-                prompt, re.I)
+            editing = editing_requested(prompt)
             if problem_setting:
                 role = 'research'
             elif route and route[0] in coordinator_routes:

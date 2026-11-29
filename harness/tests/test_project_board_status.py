@@ -117,6 +117,7 @@ class ProjectBoardStatusTest(unittest.TestCase):
     def test_completion_report_keeps_stopped_state(self):
         reports = self.root / 'reports'
         reports.mkdir()
+        (self.root / 'did.tsv').write_text('coef\n1\n', encoding='utf-8')
         for count in (1, 0):
             with self.subTest(remaining=count):
                 for task in ('D1', 'D2'):
@@ -128,6 +129,26 @@ class ProjectBoardStatusTest(unittest.TestCase):
                 self.assertEqual(statuses(overall),
                                  {'D1': '停止', 'D2': '実行中' if count else '完了'})
                 self.assertIn('処方日数の群別集計', overall)
+
+    def write_report(self, task, count):
+        reports = self.root / 'reports'
+        reports.mkdir(exist_ok=True)
+        (reports / f'{task}.md').write_text(
+            f'## 分かったこと\n\n- 処方日数の群別集計\n\n## 残り\n\n{count}件\n', encoding='utf-8')
+
+    def test_completion_needs_deliverable_and_dropped_stays_dropped(self):
+        self.write_report('D2', 0)
+        self.update()
+        self.assertEqual(statuses(self.read('board.md'))['D2'], '実行中')
+        (self.root / 'did.tsv').write_text('coef\n1\n', encoding='utf-8')
+        self.update()
+        self.assertEqual(statuses(self.read('board.md'))['D2'], '完了')
+        self.source.write_text(BODY.replace('| 停止 |', '| 打切り |'), encoding='utf-8')
+        for count in (0, 1):
+            self.write_report('D1', count)
+            (self.root / 'means.tsv').write_text('mean\n1\n', encoding='utf-8')
+            self.update()
+            self.assertEqual(statuses(self.read('board.md'))['D1'], '打切り')
 
     def test_all_existing_states_and_stopped(self):
         for status in ('待ち', '実行中', '完了', '差し戻し', '打切り', '停止'):

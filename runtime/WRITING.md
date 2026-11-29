@@ -176,7 +176,7 @@ python3 hooks/check.py publish-decision work/TOPIC.md work/TOPIC-draft.json --se
 ```json
 {
   "decision": "Fund a reserve crew for pump repairs.",
-  "mechanism": "A reserve crew is on hand when a pump fails, so dispatch no longer waits for staff to be called in.",
+  "mechanism": "A reserve crew is on hand when a pump fails, so dispatch starts at once when the fault is reported.",
   "effect": "With a reserve crew, the average wait before dispatch falls by {change}.",
   "change": "30 minutes",
   "derivation": "The reserve crew cuts the average time to dispatch from 75 to 45 minutes."

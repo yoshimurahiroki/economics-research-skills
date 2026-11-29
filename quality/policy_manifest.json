@@ -43,7 +43,7 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "27c6f0914449689a201f4b1157e5cb94447beb671ddd03857ec8c6ff39ff9860"
+      "sha256": "aafc0058bb9d3f501ca1101ce139fb473cf933e97b13fd63fb0cde5ca975319d"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",
@@ -735,7 +735,7 @@
     },
     "resource:paragraph-workflow": {
       "path": "skills/econ-writing/references/paragraph-workflow.md",
-      "sha256": "915b5d7a071a787abc7fc8a283d3b31a8c82a4a795cc06fcd531273784a381b4"
+      "sha256": "62d0769aa6a1a59775ab4145d465119a9d4f1e8ea8ee80eef2abbf8670032bb5"
     },
     "resource:policy-agents-agentsmd": {
       "path": "references/repository-policy/.agents/AGENTS.md",

@@ -86,7 +86,7 @@ Each reader axis records its value and its provenance. Mark inferred audience va
 ```json
 {
   "original_request": "Explain the IV estimate to policy staff.",
-  "authority": "Use only the saved estimates and definitions.",
+  "authority": "Draw every estimate and definition from the saved record.",
   "purpose": "Assess the reform.",
   "reader": "Policy staff",
   "audience_context": {
@@ -111,7 +111,7 @@ Each reader axis records its value and its provenance. Mark inferred audience va
     "explanation_needed": true,
     "explanation_reason": "Readers may otherwise interpret LATE as ATE."
   }],
-  "evidence_constraints": ["Instrument assignment for 2018–2020 only"],
+  "evidence_constraints": ["Instrument assignment applies to 2018–2020"],
   "outlet_constraints": ["Maximum 10 pages"],
   "private_notes": ["Robustness estimates await confirmation"],
   "requirements": [{
@@ -302,8 +302,9 @@ external draft. Request the conversation and documents the user supplies.
 > IDs and the evidence for this account. Include the reporting actor and the
 > certainty of each statement, distinguishing a stated purpose from an
 > inference. Mark unavailable information as unknown. If the conversation
-> concerns a different version, say which. Do not recreate internal
-> deliberations, infer an absent result, or rewrite the supplied manuscript.
+> concerns a different version, say which. Report the deliberations and
+> results the supplied material records, mark everything else as unknown,
+> and quote the supplied manuscript as written.
 
 Pass the account through `import_options={"path": "draft.qmd", "reports": [...],
 "requirements": [...]}` in `ParagraphRun.create`. A report row identifies the

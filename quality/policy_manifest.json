@@ -727,7 +727,7 @@
     },
     "resource:paper-workflow": {
       "path": "skills/econ-writing/references/paper-workflow.md",
-      "sha256": "d08757bbc0d16539a0aef2e1b7d5fa2bc60b42e2e1a4fbc833475880654bb0fb"
+      "sha256": "57729e23809a9da85bd8e365abbb9df9d13026b748532e934ed68ddffc7b62be"
     },
     "resource:paragraph-schema": {
       "path": "harness/paragraph.schema.json",

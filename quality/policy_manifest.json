@@ -1323,7 +1323,7 @@
     },
     "resource:writing-models": {
       "path": "skills/econ-writing/references/models/README.md",
-      "sha256": "43014b562914de27101234dc611b1e58cd76b2168cd95a239b10d4cb5b334954"
+      "sha256": "164c3d6c44d6e4ccf1c70d7f37384fd06aed161c967d17aa2092467146f7a7d9"
     },
     "resource:writing-paper-figure": {
       "path": "skills/econ-writing/templates/paper_figure.py",

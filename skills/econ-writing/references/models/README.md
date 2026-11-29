@@ -16,7 +16,7 @@ The [genre registry](../../../../registry/genre_structures.json) supplies struct
 
 Each body frame has one primary message. Body titles use the registry's `label_message` form, the role label followed by a colon and the storyline message. Set `title_kind` in a frame message to `question`, `figure_comparison` (with a registered exhibit) or `result` when the title itself conveys that message. A reading frame can cover related roles from the same reading group under one message. Parallel versions share the role sequence and the placement of headline quantities, and every numeral in a generated model is a bound quantity.
 
-The prose models answer one question per paragraph in the order question, answer, deciding comparison, mechanism, implication. Each result sits next to its reason. A research meeting keeps the registry's required roles and drops optional roles that add nothing the meeting needs.
+The prose models answer one question per paragraph in the order question, answer, deciding comparison, mechanism, implication. Each result sits next to its reason. A research meeting keeps the registry's required roles and drops optional roles whose content falls outside what the meeting needs.
 
 ## Variations by use
 

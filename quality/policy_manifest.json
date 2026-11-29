@@ -1179,7 +1179,7 @@
     },
     "resource:writing-compose": {
       "path": "skills/econ-writing/references/compose.md",
-      "sha256": "80b84b0776887ae8076f4ba132d411121dae67befe76ff00e401c51c83f63707"
+      "sha256": "e6f900f1f5592888aca0a29361427a01d4ef29683ba5420d19213b13bd0cf814"
     },
     "resource:writing-exemplars": {
       "path": "skills/econ-writing/scripts/exemplars.py",
@@ -1191,7 +1191,7 @@
     },
     "resource:writing-guidance": {
       "path": "skills/econ-writing/references/guidance.md",
-      "sha256": "d224eb4b5624170e31f9bcc6869b088477f6e60b5eba622c4490847a0797b904"
+      "sha256": "99b9c3cd5e2e7d52712d63c57daf8958ad4d3580aa4d9826b77d96918e11730a"
     },
     "resource:writing-model-column-en": {
       "path": "skills/econ-writing/references/models/column-en.md",
@@ -1343,7 +1343,7 @@
     },
     "resource:writing-revise": {
       "path": "skills/econ-writing/references/revise.md",
-      "sha256": "539867e34b75dc8e9c661affee1baecbce8cbe9cdcde9e3d71b130f0392f2899"
+      "sha256": "ad821136a111de954df637e4d8c6bea7ad85a7f4b332650983f16ebc969262d7"
     },
     "resource:writing-translate": {
       "path": "skills/econ-writing/references/translate.md",

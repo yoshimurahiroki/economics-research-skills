@@ -270,6 +270,12 @@ def main():
                    for customization in data.get('customizations', {}).values())
     if not selected and args.mode != 'print':
         selected = [name for name, specs in clients.items() if all(usable(spec) for spec in specs)]
+        for name in clients:
+            if name not in selected:
+                print('Skipped ' + name + ': no settings.mcpServers target in this project')
+        if not selected:
+            print('No configuration destination exists in this project; nothing to do.')
+            return 0
     def skipped(message):
         print('Optional MCP server skipped: ' + message, file=sys.stderr)
     if not (args.codex_team or args.codex_hooks):

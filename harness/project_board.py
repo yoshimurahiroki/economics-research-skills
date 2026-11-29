@@ -395,10 +395,11 @@ def import_finding(root, body, tables, records, stub_path, gallery, hypothesis):
     validate_finding(root, stub, gallery, spec=json.loads(spec_path.read_bytes()))
     hypothesis_row = next((row for row in tables['仮説'] if row.get('仮説ID') == hypothesis), None)
     if hypothesis and hypothesis_row is None:
-        raise ValueError(f'R4 unknown hypothesis {hypothesis}')
+        raise ValueError(f'R4 unknown hypothesis {hypothesis}: the hypothesis table needs the 仮説ID and 発見ID columns')
     fingerprint = content_hash(stub)
     identity = next((key for key, record in records.items()
                      if content_hash({**record['saved'], 'finding_id': None}) == fingerprint), None)
+    created = None
     if identity is None:
         used = set(records)
         sources = {
@@ -409,11 +410,12 @@ def import_finding(root, body, tables, records, stub_path, gallery, hypothesis):
         used.update(re.findall(r'\bF-\d{3,}\b', body))
         identity = f'F-{max((int(key[2:]) for key in used), default=0) + 1:03d}'
         path = root / relative(root, f'analysis/dashboard/findings/{identity}.json', exists=False)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        save(path, {**stub, 'finding_id': identity, 'gallery': gallery})
+        created = (path, {**stub, 'finding_id': identity, 'gallery': gallery})
     else:
         path = root / records[identity]['path']
     if hypothesis_row is not None:
+        if '発見ID' not in hypothesis_row:
+            raise ValueError('R4 the hypothesis table needs the 発見ID column')
         link = f'[{identity}]({path.relative_to(root).as_posix()})'
         refs = hypothesis_row['発見ID']
         if link not in [value.strip() for value in refs.split(',')]:
@@ -428,7 +430,7 @@ def import_finding(root, body, tables, records, stub_path, gallery, hypothesis):
             cells[refs_column] = (refs + ', ' if board_value(refs) else '') + link
             newline = old[len(old.rstrip('\r\n')):]
             body = body.replace(old, '| ' + ' | '.join(cells) + ' |' + newline, 1)
-    return identity, body
+    return identity, body, created
 
 
 def discovery_section(records, hypotheses=None):
@@ -562,12 +564,21 @@ def update(root, *, now=None, resolved=(), finding_stub=None, finding_gallery=No
         tables = validate_board(body, path)
         discoveries = dashboard_findings(root)
         if finding_stub:
-            imported, amended = import_finding(root, body, tables, discoveries, finding_stub, finding_gallery, hypothesis)
-            if amended != body:
-                tables = validate_board(amended, path)
-                publish(path, amended)
-                body = amended
-            discoveries = dashboard_findings(root)
+            imported, amended, created = import_finding(root, body, tables, discoveries, finding_stub,
+                                                        finding_gallery, hypothesis)
+            try:
+                if created:
+                    created[0].parent.mkdir(parents=True, exist_ok=True)
+                    save(*created)
+                if amended != body:
+                    tables = validate_board(amended, path)
+                    publish(path, amended)
+                    body = amended
+                discoveries = dashboard_findings(root)
+            except BaseException:
+                if created:
+                    created[0].unlink(missing_ok=True)
+                raise
         previous = generated_boards(root)
         saved = feedback_rows(root)
         rows = saved + ingest(root, previous, saved, when)

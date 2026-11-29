@@ -86,7 +86,7 @@ underlying data or derived results. Apply the terms for the intended recipients 
 ### Fix the set of files under review
 
 Use `git diff --cached --name-status` to identify the staged additions, changes, renames and deletions.
-Record the index tree with `git write-tree` and inspect the contents stored in the index. For a regular
+Record the staged blob hashes with `git ls-files -s` and inspect the contents stored in the index. For a regular
 file, `git show :path/to/file` retrieves the staged bytes independently of the working copy.
 Inspect the destination of a renamed path as well as its staged contents.
 For a transfer of earlier commits or attachments, identify those materials before assessing the transfer.

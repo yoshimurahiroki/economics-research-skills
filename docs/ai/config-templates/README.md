@@ -77,7 +77,7 @@ ChatGPT Work uses its exposed native schema: fresh `fork_turns="none"` with the 
 
 ## Preview and selected application
 
-Python 3.11+ is required. Run `bash scripts/setup_ide_mcp.sh` for a read-only structural diff. It previews the registered clients and shows a devcontainer when one exists and declares `settings.mcpServers`. The usual order is one preview, one `--write` with explicit clients, then one `--check`; a live service is attached in the client as its own step. The diff displays structure and masks values. Select narrower targets with repeated `--client`, for example:
+Python 3.11+ is required. Run `bash scripts/setup_ide_mcp.sh` for a read-only structural diff. It previews the registered clients whose destination exists, names each skipped destination (a devcontainer missing `settings.mcpServers`, for example) and exits 0; it also exits 0 with a message when every destination is absent. The usual order is one preview, one `--write` with explicit clients, then one `--check`; a live service is attached in the client as its own step. The diff displays structure and masks values. Select narrower targets with repeated `--client`, for example:
 
 ```sh
 bash scripts/setup_ide_mcp.sh --client cursor --client codex
@@ -85,7 +85,7 @@ bash scripts/setup_ide_mcp.sh --write --client cursor --client codex
 bash scripts/setup_ide_mcp.sh --check --client cursor --client codex
 ```
 
-`--write` always requires explicit client selection. `--check` exits with code 1 for differences, 0 for a match. `--print` previews generated MCP JSON. Select one mode per invocation. Unrecognized arguments exits with code 2 before writes. The client names and paths come from `registry/placements.json`, through the shared registry loader's `placements.configuration.configuration_clients`. Paths resolve against this project root, regardless of the caller's working directory. A selected devcontainer must already exist and contain a customization's `settings.mcpServers` object. All selected targets, enabled integrations, and ownership state are parsed before application.
+`--write` always requires explicit client selection; `--codex-hooks` selects `--client codex` when the client is left unspecified. `--check` exits with code 1 for differences, 0 for a match. `--print` previews generated MCP JSON. Select one mode per invocation. Unrecognized arguments exits with code 2 before writes. The client names and paths come from `registry/placements.json`, through the shared registry loader's `placements.configuration.configuration_clients`. Paths resolve against this project root, regardless of the caller's working directory. A selected devcontainer must already exist and contain a customization's `settings.mcpServers` object. All selected targets, enabled integrations, and ownership state are parsed before application.
 
 ## Ownership, recovery, and credentials
 

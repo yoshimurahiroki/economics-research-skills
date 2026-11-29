@@ -1,14 +1,18 @@
 # Research code review
 
-Use the steps below for a requested repair or simplification. Start a requested review at the
-[research change](#review-a-research-change) or the [research repository](#audit-a-research-repository)
-according to the scope of the request.
+Scope decides the action. A request to evaluate, review or audit returns findings and leaves the code and
+saved outputs unchanged. A repair or simplification runs when the researcher requests it or the task card
+authorizes it. Start a requested review at the [research change](#review-a-research-change) or the
+[research repository](#audit-a-research-repository) according to the scope of the request.
+
+Steps for findings, and for a repair when authorized:
 
 1. Rank established defects by their change to the reported estimate, counterfactual, welfare number or valuation: sample restrictions, merge duplication, units and deflators, variable signs and timing, clustering that flips inference, nonconvergence returning a reported value, and seed-dependent results.
-2. Repair each adopted defect in place and run the repaired code once with the project python; that run establishes the reported number. Record the changed number before and after.
-   Finish with the repaired run's actual result.
-3. Simplify the repaired code: delete dead branches, duplicated cleaning steps and unused outputs; merge repeated specifications into one loop.
-4. Report each defect, `file:line`, and the reported number before and after the repair.
+2. For each defect, state the changed number by recomputing it on a copy or in the review's own run.
+   An authorized repair edits the code in place and runs the repaired code once with the project python; that run
+   establishes the reported number. Finish with the repaired run's actual result.
+3. An authorized repair also simplifies the repaired code: delete dead branches, duplicated cleaning steps and unused outputs; merge repeated specifications into one loop.
+4. Report each defect, `file:line`, and the reported number before and after the repair. In a review the after number is the recomputed one and the code stays as received.
 
 ## Review a research change
 
@@ -20,7 +24,7 @@ A branch, commit, staged diff or working tree can be the subject of review.
 Record the comparison base and the version proposed for adoption. Resolve branch names and tags to commit IDs.
 When the request names an integration branch, compare the proposed version with their merge base.
 When the request names a prior release, compare with that exact release.
-For staged files, compare the index with `HEAD` and record the index tree with `git write-tree`.
+For staged files, compare the index with `HEAD` (`git diff --cached`) and record the content hashes of the staged blobs from `git ls-files -s`.
 For unstaged work, name the paths and record their content hashes when the review begins.
 Identify any output files outside Git whose versions the comparison uses.
 
@@ -72,8 +76,8 @@ In a table restyling example, the card requires the same fitted sample. When the
 the rendering command also rebuilds the sample using revised filters, give the filter location,
 the affected rows and the new estimate. Cite the card's sample requirement and the stored result used by the table.
 
-Return the review on the version examined. For an authorized repair, use the procedure above
-and report the changed result on the repaired version.
+Return the review on the version examined and leave it unchanged. Repair under the scope rule at the top of this
+file, and report the changed result on the repaired version.
 
 ## Audit a research repository
 

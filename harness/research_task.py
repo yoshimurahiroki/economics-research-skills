@@ -205,11 +205,13 @@ def validate_board(body, path=None):
         if board_value(identity) or board_value(refs):
             if (not re.fullmatch(r'H-[0-9]{3,}[a-z]?', identity) or identity in hypothesis_ids
                     or any(not board_value(row[key]) for key in ('現在の仮説', '検証状況', '次の作業'))
-                    or row['次の作業'] not in plan or plan[row['次の作業']]['論点ID'] != row['論点ID']):
+                    or row['次の作業'] not in plan
+                    # A blank plan issue ID is reported by board_plan below.
+                    or board_value(plan[row['次の作業']]['論点ID']) and plan[row['次の作業']]['論点ID'] != row['論点ID']):
                 raise ValueError(f'board_exploration: a hypothesis ID, verification status and next step are required {identity}')
             hypothesis_ids.add(identity)
             origin_ids = set()
-            for link in refs.split(','):
+            for link in (refs.split(',') if board_value(refs) else ()):
                 match = FINDING_LINK.fullmatch(link.strip())
                 if not match or match[1] in origin_ids:
                     raise ValueError(f'board_exploration: a finding ID is required {identity}')

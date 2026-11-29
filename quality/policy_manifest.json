@@ -95,7 +95,7 @@
     },
     "resource:config-template-readme-md": {
       "path": "docs/ai/config-templates/README.md",
-      "sha256": "c0e9815adff443d3c62fb4f2689570d212a21e3a06d13f1fd34c380ce84f30cf"
+      "sha256": "7b5ef6d2056836b3507777b5363f178c625fa9f8c074fcef3c546cdf3a2dd8de"
     },
     "resource:context-japan": {
       "path": "runtime/context/japan.md",
@@ -803,11 +803,11 @@
     },
     "resource:project-board": {
       "path": "skills/project-work/templates/project-board.md",
-      "sha256": "2b461f73763e14ca7a959fe1633989b6058b8c5294dbca9f6db3ad311bb382f6"
+      "sha256": "d916c16cc81b8a76871c910f38ffda1c41751c3b42c84797813b8e6cff655960"
     },
     "resource:project-board-tool": {
       "path": "harness/project_board.py",
-      "sha256": "95e0aac851832ce79024148341124832e008360deb3571950a044575ed046127"
+      "sha256": "174bf32c3b3e860ef39d9e29a9309dabe1fc749a5d7d3a8339f583c795340e41"
     },
     "resource:project-context": {
       "path": "docs/ai/repo_context.md",
@@ -831,7 +831,7 @@
     },
     "resource:project-practice": {
       "path": "skills/project-work/references/practice.md",
-      "sha256": "a71526d60d5a37f89c3fc1f6e826f2518e1bc4c084d4d79a2efbf125e872eb20"
+      "sha256": "81c423c09d60d7437de655a57024dd031b92ab90a91b95b6bd5df3050aab45cc"
     },
     "resource:project-skill": {
       "path": "skills/project-work/references/skill.md",
@@ -847,7 +847,7 @@
     },
     "resource:project-task-validator": {
       "path": "harness/research_task.py",
-      "sha256": "08381b576dcaece193c727ec7b1a41a2d5e308f9d313d2a5cd41674cd1e8ffab"
+      "sha256": "1ae244d5e289ccab0fdf6d25711233eef188063fbe414b5917dabf430416261a"
     },
     "resource:project-work": {
       "path": "skills/project-work/SKILL.md",
@@ -1099,7 +1099,7 @@
     },
     "resource:review-code": {
       "path": "skills/econ-review/references/code.md",
-      "sha256": "3d1a03ff9cf4e988ca0d9baf22af2fca5ecbba9e8b10f16269fba24cb9c6681f"
+      "sha256": "664ad19230484513ac8fbc44d240aa981cf0d2835591d72f857f92934474c79e"
     },
     "resource:review-methods": {
       "path": "skills/econ-review/references/oversight.md",

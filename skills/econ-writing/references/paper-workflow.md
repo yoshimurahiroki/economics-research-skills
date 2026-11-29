@@ -557,7 +557,8 @@ storage. For a referee record, specify
 each named by a repeated `--reviewer-comment-id ID`. The referee record is JSONL
 that carries the accepted target and the approved change reason. The researcher's
 record stays in private work storage when submitting the paper. Inspect the
-report's output spans and the rendered pages before delivery.
+report's output spans before delivery, and the compiled pages when the user
+asks for a PDF.
 
 For a supported schema-0 writing record, use `record migrate --state OLD
 --output NEW` to create a validated copy in the current format. Preserve
@@ -659,4 +660,4 @@ acceptance, a recheck, and explicit consent to learn from it.
 
 ## W7. Render and report
 
-Build with the templates (`make build-paper`, `make qmd-pdf QMD=...`), inspect the rendered pages, repair at the producer, and record the output path in worksheet section 7. Long manuscripts with versioned paragraph dependencies use the [paragraph procedure](paragraph-workflow.md).
+Deliver a paper as its LaTeX source: the converted body, exhibits, bibliography and preamble from the templates, kept current with each revision. Compile when the user asks for a PDF, once, with the template command (`make build-paper PAPER=...`, `make qmd-pdf QMD=...`); read the compiler log for undefined references, citations and overfull boxes and repair those at the producer. A delegated worker updates the source and stops before compilation and page rendering; page images are inspected on an explicit user request. Record the source path, and the PDF path when one was built, in worksheet section 7. Long manuscripts with versioned paragraph dependencies use the [paragraph procedure](paragraph-workflow.md).

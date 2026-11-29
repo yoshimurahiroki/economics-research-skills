@@ -727,7 +727,7 @@
     },
     "resource:paper-workflow": {
       "path": "skills/econ-writing/references/paper-workflow.md",
-      "sha256": "216783f47ca745d1b79a9efe39b10da88818898018ff7dcc0bedd49232231794"
+      "sha256": "fea7ba9d0ceeeca5c8460f21e6081f569452195fdf6eea2e726acc8f2ac7e9d0"
     },
     "resource:paragraph-schema": {
       "path": "harness/paragraph.schema.json",
@@ -1363,7 +1363,7 @@
     },
     "team": {
       "path": "runtime/TEAM.md",
-      "sha256": "6c301945b77bc799dc533a162fa71d06bf96315767f024fdd202b92bcad28629"
+      "sha256": "302036fda9d55f89c07b9e4b6f40ba085959599238591b2735e6fbef82dfab16"
     }
   }
 }

@@ -19,7 +19,7 @@
     },
     "core": {
       "path": "runtime/ECONOMIST.md",
-      "sha256": "8736d2b927259da08b11bf6290570e4c6c78e7501218e94434eea2b2d2799036"
+      "sha256": "99ac3ac3ab418957427839fe2c8501119b5cb88dbf364dc9000aca72cd20b946"
     },
     "dictionary": {
       "path": "quality/slop_rules.json",

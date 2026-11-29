@@ -449,8 +449,8 @@ checklist = run.final_checklist(genre="paper", research_type="causal",
                                 language="en")
 ```
 
-The English causal-paper checklist for the synthetic IV example has
-the following registered checks. Use the estimate check for the coefficient
+The checklist for the English causal paper registers the following checks
+for the synthetic IV example. Use the estimate check for the coefficient
 and its clustered standard error, the citation check for the underlying
 evidence, the argument check for the paper's answer and the identification
 check for the local population and restrictions. The English prose check
@@ -510,8 +510,8 @@ review. A revision review provider supplied to
 `run.revision_input_sha256()` and returns a receipt with
 `kind="revision-review"`, `format_version=1`, `input_sha256` and the
 Boolean `passed`. The packet rejects a stale, failed or ill-formed
-receipt. The substantive revision comparison remains the owner of that
-provider's result.
+receipt. The owner of that provider is responsible for the substantive revision
+comparison and its result.
 
 ### Regenerate manuscript and record
 
@@ -520,8 +520,9 @@ It reports structured findings (path, unit ID, generation, rule ID,
 severity and format version). Exit 0 denotes an intact record, 1 denotes
 an inconsistency and 2 denotes an input or invocation error. Scientific
 review remains a separate operation. The following commands use the
-registered synthetic IV manuscript and a separate historical same-layout schema-0
-checkpoint as inputs. Save the transformed old checkpoint to a new path.
+registered synthetic IV manuscript and, as the second input, a historical checkpoint
+in schema 0 with the same layout. Write the migrated copy of the old checkpoint to a
+new path.
 
 <!-- W7-CLI: records -->
 ```sh
@@ -537,14 +538,14 @@ Select `markdown`, `quarto`, `latex` or ordered `jsonl`. The default
 projection uses the current version; `--revision N` selects a recorded
 unit revision for inspection; repeat `--paragraph-id ID` for a subset.
 The export binds the displayed units and
-references to output spans and preserves saved exhibit values, formula
-bodies and labels, citations, note markers and their bodies, and raw scholarly
+references to output spans. It preserves the saved exhibit values, formula
+bodies and labels, citations, note markers with their bodies, and raw scholarly
 syntax. Populate table cells from the saved results.
-Preview leaves unmet checks in a separate report (by default,
+Preview writes unmet checks to a separate report (by default,
 `<output>.report.json`). On a structural error in the record or output,
 preserve the earlier artifact. Use `--mode release`
-for the current integrated manuscript after the required final checks and
-the existing publication packet check have passed. Complete WRITING's
+for the current integrated manuscript once the required final checks and
+the packet check that already exists have passed. Complete WRITING's
 finish procedure on the resulting public manuscript.
 
 The default public projection displays the public manuscript. Store private
@@ -552,9 +553,9 @@ author notes, intentions, editorial evidence and review history in private
 work records. When the author requests the researcher record, specify
 `--private-output PATH` for the unit-level TSV and keep it in private work
 storage. For a referee record, specify
-`--reviewer-output PATH` and the explicitly authorized accepted comments
-with repeated `--reviewer-comment-id ID`; the referee record is JSONL
-with the accepted target and approved change reason. The researcher's
+`--reviewer-output PATH` and the accepted comments that the author has explicitly authorized,
+each named by a repeated `--reviewer-comment-id ID`. The referee record is JSONL
+that carries the accepted target and the approved change reason. The researcher's
 record stays in private work storage when submitting the paper. Inspect the
 report's output spans and the rendered pages before delivery.
 
@@ -576,7 +577,7 @@ paragraph IDs and source IDs. Review the displayed manuscript for
 confidential facts before selecting it. The sharing procedure checks the
 selected revision and generates a public projection with approved source
 metadata, leaving private editorial attributes in private work storage.
-Disclosure of the draft and described data requires the author's
+Disclosing the draft and the described data requires the author's
 specific authority.
 
 For the synthetic IV manuscript with document ID `synthetic-iv` and
@@ -603,7 +604,7 @@ and other files stay in the sender's project.
 For an additional approved table, figure, appendix or source original,
 use an attachment entry with `id`, `kind` (`table`, `figure`,
 `appendix` or `source`), its permitted `source_id`, repository-relative
-`path` under `work/` or `data/`, and file `sha256`. Distribution of a
+`path` under `work/` or `data/`, and file `sha256`. Distributing a
 source original requires specific authorization for that exact file.
 Inspect each attachment for underlying confidential data and confirm the
 selected hash. Private referee comments and nonpublic data stay in
@@ -622,12 +623,12 @@ The writing bundle contains the selected public manuscript
 `writing.json`, the attachment manifest `attachments.json`, and
 `inventory.json` with file paths and SHA-256 hashes. The attachment files
 use bundle-relative names.
-The record has document and unit revision identities, selected paragraph
-and unit IDs and approved source hashes. Resuming or replacing the original
+The record holds the identities of the document and unit revisions, the selected
+paragraph and unit IDs, and the approved source hashes. Resuming or replacing the original
 run requires its complete checkpoint, which stays in the sender's project.
 
 From the sender's project root, build into an unused target and verify
-the files. The last command demonstrates receipt into a separate
+the files. The last command restores the bundle into a separate
 initialized project root (`work/receiver` in the example).
 
 <!-- W7-CLI: bundle -->
@@ -638,25 +639,23 @@ python3 harness/reproduction.py restore work/share --root work/receiver
 ```
 
 Transfer of the bundle requires verification and the author's approval.
-Receipt verifies the inventory and record again and checks the staged copy before
+Receiving the bundle verifies the inventory and record again and checks the staged copy before
 creating `work/writing-received/synthetic-iv/` in the recipient's
-project. It refuses paths or links outside the permitted structure,
-excess file counts or sizes, and collisions with existing manuscript
-identities or received records. The received directory retains the
-unchanged bundle under `bundle/` and a local `receipt.json` with
-`source_origin=received`, original author, recorded authority, reuse
-permission and the inventory hash. Inspect this receipt alongside the
+project. It refuses paths or links outside the permitted structure, file counts or sizes
+above the limits, and identities that collide with existing manuscripts or received
+records. The received directory keeps the unchanged bundle under `bundle/`. It also
+holds a local `receipt.json`, which records `source_origin=received`, the original
+author, the recorded authority, the reuse permission and the inventory hash. Inspect this receipt alongside the
 manuscript before writing review comments that cite its document revision
 and unit IDs. A failed check leaves prior manuscripts unchanged.
 
 Choose `review-only` to permit the reader's editorial assessment, or
-`cited-reference` to permit additionally cited reuse. In the latter case,
-record the specific adopted passage or evidence, its original author and
-source version in the new project and adopt the specific evidence before
-reuse. Received material retains its source origin even when it has useful
-expressions. Personal correction examples require correction of the
-researcher's own manuscript, author acceptance, recheck and explicit
-learning consent under the approved-example procedure.
+`cited-reference` to permit additionally cited reuse. In the latter case, record the specific adopted passage or evidence, with its
+original author and source version, in the new project, and adopt that evidence
+before reuse. Received material keeps its source origin, even where its expressions
+are useful. Using a personal correction example requires four steps under the
+approved-example procedure: correcting the researcher's own manuscript, the author's
+acceptance, a recheck, and explicit consent to learn from it.
 
 ## W7. Render and report
 

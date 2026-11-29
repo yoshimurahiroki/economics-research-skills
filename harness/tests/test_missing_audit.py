@@ -12,6 +12,7 @@ from data_audit import (
     detect_outcome_selection,
     detect_reference_period_use,
     missingness_table,
+    strict_numeric,
 )
 
 
@@ -158,6 +159,13 @@ class SampleDefinitionAudit(unittest.TestCase):
         self.assertEqual(len(outcome_flags), 1)
         self.assertEqual(len(reference_flags), 1)
         self.assertEqual(outcome_flags[0]['rule'], reference_flags[0]['rule'])
+
+
+class NonFiniteNumbers(unittest.TestCase):
+    def test_inf_is_refused_with_column_and_row_count(self):
+        series = pd.Series(['1', 'Inf', '-inf', '3'], name='sales')
+        with self.assertRaisesRegex(ValueError, 'sales: 2 values are not finite'):
+            strict_numeric(series)
 
 
 if __name__ == '__main__':

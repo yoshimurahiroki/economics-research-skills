@@ -652,27 +652,35 @@ def solve(spec, base_dir=Path.cwd()):
         for j in range(t+1):
             sequence_jacobian[t, j] = baseline[t]['output']*alpha**(t-j)
     income_share = (1-alpha)/base_markup + 1-1/base_markup-base_tax
-    from sequence_jacobian import simple
-    sequence_block = simple(olg_sequence_block)
-    sequence_ss = sequence_block.steady_state({'K':k0, 'Z':1., 'effective_a':aggregate_a,
-        'labor':labor, 'alpha':alpha, 'save':base_save, 'income_share':income_share})
-    official_jacobian = np.asarray(sequence_block.solve_jacobian(sequence_ss, unknowns=['K'],
-        targets=['clearing'], inputs=['Z'], outputs=['Y'], T=horizon)['Y']['Z'])
-    official_error = float(np.max(np.abs(official_jacobian-sequence_jacobian)))
-    if official_error > 1e-7: raise ArithmeticError(f'official sequence Jacobian residual {official_error}')
+    jacobian_method = spec.get('jacobian_method', 'analytic')
+    if jacobian_method not in ('analytic', 'sequence_jacobian'): raise ValueError('jacobian_method must be analytic or sequence_jacobian')
+    jacobian_check = spec.get('jacobian_check', False)
+    if type(jacobian_check) is not bool: raise ValueError('jacobian_check must be true or false')
+    official_jacobian = official_error = None
+    if jacobian_method == 'sequence_jacobian' or jacobian_check:
+        from sequence_jacobian import simple
+        sequence_block = simple(olg_sequence_block)
+        sequence_ss = sequence_block.steady_state({'K':k0, 'Z':1., 'effective_a':aggregate_a,
+            'labor':labor, 'alpha':alpha, 'save':base_save, 'income_share':income_share})
+        official_jacobian = np.asarray(sequence_block.solve_jacobian(sequence_ss, unknowns=['K'],
+            targets=['clearing'], inputs=['Z'], outputs=['Y'], T=horizon)['Y']['Z'])
+    if jacobian_check:
+        official_error = float(np.max(np.abs(official_jacobian-sequence_jacobian)))
+        if official_error > 1e-7: raise ArithmeticError(f'official sequence Jacobian residual {official_error}')
+    reported_jacobian = official_jacobian if jacobian_method == 'sequence_jacobian' else sequence_jacobian
     fields = ('capital','next_capital','output','wage','rental_rate','government_absorption')
     irf = [{name: scenario_path[t][name]-baseline[t][name] for name in fields} for t in range(horizon)]
     maxres = max(abs(x['resource_residual']) for x in baseline+scenario_path)
     if maxres > 1e-8: raise ArithmeticError(f'resource residual {maxres}')
     wbase = float(shares@np.asarray(baseline[0]['cohort_welfare']))
     wscenario = float(shares@np.asarray(scenario_path[0]['cohort_welfare']))
-    stats = {'sequence_jacobian_analytic_error': {'value':official_error,'unit':'goods per unit log productivity'},
-        'estimated_technology_persistence': {'value':rho,'unit':'AR(1) coefficient'},
+    stats = {'estimated_technology_persistence': {'value':rho,'unit':'AR(1) coefficient'},
         'steady_capital': {'value':k0,'unit':'goods per young cohort'},
         'impact_output_change': {'value':irf[0]['output'],'unit':'goods per period'},
         'impact_cohort_welfare_change': {'value':wscenario-wbase,'unit':'weighted lifetime log utility'},
         'max_resource_residual': {'value':maxres,'unit':'goods per period'},
         'observation_jacobian_norm': {'value':jac_norm,'unit':'log productivity'}}
+    if jacobian_check: stats['sequence_jacobian_analytic_error'] = {'value':official_error,'unit':'goods per unit log productivity'}
     return {'model':'two-period overlapping-generations general equilibrium with firm and household heterogeneity',
         'adopted':spec,'scenario':'baseline versus scenario and technology innovation',
         'engine':'closed-form household and firm choices; scipy.optimize.least_squares AR(1)',
@@ -681,11 +689,13 @@ def solve(spec, base_dir=Path.cwd()):
             'equation':'z[t] = rho*z[t-1] + innovation[t]', 'identification':'nonzero lagged productivity variation; innovation orthogonal to lag',
             'optimizer_success':bool(fit.success),'optimizer_cost':float(fit.cost),'jacobian_rank':int(np.linalg.matrix_rank(fit.jac)),
             'innovation_residuals':fit.fun.tolist()},
-        'sequence_space_jacobian': {'engine':'sequence_jacobian.simple.solve_jacobian', 'output_to_log_productivity':official_jacobian.tolist(), 'analytic_max_abs_error':official_error},
+        'sequence_space_jacobian': {'engine':'sequence_jacobian.simple.solve_jacobian' if jacobian_method == 'sequence_jacobian' else 'closed-form alpha**(t-s)',
+            'output_to_log_productivity':reported_jacobian.tolist(), **({'analytic_max_abs_error':official_error} if jacobian_check else {})},
         'steady_state':{'baseline_capital':k0,'scenario_capital':parameters(scenario)[4], 'aggregate_productivity':aggregate_a,
             'firm_capital_shares':alloc.tolist()},
         'baseline':baseline,'simulation':scenario_path,'impulse_response':irf,'statistics':stats,
-        'provenance':{'python':sys.version.split()[0],'numpy':np.__version__,'scipy':scipy.__version__, 'sequence_jacobian':version('sequence-jacobian')}}
+        'provenance':{'python':sys.version.split()[0],'numpy':np.__version__,'scipy':scipy.__version__,
+            **({'sequence_jacobian':version('sequence-jacobian')} if official_jacobian is not None else {})}}
 
 
 def solve_aiyagari(spec):

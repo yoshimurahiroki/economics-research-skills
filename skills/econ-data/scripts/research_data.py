@@ -92,10 +92,17 @@ def read_frame(path, *, columns=None, string_columns=None):
     require(selected is None or len(selected) == len(set(selected)), 'Requested columns must be distinct')
     suffix = path.suffix.lower()
     if suffix == '.csv':
-        csv_header(path)
+        header = csv_header(path)
+        if string_columns is True:
+            na_values = None
+        else:
+            from pandas._libs.parsers import STR_NA_VALUES
+            # A column declared as text keeps the country code NA as a value; other columns use the default tokens.
+            na_values = {name: sorted(STR_NA_VALUES - {'NA'} if name in text_columns else STR_NA_VALUES)
+                         for name in (header if selected is None else selected)}
         frame = pd.read_csv(path, usecols=selected,
                             dtype='string' if string_columns is True else {name: 'string' for name in text_columns},
-                            keep_default_na=string_columns is not True, float_precision='round_trip')
+                            keep_default_na=False, na_values=na_values, float_precision='round_trip')
         require(isinstance(frame.index, pd.RangeIndex), 'CSV rows differ from the declared header')
     else:
         import pyarrow as pa
@@ -1428,6 +1435,32 @@ def construction_sample(fields, frame, sample, grain):
         'policy': 'explicit', 'require_common': sample.get('require_common', False), 'flow': flow, 'exclusions': exclusions}
 
 
+def panel_balance(rows, panel):
+    """Judge balance against the declared calendar; without one, against the observed periods."""
+    import pandas as pd
+    entity, time = panel['entity'], panel['time']
+    calendar = panel.get('calendar')
+    if calendar is None:
+        times = rows[time].unique().tolist()
+        per_entity = rows.groupby(entity, sort=False)[time].nunique()
+        balanced = bool(per_entity.eq(len(times)).all())
+        require(not panel['balanced'] or balanced, 'Panel is missing declared entity-time cells')
+        return {'entities': len(per_entity),
+                'periods': [value if isinstance(value, (str, int, float, bool)) else str(value)
+                            for value in sorted(times, key=str)], 'balanced': balanced}
+    require(isinstance(calendar, dict) and set(calendar) == {'start', 'end', 'frequency'}
+            and isinstance(calendar['frequency'], str), 'Panel calendar requires start, end and frequency')
+    expected = pd.period_range(pd.Period(calendar_label(calendar['start']), freq=calendar['frequency']),
+                               pd.Period(calendar_label(calendar['end']), freq=calendar['frequency']), freq=calendar['frequency'])
+    require(len(expected) > 0, 'Panel calendar must end no earlier than it starts')
+    observed = pd.PeriodIndex(rows[time].map(calendar_label), freq=calendar['frequency'])
+    require(observed.isin(expected).all(), 'Panel has periods outside the declared calendar')
+    per_entity = pd.Series(observed.asi8, index=rows.index).groupby(rows[entity], sort=False).nunique()
+    balanced = bool(per_entity.eq(len(expected)).all())
+    require(not panel['balanced'] or balanced, 'Panel is missing declared entity-time cells')
+    return {'entities': len(per_entity), 'periods': [str(period) for period in expected], 'balanced': balanced}
+
+
 def assemble(spec, root, directory, *, specification_sha256=None):
     """Construct the declared variables and sample, then validate their grain."""
     import pandas as pd
@@ -1547,15 +1580,9 @@ def assemble(spec, root, directory, *, specification_sha256=None):
     panel_result = None
     if spec.get('panel'):
         panel = spec['panel']
-        require(set(panel) == {'entity', 'time', 'balanced'} and type(panel['balanced']) is bool and {panel['entity'], panel['time']} <= set(grain), 'Panel requires entity/time grain and balanced flag')
+        require(set(panel) in ({'entity', 'time', 'balanced'}, {'entity', 'time', 'balanced', 'calendar'}) and type(panel['balanced']) is bool and {panel['entity'], panel['time']} <= set(grain), 'Panel requires entity/time grain and balanced flag')
         require(not rows.duplicated([panel['entity'],panel['time']]).any(), 'Panel entity-time keys must be unique')
-        times = rows[panel['time']].unique().tolist()
-        per_entity = rows.groupby(panel['entity'], sort=False)[panel['time']].nunique()
-        balanced = bool(per_entity.eq(len(times)).all())
-        require(not panel['balanced'] or balanced, 'Panel is missing declared entity-time cells')
-        panel_result = {'entities': len(per_entity),
-                        'periods': [value if isinstance(value, (str, int, float, bool)) else str(value)
-                                    for value in sorted(times, key=str)], 'balanced': balanced}
+        panel_result = panel_balance(rows, panel)
     geo_result = None
     if spec.get('geography'):
         geo = spec['geography']

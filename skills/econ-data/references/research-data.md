@@ -172,7 +172,7 @@ HTML extraction accepts `caption` or `table_index`. Set `header_rows` for stacke
 - Every resulting column requires its `unit`, `definition` and definition `version`. Declare currency and population scaling explicitly.
 
 - `grain` is a list of fields whose complete values uniquely identify a row.
-- Optional `panel` declares `entity`, `time` and whether balance is required; each entity–time key must be unique, and a balanced panel must contain the same times for every entity.
+- Optional `panel` declares `entity`, `time` and whether balance is required; each entity–time key must be unique, and a balanced panel must contain the same times for every entity. An optional `calendar` with `start`, `end` and `frequency` (a pandas period code such as `Y`, `Q` or `M`) judges balance against every period in that range, so a period missing for all entities counts as missing.
 - Optional `geography` supplies a hash-verified GeoJSON FeatureCollection and `data_key`/`feature_key`.
 - Keys must match; point positions must have finite WGS84 longitude and latitude; polygons require closed rings with at least four positions, and multipolygons require valid polygons.
 - The output consists of one canonical analysis table, selected `geography.geojson` and `data-record.json` with source hashes, definitions, panel summary and transformations.

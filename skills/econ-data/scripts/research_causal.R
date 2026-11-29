@@ -1267,13 +1267,13 @@ if(method=='continuous_did' && !is.null(o$plot)) {
     height=if(is.null(o$plot$height)) 4.5 else o$plot$height,
     dpi=if(is.null(o$plot$dpi)) 160 else o$plot$dpi,units='in')
 }
-clean <- function(x) {
+clean <- function(x,keep=character()) {
   if(is.null(x)) return(x)
   if(is.atomic(x)) return(if(is.numeric(x) && is.object(x) && !inherits(x,c('Date','POSIXt','difftime'))) unclass(x) else x)
   if(is.data.frame(x)) return(x)
   if(is.list(x)) {
     x <- unclass(x)
-    x[intersect(names(x),c('plot','call','call.param','args','data','df','model','terms','formula','xlevels'))] <- NULL
+    x[intersect(names(x),setdiff(c('plot','call','call.param','args','data','df','model','terms','formula','xlevels'),keep))] <- NULL
     return(lapply(x,clean))
   }
   NULL
@@ -1287,7 +1287,7 @@ obj <- list(engine=paste0(pkg,'::',fname),versions=setNames(list(as.character(pa
     formula=if(!is.null(all_args$fml)) paste(deparse(all_args$fml),collapse=' ') else if(!is.null(all_args$formula)) paste(deparse(all_args$formula),collapse=' ') else NULL,
     fixed_effects=o$fixed_effects,aggregation=display_metadata$aggregation,cohort_coding=diagnostics$cohort_coding,plot=plot_options),
   runtime=list(library_paths=I(.libPaths()),working_directory=getwd(),profile_user=Sys.getenv('R_PROFILE_USER',unset=NA_character_)),
-  estimates=estimates,covariance=covariance,covariance_terms=if(is.null(covariance_terms)) rownames(covariance) else covariance_terms,diagnostics=clean(diagnostics),
+  estimates=estimates,covariance=covariance,covariance_terms=if(is.null(covariance_terms)) rownames(covariance) else covariance_terms,diagnostics=clean(diagnostics,keep='terms'),
   sample=list(included_ids=I(as.character(ids))),display=list(kind=kind,rows=rows,metadata=display_metadata),displays=extra_displays,
   native_fit=list(format='R-serialize-v3',data=base64_enc(native)))
 if(grf_method) obj$heterogeneity <- heterogeneity

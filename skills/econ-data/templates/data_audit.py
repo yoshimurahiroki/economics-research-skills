@@ -53,6 +53,10 @@ def strict_numeric(series, missing_codes=()):
     if failed.any():
         raise ValueError(f'{series.name}: {int(failed.sum())} values fail numeric parsing, '
                          f'e.g. {raw[failed].unique()[:5].tolist()}')
+    infinite = parsed.notna() & ~np.isfinite(parsed.astype('float64').fillna(0))
+    if infinite.any():
+        raise ValueError(f'{series.name}: {int(infinite.sum())} values are not finite, '
+                         f'e.g. {raw[infinite].unique()[:5].tolist()}')
     return parsed, coded
 
 

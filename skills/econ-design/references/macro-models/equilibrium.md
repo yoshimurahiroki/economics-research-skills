@@ -40,7 +40,8 @@
 
 - The official Sequence-Jacobian `simple` block and `solve_jacobian` solve the capital-clearing equation and map a vector of log technology changes to output changes at the baseline steady state.
 - Since `d log K[t+1]=α d log K[t]+dz[t]`, `dY[t]/dz[s]=Y*α^(t−s)` for `s ≤ t` and zero otherwise.
-- The program checks the official result against the analytic matrix with maximum absolute error below `1e−7`; the saved `analytic_max_abs_error` retains that original-equation comparison.
+- `jacobian_method` selects the reported matrix: `analytic` (default) uses `Y*α^(t−s)`, and `sequence_jacobian` uses the official block.
+- `jacobian_check: true` runs both and requires a maximum absolute error below `1e−7`; the saved `analytic_max_abs_error` retains that comparison.
 - The general transition compares a specified technology shock `z[t]=shock*ρ^t` and scenario policy against the stationary baseline; its differences are the joint policy and technology response.
 - Run one change at a time to attribute individual shocks.
 

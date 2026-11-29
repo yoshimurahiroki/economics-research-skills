@@ -1,5 +1,6 @@
 """Runs that name the wrong estimand, model or input fail instead of exiting 0."""
 import copy
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -11,7 +12,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'skills/econ-data/scripts'))
 import equity
 import research_causal as causal
+import research_data as data
 import research_dsge as dsge
+import research_macro_extended as macro
 
 SOURCE = json.loads((ROOT / 'harness/tests/fixtures/honest_did_source.json').read_text())
 PRE = ['event_m3', 'event_m2']
@@ -99,6 +102,7 @@ class HonestNative(unittest.TestCase):
             self.assertAlmostEqual(first['lb'], 1.563, places=3)
             self.assertAlmostEqual(first['ub'], 2.143, places=3)
             self.assertEqual(result['diagnostics']['binding']['pre_event_times'], [-3, -2])
+            self.assertEqual(result['diagnostics']['terms'], PRE + POST)
             spec, path = self.spec(directory, pre_terms=PRE[::-1], post_terms=POST[::-1])
             with self.assertRaisesRegex(ValueError, 'increasing saved event times'):
                 causal.run(spec, path)
@@ -138,6 +142,66 @@ class CapexIdentity(unittest.TestCase):
         self.assertEqual(equity.value(self.spec(maintenance_capex=5, growth_capex=5))['fair_price'], 8.0)
         with self.assertRaisesRegex(ValueError, 'contradicts maintenance_capex'):
             equity.value(self.spec(capex=110, maintenance_capex=5, growth_capex=5))
+
+
+class TextColumnsKeepCountryCode(unittest.TestCase):
+    def test_na_is_a_value_in_declared_text_columns_only(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'table.csv'
+            path.write_text('country,value\nNA,1\nUS,NA\n')
+            frame = data.read_frame(path, string_columns=['country'])
+            self.assertEqual(frame['country'].tolist(), ['NA', 'US'])
+            self.assertEqual(int(frame['value'].isna().sum()), 1)
+
+
+class PanelCalendar(unittest.TestCase):
+    ROWS = {'id': ['a', 'a', 'b', 'b'], 'year': [2020, 2022, 2020, 2022]}
+
+    def panel(self, **changes):
+        import pandas as pd
+        panel = {'entity': 'id', 'time': 'year', 'balanced': True,
+                 'calendar': {'start': 2020, 'end': 2022, 'frequency': 'Y'}}
+        panel.update(changes)
+        return data.panel_balance(pd.DataFrame(self.ROWS), panel)
+
+    def test_gap_in_every_entity_is_not_balanced(self):
+        with self.assertRaisesRegex(ValueError, 'missing declared entity-time cells'):
+            self.panel()
+        result = self.panel(balanced=False)
+        self.assertFalse(result['balanced'])
+        self.assertEqual(result['periods'], ['2020', '2021', '2022'])
+        with self.assertRaisesRegex(ValueError, 'outside the declared calendar'):
+            self.panel(calendar={'start': 2020, 'end': 2021, 'frequency': 'Y'})
+
+    def test_without_calendar_the_observed_periods_decide(self):
+        import pandas as pd
+        result = data.panel_balance(pd.DataFrame(self.ROWS), {'entity': 'id', 'time': 'year', 'balanced': True})
+        self.assertEqual((result['balanced'], result['periods']), (True, [2020, 2022]))
+
+
+class OlgJacobianMethod(unittest.TestCase):
+    def spec(self, directory, **changes):
+        path = Path(directory) / 'productivity.csv'
+        text = 't,z\n' + ''.join(f'{t},{0.5 ** t}\n' for t in range(8))
+        path.write_text(text)
+        spec = {'model': 'olg',
+                'parameters': {'alpha': .33, 'beta': .96, 'delta': .08, 'household_weights': [.5, .5],
+                               'household_efficiency': [.8, 1.2], 'firm_labor_shares': [.5, .5],
+                               'firm_productivity': [.9, 1.1]},
+                'observations': {'type': 'synthetic log productivity', 'source': 'controlled inputs', 'path': 'productivity.csv',
+                                 'sha256': hashlib.sha256(text.encode()).hexdigest(), 'period_column': 't', 'value_column': 'z'},
+                'baseline': {'markup': 1.1, 'collateral_income_limit': .8, 'government_share': .1},
+                'scenario': {'markup': 1.1, 'collateral_income_limit': .8, 'government_share': .15},
+                'horizon': 4, 'technology_shock': .01}
+        spec.update(changes)
+        return spec
+
+    def test_default_runs_only_the_analytic_jacobian(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result = macro.solve(self.spec(directory), Path(directory))
+            self.assertNotIn('analytic_max_abs_error', result['sequence_space_jacobian'])
+            self.assertNotIn('sequence_jacobian', result['provenance'])
+            self.assertEqual(len(result['sequence_space_jacobian']['output_to_log_productivity']), 4)
 
 
 if __name__ == '__main__':

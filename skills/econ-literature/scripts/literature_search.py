@@ -990,6 +990,58 @@ def title_variants(key):
         yield words[0][:10]
 
 
+WP_VENUE = re.compile(r'working paper|discussion paper|ssrn|arxiv|repec|preprint|ディスカッション', re.I)
+COMMENT_TITLE = re.compile(r'^(comments?|replys?|reply|rejoinder|erratum|corrigendum)\b')
+COMMENT_SUFFIX = re.compile(r'\b(comments?|reply|rejoinder)$')
+LOOKUP_INDEXES = ('openalex', 'crossref', 'semanticscholar')
+
+
+def edition_role(row):
+    """Role of one index row: published, working_paper, comment, reply, correction or other."""
+    lead = COMMENT_TITLE.match(norm_title(row.get('title'))) or COMMENT_SUFFIX.search(norm_title(row.get('title')))
+    if lead:
+        word = lead.group(1)
+        return 'comment' if word.startswith('comment') else 'reply' if word.startswith('rep') or word == 'rejoinder' else 'correction'
+    doi = norm_doi(row.get('doi')) or ''
+    venue = row.get('venue') or ''
+    if (row.get('type') in ('working-paper', 'preprint', 'posted-content', 'report')
+            or doi.split('/')[0] in WP_PREFIXES or WP_VENUE.search(venue)):
+        return 'working_paper'
+    if row.get('type') in ('article', 'journal-article', 'proceedings-article') or (not row.get('type') and venue):
+        return 'published'
+    return 'other'
+
+
+def surname_found(author, names):
+    text = unicodedata.normalize('NFKC', author or '').strip()
+    parts = [p for p in re.split(r'[,\s]+', text) if p]
+    if not parts:
+        return False
+    surnames = [text.split(',')[0]] if ',' in text else [parts[0], parts[-1]]
+    for name in names:
+        tokens_ = norm_title(name).split()
+        for surname in surnames:
+            surname = norm_title(surname)
+            if surname and (surname in tokens_ or (not surname.isascii() and surname in norm_title(name))):
+                return True
+    return False
+
+
+def lookup_fit(row, key, args):
+    """Title (normalized, subtitle tolerated), author surname and year (+-1); None when not supplied."""
+    def heads(text):
+        return {norm_title(text), norm_title(re.split(r'[:：—–]', text or '')[0])} - {''}
+    title = bool(heads(key) & heads(row.get('title')))
+    author = None if not args.author else surname_found(args.author, row.get('authors', []))
+    year = None if args.year is None else (isinstance(row.get('year'), int) and abs(row['year'] - args.year) <= 1)
+    return title, author, year
+
+
+def published_match(row, key, args):
+    title, author, year = lookup_fit(row, key, args)
+    return edition_role(row) == 'published' and title and author is not False and year is not False
+
+
 def cmd_lookup(args):
     run = SearchRun(args)
     key = args.key.strip()
@@ -1023,29 +1075,66 @@ def cmd_lookup(args):
             if error:
                 notes.append(error)
     else:
-        for i, title in enumerate(title_variants(key)):
-            def candidates(rows_):
-                matched = [lookup_matches(row, key, args) for row in rows_]
-                # A unique complete metadata match may resolve an edition; no original reading is implied.
-                complete = [row for row in matched if set(row['match_basis']) == {'title', 'author', 'year', 'affiliation'}
-                            and identifiers(row)]
-                if len(complete) == 1:
-                    complete[0]['match_status'] = 'confirmed'
-                return matched
-            rows_, error, events = openalex_query(run, 'openalex-title', title,
-                {'filter': 'title.search:' + title, 'sort': 'cited_by_count:desc',
-                 'per-page': min(args.per_source, 200), 'select': WORK_SELECT}, f'openalex-title-{i}.json',
-                 relation='lookup', parent=run.parent, transform=candidates)
-            outcomes += [event['status'] for event in events]
-            hits += rows_
-            if error:
-                notes.append(error)
-            if rows_:
+        def mark(rows_):
+            matched = [lookup_matches(row, key, args) for row in rows_]
+            # A unique complete metadata match may resolve an edition; no original reading is implied.
+            complete = [row for row in matched if set(row['match_basis']) == {'title', 'author', 'year', 'affiliation'}
+                        and identifiers(row)]
+            if len(complete) == 1:
+                complete[0]['match_status'] = 'confirmed'
+            return matched
+
+        def finish(index, query, rows_, error, events):
+            outcomes.extend(event['status'] for event in events)
+            hits.extend(rows_)
+            found = sum(bool(published_match(row, key, args)) for row in rows_)
+            notes.append(f'index {index} "{query}": {len(rows_)} rows, {found} published matches'
+                         + (f'; {error}' if error else ''))
+            return found
+
+        # Identification asks each index in turn for the published edition; a partial title
+        # match in one index never ends the lookup.
+        done = False
+        for index in LOOKUP_INDEXES:
+            if index == 'openalex':
+                for i, title in enumerate(title_variants(key)):
+                    rows_, error, events = openalex_query(run, 'openalex-title', title,
+                        {'filter': 'title.search:' + title, 'sort': 'cited_by_count:desc',
+                         'per-page': min(args.per_source, 200), 'select': WORK_SELECT}, f'openalex-title-{i}.json',
+                         relation='lookup', parent=run.parent, transform=mark)
+                    done = finish(index, title, rows_, error, events) > 0
+                    if done:
+                        break
+            else:
+                query = ' '.join(x for x in (key, args.author) if x)
+                search = search_crossref if index == 'crossref' else search_semanticscholar
+                def operation(search=search, query=query):
+                    found, err = search(query, None, args.per_source, run.raw)
+                    return mark(found), err
+                rows_, error, events = run.call(index + '-title', query, operation,
+                                                relation='lookup', parent=run.parent)
+                done = finish(index, query, rows_, error, events) > 0
+            if done:
                 break
+        if not done:
+            notes.append('no published edition matched title, author and year (+-1) in ' + ', '.join(LOOKUP_INDEXES))
     merged = rank(merge(hits), [key] if not direct else [], args.field)
+    if not direct:
+        for row in merged:
+            row['edition_role'] = edition_role(row)
+        published = [row for row in merged if published_match(row, key, args)]
+        # Title, author and year (+-1) pick one published edition; several leave all of them provisional.
+        if len(published) == 1 and args.author and args.year is not None and not args.affiliation:
+            published[0].update(match_status='confirmed', match_basis=['title', 'author', 'year'],
+                                resolution_scope='index_metadata')
+        roles = {}
+        for row in merged:
+            roles[row['edition_role']] = roles.get(row['edition_role'], 0) + 1
+        notes.append('roles: ' + ', '.join(f'{k} {v}' for k, v in sorted(roles.items())))
     merged.sort(key=lambda r: r.get('match_status') != 'confirmed')
     notes.append('Confirmed means matching index metadata, not verification against the original edition.')
-    notes.append(f'{len(merged)} candidates; {sum(r.get("match_status") == "confirmed" for r in merged)} metadata matches')
+    identified_n = sum(r.get('match_status') == 'confirmed' for r in merged)
+    notes.append(f'{identified_n} identified by metadata; {len(merged) - identified_n} provisional candidates')
     save(run.output, merged, notes, args.limit, f'# Literature lookup: {key}\n\n')
     return 0 if any(state in ('found', 'zero') for state in outcomes) else 1
 

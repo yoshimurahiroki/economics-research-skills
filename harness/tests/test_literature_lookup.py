@@ -178,6 +178,36 @@ class LiteratureLookupTest(unittest.TestCase):
         self.assertEqual([e['status'] for e in self.events()], ['zero', 'found'])
         self.assertEqual(self.works()['works'][0]['match_status'], 'candidate')
 
+    def test_lookup_known_paper_asks_next_index_when_first_gives_partial_match(self):
+        title = 'Minimum wages and employment: a case study of the fast-food industry'
+        partial = [oa_work('W501', '10.1234/other1', title='Minimum wages and tax credits'),
+                   oa_work('W502', '10.3386/w4509', title=title, year=1993, aid='A500',
+                           primary_location={'source': {'display_name': 'NBER Working Papers'}}),
+                   oa_work('W503', '10.1234/reply', title='Reply to ' + title, year=1995),
+                   oa_work('W504', '10.1234/comment', title=title + ': Comment', year=1993)]
+        def reply(url, name):
+            if 'api.openalex.org' in url:
+                return {'results': partial}, 200
+            self.assertIn('api.crossref.org', url)
+            return {'message': {'items': [cr_work('10.5555/aer', title=title, venue='American Economic Review',
+                                                  issued={'date-parts': [[1994]]})]}}, 200
+        self.assertEqual(self.run_search(['lookup', title, '--author', 'Akira Sato', '--year', '1993'], reply), 0)
+        by_doi = {w['doi']: w for w in self.works()['works']}
+        self.assertEqual(by_doi['10.5555/aer']['match_status'], 'confirmed')
+        self.assertEqual(by_doi['10.5555/aer']['edition_role'], 'published')
+        self.assertEqual(by_doi['10.3386/w4509']['edition_role'], 'working_paper')
+        self.assertEqual(by_doi['10.3386/w4509']['match_status'], 'candidate')
+        self.assertEqual(by_doi['10.1234/reply']['edition_role'], 'reply')
+        self.assertEqual(by_doi['10.1234/comment']['edition_role'], 'comment')
+        self.assertEqual(by_doi['10.1234/comment']['match_status'], 'candidate')
+        self.assertEqual(by_doi['10.1234/other1']['match_status'], 'candidate')
+        notes = ' '.join(self.works()['notes'])
+        self.assertIn('index openalex', notes)
+        self.assertIn('index crossref', notes)
+        self.assertNotIn('index semanticscholar', notes)
+        self.assertTrue(any('api.crossref.org' in url for url, _ in self.calls))
+        self.assertIn('crossref-title', {e['route_id'] for e in self.events()})
+
     def test_fetch_retries_retain_failed_and_successful_raw_responses(self):
         class Response(io.BytesIO):
             status = 200

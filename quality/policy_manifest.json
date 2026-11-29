@@ -43,7 +43,7 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "aafc0058bb9d3f501ca1101ce139fb473cf933e97b13fd63fb0cde5ca975319d"
+      "sha256": "61a2b0d726a606ba845532c64ff95f7bfe39e5e95c5782bc546a4d3962cd5a92"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",

@@ -34,7 +34,7 @@ When a result combines heterogeneous weights, probabilities or nonlinear transfo
 
 - Before switching a backend or representation, match the complete [estimator contract](implementation-engines.md#estimator-engine-and-algorithm-selection).
 - Choose among eligible algorithms using the design's sparsity, fixed-effect structure, conditioning, precision and convergence requirements.
-- When a backend adapts options, retain the effective algorithm, precision, device, stopping rule and consequential fallback in the existing run record.
+- Run the requested algorithm, precision and device, and retain the effective settings and stopping rule in the existing run record. A backend that falls back to another algorithm, precision or device ends the run as failed; report the fallback and its message.
 - Compare those effective settings before attributing changed numerical results or runtime to the backend.
 - Establish equivalence on the actual unbalanced panel before applying a panel shortcut.
 

@@ -80,7 +80,7 @@ Derive the answer to the original question under Economic priority. For empirica
 
 Run the required derivation, estimation or calculation with the existing implementation and follow the [language and engine selection procedure](../skills/econ-data/references/implementation-engines.md#estimator-engine-and-algorithm-selection). [Empirical work](../skills/econ-data/references/empirical.md) uses the supplied data; [econ-data](../skills/econ-data/SKILL.md) owns execution. Save every candidate result or failure with its inputs, units and specification. Adopt analyses by claim and exhibit and place the adopted exhibits under A5; retain the earlier results and adoption decisions. Use the current adopted result and its definition in stage 6. Update every affected claim and exhibit reference when the adoption changes. Execute the derivation or calculation selected by Requested work; repair evident producing errors within that scope. Reuse saved results.
 
-For synchronous commands, use the exit code to determine the result. When execution returns control before it finishes, wait for completion on the same execution ID and record the exit code.
+Results come from the specified implementation. When it fails, the run ends as failed: record the command, exit code and message, locate the cause in the environment or inputs, and report it; a substitute estimator, approximation or hand-written replacement leaves the result unproduced. For synchronous commands, use the exit code to determine the result. When execution returns control before it finishes, wait for completion on the same execution ID and record the exit code.
 
 ## 4–5. Analytical solution
 

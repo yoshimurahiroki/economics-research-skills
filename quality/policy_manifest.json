@@ -19,7 +19,7 @@
     },
     "core": {
       "path": "runtime/ECONOMIST.md",
-      "sha256": "99ac3ac3ab418957427839fe2c8501119b5cb88dbf364dc9000aca72cd20b946"
+      "sha256": "1269a16d31b72ab4a98cdb33a71badc0da474b8e841d2bd06e0d697fb6ba53ab"
     },
     "dictionary": {
       "path": "quality/slop_rules.json",
@@ -163,7 +163,7 @@
     },
     "resource:data-numerical-execution": {
       "path": "skills/econ-data/references/implementation-numerics.md",
-      "sha256": "43060c1b050834885e5be2e834f6e822b89bf4b49f0dea19de4c3d84d9b92aef"
+      "sha256": "9a5c9ed133048a15b8ce4b5c9ef4d05228a98a2d62f28c1112959171f4b02424"
     },
     "resource:data-preparation": {
       "path": "skills/econ-data/references/data-preparation.md",
@@ -203,7 +203,7 @@
     },
     "resource:design-methods": {
       "path": "skills/econ-design/references/designs.md",
-      "sha256": "756345ee5f090417cbb5db4e040e093da30cf2babc9a01e3c29283bb7ced5256"
+      "sha256": "c9f292898d13a3880a119d3557394c0a235d894c800b0c7987837e42aadc1afc"
     },
     "resource:design-modeling": {
       "path": "skills/econ-design/references/modeling.md",
@@ -575,7 +575,7 @@
     },
     "resource:models-causal-did-cards": {
       "path": "skills/econ-design/references/causal-models/did.md",
-      "sha256": "7c670ea47791b4a153ba597b8b8b8923db57f7199dc9a1e0c1376b3cdd96b576"
+      "sha256": "34b93db8b9dd76cd6536e336208b54747fde56dcb7ece2395176b6cd2a7abdf9"
     },
     "resource:models-causal-extensions": {
       "path": "skills/econ-design/references/causal-models/extensions.md",
@@ -727,7 +727,7 @@
     },
     "resource:paper-workflow": {
       "path": "skills/econ-writing/references/paper-workflow.md",
-      "sha256": "fea7ba9d0ceeeca5c8460f21e6081f569452195fdf6eea2e726acc8f2ac7e9d0"
+      "sha256": "0791694dbb4683ddb161f8fe727c03a3c9ec1540b917b7d964b5ae1a71923ac3"
     },
     "resource:paragraph-schema": {
       "path": "harness/paragraph.schema.json",
@@ -1363,7 +1363,7 @@
     },
     "team": {
       "path": "runtime/TEAM.md",
-      "sha256": "302036fda9d55f89c07b9e4b6f40ba085959599238591b2735e6fbef82dfab16"
+      "sha256": "b7f22169015d58e550d09be1c643cb68e0590219c7ef5f83f6fb3715bab41cb8"
     }
   }
 }

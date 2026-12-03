@@ -134,11 +134,12 @@ def read_frame(path, *, columns=None, string_columns=None):
 
 
 R_READ_TABLE = r'''
-ers_read_table <- function(path, text_columns=character(), columns=NULL) {
+ers_read_table <- function(path, text_columns=character(), columns=NULL, col_classes=NULL) {
   ext <- tolower(tools::file_ext(path))
   if (ext == 'csv') {
-    header <- names(read.csv(path, nrows=0, check.names=FALSE))
+    header <- names(read.csv(path, nrows=1, check.names=FALSE))
     classes <- setNames(rep(NA_character_, length(header)), header)
+    if (length(col_classes)) classes[intersect(names(col_classes), header)] <- col_classes[intersect(names(col_classes), header)]
     classes[if (isTRUE(text_columns)) header else intersect(header, text_columns)] <- 'character'
     if (!is.null(columns)) {
       if (anyDuplicated(columns) || !all(columns %in% header)) stop('Invalid table columns')

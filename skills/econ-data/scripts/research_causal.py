@@ -207,8 +207,9 @@ ers_run_fixed_effects()
         result = json.loads(result_file.read_text()); native = native_file.read_bytes()
     result['effective_options']['julia_argv'] = julia_argv
     import base64
+    data_sha256 = _hash(path)
     native_result = {'format':'Julia-Serialization','sha256':hashlib.sha256(native).hexdigest(),
-        'data_path':str(path),'data_sha256':_hash(path),'runtime_version':result['versions']['Julia']}
+        'data_path':str(path),'data_sha256':data_sha256,'runtime_version':result['versions']['Julia']}
     if native_path is not None:
         research_data.sources.atomic_write(native_path,native)
         native_result['path'] = str(native_path)
@@ -217,7 +218,7 @@ ers_run_fixed_effects()
     result.update(result_format_version=1,method='fixed_effects_julia',engine='FixedEffectModels.reg',
         options=opt,native_fit=native_result,confidence_level=level,
         adopted={key:spec[key] for key in ('population','period','unit','estimand','identification','assignment','inference')},
-        provenance={'data_path':str(path),'data_sha256':_hash(path),'spec_path':str(spec_path.resolve()),
+        provenance={'data_path':str(path),'data_sha256':data_sha256,'spec_path':str(spec_path.resolve()),
             'spec_sha256':_hash(spec_path),'producer_path':str(Path(__file__).resolve()),'producer_sha256':_hash(Path(__file__))})
     result['statistics'] = {f'coefficient.{term}':{'value':value,'unit':spec['unit']} for term,value in result['coefficients'].items()}
     result['statistics']['nobs'] = {'value':result['sample']['nobs'],'unit':'observations'}
@@ -271,13 +272,33 @@ def _did_options(options, periods):
     return opt
 
 
+def _r_column_classes(frame, columns, skip):
+    """R colClasses for the numeric CSV columns, taken from the Arrow-inferred dtypes before any conversion.
+
+    Integer columns inside the 32-bit range read as integer and the rest as numeric, which is the class
+    type.convert guesses from the same text; other columns keep the R guess."""
+    import pandas as pd
+    classes = {}
+    for column in columns:
+        if column in skip: continue
+        series = frame[column]
+        if pd.api.types.is_bool_dtype(series.dtype): continue
+        if pd.api.types.is_integer_dtype(series.dtype):
+            low, high = series.min(), series.max()
+            if pd.isna(low): continue
+            classes[column] = 'integer' if -2147483647 <= low and high <= 2147483647 else 'numeric'
+        elif pd.api.types.is_float_dtype(series.dtype):
+            classes[column] = 'numeric'
+    return classes
+
+
 def _did_coverage(data, options):
     entity, time, cohort = (options[k] for k in ('entity', 'time', 'cohort'))
     return [{'group':int(g), 'time':int(t), 'units':int(n)}
             for (g,t),n in data.groupby([cohort,time])[entity].nunique().items()]
 
 
-def _staggered_did(spec, data, data_path):
+def _staggered_did(spec, data, data_path, excluded_ids=(), column_classes=None):
     """Call did with the adopted options and serialize its fitted objects."""
     import numpy as np
     import research_data
@@ -379,9 +400,11 @@ fixed_event_window <- isTRUE(agg_args$fixed_event_window)
 agg_args$fixed_event_window <- NULL
 if (!updated_aggregation_rules && agg_args$type == 'group' && isTRUE(agg_args$min_e > 0))
   stop('Positive group min_e requires did >= 2.5.1.906; this did version does not apply that aggregation window')
-d <- ers_read_table(args[1], text_columns=s$id)
-if(!is.null(s$input_ids)) d <- d[as.character(d[[s$id]]) %in% s$input_ids,,drop=FALSE]
 unit <- o$entity; tm <- o$time; gn <- o$cohort
+used_columns <- unique(as.character(c(s$id, s$outcome, unlist(s$regressors), unit, tm, gn,
+  o$weightsname, unlist(o$clustervars))))
+d <- ers_read_table(args[1], text_columns=s$id, columns=used_columns, col_classes=unlist(s$column_classes))
+if(length(s$excluded_ids)) d <- d[!as.character(d[[s$id]]) %in% s$excluded_ids,,drop=FALSE]
 original_unit <- as.character(d[[unit]])
 d[[unit]] <- match(original_unit, unique(original_unit))
 call_args <- list(yname=s$outcome, tname=tm, idname=unit, gname=gn,
@@ -420,7 +443,11 @@ requested_band <- if(!is.null(o$aggregation$cband)) o$aggregation$cband else cal
 if (isTRUE(requested_band) && e$type != 'simple' && !isTRUE(ep$cband)) stop('did did not retain the requested aggregate simultaneous band')
 pd <- as.data.frame(ap$data)
 if (!all(c(unit,tm) %in% names(pd))) stop('did did not retain the entity-time sample mapping')
-row_index <- match(paste(pd[[unit]],pd[[tm]],sep=':'), paste(d[[unit]],d[[tm]],sep=':'))
+# Exact numeric entity-time key: unit is the integer recode and time is a validated
+# consecutive integer code, so unit*K+(time-min) is unique and replaces string pastes.
+tm_min <- min(as.numeric(d[[tm]])); tm_span <- diff(range(as.numeric(d[[tm]]))) + 1
+row_key <- function(x) as.numeric(x[[unit]]) * tm_span + (as.numeric(x[[tm]]) - tm_min)
+row_index <- match(row_key(pd), row_key(d))
 if (anyNA(row_index)) stop('did sample mapping failed')
 fitted <- d[row_index,,drop=FALSE]
 if(!isTRUE(all.equal(pd[[s$outcome]], fitted[[s$outcome]],check.attributes=FALSE))) stop('did sample mapping changed outcomes')
@@ -465,39 +492,78 @@ cell_role <- function(g,t) {
   else if (t >= g-ap$anticipation) 'anticipation'
   else 'pre_diagnostic'
 }
+# Row membership is saved once as arrays aligned with the Python-side
+# sample.included_ids (d order); did's own row order is recovered by fit_order.
+# Each cell's sample, treated, control and weight vectors are recomputed from
+# those arrays by the saved membership rule. A cell whose vectors differ from
+# the rule's output keeps its own lists, so every vector stays recoverable.
+keep_d <- which(tabulate(row_index, nrow(d)) > 0L)
+fit_order <- match(row_index, keep_d)
+fit_order_identity <- identical(fit_order, seq_along(fit_order))
+time_f <- fitted[[tm]]; cohort_f <- fitted[[gn]]
+raw_f <- if(is.null(o$weightsname)) rep(1,nrow(fitted)) else fitted[[o$weightsname]]
+sampling_array_needed <- !is.null(o$weightsname) || !all(official_weights == 1)
+official_f <- if(sampling_array_needed) official_weights else rep(1,nrow(fitted))
+cell_units <- vector('list', length(a$att))
 cells <- lapply(seq_along(a$att), function(j) {
   g <- a$group[j]; t <- a$t[j]
   base <- if(ap$base_period == 'universal' || t >= g) max(grid[grid < g-ap$anticipation]) else grid[match(t,grid)-1L]
-  target <- fitted[[gn]] == g
+  target <- cohort_f == g
   control <- pd[[gn]] == 0 | is.infinite(pd[[gn]])
-  if(ap$control_group == 'notyettreated') control <- control | (fitted[[gn]] > max(t,base)+ap$anticipation & fitted[[gn]] != g)
-  take <- fitted[[tm]] %in% c(base,t) & (target | control)
-  rows <- fitted[take,,drop=FALSE]
-  raw_sampling <- if(is.null(o$weightsname)) rep(1,nrow(rows)) else rows[[o$weightsname]]
-  sampling <- official_weights[take]
+  if(ap$control_group == 'notyettreated') control <- control | (cohort_f > max(t,base)+ap$anticipation & cohort_f != g)
+  idx <- which(time_f %in% c(base,t) & (target | control))
+  raw_sampling <- if(is.null(o$weightsname)) rep(1,length(idx)) else raw_f[idx]
+  sampling <- official_weights[idx]
   weight_period <- if((ap$panel && !identical(o$fix_weights,'varying')) || isTRUE(o$fix_weights %in% c('first_period','base_period'))) {
     if(identical(o$fix_weights,'first_period')) min(grid)
     else if(identical(o$fix_weights,'base_period')) max(grid[grid < g-ap$anticipation])
     else min(base,t)
   } else NULL
   if (!is.null(weight_period)) {
-    weight_rows <- fitted[fitted[[tm]] == weight_period,,drop=FALSE]
-    weight_index <- match(rows[[unit]], weight_rows[[unit]])
-    raw_sampling <- if(is.null(o$weightsname)) rep(1,nrow(rows)) else weight_rows[[o$weightsname]][weight_index]
-    sampling <- official_weights[fitted[[tm]] == weight_period][weight_index]
-    present <- rows[[unit]] %in% weight_rows[[unit]]
-    rows <- rows[present,,drop=FALSE]; sampling <- sampling[present]; raw_sampling <- raw_sampling[present]
+    weight_idx <- which(time_f == weight_period)
+    weight_index <- match(fitted[[unit]][idx], fitted[[unit]][weight_idx])
+    raw_sampling <- if(is.null(o$weightsname)) rep(1,length(idx)) else raw_f[weight_idx][weight_index]
+    sampling <- official_weights[weight_idx][weight_index]
+    present <- fitted[[unit]][idx] %in% fitted[[unit]][weight_idx]
+    idx <- idx[present]; sampling <- sampling[present]; raw_sampling <- raw_sampling[present]
   }
-  list(group=g,time=t,event_time=t-g,base_period=base,role=cell_role(g,t),
+  treated_pos <- idx[cohort_f[idx] == g]
+  cell_units[[j]] <<- unique(fitted[[unit]][treated_pos])
+  # Membership rule evaluated on the saved arrays only.
+  rule_control <- cohort_f == 0
+  if(ap$control_group == 'notyettreated') rule_control <- rule_control | (cohort_f > max(t,base)+ap$anticipation & cohort_f != g)
+  rule_idx <- which(time_f %in% c(base,t) & (cohort_f == g | rule_control))
+  members_ok <- identical(idx, rule_idx)
+  weights_ok <- members_ok && identical(as.numeric(sampling), as.numeric(official_f[idx])) &&
+    identical(as.numeric(raw_sampling), as.numeric(raw_f[idx]))
+  cell <- list(group=g,time=t,event_time=t-g,base_period=base,role=cell_role(g,t),
     estimate=a$att[j],se=a$se[j],critical_value=as.numeric(a$c),
     ci_low=a$att[j]-as.numeric(a$c)*a$se[j],ci_high=a$att[j]+as.numeric(a$c)*a$se[j],
     pointwise_ci_low=a$att[j]-qnorm(1-ap$alp/2)*a$se[j],
     pointwise_ci_high=a$att[j]+qnorm(1-ap$alp/2)*a$se[j],
-    sample_ids=I(as.character(rows[[s$id]])),
-    treated_ids=I(as.character(rows[[s$id]][rows[[gn]]==g])),
-    control_ids=I(as.character(rows[[s$id]][rows[[gn]]!=g])),
-    sampling_weights=I(sampling),raw_sampling_weights=I(raw_sampling),sampling_weight_period=weight_period)
+    n_sample=length(idx),n_treated=length(treated_pos),n_control=length(idx)-length(treated_pos),
+    n_units_treated=length(cell_units[[j]]))
+  if(!members_ok) cell <- c(cell, list(sample_ids=I(as.character(fitted[[s$id]][idx])),
+    treated_ids=I(as.character(fitted[[s$id]][treated_pos])),
+    control_ids=I(as.character(fitted[[s$id]][idx[cohort_f[idx] != g]]))))
+  if(!weights_ok) cell <- c(cell, list(sampling_weights=I(sampling),raw_sampling_weights=I(raw_sampling)))
+  c(cell, list(sampling_weight_period=weight_period))
 })
+membership <- Filter(Negate(is.null), list(
+  row_time=I(d[[tm]][keep_d]), row_cohort=I(d[[gn]][keep_d]),
+  row_raw_weight=if(!is.null(o$weightsname)) I(d[[o$weightsname]][keep_d]) else NULL,
+  row_sampling_weight=if(sampling_array_needed) I(replace(numeric(length(keep_d)), fit_order, official_weights)) else NULL,
+  fit_order=if(fit_order_identity) NULL else I(fit_order),
+  rule=paste0(
+    'Arrays are aligned with sample.included_ids; fit_order (1-based positions in sample.included_ids, absent when did keeps that order) ',
+    'maps did row i to sample row fit_order[i]. With time_f=row_time[fit_order], cohort_f=row_cohort[fit_order] and the weights likewise, ',
+    'a cell (group g, time t, base_period b) has sample rows time_f in {b,t} with (cohort_f==g or cohort_f==0 or, for ',
+    'control_group notyettreated, cohort_f > max(t,b)+anticipation and cohort_f != g); treated rows are sample rows with cohort_f==g, ',
+    'control rows the others; sample_ids, treated_ids and control_ids list included_ids[fit_order] over those rows in did order. ',
+    'sampling_weights are row_sampling_weight[fit_order] and raw_sampling_weights row_raw_weight[fit_order] over the sample rows ',
+    '(1 where the array is absent). A cell that lists sample_ids, treated_ids, control_ids, sampling_weights or raw_sampling_weights ',
+    'holds lists that differ from the rule output, and those lists apply to that cell. An aggregation component pools the treated rows ',
+    'of its cells (cohorts and times), and treated_units counts the distinct entities among them.')))
 
 component_support <- is.finite(aggregation_fit$att)
 balance_rule <- NULL
@@ -525,10 +591,9 @@ components <- lapply(seq_along(e$egt), function(k) {
   if (e$type == 'group' && isTRUE(is.finite(agg_args$max_e))) keep <- keep & a$t <= a$group+agg_args$max_e
   keep <- which(keep & component_support)
   weights <- mass[keep] / sum(mass[keep])
-  ids <- unique(unlist(lapply(cells[keep], function(x) x$treated_ids), use.names=FALSE))
   list(index=z,cohorts=I(as.numeric(a$group[keep])),times=I(as.numeric(a$t[keep])),
-    weights=I(weights),treated_sample_ids=I(ids),
-    treated_units=length(unique(d[[unit]][match(ids,d[[s$id]])])),
+    weights=I(weights),
+    treated_units=length(unique(unlist(cell_units[keep], use.names=FALSE))),
     estimate=e$att.egt[k],se=e$se.egt[k],
     ci_low=e$att.egt[k]-e$crit.val.egt*e$se.egt[k],
     ci_high=e$att.egt[k]+e$crit.val.egt*e$se.egt[k],
@@ -553,14 +618,15 @@ obj <- list(r_version=as.character(getRversion()), did_version=as.character(did_
   event_times=e$egt,coef=c(e$overall.att,e$att.egt),engine_se=c(e$overall.se,e$se.egt),
   critical_values=c(qnorm(1-ep$alp/2),rep(e$crit.val.egt,length(e$egt))),
   cov=vv,group_cov=gv,groups=a$group,times=a$t,att=a$att,group_se=a$se,n=a$n,
-  fitted_ids=I(as.character(fitted[[s$id]])),components=components,cells=cells,seed=o$seed,
+  removed_ids=I(as.character(d[[s$id]])[tabulate(row_index, nrow(d)) == 0L]),
+  membership=membership,components=components,cells=cells,seed=o$seed,
   pretreatment_test=list(statistic=a$W,p_value=a$Wpval),
   influence_unit_ids=I(rownames(a$inffunc)))
 write_json(obj,args[3],auto_unbox=TRUE,digits=16,na='null',null='null')
 '''
     with tempfile.TemporaryDirectory(prefix='causal-did-') as tmp:
         tmp = Path(tmp)
-        (tmp / 'spec.json').write_text(json.dumps({**spec,'input_ids':data[spec['id']].astype(str).tolist()}), encoding='utf-8')
+        (tmp / 'spec.json').write_text(json.dumps({**spec,'excluded_ids':list(excluded_ids),'column_classes':column_classes or {}}), encoding='utf-8')
         proc = subprocess.run([*research_data.companion_command('r'), '-', str(data_path),
                                str(tmp / 'spec.json'), str(tmp / 'result.json')],
                               input=rcode, text=True, env=os.environ.copy())
@@ -603,10 +669,11 @@ def _rct_design(spec, spec_path):
         result = json.loads((staged/'result.json').read_text(encoding='utf-8'))
     if any(_hash(p) != digest for p, digest in producing_hashes.items()):
         raise ArithmeticError('RCT inputs or producing code changed during execution; retain one complete input revision')
-    result['provenance'] = {'data_path':str(path), 'data_sha256':_hash(path),
-        'spec_path':str(spec_path.resolve()), 'spec_sha256':_hash(spec_path),
-        'producer_path':str(Path(__file__).resolve()), 'producer_sha256':_hash(Path(__file__).resolve()),
-        'helper_path':str(helper), 'helper_sha256':_hash(helper)}
+    # The check above re-read every producing file after the run; its digests equal the first ones.
+    result['provenance'] = {'data_path':str(path), 'data_sha256':producing_hashes[path],
+        'spec_path':str(spec_path.resolve()), 'spec_sha256':producing_hashes[spec_path.resolve()],
+        'producer_path':str(Path(__file__).resolve()), 'producer_sha256':producing_hashes[Path(__file__).resolve()],
+        'helper_path':str(helper), 'helper_sha256':producing_hashes[helper]}
     if assignment_path is not None:
         result['provenance'].update(assignment_path=str(assignment_path), assignment_sha256=_hash(assignment_path))
     result['native_fit']['sha256'] = hashlib.sha256(base64.b64decode(result['native_fit']['data'])).hexdigest()
@@ -912,7 +979,14 @@ def _official_r(spec, spec_path):
         r_input = path
         if saved_input:
             r_input = tmp/'source.json'
-            r_input.write_text(json.dumps(source),encoding='utf-8')
+            # HonestDiD reads only these saved fields; the other post-estimation methods read the whole source.
+            r_source = source
+            if method == 'honest_did':
+                r_source = {key:source[key] for key in ('coefficients','covariance','covariance_kind') if key in source}
+                for key,inner in (('display','rows'),('sample','included_ids')):
+                    if isinstance(source.get(key),dict) and inner in source[key]:
+                        r_source[key] = {inner:source[key][inner]}
+            r_input.write_text(json.dumps(r_source),encoding='utf-8')
         plot_stage = tmp/('official_plot'+official_plot_path.suffix.lower()) if official_plot_path is not None else None
         proc = subprocess.run([*research_data.companion_command('r'),'-',str(tmp/'spec.json'),str(r_input),package,function,str(tmp/'result.json'),
                                str(evaluation_path) if evaluation_path is not None else '',str(plot_stage) if plot_stage is not None else ''],
@@ -3499,7 +3573,8 @@ def run(spec, spec_path):
     import pandas as pd
     import scipy
     import statsmodels
-    import statsmodels.api as sm
+    if method != 'staggered_did':
+        import statsmodels.api as sm
     opt = spec['options']
     required = ({'score','n_folds','seed','learners'} | ({'treatment'} if method in DML_TREATMENT_METHODS else set())
         | {'dml_did':{'outcome_pre'},'dml_ssm':{'selection'},'dml_qte':{'quantiles'},
@@ -3634,12 +3709,13 @@ def run(spec, spec_path):
     if method == 'dml_did': numeric.append(opt['outcome_pre'])
     if method == 'dml_ssm': numeric.append(opt['selection'])
     if method in ('dml_irm','dml_apo') and isinstance(opt.get('weights'),str): numeric.append(opt['weights'])
+    csv_classes = _r_column_classes(df, columns, {spec['id']}) if method == 'staggered_did' and p.suffix.lower() == '.csv' else None
     for c in numeric: df[c] = pd.to_numeric(df[c], errors='raise').astype(float)
     complete_columns = [c for c in numeric if method != 'dml_ssm' or c != spec['outcome']]
     selected = np.isfinite(df[complete_columns].to_numpy(dtype=float)).all(axis=1)
     if method == 'dml_ssm':
         selected &= df[opt['selection']].eq(0) | np.isfinite(df[spec['outcome']].to_numpy())
-    for c in set(columns)-set(numeric): selected &= df[c].notna() & df[c].astype('string').str.strip().ne('').fillna(False)
+    for c in set(columns)-set(numeric)-{spec['id']}: selected &= df[c].notna() & df[c].astype('string').str.strip().ne('').fillna(False)
     excluded = df.loc[~selected,spec['id']].astype(str).tolist()
     d = df.loc[selected].copy()
     outside=[]; training=[]; initial_lags=[]
@@ -3649,8 +3725,15 @@ def run(spec, spec_path):
         local=(d[running]>=cutoff-bandwidth)&(d[running]<=cutoff+bandwidth)
         outside=d.loc[~local,spec['id']].astype(str).tolist(); d=d.loc[local].copy()
     if len(d)<4: raise ValueError('at least four complete observations required')
-    X = None if method in DML_METHODS else sm.add_constant(d[spec['regressors']],has_constant='add')
-    if X is not None and (np.linalg.matrix_rank(X.to_numpy()) != X.shape[1] or len(d)<=X.shape[1]): raise ValueError('design must have full rank and residual degrees of freedom')
+    if method == 'staggered_did':
+        # The DiD engine owns estimation; only the full-rank check on the constant-plus-regressor design remains here.
+        design = np.column_stack([np.ones(len(d)), d[spec['regressors']].to_numpy(dtype=float)])
+        if np.linalg.matrix_rank(design) != design.shape[1] or len(d)<=design.shape[1]: raise ValueError('design must have full rank and residual degrees of freedom')
+        del design
+        X = None
+    else:
+        X = None if method in DML_METHODS else sm.add_constant(d[spec['regressors']],has_constant='add')
+        if X is not None and (np.linalg.matrix_rank(X.to_numpy()) != X.shape[1] or len(d)<=X.shape[1]): raise ValueError('design must have full rank and residual degrees of freedom')
     groups = None
     if inf['type']=='cluster' and method not in DML_METHODS:
         groups = d[inf['cluster']]
@@ -3725,8 +3808,8 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
             'rmse':values['rmse'],'iterations':values['iterations'],
             'treated_units':int(values['treated']),'control_units':int(values['controls'])}
     elif method == 'staggered_did':
-        from scipy.stats import norm
-        did_values = _staggered_did(spec, d, p)
+        from scipy.special import ndtr, ndtri
+        did_values = _staggered_did(spec, d, p, excluded, csv_classes)
         values = did_values
         versions.update(R=values['r_version'], did=values['did_version'], DRDID=values['drdid_version'])
         effective = values['att_gt_options']; aggregation = values['aggregate_options']
@@ -3747,9 +3830,9 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
         critical = np.atleast_1d(values['critical_values']).astype(float)[keep]
         if not aggregation['bstrap'] and not np.allclose(se.to_numpy(),np.sqrt(np.diag(covariance)),rtol=1e-7,atol=1e-9):
             raise ArithmeticError('DID analytical covariance does not match official standard errors')
-        pv = pd.Series(2*norm.sf(np.abs(coef/se)),index=names)
+        pv = pd.Series(2*np.asarray(ndtr(-np.abs(coef/se))),index=names)
         ci = pd.DataFrame({0:coef-critical*se,1:coef+critical*se})
-        pointwise = norm.ppf(1-aggregation['alp']/2)
+        pointwise = ndtri(1-aggregation['alp']/2)
         interval_families = {'pointwise':{name:[float(value-pointwise*error),float(value+pointwise*error)]
                                           for name,value,error in zip(names,vals,errors)}}
         if aggregation['cband'] and aggregation['type'] != 'simple':
@@ -3758,11 +3841,10 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
         confidence_level = 1-aggregation['alp']
         reference = 'normal pointwise tests with official multiplier-bootstrap standard errors' if aggregation['bstrap'] else 'normal'
         engine = 'R did::att_gt + did::aggte'; fit_n = int(values['n'])
-        retained = set(values['fitted_ids'])
-        removed = d.loc[~d[spec['id']].isin(retained),spec['id']].astype(str).tolist()
+        removed = values['removed_ids']
         outside = removed if not (d[opt['cohort']] == 0).any() else []
         input_coverage = _did_coverage(df, opt)
-        eligible_coverage = _did_coverage(d, opt)
+        eligible_coverage = _did_coverage(d, opt) if excluded else deepcopy(input_coverage)
         # Baker et al. (2026), Sections 5.2 and 5.2.2: report omitted
         # cohorts, missing baselines and omitted post-treatment cells.
         times = sorted(d[opt['time']].unique())
@@ -3772,12 +3854,13 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
         omitted_cells = [{'group':int(g),'time':int(t)}
                          for g in groups for t in times if t >= g and (g,t) not in identified]
         omitted_cohorts = [int(g) for g in groups if not any(h == g for h,_ in identified)]
-        d = d.loc[d[spec['id']].isin(retained)].copy()
+        if removed:
+            d = d.loc[~d[spec['id']].isin(set(removed))].copy()
         diagnostics = {'control_group':opt['control_group'],'score':effective['est_method'],
             'aggregation':aggregation['type'],'base_period':effective['base_period'],
             'group_time':{'group':values['groups'],'time':values['times'],'att':values['att'],
                           'standard_errors':values['group_se'],'covariance':values['group_cov'],
-                          'cells':values['cells']},
+                          'cells':values['cells'],'membership':values['membership']},
             'units':fit_n,'bootstrap':effective['bstrap'],'anticipation':effective['anticipation'],
             'effective_options':{'att_gt':effective,'aggte':aggregation},
             'official_interfaces':values['signatures'],'aggregation_components':values['components'],
@@ -3785,7 +3868,7 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
             'omitted_cells':omitted_cells,'omitted_cohorts':omitted_cohorts,
             'interval_families':interval_families,
             'population_coverage':{'input':input_coverage,'eligible':eligible_coverage,
-                                   'fitted':_did_coverage(d,opt),
+                                   'fitted':_did_coverage(d,opt) if removed else deepcopy(eligible_coverage),
                                    'observation_design':'continuing_unit_panel' if effective['panel'] else
                                    'unbalanced_panel' if opt.get('panel',True) else 'repeated_cross_section'},
             'runtime':values['runtime'],'seed':values['seed']}

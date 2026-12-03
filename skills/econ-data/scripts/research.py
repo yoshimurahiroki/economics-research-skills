@@ -685,7 +685,7 @@ def main(argv=None):
             protected.add((record_path.parent / construction['table']['path']).resolve())
             if args.output.resolve() in protected:
                 raise ValueError('output must differ from the constructed analysis table')
-        serialized = json.dumps(result, indent=2, allow_nan=False) + "\n"
+        serialized = json.dumps(result, allow_nan=False, separators=(",", ":")) + "\n"
         temp_path = None
         try:
             with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=args.output.parent,

@@ -947,7 +947,7 @@
     },
     "resource:research-causal": {
       "path": "skills/econ-data/scripts/research_causal.py",
-      "sha256": "543d5c732957d5712e35239b5290e763b95cca5e91518daea5d2dbb1699ea153"
+      "sha256": "3cddb84355261790386deb58ea91ccc4270b21530ffe727badb519e7c2852796"
     },
     "resource:research-causal-dependencies": {
       "path": "skills/econ-data/scripts/requirements-causal.txt",
@@ -955,7 +955,7 @@
     },
     "resource:research-causal-r": {
       "path": "skills/econ-data/scripts/research_causal.R",
-      "sha256": "cf09aed8b404c9df59c9baef34e83a23fc559117eecc32ca450a82117eef093f"
+      "sha256": "8f7444f2cbea8b627d6f2f4971ba5c93522a80586cf91d396a8debd26b34bdf9"
     },
     "resource:research-causal-r-dependencies": {
       "path": "skills/econ-data/scripts/requirements-causal-r.json",
@@ -983,7 +983,7 @@
     },
     "resource:research-data": {
       "path": "skills/econ-data/scripts/research_data.py",
-      "sha256": "691ee01424bb9a6db4b6f8c46c8e7dca9c29c813a5a539d321f86c90b9155996"
+      "sha256": "2f4a4b63f248cbb841de4a4da11aefb2213240881e867ad41a813176c36b87b4"
     },
     "resource:research-data-guide": {
       "path": "skills/econ-data/references/research-data.md",
@@ -1015,7 +1015,7 @@
     },
     "resource:research-estimator": {
       "path": "skills/econ-data/scripts/research.py",
-      "sha256": "afb4696cdd1f0fff812104d8e9c22b8a1497b0495e24f9d87d6c60f83644d55c"
+      "sha256": "c934a64700ef85bb355d08874df40da193dc5429473e8ac11ca5997bd9c625d0"
     },
     "resource:research-evidence": {
       "path": "harness/research_evidence.py",
@@ -1095,7 +1095,7 @@
     },
     "resource:result-artifacts": {
       "path": "skills/econ-writing/references/result-artifacts.md",
-      "sha256": "ff687688386596bd333f271b4697fea9e7887d244868de5ebefae0f0a942b318"
+      "sha256": "40a880570aa19aa69c7b74a92e92ce759faa8122761b44d7e463c81b7e3376b9"
     },
     "resource:review-code": {
       "path": "skills/econ-review/references/code.md",

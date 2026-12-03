@@ -217,7 +217,7 @@ Completion is the projected draft and its `ers-scalar-trace-v1` record: source i
 - A common-sample comparison names that adopted sample; model-specific samples retain their separate definitions.
 - Event-study rows retain `event_time`, role and saved interval endpoints. Preserve null endpoints at a reference period.
 - Existing `diagnostics.group_time.cells` also projects directly to ATT(g,t) and cohort event displays; each saved cell keeps its value, endpoints, calendar time, event time, base and role.
-- Individual sample IDs and weights stay in the original result.
+- Individual sample IDs and weights stay in the original result. For `staggered_did` the original result saves row membership once, in `diagnostics.group_time.membership`: `row_time`, `row_cohort` and, for weighted samples (some sampling weight away from 1), `row_raw_weight` and `row_sampling_weight`, each aligned with `sample.included_ids`, plus `fit_order` (did's row order, stored when did reorders the `included_ids` rows) and a `rule` string that derives each cell's sample, treated and control sets and weights from those arrays, `time`, `group` and `base_period`. Each cell carries the counts `n_sample`, `n_treated`, `n_control` and `n_units_treated`. A cell that lists its own `sample_ids`, `treated_ids`, `control_ids`, `sampling_weights` or `raw_sampling_weights` holds its exact vectors, and those lists override the rule for that cell.
 - The saved `interval_type` / `ci_kind`, `confidence_level` and `reference_event_time` / `reference_time` travel into the display.
 - RDD, IV, heterogeneity, sensitivity and counterfactual blocks use their producer's saved coordinates and named estimates through the same interface.
 

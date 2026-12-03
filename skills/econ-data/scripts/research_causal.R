@@ -1253,6 +1253,7 @@ if(!is.null(estimates)) rows <- estimates
 # Retain the native package result for subsequent official post-estimation.
 native_record <- list(fit=fit,data=d,ids=ids)
 if(method=='bunching') native_record$ids <- diagnostics$input_ids
+if(method=='honest_did') native_record$ids <- character()
 if(method=='marginaleffects') native_record <- list(fit=fit_source,data=model_data,ids=model_ids)
 if(method=='iv_ar_robust') native_record$stages <- stage_fit
 native <- serialize(native_record,NULL,version=3)

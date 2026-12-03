@@ -23,42 +23,79 @@ from scipy.linalg import expm
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import research_data
+from research_common import official_package, script_sha256
 from research_numerics import finite_jacobian, write_json
 
 
-def official_package(name, version, revision, *, raw_direct_url=False):
-    """Record the adopted source revision of the installed distribution used for execution."""
-    import importlib.metadata
-    import subprocess
-    from urllib.parse import unquote, urlparse
-    distribution = importlib.metadata.distribution(name)
-    direct = distribution.read_text('direct_url.json')
-    source = json.loads(direct) if direct else {}
-    actual = source.get('vcs_info', {}).get('commit_id')
-    if source.get('url', '').startswith('file:'):
-        directory = Path(unquote(urlparse(source['url']).path))
-        check = subprocess.run(['git', '-C', str(directory), 'rev-parse', 'HEAD'],
-                               capture_output=True, text=True)
-        actual = check.stdout.strip() if check.returncode == 0 else None
-    if distribution.version != version or actual != revision:
-        raise ValueError(f'{name} {version} at official revision {revision} is required')
-    return {'package': name, 'version': distribution.version, 'source_revision': actual,
-            'direct_url': direct if raw_direct_url else source}
+class _Native(dict):
+    """A frame or series already converted by native_json; later passes keep it unchanged."""
+
+
+def _native_floats(values):
+    """Python floats with NaN as None; infinities raise."""
+    missing = np.isnan(values)
+    if np.isinf(values).any():
+        raise ArithmeticError('native result contains an infinite value')
+    converted = values.astype(object)
+    converted[missing] = None
+    return converted
+
+
+def _native_values(array):
+    """native_json(array.tolist()) for a numeric array, computed per array instead of per cell."""
+    dtype = array.dtype
+    if dtype.kind == 'f' and dtype.itemsize <= 8:
+        return _native_floats(array).tolist()
+    if dtype.kind in 'iub':
+        return array.tolist()
+    return native_json(array.tolist())
+
+
+def _native_cells(values):
+    return [v if type(v) is str else native_json(v) for v in values]
+
+
+def _native_frame_data(frame):
+    array = frame.to_numpy()
+    if array.dtype != object or array.ndim != 2 or array.shape[1] == 0:
+        return _native_values(array)
+    columns = []
+    for j, dtype in enumerate(frame.dtypes):
+        column = array[:, j]
+        if isinstance(dtype, np.dtype) and dtype.kind == 'f' and dtype.itemsize <= 8:
+            columns.append(_native_floats(column.astype(float)).tolist())
+        elif isinstance(dtype, np.dtype) and dtype.kind in 'iub':
+            columns.append(column.tolist())
+        else:
+            columns.append(_native_cells(column.tolist()))
+    return [list(row) for row in zip(*columns)]
+
+
+def _native_axis(axis):
+    import pandas as pd
+    if not isinstance(axis, pd.MultiIndex) and isinstance(axis.dtype, np.dtype) and axis.dtype.kind in 'fiub':
+        return _native_values(axis.to_numpy())
+    return native_json(axis.tolist())
 
 
 def native_json(value):
     """Retain native coordinates and missing observations in the common JSON result."""
     import pandas as pd
+    if isinstance(value, _Native):
+        return value
     if isinstance(value, pd.DataFrame):
-        return {'kind': 'dataframe', 'index_names': list(value.index.names),
-                'index': native_json(value.index.tolist()), 'columns': native_json(value.columns.tolist()),
-                'data': native_json(value.to_numpy().tolist())}
+        return _Native({'kind': 'dataframe', 'index_names': list(value.index.names),
+                'index': _native_axis(value.index), 'columns': native_json(value.columns.tolist()),
+                'data': _native_frame_data(value)})
     if isinstance(value, pd.Series):
-        return {'kind': 'series', 'index_names': list(value.index.names),
-                'index': native_json(value.index.tolist()), 'name': native_json(value.name),
-                'data': native_json(value.tolist())}
+        data = (_native_values(value.to_numpy()) if isinstance(value.dtype, np.dtype) and value.dtype.kind in 'fiub'
+                else native_json(value.tolist()))
+        return _Native({'kind': 'series', 'index_names': list(value.index.names),
+                'index': _native_axis(value.index), 'name': native_json(value.name), 'data': data})
     if isinstance(value, dict):
         return {str(k): native_json(v) for k, v in value.items()}
+    if isinstance(value, np.ndarray) and value.ndim and value.dtype.kind in 'fiub':
+        return _native_values(value)
     if isinstance(value, (list, tuple, np.ndarray)):
         return [native_json(v) for v in value]
     if isinstance(value, np.generic):
@@ -136,13 +173,33 @@ def respy_callbacks(config, base, observed):
     return calculate, resolve(config.get('replace_nans')), apply(calculate), source
 
 
-def respy_welfare(frame, config, method, horizon):
-    """Aggregate chosen native flow utilities for the adopted initial population."""
-    if method == 'one_step_ahead':
-        raise ValueError('lifecycle welfare requires n-step simulation')
-    discounting = config['discounting']
-    if discounting not in ('exponential', 'quasi_hyperbolic_initial_self'):
-        raise ValueError('welfare.discounting must name exponential or quasi_hyperbolic_initial_self')
+def _welfare_individuals(frame, horizon, discounting):
+    """Discounted chosen flow utility per individual; the per-person loop reports any invalid panel."""
+    import pandas as pd
+    columns = {c[len('Flow_Utility_'):].lower(): c for c in frame.columns if c.startswith('Flow_Utility_')}
+    identifiers = frame.index.get_level_values('Identifier').to_numpy()
+    codes, names = None, []
+    if all(c in frame.columns for c in ('Choice', 'Discount_Rate', 'Present_Bias')):
+        codes, labels = pd.factorize(frame['Choice'])
+        names = [str(label).lower() for label in labels]
+    if (codes is not None and len(frame) and horizon > 0 and len(frame) % horizon == 0 and identifiers.dtype.kind in 'iu'
+            and (codes >= 0).all() and all(name in columns for name in names)):
+        count = len(frame)//horizon
+        blocks = identifiers.reshape(count, horizon)
+        periods = frame.index.get_level_values('Period').to_numpy().reshape(count, horizon)
+        delta = frame['Discount_Rate'].to_numpy(dtype=float).reshape(count, horizon)
+        present_bias = frame['Present_Bias'].to_numpy(dtype=float).reshape(count, horizon)
+        if ((blocks == blocks[:, :1]).all() and (np.diff(blocks[:, 0]) > 0).all()
+                and (periods == np.arange(horizon)).all()
+                and (delta == delta[:, :1]).all() and (present_bias == present_bias[:, :1]).all()
+                and (discounting != 'exponential' or (present_bias[:, 0] == 1).all())):
+            utilities = np.column_stack([frame[columns[name]].to_numpy(dtype=float) for name in names])
+            flows = utilities[np.arange(len(frame)), codes].reshape(count, horizon)
+            factors = delta[:, :1] ** periods
+            if discounting == 'quasi_hyperbolic_initial_self':
+                factors[:, 1:] *= present_bias[:, :1]
+            return [{'identifier': int(identifier), 'discounted_utility': float(factor @ flow)}
+                    for identifier, factor, flow in zip(blocks[:, 0], factors, flows)]
     rows = []
     for identifier, panel in frame.groupby(level='Identifier', sort=True):
         periods = panel.index.get_level_values('Period').to_numpy()
@@ -160,6 +217,17 @@ def respy_welfare(frame, config, method, horizon):
         if discounting == 'quasi_hyperbolic_initial_self':
             factors[periods > 0] *= present_bias[0]
         rows.append({'identifier': int(identifier), 'discounted_utility': float(factors @ flows)})
+    return rows
+
+
+def respy_welfare(frame, config, method, horizon):
+    """Aggregate chosen native flow utilities for the adopted initial population."""
+    if method == 'one_step_ahead':
+        raise ValueError('lifecycle welfare requires n-step simulation')
+    discounting = config['discounting']
+    if discounting not in ('exponential', 'quasi_hyperbolic_initial_self'):
+        raise ValueError('welfare.discounting must name exponential or quasi_hyperbolic_initial_self')
+    rows = _welfare_individuals(frame, horizon, discounting)
     weights = config['population_weights']
     if weights == 'equal':
         weights = np.ones(len(rows)) / len(rows)
@@ -490,7 +558,7 @@ def respy_run(spec, base):
                 'official_functions': (['get_log_like_func' if fit.get('estimation_method') == 'maximum_likelihood'
                     else 'get_moment_errors_func'] if operation == 'estimate' else [])
                     + (['get_simulate_func'] if simulations else []),
-                'script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}})
+                'script_sha256': script_sha256(__file__)}})
 
 
 def _transition(n):
@@ -519,13 +587,13 @@ def replacement(beta, costs, n, horizon=None):
                         options={'xtol': 1e-12, 'maxfev': 20000})
         v = solution.x
         bellman = float(np.max(np.abs(equation(v))))
-        if not np.isfinite(v).all() or bellman >= 1e-12:
+        if not np.isfinite(v).all() or bellman >= max(1., float(np.max(np.abs(v)))) * 1e-12:
             raise ArithmeticError('replacement Bellman solve failed: '+str(solution.message))
         policy = softmax(flow+beta*np.einsum('ask,k->as', p, v), axis=0)
         iterations = int(solution.nfev)
         solver = {'method': 'scipy.optimize.root(hybr)', 'success': bool(solution.success),
                   'message': str(solution.message), 'nfev': int(solution.nfev),
-                  'acceptance': 'original Bellman residual below 1e-12'}
+                  'acceptance': 'original Bellman residual below 1e-12 times max(1, max |v|)'}
     else:
         for iterations in range(1, horizon+1):
             q = flow + beta * np.einsum('ask,k->as', p, v)
@@ -829,7 +897,13 @@ def ruspy_native_run(spec, base):
         'provenance': {'data': source, 'official_source': identity, 'python': sys.version.split()[0],
             'numpy': np.__version__, 'pandas': pd.__version__, 'scipy': scipy.__version__,
             'official_functions': ['get_criterion_function', 'calc_fixp', 'choice_prob_gumbel'],
-            'script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}})
+            'script_sha256': script_sha256(__file__)}})
+
+
+def _sorted_by_identifier(data):
+    """Identifiers, row counts and the rows grouped by identifier, each group in the original row order."""
+    identifiers, counts = np.unique(data[:, 0], return_counts=True)
+    return identifiers, counts, data[np.argsort(data[:, 0], kind='stable')]
 
 
 def fit_replacement_smm(data, beta, n, config, source_sha256):
@@ -845,8 +919,8 @@ def fit_replacement_smm(data, beta, n, config, source_sha256):
             (bounds[:, 0] <= 0).any() or (bounds[:, 0] >= bounds[:, 1]).any() or
             (initial < bounds[:, 0]).any() or (initial > bounds[:, 1]).any()):
         raise ValueError('invalid SMM starting costs, bounds, repetitions or tolerance')
-    identifiers = np.unique(data[:, 0])
-    groups = [data[data[:, 0] == identifier] for identifier in identifiers]
+    identifiers, counts, ordered = _sorted_by_identifier(data)
+    groups = np.split(ordered, np.cumsum(counts)[:-1]) if len(identifiers) else []
     starts = np.array([group[0, 2] for group in groups]); lengths = np.array([len(group) for group in groups])
     observed_counts = np.bincount(data[:, 2], minlength=n)
     if np.any(observed_counts == 0):
@@ -902,7 +976,7 @@ def fit_replacement_smm(data, beta, n, config, source_sha256):
     if rank < 2:
         raise ArithmeticError('SMM costs are not locally identified by the declared moments')
     fit_id = hashlib.sha256(json.dumps({'source_sha256': source_sha256, 'beta': beta, 'states': n,
-                                       'config': config, 'producer_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()},
+                                       'config': config, 'producer_sha256': script_sha256(__file__)},
                                       sort_keys=True, separators=(',', ':')).encode()).hexdigest()
     return {'fit_id': fit_id, 'parameters': fit.x.tolist(), 'moment_order': ['replacement_rate']+
             [f'replacement_given_state_{s}' for s in range(n)], 'observed_moments': observed.tolist(),
@@ -1043,9 +1117,8 @@ def discrete_game(beta, profit, competition, entry_cost):
 def sequential_estimate(data, beta, profit, competition, bounds, method):
     """Sequential pseudo-likelihood, Newton EPL, or affine SLC estimator."""
     counts = np.zeros((2, 4, 2))
-    for row in data:
-        for i in range(2):
-            counts[i, row[2], row[3+i]] += 1
+    for i in range(2):
+        np.add.at(counts[i], (data[:, 2], data[:, 3+i]), 1)
     if np.any(counts == 0):
         raise ValueError('sequential estimation requires both actions in every firm-state')
     probability = counts[:, :, 1] / counts.sum(axis=2)
@@ -1112,9 +1185,8 @@ def sequential_estimate(data, beta, profit, competition, bounds, method):
 def bbl_estimate(data, beta, profit, competition, bounds):
     """Finite-state binary policy deviations; general continuous-control BBL needs forward simulation."""
     counts = np.zeros((2, 4, 2))
-    for row in data:
-        for i in range(2):
-            counts[i, row[2], row[3+i]] += 1
+    for i in range(2):
+        np.add.at(counts[i], (data[:, 2], data[:, 3+i]), 1)
     if np.any(counts == 0):
         raise ValueError('game CCP estimation requires both actions for each firm-state')
     policy = counts[:, :, 1] / counts.sum(axis=2)
@@ -1241,12 +1313,11 @@ def capacity_game(beta, demand, competition, investment_cost, switching_cost):
         value = np.linalg.solve(np.eye(16)-beta*joint, reward.T).T
         q = np.zeros((2, 16, 4))
         for i in range(2):
-            for si in range(16):
-                for ai in range(4):
-                    for aj in range(4):
-                        next_state = (ai, aj) if i == 0 else (aj, ai)
-                        j = states.index(next_state)
-                        q[i, si, ai] += policy[1-i, si, aj]*(flow[i, si, j]+beta*value[i, j])
+            for ai in range(4):
+                for aj in range(4):
+                    next_state = (ai, aj) if i == 0 else (aj, ai)
+                    j = states.index(next_state)
+                    q[i, :, ai] += policy[1-i, :, aj]*(flow[i, :, j]+beta*value[i, j])
         return (q[:, :, 1:]-q[:, :, :1]).ravel(), policy, value, joint, reward
     solution = root(lambda x: x-evaluate(x)[0], np.zeros(96), tol=1e-9)
     response, policy, value, transition, reward = evaluate(solution.x)
@@ -1296,7 +1367,7 @@ def run_calibrated(spec):
             'options': options, 'transition': 'endogenous action-specific transition', 'engine': 'NumPy/SciPy',
             'statistics': stats, 'fullresults': result,
             'provenance': {'python': sys.version.split()[0], 'numpy': np.__version__, 'scipy': scipy.__version__,
-                           'script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}}
+                           'script_sha256': script_sha256(__file__)}}
 
 
 def read_observations(data_spec, base, fields):
@@ -1317,11 +1388,10 @@ def read_observations(data_spec, base, fields):
         frame[column] = frame[column].str.strip()
         if frame[column].eq('').any():
             raise ValueError('observed fields must be nonempty')
-    rows = frame.to_dict(orient='records')
     with path.open('rb') as stream:
         sha256 = hashlib.file_digest(stream, 'sha256').hexdigest()
-    return rows, {'path': str(path.resolve()), 'sha256': sha256,
-                  'rows': len(rows), 'columns': mapping}
+    return frame, {'path': str(path.resolve()), 'sha256': sha256,
+                   'rows': len(frame), 'columns': mapping}
 
 
 def integer_field(row, field):
@@ -1332,11 +1402,50 @@ def integer_field(row, field):
     return value
 
 
+def decimal_columns(frame, fields):
+    """int64 columns when every value is plain decimal text; None sends the table to the per-value int() check."""
+    columns = {}
+    for field in fields:
+        text = frame[field]
+        if not text.str.fullmatch(r'[+-]?[0-9]{1,18}').all():
+            return None
+        columns[field] = text.astype('int64').to_numpy()
+    return columns
+
+
+def panel_arrays(frame, columns, order_fields, provenance):
+    """indexed_panel for a table whose every record is valid; None when any key rule fails."""
+    import pandas as pd
+    codes, identifiers = pd.factorize(frame['id'].to_numpy(dtype=object), sort=True)
+    identifiers = identifiers.tolist()
+    if identifiers != sorted(identifiers):
+        return None
+    period, state, next_state = columns['period'], columns['state'], columns['next_state']
+    order = np.lexsort((period, codes))
+    same = codes[order][1:] == codes[order][:-1]
+    if (same & ((period[order][1:] != period[order][:-1]+1) | (state[order][1:] != next_state[order][:-1]))).any():
+        return None
+    provenance['fitted_ids'] = identifiers
+    provenance['fitted_ids_sha256'] = hashlib.sha256(json.dumps(identifiers, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
+    return np.column_stack([codes[order]]+[columns[field][order] for field in order_fields]), provenance
+
+
 def panel_data(data_spec, base, states, game=False):
     fields = ('id', 'period', 'state', 'action_1', 'action_2', 'next_state') if game else ('id', 'period', 'state', 'action', 'next_state')
-    rows, provenance = read_observations(data_spec, base, fields)
+    frame, provenance = read_observations(data_spec, base, fields)
+    columns = decimal_columns(frame, fields[1:])
+    if columns is not None:
+        actions = [columns['action_1'], columns['action_2']] if game else [columns['action']]
+        implied = (2*actions[0]+actions[1] if game
+                   else np.where(actions[0] != 0, 0, np.minimum(columns['state']+1, states-1)))
+        if ((columns['period'] >= 0).all() and ((0 <= columns['state']) & (columns['state'] < states)).all()
+                and ((0 <= columns['next_state']) & (columns['next_state'] < states)).all()
+                and all(np.isin(a, (0, 1)).all() for a in actions) and (columns['next_state'] == implied).all()):
+            panel = panel_arrays(frame, columns, fields[1:], provenance)
+            if panel is not None:
+                return panel
     result = []
-    for row in rows:
+    for row in frame.to_dict(orient='records'):
         identifier = row['id']; period = integer_field(row, 'period'); state = integer_field(row, 'state')
         next_state = integer_field(row, 'next_state')
         actions = [integer_field(row, f'action_{i}') for i in (1, 2)] if game else [integer_field(row, 'action')]
@@ -1368,9 +1477,9 @@ def indexed_panel(rows, provenance):
 
 
 def adoption_data(data_spec, base):
-    rows, provenance = read_observations(data_spec, base, ('state', 'price', 'adoptions', 'cohort_size'))
+    frame, provenance = read_observations(data_spec, base, ('state', 'price', 'adoptions', 'cohort_size'))
     output = []
-    for row in rows:
+    for row in frame.to_dict(orient='records'):
         state = integer_field(row, 'state'); count = integer_field(row, 'adoptions'); size = integer_field(row, 'cohort_size')
         price = float(row['price'])
         if state < 0 or not np.isfinite(price) or price < 0 or size <= 0 or not 0 < count < size:
@@ -1425,9 +1534,22 @@ def fit_observed_adoption(rows, transition, beta, heterogeneity, weights, price_
 
 def opportunity_panel(data_spec, base):
     fields = ('id', 'period', 'state', 'firm', 'action', 'next_state')
-    rows, provenance = read_observations(data_spec, base, fields)
+    frame, provenance = read_observations(data_spec, base, fields)
+    columns = decimal_columns(frame, fields[1:])
+    if columns is not None:
+        target = np.zeros((4, 2, 2), dtype=int)
+        for state_, firm_, action_ in itertools.product(range(4), range(2), range(2)):
+            pair = list(_STATES[state_]); pair[firm_] = (1-pair[firm_]) if action_ else pair[firm_]
+            target[state_, firm_, action_] = _STATES.index(tuple(pair))
+        state, firm, action, next_state = (columns[k] for k in ('state', 'firm', 'action', 'next_state'))
+        if ((columns['period'] >= 0).all() and ((0 <= state) & (state < 4)).all() and np.isin(firm, (0, 1)).all()
+                and np.isin(action, (0, 1)).all() and ((0 <= next_state) & (next_state < 4)).all()
+                and (next_state == target[state, firm, action]).all()):
+            panel = panel_arrays(frame, columns, fields[1:], provenance)
+            if panel is not None:
+                return panel
     values = []
-    for row in rows:
+    for row in frame.to_dict(orient='records'):
         identifier = row['id']; period = integer_field(row, 'period'); state = integer_field(row, 'state')
         firm = integer_field(row, 'firm'); action = integer_field(row, 'action'); next_state = integer_field(row, 'next_state')
         if period < 0 or not 0 <= state < 4 or firm not in (0, 1) or action not in (0, 1) or not 0 <= next_state < 4:
@@ -1445,8 +1567,12 @@ def estimate_ct_entry(data, rho, rate, profit, competition, exit_cost, bounds, c
         raise ValueError('invalid continuous-time estimation parameters')
     counts = np.zeros((2, 4, 2))
     np.add.at(counts, (data[:, 3], data[:, 2], data[:, 4]), 1)
+    solved = {}
     def game(cost):
-        return ct_game(rho, rate, profit, competition, cost, exit_cost)
+        key = float(cost).hex()
+        if key not in solved:
+            solved[key] = ct_game(rho, rate, profit, competition, cost, exit_cost)
+        return solved[key]
     def objective(cost):
         p = np.asarray(game(cost)['toggle_probabilities'])
         return float(-np.sum(counts[:, :, 1]*np.log(p)+counts[:, :, 0]*np.log1p(-p)))
@@ -1466,14 +1592,23 @@ def estimate_ct_entry(data, rho, rate, profit, competition, exit_cost, bounds, c
     return {'estimate': {'entry_cost': cost, 'negative_log_likelihood': float(fit.fun), 'observations': len(data),
                          'choice_information': information, 'choice_response_rank': 1, 'likelihood_score_per_observation': score,
                          'jacobian_step': step, 'bounds': bounds, 'counts': counts.tolist(), 'iterations': int(fit.nfev)},
-            'baseline': game(cost), 'scenario': game(cost+change)}
+            'baseline': copy.deepcopy(game(cost)), 'scenario': copy.deepcopy(game(cost+change))}
 
 
 def capacity_panel(data_spec, base):
     fields = ('id', 'period', 'state', 'action_1', 'action_2', 'next_state')
-    rows, provenance = read_observations(data_spec, base, fields)
+    frame, provenance = read_observations(data_spec, base, fields)
+    columns = decimal_columns(frame, fields[1:])
+    if columns is not None:
+        action_1, action_2 = columns['action_1'], columns['action_2']
+        if ((columns['period'] >= 0).all() and ((0 <= columns['state']) & (columns['state'] < 16)).all()
+                and ((0 <= action_1) & (action_1 < 4)).all() and ((0 <= action_2) & (action_2 < 4)).all()
+                and (columns['next_state'] == 4*action_1+action_2).all()):
+            panel = panel_arrays(frame, columns, fields[1:], provenance)
+            if panel is not None:
+                return panel
     values = []
-    for row in rows:
+    for row in frame.to_dict(orient='records'):
         identifier = row['id']; period = integer_field(row, 'period'); state = integer_field(row, 'state')
         action_1 = integer_field(row, 'action_1'); action_2 = integer_field(row, 'action_2')
         next_state = integer_field(row, 'next_state')
@@ -1493,8 +1628,12 @@ def estimate_capacity_game(data, beta, demand, competition, switching, bounds, c
     counts = np.zeros((2, 16, 4))
     for i in range(2):
         np.add.at(counts[i], (data[:, 2], data[:, 3+i]), 1)
+    solved = {}
     def game(cost):
-        return capacity_game(beta, demand, competition, cost, switching)
+        key = float(cost).hex()
+        if key not in solved:
+            solved[key] = capacity_game(beta, demand, competition, cost, switching)
+        return solved[key]
     def objective(cost):
         p = np.asarray(game(cost)['policies'])
         return -float(np.sum(counts*np.log(p)))
@@ -1513,7 +1652,7 @@ def estimate_capacity_game(data, beta, demand, competition, switching, bounds, c
     return {'estimate': {'investment_cost': cost, 'negative_log_likelihood': float(fit.fun), 'observations': len(data),
                          'choice_information': information, 'choice_response_rank': 1, 'likelihood_score_per_observation': score,
                          'jacobian_step': step, 'bounds': bounds, 'counts': counts.tolist(), 'iterations': int(fit.nfev)},
-            'baseline': baseline, 'scenario': game(cost+change)}
+            'baseline': copy.deepcopy(baseline), 'scenario': copy.deepcopy(game(cost+change))}
 
 
 def replacement_displays(result):
@@ -1671,7 +1810,7 @@ def observed_run(spec, base):
                 'options': options, 'transition': 'deterministic joint-action product and capacity state',
                 'engine': 'NumPy/SciPy', 'statistics': stats, 'fullresults': result,
                 'provenance': {'data': source, 'python': sys.version.split()[0], 'numpy': np.__version__,
-                               'scipy': scipy.__version__, 'script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}}
+                               'scipy': scipy.__version__, 'script_sha256': script_sha256(__file__)}}
     if mode == 'continuous_time_entry' and 'data' in spec:
         data, source = opportunity_panel(spec['data'], base)
         args = [float(options[k]) for k in ('discount_rate', 'revision_rate', 'active_profit', 'competition', 'exit_cost')]
@@ -1683,7 +1822,7 @@ def observed_run(spec, base):
                 'options': options, 'transition': 'independent Poisson firm opportunities', 'engine': 'NumPy/SciPy',
                 'statistics': stats, 'fullresults': result,
                 'provenance': {'data': source, 'python': sys.version.split()[0], 'numpy': np.__version__,
-                               'scipy': scipy.__version__, 'script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}}
+                               'scipy': scipy.__version__, 'script_sha256': script_sha256(__file__)}}
     if mode not in ('replacement', 'latent_replacement', 'discrete_entry', 'dynamic_adoption_blp'):
         if 'data' in spec:
             raise ValueError('calibrated model does not accept observed data')
@@ -1747,10 +1886,13 @@ def observed_run(spec, base):
                     or bounds[0] <= 0 or not bounds[0] <= initial[0] < initial[1] <= bounds[1]
                     or not 0 < initial_share < 1):
                 raise ValueError('invalid latent-type starting parameters or bounds')
-            ids, counts = np.unique(data[:, 0], return_counts=True)
-            if len(set(counts)) != 1 or not all(np.array_equal(data[data[:, 0] == i, 1], data[data[:, 0] == ids[0], 1]) for i in ids):
+            ids, counts, ordered = _sorted_by_identifier(data)
+            if len(set(counts)) != 1:
                 raise ValueError('latent model requires a balanced panel with common period indices')
-            states = np.stack([data[data[:, 0] == i, 2] for i in ids]); actions = np.stack([data[data[:, 0] == i, 3] for i in ids])
+            ordered = ordered.reshape(len(ids), counts[0], data.shape[1])
+            if not (ordered[:, :, 1] == ordered[0, :, 1]).all():
+                raise ValueError('latent model requires a balanced panel with common period indices')
+            states = np.ascontiguousarray(ordered[:, :, 2]); actions = np.ascontiguousarray(ordered[:, :, 3])
             fit = latent_em(states, actions, beta, maintenance, n, initial, initial_share, bounds)
             costs = np.asarray(fit['replacement_costs'])
             if np.any(costs+change <= 0):
@@ -1805,7 +1947,7 @@ def observed_run(spec, base):
     output = {'model': mode, 'adopted': spec.get('adopted', {}), 'scenario': spec.get('scenario', {}), 'options': options,
             'transition': 'declared in specification', 'engine': 'NumPy/SciPy', 'statistics': stats, 'fullresults': result,
             'provenance': {'data': source, 'python': sys.version.split()[0], 'numpy': np.__version__,
-                           'scipy': scipy.__version__, 'script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}}
+                           'scipy': scipy.__version__, 'script_sha256': script_sha256(__file__)}}
     if mode == 'replacement':
         method = result['estimation_method']
         methods = [method, *result['comparison_methods']]

@@ -55,11 +55,11 @@
     },
     "registry_placements": {
       "path": "registry/placements.json",
-      "sha256": "3c67d36acd5668a8633a96b93ca6bce3df2202632f2d6a3d6250c300f9352c77"
+      "sha256": "c89d12cd44821d8d0c5138ff9d8ed514c9ba8085dee7b0b2b3cb356720142bd6"
     },
     "registry_resources": {
       "path": "registry/resources.json",
-      "sha256": "ee9eaf73e4dd22e721a088c2564542b36eb11568030b2ae266b70e1208ff9d52"
+      "sha256": "09a68847d5578350998d17fce489121b4b7f562689a7cb3f0998deac393ac3ed"
     },
     "requirements_check": {
       "path": "harness/requirements_check.py",
@@ -659,7 +659,7 @@
     },
     "resource:models-dynamic-replacement": {
       "path": "skills/econ-design/references/dynamic-models/replacement.md",
-      "sha256": "a80d02b6ad6ce3cf8d69e4ed2f762ebc61edcbb880d845f01183f9ba9724df99"
+      "sha256": "18494628c739e76f8f8b74fa6585690ac67433f3493466d58eb7d1a8676f1076"
     },
     "resource:models-macro-extended": {
       "path": "skills/econ-design/references/macro-models.md",
@@ -961,6 +961,10 @@
       "path": "skills/econ-data/scripts/requirements-causal-r.json",
       "sha256": "cad33c63a98863bb5ece6acde499223c06402dadcbf407f26701913ac77999d9"
     },
+    "resource:research-common": {
+      "path": "skills/econ-data/scripts/research_common.py",
+      "sha256": "dc7325ecbab3f4100751d315c93cafe10cbc9abdb5796bafb86eb424c8c9e478"
+    },
     "resource:research-curation-tool": {
       "path": "harness/research_curation.py",
       "sha256": "02a52200476d4662d975b8b7a68805942b8c7cab28e71c93a2940208a7c0b0de"
@@ -983,7 +987,7 @@
     },
     "resource:research-data": {
       "path": "skills/econ-data/scripts/research_data.py",
-      "sha256": "2f4a4b63f248cbb841de4a4da11aefb2213240881e867ad41a813176c36b87b4"
+      "sha256": "e19111573e6e3ef5dd7335b6849ed613c7547e24d7fd78f313195edbde91347a"
     },
     "resource:research-data-guide": {
       "path": "skills/econ-data/references/research-data.md",
@@ -1003,11 +1007,11 @@
     },
     "resource:research-dsge": {
       "path": "skills/econ-data/scripts/research_dsge.py",
-      "sha256": "d50d95d487f42b0bbbf4e566e5c55eaa7e9ce5d68713768c72677793ed693f36"
+      "sha256": "17448c25989c23b610d5c725a29bf4c4ccb278a2766cc7affdfa4cf9c7bfba73"
     },
     "resource:research-dynamic": {
       "path": "skills/econ-data/scripts/research_dynamic.py",
-      "sha256": "d055ec40a0a51b0a5c232a60c1ad8189a5a94786ac36b9159db787dce7524e9f"
+      "sha256": "f5a36e0f02c2780f2949bdfefa3f6c9f4ce6e102e3dc3d88901e261d1f436146"
     },
     "resource:research-dynamic-dependencies": {
       "path": "skills/econ-data/scripts/requirements-dynamic.txt",
@@ -1039,7 +1043,7 @@
     },
     "resource:research-macro": {
       "path": "skills/econ-data/scripts/research_macro.py",
-      "sha256": "46316b3004251b875fc2d866e2af643d3f1b8c8f9a1e6d78238be242515e95d4"
+      "sha256": "02552ccffba75bac050701077e04680bc5e7b6172f8be39e03e7d95fabe807c7"
     },
     "resource:research-macro-dependencies": {
       "path": "skills/econ-data/scripts/requirements-macro.txt",
@@ -1047,11 +1051,11 @@
     },
     "resource:research-macro-extended": {
       "path": "skills/econ-data/scripts/research_macro_extended.py",
-      "sha256": "38c6c60bc4664dc219a5a46e28b12130fc1aa54871d5678991bfe0d2dcb91c74"
+      "sha256": "c3a73ade8d4b2999f167625650aa76d42e195d7bdb7561c957f5f086c3245d1f"
     },
     "resource:research-markets": {
       "path": "skills/econ-data/scripts/research_markets.py",
-      "sha256": "c70cdfdaa3b0f34c90cc216d28f1aa9d6b42dfef0b0dd0fcfe0c6d600b8385a3"
+      "sha256": "1c8de811e66846c672b1ad745c0959c660be19bbf3b8c90ad2490bee78cb934d"
     },
     "resource:research-markets-dependencies": {
       "path": "skills/econ-data/scripts/requirements-markets.txt",
@@ -1063,7 +1067,7 @@
     },
     "resource:research-numerics": {
       "path": "skills/econ-data/scripts/research_numerics.py",
-      "sha256": "28a60a9d8d3da6998677e21087fb0d56ca025c4d59635e5f6ecbdb0b9c04bb16"
+      "sha256": "5783ef1acc65556eb4abab8be2782041a494edebda6c55414d091d99b11bf723"
     },
     "resource:research-numerics-dependencies": {
       "path": "skills/econ-data/scripts/requirements-numerics.txt",

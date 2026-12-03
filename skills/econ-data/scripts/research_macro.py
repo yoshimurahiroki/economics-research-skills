@@ -15,7 +15,7 @@ import numpy as np
 import scipy
 from scipy.optimize import minimize
 
-from research_macro_extended import atomic_write
+from research_common import atomic_write
 
 
 def _solve_path(model, alpha, beta, delta, initial, terminal, tol):

@@ -13,7 +13,7 @@ import numpy as np
 from scipy.integrate import quad
 from scipy.optimize import minimize_scalar
 
-from research_macro_extended import atomic_write
+from research_common import atomic_write, script_sha256
 
 
 def _num(x, name):
@@ -75,7 +75,6 @@ def auction(s):
 def auction_fit(s):
     """Recover iid uniform values from complete zero-reserve auction records."""
     _keys(s, {'n','format','records','counterfactual_reserve'})
-    from scipy.stats import uniform
     n = s['n']; fmt = s['format']
     if isinstance(n, bool) or not isinstance(n, int) or n < 2 or fmt not in ('first','second'):
         raise ValueError('n >= 2 and first or second format required')
@@ -106,7 +105,9 @@ def auction_fit(s):
         allocations.append({'auction_id':auction_id,'winner_id':winner,'payment':payment,
                             'recovered_values':dict(zip(bidders, values.tolist()))})
     if max(observed) <= 0: raise ValueError('recovered values must contain a positive value')
-    location, upper = uniform.fit(observed, floc=0.)
+    # Uniform MLE with the location fixed at zero: scipy's uniform.fit(floc=0.) returns the sample maximum.
+    location, upper = 0., max(observed)
+    if math.isinf(upper): raise ValueError('The data contains non-finite values.')
     if location != 0 or not math.isfinite(upper) or upper <= 0: raise ArithmeticError('uniform fit failed')
     fitted = {'observations':len(observed),'auction_count':len(allocations), 'support_upper_mle':float(upper),
             'support_upper_unbiased':float(upper*(len(observed)+1)/len(observed)),
@@ -222,6 +223,23 @@ def matching(s):
             'proposals': sum(pp[p].index(partner[p])+1 for p in ps)}
 
 
+def _market_rows(market_ids):
+    """{market: row indices in original row order}; the rows of flatnonzero(market_ids == market)."""
+    import pandas as pd
+    codes, uniques = pd.factorize(np.asarray(market_ids).ravel())
+    valid = np.flatnonzero(codes >= 0)
+    order = valid[np.argsort(codes[valid], kind='stable')]
+    bounds = np.cumsum(np.bincount(codes[valid], minlength=len(uniques)))[:-1]
+    return dict(zip(uniques.tolist(), np.split(order, bounds)))
+
+
+def _market_sums(market_ids, markets, values):
+    """values[market_ids == market].sum() for each listed market, summing in original row order."""
+    rows = _market_rows(market_ids)
+    none = np.zeros(0, dtype=int)
+    return [values[rows.get(market, none)].sum() for market in markets]
+
+
 def blp(s, *, fitted_result=None):
     """Estimate observed differentiated demand/supply and solve a new product market."""
     if isinstance(s, dict) and ('micro_moments' in s or
@@ -329,9 +347,11 @@ def blp(s, *, fitted_result=None):
             np.broadcast_to(np.asarray(column.evaluate_derivative('prices', economy.products)).ravel(), (economy.N,))
             for column in columns
         ])
+        product_rows = _market_rows(economy.products.market_ids)
+        agent_rows = _market_rows(economy.agents.market_ids)
         for market in economy.unique_market_ids:
-            rows = np.flatnonzero(economy.products.market_ids.ravel() == market)
-            agents = economy.agents[economy.agents.market_ids.ravel() == market]
+            rows = product_rows.get(market, np.zeros(0, dtype=int))
+            agents = economy.agents[agent_rows.get(market, np.zeros(0, dtype=int))]
             random_coefficients = result.sigma @ agents.nodes.T
             if economy.D:
                 random_coefficients += result.pi @ agents.demographics.T
@@ -407,9 +427,10 @@ def blp(s, *, fitted_result=None):
     market_ids = sorted(data.market_ids.unique().tolist())
     profits = np.asarray(out['product_profits']).ravel()
     cs = np.asarray(consumer_surpluses).ravel()
+    producer = _market_sums(data.market_ids.to_numpy(), market_ids, profits)
     out['welfare'] = [{'market_ids':market, 'consumer_surplus':float(cs[i]),
-                       'producer_surplus':float(profits[data.market_ids.to_numpy() == market].sum()),
-                       'social_welfare':float(cs[i]+profits[data.market_ids.to_numpy() == market].sum())}
+                       'producer_surplus':float(producer[i]),
+                       'social_welfare':float(cs[i]+producer[i])}
                       for i,market in enumerate(market_ids)]
     if report_agents:
         out['agent_welfare'] = agent_surpluses(problem, result)
@@ -461,9 +482,10 @@ def blp(s, *, fitted_result=None):
         cf_cs = np.asarray(cf_consumer_surpluses).ravel()
         cf_profit = (prices-costs2)*shares
         cf_markets = sorted(new.market_ids.unique().tolist())
+        cf_producer = _market_sums(new.market_ids.to_numpy(), cf_markets, cf_profit)
         cf_welfare = [{'market_ids':market, 'consumer_surplus':float(cf_cs[i]),
-                       'producer_surplus':float(cf_profit[new.market_ids.to_numpy() == market].sum()),
-                       'social_welfare':float(cf_cs[i]+cf_profit[new.market_ids.to_numpy() == market].sum())}
+                       'producer_surplus':float(cf_producer[i]),
+                       'social_welfare':float(cf_cs[i]+cf_producer[i])}
                       for i,market in enumerate(cf_markets)]
         out['counterfactual']={'welfare':cf_welfare, 'market_ids':new.market_ids.tolist(),
                                'product_ids':new.product_ids.tolist(),'firm_ids':new.firm_ids.tolist(),
@@ -752,7 +774,7 @@ def main(argv=None):
             result['fit_source'].update(path=str(args.result.resolve()), result_sha256=hashlib.sha256(raw).hexdigest())
             result['provenance'] = {'scenario_path':str(args.scenario.resolve()),
                 'scenario_sha256':hashlib.sha256(scenario).hexdigest(),
-                'script_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+                'script_sha256':script_sha256(__file__)}
         _write(args.output,result)
     except (ValueError, TypeError, KeyError, OSError, ArithmeticError, pickle.UnpicklingError, EOFError) as exc:
         p.exit(2,f'error: {exc}\n')

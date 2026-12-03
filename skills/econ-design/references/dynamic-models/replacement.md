@@ -11,7 +11,7 @@
 `p(a|s) = exp[u(s,a) + β P_a(s,:) V - V(s)]`.
 
 - The infinite-horizon calculation supplies the original Bellman residual and its analytic Jacobian to official [`scipy.optimize.root(method="hybr")`](https://docs.scipy.org/doc/scipy-1.17.0/reference/generated/scipy.optimize.root.html), starting from zero values.
-- Acceptance requires the original Bellman residual below `1e-12`; the returned solver status, message and function-evaluation count remain saved.
+- Acceptance requires the original Bellman residual below `1e-12` times the larger of 1 and the largest absolute value; the returned solver status, message and function-evaluation count remain saved.
 - The existing `iterations` field records those function evaluations.
 - The finite-horizon calculation starts with zero terminal value and evaluates the specified backward recursion.
 - Each stage records values and policies indexed by periods remaining.

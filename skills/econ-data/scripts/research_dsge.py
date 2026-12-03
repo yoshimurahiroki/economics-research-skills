@@ -15,10 +15,9 @@ import numpy as np
 from numpy.polynomial.hermite import hermgauss
 import scipy
 from scipy.optimize import brentq
-import statsmodels
-from statsmodels.tsa.arima.model import ARIMA
 
-from research_macro_extended import atomic_write, read_productivity
+from research_common import atomic_write, official_package, script_sha256
+from research_macro_extended import read_productivity
 
 
 SSJ_REVISION = 'eb4ac4c3157357a4cacbea4b5a7a281f5b48cab9'
@@ -206,7 +205,6 @@ def hank_household_quantities(ss, household, impulse=None, stationary=None):
 
 
 def solve_hank(spec, base_dir):
-    from research_dynamic import official_package
     identity = official_package('sequence-jacobian', '1.0.0', SSJ_REVISION)
     import sequence_jacobian
     from sequence_jacobian import SteadyStateDict, JacobianDict
@@ -425,7 +423,6 @@ def solve_hank(spec, base_dir):
 
 def solve_dolo(spec, base_dir):
     """Solve or reuse an adopted native YAML model with official Dolo methods."""
-    from research_dynamic import official_package
     identity = official_package('dolo', '0.4.9.20', DOLO_REVISION)
     import dolo
     from dolo.compiler.model_import import yaml_import
@@ -641,6 +638,8 @@ def solve(spec, base_dir=Path.cwd()):
     observed, observed_source = read_productivity(spec['observations'],base_dir)
     if len(observed) < 20 or np.std(observed) <= 1e-10:
         raise ValueError('at least 20 finite varying log-productivity observations are required')
+    import statsmodels
+    from statsmodels.tsa.arima.model import ARIMA
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter('always')
         fitted = ARIMA(observed, order=(1, 0, 0), trend='n', enforce_stationarity=True).fit()
@@ -711,21 +710,46 @@ def solve(spec, base_dir=Path.cwd()):
            for row,base in zip(irf_path,base_path)]
     rng = np.random.default_rng(seed)
     innovations = rng.normal(0,sigma,size=(paths,horizon))
-    simulations = []
     z_samples = np.zeros((paths,horizon+1))
-    welfare_samples = []
-    for i in range(paths):
-        for t in range(horizon): z_samples[i,t+1] = rho*z_samples[i,t]+innovations[i,t]
-        rows, welfare = path(z_samples[i])
-        simulations.append({'path':i,'innovations':innovations[i].tolist(),'periods':rows,'terminal_log_productivity':float(z_samples[i,-1]),'welfare':welfare})
-        welfare_samples.append(welfare)
+    for t in range(horizon): z_samples[:,t+1] = rho*z_samples[:,t]+innovations[:,t]
+    # Recurse over periods with arrays across paths; each path keeps the scalar recursion's operation order.
+    x = np.zeros(paths)
+    welfare = np.zeros(paths)
+    keys = ('log_capital_deviation','log_productivity','capital','next_capital','output','consumption',
+            'investment','resource_residual')
+    series = {key: np.empty((horizon,paths)) for key in keys}
+    for t in range(horizon):
+        # np.float_power is the libm pow of the scalar recursion; `**` and np.power on arrays take a square-root shortcut at alpha=0.5.
+        k = kbar*np.exp(x)
+        next_x = a*x+b*z_samples[:,t]
+        knext = kbar*np.exp(next_x)
+        y = np.exp(z_samples[:,t])*np.float_power(k,alpha)
+        c = y+(1-delta)*k-knext
+        if not np.isfinite(c).all() or np.any(c <= 0): raise ValueError('policy yields nonpositive consumption')
+        welfare += beta**t*np.log(c)
+        series['log_capital_deviation'][t] = x
+        series['log_productivity'][t] = z_samples[:,t]
+        series['capital'][t] = k
+        series['next_capital'][t] = knext
+        series['output'][t] = y
+        series['consumption'][t] = c
+        series['investment'][t] = knext-(1-delta)*k
+        series['resource_residual'][t] = c+knext-y-(1-delta)*k
+        x = next_x
+    welfare += beta**horizon*(value_constant+value_k*x+value_z*z_samples[:,horizon])
+    welfare_samples = welfare.tolist()
+    by_path = {key: values.T.tolist() for key, values in series.items()}
+    terminal = z_samples[:,-1].tolist()
+    simulations = [{'path':i,'innovations':innovations[i].tolist(),
+        'periods':[{'period':t, **{key:by_path[key][i][t] for key in keys}} for t in range(horizon)],
+        'terminal_log_productivity':terminal[i],'welfare':welfare_samples[i]} for i in range(paths)]
     forecast = [{'period':t,'sample_mean_log_productivity':float(np.mean(z_samples[:,t])),
         'sample_variance_log_productivity':float(np.var(z_samples[:,t],ddof=1)),
         'model_mean_log_productivity':0.,
         'model_variance_log_productivity':float(variance*sum(rho**(2*j) for j in range(t)))} for t in range(horizon+1)]
     for t in range(horizon):
         for key in ('capital','output','consumption','investment'):
-            draws = np.asarray([trial['periods'][t][key] for trial in simulations])
+            draws = series[key][t]
             forecast[t]['sample_mean_'+key] = float(draws.mean())
             forecast[t]['sample_variance_'+key] = float(draws.var(ddof=1))
     nodes, weights = hermgauss(25)
@@ -739,7 +763,7 @@ def solve(spec, base_dir=Path.cwd()):
         return float(1/c-beta*np.dot(weights,next_return/next_c))
     scales = [1.,.5,.25,.125]
     residuals = [{'scale':scale,'conditional_euler_residual':euler_error(scale)} for scale in scales]
-    max_resource = max(abs(row['resource_residual']) for trial in simulations for row in trial['periods'])
+    max_resource = float(np.max(np.abs(series['resource_residual'])))
     stats = {'rho':{'value':float(rho),'unit':'AR(1) coefficient'},
         'innovation_std':{'value':sigma,'unit':'log productivity per period'},
         'steady_capital':{'value':float(kbar),'unit':'goods'},
@@ -799,7 +823,7 @@ def main(argv=None):
             raise ValueError('output must differ from the specification, observations and saved model inputs')
         result = solve(specification,args.spec.resolve().parent)
         result['provenance']['spec_sha256'] = hashlib.sha256(raw).hexdigest()
-        result['provenance']['producer_sha256'] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        result['provenance']['producer_sha256'] = script_sha256(__file__)
         atomic_write(args.output,result)
     except (ValueError,KeyError,TypeError,OSError,ArithmeticError) as exc:
         parser.exit(2,f'error: {exc}\n')

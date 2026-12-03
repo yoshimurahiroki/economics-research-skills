@@ -6,16 +6,16 @@ import io
 import hashlib
 import importlib.util
 import json
-import os
 from pathlib import Path
 import sys
-import tempfile
 
 import numpy as np
 import scipy
 from scipy.optimize import brentq, least_squares
 from scipy.special import gammaln, logsumexp
 from importlib.metadata import version
+
+from research_common import atomic_write, script_sha256
 
 
 def olg_sequence_block(K, Z, effective_a, labor, alpha, save, income_share):
@@ -170,18 +170,6 @@ def solve_hark(spec):
             'c_terminal=m_terminal'], 'definitions': metadata, **outcomes,
         'statistics': statistics, 'displays': displays,
         'provenance': {'python': sys.version.split()[0], 'numpy': np.__version__, 'HARK': version('econ-ark')}}
-
-
-def atomic_write(path, obj, *, default=None):
-    payload = json.dumps(obj, indent=2, allow_nan=False, default=default) + '\n'
-    temp = None
-    try:
-        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, prefix='.'+path.name+'.', delete=False) as stream:
-            temp = Path(stream.name)
-            stream.write(payload)
-        os.replace(temp, path)
-    finally:
-        if temp is not None: temp.unlink(missing_ok=True)
 
 
 def lifecycle_run(spec, base_dir=Path.cwd()):
@@ -465,12 +453,17 @@ def lifecycle_run(spec, base_dir=Path.cwd()):
                 alive = frame.loc[frame['regime_name'] != 'dead'].copy()
                 saving = alive['wealth'].to_numpy()-alive['consumption'].to_numpy()
                 income = reported.loc[alive.index, 'income'].to_numpy()
-                current = alive.set_index(['subject_id', 'period'])
-                residuals = []
-                for index, row in enumerate(alive.itertuples()):
-                    following = (row.subject_id, row.period+1)
-                    if following in current.index:
-                        residuals.append(float(current.loc[following, 'wealth'] - ((1+scenario_spec['parameters']['interest_rate'])*saving[index]+income[index])))
+                # Follow-up row (subject, period+1): the next row of the same subject after sorting by (subject, period).
+                subject_ids, periods = alive['subject_id'].to_numpy(), alive['period'].to_numpy()
+                order = np.lexsort((periods, subject_ids))
+                successor = ((subject_ids[order][1:] == subject_ids[order][:-1])
+                             & (periods[order][1:] == periods[order][:-1]+1))
+                next_wealth = np.zeros(len(order))
+                linked = np.zeros(len(order), dtype=bool)
+                next_wealth[order[:-1][successor]] = alive['wealth'].to_numpy()[order][1:][successor]
+                linked[order[:-1][successor]] = True
+                expected = (1+scenario_spec['parameters']['interest_rate'])*saving+income
+                residuals = (next_wealth-expected)[linked].tolist()
                 residual = max(map(abs, residuals), default=0.)
                 final_alive = alive['period'].to_numpy() == horizon-2
                 terminal_saving = saving[final_alive]
@@ -647,10 +640,9 @@ def solve(spec, base_dir=Path.cwd()):
     scenario_path = transition(scenario, z, k0, initial_saving)
     # Sequence-space Jacobian at the baseline steady state, dY_t / dz_s.
     # K_{t+1}=constant*exp(z_t)*K_t**alpha implies d log Y_t / dz_s=alpha**(t-s).
-    sequence_jacobian = np.zeros((horizon, horizon))
-    for t in range(horizon):
-        for j in range(t+1):
-            sequence_jacobian[t, j] = baseline[t]['output']*alpha**(t-j)
+    lag = np.arange(horizon)[:, None]-np.arange(horizon)[None, :]
+    powers = np.array([alpha**n for n in range(horizon)])
+    sequence_jacobian = np.where(lag >= 0, np.array([baseline[t]['output'] for t in range(horizon)])[:, None]*powers[np.maximum(lag, 0)], 0.)
     income_share = (1-alpha)/base_markup + 1-1/base_markup-base_tax
     jacobian_method = spec.get('jacobian_method', 'analytic')
     if jacobian_method not in ('analytic', 'sequence_jacobian'): raise ValueError('jacobian_method must be analytic or sequence_jacobian')
@@ -1467,7 +1459,7 @@ def main(argv=None):
             raise ValueError('outputs must be distinct and differ from specification, observation and saved model inputs')
         result = solve(specification,args.spec.resolve().parent)
         result['provenance']['spec_sha256'] = hashlib.sha256(raw).hexdigest()
-        result['provenance']['producer_sha256'] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        result['provenance']['producer_sha256'] = script_sha256(__file__)
         atomic_write(args.output,result)
     except (ValueError,KeyError,TypeError,OSError,ArithmeticError) as exc:
         parser.exit(2,f'error: {exc}\n')

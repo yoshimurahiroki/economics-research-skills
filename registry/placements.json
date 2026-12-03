@@ -385,6 +385,10 @@
       "deployment_path": ".agents/skills/econ-design/references/dynamic-models.md",
       "export_alias": "dynamic-models.md"
     },
+    "research-common": {
+      "deployment_path": ".agents/skills/econ-data/scripts/research_common.py",
+      "export_alias": "research_common.py"
+    },
     "research-numerics-dependencies": {
       "deployment_path": ".agents/skills/econ-data/scripts/requirements-numerics.txt",
       "export_alias": "requirements-numerics.txt"

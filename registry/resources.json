@@ -519,7 +519,7 @@
       "resource_kind": "support",
       "required_resources": [
         "research-dependencies",
-        "research-macro-extended"
+        "research-common"
       ]
     },
     "research-reproduction": {
@@ -610,7 +610,7 @@
         "research-markets-dependencies",
         "equity-io",
         "equity-calculator",
-        "research-macro-extended"
+        "research-common"
       ]
     },
     "models-markets": {
@@ -632,7 +632,8 @@
         "equity-io",
         "research-respy-dependencies",
         "research-data",
-        "research-numerics"
+        "research-numerics",
+        "research-common"
       ]
     },
     "models-dynamic": {
@@ -663,6 +664,10 @@
         "models-dynamic.dynamic-durable-adoption-and-share-inversion"
       ]
     },
+    "research-common": {
+      "source_path": "skills/econ-data/scripts/research_common.py",
+      "resource_kind": "support"
+    },
     "research-numerics-dependencies": {
       "source_path": "skills/econ-data/scripts/requirements-numerics.txt",
       "resource_kind": "support"
@@ -672,7 +677,7 @@
       "resource_kind": "support",
       "required_resources": [
         "research-numerics-dependencies",
-        "local-checks"
+        "research-common"
       ]
     },
     "models-numerics": {
@@ -691,7 +696,8 @@
       "resource_kind": "support",
       "required_resources": [
         "research-macro-dependencies",
-        "research-lifecycle-dependencies"
+        "research-lifecycle-dependencies",
+        "research-common"
       ]
     },
     "models-macro-extended": {
@@ -723,7 +729,7 @@
         "research-macro-dependencies",
         "research-macro-extended",
         "research-dolo-dependencies",
-        "research-dynamic"
+        "research-common"
       ]
     },
     "models-dsge": {
@@ -3434,6 +3440,11 @@
       }
     },
     "models-dynamic": {
+      "all": {
+        "whole_resource": true
+      }
+    },
+    "research-common": {
       "all": {
         "whole_resource": true
       }
@@ -6165,7 +6176,7 @@
       "section_id": "all",
       "requires": [
         "research-dependencies.all",
-        "research-macro-extended.all"
+        "research-common.all"
       ]
     },
     "research-reproduction.all": {
@@ -6311,7 +6322,7 @@
         "research-markets-dependencies.all",
         "equity-io.all",
         "equity-calculator.all",
-        "research-macro-extended.all"
+        "research-common.all"
       ]
     },
     "models-markets.all": {
@@ -6333,7 +6344,8 @@
       "requires": [
         "research-dynamic-dependencies.all",
         "equity-io.all",
-        "research-respy-dependencies.all"
+        "research-respy-dependencies.all",
+        "research-common.all"
       ]
     },
     "models-dynamic.all": {
@@ -6353,6 +6365,10 @@
         "models-dynamic.dynamic-durable-adoption-and-share-inversion"
       ]
     },
+    "research-common.all": {
+      "resource_id": "research-common",
+      "section_id": "all"
+    },
     "research-numerics-dependencies.all": {
       "resource_id": "research-numerics-dependencies",
       "section_id": "all"
@@ -6362,7 +6378,7 @@
       "section_id": "all",
       "requires": [
         "research-numerics-dependencies.all",
-        "local-checks.all"
+        "research-common.all"
       ]
     },
     "models-numerics.all": {
@@ -6382,7 +6398,8 @@
       "section_id": "all",
       "requires": [
         "research-macro-dependencies.all",
-        "research-lifecycle-dependencies.all"
+        "research-lifecycle-dependencies.all",
+        "research-common.all"
       ]
     },
     "models-macro-extended.all": {
@@ -6409,7 +6426,7 @@
         "research-macro-dependencies.all",
         "research-macro-extended.all",
         "research-dolo-dependencies.all",
-        "research-dynamic.all"
+        "research-common.all"
       ]
     },
     "models-dsge.all": {

@@ -5,20 +5,19 @@ from __future__ import annotations
 import argparse
 from fractions import Fraction
 import hashlib
-import importlib.util
 import inspect
 import itertools
 import json
 import math
-import os
 from pathlib import Path
 import sys
-import tempfile
 
 import numpy as np
 import scipy
 from scipy import integrate, optimize
 from scipy.special import expit
+
+from research_common import atomic_write as write_json, script_sha256
 
 
 def state_price_bounds(payoffs, prices, claim, tolerance=1e-9):
@@ -268,17 +267,19 @@ def tu_shapley_core(values):
         raise ValueError('coalition values must be finite rational numbers') from exc
     if v[0] != 0:
         raise ValueError('the empty-coalition value must be zero')
+    weights = [Fraction(math.factorial(k)*math.factorial(n-k-1), math.factorial(n)) for k in range(n)]
     allocation = []
     for i in range(n):
-        phi = Fraction(0)
+        marginal = [Fraction(0)]*n
         for mask in range(len(v)):
             if not mask & (1 << i):
-                k = mask.bit_count()
-                weight = Fraction(math.factorial(k)*math.factorial(n-k-1), math.factorial(n))
-                phi += weight*(v[mask | (1 << i)]-v[mask])
-        allocation.append(phi)
-    slacks = [sum((allocation[i] for i in range(n) if mask & (1 << i)), Fraction(0))-v[mask]
-              for mask in range(1, len(v))]
+                marginal[mask.bit_count()] += v[mask | (1 << i)]-v[mask]
+        allocation.append(sum((weight*total for weight, total in zip(weights, marginal)), Fraction(0)))
+    totals = [Fraction(0)]*len(v)
+    for mask in range(1, len(v)):
+        lowest = mask & -mask
+        totals[mask] = totals[mask ^ lowest] + allocation[lowest.bit_length()-1]
+    slacks = [totals[mask]-v[mask] for mask in range(1, len(v))]
     efficiency = sum(allocation, Fraction(0))-v[-1]
     return {'allocation': [str(x) for x in allocation], 'efficiency_residual': str(efficiency),
             'core_slacks': [str(x) for x in slacks], 'in_core': all(x >= 0 for x in slacks)}
@@ -369,29 +370,6 @@ def finite_policy_sir(initial, beta, gamma, schedule, infection_cost=1., control
             'control_loss': total_control, 'terminal_loss': terminal_loss,
             'total_loss': infection_loss + total_control + terminal_loss,
             'mass_residual': mass_error, 'infection_flow_residual': flow_error, 'minimum_state': minimum}
-
-
-def _local_checks():
-    source = Path(__file__).resolve()
-    candidates = [source.parent / 'local_checks.py', source.parent / 'LOCAL_CHECKS.py']
-    candidates.extend(p / 'harness' / 'local_checks.py' for p in source.parents)
-    path = next((p for p in candidates if p.is_file()), None)
-    if path is None:
-        raise FileNotFoundError('local_checks.py required for atomic publication')
-    module_spec = importlib.util.spec_from_file_location('numerics_local_checks', path)
-    module = importlib.util.module_from_spec(module_spec); module_spec.loader.exec_module(module)
-    return module
-
-
-def write_json(path, value):
-    payload = json.dumps(value, indent=2, allow_nan=False)+'\n'
-    fd, name = tempfile.mkstemp(dir=path.parent, prefix='.'+path.name+'.')
-    try:
-        with os.fdopen(fd, 'w') as out:
-            out.write(payload)
-        _local_checks().replace_path(name, path)
-    finally:
-        if os.path.exists(name): os.unlink(name)
 
 
 def run(spec):
@@ -532,7 +510,7 @@ def run(spec):
         'provenance': {'python': sys.version.split()[0], 'numpy': np.__version__, 'scipy': scipy.__version__,
             'function': 'research_numerics.'+function.__name__,
             'precision': 'exact rational arithmetic' if model == 'tu_shapley_core' else 'float64',
-            'script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}}
+            'script_sha256': script_sha256(__file__)}}
 
 
 def main(argv=None):

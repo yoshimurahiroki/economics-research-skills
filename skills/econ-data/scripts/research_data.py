@@ -71,9 +71,11 @@ def digest(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def write_json(path, value):
+def write_json(path, value, *, compact=False):
     saved = sources.record_paths(value, path.parent, relative=True)
-    sources.atomic_write(path, (json.dumps(saved, ensure_ascii=False, indent=2, allow_nan=False) + '\n').encode())
+    text = (json.dumps(saved, ensure_ascii=False, separators=(',', ':'), allow_nan=False) if compact
+            else json.dumps(saved, ensure_ascii=False, indent=2, allow_nan=False))
+    sources.atomic_write(path, (text + '\n').encode())
 
 
 def csv_header(path):
@@ -901,25 +903,52 @@ def calendar_label(value):
     return str(value)
 
 
-def construction_clock(frame, step):
-    """Give every observed entity-period cell its calendar position."""
+def calendar_ordinals(values, frequency):
+    """Calendar ordinals of the labels; each distinct label is parsed once."""
+    import pandas as pd
+    codes, uniques = pd.factorize(values, use_na_sentinel=False)
+    periods = pd.PeriodIndex(pd.Series(uniques).map(calendar_label), freq=frequency)
+    return periods.asi8[codes], periods.freq
+
+
+def group_codes(frame, by):
+    """Group numbers in first-appearance order, the group count and each group's first row."""
     import numpy as np
+    if not by:
+        return np.zeros(len(frame), dtype=np.int64), 1, np.zeros(min(len(frame), 1), dtype=np.int64)
+    codes = frame.groupby(by, sort=False, dropna=False).ngroup().to_numpy()
+    first = np.unique(codes, return_index=True)[1]
+    return codes, len(first), first
+
+
+def group_keys(frame, by, first):
+    """Key tuple of every group, read from its first row."""
+    if not by:
+        return [()] * max(len(first), 1)
+    return list(zip(*(frame[name].iloc[first].tolist() for name in by)))
+
+
+def construction_clock(frame, step, cache=None):
+    """Give every observed entity-period cell its calendar position."""
     import pandas as pd
     by = construction_columns(frame, step.get('by', []), empty=True)
     time = step.get('time')
     require(time in frame.columns and isinstance(step.get('frequency'), str),
             'Calendar operations require time and frequency')
+    key = (tuple(by), time, step['frequency'])
+    if cache is not None and key in cache:
+        return cache[key]
     require(not frame[by + [time]].isna().any().any()
             and not frame[by + [time]].eq('').any().any(), 'Calendar keys must be complete')
-    periods = pd.PeriodIndex(frame[time].map(calendar_label), freq=step['frequency'])
-    require(periods.freq.n == 1, 'Use a base calendar frequency; set periods/window for multiples')
-    ordinals = periods.asi8
-    codes = frame.groupby(by, sort=False, dropna=False).ngroup().to_numpy() if by else np.zeros(len(frame), dtype=np.int64)
+    ordinals, freq = calendar_ordinals(frame[time], step['frequency'])
+    require(freq.n == 1, 'Use a base calendar frequency; set periods/window for multiples')
+    codes, _, first = group_codes(frame, by)
     require(not pd.DataFrame({'group': codes, 'period': ordinals}).duplicated().any(),
             'Calendar operations require unique entity-period keys')
-    groups = list(zip(*(frame[name].tolist() for name in by))) if by else [()] * len(frame)
-    keys = list(zip(groups, ordinals.tolist()))
-    return groups, periods, keys, codes, ordinals
+    clock = {'codes': codes, 'ordinals': ordinals, 'stride': freq.n, 'first': first}
+    if cache is not None:
+        cache[key] = clock
+    return clock
 
 
 def calendar_lookup(values, codes, ordinals, shift):
@@ -932,12 +961,234 @@ def calendar_lookup(values, codes, ordinals, shift):
     return np.where(position >= 0, found, np.nan)
 
 
+def sorted_cells(codes, ordinals):
+    """Row order by (group, period), the first position of every group and of each row's group in that order."""
+    import numpy as np
+    order = np.lexsort((ordinals, codes))
+    sorted_codes = codes[order]
+    new = np.ones(len(order), dtype=bool)
+    new[1:] = sorted_codes[1:] != sorted_codes[:-1]
+    begin = np.flatnonzero(new)
+    return order, sorted_codes, begin, begin[np.cumsum(new) - 1]
+
+
+def reduce_rows(matrix, stat):
+    """Row-wise reduction by the NumPy loops Series.sum/mean/min/max apply to a complete vector."""
+    import numpy as np
+    if stat in ('sum', 'mean'):
+        total = np.add.reduce(matrix, axis=1)
+        return total / matrix.shape[1] if stat == 'mean' else total
+    return (np.minimum if stat == 'min' else np.maximum).reduce(matrix, axis=1)
+
+
+def reduce_vector(vector, stat):
+    import numpy as np
+    if stat in ('sum', 'mean'):
+        total = np.add.reduce(vector)
+        return total / len(vector) if stat == 'mean' else total
+    return (np.minimum if stat == 'min' else np.maximum).reduce(vector)
+
+
+def segment_reduce(values, usable, order, codes, count, stat, groups):
+    """Reduction of values[usable] in row order for each listed group, NaN elsewhere."""
+    import numpy as np
+    chosen = usable[order]
+    pooled, pooled_codes = values[order][chosen], codes[order][chosen]
+    sizes = np.bincount(pooled_codes, minlength=count)
+    ends = np.cumsum(sizes)
+    result = np.full(count, np.nan)
+    for group in groups.tolist():
+        result[group] = reduce_vector(pooled[ends[group] - sizes[group]:ends[group]], stat)
+    return result
+
+
+def optional_list(values, defined):
+    """Python list with None where the value is undefined, so that pandas infers the column type from the same objects."""
+    result = values.tolist()
+    for position in (~defined).nonzero()[0].tolist():
+        result[position] = None
+    return result
+
+
+def window_statistic(values, codes, ordinals, *, window, start, stat, missing, min_periods):
+    """Statistic of the observed values in the calendar cells start..period (the trailing window when set) of every row.
+
+    Returns the values and a validity mask. Each statistic comes from the NumPy reduction that
+    Series.dropna().sum/mean/min/max applies to the usable cells, so results equal the row-wise definition bitwise.
+    """
+    import numpy as np
+    count = len(values)
+    order, sorted_codes, begin, row_begin = sorted_cells(codes, ordinals)
+    sorted_ordinals, sorted_values = ordinals[order], np.asarray(values, dtype=float)[order]
+    result, valid = np.full(count, np.nan), np.zeros(count, dtype=bool)
+    if count == 0:
+        return result, valid
+    if window:
+        offset = int(sorted_ordinals.min())
+        span = int(sorted_ordinals.max()) - offset + 1 + 2 * window
+        key = sorted_codes.astype(np.int64) * span + (sorted_ordinals - offset + window)
+        for low in range(0, count, max(1, 4_000_000 // window)):
+            high = min(count, low + max(1, 4_000_000 // window))
+            grid = np.empty((high - low, window))
+            for column in range(window):
+                target = key[low:high] + (column - window + 1)
+                found = np.minimum(np.searchsorted(key, target), count - 1)
+                grid[:, column] = np.where(key[found] == target, sorted_values[found], np.nan)
+            absent = np.isnan(grid)
+            present = window - absent.sum(axis=1)
+            complete = present == window
+            usable = (present >= min_periods) & (complete | (missing == 'available'))
+            full = usable & complete
+            if full.any():
+                result[low:high][full] = reduce_rows(grid[full], stat)
+            for row in (usable & ~complete).nonzero()[0].tolist():
+                result[low + row] = reduce_vector(grid[row][~absent[row]], stat)
+            valid[low:high] = usable
+    else:
+        first = sorted_ordinals[row_begin] if start is None else start
+        require(bool(np.all(first <= sorted_ordinals)), 'Cumulative start is after an observation')
+        observed = ~np.isnan(sorted_values)
+        running = np.cumsum(observed)
+        before = np.where(row_begin > 0, running[np.maximum(row_begin - 1, 0)], 0)
+        usable_count = running - before
+        usable = (usable_count >= min_periods) & ((usable_count == sorted_ordinals - first + 1) | (missing == 'available'))
+        position = np.arange(count) - row_begin + 1
+        clean = usable_count == position
+        rows = np.flatnonzero(usable & clean)
+        lengths = position[rows]
+        rows, lengths = rows[np.argsort(lengths, kind='stable')], np.sort(lengths)
+        cuts = np.flatnonzero(np.diff(lengths)) + 1
+        for chunk in np.split(rows, cuts) if len(rows) else []:
+            length = int(position[chunk[0]])
+            for low in range(0, len(chunk), max(1, 4_000_000 // length)):
+                part = chunk[low:low + max(1, 4_000_000 // length)]
+                result[part] = reduce_rows(sorted_values[row_begin[part][:, None] + np.arange(length)], stat)
+        for row in np.flatnonzero(usable & ~clean).tolist():
+            segment = sorted_values[row_begin[row]:row + 1]
+            result[row] = reduce_vector(segment[~np.isnan(segment)], stat)
+        valid = usable
+    out, out_valid = np.empty(count), np.empty(count, dtype=bool)
+    out[order], out_valid[order] = result, valid
+    return out, out_valid
+
+
+def treatment_columns(active, codes, ordinals, stride, step, names, group_tuples):
+    """Treatment history columns and the history bounds of every group, from segment arithmetic on the sorted cells."""
+    import numpy as np
+    import pandas as pd
+    count, frequency = len(active), step['frequency']
+    declared = {key: pd.Period(str(step[key]), freq=frequency).ordinal for key in ('history_start', 'history_end') if key in step}
+    if count == 0:
+        return {name: [] for name in names}, []
+    order, sorted_codes, begin, row_begin = sorted_cells(codes, ordinals)
+    sorted_ordinals, now = ordinals[order], active[order]
+    groups = len(begin)
+    last = np.r_[begin[1:], count] - 1
+    low, high = sorted_ordinals[begin], sorted_ordinals[last]
+    initial, anticipation = step.get('initial_state'), step.get('anticipation', 0)
+    ones, observed = now == 1, ~np.isnan(now)
+    first_row = np.full(groups, -1)
+    one_rows = np.flatnonzero(ones)
+    first_row[sorted_codes[one_rows][::-1]] = one_rows[::-1]
+    ever = first_row >= 0
+    start, end = low, high
+    if 'history_start' in declared:
+        require(bool(np.all(declared['history_start'] <= low)), 'history_start follows an input observation')
+        start = np.full(groups, declared['history_start'])
+    if 'history_end' in declared:
+        require(bool(np.all(declared['history_end'] >= high)), 'history_end precedes an input observation')
+        end = np.full(groups, declared['history_end'])
+
+    def within_group(flag):
+        running = np.cumsum(flag)
+        return running - np.r_[0, running[begin[1:] - 1]][sorted_codes]
+
+    seen, treated_before = within_group(observed), within_group(ones)
+    total = seen[last]
+    whole = total == end - start + 1
+    never = np.where(whole, (treated_before[last] == 0).astype(int), -1)
+    labels = {}
+
+    def label(ordinal):
+        if ordinal not in labels:
+            labels[ordinal] = str(pd.Period(ordinal=ordinal, freq=frequency))
+        return labels[ordinal]
+
+    bounds = [{'group': [str(value) for value in group], 'start': label(int(start[g])), 'end': label(int(end[g]))}
+              for g, group in enumerate(group_tuples)]
+    anchor = np.maximum(first_row, 0)
+    onset = sorted_ordinals[anchor]
+    if step.get('history', 'propagate') == 'propagate':
+        adopted = ever & ((onset != start) | (initial == 0)) & (seen[anchor] == onset - start + 1)
+    else:
+        adopted = ever
+    start_row, onset_row, has_onset = start[sorted_codes], onset[sorted_codes], adopted[sorted_codes]
+    complete = seen == sorted_ordinals - start_row + 1
+    event = (sorted_ordinals - onset_row) // stride
+    adjacent = np.zeros(count, dtype=bool)
+    adjacent[1:] = (sorted_codes[1:] == sorted_codes[:-1]) & (sorted_ordinals[1:] == sorted_ordinals[:-1] + stride)
+    previous = np.full(count, np.nan)
+    previous[1:] = now[:-1]
+    previous = np.where(adjacent, previous, np.nan)
+    if initial in (0, 1):
+        previous = np.where(~adjacent & (sorted_ordinals == start_row), float(initial), previous)
+    both = ~np.isnan(previous) & observed
+    derived = {}
+    for name in names:
+        if name == 'active':
+            derived[name] = None
+        elif name == 'first_treated':
+            lookup, inverse = np.unique(onset_row[has_onset], return_inverse=True)
+            text = np.empty(count, dtype=object)
+            text[has_onset] = np.array([label(int(value)) for value in lookup], dtype=object)[inverse]
+            derived[name] = text.tolist()
+        elif name == 'event_time':
+            derived[name] = (event, has_onset)
+        elif name == 'ever_observed':
+            derived[name] = (ever[sorted_codes].astype(int), np.ones(count, dtype=bool))
+        elif name == 'never_treated':
+            derived[name] = (never[sorted_codes], never[sorted_codes] >= 0)
+        elif name == 'not_yet_treated':
+            derived[name] = (np.where(has_onset, sorted_ordinals < onset_row, treated_before == 0).astype(int), has_onset | complete)
+        elif name == 'cumulative':
+            derived[name] = (treated_before.astype(float), complete | (step.get('history') == 'observed'))
+        elif name == 'switch_on':
+            derived[name] = ((previous == 0) & (now == 1)).astype(int), both
+        elif name == 'switch_off':
+            derived[name] = ((previous == 1) & (now == 0)).astype(int), both
+        else:
+            derived[name] = ((-anticipation <= event) & (event < 0)).astype(int), has_onset
+    columns = {}
+    for name, value in derived.items():
+        if name == 'active':
+            columns[name] = active
+            continue
+        if name == 'first_treated':
+            restored = np.empty(count, dtype=object)
+            restored[order] = np.array(value, dtype=object)
+            columns[name] = restored.tolist()
+            continue
+        array, defined = value
+        full, full_defined = np.empty(count, dtype=array.dtype), np.empty(count, dtype=bool)
+        full[order], full_defined[order] = array, defined
+        column = optional_list(full, full_defined)
+        if name == 'cumulative':
+            empty = np.empty(count, dtype=bool)
+            empty[order] = seen == 0
+            for position in (empty & full_defined).nonzero()[0].tolist():
+                column[position] = 0
+        columns[name] = column
+    return columns, bounds
+
+
 def transform_table(fields, rows, transformations, definitions, column_sources):
     """Apply the adopted operations in order and retain their actual dependencies."""
+    import numpy as np
     import pandas as pd
     require(isinstance(transformations, list), 'transformations must be a list')
     frame = pd.DataFrame(rows, columns=fields)
     records, known_fields = [], set(fields)
+    clocks = {}
     for index, step in enumerate(transformations, 1):
         require(isinstance(step, dict) and isinstance(step.get('op'), str), 'Each transformation needs op')
         op = step['op']
@@ -1003,8 +1254,10 @@ def transform_table(fields, rows, transformations, definitions, column_sources):
                 clock = {key: step[key] for key in ('format', 'timezone') if key in step}
             elif op == 'period':
                 require(isinstance(step.get('frequency'), str), 'period requires frequency')
-                values = frame[inputs[0]].map(lambda value: pd.NA if pd.isna(value) or value == ''
-                    else str(pd.Period(calendar_label(value), freq=step['frequency'])))
+                codes, uniques = pd.factorize(frame[inputs[0]], use_na_sentinel=False)
+                values = pd.Series(uniques).map(lambda value: pd.NA if pd.isna(value) or value == ''
+                    else str(pd.Period(calendar_label(value), freq=step['frequency']))).take(codes)
+                values.index = frame.index
                 clock = {'frequency': step['frequency']}
             elif op == 'string':
                 if step.get('unicode'):
@@ -1116,25 +1369,37 @@ def transform_table(fields, rows, transformations, definitions, column_sources):
                 reference &= construction_mask(frame, rule)
                 if rule['column'] not in inputs:
                     inputs.append(rule['column'])
-            values = construction_numeric(frame, step['input'])
-            result = pd.Series(float('nan'), index=frame.index)
+            values = construction_numeric(frame, step['input']).to_numpy(dtype=float)
             detail['reference_groups'] = []
-            groups = frame.groupby(by, sort=False, dropna=False).groups.items() if by else [((), frame.index)]
-            for key, positions in groups:
-                selected = values.loc[positions][reference.loc[positions]].dropna()
-                mean, sd = selected.mean(), selected.std(ddof=ddof)
-                valid = len(selected) > ddof and pd.notna(sd) and sd > 0
+            codes, count, first = group_codes(frame, by)
+            keys = group_keys(frame, by, first)
+            order = np.argsort(codes, kind='stable')
+            chosen = (reference.to_numpy(dtype=bool, na_value=False) & ~np.isnan(values))[order]
+            pooled, pooled_codes = values[order][chosen], codes[order][chosen]
+            sizes = np.bincount(pooled_codes, minlength=count)
+            ends = np.cumsum(sizes)
+            means, scales, usable = np.full(count, np.nan), np.full(count, np.nan), np.zeros(count, dtype=bool)
+            for group in range(count):
+                selected, n = pooled[ends[group] - sizes[group]:ends[group]], int(sizes[group])
+                mean = sd = np.nan
+                if n:
+                    mean = np.add.reduce(selected) / n
+                    if n > ddof:
+                        sd = np.sqrt(np.add.reduce((mean - selected) ** 2) / (n - ddof))
+                valid = n > ddof and not np.isnan(sd) and sd > 0
                 require(valid or invalid == 'missing', 'Standardization reference has no positive defined scale')
-                if valid:
-                    result.loc[positions] = (values.loc[positions] - mean) / sd
-                detail['reference_groups'].append({'group': [str(value) for value in key] if isinstance(key, tuple) else [str(key)],
-                                                   'n': len(selected), 'mean': None if pd.isna(mean) else float(mean),
-                                                   'sd': None if pd.isna(sd) else float(sd)})
+                means[group], scales[group], usable[group] = mean, sd, valid
+                key = keys[group]
+                detail['reference_groups'].append({'group': [str(value) for value in key],
+                                                   'n': n, 'mean': None if np.isnan(mean) else float(mean),
+                                                   'sd': None if np.isnan(sd) else float(sd)})
+            with np.errstate(divide='ignore', invalid='ignore'):
+                result = np.where(usable[codes], (values - means[codes]) / scales[codes], np.nan)
             put(step.get('output'), result)
         elif op in ('lag', 'lead', 'diff', 'growth', 'cumulative', 'rolling', 'baseline', 'treatment', 'exposure'):
-            groups, periods, keys, codes, ordinals = construction_clock(frame, step)
+            clock_cells = construction_clock(frame, step, clocks)
+            codes, ordinals, stride = clock_cells['codes'], clock_cells['ordinals'], clock_cells['stride']
             time, by = step['time'], step.get('by', [])
-            stride = periods.freq.n
             inputs = construction_columns(frame, list(dict.fromkeys([step.get('input'), *by, time]
                                         + ([step['weight']] if op == 'exposure' and step.get('weight') else []))))
             clock = {'time': time, 'frequency': step['frequency'], 'by': by, 'alignment': 'calendar_key'}
@@ -1169,24 +1434,15 @@ def transform_table(fields, rows, transformations, definitions, column_sources):
                 require(stat in ('sum', 'mean', 'min', 'max'), 'Window statistic must be sum/mean/min/max')
                 if op == 'exposure' and step.get('weight'):
                     values = values * construction_numeric(frame, step['weight'])
-                lookup = dict(zip(keys, values))
                 window = step.get('window')
                 require(op != 'rolling' or type(window) is int and window > 0, 'rolling requires a positive calendar window')
                 require(window is None or type(window) is int and window > 0, 'window must be positive')
                 min_periods = step.get('min_periods', window or 1)
                 require(type(min_periods) is int and 1 <= min_periods <= (window or min_periods), 'Invalid min_periods')
-                starts = {}
-                for group, period in keys:
-                    starts[group] = min(starts.get(group, period), period)
                 declared_start = pd.Period(str(step['start']), freq=step['frequency']).ordinal if 'start' in step else None
-                result = []
-                for group, period in keys:
-                    start = period - (window - 1) * stride if window else (declared_start if declared_start is not None else starts[group])
-                    require(start <= period, 'Cumulative start is after an observation')
-                    cells = pd.Series([lookup.get((group, target), float('nan')) for target in range(start, period + 1, stride)], dtype=float)
-                    usable = cells.dropna()
-                    valid = len(usable) >= min_periods and (missing == 'available' or len(usable) == len(cells))
-                    result.append(float(getattr(usable, stat)()) if valid else None)
+                computed, defined = window_statistic(values.to_numpy(dtype=float), codes, ordinals, window=window,
+                                                     start=declared_start, stat=stat, missing=missing, min_periods=min_periods)
+                result = optional_list(computed, defined)
                 clock['start'] = step.get('start', 'first_observed_period_per_entity') if not window else None
                 put(step.get('output'), result)
             else:
@@ -1200,52 +1456,9 @@ def transform_table(fields, rows, transformations, definitions, column_sources):
                 initial = step.get('initial_state')
                 require(initial in (None, 0, 1), 'initial_state must be 0 or 1 when declared')
                 active = values.isin(step['active_values']).astype(float).mask(values.isna() | values.eq(''))
-                active_lookup = dict(zip(keys, active))
-                first, starts, ends = {}, {}, {}
-                for (group, period), value in zip(keys, active):
-                    starts[group] = min(starts.get(group, period), period)
-                    ends[group] = max(ends.get(group, period), period)
-                    if value == 1:
-                        first[group] = min(first.get(group, period), period)
-                ever_observed = set(first)
-                if 'history_start' in step:
-                    start = pd.Period(str(step['history_start']), freq=step['frequency']).ordinal
-                    require(all(start <= value for value in starts.values()), 'history_start follows an input observation')
-                    starts = {group: start for group in starts}
-                if 'history_end' in step:
-                    end = pd.Period(str(step['history_end']), freq=step['frequency']).ordinal
-                    require(all(end >= value for value in ends.values()), 'history_end precedes an input observation')
-                    ends = {group: end for group in ends}
-                never = {}
-                for group in starts:
-                    history = [active_lookup.get((group, target), float('nan')) for target in range(starts[group], ends[group] + 1, stride)]
-                    never[group] = int(not any(value == 1 for value in history)) if all(pd.notna(value) for value in history) else None
-                clock['history_bounds'] = [{'group': [str(value) for value in group],
-                    'start': str(pd.Period(ordinal=starts[group], freq=step['frequency'])),
-                    'end': str(pd.Period(ordinal=ends[group], freq=step['frequency']))} for group in starts]
-                if step.get('history', 'propagate') == 'propagate':
-                    first = {group: onset for group, onset in first.items()
-                             if (onset != starts[group] or initial == 0)
-                             and all(pd.notna(active_lookup.get((group, target), float('nan')))
-                                     for target in range(starts[group], onset + 1, stride))}
-                derived = {name: [] for name in named}
-                for position, (group, period) in enumerate(keys):
-                    onset = first.get(group)
-                    past = [active_lookup.get((group, target), float('nan')) for target in range(starts[group], period + 1, stride)]
-                    complete = all(pd.notna(value) for value in past)
-                    previous = active_lookup.get((group, period - stride), initial if period == starts[group] else float('nan'))
-                    now = active.iloc[position]
-                    event_time = (period - onset) // stride if onset is not None else None
-                    row = {'active': now, 'first_treated': str(pd.Period(ordinal=onset, freq=step['frequency'])) if onset is not None else None,
-                           'event_time': event_time, 'ever_observed': int(group in ever_observed),
-                           'never_treated': never[group],
-                           'not_yet_treated': int(period < onset) if onset is not None else (int(not any(value == 1 for value in past)) if complete else None),
-                           'cumulative': sum(value for value in past if pd.notna(value)) if complete or step.get('history') == 'observed' else None,
-                           'switch_on': int(previous == 0 and now == 1) if pd.notna(previous) and pd.notna(now) else None,
-                           'switch_off': int(previous == 1 and now == 0) if pd.notna(previous) and pd.notna(now) else None,
-                           'anticipation': int(-anticipation <= event_time < 0) if event_time is not None else None}
-                    for name in named:
-                        derived[name].append(row[name])
+                derived, bounds = treatment_columns(active.to_numpy(dtype=float), codes, ordinals, stride, step, named,
+                                                    group_keys(frame, by, clock_cells['first']))
+                clock['history_bounds'] = bounds
                 detail['history_scope'] = 'observed input coverage'
                 detail['adoption_clock'] = ('first observed active period' if step.get('history') == 'observed'
                                             else 'first active period with complete observed prior history; initial_state=0 for adoption at coverage start')
@@ -1259,8 +1472,8 @@ def transform_table(fields, rows, transformations, definitions, column_sources):
             detail['duplicate_rows'] = int(repeated.sum())
             require(policy != 'error' or not repeated.any(), 'Duplicate keys under the error policy')
             if policy == 'identical':
-                for _, group in frame.loc[repeated].groupby(inputs, sort=False, dropna=False):
-                    require(len(group.drop_duplicates()) == 1, 'Conflicting rows cannot be removed as identical ingestion')
+                require(not frame.loc[repeated].drop_duplicates().duplicated(inputs).any(),
+                        'Conflicting rows cannot be removed as identical ingestion')
                 frame = frame.drop_duplicates().reset_index(drop=True)
             elif policy == 'select':
                 order = construction_columns(frame, step.get('order_by'))
@@ -1282,55 +1495,63 @@ def transform_table(fields, rows, transformations, definitions, column_sources):
             require(all(isinstance(name, str) and name for name in declared_outputs)
                     and len(declared_outputs) == len(set(declared_outputs)) and not set(declared_outputs) & set(by),
                     'All aggregate outputs must be distinct from grouping keys and other outputs')
-            result_rows, inputs = [], list(by)
+            inputs = list(by)
             numerics = {}
-
-            def group_numeric(group, name):
-                """Parse each input column once for the whole table and cut out the group."""
-                if not frame.index.is_unique:
-                    return construction_numeric(group, name)
-                if name not in numerics:
-                    numerics[name] = construction_numeric(frame, name)
-                return numerics[name].loc[group.index]
-
-            grouped = frame.groupby(by, sort=False, dropna=False) if by else [((), frame)]
-            detail['support'] = []
-            for key, group in grouped:
-                key = key if isinstance(key, tuple) else (key,)
-                row = dict(zip(by, key))
-                for output, metric in metrics.items():
-                    require(isinstance(metric, dict) and set(metric) <= {'stat', 'input', 'weight', 'numerator', 'denominator', 'missing', 'numerator_output', 'denominator_output', 'scale'}, 'Unknown aggregate metric fields')
-                    stat, missing = metric.get('stat'), metric.get('missing', 'propagate')
-                    require(stat in ('sum', 'mean', 'min', 'max', 'count', 'rows', 'weighted_mean', 'rate') and missing in ('propagate', 'complete'), 'Declare aggregate statistic and missing policy')
-                    if stat == 'rows':
-                        row[output] = len(group)
-                        continue
-                    names = [metric.get('numerator'), metric.get('denominator')] if stat == 'rate' else [metric.get('input')]
-                    if stat == 'weighted_mean':
-                        names.append(metric.get('weight'))
-                    construction_columns(frame, names)
-                    inputs.extend(name for name in names if name not in inputs)
-                    if stat == 'count':
-                        values = group[names[0]]
-                        usable = values.notna() & ~values.astype(object).isin(MISSING_VALUES)
-                    else:
-                        series = [group_numeric(group, name) for name in names]
-                        usable = pd.concat(series, axis=1).notna().all(axis=1)
-                    valid = bool(usable.any()) and (missing == 'complete' or bool(usable.all()))
+            codes, count, first = group_codes(frame, by)
+            keys = group_keys(frame, by, first)
+            order = np.argsort(codes, kind='stable')
+            sizes = np.bincount(codes, minlength=count)
+            columns = {name: [key[i] for key in keys] for i, name in enumerate(by)}
+            support = []
+            for output, metric in metrics.items() if count else []:
+                require(isinstance(metric, dict) and set(metric) <= {'stat', 'input', 'weight', 'numerator', 'denominator', 'missing', 'numerator_output', 'denominator_output', 'scale'}, 'Unknown aggregate metric fields')
+                stat, missing = metric.get('stat'), metric.get('missing', 'propagate')
+                require(stat in ('sum', 'mean', 'min', 'max', 'count', 'rows', 'weighted_mean', 'rate') and missing in ('propagate', 'complete'), 'Declare aggregate statistic and missing policy')
+                if stat == 'rows':
+                    columns[output] = sizes.tolist()
+                    continue
+                names = [metric.get('numerator'), metric.get('denominator')] if stat == 'rate' else [metric.get('input')]
+                if stat == 'weighted_mean':
+                    names.append(metric.get('weight'))
+                construction_columns(frame, names)
+                inputs.extend(name for name in names if name not in inputs)
+                if stat == 'count':
+                    column = frame[names[0]]
+                    usable = (column.notna() & ~column.astype(object).isin(MISSING_VALUES)).to_numpy(dtype=bool)
+                    n_usable = np.bincount(codes[usable], minlength=count)
+                    columns[output] = n_usable.tolist()
+                else:
+                    for name in names:
+                        if name not in numerics:
+                            numerics[name] = construction_numeric(frame, name).to_numpy(dtype=float)
+                    series = [numerics[name] for name in names]
+                    usable = np.logical_and.reduce([~np.isnan(values) for values in series])
+                    n_usable = np.bincount(codes[usable], minlength=count)
+                    valid = (n_usable > 0) & ((n_usable == sizes) | (missing == 'complete'))
+                    reducible = np.flatnonzero(valid)
                     if stat in ('rate', 'weighted_mean'):
                         numerator_output, denominator_output = metric.get('numerator_output'), metric.get('denominator_output')
-                        require((series[1].dropna() >= 0).all(), 'Exposure and aggregation weights must be nonnegative')
-                        require(type(metric.get('scale', 1)) in (int, float) and math.isfinite(metric.get('scale', 1)), 'Aggregate rate scale must be finite')
-                        denominator = series[1][usable].sum() if valid else None
-                        numerator = ((series[0] * series[1]) if stat == 'weighted_mean' else series[0])[usable].sum() if valid else None
-                        row[numerator_output], row[denominator_output] = numerator, denominator
-                        row[output] = numerator / denominator * metric.get('scale', 1) if valid and denominator > 0 else None
-                    elif stat == 'count':
-                        row[output] = int(usable.sum())
+                        require(not (series[1][~np.isnan(series[1])] < 0).any(), 'Exposure and aggregation weights must be nonnegative')
+                        scale = metric.get('scale', 1)
+                        require(type(scale) in (int, float) and math.isfinite(scale), 'Aggregate rate scale must be finite')
+                        denominator = segment_reduce(series[1], usable, order, codes, count, 'sum', reducible)
+                        numerator = segment_reduce((series[0] * series[1]) if stat == 'weighted_mean' else series[0],
+                                                   usable, order, codes, count, 'sum', reducible)
+                        with np.errstate(divide='ignore', invalid='ignore'):
+                            rate = numerator / denominator * scale
+                        columns[numerator_output] = optional_list(numerator, valid)
+                        columns[denominator_output] = optional_list(denominator, valid)
+                        columns[output] = optional_list(rate, valid & (denominator > 0))
                     else:
-                        row[output] = float(getattr(series[0][usable], stat)()) if valid else None
-                    detail['support'].append({'group': [str(value) for value in key], 'output': output, 'source_rows': len(group), 'usable_rows': int(usable.sum())})
-                result_rows.append(row)
+                        columns[output] = optional_list(segment_reduce(series[0], usable, order, codes, count, stat, reducible), valid)
+                support.append((output, n_usable.tolist()))
+            detail['support'] = []
+            sizes = sizes.tolist()
+            for group, key in enumerate(keys):
+                for output, n_usable in support:
+                    detail['support'].append({'group': [str(value) for value in key], 'output': output,
+                                              'source_rows': sizes[group], 'usable_rows': n_usable[group]})
+            result_rows = [dict(zip(columns, values)) for values in zip(*columns.values())]
             frame = pd.DataFrame(result_rows)
             outputs = [name for name in frame.columns if name not in by]
             detail['grain_change'] = True
@@ -1400,6 +1621,8 @@ def transform_table(fields, rows, transformations, definitions, column_sources):
             values = json_row_keys(frame, inputs)
             require(len(values) == len(set(values)), 'row_id inputs must identify rows uniquely')
             put(step.get('output'), values)
+        if step.get('replace', False) or op in ('duplicates', 'aggregate', 'wide_to_long', 'long_to_wide'):
+            clocks.clear()
         for name in outputs:
             nonfinite = frame[name].map(lambda value: isinstance(value, (int, float)) and not pd.isna(value) and not math.isfinite(value))
             require(not nonfinite.any() or invalid == 'missing', 'Transformation produced a nonfinite output: ' + name)
@@ -1490,6 +1713,7 @@ def construction_sample(fields, frame, sample, grain):
 
 def panel_balance(rows, panel):
     """Judge balance against the declared calendar; without one, against the observed periods."""
+    import numpy as np
     import pandas as pd
     entity, time = panel['entity'], panel['time']
     calendar = panel.get('calendar')
@@ -1506,9 +1730,9 @@ def panel_balance(rows, panel):
     expected = pd.period_range(pd.Period(calendar_label(calendar['start']), freq=calendar['frequency']),
                                pd.Period(calendar_label(calendar['end']), freq=calendar['frequency']), freq=calendar['frequency'])
     require(len(expected) > 0, 'Panel calendar must end no earlier than it starts')
-    observed = pd.PeriodIndex(rows[time].map(calendar_label), freq=calendar['frequency'])
-    require(observed.isin(expected).all(), 'Panel has periods outside the declared calendar')
-    per_entity = pd.Series(observed.asi8, index=rows.index).groupby(rows[entity], sort=False).nunique()
+    observed, _ = calendar_ordinals(rows[time], calendar['frequency'])
+    require(np.isin(observed, expected.asi8).all(), 'Panel has periods outside the declared calendar')
+    per_entity = pd.Series(observed, index=rows.index).groupby(rows[entity], sort=False).nunique()
     balanced = bool(per_entity.eq(len(expected)).all())
     require(not panel['balanced'] or balanced, 'Panel is missing declared entity-time cells')
     return {'entities': len(per_entity), 'periods': [str(period) for period in expected], 'balanced': balanced}
@@ -1867,7 +2091,11 @@ match_labels <- function(values, labels) {
         match(values, suppressWarnings(as.numeric(labels)))
     } else match(as.character(values), labels)
 }
-selected <- match(seq_along(job$row_ids), match_labels(source[[job$row_id]], job$row_ids))
+source_ids <- source[[job$row_id]]
+selected <- if (is.double(source_ids) && !inherits(source_ids, c("integer64", "Date", "POSIXt"))) {
+    match(suppressWarnings(as.numeric(job$row_ids)), source_ids)
+} else match(job$row_ids, as.character(source_ids))
+rm(source_ids)
 if (anyNA(selected)) stop("Descriptive sample identities differ from the canonical table")
 numeric_values <- function(x) {
     if (is.numeric(x)) return(as.numeric(x))
@@ -1938,9 +2166,15 @@ summarize <- function(x, w) {
     names(values) <- c("mean", "sd", "median", qnames, "min", "max", "n")
     values
 }
-counts <- function(x, w, take) {
+if (anyNA(d$period)) stop("Descriptive sample has rows outside the adopted periods")
+entity_code <- if (isTRUE(job$has_entity)) match(d$entity, unique(d$entity))
+weight_all <- as.numeric(d$weight)
+display_groups <- if (isTRUE(job$grouped)) c(NA_character_, groups) else NA_character_
+group_index <- lapply(display_groups, function(group) if (is.na(group)) seq_len(nrow(d)) else which(d$group == group))
+cell_index <- lapply(group_index, function(index) lapply(job$periods, function(period) index[d$period[index] == period]))
+counts <- function(x, w, index) {
     usable <- !is.na(x) & !is.na(w) & w > 0
-    list(n_observations=length(x), n_entities=if (isTRUE(job$has_entity)) length(unique(d$entity[take][usable])) else NA_integer_,
+    list(n_observations=length(x), n_entities=if (isTRUE(job$has_entity)) length(unique(entity_code[index][usable])) else NA_integer_,
          n_observed=sum(!is.na(x)), n_missing=sum(is.na(x)), n_zero=sum(x == 0, na.rm=TRUE),
          n_missing_weight=sum(is.na(w)), n_zero_weight=sum(w == 0, na.rm=TRUE),
          weight_sum=sum(w[usable]), frequency_n=if (job$weights$kind == "frequency") sum(w[usable]) else NA_real_)
@@ -2026,20 +2260,21 @@ for (i in seq_len(nrow(job$variables))) {
     if (!is.null(job$balance)) balance_rows[[length(balance_rows) + 1]] <- c(list(variable=variable$name, unit=variable$unit), balance_inference(xall, variable$key))
     trend_rows <- list()
     plot_rows <- list(histogram=list(), density=list(), ecdf=list(), box=list())
-    display_groups <- if (isTRUE(job$grouped)) c(NA_character_, groups) else NA_character_
-    for (group in display_groups) {
-        take <- if (is.na(group)) rep(TRUE, nrow(d)) else d$group == group
+    for (g in seq_along(display_groups)) {
+        group <- display_groups[g]
+        index <- group_index[[g]]
         group_label <- if (is.na(group)) "全体" else group
         group_role <- if (is.na(group)) "full" else if (!is.null(job$balance) && group == job$balance$treated) "treated" else if (!is.null(job$balance) && group == job$balance$control) "control" else "group"
-        x <- xall[take]; w <- as.numeric(d$weight[take])
+        x <- xall[index]; w <- weight_all[index]
         stats <- summarize(x, w)
-        row <- c(list(variable=variable$name, group=group_label, group_role=group_role), stats, counts(x, w, take), list(unit=variable$unit))
+        row <- c(list(variable=variable$name, group=group_label, group_role=group_role), stats, counts(x, w, index), list(unit=variable$unit))
         summary_rows[[length(summary_rows) + 1]] <- row
-        for (period in job$periods) {
-            period_take <- take & d$period == period
-            period_stats <- summarize(xall[period_take], as.numeric(d$weight[period_take]))
+        for (j in seq_along(job$periods)) {
+            period <- job$periods[[j]]
+            period_index <- cell_index[[g]][[j]]
+            period_stats <- summarize(xall[period_index], weight_all[period_index])
             trend_rows[[length(trend_rows) + 1]] <- c(list(variable=variable$name, group=group_label, group_role=group_role, period=period),
-                period_stats, counts(xall[period_take], as.numeric(d$weight[period_take]), period_take), list(unit=variable$unit))
+                period_stats, counts(xall[period_index], weight_all[period_index], period_index), list(unit=variable$unit))
         }
         usable <- !is.na(x) & !is.na(w) & w > 0
         x <- x[usable]; w <- w[usable]
@@ -2580,10 +2815,8 @@ def describe(spec, root, directory, rscript=None):
     selected = np.ones(len(rows), dtype=bool)
     if sample['policy'] == 'complete-case':
         selected = ~np.isnan(weight) & (weight != 0) & ~np.isnan(np.column_stack([values[v['name']] for v in variables])).any(axis=1)
-    positive = selected & ~np.isnan(weight) & (weight > 0)
     selected_rows = rows[selected]
     row_ids = selected_rows[spec['row_id']].tolist()
-    variable_row_ids = {name: rows[spec['row_id']][positive & ~np.isnan(value)].tolist() for name, value in values.items()}
     flow.append(sample_count(sample['policy'], selected_rows))
     if sample['policy'] == 'fitted':
         require(set(row_ids) == selected_ids, 'Period or group selection changed the adopted fitted sample')
@@ -2626,7 +2859,7 @@ def describe(spec, root, directory, rscript=None):
         r_argv = companion_command('r', rscript, default_options=('--vanilla',))
         with tempfile.TemporaryDirectory(prefix='.describe-', dir=directory) as temporary:
             temporary = Path(temporary)
-            write_json(temporary / 'input.json', job)
+            write_json(temporary / 'input.json', job, compact=True)
             (temporary / 'describe.R').write_text(DESCRIBE_R, encoding='utf8')
             subprocess.run([*r_argv, str(temporary / 'describe.R'), str(temporary / 'input.json'), str(temporary / 'output.json')], check=True)
             computed = json.loads((temporary / 'output.json').read_text())
@@ -2693,8 +2926,7 @@ def describe(spec, root, directory, rscript=None):
     return {'result_id': spec['result_id'], 'specification': spec['specification'], 'status': 'completed',
             'method': method,
             'adopted': spec, 'sample': {'id': sample['id'], 'row_ids': row_ids, 'status_counts': status_counts,
-                'n_observations': len(selected_rows), 'n_entities': int(selected_rows[entity].nunique()) if entity else None,
-                'variable_row_ids': variable_row_ids},
+                'n_observations': len(selected_rows), 'n_entities': int(selected_rows[entity].nunique()) if entity else None},
             'display': display, 'statistics': {}, 'engine': computed['engine'],
             'provenance': provenance}
 
@@ -2719,7 +2951,7 @@ def main(argv=None):
     if args.command == 'describe':
         result = describe(spec, args.root, args.output, args.rscript)
         result['provenance']['spec_sha256'] = digest(raw)
-        write_json(args.output / 'result.json', result)
+        write_json(args.output / 'result.json', result, compact=True)
         print(json.dumps({'result': str((args.output / 'result.json').resolve()), 'result_id': result['result_id']}))
         return
     record_name = 'catalog.json' if args.command == 'catalog' else 'dataset-mentions.json' if args.command == 'dataset-use' else 'data-record.json'

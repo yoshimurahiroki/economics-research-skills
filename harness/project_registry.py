@@ -329,6 +329,44 @@ DESIGN_REQUIRED = {"staggered_did": ("control_group", "base_period", "anticipati
                    "drdid_panel": ("regressors",)}
 
 
+ERS_ROOT = Path(__file__).resolve().parents[1]
+GUIDES_PATH = ERS_ROOT / "registry" / "method_guides.json"
+
+
+def load_guides(path: Path | None = None) -> list[dict]:
+    path = path or Path(os.environ.get("ERS_METHOD_GUIDES", GUIDES_PATH))
+    return json.loads(path.read_text(encoding="utf-8")).get("guides", []) if path.is_file() else []
+
+
+def guides_for(analysis: dict, guides: list[dict]) -> list[dict]:
+    """The method guides whose procedure an analysis follows: by runner method, by name, and clustering."""
+    method = (analysis.get("implementation") or {}).get("method")
+    named = set(analysis.get("guides") or [])
+    clustered = bool((analysis.get("columns") or {}).get("cluster"))
+    return [g for g in guides
+            if g["id"] in named or (method and method in (g.get("ers") or {}).get("runner_methods", []))
+            or (clustered and g.get("family") == "cluster_inference")]
+
+
+def _guide_problems(key: str, analysis: dict, guides: list[dict], root: Path) -> list[str]:
+    found, record = [], analysis.get("guide_steps") or {}
+    for guide in guides_for(analysis, guides):
+        steps = record.get(guide["id"]) or {}
+        for kind, item in [(kind, item) for kind in ("steps", "diagnostics", "inference") for item in guide.get(kind, [])]:
+            if item.get("required") is False:
+                continue
+            answer = steps.get(item["id"])
+            if not isinstance(answer, dict) or not str(answer.get("decision", "")).strip():
+                what = item.get("decision") or item.get("what") or item.get("rule")
+                found.append(f"analysis {key}: guide {guide['id']} {item['id']} ({item.get('page', '')}): record the decision "
+                             f"for '{what}' under guide_steps.{guide['id']}.{item['id']}.decision")
+            elif answer.get("evidence") and not (root / answer["evidence"]).exists():
+                found.append(f"analysis {key}: guide {guide['id']} {item['id']}: evidence {answer['evidence']} is missing")
+            elif kind == "diagnostics" and not answer.get("evidence"):
+                found.append(f"analysis {key}: guide {guide['id']} {item['id']}: name the saved diagnostic in evidence")
+    return found
+
+
 def _design_against(where: str, design: dict, spec: dict) -> list[str]:
     found = []
     options = spec.get("options") or {}
@@ -378,6 +416,7 @@ def contract_problems(root: Path) -> list[str]:
     contract = load_contract(root)
     analyses = contract.get("analyses", [])
     methods = {m.get("id"): m for m in load_methods(root)}
+    guides = load_guides()
     problems, ids = [], [a.get("id") for a in analyses]
     for dup in sorted({i for i in ids if ids.count(i) > 1}):
         problems.append(f"analysis {dup}: listed twice")
@@ -407,6 +446,7 @@ def contract_problems(root: Path) -> list[str]:
         elif not (impl.get("runner") and impl.get("method")):
             problems.append(f"analysis {key}: implementation names runner and method, package and function, or registry")
         if a.get("role") != "descriptive":
+            problems += _guide_problems(key, a, guides, root)
             if not a.get("basis"):
                 problems.append(f"analysis {key}: basis lists the model, theory or paper (with page) behind it")
             described = [d for d in a.get("descriptives", []) if (root / d).is_file()]
@@ -486,6 +526,25 @@ def contract_problems(root: Path) -> list[str]:
 def _fixed_sha(fixed: dict) -> str:
     kept = {k: fixed.get(k) for k in ("title", "subtitle", "question")}
     return hashlib.sha256(json.dumps(kept, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def cmd_guide(root: Path, args) -> int:
+    guides = [g for g in load_guides() if args.name in (g["id"], g.get("family"))
+              or args.name in (g.get("ers") or {}).get("runner_methods", [])]
+    if not guides:
+        known = sorted({g.get("family") for g in load_guides()})
+        raise RegistryError(f"no method guide for {args.name}; name a runner method, a guide id or a family ({', '.join(known)})")
+    for g in guides:
+        c = g.get("citation", {})
+        print(f"# {g['id']}: {c.get('authors')} ({c.get('year')}), {c.get('title')}. {c.get('journal')} {c.get('volume')}, {c.get('pages')}")
+        for item in g.get("applies_when", []):
+            print(f"applies when: {item['text']} ({item.get('page', '')})")
+        for kind in ("steps", "diagnostics", "inference"):
+            for item in g.get(kind, []):
+                head = item.get("decision") or item.get("what") or item.get("rule")
+                rule = item.get("criterion", "")
+                print(f"{item['id']}\t{head}\t{rule}\t{item.get('page', '')}")
+    return 0
 
 
 def cmd_analyses(root: Path, args) -> int:
@@ -573,6 +632,8 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--stage-id")
     sub.add_parser("check", help="contract of methods, data, variables and analyses")
     sub.add_parser("analyses", help="one line per contracted analysis")
+    p = sub.add_parser("guide", help="the method guide checklist for a runner method, guide id or family")
+    p.add_argument("name")
     p = sub.add_parser("approve", help="record the user's approval of the current analysis lineup")
     p.add_argument("--note", required=True, help="the user's words or the decision approved")
     p = sub.add_parser("scan", help="find copied scripts to register once")
@@ -582,7 +643,7 @@ def main(argv: list[str] | None = None) -> int:
     root = Path(args.root).resolve()
     handler = {"list": cmd_list, "show": cmd_show, "add": cmd_add, "call": cmd_call,
                "stage": cmd_stage, "check": cmd_check, "scan": cmd_scan,
-               "analyses": cmd_analyses, "approve": cmd_approve}[args.cmd]
+               "analyses": cmd_analyses, "approve": cmd_approve, "guide": cmd_guide}[args.cmd]
     try:
         return handler(root, args)
     except RegistryError as exc:

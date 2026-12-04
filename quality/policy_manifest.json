@@ -55,11 +55,11 @@
     },
     "registry_placements": {
       "path": "registry/placements.json",
-      "sha256": "1bee3f5a2edb419ffb892317d63d560fd5bdcca89f63cace1f90c8c2aa6bf866"
+      "sha256": "73c45d11c7a30683f540906b1f503b1176fc8065786315aafdc6e11896e726dd"
     },
     "registry_resources": {
       "path": "registry/resources.json",
-      "sha256": "a9e136391ae9ef6203e9f85ddcb7a762f897b2a9a504ebe782f7140e52b0488a"
+      "sha256": "d4988d5293f4f18feb3c87c2999d25a293d8e189ff78e7a73935f33c89a55187"
     },
     "requirements_check": {
       "path": "harness/requirements_check.py",
@@ -191,7 +191,7 @@
     },
     "resource:data-workflow": {
       "path": "skills/econ-data/references/workflow.md",
-      "sha256": "74be510cbe8a6dbc42981ccf89042f7bba9d9d1335245a388114ffba54e827e6"
+      "sha256": "eaee2d9a0e11840ec78d806319489a495971700ebce660f2e1dbc407609276de"
     },
     "resource:default-micro": {
       "path": "profiles/default-micro/PROFILE.md",
@@ -219,7 +219,7 @@
     },
     "resource:docs-ai-commands": {
       "path": "docs/ai/commands.md",
-      "sha256": "731aa6989232787f3d3772ed31ca55fd1a92f7065430a5d7ef4610955567a5d8"
+      "sha256": "4659f12c801479a2e6c9cf3b2abf3efc0d8baba07832354f8f164053e52c81af"
     },
     "resource:docs-ai-delegation": {
       "path": "docs/ai/delegation.md",
@@ -227,7 +227,7 @@
     },
     "resource:econ-data": {
       "path": "skills/econ-data/SKILL.md",
-      "sha256": "e67182d7128b5b861604d1e5472d983bed7752b5ed0bbfeb449ee883d713ea16"
+      "sha256": "eb58970ab49f90e329d9567e491e1c975c91abcb34c217925f2b8208eeadf7b5"
     },
     "resource:econ-design": {
       "path": "skills/econ-design/SKILL.md",
@@ -425,6 +425,10 @@
       "path": "harness/doc_section.py",
       "sha256": "9e9732959e278fe4f10ef4bd9b88eb174a943e34f455dcae901962473afd3a58"
     },
+    "resource:harness-method-guides": {
+      "path": "harness/method_guides.py",
+      "sha256": "9298a0756123ee0bac94e075f120d63a73a28f7cc63e4e5e0c8dde52c0e05a02"
+    },
     "resource:harness-slop-rule": {
       "path": "harness/slop_rule.py",
       "sha256": "37a2cbffbdc990c035311dfb04f6a3144429993b76cb38c282d282b2791e318f"
@@ -443,7 +447,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "2c78a087f8064777be39479868fc2cdbc57496a67ef4a316b309dcd9bf812b6f"
+      "sha256": "1dd4172e36bf007fb8516ef2f16b8946b6f7b6670c904465dae231230bb4822d"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",
@@ -583,7 +587,7 @@
     },
     "resource:models-causal-contract": {
       "path": "skills/econ-design/references/causal-models/contract.md",
-      "sha256": "291ebb5517d14d73031a7f713ad188ce30478990bd6daf7e89dbb7e92e5bbd9a"
+      "sha256": "bef948d8c2fa958005b604452e986f4d8330ee4d51c4142292540f7b4a91a215"
     },
     "resource:models-causal-contrasts": {
       "path": "skills/econ-design/references/causal-models/contrasts.md",
@@ -715,7 +719,7 @@
     },
     "resource:outlet-tool": {
       "path": "harness/outlet.py",
-      "sha256": "02f7f209a713707c6cbffcc575480719f8a483aae6917a16b10d501aed4d3fcd"
+      "sha256": "5b83cd4c99ea52b3795288d90f3a5d27cd16bcf55ad57921ecafd0cdeee48e29"
     },
     "resource:package-license": {
       "path": "LICENSE",
@@ -963,7 +967,7 @@
     },
     "resource:research-causal": {
       "path": "skills/econ-data/scripts/research_causal.py",
-      "sha256": "e8c807a16741df7886b29e971ae03e9561e9dff0df0cebb29b844aa75044ee93"
+      "sha256": "afc91f1d44e0a6639e575d03ebb138534c2516ef545e287351ec760bf93d1115"
     },
     "resource:research-causal-dependencies": {
       "path": "skills/econ-data/scripts/requirements-causal.txt",
@@ -1203,7 +1207,7 @@
     },
     "resource:writing-artifacts": {
       "path": "skills/econ-writing/references/artifact-writing.md",
-      "sha256": "0c3a6e0cc8b6dba634f52217bd44d098e467cc73a4e18adf18976d11a516adae"
+      "sha256": "88cb9f96c64eac2421553afafa340a92266cfe4817b83ec85a14a54caad77107"
     },
     "resource:writing-compose": {
       "path": "skills/econ-writing/references/compose.md",

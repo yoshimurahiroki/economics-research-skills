@@ -124,6 +124,19 @@ class DidNative(unittest.TestCase):
         spec_path.write_text('{}')
         return spec, spec_path
 
+    def test_example_skeleton_filled_with_columns_runs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            spec, path = self.fixture(Path(directory))
+            skeleton = causal.example_spec('staggered_did')
+            self.assertEqual(set(skeleton) - {'_permitted_options', '_run'}, set(spec))
+            self.assertEqual(set(skeleton['options']), set(spec['options']))
+            filled = {key: value for key, value in skeleton.items() if not key.startswith('_')}
+            filled.update({key: spec[key] for key in spec if key != 'options'})
+            filled['options'] = {key: spec['options'][key] for key in skeleton['options']}
+            self.assertTrue(causal.run(filled, path)['coefficients'])
+        with self.assertRaises(ValueError):
+            causal.example_spec('honest_did')
+
     def test_native_defaults_and_fixed_event_population(self):
         with tempfile.TemporaryDirectory() as directory:
             spec, path = self.fixture(Path(directory))

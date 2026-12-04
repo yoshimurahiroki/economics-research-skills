@@ -4,6 +4,7 @@ import json
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -127,6 +128,11 @@ class ContractTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
+        self.guides = self.root / "guides.json"
+        self.guides.write_text(json.dumps({"guides": []}))
+        self.env = unittest.mock.patch.dict("os.environ", {"ERS_METHOD_GUIDES": str(self.guides)})
+        self.env.start()
+        self.addCleanup(self.env.stop)
         (self.root / "registry").mkdir()
         (self.root / "results").mkdir()
         (self.root / "results" / "describe.json").write_text("{}")
@@ -215,6 +221,27 @@ class ContractTest(unittest.TestCase):
         problems = "\n".join(pr.contract_problems(self.root))
         self.assertIn("lacks the user's title", problems)
         self.assertIn("changed after the user's approval", problems)
+
+    def test_method_guide_steps_are_recorded_for_the_analysis_method(self):
+        self.guides.write_text(json.dumps({"guides": [
+            {"id": "guide-did", "family": "did", "citation": {"authors": "A", "year": 2026},
+             "steps": [{"id": "S1", "decision": "Comparison group", "criterion": "c", "page": "p. 1"},
+                       {"id": "S2", "decision": "Optional", "page": "p. 2", "required": False}],
+             "diagnostics": [{"id": "D1", "what": "Pre-period estimates", "criterion": "c", "page": "p. 3"}],
+             "inference": [], "ers": {"runner_methods": ["staggered_did"]}},
+            {"id": "guide-cluster", "family": "cluster_inference", "steps": [{"id": "S1", "decision": "Level", "page": "p. 4"}]}]}))
+        problems = "\n".join(self.write(self.analysis))
+        self.assertIn("guide guide-did S1 (p. 1): record the decision for 'Comparison group'", problems)
+        self.assertIn("guide guide-did D1", problems)
+        self.assertNotIn("S2", problems)
+        self.assertNotIn("guide-cluster", problems)
+        steps = {"guide-did": {"S1": {"decision": "not-yet-treated"}, "D1": {"decision": "saved", "evidence": "results/describe.json"}}}
+        self.assertEqual(self.write(dict(self.analysis, guide_steps=steps)), [])
+        clustered = dict(self.analysis, guide_steps=steps, columns=dict(self.analysis["columns"], cluster="state"))
+        self.assertIn("guide guide-cluster S1", "\n".join(self.write(clustered)))
+        rc, out, _ = run(self.root, "guide", "staggered_did")
+        self.assertEqual(rc, 0)
+        self.assertIn("S1\tComparison group", out)
 
     def test_robustness_waits_for_the_main_specification(self):
         main = dict(self.analysis, status="planned")

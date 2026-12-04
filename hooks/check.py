@@ -316,7 +316,7 @@ def context_fragments(role, cwd, session, state, event, payload):
         if route[-1].startswith(('publish-', 'finish-')):
             fragments.append(f'Finish with `{route[-1]}`.')
         elif route[0] == 'econ-writing:explain' and role == 'research' and not paper_reading:
-            fragments.append('Finish with `hooks/check.py finish --claim-record` and the marked writer draft.')
+            fragments.append(f'Finish with `{Path(__file__).resolve()} finish --claim-record` and the marked writer draft.')
     elif event == 'UserPromptSubmit' and role == 'research' and not paper_reading and state.get('entry_candidates'):
         fragments.append(candidate_context(state['entry_candidates'], session, state.get('client')))
     new = [part for part in fragments if sha(part) not in seen]
@@ -1994,12 +1994,12 @@ def register_finish(args, format_name=None):
 
 def repair(code, worksheet=None, session='default', missing=None, passages=None, inspect=False):
     selected = str(worksheet) if worksheet else 'work/TOPIC.md'
-    command = ('python3 hooks/check.py finish ' + shlex.quote(selected) + ' --session ' +
+    command = ('python3 ' + shlex.quote(str(Path(__file__).resolve())) + ' finish ' + shlex.quote(selected) + ' --session ' +
                shlex.quote(session) + (' --inspect' if inspect else '') + ' < ' + shlex.quote(str(Path(selected).with_name(Path(selected).stem + '-draft.md'))))
     registered = registered_finish(worksheet, session)
     command = registered.get('command', command)
     if code == 'BINDING_REQUIRED':
-        command = 'python3 hooks/check.py bind-worksheet ' + shlex.quote(selected) + ' --session ' + shlex.quote(session)
+        command = 'python3 ' + shlex.quote(str(Path(__file__).resolve())) + ' bind-worksheet ' + shlex.quote(selected) + ' --session ' + shlex.quote(session)
     if code == 'FINAL_BODY_MISMATCH' and worksheet:
         command = 'cat ' + shlex.quote(str(answer_paths(Path(worksheet))[0]))
     messages = {

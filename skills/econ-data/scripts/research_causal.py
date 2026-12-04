@@ -3599,24 +3599,7 @@ def run(spec, spec_path):
     if method != 'staggered_did':
         import statsmodels.api as sm
     opt = spec['options']
-    required = ({'score','n_folds','seed','learners'} | ({'treatment'} if method in DML_TREATMENT_METHODS else set())
-        | {'dml_did':{'outcome_pre'},'dml_ssm':{'selection'},'dml_qte':{'quantiles'},
-           'dml_pq':{'quantile','treatment_level'},'dml_cvar':{'quantile','treatment_level'},
-           'dml_apo':{'treatment_level'}}.get(method,set()) if method in DML_METHODS else
-        {'gls': {'variance'}, 'iv_gmm': set(), 'iv_ar': {'alpha'}, 'panel_fe': {'entity','time','entity_effects','time_effects'},
-                'quantile': {'quantile'}, 'poisson': set(), 'logit': set(), 'rct': {'treatment','permutations','seed'}, 'rdd_sharp': {'running','cutoff','bandwidth'}, 'rdd_fuzzy': {'running','cutoff','bandwidth','treatment'}, 'hdfe': {'fixed_effects'}, 'causal_forest': {'treatment','seed','trees','min_leaf'}, 'spatial_lag': {'weights'}, 'rdd_localrand': {'running','cutoff','bandwidth','permutations','seed'}, 'shift_share': {'shares','shocks'}, 'policy_tree': {'treatment','propensity','partition','seed'}, 'network_spillover': {'weights','treatment'}, 'tobit': {'lower'}, 'dynamic_panel': {'entity','time'}, 'synthetic_control': {'entity','time','treated','training_end','pre_end'}, 'staggered_did': {'entity','time','cohort','control_group'}, 'generalized_synth': {'entity','time','treatment','factors','bootstraps','seed'}, 'multitreatment_did': {'entity','time','pre','post','treatments'}, 'distribution_effect': {'treatment','threshold'}}[method])
-    optional = ({'panel','allow_unbalanced_panel','anticipation','weightsname','fix_weights',
-                 'alp','bstrap','biters','clustervars','cband','est_method','base_period',
-                 'faster_mode','seed','aggregation'} if method == 'staggered_did' else set())
-    if method == 'hdfe':
-        optional = {'weights','weights_type','ssc','vcov','confidence_level'}
-    if method in DML_METHODS:
-        optional = {'n_rep','confidence_level','joint','bootstrap','sample_splitting','definitions'}
-        if method not in ('dml_plr','dml_pliv','dml_did'):
-            optional |= {'normalize_ipw','trimming_rule','trimming_threshold','ps_processor_config'}
-        optional |= {'weights'} if method in ('dml_irm','dml_apo') else {'subgroups'} if method=='dml_iivm' else set()
-        if method == 'dml_did':
-            optional |= {'in_sample_normalization','clipping_threshold'}
+    required, optional = core_option_sets(method)
     if not required <= set(opt) or set(opt) - required - optional:
         raise ValueError(f'{method} options must contain exactly {sorted(required)}')
     if method == 'dml_ssm':
@@ -4614,18 +4597,71 @@ def spec_io_paths(spec, spec_path):
     return inputs, outputs
 
 
+def core_option_sets(method):
+    """Required and permitted options of a method on the shared core path (the runner validates against these)."""
+    required = ({'score','n_folds','seed','learners'} | ({'treatment'} if method in DML_TREATMENT_METHODS else set())
+        | {'dml_did':{'outcome_pre'},'dml_ssm':{'selection'},'dml_qte':{'quantiles'},
+           'dml_pq':{'quantile','treatment_level'},'dml_cvar':{'quantile','treatment_level'},
+           'dml_apo':{'treatment_level'}}.get(method,set()) if method in DML_METHODS else
+        {'gls': {'variance'}, 'iv_gmm': set(), 'iv_ar': {'alpha'}, 'panel_fe': {'entity','time','entity_effects','time_effects'},
+                'quantile': {'quantile'}, 'poisson': set(), 'logit': set(), 'rct': {'treatment','permutations','seed'}, 'rdd_sharp': {'running','cutoff','bandwidth'}, 'rdd_fuzzy': {'running','cutoff','bandwidth','treatment'}, 'hdfe': {'fixed_effects'}, 'causal_forest': {'treatment','seed','trees','min_leaf'}, 'spatial_lag': {'weights'}, 'rdd_localrand': {'running','cutoff','bandwidth','permutations','seed'}, 'shift_share': {'shares','shocks'}, 'policy_tree': {'treatment','propensity','partition','seed'}, 'network_spillover': {'weights','treatment'}, 'tobit': {'lower'}, 'dynamic_panel': {'entity','time'}, 'synthetic_control': {'entity','time','treated','training_end','pre_end'}, 'staggered_did': {'entity','time','cohort','control_group'}, 'generalized_synth': {'entity','time','treatment','factors','bootstraps','seed'}, 'multitreatment_did': {'entity','time','pre','post','treatments'}, 'distribution_effect': {'treatment','threshold'}}[method])
+    optional = ({'panel','allow_unbalanced_panel','anticipation','weightsname','fix_weights',
+                 'alp','bstrap','biters','clustervars','cband','est_method','base_period',
+                 'faster_mode','seed','aggregation'} if method == 'staggered_did' else set())
+    if method == 'hdfe':
+        optional = {'weights','weights_type','ssc','vcov','confidence_level'}
+    if method in DML_METHODS:
+        optional = {'n_rep','confidence_level','joint','bootstrap','sample_splitting','definitions'}
+        if method not in ('dml_plr','dml_pliv','dml_did'):
+            optional |= {'normalize_ipw','trimming_rule','trimming_threshold','ps_processor_config'}
+        optional |= {'weights'} if method in ('dml_irm','dml_apo') else {'subgroups'} if method=='dml_iivm' else set()
+        if method == 'dml_did':
+            optional |= {'in_sample_normalization','clipping_threshold'}
+    return required, optional
+
+
+def example_spec(method):
+    """A specification skeleton for one core method: shared fields with placeholders and its required options."""
+    early = set(R_METHODS) | STATSPAI_METHODS | set(INFERENCE_METHODS) | set(CAUSAL_EXTENSIONS) | {
+        'fixed_effects_julia', 'rct_design', 'survival', 'oaxaca'}
+    try:
+        required, optional = core_option_sets(method)
+    except KeyError:
+        required = None
+    if required is None or method in early:
+        raise ValueError(f'example covers the methods validated on the shared core path; for {method}, read its contract in '
+                         'econ-design/references/causal-models/ (harness/doc_section.py FILE lists the sections)')
+    return {'method': method, 'data': '<data.csv>', 'id': '<row id column>', 'outcome': '<outcome column>',
+            'regressors': [], 'endogenous': [], 'instruments': [],
+            'population': '<population>', 'period': '<period>', 'unit': '<unit of observation>',
+            'estimand': '<estimand>', 'identification': '<identifying restriction>', 'assignment': '<assignment>',
+            'inference': {'type': '<inference type of the method>'},
+            'options': {key: f'<{key}>' for key in sorted(required)},
+            '_permitted_options': sorted(optional),
+            '_run': 'remove the _ keys, fill each <...>, then: research_causal.py run SPEC.json --output RESULT.json'}
+
+
 def main():
     import state
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest='operation',required=True)
     run_parser=sub.add_parser('run'); run_parser.add_argument('spec',type=Path); run_parser.add_argument('--output','-o',required=True,type=Path)
     select_parser=sub.add_parser('select'); select_parser.add_argument('spec',type=Path); select_parser.add_argument('--output','-o',required=True,type=Path)
+    example_parser=sub.add_parser('example', help='print a specification skeleton for a core method')
+    example_parser.add_argument('method')
     select_parser.add_argument('--stage', choices=['entry','contract','compose','review','finalize'], default='contract')
     select_parser.add_argument('--task')
     select_parser.add_argument('--root', type=Path, default=Path.cwd())
     select_parser.add_argument('--store', default='.agents/state/team.json')
     select_parser.add_argument('--restore', action='store_true')
     a=parser.parse_args()
+    if a.operation == 'example':
+        try:
+            print(json.dumps(example_spec(a.method), ensure_ascii=False, indent=2))
+        except ValueError as exc:
+            print(f'error: {exc}', file=sys.stderr)
+            raise SystemExit(2) from exc
+        return 0
     try:
         spec=json.loads(a.spec.read_text(encoding='utf-8'))
         protected, outputs = {a.spec.resolve()}, [a.output.resolve()]

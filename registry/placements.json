@@ -1576,6 +1576,10 @@
     "skills-econ-writing-scripts-manuscript-check": {
       "deployment_path": ".agents/skills/econ-writing/scripts/manuscript_check.py",
       "export_alias": "manuscript_check.py"
+    },
+    "harness-method-guides": {
+      "deployment_path": ".agents/harness/method_guides.py",
+      "export_alias": "method_guides.py"
     }
   },
   "deployed": {

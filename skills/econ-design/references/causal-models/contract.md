@@ -1,6 +1,6 @@
 ## Specification and result
 
-- Use `python skills/econ-data/scripts/research_causal.py run SPEC.json --output RESULT.json`.
+- Use `python skills/econ-data/scripts/research_causal.py run SPEC.json --output RESULT.json`. `research_causal.py example METHOD` prints the shared fields and the required and permitted options of a core method as a skeleton to fill.
 - The shared specification records `method`, canonical `data` or hashed `data_record`, unique nonempty `id`, `outcome`, `regressors`, `endogenous`, `instruments`, population/period/unit, estimand, identification, assignment, inference and method-specific `options`.
 - Relative paths resolve against the specification.
 - CSV, Parquet and Arrow IPC share the existing projected reader; preserve textual IDs and the selected method's observation rule, and retain unobserved outcomes for selection models.

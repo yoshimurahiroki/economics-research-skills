@@ -2444,6 +2444,10 @@
     "skills-econ-writing-scripts-manuscript-check": {
       "source_path": "skills/econ-writing/scripts/manuscript_check.py",
       "resource_kind": "support"
+    },
+    "harness-method-guides": {
+      "source_path": "harness/method_guides.py",
+      "resource_kind": "support"
     }
   },
   "sections": {

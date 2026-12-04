@@ -5477,15 +5477,15 @@
       "language": "ja",
       "action": "flag",
       "category": "vagueness",
-      "pattern": "(?:テスト|検査|コード|スクリプト|script|ジョブ|票|パイプライン|推定|分析|系列|待ち行列|キュー|queue)(?:を|に)[^。．！？\\n]{0,10}?(?:回(?:す|し|さ|せ|る)|流(?:す|し|さ|せ|れ))",
-      "advice": "操作を名指す動詞にする（実行する，走らせる → 実行する，委任する，推定する）．"
+      "pattern": "(?:テスト|検査|コード|スクリプト|script|ジョブ|票|パイプライン|推定|分析|系列|待ち行列|キュー|queue)(?:を|に)[^。．！？\\n上下0-9０-９一二三四五六七八九十何数]{0,10}?(?<![上下0-9０-９一二三四五六七八九十何数])(?:回(?:す|し|さ|せ)|流(?:す|し|さ|せ))",
+      "advice": "操作を名指す動詞にする（実行する，推定する，委任する）．"
     },
     {
       "id": "en-vague-move-outcome",
       "language": "en",
       "action": "flag",
       "category": "vagueness",
-      "pattern": "\\bmov(?:e|es|ed|ing)\\s+(?:the\\s+)?(?:opioid\\s+)?(?:prescribing|outcomes?|behaviou?r|decisions?|estimates?|effects?)\\b(?![^.!?\\n]{0,40}\\b(?:toward|towards|away|up|down|by|from|to)\\b)",
+      "pattern": "(?<![-\\w])mov(?:e|es|ed|ing)\\s+(?:the\\s+)?(?:opioid\\s+)?(?:prescribing|outcomes?|behaviou?r)\\b(?![^.!?\\n]{0,40}\\b(?:toward|towards|away|up|down|by|from|to)\\b)",
       "advice": "Name the direction and size of the change (raised, lowered, by how much) in place of 'moved'."
     },
     {
@@ -5495,6 +5495,30 @@
       "category": "ai_slop",
       "pattern": "\\b[Tt]he\\s+(?:one|single)\\s+thing\\s+that\\b",
       "advice": "Name the change itself as the subject: 'The standard of intent changes; the sample stays fixed.'"
+    },
+    {
+      "id": "en-numeral-teaser",
+      "language": "en",
+      "action": "flag",
+      "category": "ai_slop",
+      "pattern": "(?:(?m:^)|(?<=[.!?] ))(?:Two|Three|Four|Five)\\s+(?:[a-z-]+\\s+){0,2}(?:magnitudes|families|conditions|rules|features|facts|forces|channels|mechanisms|steps|restrictions|results|questions|things|points|issues|dimensions|assumptions|patterns|considerations|elements|ingredients|margins|lessons|findings|reasons|objects|quantities|components)\\s+(?:[a-z-]+[ \\t]*){1,4}\\.",
+      "advice": "Name the items in the sentence that uses them: 'The number depends on the share at the margin and the dose per claim.' Native economics prose uses this teaser at 0.9 per 10,000 sentences."
+    },
+    {
+      "id": "en-section-signpost",
+      "language": "en",
+      "action": "flag",
+      "category": "ai_slop",
+      "pattern": "(?:(?m:^)|(?<=[.!?] ))Section\\s+\\d+(?:\\.\\d+)?\\s+(?:then\\s+)?(?:turns|returns|moves)\\s+to\\b",
+      "advice": "Open the paragraph with the question or result the section answers; keep one roadmap paragraph in the introduction."
+    },
+    {
+      "id": "en-text-meta",
+      "language": "en",
+      "action": "flag",
+      "category": "meta_verb",
+      "pattern": "\\b(?:[Tt]he\\s+text|[Tt]his\\s+section)\\s+(?:leads|opens)\\s+with\\b|\\b[Ww]e\\s+lead\\s+with\\b",
+      "advice": "State the content itself: 'Under the relative-magnitude restriction, the set is [−0.04, 0.01].'"
     }
   ],
   "version": "3.0",

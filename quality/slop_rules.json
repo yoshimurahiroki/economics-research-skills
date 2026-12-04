@@ -5485,7 +5485,7 @@
       "language": "en",
       "action": "flag",
       "category": "vagueness",
-      "pattern": "(?<![-\\w])mov(?:e|es|ed|ing)\\s+(?:the\\s+)?(?:opioid\\s+)?(?:prescribing|outcomes?|behaviou?r)\\b(?![^.!?\\n]{0,40}\\b(?:toward|towards|away|up|down|by|from|to)\\b)",
+      "pattern": "(?<![-\\w])mov(?:e|es|ed|ing)\\s+(?:the\\s+)?(?:\\w+\\s+)?(?:outcomes?|behaviou?r|prescribing|spending|lending|investment|employment)\\b(?![^.!?\\n]{0,40}\\b(?:toward|towards|away|up|down|by|from|to)\\b)",
       "advice": "Name the direction and size of the change (raised, lowered, by how much) in place of 'moved'."
     },
     {
@@ -5502,7 +5502,7 @@
       "action": "flag",
       "category": "ai_slop",
       "pattern": "(?:(?m:^)|(?<=[.!?] ))(?:Two|Three|Four|Five)\\s+(?:[a-z-]+\\s+){0,2}(?:magnitudes|families|conditions|rules|features|facts|forces|channels|mechanisms|steps|restrictions|results|questions|things|points|issues|dimensions|assumptions|patterns|considerations|elements|ingredients|margins|lessons|findings|reasons|objects|quantities|components)\\s+(?:[a-z-]+[ \\t]*){1,4}\\.",
-      "advice": "Name the items in the sentence that uses them: 'The number depends on the share at the margin and the dose per claim.' Native economics prose uses this teaser at 0.9 per 10,000 sentences."
+      "advice": "Name the items in the sentence that uses them: 'The number depends on the share at the margin and the price per unit.' Native economics prose uses this teaser at 0.9 per 10,000 sentences."
     },
     {
       "id": "en-section-signpost",

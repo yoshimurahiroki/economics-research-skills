@@ -61,7 +61,7 @@ FIRE_JA = [
 PASS_EN = [
     'The estimate is 0.53 points, with a 95 percent interval of [0.16, 2.51].',
     'The robust set at M = 1 is [-3.33, 3.35] points.',
-    'The share rose by 0.53 points after the ruling.',
+    'The share rose by 0.53 points after the reform.',
     'The welfare significance of the transfer is 12 percent of income.',
     'Economic significance follows from a 4 percent change in wages.',
     'The board sets the status to completed at zero and running above zero.',
@@ -69,7 +69,7 @@ PASS_EN = [
 ]
 PASS_JA = [
     '推定値は0.53ポイント、95%信頼区間は[0.16, 2.51]である。',
-    '判決後に割合は0.53ポイント上がった。',
+    '改革後に割合は0.53ポイント上がった。',
     '有意義な政策変更である。',
     '時間帯別の売上は0.5ポイント上がった。',
 ]

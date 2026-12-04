@@ -11,7 +11,7 @@ The manifest is a TSV with columns src, dst (paths relative to --root) and an op
   context ENTRY [--depth N] [--budget CHARS] [--base DIR ...]
                                    the files a session reads from ENTRY: paths named in links or
                                    backticks, characters of the Markdown it opens to depth N, missing
-                                   paths and older versions (draft-v20 while draft-v21 exists); exit 1
+                                   paths and older versions (draft-v1 while draft-v2 exists); exit 1
                                    when a path is missing or the Markdown exceeds the budget
 
 Run refs first and repoint or keep the referenced items, then move. The procedure moved 2,009 Ruan

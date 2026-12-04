@@ -23,7 +23,7 @@
     },
     "dictionary": {
       "path": "quality/slop_rules.json",
-      "sha256": "113e3088968882b34b5b1d4ce1ca51f6f8ec4c00e359a08d67e79d6b210991ed"
+      "sha256": "db2f5ec5af84c737ebf8bc036ff23d48ad86ddeb0abd686a2860dec0c0588223"
     },
     "local_checks": {
       "path": "harness/local_checks.py",
@@ -831,7 +831,7 @@
     },
     "resource:project-practice": {
       "path": "skills/project-work/references/practice.md",
-      "sha256": "4a5b85bf7c2c5f747b8c17e82024f1272d73b0ab807d32c6f7cf33d50d6f6ad1"
+      "sha256": "2646ebfee53d09b075cfc9ddcbb4192f0ea6386bf0e187977c1ea0b06b164c51"
     },
     "resource:project-skill": {
       "path": "skills/project-work/references/skill.md",

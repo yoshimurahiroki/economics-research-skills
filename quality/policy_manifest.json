@@ -23,7 +23,7 @@
     },
     "dictionary": {
       "path": "quality/slop_rules.json",
-      "sha256": "9bf1b2fa987f32fe511781d95c0e86f07cd029171cd6957f12d75c921dcdf9e4"
+      "sha256": "ed1d12904f8ad0b5e14336898cae1a9e0c9d0dee27c2dcb5d73d829a1f33c1d4"
     },
     "local_checks": {
       "path": "harness/local_checks.py",
@@ -43,11 +43,11 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "61a2b0d726a606ba845532c64ff95f7bfe39e5e95c5782bc546a4d3962cd5a92"
+      "sha256": "b07587bcec3404184f4c223ceb4a2821af2a54c285b4f3b2d5d0fff52d4b14b9"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",
-      "sha256": "2d5ec7c6583aa247f8520ebc1d720d45c4ed4ba603875280bb28d61305152dc1"
+      "sha256": "bd68ba4bce073a3204355b4aabb329a5179883ee87f28ba224c68551c40460d0"
     },
     "registry_operations": {
       "path": "registry/operations.json",
@@ -115,11 +115,11 @@
     },
     "resource:data-empirical": {
       "path": "skills/econ-data/references/empirical.md",
-      "sha256": "c1038ceb47ce55f25377b1c6858d40c4afa01e5bca815b0ace9bc0ba3f8725f4"
+      "sha256": "15bc687e06a5d202cf8715719c45efcce180f289864358cd85885f56f83af61c"
     },
     "resource:data-engine-selection": {
       "path": "skills/econ-data/references/implementation-engines.md",
-      "sha256": "db90203823874f4c285605acf625151a98d6c4ca24751e52f62dc2bbaafd59a3"
+      "sha256": "ea7fc386e2be432d6dc38486c499265c37cd5c02c1e842a231e1f6ef8e763bb7"
     },
     "resource:data-estimate-template": {
       "path": "skills/econ-data/templates/estimate_ladder.py",
@@ -159,11 +159,11 @@
     },
     "resource:data-native-calls": {
       "path": "skills/econ-data/references/implementation-calls.md",
-      "sha256": "7cf11673cb67163422923fa197ca8ee208172411247572ee16c597da33d48e9f"
+      "sha256": "5c62bf4bf4455f38fdd345f76e489a896820be3369e16b478e7827ea8158955a"
     },
     "resource:data-numerical-execution": {
       "path": "skills/econ-data/references/implementation-numerics.md",
-      "sha256": "9a5c9ed133048a15b8ce4b5c9ef4d05228a98a2d62f28c1112959171f4b02424"
+      "sha256": "887f5f244e3e430a3b7014f6c1e53c7e236e5bd4f4f3d368f2a3b0076f7ccd28"
     },
     "resource:data-preparation": {
       "path": "skills/econ-data/references/data-preparation.md",
@@ -203,7 +203,7 @@
     },
     "resource:design-methods": {
       "path": "skills/econ-design/references/designs.md",
-      "sha256": "89d04163fcb502f8d5be286ea93c2eca51888e38dc6b24981ceb39e5f28a8622"
+      "sha256": "7c0b47653020dddff1cc3b68ada8feaed97e4119dc8e2405141a81039e7cf39c"
     },
     "resource:design-modeling": {
       "path": "skills/econ-design/references/modeling.md",
@@ -251,7 +251,7 @@
     },
     "resource:empirical-analysis": {
       "path": "skills/econ-data/references/empirical-analysis.md",
-      "sha256": "50ac0d9461a85659d19d950b791930b4543597db04d32248759b5a4720a378ac"
+      "sha256": "f9c9146c1064c1fdb239bf3dc1edce6c69441ceb8d2b630f16069ec45e18c4e3"
     },
     "resource:empirical-analysis-display": {
       "path": "skills/econ-data/templates/empirical-analysis-display.json",
@@ -559,7 +559,7 @@
     },
     "resource:models-causal-basic": {
       "path": "skills/econ-design/references/causal-models/basic.md",
-      "sha256": "bd2c154a0cde794c32fa3e456ea6efcfa9f224eacabd4b11c576f3ccd9061d15"
+      "sha256": "19b3dc44bf46cb42baef1f2138f4fd657174e7abb2a80e39b937df76ea37e36e"
     },
     "resource:models-causal-continuous-did": {
       "path": "skills/econ-design/references/causal-models/continuous-did.md",
@@ -575,15 +575,15 @@
     },
     "resource:models-causal-did-cards": {
       "path": "skills/econ-design/references/causal-models/did.md",
-      "sha256": "a0523dba94910c05c52735530f1c1488c9f6b41b461861be9a7cf6c991708da9"
+      "sha256": "904ea7203164b9c4267e9b1d3874d1e133904d18d5c909e7fd03e5196877f8eb"
     },
     "resource:models-causal-extensions": {
       "path": "skills/econ-design/references/causal-models/extensions.md",
-      "sha256": "179689bfa1e3db14674334a5037d811d4a783b190f73fefcf0c99160f4e3fdf2"
+      "sha256": "eb29bdfb2ccddedc3e7c5fa07892088efa88f6b873a4ccd7ec66692471f05a46"
     },
     "resource:models-causal-heterogeneity": {
       "path": "skills/econ-design/references/causal-models/heterogeneity.md",
-      "sha256": "5ca165ad90a043024d6323a97ebd8aad548fb6ff2c16ecff9289905e30824051"
+      "sha256": "f4b0e28017c679f10cabe04e368017526a65913b4d3649277ea526a82629586a"
     },
     "resource:models-causal-implementation": {
       "path": "skills/econ-design/references/causal-models/implementation.md",
@@ -591,7 +591,7 @@
     },
     "resource:models-causal-inference": {
       "path": "skills/econ-design/references/causal-models/inference.md",
-      "sha256": "c90e86d97e7c08eb43c43aa0365ae499cd9a0342f08821dc124b4c6d3f8dc8d2"
+      "sha256": "9ef8ab696c093416aec6318a86c3e9a9d5016a75dad6e040798cd41408f909d1"
     },
     "resource:models-causal-ml-cards": {
       "path": "skills/econ-design/references/causal-models/ml-heterogeneity.md",
@@ -599,11 +599,11 @@
     },
     "resource:models-causal-native": {
       "path": "skills/econ-design/references/causal-models/native.md",
-      "sha256": "7d9e553ca622824aa4a1611f02d0e27578831322d509a3c020c37194a601d55b"
+      "sha256": "b982ca1da12a7c7d20fc3c8fb5fd7f77872a6f8c2c88a42a2868506348427dce"
     },
     "resource:models-causal-networks": {
       "path": "skills/econ-design/references/causal-models/networks.md",
-      "sha256": "56a68233005f4120bd72e1abfa3a0c4042c000083d1cdf2a6186660db306bb83"
+      "sha256": "6176d73e6988fd7fc4c0dff5f8a29a2da81b7a9b69485d4869a24736da7c0bf8"
     },
     "resource:models-causal-outcomes": {
       "path": "skills/econ-design/references/causal-models/outcomes.md",
@@ -611,7 +611,7 @@
     },
     "resource:models-causal-outcomes-cards": {
       "path": "skills/econ-design/references/causal-models/outcomes-bounds-sensitivity.md",
-      "sha256": "37d2e97829b3bf42226c4283f58df0b7caedec302286d25807511c078e44cb62"
+      "sha256": "3045ad6aebbe6f92e50acdcdd318568e2617729501ceec4c8976346f3b93cdb7"
     },
     "resource:models-causal-policy": {
       "path": "skills/econ-design/references/causal-models/policy.md",
@@ -623,19 +623,19 @@
     },
     "resource:models-causal-randomization": {
       "path": "skills/econ-design/references/causal-models/randomization.md",
-      "sha256": "2983ea4bc62ca614c9b8fa3ef5fafa470dcc5fee005c72f1685194033d3449f8"
+      "sha256": "afc29e9a3af9e23cb4016ecdff7d336db0023204c80329b4a296492ca041eeaa"
     },
     "resource:models-causal-rdiv-cards": {
       "path": "skills/econ-design/references/causal-models/rd-iv-experiments.md",
-      "sha256": "19c8ff59cf9eedb6cff5abee6b01e0afc1e3a9af661934378a3d763aeb3bc21e"
+      "sha256": "67f6caa4a102acf3d6f82f119d423dc3377b9e022947ee305d3ebfa10190d054"
     },
     "resource:models-causal-regression-cards": {
       "path": "skills/econ-design/references/causal-models/regression-engines.md",
-      "sha256": "2debe9fe38df771229fff0e82117e5f2d6fc4895f1e23aec5e28c783a8d3f013"
+      "sha256": "50d25327269822e6eab83700e92c1a80b998fd12651fb8364e1e41b4406d322e"
     },
     "resource:models-dsge": {
       "path": "skills/econ-design/references/dsge-models.md",
-      "sha256": "5486ab27a956fbdf6f156f01c415cc13e4b09a26032e76ac6138cfa0bd17dff8"
+      "sha256": "8cea35e3fc55a9e566ee01f17ab035e97d08c3bc8974171dce46892d23fefdb4"
     },
     "resource:models-dynamic": {
       "path": "skills/econ-design/references/dynamic-models.md",
@@ -679,7 +679,7 @@
     },
     "resource:models-markets": {
       "path": "skills/econ-design/references/market-models.md",
-      "sha256": "a76d36cb38b3d3b88413b6b565dc4b39acb06e7cac68b88587776279fa80e64a"
+      "sha256": "930217f6ecbbae70b447d6bb24ac991c9913604714fa1fa3788afe51af6f287d"
     },
     "resource:models-numerics": {
       "path": "skills/econ-design/references/numerical-models.md",
@@ -727,7 +727,7 @@
     },
     "resource:paper-workflow": {
       "path": "skills/econ-writing/references/paper-workflow.md",
-      "sha256": "312b38683dd0adf4aba304429257bcb6f22cb887bfd9d5268d2553471adc683e"
+      "sha256": "9bd5ca095885fdc2e296034302aefd1adbe5cd31e0cf35d53eb9114872b3930f"
     },
     "resource:paragraph-schema": {
       "path": "harness/paragraph.schema.json",
@@ -735,7 +735,7 @@
     },
     "resource:paragraph-workflow": {
       "path": "skills/econ-writing/references/paragraph-workflow.md",
-      "sha256": "7de863a4ea951f6bb962fbb6195dacc4daf345e839d35ae2ba5a2df2c5a8ec51"
+      "sha256": "c31c5514bc03278806a00146f0c47ab1dfae099f50eb85cab2f2e812a3e3a66a"
     },
     "resource:policy-agents-agentsmd": {
       "path": "references/repository-policy/.agents/AGENTS.md",
@@ -991,7 +991,7 @@
     },
     "resource:research-data-guide": {
       "path": "skills/econ-data/references/research-data.md",
-      "sha256": "6bac2cbb8f518bf60391f003bfcee0be9c5ca7d4292dc17b0d635f90842f51da"
+      "sha256": "6280a199c5a23d8f19cd09501f3077c7f14c5c7a4fc0b7aa07b24eca8b20976b"
     },
     "resource:research-dependencies": {
       "path": "skills/econ-data/scripts/requirements-research.txt",
@@ -1099,7 +1099,7 @@
     },
     "resource:result-artifacts": {
       "path": "skills/econ-writing/references/result-artifacts.md",
-      "sha256": "8a87d3c582491c949ee79205f09c1ed93ffea6bf7b9c9e5e214ff80f660547dd"
+      "sha256": "b2f43fcac92a38bedcb044774680a7a7a316c842fa0ba1066b9ec0b52f189954"
     },
     "resource:review-code": {
       "path": "skills/econ-review/references/code.md",
@@ -1123,7 +1123,7 @@
     },
     "resource:slop-tool": {
       "path": "harness/slop.py",
-      "sha256": "1833442e692cdb03c07a8e73b12a1b5e1968d2ea27aa2e5214836f4544ff53eb"
+      "sha256": "d04f6de3cb5477963c2bb18428b497572e92711459725d7137b95759334e292e"
     },
     "resource:source-discovery": {
       "path": "skills/econ-literature/references/source-discovery.md",
@@ -1191,7 +1191,7 @@
     },
     "resource:writing-explain": {
       "path": "skills/econ-writing/references/explain.md",
-      "sha256": "197ac95e8d43c132ad638b438ab865e316fc2e6c91a9976304ced35e380eeecf"
+      "sha256": "c4019fd29007fc23859a480515805d5f9ccd373e4a880b60ce0da5db07acb368"
     },
     "resource:writing-guidance": {
       "path": "skills/econ-writing/references/guidance.md",

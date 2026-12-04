@@ -117,7 +117,7 @@ For both Cox and AFT, establish conditional independent censoring and the corres
 
 **Outputs.** `params`: Estimated log-time regression and log(sigma) coefficients; `diagnostics`: Log-likelihood of observed event durations; `model_info`: Distribution metadata and log-time likelihood.
 
-**Checks before reporting.** Gamma frailty likelihood-ratio test: The variance-zero null is at the parameter boundary; source uses a halved p-value. Fit under at least two distributions and report how the coefficients change. Durations must be positive.
+**Checks before reporting.** Gamma frailty likelihood-ratio `statistic`: the variance-zero value lies on the parameter boundary, so the source halves the `p_value`. Fit under at least two distributions and report how the coefficients change. Durations must be positive.
 
 **Pitfalls.** The log likelihood for durations equals the log likelihood for log durations minus the sum of log event times for uncensored observations.
 
@@ -597,13 +597,13 @@ For event-study sensitivity to bounded parallel-trends violations, use the [hone
 
 **Estimand.** Distribution of a target regression coefficient across enumerated analytical specifications.
 
-**Run.** `method="specification_curve"` → `statspai.robustness.spec_curve.spec_curve`, `statsmodels.stats.multitest.multipletests` (StatsPAI==1.43.1; statsmodels==0.14.6). `regressors` equals the union of the control sets; `family` is required; the saved p values are Holm-adjusted over the family, with Bonferroni simultaneous intervals.
+**Run.** `method="specification_curve"` → `statspai.robustness.spec_curve.spec_curve`, `statsmodels.stats.multitest.multipletests` (StatsPAI==1.43.1; statsmodels==0.14.6). `regressors` equals the union of the control sets; `family` is required; the saved `p_value` entries are Holm-adjusted over the family, with Bonferroni simultaneous intervals.
 
 **Options.** Required: `controls`, `family`, `se_types`, `treatment`. Optional: `cluster`, `definitions`, `fe`, `subsets`.
 
-**Native arguments that change the result.** `controls` (Candidate control-variable sets; default None (uses [[]]); top-level option); `se_types` (Standard-error methods to enumerate; default None (uses nonrobust,hc1); top-level option); `subsets` (Named eligible analysis subsamples; default None (uses full sample); top-level option); `cluster_var` (Cluster identifier used by clustered specifications; default None; fixed by the runner); `fe` (Candidate sets of absorbed fixed effects; default None (uses [[]]); top-level option); `alpha` (Complement of confidence coverage and raw p-value cutoff; default 0.05; fixed by the runner).
+**Native arguments that change the result.** `controls` (Candidate control-variable sets; default None (uses [[]]); top-level option); `se_types` (Standard-error methods to enumerate; default None (uses nonrobust,hc1); top-level option); `subsets` (Named eligible analysis subsamples; default None (uses full sample); top-level option); `cluster_var` (Cluster identifier used by clustered specifications; default None; fixed by the runner); `fe` (Candidate sets of absorbed fixed effects; default None (uses [[]]); top-level option); `alpha` (Complement of confidence coverage and raw `p_value` cutoff; default 0.05; fixed by the runner).
 
-**Outputs.** `results_df`: One estimated coefficient, SE and p-value per specification; `median_estimate`: Median coefficient across specifications; `n_specs`: Number of fitted specifications; `share_significant`: Fraction of specifications with p values meeting their declared cutoff; `model_info.dropped_specs`: Specifications omitted due to linearly dependent regressors.
+**Outputs.** `results_df`: One estimated coefficient, SE and `p_value` per specification; `median_estimate`: Median coefficient across specifications; `n_specs`: Number of fitted specifications; `share_significant`: Fraction of specifications whose `p_value` meets the declared cutoff; `model_info.dropped_specs`: Specifications omitted due to linearly dependent regressors.
 
 **Checks before reporting.** Specification completeness: Compare expected combinations with n_specs and inspect dropped_specs for failures. Every specification in the set is defensible before results; the set is fixed in advance. Report the share of specifications with each sign and the median estimate.
 

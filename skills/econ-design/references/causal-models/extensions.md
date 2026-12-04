@@ -58,8 +58,8 @@ Use for the StatsPAI-based extensions: DiD and synthetic-control variants, media
 - The native fit reports its actual selected donor/time sample.
 - `scm_trajectory` and `scm_gap` consume its saved coordinates.
 
-- With official inference, classic SCM saves the actual placebo-rank p value and native interval method, with infinite endpoints preserved.
-- ASCM saves the native placebo-ATT standard deviation, rank p value and normal-reference interval.
+- With official inference, classic SCM saves the actual placebo-rank `p_value` and native interval method, with infinite endpoints preserved.
+- ASCM saves the native placebo-ATT standard deviation, rank `p_value` and normal-reference interval. These statistics go to the exhibits and the saved result, while the text states estimates and magnitudes.
 - `inference.type="none"` supplies `placebo=false`.
 - `args.ridge_lambda`, `progfunc`, `scm` and `fixedeff` select the ASCM outcome model and weighting rule; native augmented weights can be negative.
 - Augmentation corrects the weighted-control imbalance using an adopted untreated-outcome prediction model. Negative weights permit extrapolation; justify that prediction model and its applicability to the treated unit's pretreatment history.

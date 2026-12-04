@@ -68,7 +68,7 @@ The dictionary accepts at most 1 MiB, 256 entries, 64 regex entries, 256 charact
 
 規制表現の判定は、本文の論証に必要な事実を保持し、不要な修辞を除くために行う。語形と構文による分類、文脈における情報の必要性、採る修復を区別する。未使用の手法や操作を述べるだけの否定、既出事項の言い直し、定型の免責や抽象的な評価は、読者の判断に寄与する事実を調べたうえで削る。例えば、`回帰は使わない` を `推定量は回帰の外に置く` と改めても、未使用の手法を述べるだけの文は情報量が同じである。推定対象の定義、識別条件、予測に反する観測、異なる推定値の意味や代替説明を区別する否定・条件・比較は、主張と根拠の間の関係を表すため、本文に残す。
 
-判定単位は表現を成立させる最小の連続区間。構文を判定するには文全体を読み、語尾や演算子で意味が決まる場合はその箇所を採る。辞書が同じ区間に複数の候補を出したときは、文中の働きに即して最も具体的な分類を選ぶ。訂正対比・不明・統計的有意性を表す区間の否定は各分類で扱い、独立した表現が重なるときは個別に記録する。分類IDは辞書の `category` と対応する。語形と文脈から用途が確定する不要な修辞を flag・replace・delete の対象とし、条件や研究上の必要性を語形だけで判定できない候補は review（相談）にとどめる。辞書の `academic_context` と原文の前後を読み、技術用法や根拠を確認する。数量、式、引用情報、固有名、コードなどの保護対象については該当する区間を判定から外す。統計上の有意性を解釈するときは推定値、区間、基準及び仮定を確認し、科学的な主張を変更する言い換えを避ける。
+判定単位は表現を成立させる最小の連続区間。構文を判定するには文全体を読み、語尾や演算子で意味が決まる場合はその箇所を採る。辞書が同じ区間に複数の候補を出したときは、文中の働きに即して最も具体的な分類を選ぶ。訂正対比・不明・`有意性` を表す区間の否定は各分類で扱い、独立した表現が重なるときは個別に記録する。分類IDは辞書の `category` と対応する。語形と文脈から用途が確定する不要な修辞を flag・replace・delete の対象とし、条件や研究上の必要性を語形だけで判定できない候補は review（相談）にとどめる。辞書の `academic_context` と原文の前後を読み、技術用法や根拠を確認する。数量、式、引用情報、固有名、コードなどの保護対象については該当する区間を判定から外す。推論の言及の扱いは次の節に定め、本文の言い換えでは推定値、区間の値、基準及び仮定を保つ。
 
 文の削除で失われる量、単位、符号、比較対象、条件、出所、採択済みの命題を調べる。静的削除は、意味を保てる定型の文頭句と独立した埋め草に限定する。該当語を含む箇条項目や表の行ごと削ると、他の文の数量、変数の定義や欠測区分まで消える場合があるので、削除範囲を原文と照合する。科学的な事実を含む候補は原文の位置と修復案を提示し、必要な条件を保つ表現を選ぶ。例えば、処置前の賃金差が拡大した地域で平行トレンドを満たさないという結果は、推定値の解釈に必要な証拠である。数量・条件を明確にして元の事実を回復した修復を認める。内容語の一致率や改訂前後の対応は復唱・同義反復を見つける手段であり、説明の必要性や意味の同一性は採択済みの主張と修復理由から判断する。
 
@@ -101,13 +101,26 @@ The dictionary accepts at most 1 MiB, 256 entries, 64 regex entries, 256 charact
 | caveat_notice 断り書き | 本文の前置きや参考扱いを宣言して了承を求める。 | あらかじめお断りします／参考にとどめてください／ご了承願います／あくまで／なお／ただし／念のため／この範囲では／本稿では扱わない／留意されたい | a caveat up front／for reference only／please bear in mind／note that／caveat／for illustration only／this does not imply | 参考文献 DOI／出所：総務省／標準誤差1.1 |
 | assumption 仮定・前提 | 範囲を伴う明示的な演算子が、条件や命題を設定する。 | 仮に価格が2倍なら／均衡を前提とする／係数をゼロと置く | suppose supply is fixed／let X be income／given that supply is fixed | United States／価格と賃金／X = 1 |
 | unknown 不明・不知 | 特定、判断、確認、知識の欠如や不確かさを述べる。 | 分からない／確認できない／判然としない | remains unknown／cannot be determined／remains to be seen | 欠測値17件／標準誤差1.1／p = 0.03 |
-| significance 統計的有意性 | 検定上の有意性、非有意性、統計的な水準を言葉で述べる。 | 有意差／有意ではない／5%水準 | statistical significance／insignificant at the 5% level／statistically significant | p = 0.03／標準誤差1.1／95% CI [1, 3] |
+| significance 統計的有意性 | 検定上の有意性、非有意性、統計的な水準、区間・帯・集合・限界と0の位置関係、p値、帰無仮説、検定を言葉で述べる。 | 有意差／有意ではない／5%水準 | statistical significance／insignificant at the 5% level／statistically significant | p = 0.03／標準誤差1.1／95% CI [1, 3] |
 | ai_slop AI slop | 定型の文章装飾や会話の埋め草。文脈で機能しない反復、決まり文句、形式的な転換を含む。 | さっそく深掘りしましょう／以下で見ていきましょう／多角的に掘り下げる | let’s delve into／in today’s ever-evolving landscape／here’s the breakdown | 影響／https://example.org/／利益弾力性 |
 | impossibility 不可能 | 実行、実現、実施、適用が「できない」、または困難と述べる。 | できない／不可能／困難／しかねる／得ない／わけにはいかない | cannot／impossible／unable to／not possible／beyond the scope | 効果は+4.2pp／対象48市町村／標準誤差1.1 |
 | provisional 暫定 | 判断や数値が仮の状態にあり、時点や改訂によって変わると述べる。 | 暫定的／現時点では／仮決定／今のところ／速報値 | tentative／preliminary／provisional／interim results／for now | 2026年4月公表／4月時点の在庫数1,000個／p = 0.03 |
 | `connection` 関係の比喩・抽象化 | 知見、制度、行為、人などの関係を、接合、移送、編み込み、合流などの語で述べる。実際の操作、因果、判断または分担を書く。 | `結果を政策に結びつける`／`研究と実務の架け橋`／`知見を計画に落とし込む` | `link evidence to a decision`／`bridge theory and practice`／`weave findings into the plan` | `レコードの接続`／`joint estimation`／`network links` |
 
 `connection` は語形と格助詞、前置詞、修飾語から比喩を判定し、技術用法は 固定例（`hooks/test_check.py`） に従って保護する。一文に両方が現れる場合は、該当箇所ごとに判定する。`結果を政策に結びつける` は `推定値から補助率を決める` と書き、`departments aligned their priorities` は `both departments set the same deadline` と書く。
+
+### 推論の言及
+
+`ja-inference-talk` と `en-inference-talk`（category `significance`）は、本文が次の内容を述べると `flag` になる。引き渡し文書でも `flag` である。
+
+- 区間・帯・集合・上限・下限と0の位置関係。`含む`、`含まない`、`入る`、`外れる`、`またぐ`、`挟む`、`上回る`、`下回る`、`より上`、`より下`、`contains`、`includes`、`excludes`、`straddles`、`spans`、`crosses`、`lies above`、`lies below`、`bounded away from zero`。
+- 検定の言及。`p値`、`p-value`、`p < 0.05`、`帰無仮説`、`棄却水準`、`reject the null`、`Wald検定`、`hypothesis test`、`test statistic`。
+- `ゼロと区別`、`indistinguishable from zero`、`different from zero`、標準誤差との大小比較。
+- `有意`、`significant` の全形。除外は `有意義`、`economic significance`、`practical significance`、`welfare significance`。
+
+`ja-reading-inference-phrasing`、`en-reading-inference-phrasing`、`G1-ja-significance-forms`、`G1-en-significance-forms`、`G1-ja-significance-test-level`、`G1-en-significance-test-level` も引き渡し文書で `flag` になる。助言は日本語規則が `推定値と大きさを本文に書き，区間の値は図表に置く．0との位置関係・p値・有意性は本文に書かない`、英語規則が `State the estimate and its magnitude in the text; put interval values in the exhibit. Leave zero containment, p-values and significance out of the text.` である。
+
+表、図、キャプション、表と図の注（`Notes:`、`Source:`、`注：`、`出典：`、`\caption`、`\floatfoot`、`tablenotes`）は本文の外にあり、二つの `*-inference-talk` 規則は `exhibit_exempt` でこれらを読み飛ばす。他の規則は表と注を従来どおり読む。
 
 ### 数量・状態・方法の名称
 
@@ -134,9 +147,9 @@ The dictionary accepts at most 1 MiB, 256 entries, 64 regex entries, 256 charact
 - 免責額は保険契約の金額。支払不能、観測状態の観測不能・追跡不能、資産価格モデルの複製不能、交渉不成立・取引不成立はモデルや測定の状態。免責を求める・申請の実行は不能である・申請は不成立となった は責任、実行可否、結果を述べる。
 - 永続未導入群と未導入トレンドは差の差の比較群と反実仮想トレンドの名称。申請システムは未導入である は実施の進捗を述べる。
 
-- 効果の推定値が+2、基準値が100のとき、+2%の変化を表す。95%信頼区間が[−1, +5]であれば、上限は+6の判断基準を下回る。区間がゼロを含むとき、経済的に重要な大きさの効果の有無は、区間の両端を判断基準に当てて決める。結論を変える精度と識別条件を本文に置く。
+- 効果の推定値が+2、基準値が100のとき、+2%の変化を表す。95%信頼区間が[−1, +5]であれば、上限は+6の判断基準を下回る。経済的に重要な大きさの効果の有無は、区間の両端を判断基準に当てて決める。結論を変える精度と識別条件を本文に置く。
 - 推定対象は母集団、時点、尺度、重みによって定まる。例えば、取引件数の多い企業に大きな重みを置いた平均と、企業に等しい重みを置いた平均は異なる量を表す。差、否定及び条件は本文に残し、どの企業の行動が各平均に影響するかを書く。
-- 理論の反例や帰無仮説、識別条件、欠測による識別集合、統計的な精度は論証を構成する。その他・不明を含む表の区分、負号、区間、測定単位及び出典を保護する。採用した推定法、計算結果とともに必要な不採用理由を記す。
+- 理論の反例や `帰無仮説`、識別条件、欠測による識別集合、統計的な精度は論証を構成する。その他・不明を含む表の区分、負号、区間、測定単位及び出典を保護する。採用した推定法、計算結果とともに必要な不採用理由を記す。
 
 ## 日本語の論証・語用・文法・表記の確認候補
 

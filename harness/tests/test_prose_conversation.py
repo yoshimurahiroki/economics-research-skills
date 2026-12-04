@@ -98,7 +98,6 @@ class ConversationProse(unittest.TestCase):
             ('欠測件数17件をゼロとすると推定値が反転する。', 'p4b-ja-conditional-assumption'),
             ('The effect may reflect changes in the composition of the sample.', 'G1-en-tentativeness-forms'),
             ('The treated population differs from the population of continuing firms.', 'G1-en-distinction-forms'),
-            ('The coefficient is not statistically significant.', 'G1-en-significance-forms'),
         ]
         for source, rid in examples:
             with self.subTest(source=source):
@@ -107,12 +106,16 @@ class ConversationProse(unittest.TestCase):
                 self.assertEqual(slop.delete_flagged(source, slop.delivery_policy()), (source, []))
         # An explicit, content-free disclaimer still calls for a repair.
         self.assertIn('ja-r3-disclaimers', rules('念のため断っておく。'))
-        # A named test, zero inclusion, and a conditional comparison convey
-        # essential scientific information rather than forbidden wording.
-        for source in ('推定値は−2で、95%信頼区間は0を含む。',
-                       '観測対象は取引が成立した企業に限る。',
-                       '帰無仮説は維持される。'):
-            self.assertEqual(rules(source), set(), source)
+        # Zero containment, p-values, tests and significance never appear in body
+        # text: the inference-talk and significance rules block them in delivery.
+        for source, rid in (('推定値は−2で、95%信頼区間は0を含む。', 'ja-inference-talk'),
+                            ('帰無仮説は維持される。', 'ja-inference-talk'),
+                            ('The coefficient is not statistically significant.', 'G1-en-significance-forms')):
+            with self.subTest(source=source):
+                self.assertIn(rid, rules(source))
+                self.assertIn((rid, 'flag'), candidates(source))
+        # A conditional comparison still conveys scientific scope.
+        self.assertEqual(rules('観測対象は取引が成立した企業に限る。'), set())
 
     def test_repair_preserves_scientific_units(self):
         examples = [

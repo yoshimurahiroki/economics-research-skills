@@ -300,8 +300,8 @@
       "action": "flag",
       "delivery_only": true,
       "pattern": "ゼロをまたぐ|ゼロと整合|帰無仮説|棄却|標準誤差(?:より|と)(?:小さい|同程度|大きい)|信頼区間(?:の下限|の上限)?(?:は|が)?(?:ほぼ)?(?:ゼロ|0)|下限はほぼ",
-      "advice": "推定値と比較の基準の平均を並べ，大きさを意味で書く．区間は表に値で載せる",
-      "delivery_action": "review"
+      "advice": "推定値と大きさを本文に書き，区間の値は図表に置く．0との位置関係・p値・有意性は本文に書かない",
+      "delivery_action": "flag"
     },
     {
       "id": "en-reading-inference-phrasing",
@@ -310,8 +310,8 @@
       "action": "flag",
       "delivery_only": true,
       "pattern": "\\b(?:(?:cross(?:es|ed)?|span(?:s|ned)?) zero|consistent with zero|null hypothes(?:is|es)|reject(?:s|ed|ing)?(?: the null)?|(?:smaller|larger|greater|bigger) than (?:its |the )?standard errors?|(?:comparable to|the same size as) (?:its |the )?standard errors?|(?:lower|upper) (?:confidence )?(?:limit|bound)(?: is)? (?:near(?:ly)? |about )?(?:zero|0))\\b",
-      "advice": "Give the estimate and the baseline mean, and explain the magnitude in the outcome’s terms. Put interval values in the table.",
-      "delivery_action": "review"
+      "advice": "State the estimate and its magnitude in the text; put interval values in the exhibit. Leave zero containment, p-values and significance out of the text.",
+      "delivery_action": "flag"
     },
     {
       "id": "ja-reading-as-claim",
@@ -370,7 +370,7 @@
       "category": "significance",
       "academic_context": "result_judgment",
       "pattern": "(?:推定上は|ほぼ)?横ばい|平ら(?:だった|である|です|だ|になる|になった|に見える|(?=[。．！？、，\\n]|$))|(?:効果|係数|差|傾き|トレンド|増加|減少|相関|関係|変化|格差)(?:が|は|も)[ \\t]*(?:ほぼ)?消え(?:る|た|ている|ました|ます|てしまう|てしまった)",
-      "advice": "判定と同じ文に変化の大きさ、推定値または検定値を示す。"
+      "advice": "判定と同じ文に変化の大きさと推定値を示す。"
     },
     {
       "id": "en-unmeasured-result-judgment",
@@ -379,7 +379,7 @@
       "category": "significance",
       "academic_context": "result_judgment",
       "pattern": "\\b(?:remains?|remained|stays?|stayed|is|are|was|were|looks?|looked) (?:nearly |roughly |essentially )?flat\\b|\\b(?:effect|coefficient|difference|gap|trend|slope|correlation)s? (?:almost |largely )?disappear(?:s|ed)?\\b",
-      "advice": "Give the change, estimate, or test statistic in the same sentence."
+      "advice": "Give the change or estimate in the same sentence."
     },
     {
       "id": "en-reading-imprecision",
@@ -4256,8 +4256,8 @@
       "action": "flag",
       "category": "significance",
       "pattern": "(?<![a-z0-9_])(?:(?:statistic(?:al|ally)[ \\t]+)(?:non[- ]?|in)?significan(?:ce|tly|t)|(?<!welfare )(?<!economic )(?<!practical )(?<!clinical )(?:non[- ]?|in)?significan(?:ce|tly|t)|statistical[ \\t]+test[ \\t]+threshold|statistically[ \\t]+detectable|(?:passes?|passed|fails? to pass|meets?|met)[ \\t]+(?:the[ \\t]+)?significance[ \\t]+(?:test|threshold)|(?:statistical[ \\t]+)?rejection threshold)(?![a-z0-9_])",
-      "delivery_action": "review",
-      "advice": "検定の意味と効果の規模を区別し、区間・p値・検定結果を保持する。"
+      "delivery_action": "flag",
+      "advice": "State the estimate and its magnitude in the text; put interval values in the exhibit. Leave zero containment, p-values and significance out of the text."
     },
     {
       "id": "G1-en-significance-test-level",
@@ -4266,8 +4266,8 @@
       "category": "significance",
       "pattern": "(?<![a-z0-9_])(?:at[ \\t]+)?(?:the[ \\t]+)?(?:[0-9]+(?:\\.[0-9]+)?[ \\t]*(?:%|percent)|0?\\.[0-9]+)[ \\t]+(level)(?![ \\t]+of\\b)(?![a-z0-9_])",
       "group": 1,
-      "delivery_action": "review",
-      "advice": "検定の意味と効果の規模を区別し、区間・p値・検定結果を保持する。"
+      "delivery_action": "flag",
+      "advice": "State the estimate and its magnitude in the text; put interval values in the exhibit. Leave zero containment, p-values and significance out of the text."
     },
     {
       "id": "G1-ja-significance-forms",
@@ -4275,8 +4275,8 @@
       "action": "flag",
       "category": "significance",
       "pattern": "(?:統計的(?:に|な)[ \\t]*)?(?:非有意|有意(?:ではありません|ではなかった|でなかった|ではない|でない|だった|である|性|差|水準|に)?)(?!義)|統計的(?:な)?検定水準|棄却水準",
-      "delivery_action": "review",
-      "advice": "検定の意味と効果の規模を区別し、区間・p値・検定結果を保持する。"
+      "delivery_action": "flag",
+      "advice": "推定値と大きさを本文に書き，区間の値は図表に置く．0との位置関係・p値・有意性は本文に書かない"
     },
     {
       "id": "G1-ja-significance-test-level",
@@ -4285,8 +4285,26 @@
       "category": "significance",
       "pattern": "[0-9０-９]+(?:[.．][0-9０-９]+)?[ \\t]*[%％][ \\t]*(水準)",
       "group": 1,
-      "delivery_action": "review",
-      "advice": "検定の意味と効果の規模を区別し、区間・p値・検定結果を保持する。"
+      "delivery_action": "flag",
+      "advice": "推定値と大きさを本文に書き，区間の値は図表に置く．0との位置関係・p値・有意性は本文に書かない"
+    },
+    {
+      "id": "ja-inference-talk",
+      "language": "ja",
+      "action": "flag",
+      "category": "significance",
+      "exhibit_exempt": true,
+      "pattern": "(?:区間|帯|バンド|集合|上限|下限|信頼限界|CI)[^。．！？\\n]{0,30}?(?<![0-9０-９.．,，])(?:[0０]|ゼロ|零)(?![0-9０-９]|[.．][0-9０-９])[^。．！？\\n]{0,6}?(?:含(?:む|ま|み|ん|め)|入(?:る|ら|り|っ)|外れ(?:る)?|はずれ(?:る)?|外し|外さ|また(?:ぐ|が|い|げ|ぎ)|跨(?:ぐ|が|い|げ|っ|ぎ)|挟(?:む|ま|み|ん)|はさ(?:む|ま|み|ん)|下回(?:る|ら|り|っ)|上回(?:る|ら|り|っ)|超え(?:る)?|超す|より(?:上|下|大き|小さ|高|低)|(?:の)?(?:上|下)(?:に|側)|未満|包含|内包|除外|除か|除い|カバー|覆|届か|及ば|達し|交わ|交差|重な)|(?<![0-9０-９.．,，])(?:[0０]|ゼロ|零)(?![0-9０-９]|[.．][0-9０-９])(?:は|が|も)[^。．！？\\n]{0,12}?(?:区間|帯|バンド|集合)(?:の|に|から)?(?:外|内|中|入|含|収ま|外れ)|(?<![0-9０-９.．,，])(?:[0０]|ゼロ|零)(?![0-9０-９]|[.．][0-9０-９])(?:を|に|と|から)(?:また(?:ぐ|が|い|げ|ぎ)|跨(?:ぐ|が|い|げ|っ|ぎ)|挟|はさ)|(?<![0-9０-９.．,，])(?:[0０]|ゼロ|零)(?![0-9０-９]|[.．][0-9０-９])(?:と|から)(?:区別|識別|異な|違|整合)|(?<![0-9０-９.．,，])(?:[0０]|ゼロ|零)(?![0-9０-９]|[.．][0-9０-９])から(?:離れ|遠|隔た)|(?<![A-Za-z0-9_])[pPｐＰ][ \\t]*(?:値|バリュー)|(?<![A-Za-z0-9_])[pPｐＰ][ \\t]*[<＜≦≤][ \\t]*[0-9０-９]*[.．][0-9０-９]+|(?<![A-Za-z0-9_])[pPｐＰ][ \\t]*[=＝][ \\t]*0?[.．](?:0[0-9０-９]*|10*)(?![0-9０-９])|標準誤差(?:より|と)(?:小さい|同程度|大きい)|信頼区間(?:の下限|の上限)?(?:は|が)?(?:ほぼ)?(?:ゼロ|0)(?![0-9０-９]|[.．][0-9０-９])|下限はほぼ|帰無(?:仮説)?|対立仮説|棄却(?:水準|域|検定)|仮説[^。．！？\\n]{0,10}棄却|検定(?:統計量|水準|結果|力|量)|検定を(?:行|実施|おこな|す)|(?:仮説|統計的|[tFzZ]|Wald|ワルド|カイ二乗|χ2|同時|共同|事前|平行|並行|プレ)[ \\t]*検定|(?:統計的(?:に|な)[ \\t]*)?(?:非有意|有意(?:ではありません|ではなかった|でなかった|ではない|でない|だった|である|性|差|水準|に)?)(?!義)|統計的(?:な)?検定水準|棄却水準",
+      "advice": "推定値と大きさを本文に書き，区間の値は図表に置く．0との位置関係・p値・有意性は本文に書かない"
+    },
+    {
+      "id": "en-inference-talk",
+      "language": "en",
+      "action": "flag",
+      "category": "significance",
+      "exhibit_exempt": true,
+      "pattern": "\\b(?:intervals?|bands?|set|(?:confidence|credible|identified|robust|prediction|uncertainty)[ \\t]+sets|bounds?|limits?|CIs?)\\b[^.!?\\n;]{0,60}?\\b(?:contain(?:s|ed|ing)?|includ(?:e|es|ed|ing)|exclud(?:e|es|ed|ing)|cover(?:s|ed|ing)?|straddl(?:e|es|ed|ing)|span(?:s|ned|ning)?|cross(?:es|ed|ing)?|exceed(?:s|ed)?|bracket(?:s|ed)?|rul(?:e|es|ed|ing)[ \\t]+out|li(?:e|es|ing)[ \\t]+(?:(?:entirely|wholly|strictly|fully|always|never|also)[ \\t]+)?(?:above|below)|(?:is|are|was|were|remain(?:s|ed)?|stay(?:s|ed)?|sit(?:s)?)[ \\t]+(?:(?:entirely|wholly|strictly|fully|always|never|also)[ \\t]+)?(?:above|below|bounded[ \\t]+away[ \\t]+from|away[ \\t]+from)|(?:above|below))[ \\t]+(?:(?:the|a|any|no|exactly|even|its|their)[ \\t]+)*(?<![0-9.])(?:zero|0)(?![0-9]|[.,][0-9]|-\\w)|(?<![0-9.])(?:zero|0)(?![0-9]|[.,][0-9]|-\\w)[^.!?\\n;]{0,40}?\\b(?:inside|outside|within|in)[ \\t]+(?:the|its|each|every|any|all)[ \\t]+(?:\\w+[ \\t]+){0,3}(?:intervals?|bands?|(?:confidence|credible|identified|robust|prediction|uncertainty)[ \\t]+sets?|CIs?)\\b|(?<![0-9.])(?:zero|0)(?![0-9]|[.,][0-9]|-\\w)[^.!?\\n;]{0,25}?\\b(?:is|are)[ \\t]+(?:not[ \\t]+)?(?:contained|included|excluded|covered|bracketed)\\b|\\b(?:contain|include|exclude|straddle|cross|span|bracket)(?:s|es|ed|ing)?[ \\t]+(?:(?:the|a|any|no|exactly|even|its|their)[ \\t]+)*(?<![0-9.])(?:zero|0)(?![0-9]|[.,][0-9]|-\\w)(?=[ \\t]*(?:[.,;:)\\]!?]|$|\\b(?:in|at|for|from|when|if|only|once|but|and|or|because|since|after|before|under|across|with|as|by)\\b))|\\bli(?:e|es|ing)[ \\t]+(?:(?:entirely|wholly|strictly|fully|always|never|also)[ \\t]+)?(?:above|below)[ \\t]+(?:(?:the|a|any|no|exactly|even|its|their)[ \\t]+)*(?<![0-9.])(?:zero|0)(?![0-9]|[.,][0-9]|-\\w)|\\b(?:consistent[ \\t]+with[ \\t]+zero|(?:smaller|larger|greater|bigger)[ \\t]+than[ \\t]+(?:its[ \\t]+|the[ \\t]+)?standard[ \\t]+errors?|(?:comparable[ \\t]+to|the[ \\t]+same[ \\t]+size[ \\t]+as)[ \\t]+(?:its[ \\t]+|the[ \\t]+)?standard[ \\t]+errors?|(?:lower|upper)[ \\t]+(?:confidence[ \\t]+)?(?:limit|bound)(?:[ \\t]+is)?[ \\t]+(?:near(?:ly)?[ \\t]+|about[ \\t]+)?(?:zero|0))\\b|(?<![A-Za-z0-9_])p[- ]?values?(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])p[ \\t]*(?:<|≤|=<)[ \\t]*0?\\.\\d|(?<![A-Za-z0-9_])p[ \\t]*=[ \\t]*0?\\.(?:0\\d*|10*)(?!\\d)|\\b(?:null|alternative)[ \\t]+hypothes[ie]s\\b|\\bhypothesis[ \\t]+tests?(?:s|ing)?\\b|(?<![A-Za-z0-9_])(?:t|F|z|Wald|chi-square|chi-squared|joint)[- ](?:test|statistic)s?\\b|\\btest[ \\t]+statistics?\\b|\\b(?:fail(?:s|ed|ing)?[ \\t]+to[ \\t]+)?reject(?:s|ed|ing)?[ \\t]+(?:the[ \\t]+|that[ \\t]+|a[ \\t]+)?(?:null|hypothes[ie]s|joint|equality|zero|no[- ]effect|parallel|pre-?trends?)\\b|\\brejection[ \\t]+of[ \\t]+(?:the[ \\t]+|a[ \\t]+)?(?:null|hypothes[ie]s|equality|zero)\\b|\\bfail(?:s|ed|ing|ure)?[ \\t]+to[ \\t]+reject\\b|\\b(?:in)?distinguishable[ \\t]+from[ \\t]+(?:zero|0|the[ \\t]+null)(?![0-9]|\\.[0-9])|\\bdistinguish\\w*[ \\t]+(?:\\w+[ \\t]+){0,3}?from[ \\t]+(?:zero|0)(?![0-9]|\\.[0-9])|\\b(?:different(?:[ \\t]+from)?|differs?[ \\t]+from|differing[ \\t]+from|away[ \\t]+from|bounded[ \\t]+away[ \\t]+from)[ \\t]+(?<![0-9.])(?:zero|0)(?![0-9]|[.,][0-9]|-\\w)|\\bprecisely[ \\t]+estimated[ \\t]+(?:zero|null)\\b|\\bstatistically[ \\t]+(?:zero|distinguishable|indistinguishable)\\b|(?<![a-z0-9_])(?:statistic(?:al|ally)[ \\t]+)?(?<!welfare )(?<!economic )(?<!practical )(?<!clinical )(?<!policy )(?<!substantive )(?:non[- ]?|in)?significan(?:ce|tly|t)(?![a-z0-9_])",
+      "advice": "State the estimate and its magnitude in the text; put interval values in the exhibit. Leave zero containment, p-values and significance out of the text."
     },
     {
       "id": "G1-en-reservation-forms",

@@ -118,7 +118,7 @@ Example: log(exp(a) + exp(b)) = h + log1p(exp(l − h)), where h = max(a, b) and
 
 - For the existing `research.py power SPEC --output RESULT` interface, the specification names `design` (`individual` or `cluster`), integer treatment/control assignment-unit counts `n_treatment` and `n_control`, positive `outcome_sd`, the outcome-unit `effect` and `unit`, `alpha`, `target_power` and integer `seed`.
 - Cluster designs also specify `cluster_size` and `icc`; the assignment unit is the cluster, and its mean variance is sigma-squared times `icc + (1-icc)/cluster_size`.
-- The pooled two-sided t test has `n_treatment+n_control-2` degrees of freedom.
+- The pooled two-sided `t_statistic` uses `n_treatment+n_control-2` degrees of freedom.
 - Analytic power uses the noncentral t distribution, and MDE inverts that same test.
 - Optional `replications` (100–100000) adds independently seeded Monte Carlo draws with bias, RMSE, null rejection, power, coverage and their simulation uncertainty.
 - Optional `dgp` values `icc_true` and `group_shock_sd` let the adopted simulation expose violated working independence or ICC assumptions.

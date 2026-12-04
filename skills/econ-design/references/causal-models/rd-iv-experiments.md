@@ -42,7 +42,7 @@ For fixed discrete support, point identification of the continuity-based cutoff 
 
 With several cutoffs, define cutoff-specific effects, then a centered pooled effect with its weights and support for a pooled target. Bound separate windows so that adjacent cutoffs are outside the comparison; in cumulative designs, identify eligibility at each threshold. In a multidimensional score or geographic boundary, define point-specific and pooled boundary effects, record the original scores, location and signed distance, and examine sorting and other treatments at the boundary. Extrapolation beyond a cutoff rests on restrictions on the untreated outcome functions across groups (for example, a constant difference at noncumulative cutoffs). Single-cutoff runners can use a centered score with a declared pooled target; `rdmulti` is an external implementation candidate.
 
-**Estimation (A5).** Use local linear point estimation with a triangular kernel and an MSE bandwidth as the default. Cattaneo, Idrobo and Titiunik (2020, PDF pp. 46–47, 50–55, 75) supersede the earlier rectangular-kernel and cross-validation recommendations in Imbens and Lemieux (2008, PDF pp. 18, 21). Save the MSE conventional point estimate, bias-corrected center, robust SE, p value and confidence interval as separate quantities, along with h, b and effective counts on both sides. The Python runner stores the conventional coefficient in `diagnostics.conventional_estimate` and the Robust center as `treatment_effect`. Keep the latter name and meaning. Retrieve the conventional coefficient from the official R fit whenever the saved result contains the Robust row alone.
+**Estimation (A5).** Use local linear point estimation with a triangular kernel and an MSE bandwidth as the default. Cattaneo, Idrobo and Titiunik (2020, PDF pp. 46–47, 50–55, 75) supersede the earlier rectangular-kernel and cross-validation recommendations in Imbens and Lemieux (2008, PDF pp. 18, 21). Save the MSE conventional point estimate, bias-corrected center, robust SE, `p_value` and confidence interval as separate quantities, along with h, b and effective counts on both sides. The Python runner stores the conventional coefficient in `diagnostics.conventional_estimate` and the Robust center as `treatment_effect`. Keep the latter name and meaning. Retrieve the conventional coefficient from the official R fit whenever the saved result contains the Robust row alone. These statistics go to the exhibits and the saved result, while the text states estimates and magnitudes.
 
 **Checks before reporting (A6).** Select the robust bias-corrected (RBC) interval for the adopted point estimate using the MSE bandwidth or a coverage-error-optimal (CER) bandwidth. A separate R run with `options.args.bwselect="cerrd"` can supply CER inference; keep the MSE point estimate and the RBC center, robust SE and interval from the chosen inference run separately. Reporting the interval as symmetric about the conventional coefficient changes its meaning. Select dependence units from sampling, shocks and assignment; repeated score values describe the support, while sampling and shocks establish dependence. When clustering changes the optimal bandwidth or point estimate, return to A4–A5.
 
@@ -67,7 +67,7 @@ Methodological sources: Cattaneo, Idrobo and Titiunik (2020, *Foundations*, PDF 
 
 **Native arguments that change the result.** `c` (Running-variable cutoff; default 0; top-level `cutoff`); `fuzzy` (Observed treatment uptake vector for fuzzy RD; default NULL; none for the sharp design); `p` (Local-polynomial order; default 1; fixed by the runner at 1); `q` (Bias-estimation polynomial order; default p+1; fixed by the runner at 2); `h` (Cutoff estimation bandwidths, automatic by default; default NULL; top-level `bandwidth`: "mserd" or a positive number); `kernel` (Kernel weighting observations around the cutoff; default tri; fixed by the runner at tri); `bwselect` (Data-driven bandwidth selection rule; default mserd; fixed by the runner at mserd); `vce` (Variance estimator: nearest-neighbor or other supported choice; default nn; fixed by the runner at nn).
 
-**Outputs.** `coef`: Conventional, bias-corrected, and robust point estimates; `se`: Standard errors for the reported estimators; `pv`: Inference p-values; `ci`: Confidence intervals; `bws`: Chosen estimation and bias-correction bandwidths; `N_h`: Effective observations within bandwidth by cutoff side.
+**Outputs.** `coef`: Conventional, bias-corrected, and robust point estimates; `se`: Standard errors for the reported estimators; `pv`: Inference `p_value` entries; `ci`: Confidence intervals; `bws`: Chosen estimation and bias-correction bandwidths; `N_h`: Effective observations within bandwidth by cutoff side.
 
 **Checks before reporting.** In A6 report the selected RBC estimate and interval separately from the A5 conventional point estimate, with h, b and effective counts on each side. Select the density, covariate, placebo or bandwidth comparisons that address the identifying conditions described above.
 
@@ -111,17 +111,17 @@ Methodological sources: Cattaneo, Idrobo and Titiunik (2020, *Foundations*, PDF 
 
 **Design (A4).** Declare nested candidate windows, left and right minimum counts, predetermined covariates, a window-selection rule and assignment mechanism before examining outcome effects. Choose the window using the declared covariates alone, with roughly 10 units per side and balance level 0.15 as illustrative values. Record the chosen window and selection inputs. For formal balance selection in A6, fix the rule and candidates in A4, make the choice from predetermined covariates before using outcomes and return to A3–A5 when the window changes. `rdlocrand::rdwinselect` and `rdlocrand::rdrandinf` are external candidates; use a verified implementation or a recorded window selection based on predetermined covariates. The registered runner uses a symmetric window and score >= cutoff. The implementation accepts at least two complete observations per arm; the design determines the sample minimum.
 
-**Run.** `method="rdd_localrand"` → `scipy.stats.permutation_test`, `statsmodels.OLS.fit` (scipy 1.17.0; statsmodels 0.14.6). Requires `inference={"type":"randomization"}` and `regressors` equal to `[running]`. The window is [cutoff − bandwidth, cutoff + bandwidth]; units outside it are recorded as outside the window. The saved coefficient is the HC1 regression difference in means; the permutation p value is in `diagnostics.randomization_test`.
+**Run.** `method="rdd_localrand"` → `scipy.stats.permutation_test`, `statsmodels.OLS.fit` (scipy 1.17.0; statsmodels 0.14.6). Requires `inference={"type":"randomization"}` and `regressors` equal to `[running]`. The window is [cutoff − bandwidth, cutoff + bandwidth]; units outside it are recorded as outside the window. The saved coefficient is the HC1 regression difference in means; the permutation `p_value` is in `diagnostics.randomization_test`.
 
 **Options.** Required: `bandwidth`, `cutoff`, `permutations`, `running`, `seed`. Optional: None.
 
-**Native arguments that change the result.** `n_resamples` (Monte Carlo reassignments for permutation-test p-value; default 9999; top-level `permutations`, at least 1000); `permutation_type` (Randomly permute observations between independent samples; default independent; fixed by the runner at independent); `alternative` (Upper, lower, or two-sided randomization test; default two-sided; fixed by the runner at two-sided); `rng` (Random generator controlling Monte Carlo draws; default None; top-level `seed`); `cov_type` (Regression covariance estimator; default nonrobust; fixed by the runner at HC1).
+**Native arguments that change the result.** `n_resamples` (Monte Carlo reassignments for the permutation `p_value`; default 9999; top-level `permutations`, at least 1000); `permutation_type` (Randomly permute observations between independent samples; default independent; fixed by the runner at independent); `alternative` (Upper, lower, or two-sided randomization test; default two-sided; fixed by the runner at two-sided); `rng` (Random generator controlling Monte Carlo draws; default None; top-level `seed`); `cov_type` (Regression covariance estimator; default nonrobust; fixed by the runner at HC1).
 
-**Outputs.** `statistic`: Observed difference-in-means test statistic; `pvalue`: Permutation-test p-value; `null_distribution`: Simulated or enumerated null randomization distribution; `params`: OLS intercept and cutoff assignment coefficient.
+**Outputs.** `statistic`: Observed difference-in-means statistic; `pvalue`: Permutation `p_value`; `null_distribution`: Simulated or enumerated null randomization distribution; `params`: OLS intercept and cutoff assignment coefficient.
 
-**Checks before reporting.** In A6 record the declared mechanism, window, arm counts, permutation statistic, sharp null and actual permutations. The Fisher sharp-null p value and the HC1 mean-difference standard error and confidence interval refer to different inference targets; label the latter as an average-effect interval with its sampling/variance assumptions. For a Fisher interval, invert a constant-effect sharp-null test using a verified implementation. Choose smaller windows than the covariate-selected maximum where the assignment mechanism still holds. Use a count comparison matching that mechanism: a binomial count test uses Bernoulli assignment with specified probabilities, whereas fixed-count complete randomization conditions on those counts.
+**Checks before reporting.** In A6 record the declared mechanism, window, arm counts, permutation statistic, sharp null and actual permutations. The Fisher sharp-null `p_value` and the HC1 mean-difference standard error and confidence interval refer to different inference targets; label the latter as an average-effect interval with its sampling/variance assumptions. For a Fisher interval, invert a constant-effect sharp-null test using a verified implementation. Choose smaller windows than the covariate-selected maximum where the assignment mechanism still holds. Use a count comparison matching that mechanism: a binomial count test uses Bernoulli assignment with specified probabilities, whereas fixed-count complete randomization conditions on those counts.
 
-**Pitfalls.** The permutation p value is valid under the declared assignment and sharp null. The registered runner provides a complete-randomization p value and an HC1 interval. Other mechanisms and Fisher confidence-set inversion use verified external paths.
+**Pitfalls.** The permutation `p_value` is valid under the declared assignment and sharp null. The registered runner provides a complete-randomization `p_value` and an HC1 interval. Other mechanisms and Fisher confidence-set inversion use verified external paths.
 
 **Sources.** https://doi.org/10.1515/jci-2013-0010, https://docs.scipy.org/doc/scipy-1.17.0/reference/generated/scipy.stats.permutation_test.html, https://www.statsmodels.org/v0.14.6/generated/statsmodels.regression.linear_model.OLS.fit.html.
 
@@ -167,7 +167,7 @@ Methodological sources: Cattaneo, Idrobo and Titiunik (2020, *Foundations*, PDF 
 
 **Outputs.** `test`: Asymptotic and jackknife density-discontinuity test results; `hat`: Local-polynomial density estimates on each cutoff side; `bino`: Local binomial test results when requested.
 
-**Checks before reporting.** In A6 report the density estimates and their difference, precision, p value and effective counts on both sides. Interpret them with the institutional evidence of sorting, support, and power. An imprecise estimate provides limited information. When the evidence undermines the identifying comparison, revisit A3–A5.
+**Checks before reporting.** In A6 report the density estimates and their difference, precision, `p_value` and effective counts on both sides. Interpret them with the institutional evidence of sorting, support, and power. An imprecise estimate provides limited information. When the evidence undermines the identifying comparison, revisit A3–A5.
 
 **Pitfalls.** Repeated running-variable values require attention to mass-point and unique-value bandwidth options.
 
@@ -179,7 +179,7 @@ Methodological sources: Cattaneo, Idrobo and Titiunik (2020, *Foundations*, PDF 
 
 **Versus.** `rdrobust_r`: Computes power at a declared alternative. RD robust estimates a treatment effect from observed outcomes. `rddensity`: Evaluates rejection probability for RD effects. The density test evaluates running-variable density jumps.
 
-**Estimand.** Power to reject the zero-effect null under a specified RD alternative effect tau.
+**Estimand.** Power: the probability that the saved `p_value` falls below the size alpha under a specified RD alternative effect tau.
 
 **Identification.** Specified alternative tau, test size and variance/bandwidth inputs define a power calculation.
 
@@ -251,7 +251,7 @@ Methodological sources: Słoczyński et al. (2026, PDF pp. 3–13, 16–19, 22);
 
 **Versus.** `iv_ar_robust`: Homoskedastic F reference versus heteroskedastic and cluster-robust AR inversion. `iv_gmm`: Estimates a GMM coefficient and J overidentification statistic, whereas AR inverts null-specific tests to construct a confidence set.
 
-**Estimand.** Set of IV coefficients beta with an Anderson–Rubin F statistic at or below the critical value for test size alpha.
+**Estimand.** Set of IV coefficients beta with an Anderson–Rubin `Fstat` at or below the critical value for size alpha.
 
 **Identification.** Excluded instruments satisfy exogeneity and exclusion. The exact conditional F reference requires independent homoskedastic normal errors under the null and fixed instruments and controls. The registered route requires one endogenous regressor.
 
@@ -273,7 +273,7 @@ Methodological sources: Słoczyński et al. (2026, PDF pp. 3–13, 16–19, 22);
 
 **Use when.** In A6 use AR as the main interval for ordinary single-instrument linear IV with one endogenous regressor, regardless of the first-stage F; heteroskedastic or supported clustered errors, fixed effects and weights are supported. For overidentified single-endogenous models, choose robust AR under its conditions or a verified efficient robust conditional test. For estimated leniency, many-IV heterogeneous-effects or multiple-endogenous models, select estimator-specific inference.
 
-**Versus.** `iv_ar`: Uses heteroskedastic or clustered inference. iv_ar inverts the homoskedastic F test.
+**Versus.** `iv_ar`: Uses heteroskedastic or clustered inference. `iv_ar` inverts the homoskedastic `Fstat`.
 
 **Estimand.** Anderson–Rubin confidence set obtained by inverting robust tests across candidate treatment coefficients.
 
@@ -285,9 +285,9 @@ Methodological sources: Słoczyński et al. (2026, PDF pp. 3–13, 16–19, 22);
 
 **Native arguments that change the result.** `FE` (Fixed-effect covariates to absorb; default NULL; top-level `fixed_effects`); `cl` (Optional grouping for clustered variance estimates; default NULL; via options.args); `weights` (Observation weights; default NULL; via options.args); `CI` (Compute the confidence set by inversion; default TRUE; set to TRUE by the runner); `alpha` (Test size; default 0.05; via options.args; runner default 0.05); `prec` (Rounding precision for reported results; default 4; via options.args; runner default 12).
 
-**Outputs.** `Fstat`: AR test statistic; `ci`: confidence set; `ci.print`: formatted representation; `bounded`: boundedness; saved `diagnostics.anderson_rubin` records intervals and topology. The stage estimates and SEs come from `stages` and the `iv_first_stage`, `iv_reduced_form`, `iv_2sls` displays.
+**Outputs.** `Fstat`: AR statistic; `ci`: confidence set; `ci.print`: formatted representation; `bounded`: boundedness; saved `diagnostics.anderson_rubin` records intervals and topology. The stage estimates and SEs come from `stages` and the `iv_first_stage`, `iv_reduced_form`, `iv_2sls` displays.
 
-**Checks before reporting.** In A6 report the same-sample IV coefficient and SE, first-stage coefficient and SE, and reduced-form SE; confirm the single-IV ratio and use the same controls, fixed effects, weights and dependence across stages. Save the first-stage statistic with its definition; for one endogenous regressor and one instrument the robust F equals the squared first-stage t statistic (with matching normalization). Use the effective F for the supported single-endogenous 2SLS/LIML strength question. The observed F and residual correlation estimate population strength and endogeneity with sampling error. Retain AR as the main interval even at F > 10. Invert the AR test with the supported dependence and preserve all confidence-set endpoints and topology. Overidentified empty sets have the moment-restriction interpretation above. For serial or other dependence, verify an engine supporting that structure. For leniency and many instruments under heterogeneous effects, choose the jackknife test described above. For an estimate reported with limited statistics, consider a verified tF critical-value reanalysis. Raw-data AR inversion uses the observations or the sufficient statistics.
+**Checks before reporting.** In A6 report the same-sample IV coefficient and SE, first-stage coefficient and SE, and reduced-form SE; confirm the single-IV ratio and use the same controls, fixed effects, weights and dependence across stages. Save the first-stage statistic with its definition; for one endogenous regressor and one instrument the robust F equals the squared first-stage `t_statistic` (with matching normalization). Use the effective F for the supported single-endogenous 2SLS/LIML strength question. The observed F and residual correlation estimate population strength and endogeneity with sampling error. Retain AR as the main interval even at F > 10. Invert the AR test with the supported dependence and preserve all confidence-set endpoints and topology. Overidentified empty sets have the moment-restriction interpretation above. For serial or other dependence, verify an engine supporting that structure. For leniency and many instruments under heterogeneous effects, choose the jackknife test described above. For an estimate reported with limited statistics, consider a verified tF critical-value reanalysis. Raw-data AR inversion uses the observations or the sufficient statistics.
 
 **Pitfalls.** AR confidence sets can be unbounded under weak identification.
 
@@ -297,7 +297,7 @@ Methodological sources: Słoczyński et al. (2026, PDF pp. 3–13, 16–19, 22);
 
 **Design (A4).** Define assignment and receipt separately, the eligible population and observation, sampling and assignment units; record strata, clusters, assignment probabilities and their joint mechanism before analysis. Use a design-stage power simulation for sample planning before fielding; A6 selects inference for the observed estimate.
 
-**Checks before reporting (A6).** Choose inference for the adopted assignment effect using the declared design. With few treated or control clusters, conventional cluster variance tests can overreject and WCR can underreject; a large bootstrap p value can reflect the poor approximation. For plausible known random assignment, use randomization inference (RI) reproducing the actual assignment of clusters within strata, its probabilities, fixed counts where applicable and the test statistic for a sharp null. Save the assignment set or sampling scheme, statistic, null, p value, discreteness and inversion conditions. Arbitrary individual permutations change the assignment mechanism of a clustered trial. See [randomization](randomization.md) for the supported declaration and tests.
+**Checks before reporting (A6).** Choose inference for the adopted assignment effect using the declared design. With few treated or control clusters, conventional cluster variance tests can overreject and WCR can underreject; the bootstrap `p_value` can reflect the poor approximation. For plausible known random assignment, use randomization inference (RI) reproducing the actual assignment of clusters within strata, its probabilities, fixed counts where applicable and the statistic for a sharp null. Save the assignment set or sampling scheme, statistic, null, `p_value`, discreteness and inversion conditions. Arbitrary individual permutations change the assignment mechanism of a clustered trial. See [randomization](randomization.md) for the supported declaration and tests.
 
 ### `rct`
 
@@ -309,17 +309,17 @@ Methodological sources: Słoczyński et al. (2026, PDF pp. 3–13, 16–19, 22);
 
 **Identification.** Treatment assignment follows individual complete randomization with fixed arm counts; assignment indicators are jointly constrained by these counts.
 
-**Run.** `method="rct"` → `scipy.stats.permutation_test`, `statsmodels.OLS.fit` (scipy 1.17.0; statsmodels 0.14.6). Requires `inference={"type":"randomization"}`. `regressors` must be exactly `[treatment]`, coded 0/1. The saved coefficient is the HC1 regression difference in means; the permutation p value for the sharp null is in `diagnostics.randomization_test`.
+**Run.** `method="rct"` → `scipy.stats.permutation_test`, `statsmodels.OLS.fit` (scipy 1.17.0; statsmodels 0.14.6). Requires `inference={"type":"randomization"}`. `regressors` must be exactly `[treatment]`, coded 0/1. The saved coefficient is the HC1 regression difference in means; the permutation `p_value` for the sharp null is in `diagnostics.randomization_test`.
 
 **Options.** Required: `permutations`, `seed`, `treatment`. Optional: None.
 
 **Native arguments that change the result.** `n_resamples` (Number of random reassignments; default 9999; top-level `permutations`, at least 1000); `permutation_type` (Permutation design for two independent groups; default independent; fixed by the runner at independent); `alternative` (One- or two-sided alternative; default two-sided; fixed by the runner at two-sided); `rng` (Randomization pseudorandom generator; default None; top-level `seed`); `cov_type` (OLS covariance specification; default nonrobust; fixed by the runner at HC1).
 
-**Outputs.** `statistic`: Observed test statistic on randomized arms; `pvalue`: Assignment permutation p-value; `null_distribution`: Randomization-based reference statistics; `params`: OLS arm-difference coefficient and constant.
+**Outputs.** `statistic`: Observed statistic on randomized arms; `pvalue`: Assignment permutation `p_value`; `null_distribution`: Randomization-based reference statistics; `params`: OLS arm-difference coefficient and constant.
 
-**Checks before reporting.** In A6 report the fixed-count sharp-null permutation p value and actual draws separately from the HC1 average-effect interval. Use the selected predetermined-covariate and attrition comparisons; consider `lee_bounds` when the attrition mechanism warrants it. With partial take-up the assignment contrast remains ITT; treatment receipt effects require separate IV assumptions. Cluster-randomized trials use `rct_design` to reassign clusters as units; `rct` permutes individual assignments.
+**Checks before reporting.** In A6 report the fixed-count sharp-null permutation `p_value` and actual draws separately from the HC1 average-effect interval. Use the selected predetermined-covariate and attrition comparisons; consider `lee_bounds` when the attrition mechanism warrants it. With partial take-up the assignment contrast remains ITT; treatment receipt effects require separate IV assumptions. Cluster-randomized trials use `rct_design` to reassign clusters as units; `rct` permutes individual assignments.
 
-**Pitfalls.** When the permutation count is below the possible distinct reallocations, p-values use randomized Monte Carlo approximation.
+**Pitfalls.** When the permutation count is below the possible distinct reallocations, the saved `p_value` uses randomized Monte Carlo approximation.
 
 **Sources.** https://docs.scipy.org/doc/scipy-1.17.0/reference/generated/scipy.stats.permutation_test.html, https://www.statsmodels.org/v0.14.6/generated/statsmodels.regression.linear_model.OLS.fit.html.
 
@@ -343,7 +343,7 @@ Match the estimator to the assignment probabilities and target weights. With une
 
 **Outputs.** `Z`: Assigned experimental arm from randomizr::conduct_ra; `estimate`: Design-based treatment-effect point estimate; `std.error`: Estimated standard error of treatment contrast.
 
-**Checks before reporting.** In A4 record the assignment declaration and probabilities by unit and the population weights. In A5 estimate the declared assignment contrasts. In A6 select design-based inference and check the effective independence from sampling and assignment; for RI, use the declaration’s actual blocks, clusters, probabilities and allocation counts and the statistic and sharp null, with the declared assignment unit. Match analysis weights and assignment probabilities to their separate roles. Save RI probabilities or draws, p value and sharp null separately from the average-effect interval. For pre-fielding diagnosis, evaluate simulated power and bias at the A1 decision threshold as a planning operation.
+**Checks before reporting.** In A4 record the assignment declaration and probabilities by unit and the population weights. In A5 estimate the declared assignment contrasts. In A6 select design-based inference and check the effective independence from sampling and assignment; for RI, use the declaration’s actual blocks, clusters, probabilities and allocation counts and the statistic and sharp null, with the declared assignment unit. Match analysis weights and assignment probabilities to their separate roles. Save RI probabilities or draws, `p_value` and sharp null separately from the average-effect interval. For pre-fielding diagnosis, evaluate simulated power and bias at the A1 decision threshold as a planning operation.
 
 For outcome attrition, compare retention and its determinants across assignment arms and establish the observation assumptions for the target ITT. Similar retention rates permit different selection processes; use weighting, bounds or another identified observation model as warranted.
 
@@ -435,7 +435,7 @@ Methodological sources: MacKinnon, Nielsen and Webb (2023, pp. 273–297, PDF pp
 
 **Versus.** `club_sandwich`: Bootstraps clustered coefficient tests; club_sandwich instead applies cluster-robust sandwich covariance with small-sample tests.
 
-**Estimand.** Bootstrap distribution of a null-imposed regression coefficient test, with p-value and inverted confidence interval.
+**Estimand.** Bootstrap distribution of a null-imposed regression coefficient restriction, with `p_value` and inverted confidence interval.
 
 **Identification.** Specified clusters determine the dependence-preserving bootstrap resampling structure.
 
@@ -445,9 +445,9 @@ Methodological sources: MacKinnon, Nielsen and Webb (2023, pp. 273–297, PDF pp
 
 **Native arguments that change the result.** `param` (coefficient or linear restriction; via options.args); `B` (bootstrap repetitions, required; via options.args); `clustid` (covariance cluster identifiers; default NULL); `type` (weight distribution; default rademacher); `impose_null` (restrict under null; default TRUE); `bootcluster` (bootstrap resampling dimension; declared default max, verify against the actual native version; covariance dimensions have their own setting). Check available WCR variants and enumeration support against the native function before selecting them.
 
-**Outputs.** `p_val`: Wild-bootstrap p-value for test restriction; `conf_int`: Inverted wild-bootstrap confidence interval.
+**Outputs.** `p_val`: Wild-bootstrap `p_value` for the restriction; `conf_int`: Inverted wild-bootstrap confidence interval.
 
-**Checks before reporting.** In A6 use `impose_null=TRUE`, ordinarily B=9999 (or larger for precision), with alpha(B+1) integer for a convenient test grid. Use the actual available sign patterns: Rademacher gives 2^G assignments or effectively 2^(G−1) for symmetric two-sided statistics. Consider Webb six-point weights (G < 10 is an illustrative guide) or finite-support enumeration when supported. Save B, seed, weight distribution, bootstrap level and variant, enumeration or draws, actual completed repetitions and exceptional or failed draws, restriction, alternative, test size, p value and inverted interval; inspect the draw distribution when extremes affect the result. With two-way covariance record each dimension’s G and choose the resampling dimension separately; compare the smaller-G dimension when it matters for the claim. For materially inconsistent CV3 and WCR results, consider a verified CV3-based or transformed-score WCR variant and CR2; when they agree further variants add little.
+**Checks before reporting.** In A6 use `impose_null=TRUE`, ordinarily B=9999 (or larger for precision), with alpha(B+1) integer for a convenient test grid. Use the actual available sign patterns: Rademacher gives 2^G assignments or effectively 2^(G−1) for symmetric two-sided statistics. Consider Webb six-point weights (G < 10 is an illustrative guide) or finite-support enumeration when supported. Save B, seed, weight distribution, bootstrap level and variant, enumeration or draws, actual completed repetitions and exceptional or failed draws, restriction, alternative, size, `p_value` and inverted interval; inspect the draw distribution when extremes affect the result. With two-way covariance record each dimension’s G and choose the resampling dimension separately; compare the smaller-G dimension when it matters for the claim. For materially inconsistent CV3 and WCR results, consider a verified CV3-based or transformed-score WCR variant and CR2; when they agree further variants add little.
 
 **Pitfalls.** Few treated or control clusters and atypical treated-cluster sizes or leverage can cause CV3 to overreject and WCR to underreject. The number of distinct patterns limits precision even at large B. Use a design-consistent RI or another supported comparison when these approximations fail; the residual bootstrap here is for compatible linear models.
 
@@ -469,9 +469,9 @@ Methodological sources: MacKinnon, Nielsen and Webb (2023, pp. 273–297, PDF pp
 
 **Native arguments that change the result.** `vcov` (CR variance matrix or variance type used for tests; required argument; default none; via options.args); `test` (Choice of reference test and degrees-of-freedom approximation; default Satterthwaite; via options.args); `coefs` (Coefficient subset; default All; via options.args); `null_constants` (Hypothesized parameter values; default 0; via options.args); `alternative` (One- or two-sided coefficient test; default two-sided; via options.args).
 
-**Outputs.** `beta`: Regression coefficient estimate; `SE`: Cluster-robust standard error; `df_Satt`: Satterthwaite approximate degrees of freedom; `p_Satt`: Satterthwaite-reference p-value.
+**Outputs.** `beta`: Regression coefficient estimate; `SE`: Cluster-robust standard error; `df_Satt`: Satterthwaite approximate degrees of freedom; `p_Satt`: Satterthwaite-reference `p_value`.
 
-**Checks before reporting.** In A6 save the estimate, SE, coefficient-specific Satterthwaite degrees of freedom and p value from `coef_test`; construct the matching t interval when needed, using its returned coefficient, SE and degrees of freedom. Compare effective G and concentration for the coefficient with the CV3/WCR result; small degrees of freedom limit precision.
+**Checks before reporting.** In A6 save the estimate, SE, coefficient-specific Satterthwaite degrees of freedom and `p_value` from `coef_test`; construct the matching t interval when needed, using its returned coefficient, SE and degrees of freedom. Compare effective G and concentration for the coefficient with the CV3/WCR result; small degrees of freedom limit precision.
 
 **Pitfalls.** The Satterthwaite degrees of freedom are coefficient-specific and can be much smaller than G−1. CR2 and CR3 are different variance estimators.
 
@@ -493,7 +493,7 @@ Methodological sources: MacKinnon, Nielsen and Webb (2023, pp. 273–297, PDF pp
 
 **Native arguments that change the result.** `dist_cutoff` (Distance beyond which spatial covariance is zero, in kilometers; default none; top-level option); `kernel` (Spatial distance weighting function; default uniform; top-level option); `distance` (Great-circle or alternative distance calculation; default haversine; top-level option); `lag_cutoff` (Maximum temporal dependence lag for units with time information; default None; top-level option); `lag_cutoff_cross` (Cross-unit temporal covariance lag; default None; top-level option); `time_kernel` (Time-distance covariance kernel; default bartlett; top-level option).
 
-**Outputs.** `params`: Estimated OLS regression coefficients; `std_errors`: Conley HAC coefficient standard errors; `pvalues`: Coefficient p-values under HAC inference; `cov_params`: Full estimated spatial-HAC covariance matrix; `diagnostics`: Spatial covariance calculation diagnostics.
+**Outputs.** `params`: Estimated OLS regression coefficients; `std_errors`: Conley HAC coefficient standard errors; `pvalues`: Coefficient `p_value` entries under HAC inference; `cov_params`: Full estimated spatial-HAC covariance matrix; `diagnostics`: Spatial covariance calculation diagnostics.
 
 **Checks before reporting.** In A6, Distance cutoff and kernel: Report the adopted distance cutoff and weighting kernel. Fix the headline cutoff from the spatial reach of the shock before results. Report standard errors over a grid of cutoffs around the headline value. In a panel, set a temporal cutoff; spatial covariance at a single time omits serial correlation.
 
@@ -505,9 +505,9 @@ Methodological sources: MacKinnon, Nielsen and Webb (2023, pp. 273–297, PDF pp
 
 **Use when.** Several outcomes test one hypothesis (a set of labour-market outcomes of one programme, components of a wellbeing index); family-wise error control that uses the correlation among outcomes, so less conservative than `holm`.
 
-**Versus.** `holm`: Uses joint bootstrap dependence in stepdown adjustment; Holm uses ordered marginal p-values.
+**Versus.** `holm`: Uses joint bootstrap dependence in stepdown adjustment; Holm uses ordered marginal `p_value` entries.
 
-**Estimand.** Stepdown family-wise-error-adjusted p-values for a jointly resampled family of coefficient tests.
+**Estimand.** Stepdown family-wise-error-adjusted `p_value` entries for a jointly resampled family of coefficient tests.
 
 **Identification.** Bootstrap resampling reflects dependence among the tested statistics.
 
@@ -517,9 +517,9 @@ Methodological sources: MacKinnon, Nielsen and Webb (2023, pp. 273–297, PDF pp
 
 **Native arguments that change the result.** `n_boot` (Number of joint bootstrap draws; default 1000; top-level `n_boot`); `cluster` (Optional resampling-cluster column; default None; top-level `cluster`); `seed` (Random seed for bootstrap draws; default None; top-level `seed`); `alpha` (Nominal family-wise test size; default 0.05; from `inference.confidence_level` or `inference.alpha`).
 
-**Outputs.** `p_rw`: Romano–Wolf adjusted p-values; `p_value`: Unadjusted p-values; `p_holm`: Holm stepdown adjusted p-values; `coef`: Outcome-specific treatment coefficients; `se`: Outcome-specific coefficient standard errors.
+**Outputs.** `p_rw`: Romano–Wolf adjusted values; `p_value`: Unadjusted values; `p_holm`: Holm stepdown adjusted values; `coef`: Outcome-specific treatment coefficients; `se`: Outcome-specific coefficient standard errors.
 
-**Checks before reporting.** In A6, Completed joint bootstrap draws: Check whether any draws were discarded for unidentified coefficients. The family and the primary outcome are named before results. `n_boot` of at least 1000 for reported p values. A warning about discarded bootstrap draws is reported with the count.
+**Checks before reporting.** In A6, Completed joint bootstrap draws: Check whether any draws were discarded for unidentified coefficients. The family and the primary outcome are named before results. `n_boot` of at least 1000 for the reported `p_value` entries. A warning about discarded bootstrap draws is reported with the count.
 
 **Pitfalls.** Bootstrap draws producing unidentified coefficients are discarded.
 
@@ -527,24 +527,24 @@ Methodological sources: MacKinnon, Nielsen and Webb (2023, pp. 273–297, PDF pp
 
 ### `holm`
 
-**Use when.** Adjust p values already saved from separate estimates (different samples or models) using the saved p values directly.
+**Use when.** Adjust the saved `p_value` entries of separate estimates (different samples or models) directly.
 
-**Versus.** `romano_wolf`: Applies Holm correction to saved p values. Romano–Wolf resamples the joint distribution of test statistics.
+**Versus.** `romano_wolf`: Applies Holm correction to saved `p_value` entries. Romano–Wolf resamples the joint distribution of the `t_statistic` values.
 
-**Estimand.** Holm stepdown family-wise-error-adjusted p-values and associated null-rejection indicators.
+**Estimand.** Holm stepdown family-wise-error-adjusted `p_value` entries and associated null-rejection indicators.
 
-**Identification.** Each supplied marginal p-value is valid for its individual null hypothesis.
+**Identification.** Each supplied marginal `p_value` is valid for its individual hypothesis.
 
 **Run.** `method="holm"` → `statsmodels` `statsmodels.stats.multitest.multipletests` (0.14.6). Requires `inference={"type":"official"}`, optionally with `confidence_level` or `alpha`. `data` is a saved result JSON; `p_values` maps hypothesis names to JSON key paths.
 
 **Options.** Required: `family`, `p_values`. Optional: `definitions`.
 
-**Native arguments that change the result.** `alpha` (Family-wise test size; default 0.05; from `inference.confidence_level` or `inference.alpha`); `method` (Correction method; default hs; fixed by the runner at holm; the package default hs is Holm–Šidák); `is_sorted` (Input p-values already sorted ascending; default False; fixed by the runner at False).
+**Native arguments that change the result.** `alpha` (Family-wise test size; default 0.05; from `inference.confidence_level` or `inference.alpha`); `method` (Correction method; default hs; fixed by the runner at holm; the package default hs is Holm–Šidák); `is_sorted` (Input `p_value` entries already sorted ascending; default False; fixed by the runner at False).
 
-**Outputs.** `reject`: Corrected multiple-test rejection decisions; `pvals_corrected`: Holm-adjusted p-values; `alphacBonf`: Bonferroni-corrected family p-value cutoff.
+**Outputs.** `reject`: Corrected multiple-test rejection decisions; `pvals_corrected`: Holm-adjusted `p_value` entries; `alphacBonf`: Bonferroni-corrected family `p_value` cutoff.
 
-**Checks before reporting.** In A6, Family-wise rejection: Compare each Holm-adjusted p-value with alpha. The family is named before results and every test of it is in `p_values`.
+**Checks before reporting.** In A6, Family-wise rejection: Compare each Holm-adjusted `p_value` with alpha. The family is named before results and every test of it is in `p_values`.
 
-**Pitfalls.** Correction applies to the supplied p-value family; supply the complete family required by the inferential design.
+**Pitfalls.** Correction applies to the supplied `p_value` family; supply the complete family required by the inferential design.
 
 **Sources.** https://www.statsmodels.org/v0.14.6/generated/statsmodels.stats.multitest.multipletests.html, https://doi.org/10.1111/j.2517-6161.1979.tb01084.x.

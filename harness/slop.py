@@ -851,11 +851,99 @@ class AcademicLexicalContext:
         return None
 
 
+EXHIBIT_ENV = re.compile(
+    r'\\begin[ \t]*\{(table\*?|figure\*?|tabularx?\*?|longtable\*?|longtabu|threeparttable|sidewaystable|'
+    r'sidewaysfigure|subfigure|wrapfigure|wraptable|tablenotes|tabu)\}')
+EXHIBIT_COMMAND = re.compile(
+    r'\\(captionof|caption|subcaption|floatfoot|tablenote|figurenote|sourcenote|tnote|figcaption)\*?(?![A-Za-z@])')
+EXHIBIT_HTML = re.compile(r'<(table|figure)\b.*?</\1[ \t]*>', re.I | re.S)
+EXHIBIT_ROW = re.compile(r'^[ \t]*(?:\||\+[-=])')
+EXHIBIT_RULE = re.compile(r'^[ \t]*\|?[ \t]*:?-{2,}:?[ \t]*(?:\|[ \t]*:?-{2,}:?[ \t]*)+\|?[ \t]*$')
+EXHIBIT_CAPTION = re.compile(
+    r'^[ \t]*(?:(?:\*\*|__|\*|_)[ \t]*)?(?:(?:Appendix[ \t]+)?(?:Table|Figure|Fig\.|Exhibit|Panel|Chart)[ \t]*'
+    r'[A-Z]?[0-9]+(?:[.-][0-9]+)?[A-Za-z]?|(?:Table|Figure)|[表図][ \t]*[A-Z]?[0-9０-９]+(?:[.-][0-9０-９]+)?[A-Za-z]?)'
+    r'(?:[ \t]*(?:\*\*|__|\*|_))?(?:[ \t]*[.:：．]|\u3000|[ \t]*(?:\*\*|__)[ \t]*[^ \t])', re.I)
+EXHIBIT_IMAGE = re.compile(r'^[ \t]*!\[')
+EXHIBIT_NOTE = re.compile(
+    r'^[ \t]*(?:(?:\*\*|__|\*|_)[ \t]*)?(?:notes?|source|sources|figure[ \t]+notes?|table[ \t]+notes?|注記?|出典|資料|'
+    r'備考|出所|原注)(?:[ \t]*(?:\*\*|__|\*|_))?[ \t]*(?:[:：.）)]|$)|^[ \t]*(?:（注）|\(注\)|※)', re.I)
+EXHIBIT_CODA = re.compile(r'^[ \t]*:[ \t]+\S')
+EXHIBIT_DIV = re.compile(r'^[ \t]*:{3,}[ \t]*\{[^}\n]*(?:#(?:tbl|fig)-|\.(?:table|figure))[^}\n]*\}[ \t]*$', re.M)
+
+def exhibit_spans(source):
+    """Tables, figures, their captions and notes: character intervals that body-prose rules leave alone."""
+    spans = []
+    for env in EXHIBIT_ENV.finditer(source):
+        name = env[1]
+        close = re.compile(r'\\end[ \t]*\{' + re.escape(name) + r'\}').search(source, env.end())
+        if close:
+            spans.append((env.start(), close.end()))
+    for command in EXHIBIT_COMMAND.finditer(source):
+        pos, groups = command.end(), 2 if command[1] == 'captionof' else 1
+        while groups and pos < len(source):
+            while pos < len(source) and source[pos] in ' \t':
+                pos += 1
+            if pos < len(source) and source[pos] == '[':
+                pos = max(group_end(source, pos), pos + 1)
+            elif pos < len(source) and source[pos] == '{':
+                pos = max(group_end(source, pos), pos + 1)
+                groups -= 1
+            else:
+                break
+        spans.append((command.start(), pos))
+    spans.extend(match.span() for match in EXHIBIT_HTML.finditer(source))
+    for div in EXHIBIT_DIV.finditer(source):
+        close = re.compile(r'^[ \t]*:{3,}[ \t]*$', re.M).search(source, div.end())
+        spans.append((div.start(), close.end() if close else len(source)))
+    spans.sort()
+    lines, offset = [], 0
+    for text in source.split('\n'):
+        lines.append((offset, offset + len(text), text))
+        offset += len(text) + 1
+    count = len(lines)
+    adjacent = held = False        # adjacent: an exhibit line precedes; held: the paragraph is a caption or note
+    for index, (a, b, text) in enumerate(lines):
+        if not text.strip():
+            held = False
+            continue
+        row = bool(EXHIBIT_ROW.match(text)) or (
+            '|' in text and (bool(EXHIBIT_RULE.match(text))
+                             or index + 1 < count and bool(EXHIBIT_RULE.match(lines[index + 1][2]))
+                             or index > 0 and bool(EXHIBIT_RULE.match(lines[index - 1][2]))
+                             and '|' in lines[index - 1][2]))
+        following = next((lines[k][2] for k in range(index + 1, count) if lines[k][2].strip()), '')
+        if any(left < max(b, a + 1) and a < right for left, right in spans):
+            adjacent = True
+            continue
+        if row:
+            spans.append((a, b))
+            adjacent = True
+        elif held or EXHIBIT_IMAGE.match(text) or EXHIBIT_CAPTION.match(text) or (
+                adjacent and (EXHIBIT_NOTE.match(text) or EXHIBIT_CODA.match(text))) or (
+                EXHIBIT_CODA.match(text) and EXHIBIT_ROW.match(following)):
+            spans.append((a, b))
+            held = adjacent = True
+        else:
+            adjacent = False
+    return merge_spans(spans)
+
+
+def merge_spans(spans):
+    merged = []
+    for left, right in sorted(spans):
+        if merged and left <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], right))
+        else:
+            merged.append((left, right))
+    return merged
+
+
 def semantic_matches(source, rules, spans, *, genre=None, required_headings=(), selection=None,
                      context_exclusions=None):
     """Match constructions in source text, validating the marked interval against ERS protections."""
     ends = [end for _, end in spans]
     boundaries = None
+    exhibits = None
     hits = []
     academic = (AcademicLexicalContext(source, spans, genre, required_headings, selection)
                 if any(rule.get('academic_context') for rule in rules) else None)
@@ -868,6 +956,12 @@ def semantic_matches(source, rules, spans, *, genre=None, required_headings=(), 
             if (index < len(spans) and spans[index][0] < end
                     and not (rule.get('academic_context') == 'heading' and academic.plain_tex_heading(start, end))):
                 continue
+            if rule.get('exhibit_exempt'):
+                if exhibits is None:
+                    exhibits = exhibit_spans(source)
+                at = bisect_right(exhibits, (start, len(source) + 1)) - 1
+                if (at >= 0 and exhibits[at][1] > start) or (at + 1 < len(exhibits) and exhibits[at + 1][0] < end):
+                    continue
             if rule.get('sentence_start'):
                 left = source[source.rfind('\n', 0, start) + 1:start]
                 if not re.search(r'(?:^|[.!?。．！？])[ \t]*(?:(?:[-*+]|\d+[.)]|#{1,6})[ \t]+)?$', left):

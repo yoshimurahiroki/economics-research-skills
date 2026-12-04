@@ -69,7 +69,7 @@ On pinned 0.11.4, IIVM and SSM reject `normalize_ipw=true` pending their officia
 
 ### A5. Fit, save and adopt estimates
 
-- Run the specified learners and folds. Compare the out-of-fold loss for each nuisance on its relevant prediction sample; select learners by the A4 criterion, independently of the sign or p value of the target estimate. Save candidate fits and adoption decisions, then place the main exhibits.
+- Run the specified learners and folds. Compare the out-of-fold loss for each nuisance on its relevant prediction sample; select learners by the A4 criterion, independently of the sign or `p_value` of the target estimate. Save candidate fits and adoption decisions, then place the main exhibits.
 - Saved results record model/score/target, sample, treatment/quantile coordinates, selection/exclusion, weight equation and splitting role in `orthogonal_score`.
 - They retain IDs, folds/clusters, score components, out-of-fold predictions, effective learners, repeated estimates (`diagnostics.all_coef`, `diagnostics.all_se`), normalization/clipping/subgroups and actual package/API versions.
 - Retain the native aggregate and returned inference for the adopted fit. DoubleML 0.11.4 `_aggregate_coefs_and_ses` uses θ_med = median(θ_s) and se_native = (median(θ_s + 1.96 se_s) − θ_med)/1.96; see [the pinned aggregation code](https://github.com/DoubleML/doubleml-for-py/blob/0.11.4/doubleml/utils/_estimation.py).
@@ -81,7 +81,7 @@ On pinned 0.11.4, IIVM and SSM reject `normalize_ipw=true` pending their officia
 - For the cross-fitted AIPW mean-effect score, sufficient regularity comprises overlap, finite variance and L2 errors of outcome and propensity estimates whose product is o_p(n^(-1/2)) for n independent sampling units. Match any TMLE influence-function inference to its corresponding remainder and nuisance-fit conditions.
 - For repeated splitting, Ahrens et al. (p. 32) “suggest median aggregation as a simple and practical strategy for summarizing results.” Eq. (23) defines θ_med = median(θ_s), se_guide = sqrt(median(se_s² + (θ_s − θ_med)²)), elementwise for vector parameters. This guide summary accounts for sampling and split variability; keep it separately labelled from the native 0.11.4 aggregate saved in A5. Examine split variability and candidate learner sensitivity when they affect the main claim; predictive accuracy evaluates the nuisance predictions, whereas identification and rates follow from the model and design. See [DoubleML analysis sequence](ml-heterogeneity.md#doubleml-analysis-sequence) for overlap, weak identification and revision of claims.
 - Use official repeated-split estimates and inference; `confidence_level` defaults to .95.
-- `joint=true` requires `bootstrap={"method":"normal","n_rep_boot":500}` (also `Bayes`/`wild`); retain returned native t statistics and official `coef`, `se`, `pval`, `confint(level=...)`.
+- `joint=true` requires `bootstrap={"method":"normal","n_rep_boot":500}` (also `Bayes`/`wild`); retain returned native `t_statistic` values and official `coef`, `se`, `pval`, `confint(level=...)`. These statistics go to the exhibits and the saved result, while the text states estimates and magnitudes.
 - Version 0.11.4's bootstrap supports independent observations; clustered estimates use native analytical score variance.
 - QTE uses paired potential-outcome models and the native joint framework.
 - Unexported cross-quantile covariance is JSON `null`, while joint intervals use the actual native bootstrap.

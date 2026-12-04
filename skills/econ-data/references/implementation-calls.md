@@ -141,7 +141,7 @@ Contents:
 ## Official DoubleML score fitting
 
 - DoubleML selection materializes the official score and the [causal runner's executable specification](../../econ-design/references/causal-models/heterogeneity.md#official-doubleml-fits): IRM uses `ATE` or `ATTE`, PLIV preserves `partialling out` or `IV-type`, and IIVM uses `LATE`.
-- `run` constructs the official class with the adopted treatment/instrument roles, nuisance learners, independent-unit folds and supported clustering, then saves official coefficients, SEs, p values and confidence intervals in the common result.
+- `run` constructs the official class with the adopted treatment/instrument roles, nuisance learners, independent-unit folds and supported clustering, then saves official coefficients, SEs, `p_value` and confidence intervals (`ci_low`, `ci_high`) in the common result. These statistics go to the exhibits and the saved result, while the text states estimates and magnitudes.
 - Actual folds, score components, nuisance predictions, weight definitions and repeated-split estimates remain attached to their sample IDs.
 - The same selector and causal runner execute PLR (`partialling out` or `IV-type`) and two-period panel DID (`observational` or `experimental`).
 - Existing `research.py estimate` inputs retain their supported interface and call that same fitting function, carrying their original KFold or StratifiedKFold identities and learner defaults into its explicit sample-splitting input.

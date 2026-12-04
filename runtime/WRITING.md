@@ -74,7 +74,7 @@ Run retrieval sequentially. Papers use 「，．」, conversational answers 「�
 | `〜しうる`、`〜こともある` | 成立する条件と理論が予測する関係を述べる。根拠に応じて断定の程度を選ぶ。 |
 | 値や推定についての`動かす` | `変える`または`変わる`を使う。 |
 
-For the magnitude of an empirical result, give the signed estimate and its saved precision in the table. In prose, state the direction of the point estimate and explain the magnitude in the outcome’s terms. Give the measured change, estimate or test statistic when describing a series as flat or an effect as disappearing. A statistical test addresses its null; compare the interval or observed change with the economically relevant magnitude before characterizing the result.
+For the magnitude of an empirical result, give the signed estimate and its saved precision in the table. In prose, state the direction of the point estimate and explain the magnitude in the outcome’s terms. Give the measured change or estimate when describing a series as flat or an effect as disappearing. Compare the interval or observed change with the economically relevant magnitude before characterizing the result.
 
 ### Native Japanese composition
 
@@ -271,6 +271,6 @@ python3 hooks/check.py publish-targeted-intro work/TOPIC.md work/TOPIC-draft.jso
 }
 ```
 
-In `stakes`, state the policy and the constraint it changes. Put the decisive comparison in `policy_contrast`. In `decision`, name the policy actor, objective, action and group to prioritize. Put the sample and period in `design` or the relevant result label. Put the overall effect first in `results`, followed by any mechanism estimate that explains the decision. Each `label` names the outcome and the estimate. Copy signed quantities and units as text. Use `precision` for that row’s saved standard error, interval or p value. A comparison prints the signed gap with both group names in `from` minus `to` order, followed by the group estimates when supplied. Use `interpretation` to explain what the measured mechanism outcome says about the constraint in `stakes`. In `contribution`, pair each prior study's finding with the new policy margin or comparison. Output the saved introduction printed by the command.
+In `stakes`, state the policy and the constraint it changes. Put the decisive comparison in `policy_contrast`. In `decision`, name the policy actor, objective, action and group to prioritize. Put the sample and period in `design` or the relevant result label. Put the overall effect first in `results`, followed by any mechanism estimate that explains the decision. Each `label` names the outcome and the estimate. Copy signed quantities and units as text. Use `precision` for that row’s saved standard error, interval or `p_value`. A comparison prints the signed gap with both group names in `from` minus `to` order, followed by the group estimates when supplied. Use `interpretation` to explain what the measured mechanism outcome says about the constraint in `stakes`. In `contribution`, pair each prior study's finding with the new policy margin or comparison. Output the saved introduction printed by the command.
 
 Use `publish-intro` for other Japanese empirical policy introductions with the same three parts. Reuse the shared fields, omit `policy_contrast`, and put any comparisons in `results`.

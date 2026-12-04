@@ -70,7 +70,7 @@ Required options are `operation` (`assign`, `analyze` or `diagnose`), `treatment
 - Balancing regressors retain their allocation role; this HT calculation uses unadjusted outcomes.
 - The native HT call requires observed outcomes in each compared arm.
 - `ri.method="monte_carlo"` is required for balanced `analyze` and `diagnose`.
-- The main p values test the declared sharp null using the actual assignment mechanism.
+- The main `p_value` entries are computed for the declared sharp null using the actual assignment mechanism. These statistics go to the exhibits and the saved result, while the text states estimates and magnitudes.
 - This native path yields the average-effect estimate. Its standard errors and confidence intervals require cube-design joint probabilities from an inference method.
 
 ### Assignment probabilities and the estimator
@@ -110,10 +110,10 @@ For complete allocation, the default pairwise estimator is `estimatr::horvitz_th
 - The statistic is the absolute contrast estimate centered on that null contrast, using the same estimator and population weights.
 
 - Exact inference uses `obtain_permutation_matrix` and `obtain_permutation_probabilities`; the probabilities sum to one and recover the declaration's marginal probabilities.
-- The p value sums those actual assignment probabilities over statistics at least as extreme as observed.
+- The `p_value` sums those actual assignment probabilities over statistics at least as extreme as observed.
 - Monte Carlo inference draws independently with `conduct_ra(declaration)` and uses `(1+exceedances)/(1+draws)`.
 - The result retains the sharp null, seed, draw count, sampling method and statistic draws, plus enumeration probabilities for an exact test.
-- These p values test the saved sharp null; a complete-design official interval describes the saved average-effect contrast.
+- These `p_value` entries belong to the saved sharp null; a complete-design official interval describes the saved average-effect contrast.
 - Balanced designs use Monte Carlo draws of the entire declared assignment vector: assignment units within that vector follow the joint cube allocation, and each `conduct_ra` draw is independent.
 - Use the native Monte Carlo randomization test for balanced designs. Exact support enumeration requires another procedure beyond `obtain_permutation_probabilities.ra_balanced`.
 
@@ -151,7 +151,7 @@ Set `operation="diagnose"` and provide `simulation`:
 
 - The executable design combines official `declare_model`, `declare_inquiry`, `declare_assignment`, `declare_measurement` and `declare_estimator` steps and calls `diagnose_design` for every effect-grid value.
 - Every simulation uses the same declaration and estimator as analysis.
-- `test="wald"` uses the official p value; `test="randomization"` uses the declared RI test and stores each replication's RI seed.
+- `test="wald"` uses the official `p_value`; `test="randomization"` uses the declared RI test and stores each replication's RI seed.
 - Balanced diagnosis selects the randomization test, retains power, bias and RMSE, and records `coverage_available=false` with null coverage because its point-estimation path reports the average effect as a point estimate.
 - `confidence_level` sets official interval coverage and the corresponding test size.
 - Common random draws across the grid preserve the same model and assignment realizations.
@@ -162,7 +162,7 @@ Set `operation="diagnose"` and provide `simulation`:
 - Its row gives the effect scale, expected assignment ITT, mean simulated finite-population ITT, attained power and preceding grid value.
 - `attained=false` means the target is above every attained power on the supplied grid.
 - This criterion and the complete effect grid remain attached to the result.
-- The existing `research.py power` interface retains its pooled two-arm t-test, noncentral-t power and continuous MDE inversion.
+- The existing `research.py power` interface retains its pooled two-arm `t_statistic`, noncentral-t power and continuous MDE inversion.
 
 ### Saved results and official sources
 

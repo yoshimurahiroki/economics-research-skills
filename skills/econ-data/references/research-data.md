@@ -439,7 +439,7 @@ The [store-month run](empirical-workflows.md#store-month-walkthrough) publishes 
 - Probability weights select `survey` with `ids`, optional `strata`/`fpc` column lists and an explicit `nest` boolean; `ids:[]` specifies independent sampling.
 - `analytic_wls` calls `stats::lm` with adopted inverse-variance weights.
 - `none` saves descriptive contrasts.
-- The result records both unadjusted `mean_difference` and official estimator `difference`, saved SE, p-value, degrees of freedom and interval endpoints.
+- The result records both unadjusted `mean_difference` and official estimator `difference`, saved SE, `p_value`, degrees of freedom and interval endpoints. These statistics go to the exhibits and the saved result, while the text states estimates and magnitudes.
 - SMD uses the unadjusted mean difference and the adopted `pooled_sd` or `control_sd`.
 - The balance specification requires `observation_unit` and distinct named group levels.
 - Existing specifications with `balance` omitted retain the descriptive group-summary display.

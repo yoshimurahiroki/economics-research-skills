@@ -57,7 +57,7 @@ The common run specification governs the Python `logit` and `poisson` fits. Both
 
 **Identification.** Exogenous regressors; the logit link describes the conditional probability.
 
-**Run.** `method="logit"` → `statsmodels` `statsmodels.api.GLM.fit (family=statsmodels.api.families.Binomial)` (0.14.6). The outcome must contain 0 and 1; the fit must converge. HC1 standard errors, or clustered with `inference.cluster`.
+**Run.** `method="logit"` → `statsmodels` `statsmodels.api.GLM.fit (family=statsmodels.api.families.Binomial)` (0.14.6). The outcome takes the values 0 and 1; the fit must converge. HC1 standard errors, or clustered with `inference.cluster`.
 
 **Native arguments that change the result.** `family` (Specifies the binomial conditional outcome distribution; default Gaussian when omitted; fixed by the runner at Binomial); `link` (Maps conditional mean probability to the linear predictor; default logit; package default logit).
 
@@ -277,9 +277,9 @@ For IV, choose a weak-identification-robust confidence procedure compatible with
 
 **Native arguments that change the result.** `command_str` (Model syntax specifying lagged dependent variables, GMM lag limits, standard instruments, and difference versus system GMM; default none; built by the runner); `gmm(y,2:3)` (GMM instrument lag window for lagged outcome; default none; fixed by the runner); `nolevel` (Selects difference GMM (default: system GMM); default none; fixed by the runner (difference GMM)).
 
-**Outputs.** `regression_table`: Coefficient estimates, standard errors and p-values; `hansen`: Hansen test of overidentifying restrictions; `AR_list`: Arellano–Bond residual serial correlation diagnostics.
+**Outputs.** `regression_table`: Coefficient estimates, standard errors and `p_value` entries; `hansen`: Hansen overidentifying-restrictions record; `AR_list`: Arellano–Bond residual serial correlation diagnostics.
 
-**Checks before reporting.** Hansen overidentification test: Report the Hansen test statistic and p-value. Arellano–Bond serial correlation: Report AR(1) and AR(2) test statistics and p-values. Compare the differenced-error AR(2) p value with the adopted test size. Check the Hansen p value against the adopted test size and investigate values near 1; a p value near 1 can indicate weak overidentification diagnostics from instrument proliferation. Report the instrument count against the number of groups.
+**Checks before reporting.** Hansen overidentification: save the Hansen `statistic` and `p_value`. Arellano–Bond serial correlation: save the AR(1) and AR(2) `statistic` and `p_value`. Compare the differenced-error AR(2) `p_value` with the adopted test size. Check the Hansen `p_value` against the adopted test size and investigate values near 1; a `p_value` near 1 can indicate weak overidentification diagnostics from instrument proliferation. Report the instrument count against the number of groups. These statistics go to the exhibits and the saved result, while the text states estimates and magnitudes.
 
 **Pitfalls.** Instrument collapse is supported to limit instrument proliferation. Fixed effects with a lagged outcome are biased when periods are few.
 

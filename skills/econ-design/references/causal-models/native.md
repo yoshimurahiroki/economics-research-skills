@@ -66,7 +66,7 @@ Official APIs: [PyMC sampling](https://www.pymc.io/projects/docs/en/stable/api/g
 - Weights require `options.weights` and `weights_type="analytic"`.
 
 - The entry fixes CPU Float64 and supplies `tol`, `maxiter`, `drop_singletons` and `confidence_level` to the native operations.
-- It requires convergence and positive residual degrees of freedom and retains official `esample`, omitted IDs, dropped terms, cluster counts and the Kleibergen–Paap F statistic.
+- It requires convergence and positive residual degrees of freedom and retains official `esample`, omitted IDs, dropped terms, cluster counts and the Kleibergen–Paap `f_statistic`.
 - The existing `iv_ar_robust` owns effective F and weak-IV-robust confidence sets.
 - Selection of Julia preserves the existing identification and inference contract.
 
@@ -79,7 +79,7 @@ Official APIs: [PyMC sampling](https://www.pymc.io/projects/docs/en/stable/api/g
 
 - Optional `native_output` retains the fitted object using Julia Serialization with its runtime version, table hash and fitted IDs.
 - The default embeds that same fit as base64 for compatibility with the existing saved-model convention.
-- Named coefficients, full covariance, p-values, intervals and display rows are exported from this fit.
+- Named coefficients, full covariance, `p_value`, intervals and display rows are exported from this fit. These statistics go to the exhibits and the saved result, while the text states estimates and magnitudes.
 - Later use reuses the saved object and these quantities.
 
 Sources: [FixedEffectModels.jl 2.2.0 reg](https://github.com/FixedEffects/FixedEffectModels.jl/blob/d2ed2c727072af20a79767bc66f4b5a562e2ad98/src/fit.jl) and [fitted model and StatsAPI methods](https://github.com/FixedEffects/FixedEffectModels.jl/blob/d2ed2c727072af20a79767bc66f4b5a562e2ad98/src/FixedEffectModel.jl). Use the existing [language and engine selection](../../../econ-data/references/implementation-engines.md#estimator-engine-and-algorithm-selection) for NPDemand's specialized shape-constrained demand model and its Julia research stage.

@@ -52,7 +52,7 @@ Use when treatment of others affects outcomes (network exposure contrasts) or fo
 - The pinned PSD implementation accepts at most 6,000 eligible units.
 - Every requested contrast needs realized eligible observations in both exposure cells; failed support or nonfinite output stops the call.
 
-- The result saves native contrast estimates, SEs, p values and pointwise intervals, with `display.kind="coefficient"`.
+- The result saves native contrast estimates, SEs, `p_value` and pointwise intervals, with `display.kind="coefficient"`. These statistics go to the exhibits and the saved result, while the text states estimates and magnitudes.
 - The existing `network_spillover` regression retains its row-standardized OLS interpretation.
 - Source: [`network_exposure`, mappings, probabilities and covariance](https://github.com/brycewang-stanford/StatsPAI/blob/ddb3b45f2d3fc649ea794aa15f8989bb10f8e543/src/statspai/interference/network_exposure.py).
 

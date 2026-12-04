@@ -72,7 +72,7 @@ The deterministic steady state is `k*=[α/(1/β−1+δ)]^[1/(1−α)]`, `y*=k*^�
 - The runner constructs these blocks directly and supplies the adopted calibration. The `hank.dag()` factory runs its fixed example.
 
 - A unit mass of infinitely lived households chooses consumption `c`, next assets `a'` and hours `n`.
-- Efficiency `e` follows the adopted Rouwenhorst process; assets have lower bound zero.
+- Efficiency `e` follows the adopted Rouwenhorst process; assets have a zero borrowing limit.
 - The budget is `c+a'=(1+r)a+wen+T(e)`.
 - Utility is `c^(1−1/eis)/(1−1/eis)−vphi*n^(1+1/frisch)/(1+1/frisch)`, with log consumption at `eis=1`.
 - The official EGM solves household policies and propagates their joint asset/income distribution.

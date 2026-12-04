@@ -117,7 +117,10 @@ def repository_state(cwd):
                        '--ignore-submodules=dirty', '--no-renames', '--branch', '-z')
     if code != 0:
         # A failed or timed-out status is not an empty change set; it is not cached, so the next call retries.
-        return root, '', '', Unavailable(f'git status failed (exit {code}) in {root}')
+        return root, '', '', Unavailable(
+            f'git status failed (exit {code}) in {root}. Run git -C "{root}" status --porcelain=v2 '
+            '--untracked-files=all --ignore-submodules=dirty --no-renames --branch; '
+            'resolve the reported Git or filesystem error and retry.')
     fields = status.rstrip(chr(0)).split(chr(0))
     headers = dict(field[2:].split(' ', 1) for field in fields if field.startswith('# '))
     branch, head = headers.get('branch.head', ''), headers.get('branch.oid', '')
@@ -193,10 +196,15 @@ def delivery_problems(saved, root, authorities, head, branch):
         kind, suffix, digest = row.get('kind'), row.get('extension'), row.get('sha256')
         if visibility not in ('public', 'private') or destination not in ('public', 'private'):
             code = 'DELIVERY_VISIBILITY'
+            instruction = 'Set visibility and destination in the delivery: record to public or private.'
         elif visibility == 'private' and destination == 'public':
             code = 'DELIVERY_VISIBILITY'
+            instruction = ('Set visibility and destination in the delivery: record to public or private; '
+                           'ensure a private source has destination=private.')
         elif not all(isinstance(value, str) and value for value in (path, source, kind, suffix, digest)):
             code = 'DELIVERY_FORMAT'
+            instruction = (f"In the report's delivery: JSON for {path}, provide nonempty string values "
+                           'for path, source, kind, extension and sha256.')
         elif not Path(path).is_absolute() or not any(
                 all(approval.get(key) == row.get(key)
                     for key in ('path', 'source', 'kind', 'extension', 'visibility', 'destination'))
@@ -204,21 +212,31 @@ def delivery_problems(saved, root, authorities, head, branch):
                 and approval.get('repository') == str(root)
                 for approval in authorities):
             code = 'DELIVERY_AUTHORITY'
+            instruction = ('Set path in the delivery: JSON to the approved absolute path; match source, '
+                           'kind, extension, visibility and destination to the delivery-authority: record '
+                           'for the current repository and branch.')
         elif (Path(path).resolve() != Path(path) or Path(path).is_symlink()
               or Path(path).suffix != suffix or Path(source).suffix != suffix
               or kind not in {'file', 'markdown', 'pdf', 'html', 'csv', 'json', 'qmd', 'tex'}
               or (kind != 'file' and suffix.lower().lstrip('.') != ('md' if kind == 'markdown' else kind))
               or Path(source).is_absolute() or '..' in Path(source).parts):
             code = 'DELIVERY_FORMAT'
+            instruction = ('In delivery: JSON, use the resolved absolute nonsymlink path, a repository-relative '
+                           'source without "..", matching extensions, and kind=file, markdown, pdf, html, csv, '
+                           'json, qmd or tex with the corresponding extension.')
         elif root is None or not head or artifact_digest(Path(path), kind) != digest:
             code = 'DELIVERY_HASH'
+            instruction = ('Set sha256 in delivery: JSON to the SHA-256 of the authorized delivered file '
+                           'matching the Git HEAD blob at source; verify the repository HEAD and actual file first.')
         else:
             blob = subprocess.run(['git', '-C', str(root), 'cat-file', 'blob', head + ':' + source],
                                   capture_output=True)
             if blob.returncode == 0 and hashlib.sha256(blob.stdout).hexdigest() == digest:
                 continue
             code = 'DELIVERY_HASH'
-        problems.append({'code': code, 'path': path})
+            instruction = ('Ensure source in delivery: JSON resolves to the committed Git HEAD blob matching '
+                           'the delivered artifact at path; compute and record the matching sha256.')
+        problems.append({'code': code, 'path': path, 'instruction': instruction})
     return problems
 
 
@@ -312,7 +330,10 @@ def run(command, cwd, output_paths=(), inputs=(), step=None, external=False):
             stream.flush()
             os.fsync(stream.fileno())
     except FileExistsError:
-        print('Check the saved operation result before resuming: ' + str(intent), file=sys.stderr)
+        print(f'Check the saved operation result before resuming: {intent}. '
+              f'Step has an unresolved pending record at {intent}. Read its command, cwd and paths, '
+              'inspect the saved outputs and verify the result at the external destination where applicable '
+              'before deciding whether to resume the recorded operation.', file=sys.stderr)
         return 2
     result = execute(command, cwd, root, output_paths, inputs, step_key=digest)
     if result == 0 or not external:
@@ -350,7 +371,9 @@ def execute(command, cwd, root, output_paths, inputs, step_key=None):
     missing = sorted({str((Path(cwd) / name).resolve()) for name in output_paths} - row['outputs'].keys())
     if returncode == 0 and missing:
         returncode = row['exit'] = 1
-        print('declared output missing: ' + ', '.join(missing), file=sys.stderr)
+        print('declared output missing: ' + ', '.join(missing) + '. '
+              'Create the missing files named by --output; correct the command\'s output paths if needed '
+              'and repeat conduct.py run --output PATH -- CMD.', file=sys.stderr)
     if returncode == 0 and claim_check_command(command):
         try:
             reading = json.loads(done.stdout).get('reading_receipt')
@@ -596,19 +619,31 @@ def saved_problems(claims, text, repository, state, runs, cited_turn_runs):
             claimed = [ref for ref in refs if re.search(r'(?<![\w/-])' + re.escape(ref) + r'(?![\w/-])', claims)]
             if not claimed or any(commit != head and git(root, 'merge-base', '--is-ancestor', head, commit)[0]
                                   for ref in claimed for commit in [refs[ref]]):
-                problems.append({'code': 'PUSH_CLAIM', 'refs': claimed})
+                problems.append({'code': 'PUSH_CLAIM', 'refs': claimed,
+                                 'instruction': ("In the report's push claim, cite the actual pushed remote/branch "
+                                                 'and the receipt from python3 hooks/conduct.py run -- git ls-remote '
+                                                 'origin refs/heads/BRANCH (use the actual remote and branch), '
+                                                 'whose commit contains the current HEAD.')})
         if MAIN.search(claims):
             targets = {name for claim in MAIN.finditer(claims) for name in ('main', 'master')
                        if re.search(r'\b' + name + r'\b', claim[0], re.I)}
             _, branches = git(root, 'branch', '--contains', head, '--format=%(refname:short)', '--list', *sorted(targets))
             for target in sorted(targets - set(branches.splitlines())):
-                problems.append({'code': 'MAIN_CLAIM', 'branch': target})
+                problems.append({'code': 'MAIN_CLAIM', 'branch': target,
+                                 'instruction': (f"In the report's merge claim, name branch {target} only when "
+                                                 'it contains HEAD; verify with git branch --contains HEAD '
+                                                 'and report the actual merge state.')})
     authorities = state.get('delivery_authorities', ())
     problems.extend(delivery_problems(text, root, authorities, head, branch))
     if authorities and REAPPROVAL.search(text):
-        problems.append({'code': 'APPROVAL_ALREADY_GRANTED'})
+        problems.append({'code': 'APPROVAL_ALREADY_GRANTED',
+                         'instruction': ('Use the existing delivery-authority: record for the same destination; '
+                                         'continue the authorized delivery and report its actual result.')})
     if authorities and DELIVERY_CLAIM.search(claims) and not list(records(text, 'delivery')):
-        problems.append({'code': 'DELIVERY_REQUIRED'})
+        problems.append({'code': 'DELIVERY_REQUIRED',
+                         'instruction': ('Add a delivery: JSON line recording path, source, kind, extension, '
+                                         'visibility, destination and sha256 to the report, matching the '
+                                         'already approved delivery-authority: record.')})
     return problems
 
 
@@ -738,31 +773,52 @@ def claim_problems(text, cwd, since, state, repository, runs, *, saved_report=''
         for rid in ids:
             row = eligible.get(rid)
             if row is None:
-                problems.append({'code': 'UNKNOWN_RUN', 'text': 'run:' + rid})
+                problems.append({'code': 'UNKNOWN_RUN', 'text': 'run:' + rid,
+                                 'instruction': (f'Replace run:{rid} in the report with an eligible run ID from '
+                                                 'this turn or a still-current saved receipt; run python3 '
+                                                 'hooks/conduct.py run -- CMD to produce a receipt for the actual command.')})
                 continue
             cited.add(rid)
             if named_commands and shlex.split(row['command']) not in named_commands:
-                problems.append({'code': 'RUN_MISMATCH', 'text': 'run:' + rid, 'command': row['command']})
+                problems.append({'code': 'RUN_MISMATCH', 'text': 'run:' + rid, 'command': row['command'],
+                                 'instruction': ("Match the command in the report's result claim to the command "
+                                                 f"recorded for run:{rid}: {row['command']}, or cite the receipt "
+                                                 'for the actual claimed command.')})
             elif named_runs and row not in named_runs:
-                problems.append({'code': 'RUN_MISMATCH', 'text': 'run:' + rid, 'command': row['command']})
+                problems.append({'code': 'RUN_MISMATCH', 'text': 'run:' + rid, 'command': row['command'],
+                                 'instruction': (f'Match the run:{rid} citation to the command on the same claim '
+                                                 f"line; this receipt records {row['command']}.")})
             if expected_exit is not None and row['exit'] != expected_exit:
-                problems.append({'code': 'RUN_EXIT', 'text': 'run:' + rid, 'exit': row['exit']})
+                problems.append({'code': 'RUN_EXIT', 'text': 'run:' + rid, 'exit': row['exit'],
+                                 'instruction': (f"Report exit {row['exit']} for run:{rid} in the result claim, "
+                                                 'or cite the eligible receipt that records the claimed exit.')})
             if row['exit'] == 0 and claim_check_command(shlex.split(row['command'])):
                 reading = row.get('reading_receipt')
                 if not reading or load_component('claim_record').last_reading_receipt(reading['path']) != reading:
-                    problems.append({'code': 'READING_RUN_RECEIPT', 'text': 'run:' + rid})
+                    problems.append({'code': 'READING_RUN_RECEIPT', 'text': 'run:' + rid,
+                                     'instruction': ('Regenerate the claim_record.py check receipt for the current '
+                                                     'reading output using python3 hooks/conduct.py run -- python3 '
+                                                     'harness/claim_record.py check RECORD DRAFT --output FILE; '
+                                                     'cite the new run:ID in the report.')})
             for path, digest in row.get('outputs', {}).items():
                 if file_digest(Path(path)) != digest:
-                    problems.append({'code': 'RUN_OUTPUT', 'path': path})
+                    problems.append({'code': 'RUN_OUTPUT', 'path': path,
+                                     'instruction': (f"The reported run's output {path} differs from its saved digest. "
+                                                     'Reproduce that output with its original command via python3 '
+                                                     f'hooks/conduct.py run --output "{path}" -- CMD and cite the new receipt.')})
         if expected_exit is not None and not ids and not state.get('question_prompt'):
             candidates = named_runs or [row for rid, row in eligible.items() if rid in saved_ids
                                   and re.search(r'\b(?:check|test|pytest|unittest)\b|(?:test_|check_)[\w.]', row['command'])]
             if not candidates:
-                problems.append({'code': 'RUN_REQUIRED', 'text': line})
+                problems.append({'code': 'RUN_REQUIRED', 'text': line,
+                                 'instruction': ('Cite a run:ID for the stated command/result in the report; obtain '
+                                                 'one by running python3 hooks/conduct.py run -- CMD with the actual command.')})
             elif not any(row['exit'] == expected_exit and all(file_digest(Path(path)) == digest
                                                                for path, digest in row.get('outputs', {}).items())
                          for row in candidates):
-                problems.append({'code': 'RUN_EXIT', 'text': line, 'expected': expected_exit})
+                problems.append({'code': 'RUN_EXIT', 'text': line, 'expected': expected_exit,
+                                 'instruction': (f'Cite a current receipt with exit {expected_exit} and matching output '
+                                                 'digests, or report the actual recorded exit and output status.')})
         if root and COMMIT_CLAIM.search(line):
             tokens = HEX.findall(line)
             if tokens and not any(is_commit(root, token) for token in tokens):
@@ -772,10 +828,15 @@ def claim_problems(text, cwd, since, state, repository, runs, *, saved_report=''
         for name in completed_paths(line):
             # A report may name a file it saved by its bare name, without saying where it lies.
             if not exists(name, roots) and not (report and '/' not in name):
-                problems.append({'code': 'MISSING_PATH', 'text': name})
+                problems.append({'code': 'MISSING_PATH', 'text': name,
+                                 'instruction': (f"Correct the report's saved-file path {name} to the actual existing "
+                                                 'output; verify it relative to the report directory, current directory '
+                                                 'or repository root.')})
     for name in cited_paths(text):
-        if not exists(name, roots) and {'code': 'MISSING_PATH', 'text': name} not in problems:
-            problems.append({'code': 'MISSING_PATH', 'text': name})
+        if not exists(name, roots) and not any(p['code'] == 'MISSING_PATH' and p['text'] == name for p in problems):
+            problems.append({'code': 'MISSING_PATH', 'text': name,
+                             'instruction': (f'Correct the cited path {name} to an existing file or directory relative '
+                                             'to the report directory, current directory or repository root.')})
 
     # Saved work reports carry the complete delivery records; the reply can cite them.
     claims = '\n'.join(line for line in visible.splitlines()
@@ -944,7 +1005,10 @@ def turn_rule(cwd, state):
         tracked = committed | {name for name in changed
                                if any(name in row and row[name][0] != ['?'] for row in (previous, paths))}
         if tracked:
-            return {'code': 'QUESTION_CHANGED_TRACKED_FILES', 'paths': sorted(tracked)}
+            return {'code': 'QUESTION_CHANGED_TRACKED_FILES', 'paths': sorted(tracked),
+                    'instruction': ('The original request is a question. Preserve the existing tracked files; '
+                                    f"identify the turn's changes to {sorted(tracked)} and reverse only unauthorized "
+                                    'changes from this turn, retaining any pre-existing edits.')}
     progress = {root / name: None for name in changed if root and name.endswith('-progress.md')}
     progress.update({Path(name): digest for name, digest in state.get('progress_files', {}).items()})
     for path, digest in progress.items():
@@ -952,7 +1016,9 @@ def turn_rule(cwd, state):
             try:
                 load_component('project_board').check_progress(path)
             except ValueError as exc:
-                return {'code': 'PROGRESS_REJECTED', 'text': str(exc)}
+                return {'code': 'PROGRESS_REJECTED', 'text': str(exc),
+                        'instruction': (f'Correct the progress file {path} using the check_progress error below, '
+                                        f'then rerun the report check: {exc}.')}
     return None
 
 
@@ -1174,7 +1240,10 @@ def brief_stop(message, cwd, state, *, repository=None, runs=None):
             problems = lint_report(path.read_text(encoding='utf-8'), cwd, since=since, state=state,
                                    repository=repository, runs=runs, base=path.parent)
         except (OSError, UnicodeError, ValueError) as error:
-            problems = [{'code': 'REPORT_READ', 'text': str(error)}]
+            problems = [{'code': 'REPORT_READ', 'text': str(error),
+                         'instruction': (f'Make the named report {path} a readable UTF-8 Markdown file; fix the '
+                                         'reported error and recheck with python3 '
+                                         f'hooks/conduct.py report "{path}" --repo "{cwd}".')}]
         if not problems:
             state['validated_report_path'] = str(path)
             return None

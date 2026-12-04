@@ -199,10 +199,20 @@ def check_identification(record, claims):
         if kind == 'identification':
             details = claim['design']
             if not isinstance(details, dict) or not isinstance(details.get('kind'), str):
-                raise ValueError(f'{key}: name the design and the concrete comparison')
+                raise ValueError(
+                    f"{key}: name the design and the concrete comparison. Claim {key}.design must be a JSON object "
+                    'with kind set to rct, rdd, assignment, iv, did, panel, structural, prediction or measurement; '
+                    'supply its comparison fields and variation.'
+                )
             required = DESIGNS.get(details['kind'])
             if required is None or details.keys() != required | {'kind', 'variation'}:
-                raise ValueError(f'{key}: name the design and the concrete comparison')
+                raise ValueError(
+                    f"{key}: name the design and the concrete comparison. Claim {key}.design must contain exactly "
+                    'kind, variation and the fields required for its kind: rct/assignment (assignment, unit), rdd '
+                    '(running_variable, cutoff), iv (instrument, treatment), did (treated, comparison, timing), '
+                    'panel (absorbed, within_variation), structural (parameter), prediction (holdout, outcome), '
+                    'measurement (comparison, benchmark).'
+                )
             if len({details[field] for field in required if isinstance(details[field], str)}) != len(required):
                 raise ValueError(f'{key}: identify the distinct elements of the comparison')
             for value in (details[field] for field in required | {'variation'}):
@@ -212,7 +222,12 @@ def check_identification(record, claims):
         else:
             match = REASON_FORM[language].fullmatch(text)
             if not match or match['variation'] not in variations:
-                raise ValueError(f'{key}: use the reason form and repeat the identifying variation')
+                raise ValueError(
+                    f"{key}: use the reason form and repeat the identifying variation. In claim {key}.text, repeat "
+                    "the earlier identification claim's exact design.variation. For en write 'Because FACT, "
+                    "VARIATION changes OUTCOME.'; for ja write 'FACTため、VARIATIONによってOUTCOMEが変わる。' or "
+                    "'FACTため、VARIATIONはMECHANISMを通じてOUTCOMEを変える。'."
+                )
             variation, source = match['variation'], claim['source']
             if variation in reasons:
                 raise ValueError(f'{key}: use at most one reason per identifying variation')
@@ -304,7 +319,11 @@ def reading_display_units(record, ordered):
             units.append((index, rows))
     projected = [row for _, rows in units for row in rows]
     if Counter(claim['id'] for _, claim in projected) != Counter(claim['id'] for _, claim in ordered):
-        raise ValueError('Reading groups must cover every claim exactly once')
+        raise ValueError(
+            "Reading groups must cover every claim exactly once. Rebuild the record's reading groups from "
+            'the registered layout so that their projected claim IDs cover the JSON slots exactly once; '
+            'rerun python harness/claim_record.py validate RECORD.'
+        )
     for slot, rows in slot_rows.items():
         if [row for row in projected if row[0] == slot] != rows:
             raise ValueError(f'{slot}: display_units must preserve claim order within a slot')
@@ -320,7 +339,11 @@ def reading_display_units(record, ordered):
             evidence.update(number for _, claim in rows for row in claim.get('rows', []) for cell in row
                             for number in numbers(cell))
             if Counter(numbers(text)) - evidence:
-                raise ValueError(f'{key}: frame message changes recorded quantities')
+                raise ValueError(
+                    f"{key}: frame message changes recorded quantities. For frame_messages[{key}], use a plain slide "
+                    "title whose numeric occurrences all appear in that display unit's recorded claims or exhibit "
+                    'rows.'
+                )
     return units
 
 
@@ -363,7 +386,11 @@ def framework_layout(record):
     if (not isinstance(genre, str) or not isinstance(research_type, str)
             or genre not in configuration()['genres'] or research_type not in configuration()['exemplar_suffix']
             or (genre == 'reading_deck' and research_type == 'empirical')):
-        raise ValueError('Choose a registered framework reading layout')
+        raise ValueError(
+            'Choose a registered framework reading layout. Set record.genre and research_type to a '
+            'registered reading layout: reading_notes or reading_deck, with a registered research_type; the '
+            'empirical reading_deck uses the non-framework record schema.'
+        )
     return genres.genre_entry(genre, research_type)['claim_layout']
 
 
@@ -455,12 +482,18 @@ def validate(record):
         return validate_framework(record)
     config = configuration()
     if not isinstance(record, dict) or record.get('schema') != config['schema']:
-        raise ValueError('Expected ' + config['schema'])
+        raise ValueError(
+            f"Expected {config['schema']}. Set record.schema to {config['schema']} and supply a JSON object "
+            'matching that schema.'
+        )
     genre, research_type, language = (record.get(key) for key in ('genre', 'research_type', 'language'))
     if (not all(isinstance(value, str) for value in (genre, research_type, language))
             or genre not in config['genres'] or research_type not in config['exemplar_suffix']
             or language not in ('ja', 'en')):
-        raise ValueError('Choose a reading genre, research type and language')
+        raise ValueError(
+            'Choose a reading genre, research type and language. Set record.genre to reading_notes or '
+            'reading_deck, research_type to empirical, theory or econometrics, and language to ja or en.'
+        )
     title = record.get('title')
     if not plain(title) or list(slop.prose_matches(title, slop.delivery_policy(), 'flag')):
         raise ValueError('Use an unregulated, plain-text title')
@@ -469,7 +502,10 @@ def validate(record):
     caps = reading_slots(genre, research_type)
     slots = record.get('slots')
     if not isinstance(slots, dict) or slots.keys() - caps.keys() or not slots.get('question'):
-        raise ValueError('Use registered reading slots and record the question')
+        raise ValueError(
+            'Use registered reading slots and record the question. Set record.slots to an object keyed by '
+            'the reading slots registered for genre and research_type; include a nonempty question slot.'
+        )
     required = genres.genre_entry(genre, research_type)['required_slots']
     absent = [slot for slot in caps if (slot in required or slot == 'model') and not slots.get(slot)]
     if absent:
@@ -500,13 +536,22 @@ def validate(record):
                 ids.add(key)
                 kind, text, source, expected = (claim[name] for name in ('type', 'text', 'source', 'numbers'))
                 if kind not in config['types'] or empirical and kind == 'test':
-                    raise ValueError(f'{key}: invalid claim type')
+                    raise ValueError(
+                        f"{key}: invalid claim type. Set claim {key}.type to one of {', '.join(config['types'])}; "
+                        'empirical records exclude test claims.'
+                    )
                 if empirical and slot == 'model' and kind != 'mechanism':
                     raise ValueError(f'{key}: empirical model states an economic mechanism without exhibit citations')
                 if (kind == 'verdict') != (slot == 'publication_verdict') or (slot == 'question' and kind != 'question'):
-                    raise ValueError(f'{key}: claim type does not fit {slot}')
+                    raise ValueError(
+                        f"{key}: claim type does not fit {slot}. Set claim {key}.type to verdict in publication_verdict, "
+                        'question in question, and a non-verdict type in every other slot.'
+                    )
                 if (slot == 'identification') != (kind in {'identification', 'reason'}):
-                    raise ValueError(f'{key}: identification holds the concrete comparison and its reason')
+                    raise ValueError(
+                        f"{key}: identification holds the concrete comparison and its reason. Place claim {key} in "
+                        'slots.identification with type identification or reason; use those two types only in that slot.'
+                    )
                 if kind == 'equation':
                     match = DISPLAY.fullmatch(text) if isinstance(text, str) else None
                     if not match or '=' not in match[1] or not (notation := symbols(match[1])):
@@ -533,7 +578,10 @@ def validate(record):
             except ValueError as exc:
                 errors.append(str(exc))
         if pending:
-            errors.append(f'{slot}: undefined equation symbols: {", ".join(sorted(pending))}')
+            errors.append(
+                f"{slot}: undefined equation symbols: {', '.join(sorted(pending))}. Add definition claims to "
+                f"slots.{slot} for the remaining LaTeX symbols: {', '.join(sorted(pending))}."
+            )
     if errors:
         raise ValueError(f'{len(errors)} problems\n' + '\n'.join(errors))
     if not equation_slots & EQUATION_SLOTS[research_type]:
@@ -543,7 +591,10 @@ def validate(record):
     for verdict in slots.get('publication_verdict', []):
         if ('overturns' in verdict or CRITICAL_VERDICT.search(verdict['text'])) and (
                 not isinstance(verdict.get('overturns'), str) or verdict['overturns'] not in main_ids):
-            raise ValueError(f'{verdict["id"]}: a critique must identify the main claim it overturns')
+            raise ValueError(
+                f"{verdict['id']}: a critique must identify the main claim it overturns. Set the critique claim "
+                f"{verdict['id']}.overturns to the ID of an existing summary claim."
+            )
     check_restatements(((claim['id'], claim['text']) for _, claim in ordered if claim['type'] != 'equation'), language)
     validate_slot_rendering(record)
     reading_display_units(record, ordered)
@@ -607,7 +658,10 @@ def check_table(key, rows, columns):
 
 def check_framework_text(key, slot, kind, text, language, policy, *, empirical=False, source=''):
     if framework_pattern('document_meta').search(text):
-        raise ValueError(f'{key}: document-meta claims stay out of readings')
+        raise ValueError(
+            f"{key}: document-meta claims stay out of readings. In claim {key}.text, record the paper's "
+            'substantive economic proposition and omit references to document construction.'
+        )
     check_content(key, slot, kind, text, policy, framework=True, empirical=empirical, source=source)
     if empirical and slot == 'economic_value' and (
             numbers(text) or framework_pattern('prose_kanji_number').search(text)
@@ -624,16 +678,24 @@ def validate_framework(record):
     layout = framework_layout(record)
     language, title, slots = (record.get(key) for key in ('language', 'title', 'slots'))
     if language not in ('ja', 'en'):
-        raise ValueError('Choose ja or en')
+        raise ValueError(
+            'Choose ja or en. Set record.language to ja or en.'
+        )
     policy = slop.delivery_policy()
     if not plain(title) or list(slop.prose_matches(title, policy, 'flag')):
         raise ValueError('Use an unregulated, plain-text title')
     if framework_pattern('document_meta').search(title):
-        raise ValueError('document-meta claims stay out of readings')
+        raise ValueError(
+            "document-meta claims stay out of readings. Set record.title to the paper's substantive title "
+            'without document-meta wording.'
+        )
     bibliography_line(record)
     specs = {slot['id']: slot for group in layout['groups'] for slot in group['slots']}
     if not isinstance(slots, dict) or slots.keys() - specs.keys():
-        raise ValueError('Use the registered framework slots')
+        raise ValueError(
+            'Use the registered framework slots. Set record.slots to a JSON object keyed by the slot IDs in '
+            'the selected genre and research_type layout in registry/genre_structures.json.'
+        )
     if missing := [slot for slot in specs if not slots.get(slot)]:
         raise ValueError('Record the required slots: ' + ', '.join(missing))
     empirical = record['research_type'] == 'empirical'
@@ -656,7 +718,10 @@ def validate_framework(record):
                 raise ValueError(f'{slot}: use a distinct claim ID')
             ids.add(key)
             if kind not in spec['types']:
-                raise ValueError(f'{key}: claim type does not fit {slot}')
+                raise ValueError(
+                    f"{key}: claim type does not fit {slot}. Set claim {key}.type to one of the types registered for "
+                    f"slots.{slot}: {', '.join(spec['types'])}."
+                )
             fields = {'id', 'type', 'text', 'source', 'numbers'}
             extra = {'equation': 'symbols', 'table': 'rows', 'figure': 'figure', 'identification': 'design'}
             if kind in extra:
@@ -738,7 +803,10 @@ def validate_symbol_table(key, text, rows):
         raise ValueError(f'{key}: enter a LaTeX display equation')
     check_table(key, rows, 3)
     if any(framework_pattern('document_meta').search(cell) for row in rows for cell in row):
-        raise ValueError(f'{key}: document-meta claims stay out of readings')
+        raise ValueError(
+            f"{key}: document-meta claims stay out of readings. In claim {key}.symbols, use symbol "
+            'definitions and their economic meanings instead of document-meta claims.'
+        )
     defined = set()
     for symbol, _, _ in rows:
         match = INLINE.fullmatch(symbol)
@@ -750,7 +818,10 @@ def validate_symbol_table(key, text, rows):
             raise ValueError(f'{key}: define each equation symbol exactly once: {symbol}')
         defined.update(names)
     if missing := notation - defined:
-        raise ValueError(f'{key}: undefined equation symbols: {", ".join(sorted(missing))}')
+        raise ValueError(
+            f"{key}: undefined equation symbols: {', '.join(sorted(missing))}. Add a row to claim {key}.symbols "
+            f"for each undefined symbol: {', '.join(sorted(missing))}."
+        )
 
 
 def validate_exhibit(claim, slot, language, policy, layout, *, empirical=False):
@@ -762,7 +833,10 @@ def validate_exhibit(claim, slot, language, policy, layout, *, empirical=False):
         cells = [cell for row in rows for cell in row]
         check_reading_section(key, *cells)
         if any(framework_pattern('document_meta').search(cell) for row in rows for cell in row):
-            raise ValueError(f'{key}: document-meta claims stay out of readings')
+            raise ValueError(
+                f"{key}: document-meta claims stay out of readings. In claim {key}.rows, use substantive cells "
+                'drawn from the source exhibit rather than document-meta claims.'
+            )
         units = set()
         if slot == 'results':
             if (cap := layout.get('result_row_cap')) is not None:
@@ -771,7 +845,10 @@ def validate_exhibit(claim, slot, language, policy, layout, *, empirical=False):
             estimate, error = layout['result_measurements']
             log_unit = claim.get('log_unit')
             if 'log_unit' in claim and log_unit not in empirical_layout()['checks']['log_units'][language]:
-                raise ValueError(f'{key}: name the log unit in the measurement headings')
+                raise ValueError(
+                    f"{key}: name the log unit in the measurement headings. Set claim {key}.log_unit to one of the "
+                    'log measurement units registered for record.language in registry/genre_structures.json.'
+                )
             for cells in rows:
                 if any(framework_pattern('unitless_prohibited').search(cell) for cell in cells):
                     raise ValueError(f'{key}: label a value without a printed unit as unitless')
@@ -822,14 +899,22 @@ def require_framework_claims(slots, layout):
                  if 'overturns' in claim or CRITICAL_VERDICT.search(claim['text'])]
     if (len(critiques) > 1 or any(not isinstance(claim.get('overturns'), str)
                                   or claim['overturns'] not in main_claims for claim in critiques)):
-        raise ValueError('publication_verdict: a single critique may identify the main claim it overturns')
+        raise ValueError(
+            'publication_verdict: a single critique may identify the main claim it overturns. Use at most '
+            'one critique in slots.publication_verdict and set its overturns field to an existing main '
+            'estimate claim ID (or main-slot prose claim ID for a non-results layout).'
+        )
 
 
 def check_restatements(prose, language):
     words = [(key, text, slop.content_words(text, language)) for key, text in prose]
     for (key, text, first), (other, restatement, second) in combinations(words, 2):
         if text == restatement or slop.content_overlap(first, second) >= slop.CONTENT_OVERLAP:
-            raise ValueError(f'{other}: restatement of {key}')
+            raise ValueError(
+                f"{other}: restatement of {key}. Revise claim {other}.text to a distinct economic proposition; "
+                f"its wording must differ from claim {key} and fall below the registered content-overlap "
+                'threshold.'
+            )
 
 
 def check_tense(key, kind, text, language):
@@ -862,11 +947,19 @@ def check_status_verdict(ordered, verdicts, wording, main_slot, record):
         if not text:
             continue
         if exhibit_references(text) or shown & set(numbers(text)):
-            raise ValueError(f'{claim["id"]}: the publication verdict repeats a result or an exhibit')
+            raise ValueError(
+                f"{claim['id']}: the publication verdict repeats a result or an exhibit. Rewrite claim "
+                f"{claim['id']}.text as the publication verdict; omit exhibit references and numeric occurrences "
+                'already in the results or main slot.'
+            )
         if claim['subtype'] == 'gap' and not CITED_STUDY.search(text):
             raise ValueError(f'{claim["id"]}: the gap names a prior study with its year')
         if claim['subtype'] in ('design', 'consequence') and any(not re.fullmatch(r'[12][0-9]{3}', n) for n in numbers(text)):
-            raise ValueError(f'{claim["id"]}: state the {claim["subtype"]} without an estimate')
+            raise ValueError(
+                f"{claim['id']}: state the {claim['subtype']} without an estimate. Write claim {claim['id']}.text "
+                'for its design or consequence subtype using no numeric estimate; cited four-digit years are '
+                'permitted.'
+            )
         if claim['subtype'] == 'status':
             venue = re.split(r'\s*(?:[,，（(0-9]|No\.|Vol\.)', str(record['bibliography'].get('venue', '')))[0].strip() if record else ''
             if venue and venue not in text:
@@ -891,7 +984,10 @@ def check_verdict(ordered, language, main_slot, rendered=None, status=None, reco
         words = slop.content_words(wording(verdict), language)
         for key, result in findings:
             if slop.content_overlap(words, result) >= 0.45:
-                raise ValueError(f'{verdict["id"]}: publication verdict restates result {key}')
+                raise ValueError(
+                    f"{verdict['id']}: publication verdict restates result {key}. Revise claim {verdict['id']}.text "
+                    f"to a publication judgment distinct from result {key}, with content overlap below 0.45."
+                )
 
 
 def writer_prompt(record, ordered):
@@ -986,7 +1082,10 @@ def writer_prompt(record, ordered):
 def render(record, genre, language, command=None):
     ordered = validate(record)
     if (genre, language) != (record['genre'], record['language']):
-        raise ValueError('Requested genre and language must agree with the record')
+        raise ValueError(
+            'Requested genre and language must agree with the record. Pass render RECORD GENRE LANGUAGE '
+            'using the genre and language values from RECORD.'
+        )
     if command is None:
         command = configuration()['writer_command']
         if override := os.environ.get('ERS_CLAIM_WRITER'):
@@ -996,9 +1095,17 @@ def render(record, genre, language, command=None):
         result = subprocess.run(command, cwd=cwd, input=writer_prompt(record, ordered), text=True,
                                 stdout=subprocess.PIPE, check=False)
     if result.returncode:
-        raise ValueError(f'Writer exited {result.returncode}')
+        raise ValueError(
+            f"Writer exited {result.returncode}. The ERS_CLAIM_WRITER command exited {result.returncode}. Set "
+            'ERS_CLAIM_WRITER to a command that accepts the record prompt on stdin, writes the marked draft '
+            'to stdout and exits 0; rerun python harness/claim_record.py render RECORD GENRE LANGUAGE.'
+        )
     if not result.stdout.strip():
-        raise ValueError('Writer produced an empty draft')
+        raise ValueError(
+            'Writer produced an empty draft. The ERS_CLAIM_WRITER command returned an empty draft. Use a '
+            'writer that reads the record prompt on stdin and emits nonempty marked sentences on stdout; '
+            'rerun python harness/claim_record.py render RECORD GENRE LANGUAGE.'
+        )
     return result.stdout.rstrip() + '\n'
 
 
@@ -1235,6 +1342,85 @@ def render_framework(record, ordered, accepted, output_format):
     return '% ers-reading ' + marker + '\n' + genres.region(template, 'BODY', '\n\n'.join(frames))
 
 
+# Keep rejection codes stable for callers; attach the repair guidance to the report.
+DRAFT_ERROR_REASONS = {
+    'equation_mismatch': (
+        'Copy the RECORD equation claim text exactly including LaTeX delimiters into DRAFT, followed by a '
+        'marker containing that claim ID alone.'
+    ),
+    'invalid_sentence': (
+        'Write one complete plain-text sentence for the DRAFT marker, with an explicit subject and '
+        'predicate when required by the framework.'
+    ),
+    'combined_topics': (
+        'Mark each topic-bearing claim in DRAFT separately, one claim ID per sentence.'
+    ),
+    'combined_verdicts': (
+        'Mark each verdict claim in DRAFT separately, one claim ID per sentence.'
+    ),
+    'exact_claim_mismatch': (
+        'Copy the referenced definition, identification, reason or overturns claim text exactly from '
+        'RECORD into DRAFT and mark it with its ID alone.'
+    ),
+    'attribution_mismatch': (
+        'Restore the recorded author attribution in the marked DRAFT sentence from the corresponding '
+        'RECORD claim text.'
+    ),
+    'too_many_numbers': (
+        'In the marked DRAFT sentence, use at most two prose numeric occurrences; preserve other recorded '
+        'numbers in the registered table where applicable.'
+    ),
+    'number_mismatch': (
+        'Use only recorded numeric occurrences in the DRAFT sentence, preserving signs and units; for the '
+        'non-framework schema reproduce every occurrence in the marked claims.'
+    ),
+    'unplaced_number': (
+        'Place each recorded numeric occurrence from the marked RECORD claims in the DRAFT sentence or '
+        'its registered table.'
+    ),
+    'low_overlap': (
+        'Revise the marked DRAFT sentence to retain the corresponding RECORD claim content words; meet '
+        'the registered overlap threshold and retain the distinctive content of each combined claim.'
+    ),
+    'notation_mismatch': (
+        'Copy each inline LaTeX expression from the corresponding RECORD claims into the DRAFT sentence '
+        'in its original order.'
+    ),
+    'unit_mismatch': (
+        'Use only measurement units recorded in the referenced RECORD claim text in the marked DRAFT '
+        'sentence.'
+    ),
+    'unsupported_critique': (
+        'In DRAFT, cite a verdict claim with an overturns field naming an existing main claim when '
+        'expressing a critique.'
+    ),
+    'untraced_sentence': (
+        'In DRAFT, append a same-line <!-- c:ID --> or <!-- c:ID1,ID2 --> marker to this sentence; use an '
+        'ID recorded in RECORD.'
+    ),
+    'unknown_marker': (
+        'In DRAFT, replace the unknown marker IDs with existing claim IDs from RECORD.slots.'
+    ),
+    'duplicate_marker': (
+        'Use each RECORD claim ID once in DRAFT markers, without repeating an ID within a marker or '
+        'across markers.'
+    ),
+    'out_of_order': (
+        'In DRAFT, order marker IDs as in the RECORD display projection; multi-ID markers must reference '
+        'consecutive claims.'
+    ),
+    'cross_display_unit_marker': (
+        'In DRAFT, mark each sentence with claim IDs from a single RECORD display unit.'
+    ),
+    'combined_list_claims': (
+        'In DRAFT, give each claim in a slot_rendering list its own marked sentence.'
+    ),
+    'combined_questions_or_verdicts': (
+        'Mark question and verdict claims in DRAFT separately, one ID per sentence.'
+    ),
+}
+
+
 def framework_sentence_error(keys, text, complete, claims, language, table_numbers):
     rows = [claims[key][1] for key in keys]
     if any(row['type'] == 'equation' for row in rows):
@@ -1290,7 +1476,10 @@ def check_framework(record, ordered, draft, output_format):
     formats = genres.genre_entry(record['genre'], record['research_type'])['formats']
     output_format = output_format or formats[0]
     if output_format not in formats:
-        raise ValueError(f'Choose a format from {", ".join(formats)}')
+        raise ValueError(
+            f"Choose a format from {', '.join(formats)}. Set --format to one of {', '.join(formats)}; for "
+            'render --output use a matching .md, .tex or .qmd extension.'
+        )
     language = record['language']
     policy = slop.delivery_policy()
     layout = framework_layout(record)
@@ -1307,7 +1496,8 @@ def check_framework(record, ordered, draft, output_format):
     for marker in MULTI_MARKER.finditer(draft):
         sentences = list(draft_claims(draft[start:marker.start()]))
         start = marker.end()
-        rejected.extend({'code': 'untraced_sentence', 'text': text} for text, _ in sentences[:-1])
+        rejected.extend({'code': 'untraced_sentence', 'text': text,
+                         'reason': DRAFT_ERROR_REASONS['untraced_sentence']} for text, _ in sentences[:-1])
         text, complete = sentences[-1] if sentences else ('', False)
         keys = [key.strip() for key in marker[1].split(',')]
         error = None
@@ -1342,12 +1532,14 @@ def check_framework(record, ordered, draft, output_format):
                     continue
         used.update(keys)
         if error:
-            rejected.append({'code': error, 'id': ','.join(keys), 'text': text})
+            rejected.append({'code': error, 'id': ','.join(keys), 'text': text,
+                             'reason': DRAFT_ERROR_REASONS[error]})
         else:
             accepted[keys[0]] = text
             covered.update(keys)
             position = positions[keys[-1]]
-    rejected.extend({'code': 'untraced_sentence', 'text': text} for text, _ in draft_claims(draft[start:]))
+    rejected.extend({'code': 'untraced_sentence', 'text': text,
+                     'reason': DRAFT_ERROR_REASONS['untraced_sentence']} for text, _ in draft_claims(draft[start:]))
     try:
         check_verdict(ordered, language, framework_layout(record)['main_slot'], accepted,
                       status=record.get('publication_status'), record=record)
@@ -1414,7 +1606,11 @@ def record_reading(output, body):
     output = Path(output).resolve()
     actual = hashlib.sha256(output.read_bytes()).hexdigest()
     if actual != hashlib.sha256(body.encode('utf-8')).hexdigest():
-        raise ValueError(f'{output}: reading changed before its receipt was saved')
+        raise ValueError(
+            f"{output}: reading changed before its receipt was saved. The reading output {output} changed "
+            'before receipt creation. Restore the checked body exactly and rerun python '
+            'harness/claim_record.py check RECORD DRAFT --output OUTPUT without further edits.'
+        )
     receipt = {'id': uuid4().hex, 'path': str(output), 'sha256': actual}
     path = reading_receipt_path(output)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -1459,10 +1655,16 @@ def prose_number_problems(body):
         if section in (3, 4):
             for prose in filter(None, [*units, ' '.join(lines).strip()]):
                 if len(prose_numbers(prose)) > 3:
-                    flags.append({'rule': 'reading-paragraph-numbers', 'text': prose})
+                    flags.append({'rule': 'reading-paragraph-numbers', 'text': prose,
+                                  'reason': ('In the indicated section 3 or 4 prose paragraph, keep at most three '
+                                             'prose numeric occurrences; present other estimates in the '
+                                             'corresponding recorded exhibit.')})
                 for text, _ in prose_claims(prose):
                     if len(prose_numbers(text)) > 2:
-                        flags.append({'rule': 'reading-sentence-numbers', 'text': text})
+                        flags.append({'rule': 'reading-sentence-numbers', 'text': text,
+                                      'reason': ('In the indicated section 3 or 4 prose sentence, keep at most two '
+                                                 'prose numeric occurrences; place additional recorded numbers '
+                                                 'in the appropriate table or separate sentence.')})
                     if any(pattern.search(text) for pattern in precision):
                         flags.append({'rule': 'reading-prose-precision', 'text': text})
     return flags
@@ -1476,7 +1678,10 @@ def check(record, draft, output_format=None):
     formats = genres.genre_entry(genre, research_type)['formats']
     output_format = output_format or formats[0]
     if output_format not in formats:
-        raise ValueError(f'Choose a format from {", ".join(formats)}')
+        raise ValueError(
+            f"Choose a format from {', '.join(formats)}. Set --format to one of {', '.join(formats)}; for "
+            'render --output use a matching .md, .tex or .qmd extension.'
+        )
     projection, unit_ids = display_projection(record, ordered)
     claims = {claim['id']: (slot, claim) for slot, claim in projection}
     positions = {key: index for index, key in enumerate(claims)}
@@ -1486,7 +1691,8 @@ def check(record, draft, output_format=None):
     for marker in MULTI_MARKER.finditer(draft):
         sentences = list(draft_claims(draft[start:marker.start()]))
         start = marker.end()
-        rejected.extend({'code': 'untraced_sentence', 'text': text} for text, _ in sentences[:-1])
+        rejected.extend({'code': 'untraced_sentence', 'text': text,
+                         'reason': DRAFT_ERROR_REASONS['untraced_sentence']} for text, _ in sentences[:-1])
         text, complete = sentences[-1] if sentences else ('', False)
         keys = [key.strip() for key in marker[1].split(',')]
         error = None
@@ -1532,7 +1738,10 @@ def check(record, draft, output_format=None):
                     for key in keys:
                         slot, claim = claims[key]
                         if slot == 'publication_verdict' and CRITICAL_VERDICT.search(text) and 'overturns' not in claim:
-                            raise ValueError('A critique must identify the main claim it overturns')
+                            raise ValueError(
+                                "A critique must identify the main claim it overturns. Set the referenced verdict claim's "
+                                'overturns to an existing main claim ID before marking its critique sentence in DRAFT.'
+                            )
                         check_content(key, slot, claim['type'], text, policy, empirical=research_type == 'empirical')
                         if slot in record.get('slot_rendering', {}) and len(prose_numbers(text)) > 2:
                             raise ValueError('Use at most two numbers per list item')
@@ -1542,12 +1751,14 @@ def check(record, draft, output_format=None):
                     continue
         used.update(keys)
         if error:
-            rejected.append({'code': error, 'id': ','.join(keys), 'text': text})
+            rejected.append({'code': error, 'id': ','.join(keys), 'text': text,
+                             'reason': DRAFT_ERROR_REASONS[error]})
         else:
             accepted[keys[0]] = text
             covered.update(keys)
             position = positions[keys[-1]]
-    rejected.extend({'code': 'untraced_sentence', 'text': text} for text, _ in draft_claims(draft[start:]))
+    rejected.extend({'code': 'untraced_sentence', 'text': text,
+                     'reason': DRAFT_ERROR_REASONS['untraced_sentence']} for text, _ in draft_claims(draft[start:]))
     try:
         check_restatements(((key, text) for key, text in accepted.items() if claims[key][1]['type'] != 'equation'), language)
     except ValueError as exc:
@@ -1804,7 +2015,10 @@ def _revision_unit(row, annotations):
     units, observed = annotations
     unit = next((units[key] for key in row.get('ids', []) if key in units), None)
     if unit is not None and unit.get('text') != row['text']:
-        raise ValueError('sentence annotation text differs from corresponding unit')
+        raise ValueError(
+            "sentence annotation text differs from corresponding unit. Set each sentence annotation's text "
+            'to the exact text of its corresponding sentence unit.'
+        )
     intent = (unit or {}).get('intent') or {}
     fields = intent.get('intent', intent.get('details', {}))
     origin = fields.get('origin', intent.get('origin', 'unknown'))
@@ -2005,6 +2219,9 @@ def compare_revision_claims(correspondence, *, old_annotations=None, new_annotat
                     if name in REVISION_STRUCTURED and name in record and normalized(value) != normalized(record[name]):
                         contradictions.append({'code': 'adopted_claim_mismatch', 'id': key, 'field': name,
                                                'expected': record[name], 'observed': value, 'new': row,
+                                               'reason': (f'Correct the new sentence or annotation for claim {key} so that '
+                                                          f'its {name} matches the adopted record {record[name]}; '
+                                                          'use the cited source_refs.'),
                                                'source_refs': record.get('sources') or record.get('bindings') or [record['source']],
                                                'basis': 'author_observation_against_adopted_record'})
         if new:
@@ -2127,7 +2344,11 @@ def review_revision_meaning(correspondence, *, judgments=None, **options):
                 if (judgment.get('status') not in ('preserved', 'changed', 'ambiguous')
                         or judgment.get('method') not in ('visual', 'author') or not judgment.get('reviewer')
                         or not judgment.get('evidence')):
-                    raise ValueError('meaning judgment needs status, method, reviewer and evidence')
+                    raise ValueError(
+                        "meaning judgment needs status, method, reviewer and evidence. Set each meaning judgment's "
+                        'status to preserved, changed or ambiguous; method to visual or author; provide nonempty '
+                        'reviewer and evidence fields.'
+                    )
                 if (conflicts or any(flag['severity'] == 'block' for flag in r3_matches)) and judgment['status'] == 'preserved':
                     raise ValueError('cannot mark a registered contradiction preserved')
                 status = judgment['status']

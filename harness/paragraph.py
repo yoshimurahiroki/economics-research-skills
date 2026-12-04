@@ -4431,7 +4431,7 @@ class ParagraphRun:
                         'state changed since load; refuse stale overwrite')
                 for key in ('design_history', 'manuscript_versions', 'metadata_versions', 'final_checks'):
                     history = prior['state'].get(key, [])
-                    require(self.state.get(key, [])[:len(history)] == history, 'immutable history overwritten: ' + key)
+                    require(self.state.get(key, [])[:len(history)] == history, 'immutable history overwritten: ' + key + '; restore the original history and append new records after it')
                 for key in ('diagnoses', 'proposals', 'events'):
                     reviews = prior['state'].get('writing_review', {}).get(key, [])
                     require(self.state.get('writing_review', {}).get(key, [])[:len(reviews)] == reviews,
@@ -4984,10 +4984,12 @@ def check_record(path, *, raw=None):
         version = version if type(version) is int else None
         require(value['sha256'] == content_hash(state), 'state checksum differs')
         if type(version) is not int or version not in (0, SCHEMA_VERSION):
-            findings.append(_record_finding(path, version, 'unsupported-schema', 'unsupported record schema'))
+            findings.append(_record_finding(path, version, 'unsupported-schema', 'unsupported record schema: supply --state with schema version 0 or 1; '
+                                            '`paragraph.py record migrate --state OLD --output NEW` converts version 0'))
             return {'valid': False, 'format_version': version, 'findings': findings, 'exit_code': 2}
         if version == 0:
-            findings.append(_record_finding(path, version, 'historical-schema', 'legacy record requires migration',
+            findings.append(_record_finding(path, version, 'historical-schema', 'legacy record requires migration: run '
+                                            '`paragraph.py record migrate --state OLD --output NEW`',
                                             severity='warning'))
             # Validate the same-layout historical envelope in memory.
             state['schema_version'] = SCHEMA_VERSION

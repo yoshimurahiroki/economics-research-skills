@@ -24,6 +24,26 @@ from research_design import (R_METHODS, GRF_METHODS, QTE_METHODS, MARGINAL_FUNCT
     DML_METHODS, DML_TREATMENT_METHODS, INFERENCE_METHODS, CAUSAL_EXTENSIONS, select_method)
 
 
+
+def run_engine(argv, *, input, text=True, env=None):
+    """Run an R or Julia engine; its stderr still reaches the terminal and stays on the result for the error."""
+    import subprocess
+    proc = subprocess.run(argv, input=input, text=text, env=env, stderr=subprocess.PIPE)
+    if proc.stderr:
+        sys.stderr.write(proc.stderr)
+    return proc
+
+
+def engine_failure(name, proc):
+    """The engine's own last error lines, the return code and the next step in one message."""
+    import re
+    lines = [line.strip() for line in (proc.stderr or '').splitlines() if line.strip()]
+    # R prints "<call> でエラー:" or "Error in <call> :" and the message on the next line; Julia prints "ERROR:".
+    at = max((i for i, line in enumerate(lines) if re.search(r'Error|エラー|ERROR', line)), default=None)
+    tail = ' '.join(lines[at:at + 2]) if at is not None else ' | '.join(lines[-2:]) or 'no engine output'
+    return ArithmeticError(f'{name} engine failed with return code {proc.returncode}: {tail}. '
+                           'Correct the option, column or package that this engine message names in the spec, then rerun the same command.')
+
 def _honest_binding(opt, source):
     """Bind HonestDiD pre/post terms to saved event times, a named target contrast and the aggregation population."""
     import math
@@ -200,10 +220,10 @@ ers_run_fixed_effects()
     with tempfile.TemporaryDirectory(prefix='causal-julia-') as tmp:
         tmp = Path(tmp); spec_file = tmp/'spec.json'; result_file = tmp/'result.json'; native_file = tmp/'fit.jls'
         spec_file.write_text(json.dumps(spec),encoding='utf-8')
-        proc = subprocess.run([*julia_argv,'-',str(spec_file),str(path),
+        proc = run_engine([*julia_argv,'-',str(spec_file),str(path),
             str(result_file),str(native_file)],input=jcode,text=True,env=os.environ.copy())
         if proc.returncode:
-            raise ArithmeticError(f'FixedEffectModels engine failed with return code {proc.returncode}')
+            raise engine_failure('FixedEffectModels', proc)
         result = json.loads(result_file.read_text()); native = native_file.read_bytes()
     result['effective_options']['julia_argv'] = julia_argv
     import base64
@@ -627,11 +647,11 @@ write_json(obj,args[3],auto_unbox=TRUE,digits=16,na='null',null='null')
     with tempfile.TemporaryDirectory(prefix='causal-did-') as tmp:
         tmp = Path(tmp)
         (tmp / 'spec.json').write_text(json.dumps({**spec,'excluded_ids':list(excluded_ids),'column_classes':column_classes or {}}), encoding='utf-8')
-        proc = subprocess.run([*research_data.companion_command('r'), '-', str(data_path),
+        proc = run_engine([*research_data.companion_command('r'), '-', str(data_path),
                                str(tmp / 'spec.json'), str(tmp / 'result.json')],
                               input=rcode, text=True, env=os.environ.copy())
         if proc.returncode:
-            raise ArithmeticError(f'did engine failed with return code {proc.returncode}')
+            raise engine_failure('did', proc)
         result = json.loads((tmp / 'result.json').read_text(encoding='utf-8'))
     return result
 
@@ -661,11 +681,11 @@ def _rct_design(spec, spec_path):
     with tempfile.TemporaryDirectory(prefix='causal-rct-') as temporary:
         staged = Path(temporary)
         (staged/'spec.json').write_text(json.dumps(spec), encoding='utf-8')
-        process = subprocess.run([*research_data.companion_command('r'), '-', str(staged/'spec.json'), str(path),
+        process = run_engine([*research_data.companion_command('r'), '-', str(staged/'spec.json'), str(path),
             str(staged/'result.json'), str(assignment_path) if assignment_path is not None else ''],
             input=research_data.R_READ_TABLE + helper.read_text(encoding='utf-8'), text=True)
         if process.returncode:
-            raise ArithmeticError(f'RCT official R engine failed with return code {process.returncode}')
+            raise engine_failure('RCT official R', process)
         result = json.loads((staged/'result.json').read_text(encoding='utf-8'))
     if any(_hash(p) != digest for p, digest in producing_hashes.items()):
         raise ArithmeticError('RCT inputs or producing code changed during execution; retain one complete input revision')
@@ -939,7 +959,8 @@ def _official_r(spec, spec_path):
     if method in ('wild_cluster_bootstrap','club_sandwich','marginaleffects'):
         native = source.get('native_fit', {})
         if native.get('format') != 'R-serialize-v3':
-            raise ValueError('post-estimation requires the saved R-serialize-v3 fit, data and ids bundle')
+            raise ValueError('post-estimation requires the saved R-serialize-v3 fit, data and ids bundle: set data to the saved official R result JSON '
+                             'whose native_fit.format is "R-serialize-v3", with its native fit data and IDs')
         if hashlib.sha256(base64.b64decode(native['data'])).hexdigest() != native['sha256']:
             raise ValueError('saved native fit hash does not match')
     package, function = R_METHODS[method]
@@ -988,10 +1009,10 @@ def _official_r(spec, spec_path):
                         r_source[key] = {inner:source[key][inner]}
             r_input.write_text(json.dumps(r_source),encoding='utf-8')
         plot_stage = tmp/('official_plot'+official_plot_path.suffix.lower()) if official_plot_path is not None else None
-        proc = subprocess.run([*research_data.companion_command('r'),'-',str(tmp/'spec.json'),str(r_input),package,function,str(tmp/'result.json'),
+        proc = run_engine([*research_data.companion_command('r'),'-',str(tmp/'spec.json'),str(r_input),package,function,str(tmp/'result.json'),
                                str(evaluation_path) if evaluation_path is not None else '',str(plot_stage) if plot_stage is not None else ''],
                               input=rcode,text=True,env=os.environ.copy())
-        if proc.returncode: raise ArithmeticError(f'{package} engine failed with return code {proc.returncode}')
+        if proc.returncode: raise engine_failure(package, proc)
         result = json.loads((tmp/'result.json').read_text())
         if plot_stage is not None: official_plot_bytes = plot_stage.read_bytes()
     result.update(result_format_version=1, method=method, options=opt, adopted={k:spec[k] for k in ('population','period','unit','estimand','identification','assignment','inference')},
@@ -3785,7 +3806,9 @@ def run(spec, spec_path):
         grid=np.sort(d[time].unique()); n_entities=d[entity].nunique()
         if len(grid)<8 or not np.equal(grid,np.floor(grid)).all() or not np.all(np.diff(grid)==1) or len(d)!=n_entities*len(grid) or not (d.groupby(entity)[time].nunique()==len(grid)).all(): raise ValueError('generalized synthetic control needs a balanced consecutive integer panel')
         paths=d.pivot(index=time,columns=entity,values=treatment).sort_index().to_numpy(); treated_paths=paths[:,paths.sum(axis=0)>0]; starts=[int(np.flatnonzero(t)[0]) for t in treated_paths.T]
-        if not starts or len(starts)>=n_entities or len(set(starts))!=1 or starts[0]<5 or any(not np.array_equal(t,np.r_[np.zeros(starts[0]),np.ones(len(grid)-starts[0])]) for t in treated_paths.T): raise ValueError('generalized synthetic control requires one common absorbing treatment start and five pretreatment periods')
+        if not starts or len(starts)>=n_entities or len(set(starts))!=1 or starts[0]<5 or any(not np.array_equal(t,np.r_[np.zeros(starts[0]),np.ones(len(grid)-starts[0])]) for t in treated_paths.T): raise ValueError('generalized synthetic control requires one common absorbing treatment start and five pretreatment periods: '
+                     'include never-treated entities, and give every treated entity the same switch from 0 to 1 in options.treatment, '
+                     'staying 1, after at least five periods of options.time')
         rcode=research_data.R_READ_TABLE+"""
 args<-commandArgs(trailingOnly=TRUE); suppressPackageStartupMessages(library(gsynth)); suppressPackageStartupMessages(library(jsonlite))
 outcome<-args[2]; unit<-args[3]; tm<-args[4]; treat<-args[5]; covars<-strsplit(args[6],',',fixed=TRUE)[[1]]; rank<-as.integer(args[7]); boots<-as.integer(args[8]); seed<-as.integer(args[9])
@@ -3796,8 +3819,8 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
 """
         with tempfile.TemporaryDirectory(prefix='causal-gsynth-') as tmp:
             result_file = Path(tmp)/'result.json'
-            proc=subprocess.run([*research_data.companion_command('r'),'-',str(p),spec['outcome'],entity,time,treatment,','.join(spec['regressors']),str(rank),str(boots),str(seed),str(result_file)],input=rcode,text=True,env=os.environ.copy())
-            if proc.returncode: raise ArithmeticError(f'gsynth engine failed with return code {proc.returncode}')
+            proc=run_engine([*research_data.companion_command('r'),'-',str(p),spec['outcome'],entity,time,treatment,','.join(spec['regressors']),str(rank),str(boots),str(seed),str(result_file)],input=rcode,text=True,env=os.environ.copy())
+            if proc.returncode: raise engine_failure('gsynth', proc)
             values = json.loads(result_file.read_text(encoding='utf-8'))
         versions['R']=values['r_version']; versions['gsynth']=values['gsynth_version']; events=np.atleast_1d(values['events']); names=['overall']+[('event_m'+str(abs(int(x))) if x<0 else 'event_p'+str(int(x))) for x in events]; vals=np.atleast_1d(values['coef']); covariance=np.atleast_2d(values['cov']);
         if not np.isfinite(vals.astype(float)).all() or not np.isfinite(covariance.astype(float)).all(): raise ArithmeticError('gsynth returned nonfinite estimates')

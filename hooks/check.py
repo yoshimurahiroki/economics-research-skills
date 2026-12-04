@@ -27,8 +27,9 @@ COORDINATOR = (
     'and irreversible actions. Use CONDUCT_RUN for cited runs. Commit only when the user or the role authorizes it. '
     'Use runtime/HANDOFF.md for authorized handoffs.'
 )
+DOC_SECTION = 'python3 ' + str(Path(__file__).resolve().parents[1] / 'harness/doc_section.py')
 CONVERSATION_FORM = (
-    'Use runtime/WRITING.md section 4 (harness/doc_section.py runtime/WRITING.md 4) for the reply: '
+    f'Use runtime/WRITING.md section 4 ({DOC_SECTION} runtime/WRITING.md 4) for the reply: '
     'answer the question first, explain the evidence and '
     'interpretation that determine the judgment, and include the execution record when it is relevant to the reader.'
 )
@@ -42,7 +43,7 @@ POINTER = (
     'Apply runtime/WRITING.md section 3 from the first message, retrieve exemplars at stage 7 '
     'and use section 5 to finish the selected genre. Complete the worksheet header and return the saved body. '
     'Reuse delivered sections with the registry reader in the same session. '
-    'Read a named section, not a whole file: harness/doc_section.py FILE lists the sections with their sizes.'
+    f'Read a named section, not a whole file: {DOC_SECTION} FILE lists the sections with their sizes.'
 )
 PAPER_READING = (
     'Use the paper-reading procedure in skills/econ-writing/references/explain.md. '
@@ -422,11 +423,11 @@ def load_state(session):
     except FileNotFoundError:
         return {'start': 0.0, 'blocks': 0}
     except (OSError, UnicodeError) as error:
-        raise StateError(f'session state unreadable: {path}: {error}') from error
+        raise StateError(f'session state unreadable: {path}: {error}. Restore its readable UTF-8 JSON object contents and permissions, then repeat the same --session command.') from error
     try:
         value = json.loads(text)
     except ValueError as error:
-        raise StateError(f'session state corrupt: {path}: {error}') from error
+        raise StateError(f'session state corrupt: {path}: {error}. Restore the valid UTF-8 JSON object for the same session from its saved state, then repeat the command.') from error
     if not isinstance(value, dict):
         raise StateError(f'session state corrupt: {path}: expected a JSON object')
     return value
@@ -448,7 +449,7 @@ def save_state(session, state):
                 os.unlink(temporary)
             except OSError:
                 pass
-        raise StateError(f'session state not saved: {path}: {error}') from error
+        raise StateError(f'session state not saved: {path}: {error}. Ensure its parent directory is writable and the session state is JSON-serializable; repeat the command for the same session.') from error
 
 
 REVISION_REQUEST = re.compile(
@@ -510,7 +511,10 @@ def revision_hook(event, root, state, payload, *, store=None):
         return report
     except (OSError, ValueError, KeyError, TypeError, AttributeError, ImportError, RuntimeError, StopIteration):
         # Never echo an exception from a private manuscript, source or payload.
-        return {'status': 'error', 'reason': 'revision-hook-failed'} if explicit or registered else {}
+        return {'status': 'error', 'reason': 'revision-hook-failed',
+                'message': "Revision registration failed. Check the revision JSON object's action, task_id and file paths "
+                           "and the registered task store; rerun python3 hooks/check.py revision --session SESSION "
+                           "--root ROOT --store STORE < REQUEST.json after correcting the registered inputs."} if explicit or registered else {}
 
 
 def revision_previous_body(state, cwd, payload):
@@ -593,7 +597,7 @@ def revision_path(root, name, *, prose=False, libraries=(), output=False):
     path = root / name
     from pathlib import PureWindowsPath
     if PureWindowsPath(str(name)).drive and os.name != 'nt':
-        raise ValueError('foreign revision path')
+        raise ValueError("foreign revision path: Use a project-relative path or an absolute path valid on the current host for the revision request's input or output path.")
     target = path.resolve(strict=not output)
     forbidden = {'private-config', 'config', 'credentials', 'credential', 'secrets', 'secret',
                  'passwords', 'password', 'tokens', 'token', 'id_rsa', 'id_ed25519',
@@ -607,7 +611,7 @@ def revision_path(root, name, *, prose=False, libraries=(), output=False):
         if (output and target.suffix == '.json' and not path.is_symlink() and target.parent.is_dir()
                 or not output and target.is_file()):
             return target
-    raise ValueError('revision path outside authorized work/data or hidden/settings path')
+    raise ValueError('revision path outside authorized work/data or hidden/settings path: Use an existing regular file under the project work/ or data/ directory for a revision input; for --output or --revision-output use a distinct .json path in work/ with an existing parent directory. Keep both paths and resolved targets out of hidden/settings paths.')
 
 
 def revision_read(root, value, *, libraries=()):
@@ -626,12 +630,12 @@ def revision_read(root, value, *, libraries=()):
         raw = spec['body'].encode('utf-8')
         name = spec.get('name', 'stdin.md')
         if Path(name).name != name or Path(name).suffix.lower() not in slop.PROSE:
-            raise ValueError('invalid inline manuscript name')
+            raise ValueError('invalid inline manuscript name: Set the inline manuscript object\'s name to a basename ending in .md, .qmd, .tex or .txt, e.g. "stdin.md".')
         ref = {'name': name, 'sha256': hashlib.sha256(raw).hexdigest(), 'inline': True}
     if len(raw) > slop.local_checks_module().MAX_BYTES or b'\x00' in raw:
-        raise ValueError('revision input exceeds text limit or contains NUL')
+        raise ValueError("revision input exceeds text limit or contains NUL: Keep the revision request's original, draft and sources body/path inputs at or below 16 MiB and encode them as UTF-8 text without NUL characters.")
     if spec.get('sha256', ref['sha256']) != ref['sha256']:
-        raise ValueError('revision input hash differs')
+        raise ValueError('revision input hash differs: Match sha256 in the original, draft or sources entry to the SHA-256 of the exact UTF-8 body or file bytes, or select the registered version that has the stated hash.')
     return raw.decode('utf-8'), name, ref
 
 
@@ -676,7 +680,7 @@ def revision_contract_refs(root, value, refs):
             path = revision_path(root, value['path'])
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
             if digest != value['sha256']:
-                raise ValueError('revision evidence reference hash differs')
+                raise ValueError('revision evidence reference hash differs: For each evidence_contract or contract reference, select path and sha256 for the same exact saved file bytes; restore the version the contract records or regenerate the authorized contract from the current registered evidence.')
             refs[str(path)] = digest
         for row in value.values():
             revision_contract_refs(root, row, refs)
@@ -691,17 +695,17 @@ def revision_registration(root, request):
     selection = request['registration']
     store = Path(selection.get('store', '.agents/state/team.json'))
     if store.parts[:2] != ('.agents', 'state'):
-        raise ValueError('select an existing revision task state store')
+        raise ValueError('select an existing revision task state store: Set registration.store to an existing task-state file below .agents/state/ in the selected project, for example ".agents/state/team.json".')
     path = root / owner.relative(root, store.as_posix())
     task = codex_hooks._read_state_store(path)['tasks'][selection['task_id']]
     registered = owner._active_revisions(task, selection['registration_id'])
     if len(registered) != 1:
-        raise ValueError('select a unique active revision registration')
+        raise ValueError('select a unique active revision registration: Set registration.task_id and registration.registration_id to identifiers resolving to exactly one active revision in the chosen registration.store.')
     registration = registered[0]
     status = owner.revision_status(root, task, registration_id=registration['registration_id'])
     if status.get('status') in ('no-op', 'ambiguous', 'error') or any(
             reason in status.get('stale', []) for reason in ('original-changed', 'sources-changed', 'draft-unavailable')):
-        raise ValueError('registered revision input differs or is unavailable')
+        raise ValueError('registered revision input differs or is unavailable: For registration.task_id and registration.registration_id, restore the registered original and sources and the available draft; select the active registration for those file versions.')
     return registration, status
 
 
@@ -710,7 +714,7 @@ def revision_run_record(root, request):
     registered, _ = revision_registration(root, request)
     if registered:
         if request.get('paragraph_state') not in (None, registered['paragraph_state']):
-            raise ValueError('selected paragraph state differs from registration')
+            raise ValueError('selected paragraph state differs from registration: Set paragraph_state in the revision request to the paragraph_state path in the selected registration, or omit it to use that registered path.')
         import state as owner
         return owner._revision_run(root, registered)
     if not request.get('paragraph_state'):
@@ -722,7 +726,7 @@ def revision_run_record(root, request):
     if (not resolved.is_relative_to(root) or path.is_symlink()
             or not (resolved.is_relative_to(root / 'work')
                     or resolved.is_relative_to(root / '.agents/state'))):
-        raise ValueError('paragraph state outside project')
+        raise ValueError('paragraph state outside project: Set paragraph_state to a nonsymlink state file in work/ or .agents/state/ within the selected project.')
     if resolved.is_relative_to(root / 'work'):
         revision_path(root, str(path))
     return ParagraphRun.load(resolved, resume=False)
@@ -794,7 +798,7 @@ def revision_detector(check, payload):
         from state import _transient_revision
         return _transient_revision(root, {}, {'mode': 'compose', 'sources': []}, None,
                                    draft_body=new, source_bodies=payload['source_bodies'])
-    raise ValueError('unknown revision detector')
+    raise ValueError('unknown revision detector: Use one of lint-original, lint-draft, difference, meaning or evidence in the detector check argument; invoke revision review through python3 hooks/check.py revise-check --root ROOT --request REQUEST.json.')
 
 
 _REVISION_WORKER = []
@@ -996,12 +1000,12 @@ def revise_check(root, request, *, body=None, replay_budget=None):
     options.setdefault('profile', 'specialist')
     libraries = tuple((root / p).absolute() for p in request.get('libraries', []))
     if any(not p.is_dir() for p in libraries):
-        raise ValueError('revision library missing')
+        raise ValueError('revision library missing: Set libraries in the revision request to existing authorized manuscript directory paths.')
     registration, registration_status = revision_registration(root, request)
     snapshot = None
     if registration:
         if registration['mode'] != 'rewrite':
-            raise ValueError('two-manuscript review requires a registered rewrite')
+            raise ValueError('two-manuscript review requires a registered rewrite: Select registration.task_id and registration.registration_id for an active rewrite registration when reviewing two manuscripts.')
         if (registration['original'] is None or registration['original'] == registration['draft']) and 'original' not in request:
             import base64
             import state as owner
@@ -1020,12 +1024,12 @@ def revise_check(root, request, *, body=None, replay_budget=None):
     new, new_path, new_ref = revision_read(root, request.get('draft', {'body': body}), libraries=libraries)
     if registration and (old_ref['sha256'] != registration['original_hashes']['bytes_sha256']
                          or new_ref['sha256'] != registration_status['draft_hashes']['bytes_sha256']):
-        raise ValueError('selected input differs from registered original or draft')
+        raise ValueError("selected input differs from registered original or draft: Set original and draft paths or hashes in the revision request to the selected registration's original and current draft versions.")
     if body is not None and new.rstrip('\r\n') != body:
-        raise ValueError('review draft differs from finish body')
+        raise ValueError('review draft differs from finish body: Set draft in the revision request to the manuscript body supplied to finish, matching its contents before trailing line endings.')
     timeout = request.get('timeout', 90)
     if type(timeout) not in (int, float) or not 0 < timeout < float('inf'):
-        raise ValueError('positive total timeout required')
+        raise ValueError('positive total timeout required: Set timeout in the revision request to a positive finite number of seconds, e.g. 90.')
     deadline = request.get('deadline') or (registration['deadline'] if registration else None)
     if deadline is not None:
         from datetime import datetime, timezone
@@ -1040,19 +1044,19 @@ def revise_check(root, request, *, body=None, replay_budget=None):
         timeout = replay_budget
     max_attempts = request.get('max_attempts', registration['max_runs'] if registration else None)
     if max_attempts is not None and (type(max_attempts) is not int or max_attempts < 1):
-        raise ValueError('positive maximum revision count required')
+        raise ValueError("positive maximum revision count required: Set max_attempts in the revision request to an integer of at least 1, within the registration's run limit.")
     if registration:
         max_attempts = min(max_attempts or registration['max_runs'], registration['max_runs'])
     sources, source_bodies = {}, []
     for key, spec in request.get('sources', {}).items():
         text, _, ref = revision_read(root, spec, libraries=libraries)
         if ref['sha256'] in (old_ref['sha256'], new_ref['sha256']):
-            raise ValueError('manuscript cannot be its own independent evidence')
+            raise ValueError('manuscript cannot be its own independent evidence: Select files or bodies in sources whose SHA-256 hashes differ from both original and draft; use independent source documents.')
         sources[key] = ref
         source_bodies.append(text)
     if registration and {str(Path(ref['path']).relative_to(root)): ref['sha256']
                          for ref in sources.values() if 'path' in ref} != registration['sources']:
-        raise ValueError('selected sources differ from registration')
+        raise ValueError('selected sources differ from registration: Set sources in the revision request to the exact registered relative source paths and SHA-256 values.')
     contract = request.get('contract')
     evidence = request.get('evidence_contract')
     extra_refs = {}
@@ -1074,9 +1078,9 @@ def revise_check(root, request, *, body=None, replay_budget=None):
         evidence = {'manuscript': old_ref, 'sources': sources}
     if evidence is not None:
         if 'path' not in new_ref or 'path' not in old_ref:
-            raise ValueError('registered source/result comparison requires file-backed manuscripts')
+            raise ValueError('registered source/result comparison requires file-backed manuscripts: When evidence_contract is supplied, set original and draft to file-backed manuscript paths in the selected project or authorized libraries.')
         if evidence.get('manuscript', {}).get('sha256') != old_ref['sha256']:
-            raise ValueError('evidence contract original differs')
+            raise ValueError("evidence contract original differs: Set evidence_contract.manuscript.sha256 to the registered original manuscript's hash; use the contract for the same original file that original selects.")
         # Evidence references are project-relative under the owner's contract.
         def relative_refs(value):
             if isinstance(value, list):
@@ -1098,9 +1102,9 @@ def revise_check(root, request, *, body=None, replay_budget=None):
         manuscript = run.state.get('manuscript')
         projected = revision_units_from_run(run, new, new_path) if manuscript else None
         if manuscript and sha(manuscript['text']) != new_ref['sha256'] and projected is None:
-            raise ValueError('draft differs from current ParagraphRun manuscript or W6 output')
+            raise ValueError("draft differs from current ParagraphRun manuscript or W6 output: Set the revision request's draft path/body to the current ParagraphRun manuscript or its W6-rendered output, using the matching paragraph_state.")
         if not manuscript and not registration and (identity is None or identity['hashes']['bytes_sha256'] != new_ref['sha256']):
-            raise ValueError('draft differs from registered manuscript version')
+            raise ValueError('draft differs from registered manuscript version: Set draft to the file version registered in paragraph_state; use the saved manuscript bytes matching document identity.')
         if manuscript:
             output_binding = {'body_sha256': sha(manuscript['text']), 'output_sha256': new_ref['sha256'],
                               'unit_revision': projected['revision'] if projected else None,
@@ -1139,11 +1143,11 @@ def revise_check(root, request, *, body=None, replay_budget=None):
                        'draft': new_ref, 'sources': sources} if preserve else None)
     if prior and (revision_validate(prior) or
                   prior['inputs']['original']['sha256'] != old_ref['sha256']):
-        raise ValueError('previous review belongs to another original')
+        raise ValueError('previous review belongs to another original: Set previous to a valid saved revision-review JSON sidecar whose inputs.original.sha256 matches the selected original.')
     run_id = identity['run_id'] if identity else run.state['run_id'] if run else (
         prior['run_id'] if prior else request.get('run_id', revision_hash([str(root), old_ref])[:24]))
     if prior and prior['run_id'] != run_id:
-        raise ValueError('previous review belongs to another run')
+        raise ValueError('previous review belongs to another run: Set previous to the saved revision-review JSON sidecar with the same run_id as the selected ParagraphRun or revision request.')
     attempt = prior['attempt'] + 1 if prior else 1
     iterations = (prior['iterations'] + int(prior['inputs']['draft']['sha256'] != new_ref['sha256'])
                   if prior else 0)
@@ -1169,6 +1173,25 @@ def revise_check(root, request, *, body=None, replay_budget=None):
         else:
             state, result, reason, elapsed = revision_execute(check, payload, remaining)
         report['checks'][check] = {'status': state, 'required': required, 'reason': reason, 'elapsed': elapsed}
+        messages = {
+            'detector-failed': f'Detector {check} returned no result. Review the corresponding original/draft/evidence '
+                               'input paths in --request REQUEST.json and re-run python3 hooks/check.py revise-check '
+                               '--root ROOT --request REQUEST.json.',
+            'incomplete-detector-coverage': 'Detector coverage is incomplete. Read the lint detector diagnostics and '
+                                            'correct their input errors; for the evidence detector supply a valid '
+                                            'evidence_contract in the request JSON, then rerun revise-check.',
+            'total-deadline': (f'The revision-review timeout expired before or during detector {check}. Set timeout '
+                               'in the request JSON to a positive finite number of seconds within the registered '
+                               'deadline and rerun revise-check.'),
+            'detector-output-unavailable': f'Detector {check} produced no readable output. Verify the installed ERS '
+                                           'dependencies and registered input file paths, then rerun python3 hooks/check.py '
+                                           'revise-check --root ROOT --request REQUEST.json.',
+            'difference-not-executed': f'Correct the earlier difference detector failure shown in checks.difference '
+                                       f'before rerunning revise-check --request REQUEST.json; downstream {check} '
+                                       'requires the executed difference result.',
+        }
+        if reason in messages:
+            report['checks'][check]['message'] = messages[reason]
         if result is not None:
             report['checks'][check]['result'] = result
         if check == 'difference' and state == 'executed':
@@ -1189,7 +1212,11 @@ def revise_check(root, request, *, body=None, replay_budget=None):
             revision_contract_refs(root, ev['source_manifest'], derived_refs)
             report['inputs']['derived_references'] = derived_refs
         except (OSError, ValueError):
-            report['checks']['evidence'].update(status='error', reason='source-reference-changed')
+            report['checks']['evidence'].update(
+                status='error', reason='source-reference-changed',
+                message="A file referenced by the source manifest changed. Restore the evidence contract's referenced "
+                        "file versions or regenerate the authorized source manifest, and rerun revise-check with the "
+                        "matching request JSON.")
             report['coverage']['evidence'] = 'error'
     report['contradictions'] = {'meaning': meaning.get('contradictions', []), 'evidence': ev.get('gate_inputs', [])}
     registered = diff.get('artifacts', {}).get('registered')
@@ -1234,7 +1261,7 @@ def revision_json_read(root, path):
 
 def revision_sidecar_path(root, path, report):
     if not report['preserved']:
-        raise ValueError('nonretained or inline inputs cannot be saved as a review sidecar')
+        raise ValueError('nonretained or inline inputs cannot be saved as a review sidecar: To write --output or --revision-output, set preserve=true and use file-backed draft and sources plus a file-backed original or registered original snapshot, all retained in the request.')
     path = revision_path(root, path, output=True)
     inputs = report['inputs']
     used = [inputs['original'], inputs['draft'], *inputs['sources'].values()]
@@ -1245,7 +1272,7 @@ def revision_sidecar_path(root, path, report):
     if (str(path) in inputs['references'] or str(path) in inputs.get('derived_references', {})
             or any(r.get('path') == str(path) for r in used)
             or state_path and (root / state_path).resolve() == path):
-        raise ValueError('review sidecar cannot replace its input')
+        raise ValueError('review sidecar cannot replace its input: Set --output or --revision-output to a separate .json file under work/ that is not any registered manuscript, source, reference or paragraph_state input.')
     return path
 
 
@@ -1354,11 +1381,16 @@ def revision_current(root, report):
 def revision_replay(root, report):
     stale = revision_current(Path(root).resolve(), report)
     if stale:
-        return {'status': 'stale', 'differences': stale, 'reason': 'input-or-dependency-version-changed'}
+        return {'status': 'stale', 'differences': stale, 'reason': 'input-or-dependency-version-changed',
+                'message': 'The --replay sidecar is stale at the paths listed in differences. Restore the saved input/dependency '
+                           'versions or create a fresh sidecar with python3 hooks/check.py revise-check --root ROOT '
+                           '--request REQUEST.json --output NEW.json.'}
     try:
         replay = revise_check(root, report['request'], replay_budget=report['budget_seconds'])
     except (OSError, ValueError, TypeError, KeyError):
-        return {'status': 'error', 'differences': [], 'reason': 'saved-input-unavailable'}
+        return {'status': 'error', 'differences': [], 'reason': 'saved-input-unavailable',
+                'message': "Restore the saved request's referenced manuscript/source files or registered state at their "
+                           "recorded paths, then rerun python3 hooks/check.py revise-check --root ROOT --replay SIDECAR.json."}
     def comparable(value):
         return {**{k: value[k] for k in ('inputs', 'coverage', 'candidate_counts', 'rule_counts',
                                          'adjudication', 'contradictions', 'machine_pass', 'candidate_index',
@@ -1371,7 +1403,13 @@ def revision_replay(root, report):
                 if row['required'] and row['status'] != 'executed'}
     return {'status': 'different' if differences else 'matched', 'differences': differences,
             'reason': 'replay-incomplete' if failures else 'detector-result-differs' if differences else None,
-            'failures': failures, 'scientific_approval': False}
+            'failures': failures, 'scientific_approval': False,
+            **({'message': 'Required detectors failed during --replay; inspect the failures entries, restore their input '
+                           'files and available time budget from the saved request, then rerun revise-check --replay SIDECAR.json.'}
+               if failures else {'message': 'The current detector results differ from the --replay sidecar at differences. '
+                                            'Inspect the listed JSON paths; use the original input/dependency versions to '
+                                            'reproduce the prior sidecar or rerun revise-check --request REQUEST.json '
+                                            '--output NEW.json for the current version.'} if differences else {})}
 
 
 def revision_receipt_provider(root, report):
@@ -1711,8 +1749,8 @@ def reading_artifact(path):
         if trace['pass'] and checked.rstrip() == body.rstrip():
             return
     except (OSError, ValueError) as exc:
-        raise ValueError(f'{path}: reading publication requires its claim record and passing marked draft') from exc
-    raise ValueError(f'{path}: reading publication differs from its passing marked draft')
+        raise ValueError(f'{path}: reading publication requires its claim record and passing marked draft. Supply the sibling {path.stem}-record.json and {path.stem}-marked.md; render and check them with python3 harness/claim_record.py check RECORD DRAFT --output FILE.') from exc
+    raise ValueError(f'{path}: reading publication differs from its passing marked draft. Regenerate {path} from its sibling claim record and marked draft using python3 harness/claim_record.py check RECORD DRAFT --output FILE; publish the exact passing rendered text.')
 
 
 READING_OUTPUTS = {}
@@ -1851,7 +1889,7 @@ def clean_deliverables(body, final, artifacts, *, cwd, genre=None, inspect=False
         updated = artifacts[path]
         if update := report.get('artifact_update'):
             if update['before_sha256'] != sha(artifacts[path]):
-                raise ValueError(f'Artifact changed during finish: {path}')
+                raise ValueError(f'Artifact changed during finish: {path}. Read its latest content, reconcile the edits and rerun the original finish command with the same worksheet, session and updated draft.')
             updated = update['after']
         staged[path] = preserve(artifacts[path], path, updated, report)
     return cleaned, reports, staged
@@ -1964,13 +2002,32 @@ def repair(code, worksheet=None, session='default', missing=None, passages=None,
         command = 'python3 hooks/check.py bind-worksheet ' + shlex.quote(selected) + ' --session ' + shlex.quote(session)
     if code == 'FINAL_BODY_MISMATCH' and worksheet:
         command = 'cat ' + shlex.quote(str(answer_paths(Path(worksheet))[0]))
+    messages = {
+        'PUBLICATION_FAILED': 'Publication failed and partial writes were restored. Verify the worksheet and all declared '
+                              'output paths remain writable and current; rerun the returned repair_command.',
+        'RECEIPT_MISSING': 'The worksheet answer-state JSON receipt is missing, unrecognized or unreadable, or its linked '
+                           'files cannot be read. Restore the registered input files and run the returned finish repair_command '
+                           'to regenerate the worksheet answer and receipt from the current draft.',
+        'ANALYSIS_CONTRACT': 'The specs or saved results differ from the analysis contract in registry/analyses.json. '
+                             'Rerun the contracted runner method on the contracted spec, or record the user\'s decision '
+                             'in the contract, then run check_command and the returned repair_command.',
+        'STALE_DECISION': 'The worksheet decision has changed since finish; run the returned repair_command with the current '
+                          'worksheet and corresponding complete draft.',
+        'STALE_ANSWER': 'The answer file or its hash, or a registered structure artifact, differs from the finish receipt. '
+                        'Run the returned finish repair_command to regenerate the answer from the matching draft and current '
+                        'validated manuscript and worksheet.',
+        'STALE_REVISION_REVIEW': 'The linked revision_review sidecar is stale or failing. Run finish with --revise-check '
+                                 'REQUEST.json on the current registered inputs, and regenerate the receipt through the '
+                                 'returned repair_command.',
+    }
     return {'status': 'blocked', 'code': code, 'worksheet': str(worksheet) if worksheet else None,
+            **({'message': messages[code]} if code in messages else {}),
             'missing_fields': missing or [], 'marked_passages': passages or [],
             'expected_inputs': ['worksheet', registered['format'] + ' JSON draft' if registered.get('format')
                                 else 'complete UTF-8 body', 'session'],
             'transition': 'repair', 'repair_command': command,
             # A second rejection carries the same instruction as the first, so the repair needs no earlier output.
-            **({'procedure': 'runtime/WRITING.md section 2 (harness/doc_section.py runtime/WRITING.md 2)',
+            **({'procedure': f'runtime/WRITING.md section 2 ({DOC_SECTION} runtime/WRITING.md 2)',
                 'writing_instruction': PROSE_REPAIR_INSTRUCTION}
                if code in ('PROSE_REPAIR', 'PROSE_REPAIR_INCOMPLETE') else {})}
 
@@ -2078,7 +2135,7 @@ def transfer_generation(path, root, store, result_id):
         raise ValueError('Select the task ID of a completed research generation with saved outputs.')
     for result in results.values():
         if not ledger.output_current(root, tasks, result_id, result):
-            raise ValueError('The saved generation output changed: ' + result)
+            raise ValueError(f'The saved generation output changed: {result}. Restore the registered output version or select a completed generation (--generation TASK_ID) whose saved outputs match their recorded hashes.')
     command = shlex.join(execution.get('argv') or [])
     revision = execution.get('producer', {}).get('commit') or outputs['research:execution']['version']
     provenance = f'Generation {result_id} at {revision} ({store})'
@@ -2117,7 +2174,7 @@ def bind_worksheet(worksheet, session, *, create=False, generation=None, store='
                                                        hook.parent / 'WORKSHEET.md', hook / 'WORKSHEET.md')
                          if candidate.is_file()), None)
         if template is None:
-            raise ValueError('Restore the registered worksheet template before creating a worksheet.')
+            raise ValueError('Restore the registered worksheet template before creating a worksheet. Restore the installed runtime/WORKSHEET.md template (or the registered WORKSHEET.md fallback) and rerun bind-worksheet WORKSHEET --create --session SESSION.')
         text = template.read_text(encoding='utf-8')
         title = path.stem.replace('-', ' ').replace('_', ' ')
         text = text[text.index('# <topic>'):].replace('# <topic>', '# ' + title, 1)
@@ -2188,7 +2245,7 @@ def effect_calculation_record(row):
     try:
         first, second = (Decimal(str(row[key])) for key in ('treated', 'comparison'))
         if not first.is_finite() or not second.is_finite():
-            raise ValueError('The saved comparison values must be finite.')
+            raise ValueError('The saved comparison values must be finite. Set treated and comparison in the worksheet Effect calculation record to finite numeric values.')
         effect = comparison_value(first, second, transform)
     except (InvalidOperation, KeyError) as exc:
         raise ValueError('Record numeric treated and comparison values.') from exc
@@ -2207,22 +2264,22 @@ def comparison_quantities(row, quantity, unit):
         return None
     first, second = draft_fields(pair, 'from_quantity', 'to_quantity')
     if not all(re.fullmatch(DRAFT_NUMBER, value) for value in (quantity, first, second)):
-        raise ValueError('Give point estimates for the comparison and each group.')
+        raise ValueError('Give point estimates for the comparison and each group. Set results[].quantity, comparison.from_quantity and comparison.to_quantity to numeric point-estimate strings.')
     gap, left, right = (Decimal(re.sub(r'[,\s]', '', value.replace('−', '-'))) for value in (quantity, first, second))
     if transform == 'relative_percent':
         if unit not in PERCENT_UNITS:
-            raise ValueError('A relative_percent comparison uses a percent unit, not percentage points.')
+            raise ValueError('A relative_percent comparison uses a percent unit, not percentage points. When results[].comparison.transform is relative_percent, set results[].unit to "%", "percent" or "パーセント", not percentage points.')
         level_unit, = draft_fields(pair, 'unit')
     else:
         level_unit = unit
         if 'unit' in pair and draft_fields(pair, 'unit')[0] != unit:
-            raise ValueError('The levels and the absolute difference use the same unit.')
+            raise ValueError("The levels and the absolute difference use the same unit. When comparison.transform is difference, set comparison.unit to the same value as the result's unit, or omit comparison.unit.")
     try:
         matches = comparison_value(left, right, transform).quantize(gap) == gap
     except InvalidOperation as exc:
-        raise ValueError('The comparison values must be representable at the reported precision.') from exc
+        raise ValueError("The comparison values must be representable at the reported precision. Use numeric strings for quantity, comparison.from_quantity and comparison.to_quantity with magnitudes and decimal precision that permit the calculated comparison to be rounded to quantity's precision.") from exc
     if not matches:
-        raise ValueError('The quantity disagrees with the recorded comparison values and transform.')
+        raise ValueError('The quantity disagrees with the recorded comparison values and transform. Set quantity to the value computed from comparison.from_quantity and comparison.to_quantity using comparison.transform (difference or relative_percent), rounded to the reported decimal precision.')
     return first, second, level_unit
 
 
@@ -2269,7 +2326,7 @@ def validate_adopted_results(worksheet, draft):
         elif missing := [key for key in ('label', 'quantity', 'unit', 'sample', 'population', 'period', 'precision',
                                           'comparison', 'specification', 'estimand', 'outcome')
                          if key in saved and row.get(key) != saved[key]]:
-            raise ValueError(f'Result row {index} disagrees with section 6: ' + ', '.join(missing))
+            raise ValueError(f'Result row {index} disagrees with section 6: ' + ', '.join(missing) + '. Set these fields in the draft result row to the corresponding Adopted result record values in worksheet section 6.')
 
 
 def labeled_lines(draft, *, signed=False):
@@ -2466,19 +2523,33 @@ def finish_revision_evidence(worksheet_text, body, worksheet, session):
         try:
             for key in ('original', 'contract'):
                 if not (root / row[key]).resolve().is_relative_to(root):
-                    raise ValueError('Revision evidence belongs to the worksheet project.')
+                    raise ValueError('Revision evidence belongs to the worksheet project. Set original and contract in the worksheet Revision evidence JSON to files resolved within the worksheet project.')
             original = (root / row['original']).read_text(encoding='utf-8')
             contract = json.loads((root / row['contract']).read_text(encoding='utf-8'))
             if not conduct.load_component('research_artifacts').revision_matches(original, body, contract):
-                raise ValueError('The revision changed a saved result, quotation or equation.')
+                raise ValueError('The revision changed a saved result, quotation or equation. Correct the finish draft to preserve the saved results, quotations and equations specified by the worksheet Revision evidence contract; re-run finish with the same record.')
         except (OSError, ValueError, KeyError, TypeError) as exc:
             raise FinishError(repair('REVISION_MISMATCH', worksheet, session, [str(exc)])) from exc
+
+
+def finish_analysis_contract(root, worksheet, session):
+    """A project that fixed its analyses in registry/analyses.json finishes only when specs and results match them."""
+    if not (Path(root) / 'registry' / 'analyses.json').is_file():
+        return
+    registry = conduct.load_component('project_registry')
+    try:
+        problems = registry.contract_problems(Path(root))
+    except registry.RegistryError as exc:
+        problems = [str(exc)]
+    if problems:
+        raise FinishError({**repair('ANALYSIS_CONTRACT', worksheet, session, problems),
+                           'check_command': f'python3 {Path(__file__).resolve().parents[1] / "harness/project_registry.py"} --root {shlex.quote(str(root))} check'})
 
 
 def finish(worksheet, body, session, inspect=False, *, include_body=False, max_words=None, claim_path=None, claim_format=None,
            revision_request=None, revision_output=None):
     if revision_output is not None and revision_request is None:
-        raise ValueError('revision output requires an explicit revision review')
+        raise ValueError('revision output requires an explicit revision review: Use --revision-output together with --revise-check REQUEST.json.')
     if max_words is not None and max_words < 1:
         raise ValueError('Give --max-words a positive limit.')
     worksheet = Path(worksheet).resolve()
@@ -2522,6 +2593,7 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
     # Registered numerical, claim and structure checks precede expression changes.
     finish_calculations(decision, body, worksheet, session)
     finish_revision_evidence(worksheet_text, body, worksheet, session)
+    finish_analysis_contract(root, worksheet, session)
     original_body = body
     originals = finish_artifacts(worksheet, root, answer, edit_target)
     structures, structure_details = finish_structures(body, answer, receipt, originals, worksheet, session, state)
@@ -2635,15 +2707,15 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
     if revision_sidecar:
         sidecar = Path(revision_sidecar)
         if sidecar in updates:
-            raise ValueError('review sidecar overlaps finish output')
+            raise ValueError('review sidecar overlaps finish output: Set --revision-output to a distinct .json file under work/ that is not the worksheet, answer, answer-state or any finish artifact path.')
         updates[sidecar] = (revision_json(revision_report) + '\n').encode('utf-8')
     previous = {path: path.read_bytes() if path.exists() else None for path in updates}
     staged, written = {}, []
     try:
         if previous[worksheet] != worksheet_text.encode():
-            raise OSError('Worksheet changed during publication')
+            raise OSError('Worksheet changed during publication: Read the current worksheet, reconcile the update and rerun the original finish command on that worksheet.')
         if any(previous[path] != text.encode() for path, text in originals.items()):
-            raise OSError('Artifact changed during publication')
+            raise OSError('Artifact changed during publication: Re-read the worksheet artifact inputs and reconcile concurrent edits before rerunning the original finish command.')
         for path, data in updates.items():
             if data == previous[path]:
                 continue
@@ -2712,7 +2784,10 @@ def stop_failure(state, session, result):
     counts = state.setdefault('reason_counts', {})
     counts[result['code']] = counts.get(result['code'], 0) + 1
     if state['blocks'] > MAX_STOP_BLOCKS:
-        result.update(status='incomplete', code='RETRY_LIMIT', transition='incomplete')
+        result.update(status='incomplete', code='RETRY_LIMIT', transition='incomplete',
+                      message='The Stop retry limit was reached. Complete the requested worksheet/draft repairs shown in '
+                              'missing_fields and marked_passages, then regenerate the answer with repair_command before '
+                              'reporting completion.')
         state['completion'] = 'incomplete'
         save_state(session, state)
         return {'systemMessage': json.dumps(result), **result}
@@ -2728,7 +2803,7 @@ def promotion_stop(cwd, session, state, rejected=None):
     try:
         conduct.load_component('promotion').stop(cwd, conduct, session, state.get('turn_start'), rejected or {})
     except (OSError, ValueError) as error:
-        print(f'Promotion: {error}', file=sys.stderr)
+        print(f'Promotion: {error}. Promotion failed. Inspect the current session\'s promotion outputs and fix the referenced file or state error before retrying Stop.', file=sys.stderr)
     finally:
         sys.path.remove(str(module_dir))
 
@@ -2777,7 +2852,7 @@ def outlet_delivery(cwd, session, state, message, role, transcript_path):
         if target := outlet.bound_file(sheet):
             source = (root / target).resolve()
             if not source.is_file() or outlet.inside_outlet(source):
-                raise ValueError(f'{sheet}: 成果物のパスを指定してください。 {target}')
+                raise ValueError(f'{sheet}: 成果物のパスを指定してください。 {target}. In this outlet list, set the bound deliverable path to an existing file outside the outlet list directory within the project, replacing {target}.')
             paths.add(source)
             found = outlet_artifact_kind(source, kind, configuration, outlet) or kind
             if found in names:
@@ -2849,7 +2924,9 @@ def outlet_accept(delivery, session, state, message):
                                              'deliverable': target, 'hits': hits})
         outlet.dispose(root, session, turn=state['turn_start'])
     except (OSError, ValueError, LookupError) as error:
-        return outlet_rejection({'code': 'OUTLET_ERROR', 'message': str(error)})
+        return outlet_rejection({'code': 'OUTLET_ERROR',
+                                 'message': f"Outlet check failed for the session's registered list or deliverable: {error}. "
+                                            "Correct the failing path or UTF-8 document according to the error and retry the original Stop for the same session."})
     state['outlet_accepted'] = True
     save_state(session, state)
     return None
@@ -3011,7 +3088,9 @@ def handle_event(event, payload, revision):
                 if incomplete:
                     return outlet_rejection({'code': 'OUTLET_INCOMPLETE', 'lists': incomplete})
         except (OSError, ValueError) as error:
-            return outlet_rejection({'code': 'OUTLET_ERROR', 'message': str(error)})
+            return outlet_rejection({'code': 'OUTLET_ERROR',
+                                     'message': f"Could not read or validate the session's outlet list: {error}. "
+                                                "Restore the registered worksheet/list and deliverable paths indicated by the failure, then retry Stop."})
         if problem := curation_hook(cwd, event):
             return problem
         artifacts = set().union(*(files for _, files in delivery[1].values())) if delivery else ()
@@ -3195,7 +3274,7 @@ if __name__ == '__main__':
                 root = args.root.resolve(strict=True)
                 if args.replay:
                     if args.request or args.output:
-                        raise ValueError('replay takes only a saved review')
+                        raise ValueError('replay takes only a saved review: For revise-check --replay SIDECAR.json, omit --request and --output; use only a retained saved review with --replay.')
                     result = revision_replay(root, revision_json_read(root, args.replay))
                     code = 0 if result['status'] == 'matched' else 2
                 else:
@@ -3207,7 +3286,10 @@ if __name__ == '__main__':
                     code = revision_review_exit(result, args.fail_on)
             except (OSError, ValueError, TypeError, KeyError, AttributeError):
                 result, code = {'format': REVISION_REVIEW_FORMAT, 'status': 'error',
-                                'reason': 'invalid-or-unavailable-revision-input'}, 2
+                                'reason': 'invalid-or-unavailable-revision-input',
+                                'message': 'Provide revise-check --root ROOT --request REQUEST.json with a valid JSON object '
+                                           'naming existing authorized original, draft and sources (or registered file versions); '
+                                           'for replay, select a saved review JSON with --replay SIDECAR.json.'}, 2
             display = (revision_render(result) if args.format == 'text' and 'candidate_index' in result
                        else revision_json(result))
             sys.stdout.buffer.write((display + '\n').encode('utf-8'))
@@ -3216,9 +3298,11 @@ if __name__ == '__main__':
             try:
                 request = json.loads(sys.stdin.buffer.read().decode('utf-8'))
                 if not isinstance(request, dict):
-                    raise ValueError('expected an object')
+                    raise ValueError('expected an object: Pass a single UTF-8 JSON object on stdin to python3 hooks/check.py revision --session SESSION.')
             except (OSError, ValueError, UnicodeError):
-                result = {'status': 'error', 'reason': 'revision-input-invalid'}
+                result = {'status': 'error', 'reason': 'revision-input-invalid',
+                          'message': 'Pass a single UTF-8 revision JSON object on stdin to python3 hooks/check.py '
+                                     'revision --session SESSION --root ROOT.'}
             else:
                 state = load_state(args.session)
                 before = dict(state)

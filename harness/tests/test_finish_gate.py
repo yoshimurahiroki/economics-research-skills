@@ -58,5 +58,22 @@ class RepairOutput(unittest.TestCase):
         self.assertEqual(check.project_root(Path('/p/work/a/w.md'), {'project': '/q'}), Path('/q'))
 
 
+class AnalysisContractGate(unittest.TestCase):
+    def test_contract_mismatch_blocks_finish_with_the_check_command(self):
+        import json, tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            check.finish_analysis_contract(root, root / 'work/t.md', 's')  # no contract: nothing to check
+            (root / 'registry').mkdir()
+            (root / 'registry/analyses.json').write_text(json.dumps({'analyses': [{'id': 'M1', 'role': 'main',
+                                                                                  'status': 'adopted'}]}))
+            with self.assertRaises(check.FinishError) as raised:
+                check.finish_analysis_contract(root, root / 'work/t.md', 's')
+            result = raised.exception.result
+            self.assertEqual(result['code'], 'ANALYSIS_CONTRACT')
+            self.assertTrue(any('fill claim' in m for m in result['missing_fields']))
+            self.assertIn('project_registry.py', result['check_command'])
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -1056,7 +1056,9 @@ def _project_pattern(term, pattern, case_sensitive=False):
     if (re.search(r'\(\?(?![:=!<]|P<)|\\(?:[1-9]|g|k)', pattern)
             or any(int(number) > 100 for repeat in re.findall(r'\{(\d+(?:,\d*)?)\}', pattern)
                    for number in re.findall(r'\d+', repeat))):
-        raise ValueError('unsupported regex construct or repeat count (>100)')
+        raise ValueError("unsupported regex construct or repeat count (>100): Set the dictionary entry's pattern "
+                         "to a portable regex using explicit repeat counts of at most 100; use literals, "
+                         "character classes, groups or lookarounds instead of unsupported constructs or backreferences.")
     re.compile(pattern, flags)  # portable syntax subset
     return regex.compile(pattern, 0 if case_sensitive else regex.I)
 
@@ -1094,9 +1096,11 @@ def _validate_project_entry(row):
         if key in entry and (not isinstance(entry[key], str) or not entry[key].strip()):
             raise ValueError(f'{key} must be nonempty text')
     if entry['action'] == 'preferred' and not entry.get('preferred'):
-        raise ValueError('preferred action requires a preferred term')
+        raise ValueError('preferred action requires a preferred term: For a dictionary entry with action="preferred", '
+                         'set preferred to a nonempty replacement term.')
     if entry.get('kind', 'ordinary') not in PROTECTED_TERMS | {'ordinary', 'technical'}:
-        raise ValueError('unknown term kind')
+        raise ValueError("unknown term kind: Set the entry's kind to ordinary, technical, estimand, "
+                         "variable, institution or source.")
     for key in ('genres', 'fields', 'readers'):
         if key in entry and (not isinstance(entry[key], list) or not entry[key]
                              or not all(isinstance(x, str) and x.strip() for x in entry[key])):
@@ -1137,13 +1141,15 @@ def resolve(root, explicit=None):
     source = None
     try:
         if not root.is_dir():
-            raise ValueError('project root is not a directory')
+            raise ValueError('project root is not a directory: Set --root to an existing project directory.')
         target = path.resolve(strict=False)
         if not target.is_relative_to(root):
-            raise ValueError('project dictionary escapes its root')
+            raise ValueError('project dictionary escapes its root: Set --lexicon to a JSON file whose resolved path '
+                             'is inside the --root project.')
         if any(part.startswith('.') or re.search(r'(?:^|[-_.])(?:credentials?|secrets?|tokens?|keys?)(?:$|[-_.])', part, re.I)
                for part in target.relative_to(root).parts):
-            raise ValueError('project dictionary is a hidden or credential path')
+            raise ValueError('project dictionary is a hidden or credential path: Set --lexicon to a regular JSON file '
+                             'inside --root under a nonhidden, noncredential path.')
         if explicit is not None or path.exists() or path.is_symlink():
             source = str(path)
             if target.suffix.lower() != '.json' or not target.is_file():
@@ -1160,7 +1166,8 @@ def resolve(root, explicit=None):
             label = data['version']
             if 'project_root' in data and (not isinstance(data['project_root'], str)
                                            or (root / data['project_root']).resolve() != root):
-                raise ValueError('project_root differs from the selected project')
+                raise ValueError('project_root differs from the selected project: Set project_root in the lexicon JSON '
+                                 'to "." or a path that resolves to the directory passed as --root.')
             rows = data.get('entries')
             if not isinstance(rows, list) or len(rows) > MAX_LEXICON_ENTRIES:
                 raise ValueError(f'entries must be a list of at most {MAX_LEXICON_ENTRIES} objects')
@@ -1178,14 +1185,17 @@ def resolve(root, explicit=None):
                     if isinstance(row, dict) and 'pattern' in row:
                         regex_count += 1
                         if regex_count > MAX_LEXICON_REGEX:
-                            raise ValueError(f'at most {MAX_LEXICON_REGEX} regex entries are permitted')
+                            raise ValueError(f'at most {MAX_LEXICON_REGEX} regex entries are permitted: Keep at most '
+                                             f'{MAX_LEXICON_REGEX} entries with a pattern in the lexicon JSON; '
+                                             'use term entries for literal matches.')
                     entry = _validate_project_entry(row)
                     if entry_id in ids:
                         if entry == ids[entry_id]:
                             diagnostics.append(_lexicon_diagnostic(path, 'duplicate', 'identical entry ignored', number,
                                                                    severity='warning', line=line, rule_id=entry_id))
                             continue
-                        raise ValueError('conflicting duplicate id')
+                        raise ValueError('conflicting duplicate id: Give each distinct entry in the lexicon JSON a unique id; '
+                                         'use an identical entry only for an identical definition.')
                     scope = (entry.get('term', entry.get('pattern')).casefold(), fields_key(entry))
                     previous = scopes.get(scope, [])
                     if any((other.get('definition_ref') != entry.get('definition_ref')
@@ -1265,7 +1275,8 @@ def project_candidates(source, policy, project, *, spans=None, genre=None, profi
     """
     spans = protected_spans(source, policy) if spans is None else spans
     if view is not None and view.source != source:
-        raise ValueError('project vocabulary source view mismatch')
+        raise ValueError('project vocabulary source view mismatch: Use the same manuscript source for source and '
+                         'view.source in project_candidates; recreate the SourceView from that source.')
 
     def term_positions(entry):
         positions = set(_term_matches(entry, source))
@@ -1294,7 +1305,10 @@ def project_candidates(source, policy, project, *, spans=None, genre=None, profi
             preferred = _span_index(term_positions({'term': entry['preferred']})) if entry.get('preferred') else ([], [])
         except TimeoutError:
             diagnostics.append(_lexicon_diagnostic(entry['dictionary_source'], 'regex_timeout',
-                                                   'project regex exceeded its scan deadline', entry['entry_number'],
+                                                   'project regex exceeded its scan deadline: '
+                                                   f"Simplify the pattern of lexicon entry {entry['id']} in "
+                                                   f"{entry['dictionary_source']} to a regex that scans within "
+                                                   f'{LEXICON_TIMEOUT:.2f} seconds.', entry['entry_number'],
                                                    line=entry['line'], rule_id=entry['id']))
             continue
         eligible = []
@@ -1363,7 +1377,10 @@ def propose_lexicon_entry(comment, *, approved=False, consent=False):
     """Return a validated proposal from an adopted comment; never write a dictionary."""
     if (not approved or not consent or not isinstance(comment, dict) or comment.get('decision') != 'adopted'
             or not isinstance(comment.get('evidence'), str) or not comment['evidence'].strip()):
-        raise ValueError('adopted comment, evidence and explicit approval and consent required')
+        raise ValueError('adopted comment, evidence and explicit approval and consent required: Supply a comment object '
+                         'with decision="adopted", nonempty evidence text and a valid entry; call '
+                         'propose_lexicon_entry with approved=True and consent=True after obtaining explicit '
+                         'approval and consent.')
     return dict(_validate_project_entry(comment.get('entry')), source=comment['evidence'])
 
 
@@ -2149,7 +2166,10 @@ def python_undefined(source, path, tree):
                                  'json', '--stdin-filename', str(path), '-'],
                                 input=source, text=True, capture_output=True)
         if result.returncode not in (0, 1):
-            raise ValueError(result.stderr.strip())
+            raise ValueError(f'ruff failed to check Python file {path}: {result.stderr.strip()}. '
+                             'Run ruff check --isolated --select F821,F823 --output-format json '
+                             f'{path} using the project\'s installed ruff; resolve the reported failure and '
+                             'repeat the slop command.')
         for hit in json.loads(result.stdout):
             yield 'py-undefined-name', hit['location']['row'], hit['message']
         return
@@ -2288,7 +2308,9 @@ def write_change(path, before, after):
             stream.close()
             temp.chmod(target.stat().st_mode & 0o777)
             if file_text(target) != before:
-                raise ValueError(f'File changed during slop scan: {path}')
+                raise ValueError(f'File changed during slop scan: {path} changed since the scan. Read its current contents, '
+                                 f'reconcile concurrent edits, and rerun python3 harness/slop.py fix {path} '
+                                 '(with --inspect if originally requested).')
             os.replace(temp, target)
         finally:
             temp.unlink(missing_ok=True)
@@ -2671,7 +2693,8 @@ def structural_genre(view, genre, selection):
     if selection is not None:
         selected = selection.get('genre')
         if explicit is not None and genres.canonical_genre(explicit) != selected:
-            raise ValueError('structure genre conflicts with selected template')
+            raise ValueError(f"structure genre conflicts with selected template: Set --genre to the selected template's "
+                             f"canonical genre ({selected}) or select the matching template.")
         return genres.identify_genre(selected, manuscript=view.source)
     if explicit is not None and genres.canonical_genre(explicit) not in genres.registry()['genres']:
         # Legacy review accepted free-text genres. Do not infer a paper from one.
@@ -3583,7 +3606,9 @@ def _review_resolve(path, *, strict=True):
         return Path(path).resolve(strict=strict)
     except RuntimeError as error:
         # Path.resolve can report a symlink cycle as RuntimeError on older Python.
-        raise ValueError('cannot resolve review input path') from error
+        raise ValueError('cannot resolve review input path: Supply a resolvable manuscript path in the FILE or '
+                         '--root/--library argument; replace broken or cyclic symlinks with the corresponding '
+                         'existing target path.') from error
 
 
 def review_input_path(name, root, libraries=()):
@@ -3591,7 +3616,8 @@ def review_input_path(name, root, libraries=()):
     from pathlib import PureWindowsPath
     windows = PureWindowsPath(name)
     if windows.drive and (os.name != 'nt' or not windows.is_absolute()):
-        raise ValueError('ambiguous drive-relative or foreign input path')
+        raise ValueError('ambiguous drive-relative or foreign input path: Pass FILE as a project-relative path '
+                         'or an absolute path on the current host (on Windows, an absolute drive path).')
     path = Path(name)
     if path.suffix.lower() not in PROSE:
         raise ValueError('review requires a Markdown, Quarto, TeX or text manuscript')
@@ -3608,7 +3634,9 @@ def review_input_path(name, root, libraries=()):
                    for part in parts)
 
     if target.suffix.lower() not in PROSE or not safe_parts((target.name,)):
-        raise ValueError('review input is not an authorized manuscript')
+        raise ValueError('review input is not an authorized manuscript: Pass FILE as an existing .md, .qmd, .tex or '
+                         '.txt manuscript in an authorized work/data or --library directory, with a nonhidden, '
+                         'nonconfiguration basename.')
     # Implicit work/data roots cannot silently redirect outside the project.
     for base in permitted:
         base = Path(base).absolute()
@@ -3626,7 +3654,9 @@ def review_input_path(name, root, libraries=()):
             if not target.is_file():
                 raise ValueError('review input is not a regular file')
             return target
-    raise ValueError('review input outside authorized manuscripts or in a hidden/settings path')
+    raise ValueError("review input outside authorized manuscripts or in a hidden/settings path: Pass FILE in the "
+                     "selected project's work/ or data/ directory, or in an explicitly authorized --library; both "
+                     "the path and its resolved target must remain in that directory and avoid hidden or configuration paths.")
 
 
 SEVERITY_ORDER = {'error': 0, 'warn': 1, 'info': 2}
@@ -3832,7 +3862,8 @@ def run_review(args):
         if path is None:
             raw = sys.stdin.buffer.read(scanner.MAX_BYTES + 1)
             if len(raw) > scanner.MAX_BYTES:
-                raise ValueError('review input too large')
+                raise ValueError('review input too large: Keep the UTF-8 manuscript supplied as FILE=- at or below '
+                                 '16 MiB; pass smaller manuscript inputs separately.')
             name = 'stdin' + args.stdin_suffix
         else:
             raw = scanner.regular_bytes(path)
@@ -3900,7 +3931,8 @@ def main(argv=None):
             args.files = [Path(stdin_file.name) if path == Path('-') else path for path in args.files]
         for path in args.files:
             if path.suffix.lower() not in PROSE | CODE.keys():
-                raise ValueError(f'Unsupported slop file type: {path}')
+                raise ValueError(f'Unsupported slop file type: {path}. Pass FILE with .md, .tex, .qmd, .txt, .py, .r or '
+                                 '.sql extension; use - for Markdown stdin with count.')
         if args.command == 'count':
             report = count(args.files)
             if args.hits or args.advice:

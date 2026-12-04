@@ -24,14 +24,16 @@ def unique_object(pairs):
     result = {}
     for key, value in pairs:
         if key in result:
-            raise ValueError(f'Duplicate route key: {key}')
+            raise ValueError(f'Duplicate route key: {key}'
+                             f'. In the registry JSON file being loaded, define the key {key} exactly once per object; consolidate repeated entries.')
         result[key] = value
     return result
 
 
 def relative(value):
     if not isinstance(value, str) or not value or any(ord(c) < 32 for c in value) or '\\' in value or Path(value).is_absolute() or any(p in ('', '.', '..') for p in value.split('/')):
-        raise ValueError(f'Unsafe route path: {value}')
+        raise ValueError(f'Unsafe route path: {value}'
+                         '. Set the resource path to a nonempty relative path using / separators and no empty, dot, parent, backslash or control-character components.')
     return value
 
 
@@ -56,22 +58,27 @@ def load_routes(root, layout='source'):
         relative(resource['source_path'])
         deployed = relative(resource['deployment_path'])
         if deployed.casefold() in deployments:
-            raise ValueError(f'Duplicate deployment path: {deployed}')
+            raise ValueError(f'Duplicate deployment path: {deployed}'
+                             '. Set registry/placements.json resources.*.deployment_path to a case-insensitively unique deployed path.')
         deployments.add(deployed.casefold())
         name = relative(resource['export_alias'])
         if '/' in name or name.casefold() in aliases:
-            raise ValueError(f'Duplicate or non-flat export alias: {name}')
+            raise ValueError(f'Duplicate or non-flat export alias: {name}'
+                             '. Set registry/placements.json resources.*.export_alias to a case-insensitively unique single filename without /.')
         aliases.add(name.casefold())
     for operation in routes['operations']:
         conditional = [r['resource_id'] for r in operation.get('conditional_resources', [])]
         if set(conditional) - resources.keys():
-            raise ValueError('Operation refers to an unknown resource')
+            raise ValueError('Operation refers to an unknown resource'
+                             '. Set registry/operations.json operations[].conditional_resources[].resource_id to an ID declared in registry/resources.json resources.')
     registry = routes['condition_definitions']
     for obj in [*routes['operations'], routes.get('placements', {})]:
         if set(obj.get('conditions', [])) - registry.keys():
-            raise ValueError('Unknown condition ID in operation')
+            raise ValueError('Unknown condition ID in operation'
+                             '. Set registry/operations.json operations[].conditions or registry/placements.json conditions to IDs declared in registry/operations.json conditions.')
     if set(routes['placements'].get('resource_sections', {})) - resources.keys():
-        raise ValueError('Unknown selected resource')
+        raise ValueError('Unknown selected resource'
+                         '. In registry/placements.json resource_sections, use only keys declared in registry/resources.json resources.')
     return routes
 
 
@@ -80,7 +87,8 @@ def resource_path(root, resource, layout='source'):
     root = Path(root).resolve()
     path = root / relative(resource[key])
     if path.is_symlink() or any(p.is_symlink() for p in path.parents if p != root and p.is_relative_to(root)) or not path.resolve().is_relative_to(root):
-        raise ValueError(f'Refuse symlink or escaping resource: {resource[key]}')
+        raise ValueError(f'Refuse symlink or escaping resource: {resource[key]}'
+                         f'. Set {key} to a real resource path inside the selected --root; the path and its components must be free of symbolic links.')
     return path
 
 
@@ -88,10 +96,12 @@ def merge_selection(target, additions):
     """Union declarative selections; an empty section list adds no body."""
     for rid, selection in additions.items():
         if not isinstance(selection, dict) or set(selection) - {'sections', 'whole_resource'}:
-            raise ValueError(f'Invalid resource selection: {rid}')
+            raise ValueError(f'Invalid resource selection: {rid}'
+                             f'. For resource {rid}, use a JSON selection object containing only sections and/or whole_resource.')
         sections = selection.get('sections', [])
         if not isinstance(sections, list) or any(not isinstance(s, str) or not s for s in sections):
-            raise ValueError(f'Invalid sections: {rid}')
+            raise ValueError(f'Invalid sections: {rid}'
+                             f'. Set the resource selection for {rid}.sections to a JSON array of nonempty heading strings.')
         if selection.get('whole_resource'):
             target[rid] = {'whole_resource': True}
         elif sections and not target.get(rid, {}).get('whole_resource'):
@@ -178,20 +188,24 @@ def resolve_operation(routes, selector, mode=None, *, user_profile=None, project
         elif metadata:
             selector = metadata.get('skill_id', metadata.get('operation', selector))
             if mode and metadata.get('mode') and mode != metadata['mode']:
-                raise ValueError('Alias mode conflicts with explicit mode')
+                raise ValueError('Alias mode conflicts with explicit mode'
+                                 f". For the operation alias {requested}, omit --mode or set it to {metadata['mode']}.")
             mode = mode or metadata.get('mode')
         candidates = [r for r in routes['operations'] if selector in (r['skill_id'], r['operation'], r.get('id')) and (mode is None or r['mode'] == mode)]
         if not candidates:
-            raise ValueError(f'Unknown operation or mode: {selector}:{mode}')
+            raise ValueError(f'Unknown operation or mode: {selector}:{mode}'
+                             '. Run python3 scripts/route_registry.py index to list registered operations; pass a listed operation ID and its matching --mode.')
         if len(candidates) > 1:
             candidates = [r for r in candidates if r.get('default', False)]
             if len(candidates) != 1:
-                raise ValueError(f'Specify --mode for {selector}')
+                raise ValueError(f'Specify --mode for {selector}'
+                                 f'. Run python3 scripts/route_registry.py index to list the modes registered for {selector}; rerun the operation with --mode MODE using one listed mode.')
         result = dict(candidates[0])
     pending = list(result.get('required_rules', []))
     for cid in conditions:
         if cid not in routes['condition_definitions']:
-            raise ValueError('Unknown condition: ' + cid)
+            raise ValueError('Unknown condition: ' + cid +
+                             f'. Set --condition to an ID listed by python3 scripts/route_registry.py index --operation {requested}.')
         allowed = routes['condition_definitions'][cid].get('applies_to', '*')
         if allowed != '*' and result.get('id') not in allowed:
             raise ValueError('Condition ' + cid + ' applies to: ' + ', '.join(allowed))
@@ -219,7 +233,8 @@ def resolve_operation(routes, selector, mode=None, *, user_profile=None, project
         resource = routes['resources'][profile]
         source = Path(resource['source_path'])
         if resource.get('resource_kind') != 'profile' and not (source.parts[0] == 'profiles' and source.name == 'PROFILE.md'):
-            raise ValueError('Selected resource is not a writing profile: ' + profile)
+            raise ValueError('Selected resource is not a writing profile: ' + profile +
+                             '. Set --user-profile or --project-profile to a registered profile resource (resource_kind=profile or profiles/.../PROFILE.md) or a local profile file.')
         profile_rules = [rule_id for rule_id, rule in routes['rules'].items()
                          if rule['resource_id'] == profile
                          and routes['sections'][profile][rule['section_id']].get('whole_resource')]
@@ -249,7 +264,8 @@ def select_reading_sections(routes, manifest, stage, role=None, reader_id=None, 
     """
     stages = routes.get('reading_stages', {})
     if stage not in stages:
-        raise ValueError('Unknown reading stage: ' + str(stage))
+        raise ValueError('Unknown reading stage: ' + str(stage) +
+                         '. Set --stage to entry, contract, compose, review or finalize as registered in registry/resources.json reading_stages.')
     adopted = manifest.get('resource_sections', {})
     selected = {}
     for rid, ids in stages[stage].items():
@@ -274,7 +290,8 @@ def select_reading_sections(routes, manifest, stage, role=None, reader_id=None, 
         for sid in dict.fromkeys(ids):
             locator = routes['sections'][rid].get(sid)
             if locator is None:
-                raise ValueError('Unknown reading section: ' + rid + '/' + sid)
+                raise ValueError('Unknown reading section: ' + rid + '/' + sid +
+                                 f'. In registry/resources.json reading_stages.{stage}.{rid}, use a section ID declared in sections.{rid}.')
             if not scope.get('whole_resource') and locator.get('heading') not in scope.get('sections', []):
                 continue
             result.append({'resource_id': rid, 'section_id': sid,
@@ -496,7 +513,8 @@ def resource_index(routes, resource_id):
     """Locate independently selectable bodies from their canonical rule edges."""
     resource = routes['resources'].get(resource_id)
     if resource is None:
-        raise ValueError('Unknown resource: ' + resource_id)
+        raise ValueError('Unknown resource: ' + resource_id +
+                         '. Run python3 scripts/route_registry.py index; set --resource to a registered resource ID from registry/resources.json resources.')
     rules = resource.get('reading_index') or [key for key, value in routes['rules'].items()
                                              if value['resource_id'] == resource_id]
     parent = posixpath.dirname(resource['source_path'])
@@ -539,7 +557,8 @@ def extract_sections(text, selection, resource):
     for section in selection.get('sections', []):
         matches = [h for h in headings if section in (h['title'], h['id'], '#' + h['id'])]
         if len(matches) != 1:
-            raise ValueError(f'Missing or ambiguous section: {resource} / {section}')
+            raise ValueError(f'Missing or ambiguous section: {resource} / {section}'
+                             f'. In the selection for {resource}, set sections to exact Markdown headings or heading IDs that occur once in the source; correct {section}.')
         included.update(range(matches[0]['start'], matches[0]['end']))
     return ''.join(line for i, line in enumerate(lines) if i in included)
 
@@ -560,7 +579,8 @@ def read_selected(routes, root, selector, *, layout='source', mode=None, conditi
         raise ValueError('Seen bodies require complete lowercase SHA-256 identities')
     unknown = set(conditions) - routes['condition_definitions'].keys()
     if unknown:
-        raise ValueError('Unknown condition: ' + ', '.join(sorted(unknown)))
+        raise ValueError('Unknown condition: ' + ', '.join(sorted(unknown)) +
+                         f'. Run python3 scripts/route_registry.py index --operation {selector} and use its registered IDs for --condition.')
     custom_profile = None
     kernel_omitted = False
     if selector in routes['rules']:
@@ -602,7 +622,8 @@ def read_selected(routes, root, selector, *, layout='source', mode=None, conditi
     for rid, scope in selection.items():
         path = resource_path(root, routes['resources'][rid], layout)
         if outlet_resource(path.resolve()):
-            raise ValueError('An outlet list cannot be a stage resource')
+            raise ValueError('An outlet list cannot be a stage resource'
+                             f'. In registry/operations.json, registry/resources.json and registry/placements.json, select a stage resource whose source_path/deployment_path is outside .agents/outlet/; invalid resource: {rid} ({path}).')
         raw = path.read_bytes()
         bodies[rid] = raw.decode('utf-8')
         sources.append({'resource_id': rid, 'path': str(path),
@@ -612,7 +633,8 @@ def read_selected(routes, root, selector, *, layout='source', mode=None, conditi
         raw = custom_profile.read_bytes()
         bodies['selected-profile'] = raw.decode('utf-8')
         if not bodies['selected-profile'].strip():
-            raise ValueError('Selected profile is empty: ' + str(custom_profile))
+            raise ValueError('Selected profile is empty: ' + str(custom_profile) +
+                             f'. Populate the profile file {custom_profile} with non-whitespace text, or set --user-profile/--project-profile to a nonempty existing profile.')
         sources.append({'resource_id': 'selected-profile', 'path': str(custom_profile),
                         'sha256': hashlib.sha256(raw).hexdigest(),
                         'selection': {'whole_resource': True}})
@@ -676,7 +698,8 @@ def read_selected(routes, root, selector, *, layout='source', mode=None, conditi
     if expected_hash is not None and content_hash != expected_hash:
         raise ValueError('The selected body has changed. Start again at offset 0.')
     if offset > len(text):
-        raise ValueError('Retrieval offset exceeds the selected body')
+        raise ValueError('Retrieval offset exceeds the selected body'
+                         ". Set --offset to the previous page's next_offset or restart with --offset 0 and omit --content-sha256.")
     end = min(offset + limit, len(text))
     if compact:
         return {'content_sha256': content_hash,
@@ -750,7 +773,8 @@ def _read_registry_json(root, path):
 def _read_registry(root, path):
     obj = _read_registry_json(root, path)
     if type(obj.get('schema_version')) is not int or obj['schema_version'] not in (2, 3):
-        raise ValueError(f'Unsupported registry schema_version: {path}')
+        raise ValueError(f'Unsupported registry schema_version: {path}'
+                         f'. Use an integer schema_version of 2 or 3 in {path}.')
     return obj
 
 
@@ -759,7 +783,8 @@ def _read_genre_registry(root, layout):
     path = prefix + 'registry/genre_structures.json'
     obj = _read_registry_json(root, path)
     if obj.get('schema') != 'ers-genre-structures-v1':
-        raise ValueError(f'Unsupported genre registry schema: {path}')
+        raise ValueError(f'Unsupported genre registry schema: {path}'
+                         f'. Set schema in {path} to "ers-genre-structures-v1".')
     return obj
 
 
@@ -767,11 +792,13 @@ def rule_selection(routes, rule_id, origin='registry'):
     """Translate a permanent ID through a separately editable source locator."""
     rule = routes['rules'].get(rule_id)
     if rule is None:
-        raise ValueError(f'Missing required rule {rule_id}; operation {origin}')
+        raise ValueError(f'Missing required rule {rule_id}; operation {origin}'
+                         f'. Declare required rule ID {rule_id} in registry/resources.json rules with its resource_id and section_id; referenced by {origin}.')
     rid, sid = rule['resource_id'], rule['section_id']
     locator = routes['sections'].get(rid, {}).get(sid)
     if rid not in routes['resources'] or locator is None:
-        raise ValueError(f'Missing required rule {rule_id} source section {rid}/{sid}; operation {origin}')
+        raise ValueError(f'Missing required rule {rule_id} source section {rid}/{sid}; operation {origin}'
+                         f'. In registry/resources.json, register resource {rid} and section {sid} for rules.{rule_id}.resource_id/section_id; referenced by {origin}.')
     return {rid: {'whole_resource': True} if locator.get('whole_resource') else {'sections': [locator['heading']]}}
 
 
@@ -1071,14 +1098,18 @@ def validate_rule_bodies(routes, rule_ids, read_resource, origin='registry'):
                 continue
             if rid not in cache:
                 if not isinstance(text, str) or not text.strip():
-                    raise ValueError('empty resource body')
+                    raise ValueError('empty resource body'
+                                     f'. Populate source resource {path} with a nonempty text body.')
                 if any(ord(char) < 32 and char not in '\t\n\r\f' or ord(char) == 127 for char in text):
-                    raise ValueError('unsupported control character in text resource')
+                    raise ValueError('unsupported control character in text resource'
+                                     f'. Remove control characters from resource file {path}; tabs, LF, CR and form feed are accepted.')
                 suffix = Path(path).suffix.lower()
                 if suffix == '.py' and not ast.parse(text).body:
-                    raise ValueError('empty Python body')
+                    raise ValueError('empty Python body'
+                                     f'. Populate Python resource {path} with at least one syntactically valid Python statement.')
                 if suffix == '.json' and not json.loads(text, object_pairs_hook=unique_object):
-                    raise ValueError('empty JSON body')
+                    raise ValueError('empty JSON body'
+                                     f'. Populate JSON resource {path} with a valid nonempty JSON value.')
                 if suffix == '.md':
                     text = re.sub(r'<!-- BEGIN GENERATED[^>]*-->.*?<!-- END GENERATED[^>]*-->', '', text, flags=re.S)
                     lines, headings = markdown_sections(text)
@@ -1096,11 +1127,13 @@ def validate_rule_bodies(routes, rule_ids, read_resource, origin='registry'):
                            sum(section['heading'] in (h['title'], h['id'], '#' + h['id'])
                                for h in headings) != 1]
                 if missing:
-                    raise ValueError('whole resource lacks registered sections: ' + ', '.join(missing))
+                    raise ValueError('whole resource lacks registered sections: ' + ', '.join(missing) +
+                                     f'. In Markdown source {path}, restore exactly one heading matching each registered section listed above, using its heading or heading ID from registry/resources.json.')
             if not locator.get('whole_resource'):
                 matches = [h for h in headings if needed in (h['title'], h['id'], '#' + h['id'])]
                 if len(matches) != 1:
-                    raise ValueError('missing or ambiguous section')
+                    raise ValueError('missing or ambiguous section'
+                                     f'. In Markdown source {path}, include exactly one heading matching section {needed} registered for resource {rid}.')
                 heading = matches[0]
                 text = ''.join(lines[heading['start']:heading['end']])
             # Ignore headings, front matter, and comments as proof of a body.
@@ -1153,11 +1186,13 @@ def validate_rule_bodies(routes, rule_ids, read_resource, origin='registry'):
                     content.append(prose)
             if not any(not char.isspace() and unicodedata.category(char) not in {'Cc', 'Cf', 'Cs', 'Mn', 'Me'}
                        for char in ''.join(content)):
-                raise ValueError('section has no non-generated body')
+                raise ValueError('section has no non-generated body'
+                                 f'. Populate section {needed} in source {path} with nonempty substantive text or code outside headings, comments and generated blocks.')
             verified.add((rid, sid))
             VALIDATED_BODIES.add(memo_key)
         except (OSError, ValueError, SyntaxError, UnicodeError, KeyError) as error:
-            raise ValueError(f'Missing required rule {rule_id}; required section {needed}; operation {origin}; source {path}: {error}') from error
+            raise ValueError(f'Missing required rule {rule_id}; required section {needed}; operation {origin}; source {path}: {error}'
+                             f'. Restore the required rule {rule_id} in source {path}, section {needed}, for operation {origin}; correct the reported source error.') from error
 
 
 def required_closure(routes, rule_ids, conditions=(), origin='registry'):
@@ -1195,7 +1230,8 @@ def load_registry(root, layout='source'):
     op_data, resource_data, placement_data = [_read_registry(root, prefix + n) for n in names]
     resources = {}
     if set(resource_data['resources']) != set(placement_data['resources']):
-        raise ValueError('Resource and placement IDs differ')
+        raise ValueError('Resource and placement IDs differ'
+                         '. In registry/resources.json resources and registry/placements.json resources, use identical sets of resource IDs; add the missing matching records.')
     for rid, resource in resource_data['resources'].items():
         resources[rid] = {**resource, **placement_data['resources'][rid]}
     routes = {'schema_version': op_data['schema_version'], 'resources': resources,
@@ -1213,64 +1249,77 @@ def load_registry(root, layout='source'):
         resources[p['resource_id']] for p in placement_data.get('policy_pointers', [])]
     for key, rule in routes['rules'].items():
         if not isinstance(rule.get('requires', []), list):
-            raise ValueError('Invalid required rule: ' + key)
+            raise ValueError('Invalid required rule: ' + key +
+                             f'. Set registry/resources.json rules.{key}.requires to a JSON array of registered rule IDs.')
         rule_selection(routes, key)
     for stage, reading in routes['reading_stages'].items():
         if stage not in READING_STAGES or not isinstance(reading, dict):
-            raise ValueError('Invalid reading stage: ' + str(stage))
+            raise ValueError('Invalid reading stage: ' + str(stage) +
+                             '. In registry/resources.json reading_stages, use keys entry, contract, compose, review or finalize, each with a JSON object mapping resource IDs to section IDs.')
         for rid, ids in reading.items():
             if (rid not in resources or not isinstance(ids, list) or not ids
                     or any(not isinstance(sid, str) for sid in ids)
                     or len(ids) != len(set(ids)) or any(sid not in routes['sections'][rid] for sid in ids)):
-                raise ValueError('Invalid reading sections: ' + str(rid))
+                raise ValueError('Invalid reading sections: ' + str(rid) +
+                                 f'. Set registry/resources.json reading_stages.{stage}.{rid} to a nonempty array of unique registered section ID strings for resource {rid}.')
     for rule_id, rule in routes['rules'].items():
         rid, sid = rule['resource_id'], rule['section_id']
         if not resources[rid]['source_path'].endswith('.md'):
             continue
         assigned = [mapping[rid] for mapping in routes['reading_stages'].values() if rid in mapping]
         if not assigned or sid != 'all' and not any(sid in ids or 'all' in ids for ids in assigned):
-            raise ValueError('Required rule has no declared reading stage: ' + rule_id)
+            raise ValueError('Required rule has no declared reading stage: ' + rule_id +
+                             f'. In registry/resources.json reading_stages, assign {rid}/{sid} (rule {rule_id}) to at least one declared reading stage.')
     for cid, definition in routes['condition_definitions'].items():
         knowledge = definition.get('knowledge', [])
         if (not isinstance(knowledge, list) or any(not isinstance(kid, str)
                 or not re.fullmatch(r'(?:MC-[A-Za-z0-9][A-Za-z0-9_-]*|[A-Z]+-[0-9]{2})', kid)
                 for kid in knowledge) or len(knowledge) != len(set(knowledge))):
-            raise ValueError('Invalid condition knowledge IDs: ' + cid)
+            raise ValueError('Invalid condition knowledge IDs: ' + cid +
+                             f'. Set registry/operations.json conditions.{cid}.knowledge to a JSON array of unique IDs in MC-name or UPPERCASE-00 format.')
         if routes['schema_version'] >= 3:
             allowed = definition.get('applies_to')
             operation_ids = {op['id'] for op in op_data['operations']}
             if allowed != '*' and (not isinstance(allowed, list) or not allowed
                     or any(not isinstance(op, str) for op in allowed)
                     or len(allowed) != len(set(allowed)) or set(allowed) - operation_ids):
-                raise ValueError('Invalid condition applies_to: ' + cid)
+                raise ValueError('Invalid condition applies_to: ' + cid +
+                                 f'. Set registry/operations.json conditions.{cid}.applies_to to "*" or a nonempty JSON array of unique operation IDs declared in operations.')
         ids = definition.get('required_rules', [])
         example_ids = definition.get('optional_examples', [])
         if not ids and not example_ids:
-            raise ValueError('Condition adds no body: ' + cid)
+            raise ValueError('Condition adds no body: ' + cid +
+                             f'. For registry/operations.json conditions.{cid}, specify at least one registered ID in required_rules or optional_examples.')
         for rule_id in ids:
             rule_selection(routes, rule_id, 'condition ' + cid)
         if 'uses_profile' in definition and type(definition['uses_profile']) is not bool:
-            raise ValueError('Invalid condition profile flag: ' + cid)
+            raise ValueError('Invalid condition profile flag: ' + cid +
+                             f'. Set registry/operations.json conditions.{cid}.uses_profile to JSON true or false.')
         for eid in example_ids:
             example = routes['examples'].get(eid)
             if not example:
-                raise ValueError('Unknown optional example: ' + eid)
+                raise ValueError('Unknown optional example: ' + eid +
+                                 f'. In registry/operations.json conditions.{cid}.optional_examples, use IDs declared in registry/resources.json examples.')
     seen = set()
     for op in op_data['operations']:
         required_fields = {'id', 'owner_skill', 'mode', 'trigger', 'required_rules'}
         if required_fields - op.keys() or op['id'] in seen:
-            raise ValueError('Invalid or duplicate operation: ' + str(op.get('id')))
+            raise ValueError('Invalid or duplicate operation: ' + str(op.get('id')) +
+                             '. In registry/operations.json operations[], give each operation a unique id and supply owner_skill, mode, trigger and required_rules.')
         if any(type(op[key]) is not bool for key in ('uses_profile', 'explicit_profile_allowed') if key in op):
-            raise ValueError('Invalid operation profile flag: ' + op['id'])
+            raise ValueError('Invalid operation profile flag: ' + op['id'] +
+                             f". Set registry/operations.json operation {op['id']} fields uses_profile and explicit_profile_allowed, when present, to JSON true or false.")
         purposes = op.get('purpose_conditions', [])
         if (not isinstance(purposes, list) or any(not isinstance(cid, str) for cid in purposes)
                 or len(purposes) != len(set(purposes))
                 or set(purposes) - routes['condition_definitions'].keys()):
-            raise ValueError('Invalid purpose conditions: ' + op['id'])
+            raise ValueError('Invalid purpose conditions: ' + op['id'] +
+                             f". Set registry/operations.json operation {op['id']}.purpose_conditions to a JSON array of unique registered condition ID strings.")
         for cid in purposes:
             allowed = routes['condition_definitions'][cid].get('applies_to', '*')
             if allowed != '*' and op['id'] not in allowed:
-                raise ValueError('Purpose condition excludes its operation: ' + cid)
+                raise ValueError('Purpose condition excludes its operation: ' + cid +
+                                 f". For operation {op['id']} in registry/operations.json, use purpose_conditions whose applies_to includes this operation or is \"*\"; incompatible condition: {cid}.")
         seen.add(op['id'])
         active_rules, selection = required_closure(routes, op['required_rules'], origin=op['id'])
         routes['operations'].append({**op, 'skill_id': op['owner_skill'], 'operation': op['mode'],
@@ -1278,14 +1327,16 @@ def load_registry(root, layout='source'):
             'required_resources': list(selection), 'resource_sections': selection})
     for alias, definition in routes['aliases'].items():
         if definition.get('operation_id') and definition['operation_id'] not in seen:
-            raise ValueError('Unknown alias target: ' + alias)
+            raise ValueError('Unknown alias target: ' + alias +
+                             f'. Set registry/operations.json aliases.{alias}.operation_id to a declared operations[].id.')
     # Validate unused dependency definitions too, after operation errors can name their owner.
     for key, rule in routes['rules'].items():
         for dep in rule.get('requires', []):
             rule_selection(routes, dep, key)
         for edge in rule.get('conditional_requires', []):
             if edge['when'] not in routes['condition_definitions']:
-                raise ValueError('Unknown required-rule condition: ' + edge['when'])
+                raise ValueError('Unknown required-rule condition: ' + edge['when'] +
+                                 f'. Set registry/resources.json rules.{key}.conditional_requires[].when to a condition ID declared in registry/operations.json conditions.')
             for dep in edge['required_rules']:
                 rule_selection(routes, dep, key)
     return routes
@@ -1353,7 +1404,8 @@ def optional_reference(resources, title):
                     matches.append((rid, title[len(prefix):]))
                     break
     if len(matches) != 1:
-        raise ValueError('Unregistered or ambiguous optional reference: ' + str(title))
+        raise ValueError('Unregistered or ambiguous optional reference: ' + str(title) +
+                         f'. Set the optional-input heading {title} to one unique registered resource ID, its heading ID, or resource-ID--section form.')
     return matches[0]
 
 
@@ -1371,7 +1423,8 @@ def transform_entry_references(routes, resource_id, text):
             return link
         target = posixpath.normpath(posixpath.join(parent, unquote(parts.path)))
         if target not in aliases:
-            raise ValueError('Unregistered entry reference: ' + resource_id + ': ' + link)
+            raise ValueError('Unregistered entry reference: ' + resource_id + ': ' + link +
+                             f'. In entry resource {resource_id}, change the relative Markdown link {link} to a source_path declared in registry/resources.json resources and preserve its fragment.')
         return urlunsplit(('', '', posixpath.relpath(target, parent), parts.query, parts.fragment))
     return rewrite_markdown(text, destination)
 
@@ -1392,7 +1445,8 @@ def public_codex_role(text):
     current.pop('model', None)
     updated = preamble + tables
     if tomllib.loads(updated) != current:
-        raise ValueError('Codex model removal changed unrelated settings')
+        raise ValueError('Codex model removal changed unrelated settings'
+                         '. Correct the source Codex role TOML file so model is a top-level key before any table; the exported TOML must preserve all other parsed settings.')
     return updated
 
 
@@ -1504,7 +1558,8 @@ def output_genre(root, layout, *, genre=None, prompt='', writing_genres=True):
                 r'スライド(?:を作|にして)|\binto a slide deck\b', prompt, re.I):
             genre = 'seminar'
     if genre != 'freeform' and genre not in data['genres'] and genre not in data.get('outlets', {}):
-        raise ValueError('Unknown genre: ' + genre)
+        raise ValueError('Unknown genre: ' + genre +
+                         '. Set --genre to freeform or an ID in registry/genre_structures.json genres or outlets.')
     return dict(genre=genre, reference=outputs.get(genre) or outputs['requested'].get(genre, ('', outputs['document']))[1])
 
 
@@ -1606,7 +1661,8 @@ def main(argv=None, *, routes=None):
         if args.session and args.offset:
             expected = page['sha256']
             if args.content_sha256 and args.content_sha256 != expected:
-                raise SystemExit('The continuation hash does not match the preceding page.')
+                raise SystemExit('The continuation hash does not match the preceding page.'
+                                 " Rerun the exact Next page command from the preceding output; set --content-sha256 to that page's content_sha256, or restart with --offset 0 and no hash.")
         result = read_selected(routes, root, args.operation, stage=stage, offset=args.offset,
                                limit=args.limit, expected_hash=expected, **options)
         result['working_directory'] = str(root.resolve())

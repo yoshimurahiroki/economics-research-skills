@@ -105,7 +105,9 @@ def _create_trigram_index(db, table, column):
     except sqlite3.OperationalError as exc:
         db.close()
         if 'no such module' in str(exc) or 'no such tokenizer' in str(exc):
-            raise SystemExit('SQLite with FTS5 and the trigram tokenizer is required.') from exc
+            raise SystemExit('SQLite with FTS5 and the trigram tokenizer is required. '
+                             'Run exemplars.py with a Python interpreter whose sqlite3 supports '
+                             "CREATE VIRTUAL TABLE ... USING fts5(..., tokenize='trigram').") from exc
         raise
 
 
@@ -343,7 +345,9 @@ def _example_names(text, lang):
     if lang == 'ja' or re.search(r'[ぁ-ヿ一-龯]', text):
         tokenizer = japanese_tokenizer()
         if tokenizer is None:
-            raise ValueError('private Japanese example registration requires SudachiPy')
+            raise ValueError('private Japanese example registration requires SudachiPy. '
+                             'For Japanese example text, install SudachiPy and its dictionary into the Python '
+                             'environment used by exemplars.py: python -m pip install sudachipy sudachidict_core.')
         names.update(m.surface() for m in tokenizer.tokenize(text)
                      if m.part_of_speech()[1] in ('固有名詞', '数詞') and m.surface() not in _ECON_TERMS)
     words = list(re.finditer(r"[A-Za-z]+(?:['’-][A-Za-z]+)*", text))
@@ -404,7 +408,11 @@ def _validate_approved_example(example, approval):
             or not _example_text(approval.get('author_id')) or approval.get('actor_id') != approval['author_id']
             or not _example_text(approval.get('comment_id'))
             or not re.fullmatch('[0-9a-f]{64}', str(approval.get('event_sha256', '')))):
-        raise ValueError('accepted own-author correction and explicit learning consent required')
+        raise ValueError('accepted own-author correction and explicit learning consent required. '
+                         'Supply the approval object from an accepted own-author correction: '
+                         "ownership='own', decision='accepted', learning_consent=true, matching nonempty "
+                         'actor_id and author_id, nonempty comment_id and the original 64-character lowercase '
+                         'hexadecimal event_sha256.')
     required = ('old_text', 'before_form', 'reason', 'field', 'genre', 'unit_id')
     if (not isinstance(example, dict) or any(not _example_text(example.get(key)) for key in required)
             or example.get('lang') not in ('ja', 'en')
@@ -413,17 +421,27 @@ def _validate_approved_example(example, approval):
             or example['old_text'] == example['new_text']
             or bool(example['new_text'].strip()) != bool(example['after_form'].strip())
             or example['before_form'] == example['after_form']):
-        raise ValueError('versioned before/after correction, forms, scope and generalization reason required')
+        raise ValueError('versioned before/after correction, forms, scope and generalization reason required. '
+                         'Supply example.old_text, before_form, reason, field, genre and unit_id as nonempty '
+                         'strings, lang as ja or en, generation as a positive integer, and new_text and '
+                         'after_form as strings; old/new and before/after must differ and both new_text and '
+                         'after_form must be nonempty after stripping whitespace or both empty after stripping '
+                         'whitespace for deletion.')
     span = example.get('span')
     if (not isinstance(span, dict) or type(span.get('start')) is not int or type(span.get('end')) is not int
             or not (0 <= span['start'] < span['end'] <= len(example['old_text']))
             or span.get('quote') != example['old_text'][span['start']:span['end']]):
-        raise ValueError('example source span does not match the frozen original')
+        raise ValueError('example source span does not match the frozen original. '
+                         'Set example.span.start and end to integer offsets satisfying '
+                         '0 <= start < end <= len(old_text), and span.quote to the exact original substring '
+                         'old_text[start:end].')
     excluded = example.get('excluded_examples')
     protected = example.get('protected_literals', [])
     if (not isinstance(excluded, list) or not excluded or not all(_example_text(x) for x in excluded)
             or not isinstance(protected, list) or not all(_example_text(x) for x in protected)):
-        raise ValueError('generalized exclusion examples and valid protected literals required')
+        raise ValueError('generalized exclusion examples and valid protected literals required. '
+                         'Set example.excluded_examples to a nonempty list of nonempty generalized example '
+                         'strings, and protected_literals (if supplied) to a list of nonempty literal strings.')
     lang = example['lang']
     # Check all source names and case variants against the short form.
     protected = set(protected) | _example_names(example['old_text'], lang) | _example_names(example['new_text'], lang)
@@ -435,15 +453,23 @@ def _validate_approved_example(example, approval):
                 or _example_names(normalized, lang)
                 or any(_example_names(slot.group()[1:-1], lang) for slot in _FORM_SLOT.finditer(normalized))
                 or any(_contains_protected(normalized, name) for name in protected)):
-            raise ValueError('reusable correction form contains a quantity, proper name or protected literal')
+            raise ValueError('reusable correction form contains a quantity, proper name or protected literal. '
+                             'Replace the named quantities, proper names, URLs, DOI strings, email addresses '
+                             'and protected_literals in example.before_form, after_form, reason and '
+                             'excluded_examples with general wording or role labels.')
         if any(original in normalized.casefold() for original in originals):
-            raise ValueError('abstract the original factual sentence into a wording form before reuse')
+            raise ValueError('abstract the original factual sentence into a wording form before reuse. '
+                             'Generalize example.before_form, after_form, reason and excluded_examples; '
+                             'remove any full verbatim factual sentence copied from old_text or new_text.')
 
 
 def _private_example_database(db):
     path = db.execute('pragma database_list').fetchone()[2]
     if not path:
-        raise ValueError('approved examples require a persistent private project library')
+        raise ValueError('approved examples require a persistent private project library. '
+                         'Supply a persistent SQLite file outside the ERS repository through --library or '
+                         'ERS_EXEMPLARS for exemplars.py, or connect(project_library_path(path)) for the db '
+                         'argument, rather than an in-memory connection.')
     project_library_path(path)
 
 
@@ -470,7 +496,9 @@ def find_approved_examples(db, *, lang, field, genre, limit=3, author_id=None):
     _private_example_database(db)
     if (lang not in ('ja', 'en') or not _example_text(field) or not _example_text(genre)
             or type(limit) is not int or limit < 1):
-        raise ValueError('language, field, genre and positive example limit required')
+        raise ValueError('language, field, genre and positive example limit required. '
+                         'Set --lang to ja or en, --field and --genre to nonempty strings, and --limit to a '
+                         'positive integer (lang, field, genre and limit in find_approved_examples).')
     where = 'lang=? and field=? and genre=?'
     params = [lang, field, genre]
     if author_id is not None:
@@ -488,7 +516,12 @@ def find_approved_examples(db, *, lang, field, genre, limit=3, author_id=None):
         form = json.loads(encoded)
         if (not isinstance(form, dict) or set(form) != {'before_form', 'after_form', 'reason', 'excluded_examples'}
                 or _example_sha256(form) != checksum):
-            raise ValueError('approved wording form record differs from its registered checksum')
+            raise ValueError('approved wording form record differs from its registered checksum. '
+                             'Restore the private --library SQLite file from its original valid registration '
+                             'or re-register the approved example through its accepted correction event in a '
+                             'private library without the damaged record; approved_examples.form must contain '
+                             'only before_form, after_form, reason and excluded_examples and match its '
+                             'original form_sha256.')
         key = _encode_example(form)
         if key not in seen:
             forms.append(form)
@@ -917,10 +950,12 @@ def cmd_add(args, db):
             files += sorted(p for p in path.rglob('*') if p.suffix.lower() in ('.pdf', '.txt', '.md', '.tex'))
         elif path.is_file():
             if path.suffix.lower() not in ('.pdf', '.txt', '.md', '.tex'):
-                raise ValueError(f'unsupported input type: {path}')
+                raise ValueError(f'unsupported input type: {path}. For exemplars.py add, replace {path} '
+                                 'with a .pdf, .txt, .md or .tex file, or a directory containing such files.')
             files.append(path)
         else:
-            raise ValueError(f'input does not exist: {path}')
+            raise ValueError(f'input does not exist: {path}. '
+                             'For exemplars.py add, pass an existing source file or directory in paths.')
     for path in files:
         digest = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
         registered = db.execute('select lang, kind, genre, units from docs where id=?', (digest,)).fetchone()
@@ -1076,7 +1111,9 @@ def cmd_passages(args, db):
                                        doc=args.doc, unit=args.unit, query=query)
         rows = candidates(selection, db)
         if args.unit is not None and not rows:
-            raise ValueError(f'No unit {args.doc}:{args.unit}.')
+            raise ValueError(f'No unit {args.doc}:{args.unit}. For passages --doc {args.doc}, supply a '
+                             'zero-based --unit from an existing passage ID; first run '
+                             f'exemplars.py passages --doc {args.doc} --query WORD to retrieve an available ID.')
         remaining = args.max_chars
         passages = []
         for doc, seq, function, section, page, text in rows:
@@ -1094,7 +1131,9 @@ def cmd_passages(args, db):
 def cmd_outline(args, db):
     rows = candidates(args, db)
     if not rows:
-        raise SystemExit('no matching passages')
+        raise SystemExit('no matching passages. Run exemplars.py list to find a registered document; '
+                         'for outline set --lang to its language and --doc to its ID, and choose matching '
+                         '--query, --function, --kind or --genre filters.')
     doc = args.doc or rows[0][0]
     function = args.function or rows[0][2]
     args.query = None
@@ -1339,7 +1378,9 @@ def cmd_style(args, db):
         rows = [row for row in rows if row['position'] == position]
     lengths = [row['length'] for row in rows]
     if not lengths:
-        raise SystemExit('no matching sentences')
+        raise SystemExit('no matching sentences. Run exemplars.py list and select a registered --doc '
+                         'and matching --lang; for style choose --query, --function, --genre, --kind and '
+                         '--position values with recorded sentences or omit those optional filters.')
     opening, ending = Counter(row['opening'] for row in rows), Counter(row['ending'] for row in rows)
     comma = Counter('、。' if '、' in row['text'] else '，．' if '，' in row['text'] else '-' for row in rows)
     q = statistics.quantiles(lengths, n=4) if len(lengths) > 3 else [min(lengths), statistics.median(lengths), max(lengths)]

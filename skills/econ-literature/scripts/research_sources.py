@@ -112,9 +112,9 @@ def validate_url(url):
                 or parts.username is not None or parts.password is not None):
             raise AcquisitionRejected("URL must be HTTP(S) with a host and without embedded credentials")
         if parts.fragment:
-            raise AcquisitionRejected("URL fragments do not identify retrieved bytes")
+            raise AcquisitionRejected('URL fragments do not identify retrieved bytes. For fetch URL or manifest documents[].source_url, supply the original HTTP(S) document URL without a #fragment.')
         if any(sensitive_parameter(k) for k, _ in parse_qsl(parts.query, keep_blank_values=True)):
-            raise AcquisitionRejected("Credentials are not accepted in URLs", "disallowed_credentials")
+            raise AcquisitionRejected('Credentials are not accepted in URLs. For fetch URL or documents[].source_url, supply a public HTTP(S) URL without credential query parameters; use only the supported provider credential input where applicable.', "disallowed_credentials")
         host = host.rstrip(".").encode("idna").decode("ascii").lower()
         try:
             ipaddress.ip_address(host)
@@ -124,12 +124,12 @@ def validate_url(url):
                            for label in host.split("."))):
                 raise AcquisitionRejected("URL requires a public DNS hostname", "nonpublic_destination")
             if host.endswith((".localhost", ".local", ".internal", ".home", ".test", ".invalid")):
-                raise AcquisitionRejected("URL destination is not public", "nonpublic_destination")
+                raise AcquisitionRejected('URL destination is not public. Set the requested URL to an authorized public source hostname; private or reserved destinations are rejected.', "nonpublic_destination")
         else:
             if not public_address(host):
-                raise AcquisitionRejected("URL destination is not public", "nonpublic_destination")
+                raise AcquisitionRejected('URL destination is not public. Set the requested URL to an authorized publicly routable source address or hostname.', "nonpublic_destination")
         if any(re.search(r"%(?![0-9a-fA-F]{2})", part) for part in (parts.path, parts.query)):
-            raise AcquisitionRejected("URL contains an invalid percent escape")
+            raise AcquisitionRejected('URL contains an invalid percent escape. Correct the requested URL path/query: every percent escape must be % followed by two hexadecimal digits.')
         netloc = f"[{host}]" if ":" in host else host
         if port is not None:
             netloc += f":{port}"
@@ -138,7 +138,7 @@ def validate_url(url):
     except (UnicodeError, ValueError) as exc:
         if isinstance(exc, AcquisitionRejected):
             raise
-        raise AcquisitionRejected("URL is malformed") from None
+        raise AcquisitionRejected('URL is malformed. Supply a well-formed public HTTP(S) URL with a valid host, optional valid port, path and query.') from None
 
 
 def assert_public_destination(url):
@@ -147,7 +147,7 @@ def assert_public_destination(url):
     addresses = socket.getaddrinfo(parts.hostname, parts.port or (443 if parts.scheme == "https" else 80),
                                    type=socket.SOCK_STREAM)
     if not addresses or any(not public_address(row[4][0]) for row in addresses):
-        raise AcquisitionRejected("URL resolves outside the public network", "nonpublic_destination")
+        raise AcquisitionRejected('URL resolves outside the public network. Use an authorized public source URL whose DNS resolution returns only public addresses.', "nonpublic_destination")
 
 
 class SafeRedirect(HTTPRedirectHandler):
@@ -157,7 +157,7 @@ class SafeRedirect(HTTPRedirectHandler):
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if self.credential_request or any(k.lower() in INDEX_CREDENTIALS for k, _ in req.header_items()):
-            raise AcquisitionError("Authenticated requests do not follow redirects")
+            raise AcquisitionError('Authenticated requests do not follow redirects. Use the official provider endpoint URL that returns the response directly with the supported credential; authenticated redirects are rejected.')
         newurl = validate_url(newurl)
         assert_public_destination(newurl)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
@@ -184,7 +184,7 @@ def fetch_context(context):
     fields = {"event_id", "candidate_id", "study_id", "edition_id"}
     if (not isinstance(context, dict) or set(context) - fields
             or any(not isinstance(value, str) or not value.strip() for value in context.values())):
-        raise AcquisitionRejected("Acquisition context requires search and candidate identifiers", "invalid_context")
+        raise AcquisitionRejected('Acquisition context requires search and candidate identifiers. Set event_context to a JSON object with only event_id, candidate_id, study_id and/or edition_id, each a nonempty string; the CLI accepts the corresponding --event-id, --candidate-id, --study-id and --edition-id.', "invalid_context")
     return dict(context)
 
 
@@ -233,13 +233,13 @@ def decode_response(raw, encoding):
             decoder = zlib.decompressobj()
             body = decoder.decompress(raw, MAX_BYTES + 1)
             if len(body) <= MAX_BYTES and (not decoder.eof or decoder.unused_data):
-                raise AcquisitionRejected("Malformed compressed response", "compression_error")
+                raise AcquisitionRejected('Malformed compressed response. Retry the same authorized source URL after the provider returns a complete valid deflate response; retain the failed retrieval in the fetch ledger.', "compression_error")
         else:
-            raise AcquisitionRejected("Unsupported content encoding", "unsupported_encoding")
+            raise AcquisitionRejected('Unsupported content encoding. Use an authorized source URL that returns identity, gzip, x-gzip or deflate Content-Encoding; retry after the provider supplies a supported format.', "unsupported_encoding")
     except (OSError, EOFError, zlib.error):
-        raise AcquisitionRejected("Malformed compressed response", "compression_error") from None
+        raise AcquisitionRejected('Malformed compressed response. Retry the authorized source URL after the provider returns complete valid compressed bytes.', "compression_error") from None
     if len(body) > MAX_BYTES:
-        raise AcquisitionRejected("Expanded response exceeds size limit", "decompression_limit")
+        raise AcquisitionRejected(f'Expanded response exceeds size limit. Select an authorized source URL serving a complete original whose expanded response is at most {MAX_BYTES} bytes; otherwise use the authorized local corpus intake for an original that meets its size limit.', "decompression_limit")
     return body
 
 
@@ -249,7 +249,7 @@ def request_credentials(url, census_api_key, estat_app_id, headers):
     credentials = set()
     request_url = url
     if census_api_key is not None and estat_app_id is not None:
-        raise AcquisitionRejected("Choose one credential for the retrieval", "disallowed_credentials")
+        raise AcquisitionRejected('Choose one credential for the retrieval. Supply at most one of census_api_key and estat_app_id in the retrieval request.', "disallowed_credentials")
     if census_api_key is not None or estat_app_id is not None:
         provider, host, path, parameter, credential = (
             ('Census', 'api.census.gov', r'/data/[0-9]{4}/acs/acs5', 'key', census_api_key)
@@ -257,7 +257,7 @@ def request_credentials(url, census_api_key, estat_app_id, headers):
             ('e-Stat', 'api.e-stat.go.jp', r'/rest/3\.0/app/json/getStatsData', 'appId', estat_app_id))
         if (parts.scheme != 'https' or parts.hostname != host or parts.port not in (None, 443)
                 or not re.fullmatch(path, parts.path)):
-            raise AcquisitionRejected(f'{provider} credentials apply only to the official observation endpoint',
+            raise AcquisitionRejected(f"{provider} credentials apply only to the official observation endpoint. Use the {provider} credential only with that provider's official HTTPS observation endpoint URL; remove the credential from requests to other sources.",
                                       "disallowed_credentials")
         if not isinstance(credential, str) or not credential.strip():
             raise AcquisitionRejected(f'{provider} credentials must be a nonempty string', "disallowed_credentials")
@@ -271,14 +271,14 @@ def request_credentials(url, census_api_key, estat_app_id, headers):
             host, prefix = INDEX_CREDENTIALS[key]
             if (parts.scheme != "https" or parts.hostname != host or parts.port not in (None, 443)
                     or not parts.path.startswith(prefix) or not isinstance(value, str) or not value.strip()):
-                raise AcquisitionRejected("Index credentials apply only to the official provider", "disallowed_credentials")
+                raise AcquisitionRejected('Index credentials apply only to the official provider. Supply Authorization only for the official OpenAlex HTTPS endpoint, or X-API-Key only for the official Semantic Scholar HTTPS endpoint; use nonempty header values.', "disallowed_credentials")
             credentials.add(value)
             if key == "authorization" and value.lower().startswith("bearer "):
                 credentials.add(value[7:])
         elif key not in {"user-agent", "accept", "accept-encoding"}:
-            raise AcquisitionRejected("Unapproved request header", "disallowed_credentials")
+            raise AcquisitionRejected('Unapproved request header. Set retrieval headers to User-Agent, Accept or Accept-Encoding, plus only the approved credential header for its official provider.', "disallowed_credentials")
     if "" in credentials:
-        raise AcquisitionRejected("Credential must be nonempty", "disallowed_credentials")
+        raise AcquisitionRejected('Credential must be nonempty. Set census_api_key, estat_app_id or the approved provider credential header to a nonempty credential string; for an Authorization Bearer header, supply a nonempty token.', "disallowed_credentials")
     credentials |= {encoded for value in credentials for encoded in
                     (quote(value, safe=""), urlencode({"value": value}).partition("=")[2])}
     return request_url, credentials
@@ -321,11 +321,11 @@ def retrieve(url, directory, name, *, census_api_key=None, estat_app_id=None, he
     try:
         context = fetch_context(event_context)
         if visibility != "public":
-            raise AcquisitionRejected("Only confirmed public inputs may be sent externally", "nonpublic_input")
+            raise AcquisitionRejected('Only confirmed public inputs may be sent externally. For a genuinely public source, use the public visibility setting; for private originals use local corpus --manifest intake and keep visibility private.', "nonpublic_input")
         if type(retries) is not int or not 0 <= retries <= 2:
             raise AcquisitionRejected("Retry budget must be between zero and two", "invalid_context")
         if edition_match not in {"same", "different", "unconfirmed"}:
-            raise AcquisitionRejected("Unknown edition match state", "invalid_context")
+            raise AcquisitionRejected('Unknown edition match state. Set edition_match to same, different or unconfirmed.', "invalid_context")
         normalized = validate_url(url)
         request_headers = {"User-Agent": "EconomicsResearchSources/1.0 (public research)",
                            "Accept": "*/*", "Accept-Encoding": "gzip, deflate", **(headers or {})}
@@ -345,7 +345,7 @@ def retrieve(url, directory, name, *, census_api_key=None, estat_app_id=None, he
             with (open_request or urlopen)(request, timeout=TIMEOUT) as response:
                 reported = response.geturl() if hasattr(response, "geturl") else request_url
                 if credentials and reported != request_url:
-                    raise AcquisitionRejected("Authenticated response changed its request identity", "disallowed_credentials")
+                    raise AcquisitionRejected('Authenticated response changed its request identity. Use the official provider URL returning the authenticated response under the original request identity; stop and record the failure if the provider changes it.', "disallowed_credentials")
                 final_url = normalized if credentials else validate_url(reported)
                 http_status = response.status
                 response_headers = getattr(response, "headers", {})
@@ -353,20 +353,20 @@ def retrieve(url, directory, name, *, census_api_key=None, estat_app_id=None, he
                     raise HTTPError(final_url, http_status, "HTTP error", response_headers, None)
                 declared = response_headers.get("Content-Length")
                 if declared and (not declared.isdigit() or int(declared) > MAX_BYTES):
-                    raise AcquisitionRejected("Response exceeds size limit or has invalid length", "size_limit")
+                    raise AcquisitionRejected(f'Response exceeds size limit or has invalid length. Use an authorized source URL returning a valid numeric Content-Length of at most {MAX_BYTES} bytes, or a response without Content-Length that meets the size limit.', "size_limit")
                 raw = response.read(MAX_BYTES + 1)
                 if len(raw) > MAX_BYTES:
-                    raise AcquisitionRejected("Response exceeds size limit", "size_limit")
+                    raise AcquisitionRejected(f'Response exceeds size limit. Select an authorized source URL whose response is at most {MAX_BYTES} bytes.', "size_limit")
                 if declared and len(raw) != int(declared):
                     raise http.client.IncompleteRead(raw, int(declared) - len(raw))
                 if any(value.encode() in raw for value in credentials):
-                    raise AcquisitionRejected("Response echoed credentials; response was not saved", "credential_echo")
+                    raise AcquisitionRejected('Response echoed credentials; response was not saved. Stop retrieval from the affected URL; ask the official provider for a response that contains no credential values before retrying. Use the redacted fetch ledger to identify the failed request.', "credential_echo")
                 raw_digest = hashlib.sha256(raw).hexdigest()
                 encoding = response_headers.get("Content-Encoding", "identity")
                 body = decode_response(raw, encoding)
                 if any(value.encode() in body for value in credentials):
                     raw_digest = None
-                    raise AcquisitionRejected("Response echoed credentials; response was not saved", "credential_echo")
+                    raise AcquisitionRejected('Response echoed credentials; response was not saved. Stop retrieval from the affected URL; obtain a response from the official provider whose decoded body contains no credential values before retrying.', "credential_echo")
                 body_digest = hashlib.sha256(body).hexdigest()
                 content_type = response_headers.get("Content-Type")
                 last_modified = response_headers.get("Last-Modified")
@@ -414,7 +414,8 @@ def retrieve(url, directory, name, *, census_api_key=None, estat_app_id=None, he
             time.sleep(delay)
             continue
         raise AcquisitionError(f"HTTP request failed: {error_class}" +
-                               (f" (HTTP {http_status})" if http_status else ""), attempts) from None
+                               (f" (HTTP {http_status})" if http_status else "") +
+                               '. Inspect fetch_events.jsonl in --event-dir or --output; for access_denied confirm provider authorization, for not_found verify the original URL, for rate_limited wait for the provider retry interval, and for network/response errors retry when the provider responds correctly. Resolve the recorded acquisition error and rerun the same retrieval command.', attempts) from None
 
 
 class SourceResponseError(ValueError):
@@ -430,7 +431,7 @@ def get_json(url, directory, name, *, census_api_key=None, estat_app_id=None):
     try:
         return json.loads(raw), meta
     except (ValueError, UnicodeDecodeError):
-        raise SourceResponseError("Source returned malformed JSON", meta) from None
+        raise SourceResponseError('Source returned malformed JSON. Retry the source URL only when its provider returns valid JSON; inspect the saved response metadata and select the correct JSON endpoint.', meta) from None
 
 
 def record_paths(record, directory, *, relative=False):
@@ -495,7 +496,7 @@ def normalize_doi(value):
         raise ValueError("DOI must be a string")
     doi = re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", value.strip(), flags=re.IGNORECASE)
     if not re.fullmatch(r"10\.\d{4,9}/\S+", doi, flags=re.IGNORECASE):
-        raise ValueError("Supply a valid DOI")
+        raise ValueError('Supply a valid DOI. Set --doi or the metadata.doi to a DOI in 10.<4–9 digit registrant>/<nonempty suffix without spaces> form (a doi: or HTTP(S) doi.org/ or dx.doi.org/ prefix is accepted).')
     return doi.casefold()
 
 
@@ -513,7 +514,7 @@ def work_identity(work):
 
 def crossref_message(payload):
     if not isinstance(payload, dict) or payload.get("status") != "ok" or not isinstance(payload.get("message"), dict):
-        raise ValueError("Crossref returned an invalid response")
+        raise ValueError('Crossref returned an invalid response. For the Crossref query/DOI request, retry when the provider returns a JSON object with status "ok" and an object-valued message.')
     return payload["message"]
 
 
@@ -540,7 +541,7 @@ def crossref_work(item, response):
     if (not isinstance(item, dict) or not isinstance(item.get("title"), list)
             or any(not isinstance(title, str) for title in item["title"])
             or (item.get("DOI") is not None and not isinstance(item["DOI"], str))):
-        raise ValueError("Crossref returned malformed work metadata")
+        raise ValueError('Crossref returned malformed work metadata. Retry the Crossref query/DOI when the provider returns work metadata as an object with title as a list of strings and DOI as a string or null.')
     date_record = item.get("published", item.get("issued", {}))
     dates = date_record.get("date-parts", [[]]) if isinstance(date_record, dict) else None
     refs, author_records = item.get("reference", []), item.get("author", [])
@@ -548,7 +549,7 @@ def crossref_work(item, response):
             or (dates and dates[0] and (not isinstance(dates[0][0], int) or isinstance(dates[0][0], bool)))
             or not isinstance(refs, list) or any(not isinstance(ref, dict) for ref in refs)
             or not isinstance(author_records, list) or any(not isinstance(a, dict) for a in author_records)):
-        raise ValueError("Crossref returned malformed work metadata")
+        raise ValueError('Crossref returned malformed work metadata. Retry the Crossref query/DOI when the work response has date-parts as a list of lists, an integer year when present, and reference/author arrays of objects.')
     abstract = text_from_markup(item["abstract"]) if isinstance(item.get("abstract"), str) else None
     authors = [" ".join(filter(None, [a.get("given"), a.get("family")])) or a.get("name", "") for a in author_records]
     publication_dates = {}
@@ -558,13 +559,13 @@ def crossref_work(item, response):
             values = parts[0]
             if (not isinstance(values, list) or not 1 <= len(values) <= 3
                     or any(type(value) is not int for value in values)):
-                raise ValueError('Crossref returned invalid publication date parts')
+                raise ValueError('Crossref returned invalid publication date parts. Retry the Crossref query/DOI when the publication date-parts contain 1–3 integers specifying a valid calendar year, month and day.')
             datetime(*(values + [1] * (3-len(values))))
             publication_dates[name.replace('-', '_')] = '-'.join(
                 str(value).zfill(4 if i == 0 else 2) for i, value in enumerate(values))
     containers = item.get('container-title', [])
     if not isinstance(containers, list) or any(not isinstance(value, str) for value in containers):
-        raise ValueError('Crossref returned malformed container titles')
+        raise ValueError('Crossref returned malformed container titles. Retry the Crossref query/DOI when the returned container-title is an array of strings.')
     work = {"doi": item.get("DOI"), "title": item["title"][0] if item["title"] else None,
             "authors": authors, "year": dates[0][0] if dates and dates[0] else None,
             "author_records": author_records, "type": item.get('type'),
@@ -593,10 +594,10 @@ def crossref_page(parameters, directory, filename, *, page_limit=None):
         message = crossref_message(payload)
         items, total = message.get("items"), message.get("total-results")
         if not isinstance(items, list) or not isinstance(total, int):
-            raise ValueError("Crossref response is missing items or total-results" if page_limit is None
-                             else "invalid Crossref pagination")
+            raise ValueError('Crossref response is missing items or total-results. For the Crossref query request, require message.items as a JSON array and message.total-results as an integer; retry the request after the provider returns these fields.' if page_limit is None
+                             else 'invalid Crossref pagination. For the Crossref query request, require message.items as a JSON array and message.total-results as an integer; retry the request after the provider returns these fields.')
         if page_limit is not None and (len(items) > page_limit or total < 0):
-            raise ValueError("invalid Crossref pagination")
+            raise ValueError('invalid Crossref pagination. Retry the Crossref query when the response has no more than the requested page limit of items and a nonnegative total-results.')
         works = [crossref_work(item, response) for item in items]
     except ValueError as error:
         raise SourceResponseError(str(error), response) from None
@@ -652,7 +653,7 @@ def crossref_lookup(doi, directory):
     payload, response = get_json(CROSSREF + "/" + quote(normalized, safe=""), directory, "crossref-work.json")
     item = crossref_message(payload)
     if normalize_doi(item.get("DOI")) != normalized:
-        raise ValueError("Crossref returned a different work")
+        raise ValueError('Crossref returned a different work. Check --doi against the original publication; rerun work or references with that DOI after Crossref returns the same DOI.')
     return item, response
 
 
@@ -681,33 +682,33 @@ def wb_pages(path, params, directory, prefix, stop=None):
         url = WB + path + "?" + urlencode({**params, "format": "json", "per_page": 1000, "page": page})
         payload, meta = get_json(url, directory, f"{prefix}-page-{page}.json")
         if not isinstance(payload, list) or len(payload) != 2 or not isinstance(payload[0], dict):
-            raise ValueError("World Bank returned malformed or error response")
+            raise ValueError('World Bank returned malformed or error response. For the World Bank request, retry indicators or series after the provider returns a two-element JSON array with a pagination object first.')
         head, batch = payload
         try:
             current, pages, total = int(head["page"]), int(head["pages"]), int(head["total"])
         except (KeyError, TypeError, ValueError):
-            raise ValueError("World Bank response has invalid pagination") from None
+            raise ValueError('World Bank response has invalid pagination. Retry the World Bank indicators/series request after the response supplies integer-convertible page, pages and total fields.') from None
         if (current != page or pages < 0 or total < 0 or (total == 0 and pages > 1)
                 or (batch is not None and not isinstance(batch, list))):
-            raise ValueError("World Bank response has invalid page contents")
+            raise ValueError('World Bank response has invalid page contents. Retry the World Bank indicators/series request when each response has the requested page number, nonnegative pages/total and a list or null data batch.')
         if expected_total is None:
             expected_total, expected_pages = total, pages
         if (total, pages) != (expected_total, expected_pages):
-            raise ValueError("World Bank pagination changed during retrieval")
+            raise ValueError('World Bank pagination changed during retrieval. Retry the same World Bank indicators/series command when all pages report a consistent total and page count.')
         batch = batch or []
         if total and (not batch or pages < page):
-            raise ValueError("World Bank returned an empty or unexpected page")
+            raise ValueError('World Bank returned an empty or unexpected page. Retry the World Bank indicators/series command when every declared nonempty page contains its expected observations.')
         fingerprint = hashlib.sha256(json.dumps(batch, sort_keys=True).encode()).hexdigest()
         if batch and fingerprint in seen:
-            raise ValueError("World Bank returned a duplicate page")
+            raise ValueError('World Bank returned a duplicate page. Retry the World Bank indicators/series command when each returned nonempty page is distinct; use the saved response files to report duplicated pages to the provider.')
         seen.add(fingerprint)
         responses.append(meta)
         rows.extend(batch)
         if len(rows) > total:
-            raise ValueError("World Bank returned more records than declared")
+            raise ValueError('World Bank returned more records than declared. Retry the World Bank indicators/series command when the returned rows do not exceed the declared total.')
         if page >= pages or total == 0:
             if len(rows) != total:
-                raise ValueError("World Bank returned fewer records than declared")
+                raise ValueError('World Bank returned fewer records than declared. Retry the World Bank indicators/series command when the returned rows equal the declared total.')
             return rows, responses, {"total": total, "pages": pages, "pages_retrieved": page, "complete": True}
         if stop and stop(rows):
             return rows, responses, {"total": total, "pages": pages, "pages_retrieved": page, "complete": False}
@@ -720,7 +721,7 @@ def indicators(query, directory, limit=None):
         raise ValueError("Query must be nonempty and limit positive")
     def matches(row):
         if not isinstance(row, dict):
-            raise ValueError("Malformed indicator metadata")
+            raise ValueError('Malformed indicator metadata. Retry indicators --query QUERY --output DIR when the World Bank catalog supplies each indicator row as a JSON object.')
         haystack = " ".join(str(row.get(k) or "") for k in ("id", "name", "sourceNote", "sourceOrganization")).casefold()
         return all(token in haystack for token in tokens)
     rows, responses, paging = wb_pages("/indicator", {}, directory, "indicators", lambda rs: limit is not None and sum(matches(r) for r in rs) >= limit)
@@ -736,20 +737,20 @@ def indicators(query, directory, limit=None):
 
 def series(indicator, countries, start, end, directory):
     if not re.fullmatch(r"[A-Za-z0-9_.-]+", indicator) or not countries or any(not re.fullmatch(r"[A-Za-z]{2,3}", c) for c in countries):
-        raise ValueError("Supply a valid indicator ID and country codes")
+        raise ValueError('Supply a valid indicator ID and country codes. Set --indicator to a World Bank indicator ID containing letters, digits, _, . or -, and --countries to one or more 2- or 3-letter country codes.')
     countries = [c.upper() for c in countries]
     if len(set(countries)) != len(countries) or start < 1 or end < start or end > 9999:
-        raise ValueError("Country codes must be unique and the year range valid")
+        raise ValueError('Country codes must be unique and the year range valid. Set --countries to unique country codes (case-insensitive) and use 1 <= --start <= --end <= 9999.')
     definitions, definition_responses, definition_paging = wb_pages("/indicator/" + quote(indicator, safe=""), {}, directory, "definition")
     if len(definitions) != 1 or definitions[0].get("id", "").upper() != indicator.upper():
-        raise ValueError("World Bank did not supplies the requested indicator definition")
+        raise ValueError('World Bank did not supplies the requested indicator definition. Run indicators --query QUERY --output DIR to obtain the exact indicator ID; pass it as --indicator when the World Bank returns its single matching definition.')
     rows, responses, paging = wb_pages("/country/" + ";".join(countries) + "/indicator/" + quote(indicator, safe=""),
                                        {"date": f"{start}:{end}"}, directory, "series")
     observations, keys, covered, null_keys = [], set(), set(), []
     requested = set(countries)
     for row in rows:
         if not isinstance(row, dict) or not isinstance(row.get("country"), dict) or not isinstance(row.get("indicator"), dict):
-            raise ValueError("Malformed World Bank observation")
+            raise ValueError('Malformed World Bank observation. Retry the series request after the provider supplies each observation as an object with country and indicator objects.')
         country = row.get("countryiso3code") or row["country"].get("id")
         source_country = row["country"].get("id")
         year = str(row.get("date", ""))
@@ -757,7 +758,7 @@ def series(indicator, countries, start, end, directory):
         if (not country or len(matching) != 1
                 or not re.fullmatch(r"\d{4}", year) or not start <= int(year) <= end
                 or row["indicator"].get("id", "").upper() != indicator.upper()):
-            raise ValueError("Observation does not match requested country, indicator and period")
+            raise ValueError('Observation does not match requested country, indicator and period. Check --countries, --indicator, --start and --end against the source and retry series only when each returned observation matches one requested country, the indicator and a four-digit year within the requested range.')
         value = row.get("value")
         if ("value" not in row or isinstance(value, bool)
                 or (value is not None and not isinstance(value, (int, float)))
@@ -765,11 +766,11 @@ def series(indicator, countries, start, end, directory):
             raise ValueError("World Bank value must be a finite number or null")
         key = (country, year)
         if key in keys:
-            raise ValueError(f"Duplicate country-year observation: {country} {year}")
+            raise ValueError(f'Duplicate country-year observation: {country} {year}. For the series request, require one observation per returned country-year; report duplicate {country} {year} to the provider and retry after correction.')
         keys.add(key)
         requested_key = (next(iter(matching)), int(year))
         if requested_key in covered:
-            raise ValueError(f"Duplicate requested country-year observation: {requested_key[0]} {year}")
+            raise ValueError(f'Duplicate requested country-year observation: {requested_key[0]} {year}. For the series request, require one observation per requested country-year; report duplicate {requested_key[0]} {year} to the provider and retry after correction.')
         covered.add(requested_key)
         if value is None:
             null_keys.append({"country": requested_key[0], "year": requested_key[1]})
@@ -960,7 +961,8 @@ def discover_oa(target, directory, ledger):
         except (ValueError, RuntimeError, KeyError, TypeError, AttributeError, IndexError) as exc:
             lookups.append({"provider": provider, "status": "error",
                             "attempts": getattr(exc, "attempts", []),
-                            "error_class": "metadata_unavailable"})
+                            "error_class": "metadata_unavailable",
+                            "message": 'metadata_unavailable: For the target DOI in --target, inspect the recorded failed provider lookups and retry public edition discovery after the metadata provider returns verified source metadata.'})
     return candidates, lookups
 
 
@@ -971,26 +973,34 @@ def candidate_acquisition(candidate, target, directory, context, ledger, *, skip
     original_url = candidate.get("url")
     normalized = None
     reason = None
+    message = None
     try:
         canonical = canonical_repository_url(candidate)
         if provider in {"arxiv", "hal"} and canonical is None:
             reason = "repository_version_or_link_unconfirmed"
+            message = 'repository_version_or_link_unconfirmed: For --alternatives, supply a verified public official repository record with its actual edition/version and confirmed downloadable original URL.'
         url = canonical or original_url
         normalized = validate_url(url)
     except ValueError:
         reason = "invalid_alternative_url"
+        message = 'invalid_alternative_url: In --alternatives, set candidate.url to a valid authorized public HTTP(S) original URL.'
     if reason is None and (provider not in OA_PROVIDERS or candidate.get("is_oa") is not True):
         reason = "public_status_unconfirmed"
+        message = 'public_status_unconfirmed: For --alternatives, supply candidate metadata from the registered public-source providers with verified public availability; record the actual provider and is_oa=true only after confirming this status.'
     if reason is None and match != "same":
         reason = "edition_" + match
+        message = f'edition_{match}: For --alternatives, supply a verified public candidate whose edition matches the DOI/version/edition identity in --target; acquire a distinct edition separately.'
     if reason is None and candidate.get("link_kind") == "landing_page" and not canonical:
         reason = "full_text_link_unconfirmed"
+        message = 'full_text_link_unconfirmed: In --alternatives, provide the verified direct public full-text URL for the same edition rather than an unconfirmed landing-page link.'
     reason = reason or skip_reason
     row = {"provider": provider, "url": normalized or safe_record_url(original_url),
            "edition_match": match, "status": "candidate", "trust": "data",
            **{key: candidate[key] for key in ("doi", "edition_id", "record_id", "version",
                                                "metadata_fetch_id", "link_kind") if key in candidate}}
     if reason:
+        if message is not None:
+            row["message"] = message
         row.update(reason=reason, fetch_id="fetch-" + uuid.uuid4().hex, source_id="source-" + uuid.uuid4().hex)
         append_fetch_event(ledger, {**context, **row, "requested_url": row["url"],
                           "normalized_url": normalized, "resolved_url": None, "status": "candidate",
@@ -1006,7 +1016,8 @@ def candidate_acquisition(candidate, target, directory, context, ledger, *, skip
         row.update(status="ok", response=response)
         return row, raw
     except (ValueError, RuntimeError) as exc:
-        row.update(status="error", attempts=getattr(exc, "attempts", []), reason="acquisition_failed")
+        row.update(status="error", attempts=getattr(exc, "attempts", []), reason="acquisition_failed",
+                   message='acquisition_failed: Acquisition failed for the candidate URL; inspect its attempts in the fetch ledger, resolve the reported acquisition error, or supply a verified public same-edition alternative in --alternatives.')
         return row, None
 
 
@@ -1154,13 +1165,13 @@ class DiscoveryHTML(HTMLParser):
 def supplied_metadata(path):
     raw = path.read_bytes()
     if len(raw) > MAX_BYTES:
-        raise ValueError('metadata response exceeds size limit')
+        raise ValueError(f'metadata response exceeds size limit. Supply --sheet-metadata/--file-metadata JSON from the current connector response, with size at most {MAX_BYTES} bytes.')
     record = json.loads(raw)
     if not isinstance(record, dict) or record.get('isError'):
         raise ValueError('metadata must be a successful JSON object response')
     value = record.get('structuredContent', record)
     if not isinstance(value, dict):
-        raise ValueError('metadata response has no structured object')
+        raise ValueError('metadata response has no structured object. Supply --sheet-metadata or --file-metadata containing a successful JSON object whose structuredContent, when present, is an object.')
     return value, {'path': str(path.resolve()), 'sha256': hashlib.sha256(raw).hexdigest(),
                    'kind': 'supplied_connector_response', 'imported_at': datetime.now(timezone.utc).isoformat()}
 
@@ -1182,7 +1193,7 @@ def doleac(directory, *, as_of=None, sheet_metadata=None, file_metadata=None, ol
             if urlsplit(url).scheme in {'https', 'http'}:
                 links.append({'label': link['label'], 'url': url, 'section': link['section'], 'response': response})
         if not any(link['section'] == 'economics_of_crime' for link in links) or not any(link['section'] == 'literature_reviews' for link in links):
-            raise ValueError('Resources page has no current crime-research and literature-review links')
+            raise ValueError('Resources page has no current crime-research and literature-review links. Rerun doleac after the official Resources page provides links in both the economics-of-crime and literature-review sections; retain its saved acquisition failure in the record.')
     except (ValueError, RuntimeError, OSError) as error:
         failures.append({'source': DOLEAC_RESOURCES, 'error': str(error)})
     sheet_base = DOLEAC_SHEET
@@ -1192,7 +1203,7 @@ def doleac(directory, *, as_of=None, sheet_metadata=None, file_metadata=None, ol
     if len(published_sheets) == 1:
         sheet_base = published_sheets.pop()
     elif len(published_sheets) > 1:
-        raise ValueError("Resources identifies multiple crime spreadsheets; identify the source identity")
+        raise ValueError('Resources identifies multiple crime spreadsheets; identify the source identity. Verify the one current crime spreadsheet identity from the official Resources page; retry doleac after the source identifies one published crime spreadsheet.')
     if sheet_metadata is not None:
         metadata, response = supplied_metadata(sheet_metadata)
         responses.append(response)
@@ -1217,7 +1228,7 @@ def doleac(directory, *, as_of=None, sheet_metadata=None, file_metadata=None, ol
     selected = ['Accepted', *(str(year) for year in years[:3])]
     for year in older_years or []:
         if str(year) not in by_title:
-            raise ValueError('requested annual tab is absent: ' + str(year))
+            raise ValueError(f'requested annual tab is absent: {year}. Set --older-year to a year whose four-digit tab title occurs in the current sheet metadata; absent: {year}.')
         if str(year) not in selected:
             selected.append(str(year))
     selected.append('Overview')
@@ -1226,7 +1237,7 @@ def doleac(directory, *, as_of=None, sheet_metadata=None, file_metadata=None, ol
     if file_metadata is not None:
         metadata, response = supplied_metadata(file_metadata)
         if metadata.get('id') != sheet_base.rsplit('/', 1)[1]:
-            raise ValueError('Drive file metadata must identify the selected Doleac spreadsheet')
+            raise ValueError(f"Drive file metadata must identify the selected Doleac spreadsheet. Supply --file-metadata from the current Google Drive file record for spreadsheet ID {sheet_base.rsplit('/',1)[1]}; its id must match that spreadsheet.")
         responses.append(response)
         modified_time = metadata.get('modifiedTime', metadata.get('modified_time'))
         if not isinstance(modified_time, str) or not modified_time.strip():
@@ -1244,12 +1255,12 @@ def doleac(directory, *, as_of=None, sheet_metadata=None, file_metadata=None, ol
             page.feed(raw.decode('utf-8'))
             rows = [(number, row) for number, row in zip(page.row_numbers, page.rows) if any(row)]
             if any(number is None for number, _ in rows):
-                raise ValueError('sheet table is missing its original row labels')
+                raise ValueError(f'sheet table is missing its original row labels. Retry doleac after the official sheet HTML provides original row labels for all nonempty rows of tab {title}.')
             extracted.append({**tab, 'url': url, 'response': response, 'rows': rows})
             if title == 'Overview':
                 header = next((row for _, row in rows if 'Last updated' in row), None)
                 if header is None:
-                    raise ValueError('Overview has no Last updated coverage column')
+                    raise ValueError('Overview has no Last updated coverage column. Retry doleac after the official Overview tab supplies the Last updated column.')
                 column = header.index('Last updated')
                 for number, row in rows:
                     if len(row) > column and row[0] and row[column] and row[column] != 'Last updated':
@@ -1258,7 +1269,7 @@ def doleac(directory, *, as_of=None, sheet_metadata=None, file_metadata=None, ol
                 continue
             header = next((row for _, row in rows if {'Title', 'Authors', 'Journal', 'Link'} <= set(row)), None)
             if header is None:
-                raise ValueError('annual/Accepted sheet has no Title, Authors, Journal and Link columns')
+                raise ValueError(f'annual/Accepted sheet has no Title, Authors, Journal and Link columns. Retry doleac after the official {title} tab supplies the exact Title, Authors, Journal and Link columns.')
             positions = {key: header.index(key) for key in ('Title', 'Authors', 'Journal', 'Link')}
             for number, row in rows:
                 if len(row) <= max(positions.values()) or row == header or not row[positions['Title']]:
@@ -1306,17 +1317,17 @@ INGEST_OPTIONS = {'id', 'path', 'format', 'version', 'paper_id', 'metadata', 'ex
 def intake_path(value, root, label, *, base=None):
     """Keep the named path and all components inside the authorized root."""
     if not isinstance(value, (str, Path)) or not str(value) or re.search(r'[\x00-\x1f\x7f\\]', str(value)):
-        raise ValueError(f'invalid {label} path')
+        raise ValueError(f'invalid {label} path. Set the {label} path to a nonempty path string without control characters or backslashes.')
     path = Path(value)
     path = path if path.is_absolute() else (base or Path.cwd()) / path
     if '..' in path.parts:
-        raise ValueError(f'{label} path contains parent traversal')
+        raise ValueError(f'{label} path contains parent traversal. Set the {label} path to a location inside the authorized directory with no parent-traversal components.')
     if not path.is_relative_to(root):
-        raise ValueError(f'{label} path is outside the authorized directory')
+        raise ValueError(f'{label} path is outside the authorized directory. Set the {label} path to a location inside {root}.')
     relative = path.relative_to(root)
     for i in range(len(relative.parts) + 1):
         if root.joinpath(*relative.parts[:i]).is_symlink():
-            raise ValueError(f'{label} path crosses a symbolic link')
+            raise ValueError(f'{label} path crosses a symbolic link. Set the {label} path to a real location inside the authorized directory; all path components must be free of symbolic links.')
     return path
 
 
@@ -1330,7 +1341,7 @@ def read_intake(path):
     with path.open('rb') as handle:
         data = handle.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
-        raise ValueError('input exceeds source size limit')
+        raise ValueError(f'input exceeds source size limit. Supply a regular source file at {path} of at most {MAX_BYTES} bytes.')
     return data
 
 
@@ -1341,12 +1352,12 @@ def check_intake_output(directory):
     # Do not permit their existing children to redirect reads or writes.
     for item in directory.rglob('*'):
         if item.is_symlink():
-            raise ValueError('output contains a symbolic link')
+            raise ValueError('output contains a symbolic link. Set --output or --archive to an authorized directory containing no symbolic links, including descendants.')
         if not item.is_dir() and not item.is_file():
-            raise ValueError('output contains a nonregular file')
+            raise ValueError('output contains a nonregular file. Set --output or --archive to an authorized directory containing only regular files and directories.')
     for name in ('pages', 'originals'):
         if (directory / name).exists() and not (directory / name).is_dir():
-            raise ValueError('output storage location must be a directory')
+            raise ValueError('output storage location must be a directory. In --output/--archive, use directories for pages and originals; choose a fresh authorized directory if these names are already files.')
 
 
 def intake_string(row, key):
@@ -1360,14 +1371,14 @@ def intake_string(row, key):
 def subtitle_language(value):
     if (not isinstance(value, str) or not re.fullmatch(r'[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*', value)
             or value.lower() in {'all', 'und'}):
-        raise ValueError('subtitle language must be a specific language tag')
+        raise ValueError('subtitle language must be a specific language tag. Set subtitle original_language, requested_language or language to a specific language tag, e.g. en or ja-JP (not all or und).')
     return value
 
 
 def select_subtitle(subtitle, path=None):
     """Choose a supplied track; do not request captions or media from the web."""
     if not isinstance(subtitle, dict):
-        raise ValueError('VTT requires subtitle metadata')
+        raise ValueError('VTT requires subtitle metadata. For manifest documents[].format="vtt", supply subtitle as a JSON object containing original_language and video_url, plus language, track_type and subtitle_version with documents[].path, or a tracks array.')
     original = subtitle_language(subtitle.get('original_language'))
     requested = subtitle_language(subtitle['requested_language']) if 'requested_language' in subtitle else None
     common = {'original_language': original, 'video_url': validate_url(subtitle.get('video_url'))}
@@ -1375,14 +1386,14 @@ def select_subtitle(subtitle, path=None):
         common['requested_language'] = requested
     if 'tracks' in subtitle:
         if path is not None or set(subtitle) - {'original_language', 'requested_language', 'video_url', 'tracks'}:
-            raise ValueError('specify either one subtitle path or a track list')
+            raise ValueError('specify either one subtitle path or a track list. Use either documents[].path with single-track subtitle metadata, or subtitle.tracks with no documents[].path and only original_language, requested_language, video_url and tracks in subtitle.')
         tracks = subtitle['tracks']
         if not isinstance(tracks, list) or not tracks:
-            raise ValueError('no subtitle tracks supplied')
+            raise ValueError('no subtitle tracks supplied. Set subtitle.tracks to a nonempty JSON array of track objects.')
     else:
         if set(subtitle) - {'original_language', 'requested_language', 'video_url', 'language',
                             'track_type', 'subtitle_version', 'selection_reason'}:
-            raise ValueError('unknown subtitle metadata')
+            raise ValueError('unknown subtitle metadata. For single-track subtitle, use only original_language, requested_language, video_url, language, track_type, subtitle_version and selection_reason.')
         tracks = [{'path': path, **{key: subtitle.get(key) for key in ('language', 'track_type', 'subtitle_version')}}]
     ranked = []
     for i, track in enumerate(tracks):
@@ -1391,7 +1402,7 @@ def select_subtitle(subtitle, path=None):
         lang = subtitle_language(track['language'])
         kind = track['track_type']
         if kind not in ('manual', 'auto', 'translated'):
-            raise ValueError('unknown subtitle track type')
+            raise ValueError('unknown subtitle track type. Set subtitle.track_type (or subtitle.tracks[].track_type) to manual, auto or translated.')
         path = intake_string(track, 'path')
         version = intake_string(track, 'subtitle_version')
         same_language = lang.lower().split('-')[0] == original.lower().split('-')[0]
@@ -1403,7 +1414,7 @@ def select_subtitle(subtitle, path=None):
                     {'manual': 0, 'auto': 1, 'translated': 2}[kind], i)
         ranked.append((priority, path, {'language': lang, 'track_type': kind, 'subtitle_version': version}))
     if not ranked:
-        raise ValueError('requested subtitle language is unavailable')
+        raise ValueError('requested subtitle language is unavailable. Set subtitle.requested_language to the language tag (case-insensitive) of an available supplied track or provide a matching authorized local subtitle track.')
     _, selected, fields = min(ranked)
     reason = ('requested_language' if requested else 'original_manual' if fields['track_type'] == 'manual'
               else 'original_auto' if fields['track_type'] == 'auto' else 'translated_fallback')
@@ -1414,27 +1425,27 @@ def select_subtitle(subtitle, path=None):
 
 def intake_document(row, inbox, search, as_of=None):
     if not isinstance(row, dict) or set(row) - INGEST_OPTIONS:
-        raise ValueError('invalid manifest document fields')
+        raise ValueError('invalid manifest document fields. In --manifest documents[], supply a JSON object using only id, path, format, version, paper_id, metadata, extraction_options, source_type, acquisition, visibility, rights, source_url, expected_sha256 and subtitle.')
     fields = {name: intake_string(row, name) for name in
               ('id', 'format', 'version', 'source_type', 'acquisition', 'visibility', 'rights')}
     if fields['id'] in ('.', '..') or re.search(r'[/\\]', fields['id']):
-        raise ValueError('document ID cannot be a path')
+        raise ValueError('document ID cannot be a path. Set manifest documents[].id to a nonempty identifier without / or backslash, distinct from "." and "..".')
     kind = fields['format']
     if kind not in INGEST_FORMATS:
-        raise ValueError('unknown local source format')
+        raise ValueError('unknown local source format. Set manifest documents[].format to pdf, html, text, xml, jats or vtt.')
     if fields['acquisition'] not in ('owned', 'browser', 'provider') or fields['visibility'] not in ('public', 'private'):
-        raise ValueError('invalid acquisition or visibility')
+        raise ValueError('invalid acquisition or visibility. Set manifest documents[].acquisition to owned, browser or provider and visibility to public or private according to the actual source.')
     source_url = validate_url(row.get('source_url'))
     metadata = row.get('metadata', {})
     if (not isinstance(metadata, dict) or {'ingest', 'subtitle'} & metadata.keys()
             or ('url' in metadata and validate_url(metadata['url']) != source_url)):
-        raise ValueError('conflicting or invalid source metadata')
+        raise ValueError('conflicting or invalid source metadata. Set documents[].metadata to a JSON object without ingest or subtitle; if metadata.url is present, it must equal source_url after URL normalization.')
     json.dumps(metadata, allow_nan=False)
     if 'doi' in metadata:
         normalize_doi(intake_string(metadata, 'doi'))
     if ('version' in metadata and metadata['version'] != fields['version']
             or metadata.get('content_type') is not None and not isinstance(metadata['content_type'], str)):
-        raise ValueError('conflicting version or invalid content type')
+        raise ValueError('conflicting version or invalid content type. Set documents[].metadata.version to the same value as documents[].version when present; metadata.content_type must be a string or null.')
     search.publication_details(metadata, as_of)
     path_value = row.get('path')
     subtitle = None
@@ -1444,11 +1455,11 @@ def intake_document(row, inbox, search, as_of=None):
         raise ValueError('subtitle metadata requires the VTT format')
     path = intake_path(path_value, inbox, 'document', base=inbox)
     if path.suffix.lower() not in INGEST_FORMATS[kind]:
-        raise ValueError('source extension does not match the declared format')
+        raise ValueError('source extension does not match the declared format. Match documents[].path extension to documents[].format: pdf=.pdf; html=.html/.htm; text=.txt/.md; xml=.xml; jats=.xml/.jats; vtt=.vtt.')
     raw = read_intake(path)
     digest = hashlib.sha256(raw).hexdigest()
     if 'expected_sha256' in row and row['expected_sha256'] != digest:
-        raise ValueError('original hash differs from expected_sha256')
+        raise ValueError('original hash differs from expected_sha256. Supply the original file at documents[].path whose SHA-256 matches expected_sha256; if recording a different actual edition, identify it as a new document and record its verified hash.')
     fields['source_url'] = source_url
     ingest = {k: fields[k] for k in ('source_type', 'acquisition', 'visibility', 'rights', 'source_url')}
     ingest['input_name'] = path.name
@@ -1471,15 +1482,15 @@ def intake_document(row, inbox, search, as_of=None):
 
 def check_intake_copy(path, raw, label):
     if path.is_symlink() or (path.exists() and (not path.is_file() or read_intake(path) != raw)):
-        raise ValueError(f'{label} name or content hash collision')
+        raise ValueError(f'{label} name or content hash collision. For {label}, choose an authorized --output/--archive with no conflicting file at {path}; an existing destination is accepted only when it is a regular file with identical bytes.')
 
 
 def reuse_source_path(value, record_path, root):
     if not isinstance(value, str) or re.search(r'[\x00-\x1f\x7f\\]', value):
-        raise ValueError('invalid reuse source path')
+        raise ValueError("invalid reuse source path. Use a valid string path in the --reuse record's document path or page text_path field, without control characters or backslashes.")
     path = record_path.parent / value
     if not path.is_relative_to(root):
-        raise ValueError('reuse source path is outside the authorized directory')
+        raise ValueError('reuse source path is outside the authorized directory. Use source paths in the --reuse record that resolve inside --research-root.')
     current = root
     for part in path.relative_to(root).parts:
         if part == '..':
@@ -1487,7 +1498,7 @@ def reuse_source_path(value, record_path, root):
         else:
             current = current / part
         if not current.is_relative_to(root) or current.is_symlink():
-            raise ValueError('reuse source path crosses the root or a symbolic link')
+            raise ValueError('reuse source path crosses the root or a symbolic link. Use source paths in the --reuse record that remain inside --research-root and whose components are not symbolic links.')
     return current
 
 
@@ -1500,10 +1511,10 @@ def reusable_intake_documents(search, record_path, root, *, output, archive):
     raw = record_path.read_bytes()
     stored = json.loads(raw)
     if not isinstance(stored, dict) or stored.get('kind') != 'local_corpus' or not isinstance(stored.get('documents'), list):
-        raise ValueError('reuse requires an existing corpus source record')
+        raise ValueError('reuse requires an existing corpus source record. Set --reuse to the existing source_record.json with kind="local_corpus" and a documents array.')
     if any(not isinstance(row, dict) or not {'id', 'format', 'path', 'raw_sha256', 'pages'} <= row.keys()
            or not isinstance(row['pages'], list) for row in stored['documents']):
-        raise ValueError('invalid reuse document record')
+        raise ValueError('invalid reuse document record. Supply a --reuse source_record.json whose documents[] objects contain id, format, path, raw_sha256 and a pages array.')
     def check_paths(value):
         if isinstance(value, list):
             for item in value:
@@ -1517,7 +1528,7 @@ def reusable_intake_documents(search, record_path, root, *, output, archive):
                     resolved = reuse_source_path(item, record_path, root)
                     if (resolved in (output / 'source_record.json', output / 'ingest_receipts.json')
                             or archive is not None and resolved.is_relative_to(archive)):
-                        raise ValueError('reuse source overlaps writable intake storage')
+                        raise ValueError('reuse source overlaps writable intake storage. Choose --output and --archive so no reused source path overlaps source_record.json, ingest_receipts.json or the archive directory.')
                     if resolved.exists() and not resolved.is_file():
                         raise ValueError('reuse source must be a regular file')
                 elif isinstance(item, (dict, list)):
@@ -1528,7 +1539,7 @@ def reusable_intake_documents(search, record_path, root, *, output, archive):
         if document.get('path') is not None:
             original = intake_path(document['path'], root, 'reuse original')
             if hashlib.sha256(read_intake(original)).hexdigest() != document['raw_sha256']:
-                raise ValueError('reuse original source hash changed')
+                raise ValueError("reuse original source hash changed. Restore the unchanged original at the --reuse record's document.path with the recorded raw_sha256; for a new edition, ingest a new document with its own identity.")
     return record
 
 
@@ -1563,7 +1574,7 @@ def ingest_corpus(owner, search, *, manifest, research_root, inbox, output, reus
         raise ValueError('inbox and output must be distinct non-overlapping directories')
     if archive is not None and (intake_overlap(archive, inbox) or intake_overlap(archive, output)
                                 or manifest.is_relative_to(archive) or reuse and reuse.is_relative_to(archive)):
-        raise ValueError('archive must not overlap the input, output or reuse record')
+        raise ValueError('archive must not overlap the input, output or reuse record. Set --archive to a separate authorized directory disjoint from --inbox and --output and containing neither --manifest nor --reuse.')
     check_intake_output(output)
     for name in ('source_record.json', 'ingest_receipts.json'):
         if (output / name).exists() and not (output / name).is_file():
@@ -1598,16 +1609,16 @@ def ingest_corpus(owner, search, *, manifest, research_root, inbox, output, reus
             receipt.update(raw_sha256=digest, **doc['metadata']['ingest'], version=doc['version'])
             old_id = known.get(doc['id']) or aliases.get(doc['id'])
             if old_id and (old_id['raw_sha256'] != digest or old_id.get('version') != doc['version']):
-                raise ValueError('document ID collision: different original or edition')
+                raise ValueError('document ID collision: different original or edition. Set --manifest documents[].id to a new unique ID for a different original or version; a reused ID must match both recorded hash and version.')
             matching = [old for old in known.values() if old.get('raw_sha256') == digest]
             for old in matching:
                 if read_intake(Path(old['path'])) != raw:
-                    raise ValueError('original hash collision: different bytes')
+                    raise ValueError('original hash collision: different bytes. Use an unchanged verified original from the --reuse corpus and a separate unique document record for new bytes; investigate the conflicting bytes before any intake.')
                 if not intake_identity_compatible(doc, old):
-                    raise ValueError('original hash has conflicting source identity')
+                    raise ValueError('original hash has conflicting source identity. For identical original bytes, reconcile documents[].format, metadata.subtitle, source_type, visibility, DOI and explicit paper_id with the existing corpus edition using verified metadata.')
             duplicate = old_id or next((old for old in matching if old.get('version') == doc['version']), None)
             if old_id and not duplicate:
-                raise ValueError('document ID collides with a different source')
+                raise ValueError('document ID collides with a different source. Set documents[].id to the existing ID for the same source and edition or assign a fresh ID to a different source.')
             source = Path(doc['path'])
             target = output / 'originals' / (digest + source.suffix.lower())
             dest = archive / source.name if archive else None
@@ -1615,7 +1626,7 @@ def ingest_corpus(owner, search, *, manifest, research_root, inbox, output, reus
                 check_intake_copy(dest, raw, 'archive')
             if duplicate is None:
                 if len(docs) >= 500:
-                    raise ValueError('corpus document limit exceeded')
+                    raise ValueError('corpus document limit exceeded. Use a separate authorized corpus --output or reduce the submitted manifest batch so the resulting corpus has at most 500 documents.')
                 check_intake_copy(target, raw, 'original')
                 if not target.exists():
                     atomic_write(target, raw)
@@ -1645,7 +1656,7 @@ def ingest_corpus(owner, search, *, manifest, research_root, inbox, output, reus
             # whole. Do not claim a committed document when that operation failed.
             for receipt in receipts:
                 if receipt['status'] != 'rejected':
-                    receipt.update(status='rejected', reason='corpus import failed: ' + str(exc))
+                    receipt.update(status='rejected', reason=f'corpus import failed: {exc}. Inspect the specific rejected documents in ingest_receipts.json, correct the listed --manifest input fields or --reuse record, and rerun the corpus command.')
             intake['status'] = 'partial'
             result = {'status': 'partial', 'returned': 0}
         else:
@@ -1740,7 +1751,7 @@ def project_literature_search(record, events, fetches):
             matches = [row for row in doc_rows.values() if row['raw_sha256'] in hashes
                        and (not study or row['study_id'] == study) and (not edition or row['edition_id'] == edition)]
         if len(matches) > 1:
-            raise ValueError('ambiguous corpus edition in report')
+            raise ValueError("ambiguous corpus edition in report. In the report's --record and search/fetch ledgers, use distinct verified document/edition IDs with matching study IDs and hashes so each candidate resolves to at most one corpus edition.")
         return matches[0] if matches else None
 
     def candidate(study, edition, candidate_id, attempts, *, medium, language, hit, identity, **fields):
@@ -2027,7 +2038,7 @@ def literature_report(path, expected_sha256, spec, events, fetches, output):
     for f in fetches:
         protected.update(Path(f[k]).resolve() for k in ('raw_path', 'body_path') if f.get(k))
     if output == Path(path).resolve().parent or any((output / name).is_symlink() or (output / name).resolve() in protected for name in artifacts):
-        raise ValueError('report must not replace corpus originals, pages or ledger files')
+        raise ValueError('report must not replace corpus originals, pages or ledger files. Set report --output to a separate directory outside the --record parent; generated filenames must not overwrite source originals, extracted pages or fetch ledgers or refer to symlinks.')
     # Serialize all before the first write. Repeated runs are byte stable.
     encoded = {name: (value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + '\n').encode('utf-8')
                for name, value in artifacts.items()}
@@ -2136,7 +2147,7 @@ def main(argv=None):
                              help="Only public queries and source URLs can be sent externally")
     args = parser.parse_args(argv)
     if getattr(args, "visibility", "public") != "public" and args.command != "fetch":
-        parser.exit(2, "error: nonpublic search input cannot be sent externally\n")
+        parser.exit(2, 'error: nonpublic search input cannot be sent externally. For private queries or source URLs, use a local authorized corpus workflow without transmitting them; use external search only with genuinely public input and --visibility public.\n')
     try:
         if args.command == 'corpus':
             if args.manifest is None and any((args.research_root, args.inbox, args.archive)):
@@ -2145,7 +2156,7 @@ def main(argv=None):
                 if args.research_root is None or args.inbox is None:
                     raise ValueError('--manifest requires --research-root and --inbox')
                 if any((args.select, args.priority, args.metadata, args.bibliography)):
-                    raise ValueError('select and bibliography refresh run against the resulting corpus record')
+                    raise ValueError('select and bibliography refresh run against the resulting corpus record. Run corpus --manifest with --research-root, --inbox and --output first; then run corpus --record OUTPUT/source_record.json --query QUERY --output DIR with --select, --priority, --metadata or --bibliography.')
                 import research_search
                 result = ingest_corpus(sys.modules[__name__], research_search, manifest=args.manifest,
                                        research_root=args.research_root, inbox=args.inbox, output=args.output,
@@ -2158,7 +2169,7 @@ def main(argv=None):
         if args.command == 'report':
             import landscape
             if args.event_dir is not None and not args.event_dir.is_dir():
-                raise ValueError('event directory does not exist')
+                raise ValueError('event directory does not exist. Set report --event-dir to an existing directory containing the intended search/fetch ledgers.')
             events = landscape.read_search_events(args.event_dir) if args.event_dir else []
             paths = list(args.fetch_events)
             if args.event_dir and (args.event_dir / FETCH_EVENTS).is_file():
@@ -2166,7 +2177,7 @@ def main(argv=None):
             paths = list(dict.fromkeys(p.resolve() for p in paths))
             if args.output.resolve() in {p.resolve().parent for p in [args.spec, *paths]} or (
                     args.event_dir and args.output.resolve() == args.event_dir.resolve()):
-                raise ValueError('report output must be separate from its input ledgers and specification')
+                raise ValueError('report output must be separate from its input ledgers and specification. Set report --output to a directory different from --event-dir and the parents of --spec and each --fetch-events input.')
             fetches = [row for p in paths for row in landscape.load_search_rows(p)]
             specification = json.loads(args.spec.read_text(encoding='utf-8'))
             result = literature_report(args.record, args.sha256, specification, events, fetches, args.output)
@@ -2181,7 +2192,7 @@ def main(argv=None):
                 record, digest = research_search.verified_corpus_record(args.record, args.sha256)
                 selected = [row for row in record['documents'] if row['id'] == args.document]
                 if len(selected) != 1:
-                    raise ValueError('selected document ID does not exist')
+                    raise ValueError('selected document ID does not exist. Run view --record RECORD --sha256 SHA256 to list corpus document IDs (increase --limit as needed); set --document to an ID appearing exactly once.')
                 result = {'record_sha256': digest, **research_search.quote_candidates(selected[0], args.page, args.text)}
             else:
                 result = research_search.corpus_passage(args.record, args.sha256, args.document, args.page,
@@ -2214,11 +2225,11 @@ def main(argv=None):
                 if args.record is not None:
                     prior = read_record(args.record)
                     if prior.get('kind') != 'local_corpus':
-                        raise ValueError('record must be an existing local corpus')
+                        raise ValueError('record must be an existing local corpus. Set corpus --record to an existing source_record.json whose kind is "local_corpus".')
                     if args.reuse is not None:
-                        raise ValueError('record already identifies the source to reuse')
+                        raise ValueError('record already identifies the source to reuse. When corpus --record is supplied, omit --reuse; --record already supplies the reused corpus.')
                     if not args.query:
-                        raise ValueError('a new query is required when selecting from a record')
+                        raise ValueError('a new query is required when selecting from a record. When using corpus --record, supply a nonempty --query describing the new selection.')
                     specification = {'query': args.query, 'limit': 20 if args.limit is None else args.limit,
                         'documents': [{key: row[key] for key in ('id', 'path', 'format')}
                                       for row in prior['documents']]}
@@ -2247,7 +2258,7 @@ def main(argv=None):
                         work = {**work, 'metadata_source': {'path': str(path.resolve()),
                                 'sha256': hashlib.sha256(raw_metadata).hexdigest()}}
                         if doi in metadata and metadata[doi] != work:
-                            raise ValueError('conflicting bibliography updates for the same DOI')
+                            raise ValueError('conflicting bibliography updates for the same DOI. For --metadata files, retain one consistent work record per normalized DOI; reconcile conflicting records against the verified original before rerunning.')
                         metadata[doi] = work
                 if metadata or args.bibliography:
                     if args.record is not None:
@@ -2267,12 +2278,12 @@ def main(argv=None):
                                 if key != 'passages' and value is not None}}
                             matched.add(doi)
                     if matched != set(metadata):
-                        raise ValueError('metadata DOI has no matching corpus document')
+                        raise ValueError('metadata DOI has no matching corpus document. Set --metadata to work/works records whose normalized DOIs each match a metadata.doi in the target corpus documents.')
                 if args.bibliography:
                     for path in args.bibliography:
                         raw_bibliography = path.read_bytes()
                         if len(raw_bibliography) > MAX_BYTES:
-                            raise ValueError('bibliography exceeds size limit')
+                            raise ValueError(f'bibliography exceeds size limit. Set --bibliography to a CSL-JSON export of at most {MAX_BYTES} bytes.')
                         entries = json.loads(raw_bibliography)
                         if not isinstance(entries, list) or not entries:
                             raise ValueError('CSL bibliography must be a nonempty JSON array')
@@ -2296,7 +2307,7 @@ def main(argv=None):
                                 if old_edition == edition and same_identity:
                                     matches.append(document)
                             if len(matches) > 1:
-                                raise ValueError('bibliography entry matches multiple corpus documents')
+                                raise ValueError('bibliography entry matches multiple corpus documents. In --bibliography and the corpus record, use verified DOI or citation id plus version/edition so each CSL entry matches at most one document.')
                             if matches:
                                 document = matches[0]
                             else:

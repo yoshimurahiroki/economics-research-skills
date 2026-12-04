@@ -38,5 +38,19 @@ class CompanionRuntime(unittest.TestCase):
                 self.assertEqual(research_data.companion_command('r')[0], str(on_path))
 
 
+class EngineFailure(unittest.TestCase):
+    def test_message_carries_the_engine_error_and_the_next_step(self):
+        sys.path.insert(0, str(ROOT / 'skills/econ-data/scripts'))
+        import research_causal
+        stderr = ('compute.aggte(MP = MP, type = type) でエラー: \n'
+                  "  No event times fall within the requested window. Adjust 'min_e'/'max_e'.\n"
+                  '呼び出し: do.call -> <Anonymous> -> compute.aggte\n実行が停止されました\n')
+        proc = mock.Mock(returncode=1, stderr=stderr)
+        message = str(research_causal.engine_failure('did', proc))
+        self.assertIn('return code 1', message)
+        self.assertIn('No event times fall within the requested window', message)
+        self.assertIn('rerun the same command', message)
+
+
 if __name__ == '__main__':
     unittest.main()

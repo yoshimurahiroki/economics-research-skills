@@ -123,5 +123,110 @@ class RegistryTest(unittest.TestCase):
         self.assertEqual([(g["name"], g["copies"]) for g in groups], [("prepare.py", 3)])
 
 
+class ContractTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / "registry").mkdir()
+        (self.root / "results").mkdir()
+        (self.root / "results" / "describe.json").write_text("{}")
+        self.spec = {"method": "staggered_did", "outcome": "y", "regressors": [],
+                     "options": {"entity": "unit", "time": "year", "cohort": "g", "weightsname": "pop",
+                                 "control_group": "nevertreated", "base_period": "universal", "anticipation": 0,
+                                 "aggregation": {"type": "dynamic"}}}
+        (self.root / "spec.json").write_text(json.dumps(self.spec))
+        self.analysis = {
+            "id": "M1", "role": "main", "status": "adopted", "claim": "effect of the reform on y",
+            "estimand": "ATT(g,t) aggregated by event time", "population": "all units", "unit": "unit-year",
+            "weights": "pop", "columns": {"outcome": "y", "entity": "unit", "time": "year", "weights": "pop"},
+            "implementation": {"runner": "research_causal.py", "method": "staggered_did"},
+            "basis": ["Callaway and Sant'Anna (2021) p. 205"], "descriptives": ["results/describe.json"],
+            "spec": "spec.json", "result": "result.json",
+            "design": {"control_group": "nevertreated", "base_period": "universal", "anticipation": 0,
+                       "regressors": [], "aggregation": {"type": "dynamic"}}}
+        self.result(self.spec_sha())
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def spec_sha(self):
+        return pr._sha(self.root / "spec.json")
+
+    def result(self, sha, method="staggered_did", weights="pop"):
+        (self.root / "result.json").write_text(json.dumps({
+            "method": method, "provenance": {"spec_sha256": sha},
+            "options": {"entity": "unit", "time": "year", "weightsname": weights}}))
+
+    def write(self, *analyses, approved=None):
+        contract = {"analyses": list(analyses)}
+        if approved:
+            contract["approved"] = approved
+        pr.save_contract(self.root, contract)
+        return pr.contract_problems(self.root)
+
+    def test_matching_contract_passes_and_is_approved(self):
+        self.assertEqual(self.write(self.analysis), [])
+        rc, out, _ = run(self.root, "approve", "--note", "lineup as discussed")
+        self.assertEqual(rc, 0)
+        self.assertEqual(pr.load_contract(self.root)["approved"]["ids"], ["M1"])
+        self.assertIn("approved", run(self.root, "analyses")[1])
+
+    def test_substitute_estimator_and_changed_weights_are_named(self):
+        self.result(self.spec_sha(), method="twfe", weights=None)
+        problems = "\n".join(self.write(self.analysis))
+        self.assertIn("result was produced by twfe", problems)
+        self.assertIn("weights none differ", problems)
+
+    def test_result_from_another_spec_version_is_named(self):
+        self.result("0" * 64)
+        self.assertIn("another version", "\n".join(self.write(self.analysis)))
+
+    def test_estimate_without_descriptives_or_basis_is_named(self):
+        bare = dict(self.analysis, descriptives=[], basis=[])
+        problems = "\n".join(self.write(bare))
+        self.assertIn("describe before estimating", problems)
+        self.assertIn("basis lists", problems)
+
+    def test_approved_analysis_cannot_vanish_or_be_dropped_by_the_agent(self):
+        approved = {"version": 1, "ids": ["M1", "R1"]}
+        problems = "\n".join(self.write(self.analysis, approved=approved))
+        self.assertIn("analysis R1: in the user-approved lineup v1 but removed", problems)
+        dropped = dict(self.analysis, id="R1", role="robustness", status="dropped", reason="slow")
+        problems = "\n".join(self.write(self.analysis, dropped, approved=approved))
+        self.assertIn("dropped_by must be user", problems)
+        dropped["dropped_by"] = "user"
+        self.assertEqual(self.write(self.analysis, dropped, approved=approved), [])
+
+    def test_did_design_is_fixed_and_matched_to_the_spec(self):
+        problems = "\n".join(self.write(dict(self.analysis, design={"control_group": "notyettreated"})))
+        self.assertIn("design control_group is 'nevertreated' in the spec", problems)
+        self.assertIn("design fixes base_period, anticipation, regressors, aggregation", problems)
+
+    def test_fixed_title_is_kept_in_the_manuscript_and_after_approval(self):
+        (self.root / "paper.tex").write_text("\\title{Prices and Choices}")
+        contract = {"analyses": [self.analysis], "fixed": {"title": "Prices and Choices", "question": "q",
+                                                          "manuscripts": ["paper.tex"]}}
+        pr.save_contract(self.root, contract)
+        self.assertEqual(run(self.root, "approve", "--note", "title as given")[0], 0)
+        self.assertEqual(pr.contract_problems(self.root), [])
+        contract = pr.load_contract(self.root)
+        contract["fixed"]["title"] = "Prices and Other Choices"
+        pr.save_contract(self.root, contract)
+        problems = "\n".join(pr.contract_problems(self.root))
+        self.assertIn("lacks the user's title", problems)
+        self.assertIn("changed after the user's approval", problems)
+
+    def test_robustness_waits_for_the_main_specification(self):
+        main = dict(self.analysis, status="planned")
+        rob = dict(self.analysis, id="R1", role="robustness")
+        self.assertIn("settle the main specification first", "\n".join(self.write(main, rob)))
+
+    def test_approve_refuses_a_broken_contract(self):
+        self.write(dict(self.analysis, weights=""))
+        rc, _, err = run(self.root, "approve", "--note", "x")
+        self.assertEqual(rc, 2)
+        self.assertIn("fix the contract", err)
+
+
 if __name__ == "__main__":
     unittest.main()

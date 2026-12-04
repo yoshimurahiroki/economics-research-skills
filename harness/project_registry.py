@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Project registry: the project's own methods, derived data and variables.
+"""Project registry: the project's own methods, derived data, variables and analysis contract.
 
 The registry lives in ``<root>/registry/``:
 
@@ -7,6 +7,10 @@ The registry lives in ``<root>/registry/``:
 - ``data.tsv``      derived datasets with grain, producer and hash
 - ``variables.tsv`` the X2 line per variable
 - ``runs.tsv``      one line per ``call``
+- ``analyses.json`` the analysis contract fixed at A4: the user's title, subtitle and question
+  (``fixed``, checked against the listed manuscripts); per analysis its estimand, unit, weights,
+  columns, implementation (runner method, package call or registered method), literature basis,
+  the A2 descriptives it rests on, its runner spec and saved result, and the user-approved lineup
 
 ``list`` prints one line per method, so a session reads the catalogue and
 opens a method only when it calls it.  An adopted result runs through the
@@ -36,6 +40,15 @@ VARIABLE_COLUMNS = ["variable", "table", "source", "population", "unit", "period
 LIBRARY_DIRS = {"Rlib", "renv", "site-packages", "dist-packages", ".venv", "venv", "node_modules",
                 ".git", "__pycache__", ".pixi", "library", "src"}
 RUN_COLUMNS = ["time", "method", "params", "entry_sha256", "rc", "outputs"]
+ROLES = ("main", "support", "robustness", "descriptive")
+STATUSES = ("planned", "adopted", "dropped")
+CONTRACT_FIELDS = ("id", "role", "status", "claim", "estimand", "population", "unit", "weights", "implementation")
+# contract column -> the runner keys that hold it (methods name weights and clusters differently)
+SPEC_COLUMNS = {"outcome": (("outcome",), ("specification", "outcome")),
+                "entity": (("options", "entity"),), "time": (("options", "time"),),
+                "cohort": (("options", "cohort"),),
+                "weights": (("options", "weightsname"), ("options", "weights")),
+                "cluster": (("options", "clustervars"), ("options", "cluster"))}
 
 
 class RegistryError(Exception):
@@ -288,7 +301,218 @@ def check(root: Path) -> list[str]:
             problems.append(f"variable {name}: table {row['table']} is not in data.tsv")
         if row.get("produced_by") and row["produced_by"] not in known:
             problems.append(f"variable {name}: producer {row['produced_by']} is unregistered")
+    return problems + contract_problems(root)
+
+
+# ---------------------------------------------------------------- analysis contract (A4)
+
+def load_contract(root: Path) -> dict:
+    path = _reg(root) / "analyses.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"analyses": []}
+
+
+def save_contract(root: Path, contract: dict) -> None:
+    _reg(root).mkdir(parents=True, exist_ok=True)
+    (_reg(root) / "analyses.json").write_text(json.dumps(contract, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def _dig(value, keys):
+    for key in keys:
+        if not isinstance(value, dict) or key not in value:
+            return None
+        value = value[key]
+    return value
+
+
+# design choices an analysis must fix before estimation, by runner method (DiD: Baker et al. 2026 steps)
+DESIGN_REQUIRED = {"staggered_did": ("control_group", "base_period", "anticipation", "regressors", "aggregation"),
+                   "drdid_panel": ("regressors",)}
+
+
+def _design_against(where: str, design: dict, spec: dict) -> list[str]:
+    found = []
+    options = spec.get("options") or {}
+    for key, want in design.items():
+        held = options[key] if key in options else spec.get(key)
+        if held != want:
+            found.append(f"{where}: design {key} is {held!r} in the spec, the contract fixes {want!r}")
+    return found
+
+
+def _held(record: dict, name: str):
+    for keys in SPEC_COLUMNS[name]:
+        value = _dig(record, keys)
+        if value not in (None, "", []):
+            return value
+    return None
+
+
+def _columns_against(where: str, columns: dict, record: dict, weights) -> list[str]:
+    found = []
+    held = _held(record, "weights")
+    want = columns.get("weights") or (None if weights in ("none", "", None) else weights)
+    if isinstance(held, str) or held is None:
+        if (want or None) != (held or None):
+            found.append(f"{where}: weights {held or 'none'} differ from the contract's {want or 'none'}; "
+                         "keep the contracted weights (a package that cannot take them is the wrong package)")
+    for name in ("outcome", "entity", "time", "cohort", "cluster"):
+        if name not in columns:
+            continue
+        value, want = _held(record, name), columns[name]
+        if value is None:
+            continue
+        ok = want in value if isinstance(value, list) else value == want
+        if not ok:
+            found.append(f"{where}: {name} {value!r} differs from the contract's {want!r}")
+    return found
+
+
+def _json(path: Path, label: str):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise RegistryError(f"{label} {path} is not readable JSON ({exc}); point it at the runner's spec or saved result") from exc
+
+
+def contract_problems(root: Path) -> list[str]:
+    contract = load_contract(root)
+    analyses = contract.get("analyses", [])
+    methods = {m.get("id"): m for m in load_methods(root)}
+    problems, ids = [], [a.get("id") for a in analyses]
+    for dup in sorted({i for i in ids if ids.count(i) > 1}):
+        problems.append(f"analysis {dup}: listed twice")
+    by_id = {a.get("id"): a for a in analyses}
+    for a in analyses:
+        key = a.get("id") or "?"
+        missing = [f for f in CONTRACT_FIELDS if a.get(f) in (None, "", [], {})]
+        if missing:
+            problems.append(f"analysis {key}: fill {', '.join(missing)}")
+        if a.get("role") not in ROLES:
+            problems.append(f"analysis {key}: role is one of {', '.join(ROLES)}")
+        if a.get("status") not in STATUSES:
+            problems.append(f"analysis {key}: status is one of {', '.join(STATUSES)}")
+        if a.get("status") == "dropped":
+            if not a.get("reason"):
+                problems.append(f"analysis {key}: dropped needs reason")
+            continue
+        impl = a.get("implementation") or {}
+        if impl.get("registry"):
+            m = methods.get(impl["registry"])
+            if m is None:
+                problems.append(f"analysis {key}: registry method {impl['registry']} is unregistered")
+        elif impl.get("package"):
+            if not (impl.get("function") and impl.get("reason")):
+                problems.append(f"analysis {key}: a package implementation names function and reason "
+                                "(why no ERS runner covers it)")
+        elif not (impl.get("runner") and impl.get("method")):
+            problems.append(f"analysis {key}: implementation names runner and method, package and function, or registry")
+        if a.get("role") != "descriptive":
+            if not a.get("basis"):
+                problems.append(f"analysis {key}: basis lists the model, theory or paper (with page) behind it")
+            described = [d for d in a.get("descriptives", []) if (root / d).is_file()]
+            if not described:
+                problems.append(f"analysis {key}: descriptives lists the saved A2 comparison it rests on "
+                                "(describe before estimating)")
+        columns = a.get("columns") or {}
+        spec = None
+        if a.get("status") == "adopted" and a.get("role") != "descriptive" and not a.get("result"):
+            problems.append(f"analysis {key}: adopted needs result, the saved output it rests on")
+        if impl.get("runner") and a.get("role") != "descriptive" and not a.get("spec"):
+            problems.append(f"analysis {key}: a runner implementation needs spec, the JSON passed to the runner")
+        if a.get("spec"):
+            spec_path = root / a["spec"]
+            if not spec_path.is_file():
+                problems.append(f"analysis {key}: spec {a['spec']} is missing")
+            else:
+                spec = _json(spec_path, f"analysis {key} spec")
+                if impl.get("method") and spec.get("method") != impl["method"]:
+                    problems.append(f"analysis {key}: spec method {spec.get('method')} differs from the contract's {impl['method']}")
+                problems += _columns_against(f"analysis {key} spec", columns, spec, a.get("weights"))
+                problems += _design_against(f"analysis {key}", a.get("design") or {}, spec)
+            required = DESIGN_REQUIRED.get(impl.get("method"), ())
+            if missing := [k for k in required if k not in (a.get("design") or {})]:
+                problems.append(f"analysis {key}: design fixes {', '.join(missing)} for {impl.get('method')} "
+                                "before estimation (the spec values they must equal)")
+        if a.get("result"):
+            result_path = root / a["result"]
+            if not result_path.is_file():
+                problems.append(f"analysis {key}: result {a['result']} is missing; run the contracted spec")
+                continue
+            result = _json(result_path, f"analysis {key} result")
+            if impl.get("method") and result.get("method") != impl["method"]:
+                problems.append(f"analysis {key}: result was produced by {result.get('method')}, the contract names "
+                                f"{impl['method']}; rerun the contracted method (no substitute estimator)")
+            recorded = _dig(result, ("provenance", "spec_sha256"))
+            if spec is not None and impl.get("runner") and not recorded:
+                problems.append(f"analysis {key}: result {a['result']} has no provenance.spec_sha256; "
+                                "save the runner's own output file as the result")
+            elif spec is not None and recorded and recorded != _sha(root / a["spec"]):
+                problems.append(f"analysis {key}: result was produced from another version of {a['spec']}; rerun it")
+            if isinstance(result.get("options"), dict):
+                problems += _columns_against(f"analysis {key} result", columns, result, a.get("weights"))
+        if a.get("role") == "robustness" and a.get("status") == "adopted":
+            unsettled = [m for m, x in by_id.items() if x.get("role") == "main" and x.get("status") != "adopted"]
+            if unsettled:
+                problems.append(f"analysis {key}: robustness adopted while main {', '.join(unsettled)} is unsettled; "
+                                "settle the main specification first (A6 follows the A5 loop)")
+    fixed = contract.get("fixed") or {}
+    for manuscript in fixed.get("manuscripts", []):
+        path = root / manuscript
+        if not path.is_file():
+            problems.append(f"fixed: manuscript {manuscript} is missing")
+            continue
+        text = " ".join(path.read_text(encoding="utf-8", errors="replace").split())
+        for field in ("title", "subtitle"):
+            if fixed.get(field) and " ".join(fixed[field].split()) not in text:
+                problems.append(f"fixed: {manuscript} lacks the user's {field} {fixed[field]!r}; restore it verbatim")
+    approved = contract.get("approved")
+    if approved and approved.get("fixed_sha256") and approved["fixed_sha256"] != _fixed_sha(fixed):
+        problems.append("fixed: the title, subtitle or question changed after the user's approval; restore them "
+                        "or record the user's new wording with approve")
+    if approved:
+        for aid in approved.get("ids", []):
+            a = by_id.get(aid)
+            if a is None:
+                problems.append(f"analysis {aid}: in the user-approved lineup v{approved.get('version')} but removed; "
+                                "restore it, or record status dropped with the user's reason")
+            elif a.get("status") == "dropped" and a.get("dropped_by") != "user":
+                problems.append(f"analysis {aid}: the approved lineup holds it; dropped_by must be user")
+        for a in analyses:
+            if a.get("id") not in approved.get("ids", []) and a.get("status") == "adopted":
+                problems.append(f"analysis {a.get('id')}: adopted outside the approved lineup; ask the user, then approve")
     return problems
+
+
+def _fixed_sha(fixed: dict) -> str:
+    kept = {k: fixed.get(k) for k in ("title", "subtitle", "question")}
+    return hashlib.sha256(json.dumps(kept, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def cmd_analyses(root: Path, args) -> int:
+    contract = load_contract(root)
+    approved = set((contract.get("approved") or {}).get("ids", []))
+    for a in contract.get("analyses", []):
+        impl = a.get("implementation") or {}
+        how = impl.get("method") or impl.get("function") or impl.get("registry") or "?"
+        print(f"{a.get('id')}\t{a.get('role')}\t{a.get('status')}\t{how}\t"
+              f"{'approved' if a.get('id') in approved else 'unapproved'}\t{a.get('claim', '')}")
+    return 0
+
+
+def cmd_approve(root: Path, args) -> int:
+    contract = load_contract(root)
+    problems = contract_problems(root)
+    if problems:
+        for p in problems:
+            print(p)
+        raise RegistryError("fix the contract before recording the user's approval")
+    version = (contract.get("approved") or {}).get("version", 0) + 1
+    contract["approved"] = {"version": version, "ids": [a["id"] for a in contract["analyses"] if a.get("status") != "dropped"],
+                            "note": args.note, "time": _dt.datetime.now().isoformat(timespec="seconds"),
+                            **({"fixed_sha256": _fixed_sha(contract["fixed"])} if contract.get("fixed") else {})}
+    save_contract(root, contract)
+    print(json.dumps({"approved": version, "analyses": len(contract["approved"]["ids"])}))
+    return 0
 
 
 def cmd_check(root: Path, args) -> int:
@@ -347,14 +571,18 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--dry-run", action="store_true")
         else:
             p.add_argument("--stage-id")
-    sub.add_parser("check", help="contract of methods, data and variables")
+    sub.add_parser("check", help="contract of methods, data, variables and analyses")
+    sub.add_parser("analyses", help="one line per contracted analysis")
+    p = sub.add_parser("approve", help="record the user's approval of the current analysis lineup")
+    p.add_argument("--note", required=True, help="the user's words or the decision approved")
     p = sub.add_parser("scan", help="find copied scripts to register once")
     p.add_argument("directory")
     p.add_argument("--threshold", type=float, default=0.6)
     args = ap.parse_args(argv)
     root = Path(args.root).resolve()
     handler = {"list": cmd_list, "show": cmd_show, "add": cmd_add, "call": cmd_call,
-               "stage": cmd_stage, "check": cmd_check, "scan": cmd_scan}[args.cmd]
+               "stage": cmd_stage, "check": cmd_check, "scan": cmd_scan,
+               "analyses": cmd_analyses, "approve": cmd_approve}[args.cmd]
     try:
         return handler(root, args)
     except RegistryError as exc:

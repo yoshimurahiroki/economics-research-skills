@@ -9,8 +9,8 @@ Method cards for the regression-discontinuity, instrumental-variable, experiment
 - **A2.** Describe the variation on which the comparison rests: scores and their support, assignment and receipt rates, outcome means, counts by assignment unit, instruments and exposure. Save the descriptive comparisons separately from formal tests.
 - **A3.** Reconsider the question, hypotheses and comparison in view of those facts.
 - **A4.** Select the estimand, identifying conditions, population, sample, controls, candidate estimators and conditions for adoption. For RD, record the score, cutoff, treatment side, effective date and outcome unit. For IV, record the population and the variation the instrument induces. For an experiment, record the assignment mechanism and sampling units.
-- **A5.** Run the candidates and save their estimates, samples and adopted exhibits. Save any inference returned with estimates; choose the reported inference in A6.
-- **A6.** Choose inference, the minimum identification checks, robustness and sensitivity comparisons for the adopted results. Record the question, comparison, result and interpretation. When evidence changes the identifying comparison, target or point estimator, return to A3–A5 and retain the original results.
+- **A5.** Run the candidates and save their estimates, samples and adopted exhibits. Take the inference from the package output under the option chosen in A4.
+- **A6.** Choose the minimal identification checks, robustness and sensitivity comparisons for the adopted results. Record the question, comparison, result and interpretation. When evidence changes the identifying comparison, target or point estimator, return to A3–A5 and retain the original results.
 
 ## Which method
 
@@ -30,7 +30,7 @@ Method cards for the regression-discontinuity, instrumental-variable, experiment
 | Blocked, clustered, multiarm or factorial experiment | `rct_design` |
 | Shift-share exposure (common shifts × unit shares) | `shift_share` for point estimation; define the identification basis (shocks or shares) |
 
-**Inference (A6).** For a single IV and one endogenous regressor, use the Anderson–Rubin (AR) set at any first-stage strength: `iv_ar` under homoskedastic independent errors or `iv_ar_robust` for its supported dependence structures. Use assumption-specific methods for overidentification, multiple endogenous regressors, estimated leniency, many instruments and heterogeneous effects. For RD, use `rddensity` when a density diagnostic addresses the manipulation hypothesis; choose counts appropriate to the declared mechanism for a finite window. For shift-share, use `shift_share_inference` on its supported inputs. For applicable one-way clustered linear OLS, compare CV1, CV3 and null-imposed `wild_cluster_bootstrap`; add `club_sandwich` (CR2) when reliability or coefficient-specific precision warrants it. Choose clustering from the assignment, sampling process and score dependence: cluster assignment sets a lower bound when it generates dependence, and shared shocks can require a coarser unit. Known random assignment supports design-based inference. Use `spatial_conley` for applicable distance-dependent errors and `romano_wolf` or `holm` for the relevant outcome family. Select the checks that address the adopted comparison in A6. See [inference](inference.md).
+**Inference (A4–A5).** For a single IV and one endogenous regressor, use the Anderson–Rubin (AR) set at any first-stage strength: `iv_ar` under homoskedastic independent errors or `iv_ar_robust` for its supported dependence structures. Use assumption-specific methods for overidentification, multiple endogenous regressors, estimated leniency, many instruments and heterogeneous effects. For RD, use `rddensity` when a density diagnostic addresses the manipulation hypothesis; choose counts appropriate to the declared mechanism for a finite window. For shift-share, use `shift_share_inference` on its supported inputs. For applicable one-way clustered linear OLS, compare CV1, CV3 and null-imposed `wild_cluster_bootstrap`; add `club_sandwich` (CR2) when reliability or coefficient-specific precision warrants it. Choose clustering from the assignment, sampling process and score dependence: cluster assignment sets a lower bound when it generates dependence, and shared shocks can require a coarser unit. Known random assignment supports design-based inference. Use `spatial_conley` for applicable distance-dependent errors and `romano_wolf` or `holm` for the relevant outcome family. Select the checks that address the adopted comparison in A6. See [inference](inference.md).
 
 ## Regression discontinuity
 
@@ -44,7 +44,7 @@ With several cutoffs, define cutoff-specific effects, then a centered pooled eff
 
 **Estimation (A5).** Use local linear point estimation with a triangular kernel and an MSE bandwidth as the default. Cattaneo, Idrobo and Titiunik (2020, PDF pp. 46–47, 50–55, 75) supersede the earlier rectangular-kernel and cross-validation recommendations in Imbens and Lemieux (2008, PDF pp. 18, 21). Save the MSE conventional point estimate, bias-corrected center, robust SE, `p_value` and confidence interval as separate quantities, along with h, b and effective counts on both sides. The Python runner stores the conventional coefficient in `diagnostics.conventional_estimate` and the Robust center as `treatment_effect`. Keep the latter name and meaning. Retrieve the conventional coefficient from the official R fit whenever the saved result contains the Robust row alone. These statistics go to the exhibits and the saved result, while the text states estimates and magnitudes.
 
-**Checks before reporting (A6).** Select the robust bias-corrected (RBC) interval for the adopted point estimate using the MSE bandwidth or a coverage-error-optimal (CER) bandwidth. A separate R run with `options.args.bwselect="cerrd"` can supply CER inference; keep the MSE point estimate and the RBC center, robust SE and interval from the chosen inference run separately. Reporting the interval as symmetric about the conventional coefficient changes its meaning. Select dependence units from sampling, shocks and assignment; repeated score values describe the support, while sampling and shocks establish dependence. When clustering changes the optimal bandwidth or point estimate, return to A4–A5.
+**Checks before reporting (A5).** Select the robust bias-corrected (RBC) interval for the adopted point estimate using the MSE bandwidth or a coverage-error-optimal (CER) bandwidth. A separate R run with `options.args.bwselect="cerrd"` can supply CER inference; keep the MSE point estimate and the RBC center, robust SE and interval from the chosen inference run separately. Reporting the interval as symmetric about the conventional coefficient changes its meaning. Select dependence units from sampling, shocks and assignment; repeated score values describe the support, while sampling and shocks establish dependence. When clustering changes the optimal bandwidth or point estimate, return to A4–A5.
 
 For the adopted RD comparison, choose the density, predetermined-covariate, placebo-cutoff, bandwidth or donut comparisons that address the economic mechanism and competing explanations. At a placebo cutoff use windows entirely on one side of the true cutoff. Interpret a density or covariate jump using its magnitude, precision, multiple comparisons and the institutional mechanism for sorting or selection; nonrejection is compatible with both continuity and low power. For density, first-stage and covariate comparisons retain the assignment sides. When evidence of manipulation or inconsistent measurement concerns the cutoff neighborhood, consider a donut exclusion, recording the radius, diminished support, additional extrapolation, reselected bandwidth and target. A band of credible bandwidths near the adopted MSE bandwidth can reveal changes in economic magnitude and precision. Judge changes in economic magnitude and precision relative to the substantive conclusion. When the evidence undermines the adopted comparison, revise A3–A5.
 
@@ -69,7 +69,7 @@ Methodological sources: Cattaneo, Idrobo and Titiunik (2020, *Foundations*, PDF 
 
 **Outputs.** `coef`: Conventional, bias-corrected, and robust point estimates; `se`: Standard errors for the reported estimators; `pv`: Inference `p_value` entries; `ci`: Confidence intervals; `bws`: Chosen estimation and bias-correction bandwidths; `N_h`: Effective observations within bandwidth by cutoff side.
 
-**Checks before reporting.** In A6 report the selected RBC estimate and interval separately from the A5 conventional point estimate, with h, b and effective counts on each side. Select the density, covariate, placebo or bandwidth comparisons that address the identifying conditions described above.
+**Checks before reporting.** In A5 report the selected RBC estimate and interval separately from the A5 conventional point estimate, with h, b and effective counts on each side. Select the density, covariate, placebo or bandwidth comparisons that address the identifying conditions described above.
 
 **Pitfalls.** Conventional local-polynomial confidence intervals can have substantial smoothing bias; robust bias correction addresses this. The estimate is local to c; effects away from the threshold need a model. Global high-order polynomials in the score give misleading estimates; the runner uses local linear fits.
 
@@ -119,7 +119,7 @@ Methodological sources: Cattaneo, Idrobo and Titiunik (2020, *Foundations*, PDF 
 
 **Outputs.** `statistic`: Observed difference-in-means statistic; `pvalue`: Permutation `p_value`; `null_distribution`: Simulated or enumerated null randomization distribution; `params`: OLS intercept and cutoff assignment coefficient.
 
-**Checks before reporting.** In A6 record the declared mechanism, window, arm counts, permutation statistic, sharp null and actual permutations. The Fisher sharp-null `p_value` and the HC1 mean-difference standard error and confidence interval refer to different inference targets; label the latter as an average-effect interval with its sampling/variance assumptions. For a Fisher interval, invert a constant-effect sharp-null test using a verified implementation. Choose smaller windows than the covariate-selected maximum where the assignment mechanism still holds. Use a count comparison matching that mechanism: a binomial count test uses Bernoulli assignment with specified probabilities, whereas fixed-count complete randomization conditions on those counts.
+**Checks before reporting.** In A5 record the declared mechanism, window, arm counts, permutation statistic, sharp null and actual permutations. The Fisher sharp-null `p_value` and the HC1 mean-difference standard error and confidence interval refer to different inference targets; label the latter as an average-effect interval with its sampling/variance assumptions. For a Fisher interval, invert a constant-effect sharp-null test using a verified implementation. Choose smaller windows than the covariate-selected maximum where the assignment mechanism still holds. Use a count comparison matching that mechanism: a binomial count test uses Bernoulli assignment with specified probabilities, whereas fixed-count complete randomization conditions on those counts.
 
 **Pitfalls.** The permutation `p_value` is valid under the declared assignment and sharp null. The registered runner provides a complete-randomization `p_value` and an HC1 interval. Other mechanisms and Fisher confidence-set inversion use verified external paths.
 
@@ -139,11 +139,11 @@ Methodological sources: Cattaneo, Idrobo and Titiunik (2020, *Foundations*, PDF 
 
 **Options.** Required: `running`. Optional: `args`, `columns`, `definitions`, `plot`, `seed`.
 
-**Native arguments that change the result.** `c` (Treatment assignment cutoff; default 0; via options.args); `fuzzy` (Treatment variable for fuzzy RD; default NULL; via options.args); `p` (Order of local-polynomial point estimator; default 1; via options.args); `q` (Order of bias estimator; default p+1; via options.args); `h` (Estimation bandwidths; default NULL; via options.args); `kernel` (Kernel used in weighting; default tri; via options.args); `vce` (Variance estimation scheme; default nn; via options.args); `masspoints` (Handling of repeated running-variable values; default adjust; via options.args); `covs` (predetermined covariate matrix; via `options.columns.covs`); `cluster` (cluster identifiers; via `options.columns.cluster`); `bwselect` (bandwidth selector, default mserd; via options.args, e.g. cerrd for A6).
+**Native arguments that change the result.** `c` (Treatment assignment cutoff; default 0; via options.args); `fuzzy` (Treatment variable for fuzzy RD; default NULL; via options.args); `p` (Order of local-polynomial point estimator; default 1; via options.args); `q` (Order of bias estimator; default p+1; via options.args); `h` (Estimation bandwidths; default NULL; via options.args); `kernel` (Kernel used in weighting; default tri; via options.args); `vce` (Variance estimation scheme; default nn; via options.args); `masspoints` (Handling of repeated running-variable values; default adjust; via options.args); `covs` (predetermined covariate matrix; via `options.columns.covs`); `cluster` (cluster identifiers; via `options.columns.cluster`); `bwselect` (bandwidth selector, default mserd; via options.args, e.g. cerrd for A5).
 
 **Outputs.** `coef`: Conventional, bias-corrected and robust point estimates; `se`: Associated standard errors; `ci`: Confidence interval matrix; `bws`: Estimation and bias bandwidths.
 
-**Checks before reporting.** In A2 record distinct values and side counts and use `rdplot` bins appropriate to the descriptive purpose. In A4 specify supported `masspoints="adjust"` when repeated scores warrant the adjustment, and any extrapolation assumption. In A5 obtain the conventional coefficient for MSE point estimation separately from the saved Robust row. In A6 choose the RBC interval and record h, b and effective counts; for `cluster`, report effective cluster counts using the actual dependence units. With repeated units, match scores and pretreatment covariates to the assignment observation. Fixed effects are optional; the institutional rule and continuity identify the contrast. Select density and covariate diagnostics as in the sharp RD card.
+**Checks before reporting.** In A2 record distinct values and side counts and use `rdplot` bins appropriate to the descriptive purpose. In A4 specify supported `masspoints="adjust"` when repeated scores warrant the adjustment, and any extrapolation assumption. In A5 obtain the conventional coefficient for MSE point estimation separately from the saved Robust row. In A5 choose the RBC interval and record h, b and effective counts; for `cluster`, report effective cluster counts using the actual dependence units. With repeated units, match scores and pretreatment covariates to the assignment observation. Fixed effects are optional; the institutional rule and continuity identify the contrast. Select density and covariate diagnostics as in the sharp RD card.
 
 **Pitfalls.** Repeated running-variable values affect the bandwidth-selection and standard-error procedures.
 
@@ -175,7 +175,7 @@ Methodological sources: Cattaneo, Idrobo and Titiunik (2020, *Foundations*, PDF 
 
 ### `rdpower`
 
-**Use when.** For sample planning before collecting data or fielding an RD design: power to detect the effect size that would change the decision. A6 addresses inference on the adopted estimate.
+**Use when.** For sample planning before collecting data or fielding an RD design: power to detect the effect size that would change the decision. A4–A5 address inference on the adopted estimate.
 
 **Versus.** `rdrobust_r`: Computes power at a declared alternative. RD robust estimates a treatment effect from observed outcomes. `rddensity`: Evaluates rejection probability for RD effects. The density test evaluates running-variable density jumps.
 
@@ -191,7 +191,7 @@ Methodological sources: Cattaneo, Idrobo and Titiunik (2020, *Foundations*, PDF 
 
 **Outputs.** `power.rbc`: Power of robust bias-corrected RD inference; `power.conv`: Power of conventional RD inference; `se.rbc`: Robust bias-corrected standard-error input or estimate.
 
-**Checks before reporting.** For planning, set `tau` to the effect that would change the decision in A1, report its power and sample requirements, and compare feasible collection plans. In A6, assess the precision of the adopted effect or density and balance diagnostics for their own alternatives; evaluate the density and balance alternatives in their own units.
+**Checks before reporting.** For planning, set `tau` to the effect that would change the decision in A1, report its power and sample requirements, and compare feasible collection plans. In A6, assess the density and balance diagnostics for their own alternatives; evaluate the density and balance alternatives in their own units.
 
 **Pitfalls.** Power varies with the specified alternative effect and bandwidth configuration.
 
@@ -203,7 +203,7 @@ Methodological sources: Cattaneo, Idrobo and Titiunik (2020, *Foundations*, PDF 
 
 **Estimation (A5).** For conditional LATE, standardize the stratum reduced forms and first stages before taking the ratio. With non-saturated adjustment consider normalized IPW, regression adjustment or doubly robust estimation. See [machine learning cards](ml-heterogeneity.md) for `dml_iivm` (binary instrument and treatment, LATE) versus `dml_pliv` (partially linear coefficient); cross-fit at independent units with adjustments learned inside training folds. Respect the current IIVM option contract (`normalize_ipw=true` is unsupported in 0.11.4). External conditional-LATE packages require verification of the target and available arguments. For a policy which changes receipt at other margins, see [heterogeneous effects](heterogeneity.md) for marginal treatment effects (MTE), with the required exclusion, monotonicity and support.
 
-For a single excluded instrument and one endogenous regressor, fix one sample, controls, fixed effects, weights and functional form for the first stage (D on Z), reduced form (Y on Z), and 2SLS. Save all three point estimates: δ = βπ for reduced form δ, 2SLS coefficient β and first stage π. In A6 save the SE of each along with the estimates of β and π (five statistics), the dependence specification, test reference and first-stage statistic.
+For a single excluded instrument and one endogenous regressor, fix one sample, controls, fixed effects, weights and functional form for the first stage (D on Z), reduced form (Y on Z), and 2SLS. Save all three point estimates: δ = βπ for reduced form δ, 2SLS coefficient β and first stage π. In A5 save the SE of each along with the estimates of β and π (five statistics), the dependence specification, test reference and first-stage statistic.
 
 Methodological sources: Słoczyński et al. (2026, PDF pp. 3–13, 16–19, 22); Lee and Porter (2026, PDF pp. 3–4, 7–12, 16–19); Andrews, Stock and Sun (2019, PDF pp. 10–22); Keane and Neal (2024, PDF pp. 24–25).
 
@@ -247,7 +247,7 @@ Methodological sources: Słoczyński et al. (2026, PDF pp. 3–13, 16–19, 22);
 
 ### `iv_ar`
 
-**Use when.** In A6, use AR inversion as the main confidence set regardless of first-stage strength for a single excluded instrument and one endogenous regressor under independent homoskedastic errors. For heteroskedastic errors or the supported clustered dependence, use `iv_ar_robust`. For overidentification AR remains a candidate; CLR offers greater power in the homoskedastic single-endogenous model, via a verified official implementation.
+**Use when.** In A5, use AR inversion as the main confidence set regardless of first-stage strength for a single excluded instrument and one endogenous regressor under independent homoskedastic errors. For heteroskedastic errors or the supported clustered dependence, use `iv_ar_robust`. For overidentification AR remains a candidate; CLR offers greater power in the homoskedastic single-endogenous model, via a verified official implementation.
 
 **Versus.** `iv_ar_robust`: Homoskedastic F reference versus heteroskedastic and cluster-robust AR inversion. `iv_gmm`: Estimates a GMM coefficient and J overidentification statistic, whereas AR inverts null-specific tests to construct a confidence set.
 
@@ -263,7 +263,7 @@ Methodological sources: Słoczyński et al. (2026, PDF pp. 3–13, 16–19, 22);
 
 **Outputs.** `params`: 2SLS estimated regression coefficients; `confidence_set`: Inverted AR set: bounded interval, rays, real line, or empty set.
 
-**Checks before reporting.** In A6 invert the test of the excluded instruments in the reduced form for Y−β₀D at each null β₀. Report the 2SLS estimate and the exact AR topology and endpoints: bounded interval, two rays, whole line or empty set. An unbounded set reflects limited information about β at the selected confidence level. With overidentification, an empty set rejects the common coefficient and moment restrictions; examine incompatible effects or invalid moments and return to A3–A5 when the design changes.
+**Checks before reporting.** In A5 invert the test of the excluded instruments in the reduced form for Y−β₀D at each null β₀. Report the 2SLS estimate and the exact AR topology and endpoints: bounded interval, two rays, whole line or empty set. An unbounded set reflects limited information about β at the selected confidence level. With overidentification, an empty set rejects the common coefficient and moment restrictions; examine incompatible effects or invalid moments and return to A3–A5 when the design changes.
 
 **Pitfalls.** The AR set generally has its own center and topology. Weak identification can produce unbounded or disconnected sets. An empty overidentified set rejects the common-coefficient moment restrictions.
 
@@ -271,7 +271,7 @@ Methodological sources: Słoczyński et al. (2026, PDF pp. 3–13, 16–19, 22);
 
 ### `iv_ar_robust`
 
-**Use when.** In A6 use AR as the main interval for ordinary single-instrument linear IV with one endogenous regressor, regardless of the first-stage F; heteroskedastic or supported clustered errors, fixed effects and weights are supported. For overidentified single-endogenous models, choose robust AR under its conditions or a verified efficient robust conditional test. For estimated leniency, many-IV heterogeneous-effects or multiple-endogenous models, select estimator-specific inference.
+**Use when.** In A5 use AR as the main interval for ordinary single-instrument linear IV with one endogenous regressor, regardless of the first-stage F; heteroskedastic or supported clustered errors, fixed effects and weights are supported. For overidentified single-endogenous models, choose robust AR under its conditions or a verified efficient robust conditional test. For estimated leniency, many-IV heterogeneous-effects or multiple-endogenous models, select estimator-specific inference.
 
 **Versus.** `iv_ar`: Uses heteroskedastic or clustered inference. `iv_ar` inverts the homoskedastic `Fstat`.
 
@@ -287,7 +287,7 @@ Methodological sources: Słoczyński et al. (2026, PDF pp. 3–13, 16–19, 22);
 
 **Outputs.** `Fstat`: AR statistic; `ci`: confidence set; `ci.print`: formatted representation; `bounded`: boundedness; saved `diagnostics.anderson_rubin` records intervals and topology. The stage estimates and SEs come from `stages` and the `iv_first_stage`, `iv_reduced_form`, `iv_2sls` displays.
 
-**Checks before reporting.** In A6 report the same-sample IV coefficient and SE, first-stage coefficient and SE, and reduced-form SE; confirm the single-IV ratio and use the same controls, fixed effects, weights and dependence across stages. Save the first-stage statistic with its definition; for one endogenous regressor and one instrument the robust F equals the squared first-stage `t_statistic` (with matching normalization). Use the effective F for the supported single-endogenous 2SLS/LIML strength question. The observed F and residual correlation estimate population strength and endogeneity with sampling error. Retain AR as the main interval even at F > 10. Invert the AR test with the supported dependence and preserve all confidence-set endpoints and topology. Overidentified empty sets have the moment-restriction interpretation above. For serial or other dependence, verify an engine supporting that structure. For leniency and many instruments under heterogeneous effects, choose the jackknife test described above. For an estimate reported with limited statistics, consider a verified tF critical-value reanalysis. Raw-data AR inversion uses the observations or the sufficient statistics.
+**Checks before reporting.** In A5 report the same-sample IV coefficient and SE, first-stage coefficient and SE, and reduced-form SE; confirm the single-IV ratio and use the same controls, fixed effects, weights and dependence across stages. Save the first-stage statistic with its definition; for one endogenous regressor and one instrument the robust F equals the squared first-stage `t_statistic` (with matching normalization). Use the effective F for the supported single-endogenous 2SLS/LIML strength question. The observed F and residual correlation estimate population strength and endogeneity with sampling error. Retain AR as the main interval even at F > 10. Invert the AR test with the supported dependence and preserve all confidence-set endpoints and topology. Overidentified empty sets have the moment-restriction interpretation above. For serial or other dependence, verify an engine supporting that structure. For leniency and many instruments under heterogeneous effects, choose the jackknife test described above. For an estimate reported with limited statistics, consider a verified tF critical-value reanalysis. Raw-data AR inversion uses the observations or the sufficient statistics.
 
 **Pitfalls.** AR confidence sets can be unbounded under weak identification.
 
@@ -295,9 +295,9 @@ Methodological sources: Słoczyński et al. (2026, PDF pp. 3–13, 16–19, 22);
 
 ## Experiments
 
-**Design (A4).** Define assignment and receipt separately, the eligible population and observation, sampling and assignment units; record strata, clusters, assignment probabilities and their joint mechanism before analysis. Use a design-stage power simulation for sample planning before fielding; A6 selects inference for the observed estimate.
+**Design (A4).** Define assignment and receipt separately, the eligible population and observation, sampling and assignment units; record strata, clusters, assignment probabilities and their joint mechanism before analysis. Use a design-stage power simulation for sample planning before fielding; A4 selects inference for the observed estimate and A5 runs it.
 
-**Checks before reporting (A6).** Choose inference for the adopted assignment effect using the declared design. With few treated or control clusters, conventional cluster variance tests can overreject and WCR can underreject; the bootstrap `p_value` can reflect the poor approximation. For plausible known random assignment, use randomization inference (RI) reproducing the actual assignment of clusters within strata, its probabilities, fixed counts where applicable and the statistic for a sharp null. Save the assignment set or sampling scheme, statistic, null, `p_value`, discreteness and inversion conditions. Arbitrary individual permutations change the assignment mechanism of a clustered trial. See [randomization](randomization.md) for the supported declaration and tests.
+**Checks before reporting (A4–A5).** Choose inference for the adopted assignment effect using the declared design. With few treated or control clusters, conventional cluster variance tests can overreject and WCR can underreject; the bootstrap `p_value` can reflect the poor approximation. For plausible known random assignment, use randomization inference (RI) reproducing the actual assignment of clusters within strata, its probabilities, fixed counts where applicable and the statistic for a sharp null. Save the assignment set or sampling scheme, statistic, null, `p_value`, discreteness and inversion conditions. Arbitrary individual permutations change the assignment mechanism of a clustered trial. See [randomization](randomization.md) for the supported declaration and tests.
 
 ### `rct`
 
@@ -317,7 +317,7 @@ Methodological sources: Słoczyński et al. (2026, PDF pp. 3–13, 16–19, 22);
 
 **Outputs.** `statistic`: Observed statistic on randomized arms; `pvalue`: Assignment permutation `p_value`; `null_distribution`: Randomization-based reference statistics; `params`: OLS arm-difference coefficient and constant.
 
-**Checks before reporting.** In A6 report the fixed-count sharp-null permutation `p_value` and actual draws separately from the HC1 average-effect interval. Use the selected predetermined-covariate and attrition comparisons; consider `lee_bounds` when the attrition mechanism warrants it. With partial take-up the assignment contrast remains ITT; treatment receipt effects require separate IV assumptions. Cluster-randomized trials use `rct_design` to reassign clusters as units; `rct` permutes individual assignments.
+**Checks before reporting.** In A5 report the fixed-count sharp-null permutation `p_value` and actual draws separately from the HC1 average-effect interval. Use the selected predetermined-covariate and attrition comparisons; consider `lee_bounds` when the attrition mechanism warrants it. With partial take-up the assignment contrast remains ITT; treatment receipt effects require separate IV assumptions. Cluster-randomized trials use `rct_design` to reassign clusters as units; `rct` permutes individual assignments.
 
 **Pitfalls.** When the permutation count is below the possible distinct reallocations, the saved `p_value` uses randomized Monte Carlo approximation.
 
@@ -343,7 +343,7 @@ Match the estimator to the assignment probabilities and target weights. With une
 
 **Outputs.** `Z`: Assigned experimental arm from randomizr::conduct_ra; `estimate`: Design-based treatment-effect point estimate; `std.error`: Estimated standard error of treatment contrast.
 
-**Checks before reporting.** In A4 record the assignment declaration and probabilities by unit and the population weights. In A5 estimate the declared assignment contrasts. In A6 select design-based inference and check the effective independence from sampling and assignment; for RI, use the declaration’s actual blocks, clusters, probabilities and allocation counts and the statistic and sharp null, with the declared assignment unit. Match analysis weights and assignment probabilities to their separate roles. Save RI probabilities or draws, `p_value` and sharp null separately from the average-effect interval. For pre-fielding diagnosis, evaluate simulated power and bias at the A1 decision threshold as a planning operation.
+**Checks before reporting.** In A4 record the assignment declaration and probabilities by unit and the population weights. In A5 estimate the declared assignment contrasts. In A4 select design-based inference and check the effective independence from sampling and assignment; for RI, use the declaration’s actual blocks, clusters, probabilities and allocation counts and the statistic and sharp null, with the declared assignment unit. Match analysis weights and assignment probabilities to their separate roles. Save RI probabilities or draws, `p_value` and sharp null separately from the average-effect interval. For pre-fielding diagnosis, evaluate simulated power and bias at the A1 decision threshold as a planning operation.
 
 For outcome attrition, compare retention and its determinants across assignment arms and establish the observation assumptions for the target ITT. Similar retention rates permit different selection processes; use weighting, bounds or another identified observation model as warranted.
 
@@ -357,7 +357,7 @@ For outcome attrition, compare retention and its determinants across assignment 
 
 **Design (A4).** Define z_i = Σ_k s_ik g_k and choose between quasi-random shocks and exogenous baseline shares as the source of identification. For shock-based identification describe the hypothetical shock assignment, conditional exogeneity, exclusion and sufficiently many independent, nonconcentrated shocks. On this path shock exogeneity permits endogenous shares. For share-based identification explain why the influential shares are exogenous to the outcome changes conditional on controls. Separate a regression treating exposure as the treatment from a 2SLS regression treating exposure as an excluded instrument; determine whether the target is a constant coefficient or a weighted heterogeneous effect.
 
-For the shock path, use observation-level confounders as controls and aggregate shock-level confounders q_k as Σ_k s_ik q_k with the same exposure shares as the instrument. Use q_k directly in the shock-level equivalent regression. For shares summing to less than one retain the original denominator and exposed categories; when the sum of shares S_i varies, use it as a control (interact with time as needed in panel designs). Renormalizing those shares to one changes instrument and estimand. The current specialized methods below accept nonnegative shares summing to one and fixed supplied shocks, the present software domain. For exposures with lower share sums, use a constructed IV with S_i in controls and a verified shock-level equivalent estimation. For dependent shocks, choose the shock-level dependence-aware inference in A6. For shocks estimated from the sample consider leave-out construction; the supplied fixed-shock route has `leave_one_out=False`.
+For the shock path, use observation-level confounders as controls and aggregate shock-level confounders q_k as Σ_k s_ik q_k with the same exposure shares as the instrument. Use q_k directly in the shock-level equivalent regression. For shares summing to less than one retain the original denominator and exposed categories; when the sum of shares S_i varies, use it as a control (interact with time as needed in panel designs). Renormalizing those shares to one changes instrument and estimand. The current specialized methods below accept nonnegative shares summing to one and fixed supplied shocks, the present software domain. For exposures with lower share sums, use a constructed IV with S_i in controls and a verified shock-level equivalent estimation. For dependent shocks, choose the shock-level dependence-aware inference in A4. For shocks estimated from the sample consider leave-out construction; the supplied fixed-shock route has `leave_one_out=False`.
 
 When constructing shocks from the study sample, derive the shock-exogeneity condition for the constructed measure. Use leave-unit-out or leave-cluster-out shocks, or externally measured shocks, when required to remove the unit's own contribution and preserve the adopted independent shock units.
 
@@ -369,7 +369,7 @@ Methodological source: Borusyak, Hull and Jaravel (2025, PDF pp. 3–22).
 
 ### `shift_share`
 
-**Use when.** A point-estimation rung for a shift-share design: 2SLS with Σ_k s_ik g_k built from fixed shares and supplied shocks. Its ordinary robust/clustered covariance treats locations as the independent units; the shift path needs exposure-robust inference in A6.
+**Use when.** A point-estimation rung for a shift-share design: 2SLS with Σ_k s_ik g_k built from fixed shares and supplied shocks. Its ordinary robust/clustered covariance treats locations as the independent units; the shift path needs exposure-robust inference in A5.
 
 **Versus.** `shift_share_inference`: Adds an explicit identification basis and supported exposure-robust or location-level inference; `shift_share` is the first point-estimation rung. `iv_gmm`: Uses supplied excluded instruments and GMM moments.
 
@@ -393,7 +393,7 @@ Methodological source: Borusyak, Hull and Jaravel (2025, PDF pp. 3–22).
 
 ### `shift_share_inference`
 
-**Use when.** In A6 select inference matching the identification basis chosen at A4: `shocks` for many independent quasi-random shocks (AKM and AKM0), `shares` for exogenous baseline shares (location robust/clustered 2SLS with Rotemberg weights). Dependent shocks require a shock-level dependence-aware engine beyond the independent-shock option.
+**Use when.** In A5 run the inference matching the identification basis chosen at A4: `shocks` for many independent quasi-random shocks (AKM and AKM0), `shares` for exogenous baseline shares (location robust/clustered 2SLS with Rotemberg weights). Dependent shocks require a shock-level dependence-aware engine beyond the independent-shock option.
 
 **Versus.** `shift_share`: Supports explicit shocks-based AKM inference and shares-based location robust/clustered 2SLS.
 
@@ -419,7 +419,7 @@ Methodological source: Borusyak, Hull and Jaravel (2025, PDF pp. 3–22).
 
 **Design (A4).** Record assignment, sampling units, repeated observations and the dependence of the model scores. The appropriate clustering level follows these conditions; assignment to a cluster implies at least that unit when assignment produces dependence, and common shocks across such clusters support a coarser group. Independent observations, nested clusters, crossed clusters and distance or time dependence require distinct assumptions.
 
-**Checks before reporting (A6).** For the adopted fitted sample, record N and G by viable clustering dimension, cluster sizes (minimum, maximum, mean, median and largest share), treated and control cluster counts G1 and G0, and concentration of information for the selected coefficient. For OLS, inspect partial leverage (cluster share of sum of squares of the residualized target regressor), leave-one-cluster-out (LOCO) coefficients and effective G = 1 / Σ_g L_g² for unweighted partial leverage L_g. Record any unidentified leave-out result; weights and fixed effects require the appropriate design matrix. Coefficient-specific Satterthwaite degrees of freedom can be much smaller than G−1.
+**Checks before reporting (A5).** For the adopted fitted sample, record N and G by viable clustering dimension, cluster sizes (minimum, maximum, mean, median and largest share), treated and control cluster counts G1 and G0, and concentration of information for the selected coefficient. For OLS, inspect partial leverage (cluster share of sum of squares of the residualized target regressor), leave-one-cluster-out (LOCO) coefficients and effective G = 1 / Σ_g L_g² for unweighted partial leverage L_g. Record any unidentified leave-out result; weights and fixed effects require the appropriate design matrix. Coefficient-specific Satterthwaite degrees of freedom can be much smaller than G−1.
 
 For applicable one-way cluster linear OLS, CV1 with t(G−1) is the comparison; use CV3 (delete-one-cluster correction) with t(G−1) and one restricted wild cluster bootstrap (WCR) test and inverted interval for the adopted coefficient. CV3 uses the full-sample center; CV3J uses the average leave-out coefficient; record the native correction and degrees of freedom. Agreement on the decision in a well-supported design completes this step; for concentrated information, few clusters, or inconsistent conclusions, consider CR2 with coefficient-specific Satterthwaite degrees of freedom or a supported WCR variant. Use the appropriate official implementation: the `hdfe` runner accepts pyfixest `options.vcov={"CRV3":"<cluster>"}` with matching cluster, while `wild_cluster_bootstrap` and `club_sandwich` use compatible saved R linear models. For an R post-estimation method refit the same model (sample, fixed effects, weights, coefficient) using the compatible R model engine. Use these OLS methods for linear OLS, IV score-based AR for the supported IV setting, and model-specific score/bootstrap methods for nonlinear estimators. For crossed clusters, select the multiway covariance and the bootstrap resampling dimension; keep the count and correction for each dimension and intersections. See [inference](inference.md).
 
@@ -431,7 +431,7 @@ Methodological sources: MacKinnon, Nielsen and Webb (2023, pp. 273–297, PDF pp
 
 ### `wild_cluster_bootstrap`
 
-**Use when.** In A6 apply null-imposed WCR to an adopted compatible saved linear model (`fixest_ols`, `ols_r`) with clustered dependence. Assess alongside CV3 in the applicable one-way OLS design. Few treated or control clusters can invalidate both approximations; examine the actual assignment and alternatives above.
+**Use when.** In A5 apply null-imposed WCR to an adopted compatible saved linear model (`fixest_ols`, `ols_r`) with clustered dependence. Assess alongside CV3 in the applicable one-way OLS design. Few treated or control clusters can invalidate both approximations; examine the actual assignment and alternatives above.
 
 **Versus.** `club_sandwich`: Bootstraps clustered coefficient tests; club_sandwich instead applies cluster-robust sandwich covariance with small-sample tests.
 
@@ -447,7 +447,7 @@ Methodological sources: MacKinnon, Nielsen and Webb (2023, pp. 273–297, PDF pp
 
 **Outputs.** `p_val`: Wild-bootstrap `p_value` for the restriction; `conf_int`: Inverted wild-bootstrap confidence interval.
 
-**Checks before reporting.** In A6 use `impose_null=TRUE`, ordinarily B=9999 (or larger for precision), with alpha(B+1) integer for a convenient test grid. Use the actual available sign patterns: Rademacher gives 2^G assignments or effectively 2^(G−1) for symmetric two-sided statistics. Consider Webb six-point weights (G < 10 is an illustrative guide) or finite-support enumeration when supported. Save B, seed, weight distribution, bootstrap level and variant, enumeration or draws, actual completed repetitions and exceptional or failed draws, restriction, alternative, size, `p_value` and inverted interval; inspect the draw distribution when extremes affect the result. With two-way covariance record each dimension’s G and choose the resampling dimension separately; compare the smaller-G dimension when it matters for the claim. For materially inconsistent CV3 and WCR results, consider a verified CV3-based or transformed-score WCR variant and CR2; when they agree further variants add little.
+**Checks before reporting.** In A5 use `impose_null=TRUE`, ordinarily B=9999 (or larger for precision), with alpha(B+1) integer for a convenient test grid. Use the actual available sign patterns: Rademacher gives 2^G assignments or effectively 2^(G−1) for symmetric two-sided statistics. Consider Webb six-point weights (G < 10 is an illustrative guide) or finite-support enumeration when supported. Save B, seed, weight distribution, bootstrap level and variant, enumeration or draws, actual completed repetitions and exceptional or failed draws, restriction, alternative, size, `p_value` and inverted interval; inspect the draw distribution when extremes affect the result. With two-way covariance record each dimension’s G and choose the resampling dimension separately; compare the smaller-G dimension when it matters for the claim. For materially inconsistent CV3 and WCR results, consider a verified CV3-based or transformed-score WCR variant and CR2; when they agree further variants add little.
 
 **Pitfalls.** Few treated or control clusters and atypical treated-cluster sizes or leverage can cause CV3 to overreject and WCR to underreject. The number of distinct patterns limits precision even at large B. Use a design-consistent RI or another supported comparison when these approximations fail; the residual bootstrap here is for compatible linear models.
 
@@ -455,7 +455,7 @@ Methodological sources: MacKinnon, Nielsen and Webb (2023, pp. 273–297, PDF pp
 
 ### `club_sandwich`
 
-**Use when.** In A6 use bias-reduced CR2 variance with coefficient-specific Satterthwaite degrees of freedom for a compatible saved model. Add to CV3 and WCR for applicable OLS for inconsistent results or when leverage, few clusters or unequal information raises a reliability concern.
+**Use when.** In A5 use bias-reduced CR2 variance with coefficient-specific Satterthwaite degrees of freedom for a compatible saved model. Add to CV3 and WCR for applicable OLS for inconsistent results or when leverage, few clusters or unequal information raises a reliability concern.
 
 **Versus.** `wild_cluster_bootstrap`: CR2 uses a leverage-adjusted sandwich covariance with small-sample tests; WCR resamples under the null. CV3 instead uses delete-one-cluster variance correction; verify the available native implementation for that comparison.
 
@@ -471,7 +471,7 @@ Methodological sources: MacKinnon, Nielsen and Webb (2023, pp. 273–297, PDF pp
 
 **Outputs.** `beta`: Regression coefficient estimate; `SE`: Cluster-robust standard error; `df_Satt`: Satterthwaite approximate degrees of freedom; `p_Satt`: Satterthwaite-reference `p_value`.
 
-**Checks before reporting.** In A6 save the estimate, SE, coefficient-specific Satterthwaite degrees of freedom and `p_value` from `coef_test`; construct the matching t interval when needed, using its returned coefficient, SE and degrees of freedom. Compare effective G and concentration for the coefficient with the CV3/WCR result; small degrees of freedom limit precision.
+**Checks before reporting.** In A5 save the estimate, SE, coefficient-specific Satterthwaite degrees of freedom and `p_value` from `coef_test`; construct the matching t interval when needed, using its returned coefficient, SE and degrees of freedom. Compare effective G and concentration for the coefficient with the CV3/WCR result; small degrees of freedom limit precision.
 
 **Pitfalls.** The Satterthwaite degrees of freedom are coefficient-specific and can be much smaller than G−1. CR2 and CR3 are different variance estimators.
 
@@ -495,7 +495,7 @@ Methodological sources: MacKinnon, Nielsen and Webb (2023, pp. 273–297, PDF pp
 
 **Outputs.** `params`: Estimated OLS regression coefficients; `std_errors`: Conley HAC coefficient standard errors; `pvalues`: Coefficient `p_value` entries under HAC inference; `cov_params`: Full estimated spatial-HAC covariance matrix; `diagnostics`: Spatial covariance calculation diagnostics.
 
-**Checks before reporting.** In A6, Distance cutoff and kernel: Report the adopted distance cutoff and weighting kernel. Fix the headline cutoff from the spatial reach of the shock before results. Report standard errors over a grid of cutoffs around the headline value. In a panel, set a temporal cutoff; spatial covariance at a single time omits serial correlation.
+**Checks before reporting.** In A5, Distance cutoff and kernel: Report the adopted distance cutoff and weighting kernel. Fix the headline cutoff from the spatial reach of the shock before results. Report standard errors over a grid of cutoffs around the headline value. In a panel, set a temporal cutoff; spatial covariance at a single time omits serial correlation.
 
 **Pitfalls.** Supply a temporal cutoff to account for noncontemporaneous correlation.
 
@@ -519,7 +519,7 @@ Methodological sources: MacKinnon, Nielsen and Webb (2023, pp. 273–297, PDF pp
 
 **Outputs.** `p_rw`: Romano–Wolf adjusted values; `p_value`: Unadjusted values; `p_holm`: Holm stepdown adjusted values; `coef`: Outcome-specific treatment coefficients; `se`: Outcome-specific coefficient standard errors.
 
-**Checks before reporting.** In A6, Completed joint bootstrap draws: Check whether any draws were discarded for unidentified coefficients. The family and the primary outcome are named before results. `n_boot` of at least 1000 for the reported `p_value` entries. A warning about discarded bootstrap draws is reported with the count.
+**Checks before reporting.** In A5, Completed joint bootstrap draws: Check whether any draws were discarded for unidentified coefficients. The family and the primary outcome are named before results. `n_boot` of at least 1000 for the reported `p_value` entries. A warning about discarded bootstrap draws is reported with the count.
 
 **Pitfalls.** Bootstrap draws producing unidentified coefficients are discarded.
 
@@ -543,7 +543,7 @@ Methodological sources: MacKinnon, Nielsen and Webb (2023, pp. 273–297, PDF pp
 
 **Outputs.** `reject`: Corrected multiple-test rejection decisions; `pvals_corrected`: Holm-adjusted `p_value` entries; `alphacBonf`: Bonferroni-corrected family `p_value` cutoff.
 
-**Checks before reporting.** In A6, Family-wise rejection: Compare each Holm-adjusted `p_value` with alpha. The family is named before results and every test of it is in `p_values`.
+**Checks before reporting.** In A5, Family-wise rejection: Compare each Holm-adjusted `p_value` with alpha. The family is named before results and every test of it is in `p_values`.
 
 **Pitfalls.** Correction applies to the supplied `p_value` family; supply the complete family required by the inferential design.
 

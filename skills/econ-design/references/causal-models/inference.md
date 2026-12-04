@@ -4,9 +4,9 @@
 
 - A4 records the sampling design, assignment mechanism, repeated observations, shock dependence, model, target coefficient and candidate clustering dimensions and levels.
 - A5 saves the adopted estimates, displays, fitted sample IDs, regressors, weights and fixed effects. The estimator's native covariance remains part of the fitted result.
-- A6 selects inference, robustness and sensitivity analysis for the adopted displays. Use the smallest set of checks that bears on the economic claim. Return to A3–A5 when the inference or a diagnostic changes the identifying comparison or claim; save both specifications.
+- A4 chooses the inference option of the package call and A5 runs it. A6 selects the robustness and sensitivity analysis for the adopted displays. Use the smallest set of checks that bears on the economic claim. Return to A3–A5 when the inference or a diagnostic changes the identifying comparison or claim; save both specifications.
 
-### Choose the inference unit (A6)
+### Choose the inference unit (A4–A5)
 
 For OLS, each cluster contributes a score `s_g = X_g' u_g`; the covariance reflects the joint variation of the regressors and disturbances. Choose the grouping so that scores in different clusters have zero covariance. The size and concentration of cluster scores determine the quality of the approximation. For IV use instrument-by-structural-residual scores; for other estimators use their own scores.
 
@@ -23,7 +23,7 @@ Cluster fixed effects remove common conditional means; heterogeneous loadings on
 
 Sources: MacKinnon, Nielsen & Webb (2023), pp. 274–279, 297 (PDF 3–8, 26); Cameron & Miller (2015), pp. 4–8, 13–23 (PDF pages equal printed pages). MNW p. 274: “the scores for every cluster are uncorrelated with the scores for every other cluster.”
 
-### Information in the fitted sample (A6)
+### Information in the fitted sample (A5)
 
 - Record N, G, the minimum, maximum, mean and median cluster sizes N_g, and the largest cluster's fraction of N, using the actual fitted sample after missingness, singleton rules and weight restrictions. For cluster treatment record treated and control counts G_1 and G_0.
 - For the adopted coefficient, examine cluster leverage, partial leverage and leave-one-cluster-out (LOCO) estimates when concentration affects inference. In unweighted OLS, residualize the target regressor on the remaining design columns. Let L_gj be the sum of squared residuals in cluster g divided by the full sum of squares. The partial leverages sum to one; effective G = 1 / sum(L_gj^2) is the MNW G*(0) measure. Equal partial leverage gives G; concentration reduces it.
@@ -32,7 +32,7 @@ Sources: MacKinnon, Nielsen & Webb (2023), pp. 274–279, 297 (PDF 3–8, 26); C
 
 Sources: MNW pp. 279–280, 282–286, 291–294, 297 (PDF 8–9, 11–15, 20–23, 26); CM pp. 24–25, 30–32.
 
-### CV1, CV3, WCR and CR2 (A6)
+### CV1, CV3, WCR and CR2 (A4–A5)
 
 For applicable one-way clustered linear OLS, use CV1 with t(G−1) as the comparison and CV3 with t(G−1) plus at least one null-imposed wild cluster restricted bootstrap (WCR) test and inverted confidence interval. Use the same adopted coefficient, sample, weights and design for the comparison. When many reasonably homogeneous clusters yield the same substantive conclusion, complete this step. For concentrated leverage, few groups or materially different conclusions, select CR2 with coefficient-specific Satterthwaite degrees of freedom or a supported WCR variant.
 
@@ -49,7 +49,7 @@ For WCR retain requested B, actual draws or enumeration, weight distribution, bo
 
 Sources: MNW pp. 275–276, 279, 282–290, 297 (PDF 4–5, 8, 11–19, 26); CM pp. 8–11, 24–31. MNW p. 297: “employ the CV3 CRVE and at least one variant of the restricted wild cluster (WCR) bootstrap”. CM p. 28 describes Webb's six-point weights.
 
-### Few treated or control clusters (A6)
+### Few treated or control clusters (A4–A5)
 
 For cluster-level treatment, both G_1 and G_0 contribute to the approximation. Atypical groups, high partial leverage or very few treated/control clusters can produce poor inference even with CV3 and WCR. For example, with 20 policy regions, compare one treated region and 19 controls with 10 treated and 10 controls. The former comparison depends on one treated region's variation; adding controls leaves that dependence in place. The WCR `p_value` is saved with the draws and the design that fixes its precision.
 
@@ -61,30 +61,30 @@ Use the method whose conditions match the adopted comparison; consult the experi
 
 Sources: MNW pp. 285–286, 288–291, 297 (PDF 14–15, 17–20, 26); CM pp. 31–32, 39. MNW p. 297: “cluster-robust inference can be quite unreliable (Section 4.3), even when it is based on CV3 or the WCR bootstrap.”
 
-### Crossed clusters, fixed effects and other models (A6)
+### Crossed clusters, fixed effects and other models (A4–A5)
 
 - For two crossed dimensions A and B, scores of observations in distinct A groups and distinct B groups have zero covariance. Compute `V_A + V_B − V_A∩B` on the same fitted sample, regressors, weights and fixed effects. Save G_A, G_B and G_intersection, component covariances, actual finite-sample corrections, reference df, the original covariance and any treatment of negative eigenvalues. Clustering by intersection cells permits dependence within each cell; the two-way sum also accounts for observations sharing either dimension. A dimension with few independent groups governs the approximation. Positive-semidefinite projection addresses the covariance's numerical form.
 - In multiway WCR, the `bootcluster` resampling dimension and the covariance dimensions are separate choices; save both and consider their respective G and dependence. For pairs cluster bootstrap use the sampling design: sample whole clusters with replacement, keep their rows together and give repeated copies new within-replicate IDs. Use the null-imposed WCR for applicable small-cluster coefficient tests.
 - Record the treatment of nested fixed effects in K and the FE absorption or singleton rule. Cluster FE allow heterogeneous shock loadings to remain. The ordinary one-way CV1 covariance has rank at most G−1; for the joint Wald `statistic` check that the restriction covariance has full rank before using its reference distribution.
 - For IV or GMM use the instrument-score covariance and a weight matrix suited to the adopted moments; a valid clustered coefficient covariance and the weight matrix for a clustered efficient GMM/J test require their respective settings. For weak identification select the procedure below.
-- A4 specifies FGLS when the dependence model and economic question support its point estimate; A5 fits it. In A6 select the robust covariance for that FGLS design, accounting for the quality of dependence estimation in short panels. For short nonlinear fixed-effect panels, A4 and A5 address incidental-parameter bias in the point estimator. For nonlinear models select the target (conditional or population-average effect), fitted GEE/GMM or other model score and dependence structure; use model-specific covariance or a supported score wild bootstrap. The saved linear-model WCR route serves linear regressions with additive errors.
+- A4 specifies FGLS when the dependence model and economic question support its point estimate; A5 fits it. In A4 choose the robust covariance for that FGLS design and take it from the A5 fit, accounting for the quality of dependence estimation in short panels. For short nonlinear fixed-effect panels, A4 and A5 address incidental-parameter bias in the point estimator. For nonlinear models select the target (conditional or population-average effect), fitted GEE/GMM or other model score and dependence structure; use model-specific covariance or a supported score wild bootstrap. The saved linear-model WCR route serves linear regressions with additive errors.
 
 Sources: MNW pp. 277, 280–282, 284–289, 292 (PDF 6, 9–11, 13–18, 21), eqs. (22)–(23); CM pp. 9–11, 19–23, 24–29, 32–38. MNW p. 281: “two-way clustering and clustering by the intersection of the two dimensions” have the covariance formulas in eqs. (22)–(23).
 
 ## Weak identification and assignment leniency
 
-### Weak-IV inference (A6)
+### Weak-IV inference (A4–A5)
 
 - For a single observed, fixed IV and one endogenous regressor, use Anderson–Rubin (AR) inversion for the main interval at every observed first-stage strength. Use `iv_ar` for its homoskedastic independent-error model or `iv_ar_robust` for its supported dependence structures. Test the reduced form of Y−β0 D for each null value with the adopted dependence structure. Save the first-stage estimate and SE, reduced-form SE, IV coefficient and SE, consistent sample, controls and weights, and the definition of F. Keep the resulting bounded, disconnected, unbounded, real-line or empty confidence set as returned. Report the observed F and its definition; the AR procedure is fixed across F.
 - For reevaluation of a published single-IV result with the first-stage F and 2SLS estimate/SE but missing microdata and the five statistics needed for AR, use the tF adjustment from its published critical values at the matching confidence level and dependence conditions. With the full five statistics AR remains the default; Conditional Wald (CW) and VtF are numerically implemented literature candidates with potential length gains. The optimal interval among these procedures remains a research question. These are direct literature/package routes; the existing ERS AR method IDs implement AR.
-- For overidentified one-endogenous-regressor designs, A4–A5 choose the estimator from the model: LIML under homoskedasticity or CUE under heteroskedasticity are literature candidates; A6 pairs these with CLR or Kleibergen's generalized CLR for GMM, respectively. Verify the public implementation (e.g. Stata `weakiv`) for the estimation model, dependence structure, inversion grid and behavior beyond its endpoints; preserve the actual set topology. The heteroskedastic case has competing tests. AR inversion under the corresponding supported model/dependence is the alternative; an empty overidentified set supplies evidence on common-coefficient moment restrictions. The current ERS `iv_ar`/`iv_ar_robust` methods are AR routes; use a compatible direct implementation for CLR, LIML or CUE. Multiple endogenous regressors require joint or subvector tests appropriate to their target.
+- For overidentified one-endogenous-regressor designs, A4–A5 choose the estimator from the model: LIML under homoskedasticity or CUE under heteroskedasticity are literature candidates; A4–A5 pair these with CLR or Kleibergen's generalized CLR for GMM, respectively. Verify the public implementation (e.g. Stata `weakiv`) for the estimation model, dependence structure, inversion grid and behavior beyond its endpoints; preserve the actual set topology. The heteroskedastic case has competing tests. AR inversion under the corresponding supported model/dependence is the alternative; an empty overidentified set supplies evidence on common-coefficient moment restrictions. The current ERS `iv_ar`/`iv_ar_robust` methods are AR routes; use a compatible direct implementation for CLR, LIML or CUE. Multiple endogenous regressors require joint or subvector tests appropriate to their target.
 - Evaluate weak identification and the number/concentration of independent clusters separately. Coefficient/t-statistic bootstrap and CR2 address other sampling approximations; weak-identification-robust statistics provide confidence sets when the first stage is weak. Even AR's normal, chi-square or F approximation requires its sampling conditions; few influential observations or clusters can undermine it. Select a supported null-recentered, weak-identification-robust bootstrap of the AR or score statistic when its assumptions match the design. Retain its actual null, covariance and confidence set.
 
 Sources: Lee & Porter (2026), PDF 13–16 (pp. 205–208); Andrews, Stock & Sun (2019), PDF 7, 23–24 (pp. 733, 749–750); Keane & Neal (2024), PDF 17, 24–25 (pp. 201, 208–209). Andrews et al. p. 750: “appropriately constructed bootstrap procedures based on identification-robust statistics may remain valid.”
 
-### Estimated assignment leniency and many instruments (A6)
+### Estimated assignment leniency and many instruments (A4–A5)
 
-For effects identified by assignment to decision makers, A4 chooses the assignment strata, the leave-out unit (independent assignment or cluster), treatment estimand and compatible estimator, and A5 fits it. The estimated leniency score uses other observations' treatment decisions and has estimation error. A6 selects inference that accounts for construction of the instrument, many instrument/FE dimensions, heterogeneous effects and dependence across assignment units.
+For effects identified by assignment to decision makers, A4 chooses the assignment strata, the leave-out unit (independent assignment or cluster), treatment estimand and compatible estimator, and A5 fits it. The estimated leniency score uses other observations' treatment decisions and has estimation error. A4 chooses inference that accounts for construction of the instrument, many instrument/FE dimensions, heterogeneous effects and dependence across assignment units.
 
 - For UJIVE or a compatible cluster leave-out design with heterogeneous treatment effects, adopt the corresponding heterogeneity-robust plug-in variance that accounts for many-instrument sampling variation; match the estimator, controls, leave-out rule and actual independent units. The ordinary observed-IV SE treats the instrument as fixed for the calculation.
 - Assess weak identification using a jackknife-IV diagnostic designed for that statistic, such as the Mikusheva–Sun first-stage test for many instruments. For a weak-IV-robust confidence set select an appropriate jackknife null-residual test (e.g. Yap's heterogeneity-robust test using the residual from Y−β0 D) under its own sampling conditions. A single-IV VtF or AR procedure requires justified single-fixed-IV asymptotics. Use the native `iv_ar_robust` for its supported observed-IV design and the appropriate published dedicated implementation for estimated leniency/many IV; use the jackknife variance and test formulas through their dedicated implementations.
@@ -94,7 +94,7 @@ Sources: Chyn, Frandsen & Leslie (2025), PDF 13–14; Goldsmith-Pinkham, Hull & 
 
 ## Shift-share, sensitivity and simultaneous inference
 
-In A6 use the following methods for adopted shift-share estimates, sensitivity analysis from saved OLS quantities, multiple-testing families and spatial covariance. Choose the methods corresponding to the claims and dependence structure.
+In A4–A5 use the following methods for adopted shift-share estimates, sensitivity analysis from saved OLS quantities, multiple-testing families and spatial covariance. Choose the methods corresponding to the claims and dependence structure.
 
 ### Inference extension contract
 
@@ -186,7 +186,7 @@ Sources: [Oster data and summary interface](https://github.com/brycewang-stanfor
 
 ### Declared families and spatial covariance
 
-In A6 select the declared family and covariance for the adopted comparisons.
+In A4–A5 select the declared family and covariance for the adopted comparisons.
 
 - Romano-Wolf, specification curves and Holm require `family={"name":"...","status":"prespecified"}`.
 - Status also accepts `exploratory` and `post_selection`.

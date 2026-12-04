@@ -44,6 +44,7 @@ For a missing deliverable, name the criterion and the first stage that must chan
 Read the rules that govern each changed path and follow the entry point a researcher uses.
 Check that the command still accepts the project's supported inputs and that failures reach the caller.
 Check that a revised estimate carries its definition and source version through storage and publication.
+Flag a hand-written estimator, variance, bootstrap or clustering procedure where an ERS runner or an official package call (`did`, `fixest`, `HonestDiD`, `rdrobust`, `linearmodels`, `pyfixest` and the like) covers the specification; the finding cites the covering call and the recorded reason for any project implementation.
 For each breach, cite the rule and locate the changed line that produces the observed behavior.
 
 ### Trace changed inputs to the result

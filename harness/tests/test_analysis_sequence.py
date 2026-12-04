@@ -29,7 +29,12 @@ def section(body, heading):
 
 
 def first_table(body):
-    lines = [line for line in body.splitlines() if line.startswith("|")]
+    lines = []
+    for line in body.splitlines():
+        if line.startswith("|"):
+            lines.append(line)
+        elif lines:
+            break
     headers = research_task.board_cells(lines[0])
     return headers, research_task.markdown_table(lines, headers, "analysis")
 
@@ -41,6 +46,7 @@ PROJECT_EXPLORATION = "skills/project-work/references/exploration.md"
 RECORD = "skills/project-work/templates/exploration-record.md"
 EXHIBITS = "skills/project-work/templates/storyline-exhibits.md"
 PAPER = "skills/econ-writing/references/paper-workflow.md"
+CODE_REVIEW = "skills/econ-review/references/code.md"
 
 
 class AnalysisSequence(unittest.TestCase):
@@ -73,6 +79,70 @@ class AnalysisSequence(unittest.TestCase):
                           if r["Adoption decision and reason"].startswith("Adopt:")],
                          ["`employment-change-v1` (saved two-state summary)"])
         self.assertTrue(any(r["Placement"] == "Work record" for r in runs))
+
+
+    def test_stage_contents_follow_the_sequence(self):
+        body = read(WORKFLOW)
+        stages = section(body, "## Six stages of data analysis")
+        titles = re.findall(r"^### (A\d)\. (.+)$", stages, re.M)
+        self.assertEqual(titles, [
+            ("A1", "Question and qualitative check of the data"),
+            ("A2", "Systematic descriptive comparisons"),
+            ("A3", "Economically grounded hypotheses"),
+            ("A4", "Specify analyses for the storyline"),
+            ("A5", "Standard estimation and the revision loop"),
+            ("A6", "Minimal robustness"),
+        ])
+        a = {k: section(stages, f"### {k}. {v}") for k, v in titles}
+        for word in ("codebooks", "questionnaires", "provider notes", "legal and institutional texts",
+                     "definition changes", "coverage", "units of observation",
+                     "what each variable measures and how it was produced", "closest precedent"):
+            self.assertIn(word, a["A1"])
+        self.assertIn("hypotheses wait for A3", a["A1"])
+        self.assertIn("conditional descriptive statistics", a["A2"])
+        self.assertIn("tests and standard errors wait", a["A2"])
+        for word in ("economic theory or literature", "predicts", "competing hypotheses",
+                     "separates them", "storyline", "economic basis"):
+            self.assertIn(word, a["A3"])
+        self.assertIn("inference procedure here as an option of the package call", a["A4"])
+        self.assertNotIn("Reserve evaluation of realized precision", a["A4"])
+        for pkg in ("`did`", "`fixest`", "`HonestDiD`", "`rdrobust`", "`linearmodels`", "`pyfixest`"):
+            self.assertIn(pkg, a["A5"])
+        for word in ("package's own options", "prohibited", "return to A2",
+                     "update the hypotheses (A3) and the specification (A4)",
+                     "Record each round", "stopping round", "reason"):
+            self.assertIn(word, a["A5"])
+        for word in ("could change the direction or magnitude", "requests", "A5 package output",
+                     "returns to A3–A5", "E7"):
+            self.assertIn(word, a["A6"])
+        rule1 = next(line for line in body.splitlines() if line.startswith("1. **Existing paths"))
+        for word in ("package", "prohibited", "variance, bootstrap or clustering", "reason recorded"):
+            self.assertIn(word, rule1)
+
+    def test_stage_references_agree(self):
+        economist = read("runtime/ECONOMIST.md")
+        self.assertIn("returns to A2 within the A5 loop", economist)
+        self.assertIn("the minimal robustness checks that could change the direction or magnitude", economist)
+        self.assertIn("read the data documentation (A1)", economist)
+        self.assertNotIn("apply the adopted inference procedure and select", economist)
+        self.assertIn("package inference option", read(EXHIBITS))
+        self.assertIn("## Minimal robustness (A6)", read(EXHIBITS))
+        self.assertIn("revision round", read(PROJECT_EXPLORATION))
+        self.assertIn("read the data documentation", read(PROJECT_EXPLORATION))
+        self.assertIn("return here", read(DATA_EXPLORATION))
+        self.assertIn("Run the declared candidate specifications through the ERS runner or the official package call",
+                      read(EMPIRICAL))
+        record = read(RECORD)
+        self.assertIn("### 推定と見直しの記録", record)
+        self.assertIn("止めた回", record)
+        review = read(CODE_REVIEW)
+        self.assertIn("Flag a hand-written estimator, variance, bootstrap or clustering procedure", review)
+        template = read(EXHIBITS)
+        headings, rounds = first_table(section(template, "## Analysis runs and adoption (A5)")
+                                       .split("Record each estimation round", 1)[1])
+        self.assertEqual(headings, ["Round", "Result read and question raised", "Descriptives added (A2)",
+                                    "Change to hypotheses (A3) and specification (A4)", "Runs", "Stop"])
+        self.assertEqual([r["Stop"] for r in rounds], ["Yes"])
 
 
     def test_new_instruction_links(self):

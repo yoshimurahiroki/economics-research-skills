@@ -120,7 +120,7 @@ class GuideSelection(unittest.TestCase):
                 self.assertEqual(result["selected_method"], "iv_gmm")
                 self.assertNotIn("confidence set", result["estimand"].lower())
                 self.assertEqual(result["inference"]["recommended_method"], "iv_ar_robust")
-                self.assertEqual(result["inference"]["recommended_stage"], "A6")
+                self.assertEqual(result["inference"]["recommended_stage"], "A5")
                 self.assertFalse(result.get("executed", False))
         request = self.iv_request()
         request.update(dependence="independent", inference={})

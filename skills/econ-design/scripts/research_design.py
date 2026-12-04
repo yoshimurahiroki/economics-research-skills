@@ -3376,7 +3376,7 @@ def _select_method(request, *, spec_path=None):
             requested_inference.get('inference_family',requested_inference.get('family')))),
         'official_output_required':True}
     if iv_ar_recommendation is not None and method not in ('iv_ar','iv_ar_robust'):
-        inference_contract.update(recommended_stage='A6', recommended_method=iv_ar_recommendation,
+        inference_contract.update(recommended_stage='A5', recommended_method=iv_ar_recommendation,
             recommendation_basis='one endogenous regressor and one excluded instrument, regardless of first-stage strength',
             recommended_confidence_level=level or .95,
             recommended_procedure='invert the Anderson-Rubin test on the same sample, controls, weights and dependence; retain the confidence-set pieces separately from the point estimator and its conventional covariance')
@@ -3465,7 +3465,7 @@ def _select_method(request, *, spec_path=None):
             interval_type='pointwise',confidence_level=selected_options['confidence_level'],
             estimation_method=selected_options['estimation_method'])
     elif method in ('iv_ar','iv_ar_robust'):
-        inference_contract.update(stage='A6',
+        inference_contract.update(stage='A5',
             confidence_level=1-alpha if method == 'iv_ar_robust' else 1-selected_options.get('alpha',.05),
             procedure='Anderson-Rubin test inversion',
             interval_type='confidence_set')

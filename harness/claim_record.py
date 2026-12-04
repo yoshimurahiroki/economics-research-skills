@@ -474,61 +474,68 @@ def validate(record):
     absent = [slot for slot in caps if (slot in required or slot == 'model') and not slots.get(slot)]
     if absent:
         raise ValueError('Record the required slots: ' + ', '.join(absent))
-    ids, ordered, equation_slots = set(), [], set()
+    ids, ordered, equation_slots, errors = set(), [], set(), []
     policy = slop.delivery_policy()
     for slot, cap in caps.items():
         if slot not in slots:
             continue
         claims = slots[slot]
         if not isinstance(claims, list) or not 1 <= len(claims) <= cap:
-            raise ValueError(f'{slot}: expected 1 to {cap} claims')
+            errors.append(f'{slot}: expected 1 to {cap} claims')
+            continue
         pending = set()
         for claim in claims:
-            fields = {'id', 'type', 'text', 'source', 'numbers'}
-            if isinstance(claim, dict) and claim.get('type') == 'identification':
-                fields.add('design')
-            if isinstance(claim, dict) and claim.get('type') == 'verdict' and 'overturns' in claim:
-                fields.add('overturns')
-            if not isinstance(claim, dict) or claim.keys() != fields:
-                raise ValueError(f'{slot}: use id, type, text, source and numbers')
-            key = claim['id']
-            if not isinstance(key, str) or not genres.ID.fullmatch(key) or key in ids:
-                raise ValueError(f'{slot}: use a distinct claim ID')
-            ids.add(key)
-            kind, text, source, expected = (claim[name] for name in ('type', 'text', 'source', 'numbers'))
-            if kind not in config['types'] or empirical and kind == 'test':
-                raise ValueError(f'{key}: invalid claim type')
-            if empirical and slot == 'model' and kind != 'mechanism':
-                raise ValueError(f'{key}: empirical model states an economic mechanism without exhibit citations')
-            if (kind == 'verdict') != (slot == 'publication_verdict') or (slot == 'question' and kind != 'question'):
-                raise ValueError(f'{key}: claim type does not fit {slot}')
-            if (slot == 'identification') != (kind in {'identification', 'reason'}):
-                raise ValueError(f'{key}: identification holds the concrete comparison and its reason')
-            if kind == 'equation':
-                match = DISPLAY.fullmatch(text) if isinstance(text, str) else None
-                if not match or '=' not in match[1] or not (notation := symbols(match[1])):
-                    raise ValueError(f'{key}: enter a LaTeX display equation')
-                pending.update(notation)
-                equation_slots.add(slot)
-            else:
-                if not plain(text) or len(list(slop.sentence_spans(INLINE.sub('math', text)))) != 1:
-                    raise ValueError(f'{key}: enter one proposition in plain text')
-                for expression in INLINE.findall(text):
-                    symbols(expression)
-                if kind == 'definition':
-                    if not pending or not (defined := definitions(text)) or defined - pending:
-                        raise ValueError(f'{key}: define the preceding equation symbols')
-                    pending -= defined
-            if not plain(source) or not SOURCE.match(source):
-                raise ValueError(f'{key}: cite a section, table or figure')
-            if (not isinstance(expected, list) or not all(isinstance(n, str) and numbers(n) == [n] for n in expected)
-                    or Counter(expected) != Counter(numbers(text))):
-                raise ValueError(f'{key}: numbers must list every numeric occurrence, with signs and percent units')
-            if kind != 'equation':
-                check_content(key, slot, kind, text, policy, empirical=empirical, source=source)
-            ordered.append((slot, claim))
+            # Each claim is checked on its own, so one run returns every claim's problem.
+            try:
+                fields = {'id', 'type', 'text', 'source', 'numbers'}
+                if isinstance(claim, dict) and claim.get('type') == 'identification':
+                    fields.add('design')
+                if isinstance(claim, dict) and claim.get('type') == 'verdict' and 'overturns' in claim:
+                    fields.add('overturns')
+                if not isinstance(claim, dict) or claim.keys() != fields:
+                    raise ValueError(f'{slot}: use id, type, text, source and numbers')
+                key = claim['id']
+                if not isinstance(key, str) or not genres.ID.fullmatch(key) or key in ids:
+                    raise ValueError(f'{slot}: use a distinct claim ID')
+                ids.add(key)
+                kind, text, source, expected = (claim[name] for name in ('type', 'text', 'source', 'numbers'))
+                if kind not in config['types'] or empirical and kind == 'test':
+                    raise ValueError(f'{key}: invalid claim type')
+                if empirical and slot == 'model' and kind != 'mechanism':
+                    raise ValueError(f'{key}: empirical model states an economic mechanism without exhibit citations')
+                if (kind == 'verdict') != (slot == 'publication_verdict') or (slot == 'question' and kind != 'question'):
+                    raise ValueError(f'{key}: claim type does not fit {slot}')
+                if (slot == 'identification') != (kind in {'identification', 'reason'}):
+                    raise ValueError(f'{key}: identification holds the concrete comparison and its reason')
+                if kind == 'equation':
+                    match = DISPLAY.fullmatch(text) if isinstance(text, str) else None
+                    if not match or '=' not in match[1] or not (notation := symbols(match[1])):
+                        raise ValueError(f'{key}: enter a LaTeX display equation')
+                    pending.update(notation)
+                    equation_slots.add(slot)
+                else:
+                    if not plain(text) or len(list(slop.sentence_spans(INLINE.sub('math', text)))) != 1:
+                        raise ValueError(f'{key}: enter one proposition in plain text')
+                    for expression in INLINE.findall(text):
+                        symbols(expression)
+                    if kind == 'definition':
+                        if not pending or not (defined := definitions(text)) or defined - pending:
+                            raise ValueError(f'{key}: define the preceding equation symbols')
+                        pending -= defined
+                if not plain(source) or not SOURCE.match(source):
+                    raise ValueError(f'{key}: cite a section, table or figure')
+                if (not isinstance(expected, list) or not all(isinstance(n, str) and numbers(n) == [n] for n in expected)
+                        or Counter(expected) != Counter(numbers(text))):
+                    raise ValueError(f'{key}: numbers must list every numeric occurrence, with signs and percent units')
+                if kind != 'equation':
+                    check_content(key, slot, kind, text, policy, empirical=empirical, source=source)
+                ordered.append((slot, claim))
+            except ValueError as exc:
+                errors.append(str(exc))
         if pending:
-            raise ValueError(f'{slot}: undefined equation symbols: {", ".join(sorted(pending))}')
+            errors.append(f'{slot}: undefined equation symbols: {", ".join(sorted(pending))}')
+    if errors:
+        raise ValueError(f'{len(errors)} problems\n' + '\n'.join(errors))
     if not equation_slots & EQUATION_SLOTS[research_type]:
         raise ValueError('Record a display equation in ' + ' or '.join(sorted(EQUATION_SLOTS[research_type])))
     check_identification(record, slots.get('identification', []))

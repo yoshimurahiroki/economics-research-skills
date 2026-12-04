@@ -17,7 +17,7 @@ A question about how an outcome changes gets one signed number or range for the 
 A leading `{#econ}` selects research. Explicit hook roles take priority. Other code, development and file-operation requests go directly to the coordinator. Research requests use the procedure below.
 
 1. Start with the command supplied by the hook. Claude and Codex register the same hooks from [hooks/events.py](../../hooks/events.py); a host that offers fewer events runs the remaining checks at Stop.
-   For a manual start, select the task in the [operation index](compiled_ai_skills.md).
+   For a manual start, select the task in the [operation index](compiled_ai_skills.md). The [command index](commands.md) lists every script; `harness/doc_section.py FILE` lists a document's sections and prints the one named.
    Consult the skill's references for the current stage and reuse their source bodies.
 2. Follow the seven stages in [ECONOMIST](../../runtime/ECONOMIST.md) for every research answer. Reuse settled content and record compact results in `work/<topic>.md`. [TEAM](../../runtime/TEAM.md) governs delegation and resumption.
 3. Apply [WRITING](../../runtime/WRITING.md) from the first visible message. Retrieve exemplars at stage 7 and use the applicable profile.

@@ -47,6 +47,17 @@ def heller():
         invalid = deepcopy(record)
         invalid['slots']['question'][0][field] = value
         reject(invalid, message)
+    # One run names every invalid claim: two broken sources give two problems.
+    invalid = deepcopy(record)
+    broken = [claim['id'] for slot in ('question', 'summary') for claim in invalid['slots'][slot][:1]]
+    for slot in ('question', 'summary'):
+        invalid['slots'][slot][0]['source'] = ''
+    try:
+        claim_record.validate(invalid)
+    except ValueError as exc:
+        assert all(f'{key}: cite a section, table or figure' in str(exc) for key in broken), str(exc)
+    else:
+        raise AssertionError('Accepted two invalid sources')
     invalid = deepcopy(record)
     invalid['slots']['question'] *= 3
     reject(invalid, 'expected 1 to 2 claims')

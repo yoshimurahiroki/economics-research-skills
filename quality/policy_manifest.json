@@ -55,11 +55,11 @@
     },
     "registry_placements": {
       "path": "registry/placements.json",
-      "sha256": "c89d12cd44821d8d0c5138ff9d8ed514c9ba8085dee7b0b2b3cb356720142bd6"
+      "sha256": "24cf2ce6feae7693d03feab65eecabfd95f6c43f3d40f017c44d3fc2dbbc55c3"
     },
     "registry_resources": {
       "path": "registry/resources.json",
-      "sha256": "139beacefa7ded95a4b0785d72cbf858dce91efc30ed1ceb98ed716acf3bca48"
+      "sha256": "5628424828ad624a328b00b9e40a729a050488e0f640ed06fdc95ab99e07a11b"
     },
     "requirements_check": {
       "path": "harness/requirements_check.py",
@@ -79,7 +79,7 @@
     },
     "resource:claim-record-tool": {
       "path": "harness/claim_record.py",
-      "sha256": "e3d0e55b2521c1c70d876961458bb16d9b34dc9d391641d82238d7cc67e1d484"
+      "sha256": "3dc934e979075f5709737d32852a169af2e1c99fb8eb30db98400e1046a1e797"
     },
     "resource:conduct-rules": {
       "path": "quality/conduct_rules.json",
@@ -216,6 +216,10 @@
     "resource:design-workflow": {
       "path": "skills/econ-design/references/workflow.md",
       "sha256": "6493725ad8a4d47765b3545f9c14708d26840f1b25a44af81dc5fe19e31f3320"
+    },
+    "resource:docs-ai-commands": {
+      "path": "docs/ai/commands.md",
+      "sha256": "adb63c7f22c143ef4983de57f91ec2017527e8d325ac1d6a91831922b94ef04a"
     },
     "resource:docs-ai-delegation": {
       "path": "docs/ai/delegation.md",
@@ -397,6 +401,10 @@
       "path": "runtime/HANDOFF.md",
       "sha256": "a3106ac85dba2db49c1e0acb8fbcbf3601703fd82bf37642613d2d7e0cc198a2"
     },
+    "resource:harness-command-index": {
+      "path": "harness/command_index.py",
+      "sha256": "9135a7a142672914121696f135a07abb36b00e081e69da9f34f582bc8f289055"
+    },
     "resource:harness-delegate": {
       "path": "harness/delegate.py",
       "sha256": "19a798a6dcc34f21a1a61f9f6318fae7b161992958af521960bab136eca7fc10"
@@ -411,7 +419,15 @@
     },
     "resource:harness-delegate-ticket": {
       "path": "harness/delegate_ticket.py",
-      "sha256": "5e9df839185e58d45847fc3c5e92cc97cb8c7a6deeef3e8107aff446b5380887"
+      "sha256": "1a4e0ecdfb62d3396e140b6ff7cc0ae8d55ac8078d14d534a6a7a3b9ec402619"
+    },
+    "resource:harness-doc-section": {
+      "path": "harness/doc_section.py",
+      "sha256": "9e9732959e278fe4f10ef4bd9b88eb174a943e34f455dcae901962473afd3a58"
+    },
+    "resource:harness-slop-rule": {
+      "path": "harness/slop_rule.py",
+      "sha256": "37a2cbffbdc990c035311dfb04f6a3144429993b76cb38c282d282b2791e318f"
     },
     "resource:hook-client": {
       "path": "harness/client.py",
@@ -827,7 +843,7 @@
     },
     "resource:project-instructions": {
       "path": "docs/ai/project_instructions.txt",
-      "sha256": "21f84afdde15340c81f46af7e236767687b98da163dd34fb6b21d6c69a9a2ba2"
+      "sha256": "17bf2314ec11345dc23f49f35d97cee60308a964f8f2a3edbf07e159061ae51a"
     },
     "resource:project-practice": {
       "path": "skills/project-work/references/practice.md",

@@ -1552,6 +1552,22 @@
     "harness-register-changes": {
       "deployment_path": "harness/register_changes.py",
       "export_alias": "register_changes.py"
+    },
+    "docs-ai-commands": {
+      "deployment_path": "docs/ai/commands.md",
+      "export_alias": "commands.md"
+    },
+    "harness-command-index": {
+      "deployment_path": ".agents/harness/command_index.py",
+      "export_alias": "command_index.py"
+    },
+    "harness-doc-section": {
+      "deployment_path": ".agents/harness/doc_section.py",
+      "export_alias": "doc_section.py"
+    },
+    "harness-slop-rule": {
+      "deployment_path": ".agents/harness/slop_rule.py",
+      "export_alias": "slop_rule.py"
     }
   },
   "deployed": {

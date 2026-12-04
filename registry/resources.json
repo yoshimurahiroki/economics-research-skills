@@ -2420,6 +2420,22 @@
       "source_path": "harness/register_changes.py",
       "resource_kind": "support",
       "source_distribution_only": true
+    },
+    "docs-ai-commands": {
+      "source_path": "docs/ai/commands.md",
+      "resource_kind": "rule"
+    },
+    "harness-command-index": {
+      "source_path": "harness/command_index.py",
+      "resource_kind": "support"
+    },
+    "harness-doc-section": {
+      "source_path": "harness/doc_section.py",
+      "resource_kind": "support"
+    },
+    "harness-slop-rule": {
+      "source_path": "harness/slop_rule.py",
+      "resource_kind": "support"
     }
   },
   "sections": {

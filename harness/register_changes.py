@@ -247,7 +247,7 @@ def generate_preview(root, inputs, proposed, resources):
     """Run the canonical generator on isolated inputs and return its actual outputs."""
     names = {row['source_path'] for row in resources['resources'].values()}
     names.update(('AGENTS.md', '.claude/settings.json', 'plugin.json', '.codex-plugin/plugin.json',
-                  'hooks/hooks.json', RESOURCES, PLACEMENTS, OPERATIONS, MANIFEST,
+                  'hooks/hooks.json', 'registry/plugin_identity.json', RESOURCES, PLACEMENTS, OPERATIONS, MANIFEST,
                   'docs/ai/compiled_ai_skills.md', 'docs/ai/project_instructions.txt',
                   'skills/econ-writing/agents/openai.yaml',
                   'skills/econ-knowledge/references/model-contracts.json',

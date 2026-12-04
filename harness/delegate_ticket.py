@@ -11,6 +11,7 @@ from itertools import combinations
 
 # A ticket needs the owner (files), the done-when command (tests) and the dependencies; outputs, stage and
 # title are optional. COLUMNS is the full header; the inputs live in the series brief.
+FORM_READER = f'python3 {Path(__file__).resolve().parent / "doc_section.py"} runtime/REPORT.md Form'
 COLUMNS = ('package', 'stage', 'title', 'files', 'tests', 'depends')
 REQUIRED_COLUMNS = ('package', 'files', 'tests', 'depends')
 OPTIONAL_COLUMNS = ('stage', 'title', 'outputs')
@@ -224,14 +225,14 @@ def render_brief(directory, package, repo=None):
             f'マイルストーンごとに `- HH:MM | いまやっていること | 分かったこと | 次に分かること` の形の1行を `{progress}` の末尾に書く。時刻は環境のタイムゾーンに従う。',
             f'報告を `{report}` に書く。']
         bodies[done] += f'\n- 作業票のテストが終了コード0で終わり、次の成果物がある。\n{listed}'
-        return_path = f'`{report}`、`runtime/REPORT.md` の形式。'
+        return_path = f'`{report}`、`runtime/REPORT.md` の形式。形式の節だけを `{FORM_READER}` で読む。'
     else:
         steps = [
             f'Run `{tests}` in `{repo}` and save the output to `{impl / "tests.log"}`.',
             f'Append milestone progress to `{progress}` using the environment time zone.',
             f'Write the report to `{report}`.']
         bodies[done] += f'\n- The ticket test exits 0 and these outputs exist.\n{listed}'
-        return_path = f'`{report}`, in the form of `runtime/REPORT.md`.'
+        return_path = f'`{report}`, in the form of `runtime/REPORT.md`. Read only its form with `{FORM_READER}`.'
     previous = re.findall(r'^([0-9]+)\. ', bodies.get(operation, ''), re.M)
     start = int(previous[-1]) + 1 if previous else 1
     bodies[operation] = (bodies.get(operation, '') + '\n' if bodies.get(operation) else '') + '\n'.join(

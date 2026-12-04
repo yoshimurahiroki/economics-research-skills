@@ -191,7 +191,7 @@
     },
     "resource:data-workflow": {
       "path": "skills/econ-data/references/workflow.md",
-      "sha256": "9c614d4a14d03902d80f1af2bca79882a57546babd8e15a0d9169ac69990c182"
+      "sha256": "9670a2dfcc9283c600a6c1459cd6a66d5c2d7ea514d9c4a58a8eae3661539282"
     },
     "resource:default-micro": {
       "path": "profiles/default-micro/PROFILE.md",

@@ -4,7 +4,7 @@ The six stages below govern data analysis under the [economist's procedure](../.
 
 Three rules hold throughout:
 
-1. **Existing paths and packages first.** Use the existing scripts, runners and official package calls. Writing an estimator, variance, bootstrap or clustering procedure by hand is prohibited when a runner or package covers the specification; the package's own standard errors and clustering options supply inference. New code covers data preparation and case-specific models outside the existing script coverage. A project implementation of an estimation step is allowed for a step that runners and packages leave uncovered, with that reason recorded.
+1. **Existing paths and packages first.** Use the existing scripts, runners and official package calls. Writing an estimator, variance, bootstrap or clustering procedure by hand is prohibited when a runner or package covers the specification; the package's own standard errors and clustering options supply inference. New code covers data preparation and case-specific models outside the existing script coverage. A project implementation of an estimation step is allowed for a step that runners and packages leave uncovered, with that reason recorded. Register project code once in the project registry and call it by ID: `python3 ERS/harness/project_registry.py --root PROJECT list`, then `call ID NAME=VALUE`; `stage ID` prints its pipeline stage for an adopted run, and `scan DIR` lists copied scripts that one registered method replaces. An `estimate` entry names its runner or package and the uncovered step.
 2. **Determining results.** Save every analysis run with its inputs, specification and result or failure. Retain unsuccessful fits and unused candidates in the work record. Select additional operations by ECONOMIST Economic priority.
 3. **One source of numbers.** Each result exhibit draws its numbers from one saved result file; text citing that exhibit uses the same values. Source each numerical finding in the answer from a saved result.
 
@@ -67,6 +67,8 @@ Fill one line per variable before writing any cleaning code; cleaning itself fol
 <variable>: source file and field, population, observation unit, period, unit, numerator / denominator,
             timing, treatment of missing / suppressed / censored values
 ```
+
+Keep these lines in the project's `registry/variables.tsv`; `project_registry.py check` ties each variable to its table in `registry/data.tsv` and to the registered method that produces it.
 
 Rules:
 

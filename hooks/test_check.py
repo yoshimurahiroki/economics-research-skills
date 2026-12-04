@@ -1688,5 +1688,22 @@ class OutletTests(unittest.TestCase):
         self.assertTrue(sheet.is_file())
 
 
+class CodexHookSchemaTests(unittest.TestCase):
+    def test_codex_stop_output_keeps_hook_schema_keys(self):
+        # Codex showed "Stop Failed" when the block carried code, status and other keys (2026-11-30).
+        with tempfile.TemporaryDirectory() as root:
+            payload = json.dumps({'hook_event_name': 'Stop', 'session_id': 'schema1', 'cwd': root,
+                                  'stop_hook_active': False, 'last_assistant_message': '全部確認した。'})
+            outputs = {}
+            for client in ('codex', 'claude'):
+                env = dict(os.environ, ERS_CLIENT=client, ERS_HARNESS_ROLE='research', PLUGIN_DATA=root)
+                done = subprocess.run([sys.executable, str(Path(__file__).resolve().with_name('check.py')), 'Stop'],
+                                      input=payload, capture_output=True, text=True, cwd=root, env=env, check=True)
+                outputs[client] = json.loads(done.stdout)
+            self.assertEqual(outputs['codex']['decision'], 'block')
+            self.assertLessEqual(set(outputs['codex']), check.CODEX_HOOK_KEYS)
+            self.assertIn('code', outputs['claude'])
+
+
 if __name__ == '__main__':
     unittest.main()

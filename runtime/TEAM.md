@@ -47,7 +47,7 @@ An assignment is in one state:
 | `stalled` | The log, report, progress file and declared outputs stayed unchanged for the stall interval |
 | `failed` | Launch or execution error, time cap reached, a long exit that leaves the report unchanged, an unmet dependency, an interrupted run or a missing runner |
 
-Each package runs once by default. A restart needs the attempt limit raised together with its reason, which is recorded in the package state; it applies to a short execution (under 5,000 reported tokens, or under 5,000 log bytes when the count is absent) that exits with code 0 and leaves its report unchanged. A package starts after its predecessors are `done`. A refusal is the worker's own final response; wording quoted in the log stays in the log.
+Each package runs once by default. A restart needs the attempt limit raised together with its reason, which is recorded in the package state; it applies to a short execution (under 5,000 reported tokens, or under 5,000 log bytes when the count is absent) that exits with code 0 and leaves its report unchanged. A package starts after its predecessors are `done`. A refusal is the worker's own final response; wording quoted in the log stays in the log. When the series directory holds `legitimacy.md`, a refused package reruns once with that statement placed before the brief, and the state records the restart; without the file the refusal ends the package. The report grace defaults to 120 seconds.
 
 The ticket fixes ownership before dispatch: the `files` column lists the paths the package writes, `outputs` lists the paths it must produce inside them, and `depends` fixes the order of packages that share a path. A package passes acceptance when three records agree.
 

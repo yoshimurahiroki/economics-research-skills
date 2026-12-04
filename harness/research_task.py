@@ -249,7 +249,9 @@ def validate_board(body, path=None):
         for field in ('検証内容', '成果物', '判定条件', '情報源', '担当', '次に分かること'):
             if not board_value(row[field]):
                 raise ValueError(f'board_plan: {key} {field}')
-        if not board_date(row['期限']) or row['状態'] not in BOARD_STATES:
+        # A row without a set deadline writes a dash; a blank cell is a missing field; a deadline is a calendar date.
+        deadline = row['期限'].strip()
+        if (deadline not in {'-', '—', '–'} and not board_date(deadline)) or row['状態'] not in BOARD_STATES:
             raise ValueError(f'board_plan: review the due date and status {key}')
     if any(row['状態'] == '待ち' and issues[row['論点ID']]['影響'] == '影響大'
            and issues[row['論点ID']]['不確実性'] == '不確実性大' for row in plan.values()):

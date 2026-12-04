@@ -2,6 +2,7 @@
 
 import csv
 import importlib.util
+import os
 import io
 import json
 from pathlib import Path, PurePosixPath
@@ -139,7 +140,16 @@ def new_series(directory):
 
 
 def find_repo(directory):
-    """Locate the ERS worktree associated with this series, not the CLI checkout."""
+    """Locate the ERS worktree associated with this series, not the CLI checkout.
+
+    ERS_DELEGATE_REPO names it explicitly; a series outside the ERS tree otherwise found the
+    nearest ancestor `ers/`, which was an older branch than the hooks used (2026-11-30)."""
+    configured = os.environ.get('ERS_DELEGATE_REPO')
+    if configured:
+        candidate = Path(configured).resolve()
+        if (candidate / 'hooks/conduct.py').is_file() and (candidate / 'runtime/HANDOFF.md').is_file():
+            return candidate
+        raise ValueError(f'ERS_DELEGATE_REPO is not an ERS worktree: {candidate}')
     directory = Path(directory).resolve()
     for ancestor in (directory, *directory.parents):
         for candidate in (ancestor / 'ers', ancestor):

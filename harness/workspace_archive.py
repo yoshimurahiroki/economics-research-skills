@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Move finished work records into an archive by a reviewed manifest, and index result packages.
+
+The manifest is a TSV with columns src, dst (paths relative to --root) and an optional category.
+
+  refs MANIFEST [--scan DIR ...]   list kept text files that name a src path; exit 1 when any does
+  move MANIFEST --log FILE         rename each src to dst; a missing src or an existing dst is skipped
+                                   and logged; writes FILE.undo.tsv to reverse the moves
+  index DIR [--output FILE]        table of DIR's subdirectories with their report.md title
+
+Run refs first and repoint or keep the referenced items, then move. The procedure moved 2,009 Ruan
+records on 2026-12-04 (work/ruan-archive/2026-12-04/records/verification/). --scan names the
+directories to search; walking all of a large work/ on a network mount took 143 s, so name only the
+live trees."""
+import argparse
+import csv
+import datetime
+import os
+import re
+import sys
+from pathlib import Path
+
+TEXT = {'.md', '.qmd', '.tex', '.py', '.R', '.sh', '.json', '.tsv', '.csv', '.txt', '.toml', '.yml', '.yaml', '.bib'}
+SKIP_DIRS = {'.git', '__pycache__', '.pixi', 'node_modules', '.cache'}
+MAX_BYTES = 2_000_000
+
+
+def read_manifest(path):
+    with open(path, encoding='utf-8', newline='') as handle:
+        rows = list(csv.DictReader(handle, delimiter='\t'))
+    if not rows or not {'src', 'dst'} <= set(rows[0]):
+        raise SystemExit(f'{path}: a TSV with src and dst columns is required')
+    return rows
+
+
+def refs(root, rows, scan):
+    sources = sorted({row['src'].rstrip('/') for row in rows}, key=len, reverse=True)
+    moving = [root / s for s in sources]
+    pattern = re.compile('|'.join(re.escape(s) for s in sources))
+    hits = []
+    for base in scan:
+        for folder, names, files in os.walk(root / base):
+            folder = Path(folder)
+            names[:] = [n for n in names if n not in SKIP_DIRS
+                        and not any(folder / n == m or m in (folder / n).parents for m in moving)]
+            for name in files:
+                path = folder / name
+                if path.suffix not in TEXT or any(path == m or m in path.parents for m in moving):
+                    continue
+                try:
+                    if path.stat().st_size > MAX_BYTES:
+                        continue
+                    found = set(pattern.findall(path.read_text(encoding='utf-8', errors='replace')))
+                except OSError:
+                    continue
+                hits += [(path.relative_to(root).as_posix(), src) for src in sorted(found)]
+    return hits
+
+
+def move(root, rows, log):
+    moved, skipped, undo = 0, 0, []
+    with open(log, 'w', encoding='utf-8') as out:
+        for row in rows:
+            src, dst = root / row['src'], root / row['dst']
+            if not os.path.lexists(src):
+                out.write(f"MISSING\t{row['src']}\n"); skipped += 1; continue
+            if os.path.lexists(dst):
+                out.write(f"EXISTS\t{row['dst']}\n"); skipped += 1; continue
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            os.rename(src, dst)
+            undo.append({'src': row['dst'], 'dst': row['src'], 'category': 'undo'})
+            moved += 1
+        out.write(f'DONE moved={moved} skipped={skipped} at {datetime.datetime.now().astimezone().isoformat()}\n')
+    with open(str(log) + '.undo.tsv', 'w', encoding='utf-8', newline='') as handle:
+        writer = csv.DictWriter(handle, fieldnames=['src', 'dst', 'category'], delimiter='\t')
+        writer.writeheader()
+        writer.writerows(reversed(undo))
+    return moved, skipped
+
+
+def index(directory):
+    def order(name):
+        return [int(part) if part.isdigit() else part for part in re.split(r'(\d+)', name)]
+    lines = [f'# {directory.name} の索引（{datetime.date.today().isoformat()}）', '',
+             '| パッケージ | 報告の題 | 報告の更新日 |', '|---|---|---|']
+    for sub in sorted((p for p in directory.iterdir() if p.is_dir() and p.name not in SKIP_DIRS), key=lambda p: order(p.name)):
+        report, title, when = sub / 'report.md', '', ''
+        if report.is_file():
+            title = next((line.lstrip('# ').strip() for line in report.read_text(encoding='utf-8', errors='replace').splitlines()
+                          if line.startswith('#')), '')
+            when = datetime.date.fromtimestamp(report.stat().st_mtime).isoformat()
+        lines.append(f"| {sub.name} | {title.replace('|', '／')[:80]} | {when} |")
+    return '\n'.join(lines) + '\n'
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--root', type=Path, default=Path.cwd())
+    sub = parser.add_subparsers(dest='command', required=True)
+    r = sub.add_parser('refs'); r.add_argument('manifest'); r.add_argument('--scan', action='append', default=None)
+    m = sub.add_parser('move'); m.add_argument('manifest'); m.add_argument('--log', required=True)
+    i = sub.add_parser('index'); i.add_argument('directory', type=Path); i.add_argument('--output', type=Path)
+    args = parser.parse_args(argv)
+    root = args.root.resolve()
+    if args.command == 'refs':
+        hits = refs(root, read_manifest(args.manifest), args.scan or ['.'])
+        for path, src in hits:
+            print(f'{path}\t{src}')
+        return int(bool(hits))
+    if args.command == 'move':
+        moved, skipped = move(root, read_manifest(args.manifest), args.log)
+        print(f'moved {moved} skipped {skipped}')
+        return 0
+    text = index(args.directory)
+    if args.output:
+        args.output.write_text(text, encoding='utf-8')
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -1008,6 +1008,8 @@ def _official_r(spec, spec_path):
     if method == 'continuous_did' and opt.get('quantity','curve') == 'curve' and opt['args']['aggregation'] == 'dose':
         result['display']['display'] = {'plot_type':'line','x':'dose','y':'estimate'}
     result['versions']['R'] = result.pop('R')
+    if method == 'honest_did':
+        result['breakdown'] = honest_breakdown(result.get('display', {}).get('rows') or [])
     if method == 'marginaleffects':
         result['source_model'] = source.get('source_model') or {'engine':source.get('engine'),'versions':source.get('versions'),
             'native_fit_sha256':source['native_fit']['sha256'],'sample':source.get('sample'),
@@ -4482,6 +4484,65 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
 
 
 
+def honest_breakdown(rows):
+    """Sample breakdown point of Rambachan and Roth (2023, p. 29, footnote):
+    the smallest sensitivity value M (or Mbar) on the grid whose robust confidence set contains 0.
+
+    Returns the grid parameter, that value (None when every grid value excludes 0), the largest grid
+    value whose set excludes 0, and the grid maximum, so a reader sees the bracket the grid allows."""
+    parameter = next((name for name in ('Mbar', 'M') if rows and all(name in row for row in rows)), None)
+    if parameter is None:
+        return None
+    grid = sorted(rows, key=lambda row: float(row[parameter]))
+    contains = [float(row['lb']) <= 0 <= float(row['ub']) for row in grid]
+    first = next((i for i, flag in enumerate(contains) if flag), None)
+    return {'definition': 'smallest grid value whose robust confidence set contains 0 (Rambachan and Roth 2023, p. 29)',
+            'parameter': parameter,
+            'value': None if first is None else float(grid[first][parameter]),
+            'largest_excluding_zero': (float(grid[first - 1][parameter]) if first else None) if first is not None
+                                      else float(grid[-1][parameter]),
+            'grid_max': float(grid[-1][parameter])}
+
+
+def admit_memory(environ=None, meminfo=Path('/proc/meminfo'), sleep=None, clock=None):
+    """Hold a run until the machine has free memory for it.
+
+    One physician-level run peaked near 4.7 GB and parallel runs restarted the 31 GB VM (2026-12-01).
+    A shared lock admits one run at a time once MemAvailable reaches ERS_RUNNER_MIN_FREE_MB
+    (default: 8000 or a quarter of MemTotal, whichever is smaller) and keeps the next run waiting ERS_RUNNER_ADMIT_HOLD seconds (default 45)
+    while this run allocates. Without /proc/meminfo the run starts at once."""
+    import fcntl
+    import os
+    import tempfile
+    import threading
+    import time
+    environ = os.environ if environ is None else environ
+    sleep, clock = sleep or time.sleep, clock or time.monotonic
+    if not meminfo.is_file():
+        return None
+    info = {line.split(':')[0]: int(line.split()[1]) / 1024 for line in meminfo.read_text().splitlines()
+            if line.split(':')[0] in ('MemTotal', 'MemAvailable') and len(line.split()) > 1}
+    minimum = float(environ.get('ERS_RUNNER_MIN_FREE_MB') or min(8000, info.get('MemTotal', 32000) / 4))
+    hold = float(environ.get('ERS_RUNNER_ADMIT_HOLD', '45'))
+    limit = float(environ.get('ERS_RUNNER_ADMIT_TIMEOUT', '7200'))
+    lock = open(environ.get('ERS_RUNNER_MEM_LOCK') or Path(tempfile.gettempdir()) / 'ers-runner-memory.lock', 'w')
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    start = clock()
+    while True:
+        free = next((int(line.split()[1]) / 1024 for line in meminfo.read_text().splitlines()
+                     if line.startswith('MemAvailable:')), minimum)
+        if free >= minimum:
+            break
+        if clock() - start >= limit:
+            lock.close()
+            raise ValueError(f'free memory stayed at {free:.0f} MB below ERS_RUNNER_MIN_FREE_MB={minimum:.0f} for {limit:.0f} s')
+        sleep(15)
+    timer = threading.Timer(hold, lock.close)
+    timer.daemon = True
+    timer.start()
+    return timer
+
+
 def main():
     import state
     parser=argparse.ArgumentParser(description=__doc__)
@@ -4518,7 +4579,7 @@ def main():
                     protected.add((a.spec.parent / assignment_path).resolve())
         if a.output.resolve() in protected:
             raise ValueError('Output must use a separate path from the specification, input data and saved assignment')
-        result=select_method(spec,spec_path=a.spec,stage=a.stage,task=a.task,root=a.root,store=a.store,restore=a.restore) if a.operation=='select' else run(spec,a.spec)
+        result=select_method(spec,spec_path=a.spec,stage=a.stage,task=a.task,root=a.root,store=a.store,restore=a.restore) if a.operation=='select' else (admit_memory(), run(spec,a.spec))[1]
         state.save(a.output,result)
     except (ValueError,TypeError,KeyError,OSError,ArithmeticError) as exc: parser.exit(2,f'error: {exc}\n')
 

@@ -559,7 +559,7 @@ At stage 6 consider partial identification when two credible comparison groups b
 
 **Outputs.** `lb`: Lower bound of robust confidence interval; `ub`: Upper bound of robust confidence interval; `M`: Corresponding sensitivity magnitude.
 
-**Checks before reporting.** For the adopted target and economically relevant regions of the SD and RM grids, find the M and Mbar values at which the robust confidence interval reaches or spans the null value. Report the bounds, their units and the intervals. SD M=0 corresponds to a linear untreated group gap; a parametric linear-trend model is a separate identification condition under the [response to pre-treatment trends](#response-to-pre-treatment-trends), item 2.
+**Checks before reporting.** For the adopted target and economically relevant regions of the SD and RM grids, read the runner's `breakdown` field: the smallest grid value of M or Mbar whose robust confidence set contains 0, the sample breakdown point of [Rambachan and Roth (2023), p. 29, footnote](https://doi.org/10.1093/restud/rdad018), with the largest grid value that still excludes 0 and the grid maximum. Report that value as the breakdown value. Report the bounds, their units and the intervals. SD M=0 corresponds to a linear untreated group gap; a parametric linear-trend model is a separate identification condition under the [response to pre-treatment trends](#response-to-pre-treatment-trends), item 2.
 
 **Pitfalls.** Linear-trend-deviation bounds require more than one pre-treatment period.
 

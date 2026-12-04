@@ -396,6 +396,10 @@ def depth_instruction(depth):
     return 'R1 depth is off for this turn.'
 
 
+CODEX_HOOK_KEYS = frozenset({'decision', 'reason', 'continue', 'stopReason', 'systemMessage',
+                             'suppressOutput', 'hookSpecificOutput'})
+
+
 def state_path(session):
     base = Path(os.environ.get('PLUGIN_DATA') or os.environ.get('CLAUDE_PLUGIN_DATA')
                 or Path.home() / '.local' / 'state' / 'econ-harness')
@@ -1688,12 +1692,14 @@ def scan_reading_outputs(cwd, state):
         # Work products can be outside Git or in the ignored work directory.
         since = state.get('turn_start', state.get('start', 0.0))
         suffixes = ('.md', '.qmd', '.tex')
-        for base, recurse in ((root, False), (root / 'work', True)):
+        # Files written through the edit tools this turn, plus new files at the top of the root and of work/.
+        candidates = [Path(name) for name in state.get('turn_writes', ())]
+        for base in (root, root / 'work'):
             for folder, names, files in os.walk(base):
-                paths.update(Path(folder, name) for name in files if name.endswith(suffixes)
-                             and Path(folder, name).is_file() and Path(folder, name).stat().st_mtime >= since)
-                if not recurse:
-                    break
+                candidates += [Path(folder, name) for name in files]
+                break
+        paths.update(path for path in candidates if path.name.endswith(suffixes)
+                     and path.is_file() and path.stat().st_mtime >= since)
     return paths
 
 
@@ -2788,6 +2794,7 @@ def main(event):
         payload = {}
     revision = {}
     result = handle_event(event, payload, revision)
+    main.transcript_path = payload.get('transcript_path')
     return revision_response(event, result, revision)
 
 
@@ -2900,9 +2907,17 @@ def handle_event(event, payload, revision):
         state['progress_files'] = conduct.progress_snapshot(prompt, cwd)
         conduct.open_scope(state['project'], prompt, pause=state['pause'], question=state['question_prompt'])
         state['turn_start'] = time.time()
+        state['turn_writes'] = []
         revision.update(revision_hook(event, cwd, state, payload))
         save_state(session, state)
     elif event == 'PreToolUse' or event == 'Stop' and not state.get('pause'):
+        if event == 'PreToolUse' and (targets := edit_targets(payload)):
+            # Stop reads this turn's written files from here; walking work/ took 143 s on a 9p mount.
+            root = Path(cwd).resolve()
+            written = state.setdefault('turn_writes', [])
+            written += [str(path) for path in ((Path(t) if Path(t).is_absolute() else root / t).resolve()
+                                               for t in targets) if str(path) not in written]
+            save_state(session, state)
         # Stop returns the observation alongside the existing finish/report decision.
         revision.update(revision_hook(event, cwd, state, payload))
     role = role or state.get('scope', 'research')
@@ -3141,6 +3156,11 @@ if __name__ == '__main__':
                 result = result or {'status': 'no-op'}
         else:
             result = main(args.command)
+            if (isinstance(result, dict)
+                    and conduct.load_component('client').client(getattr(main, 'transcript_path', None)) == 'codex'):
+                # Codex marks a hook as failed when its JSON carries keys outside its hook schema;
+                # the block reason already holds the full problem as JSON.
+                result = {key: value for key, value in result.items() if key in CODEX_HOOK_KEYS}
         if publish:
             sys.stdout.buffer.write(result.pop('body').encode('utf-8') + b'\n')
             if args.inspect:

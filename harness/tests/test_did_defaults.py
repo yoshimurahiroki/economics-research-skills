@@ -173,5 +173,38 @@ class DidNative(unittest.TestCase):
                                  for c in diag['group_time']['cells'] if c['estimate'] is not None))
 
 
+class RunnerMemoryAdmission(unittest.TestCase):
+    # Parallel physician-level runs (4.7 GB each) restarted the 31 GB VM (2026-12-01).
+    def test_run_waits_for_free_memory_and_times_out(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            meminfo, now = Path(tmp) / 'meminfo', [0.0]
+            meminfo.write_text('MemTotal: 32000000 kB\nMemAvailable: 1000000 kB\n')
+            def wait(seconds):
+                now[0] += seconds
+                meminfo.write_text('MemTotal: 32000000 kB\nMemAvailable: 9000000 kB\n')
+            env = {'ERS_RUNNER_MEM_LOCK': str(Path(tmp) / 'a.lock'), 'ERS_RUNNER_ADMIT_HOLD': '0'}
+            self.assertIsNotNone(causal.admit_memory(env, meminfo=meminfo, sleep=wait, clock=lambda: now[0]))
+            self.assertEqual(now[0], 15)
+            meminfo.write_text('MemTotal: 32000000 kB\nMemAvailable: 1000 kB\n')
+            env.update(ERS_RUNNER_MEM_LOCK=str(Path(tmp) / 'b.lock'), ERS_RUNNER_ADMIT_TIMEOUT='30')
+            with self.assertRaises(ValueError):
+                causal.admit_memory(env, meminfo=meminfo, sleep=lambda s: now.__setitem__(0, now[0] + s),
+                                    clock=lambda: now[0])
+            self.assertIsNone(causal.admit_memory({}, meminfo=Path(tmp) / 'missing'))
+
+
+class HonestBreakdown(unittest.TestCase):
+    # Two packages used two definitions of the breakdown value (S30f report.py, paper appendix D.3).
+    def test_smallest_grid_value_containing_zero(self):
+        rows = [{'Mbar': m, 'lb': lb, 'ub': ub} for m, lb, ub in
+                ((1, -0.1, 0.3), (0, 0.05, 0.2), (0.5, 0.01, 0.25), (2, -0.4, 0.5))]
+        out = causal.honest_breakdown(rows)
+        self.assertEqual((out['parameter'], out['value'], out['largest_excluding_zero'], out['grid_max']),
+                         ('Mbar', 1.0, 0.5, 2.0))
+        self.assertEqual(causal.honest_breakdown([{'M': 0, 'lb': -1, 'ub': 1}])['value'], 0.0)
+        never = causal.honest_breakdown([{'M': 0, 'lb': 1, 'ub': 2}, {'M': 1, 'lb': 0.5, 'ub': 3}])
+        self.assertEqual((never['value'], never['largest_excluding_zero']), (None, 1.0))
+
+
 if __name__ == '__main__':
     unittest.main()

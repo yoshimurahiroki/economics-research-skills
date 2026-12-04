@@ -41,7 +41,10 @@ PROFILES = {
 }
 DEFAULT_ROLE = 'implementer'
 EFFORTS = ('low', 'medium', 'high')
-REPORT_GRACE = 10.0
+# Workers often write the report first and keep editing it; 10 s stopped them mid-edit (2026-11-30).
+REPORT_GRACE = 120.0
+# A series may hold a legitimacy statement; an explicit refusal then reruns once with it placed first.
+LEGITIMACY = 'legitimacy.md'
 REFUSAL = re.compile(
     r"できません|安全上の制約|安全上の理由|I can.t help|cannot help|"
     r"cannot assist|can.t assist|cannot comply|can.t comply|"
@@ -258,6 +261,7 @@ class Package:
         self.role = role
         self.report_seen = None
         self.restart_reason = ''
+        self.legitimacy_used = False
         self.label = f'{role}, effort {self.effort}, cap {self.cap:g}s'
         if self.model:
             self.label += f', model {self.model}'
@@ -329,6 +333,17 @@ class Package:
         if code is not None:
             state, reason, retry = classify(self.log, code, self.report, self.original_report)
             self.process = None
+            legitimacy = self.directory / LEGITIMACY
+            if state == 'refused' and not retry and not self.legitimacy_used:
+                if legitimacy.is_file():
+                    self.legitimacy_used = True
+                    self.prompt = legitimacy.read_bytes().rstrip() + b'\n\n' + self.prompt
+                    self.restart_reason = (self.restart_reason + '; ' if self.restart_reason else '') + \
+                        f'explicit refusal; {LEGITIMACY} placed before the brief'
+                    self.update(state='queued', pid=os.getpid(), exit=code, reason=reason + '; retrying with ' + LEGITIMACY)
+                    self.launch()
+                    return
+                reason += f'; write {LEGITIMACY} in the series to rerun once with it'
             if retry and self.tries < max_attempts:
                 self.update(state='queued', pid=os.getpid(), exit=code, reason=reason + '; retrying')
                 self.launch()

@@ -186,6 +186,8 @@ Set `ERS_CURATION_WRITER` in private operations to the writer command. For Codex
 
 Read the curator's proposal and register its claims and sources before rewriting. Use the [claim record](../../econ-writing/references/explain.md) for reading materials and the existing evidence contract for results and drafts. Develop the revision in draft and run `python3 harness/research_curation.py check --root PROJECT_PATH` on the candidate current version before adoption. Keep the passing record beside the document. For a replacement, set the earlier source to superseded and record its ID on the new source. Curation moves the earlier file into `archive/` and leaves a pointer at its original path.
 
+To retire many finished work records at once, write a `src`/`dst` manifest, run `python3 harness/workspace_archive.py refs MANIFEST --scan LIVE_DIR` and repoint or keep every listed reference, then `move MANIFEST --log FILE` (the log's `.undo.tsv` reverses it); `index DIR --output DIR/INDEX.md` lists result packages with their report titles. Name the live directories in `--scan`; a whole large `work/` on a network mount takes minutes.
+
 ### Audit literature exploration across studies
 
 Add a `literature_audit` array to the existing `curation.json` for the research inquiries to compare. Each entry names one distinct `research_id`, its `exploration` record, and the original-source record paths in `source_records`. For example, add this field to the project's existing configuration (synthetic labor and industrial-organization projects):

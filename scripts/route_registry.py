@@ -637,6 +637,8 @@ def read_selected(routes, root, selector, *, layout='source', mode=None, conditi
                 end = heading['end']
         else:
             fragments = [(rid, extract_sections(body, scope, rid))]
+        if language:
+            fragments = [(key, drop_other_language(text, language)) for key, text in fragments]
         unread = []
         for key, body in fragments:
             digest = hashlib.sha256(('# Resource: ' + rid + '\n\n' + body.rstrip() + '\n').encode('utf-8')).hexdigest()
@@ -692,6 +694,26 @@ def read_selected(routes, root, selector, *, layout='source', mode=None, conditi
     if seen:
         result['reused'] = reused
     return result
+
+
+LANGUAGE_MARK = re.compile(r'^<!-- language: (ja|en) -->\s*$')
+
+
+def drop_other_language(text, language):
+    """Remove each section marked for the other output language, with its subsections.
+
+    A section is marked by a `<!-- language: ja -->` line directly under its heading.
+    """
+    lines, headings = markdown_sections(text)
+    drop = []
+    for heading in headings:
+        following = [line for line in lines[heading['start'] + 1:heading['end']] if line.strip()][:1]
+        mark = LANGUAGE_MARK.match(following[0]) if following else None
+        if mark and mark.group(1) != language:
+            drop.append((heading['start'], heading['end']))
+    keep = [line for index, line in enumerate(lines)
+            if not LANGUAGE_MARK.match(line) and not any(start <= index < end for start, end in drop)]
+    return ''.join(keep)
 
 
 def matching_profile(routes, root, layout, profile, language, default):

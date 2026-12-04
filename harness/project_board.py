@@ -615,7 +615,19 @@ def update(root, *, now=None, resolved=(), finding_stub=None, finding_gallery=No
             elif current != outputs[path]:
                 publish(path, outputs[path])
     return {'boards': list(boards), 'open_feedback': sum(row['status'] != '対応済' for row in rows),
-            **({'finding_id': imported} if imported else {})}
+            **({'finding_id': imported} if imported else {}), **entry_context(root)}
+
+
+def entry_context(root):
+    """The session entry file's size, absent paths and superseded versions, for the board report."""
+    entry = root / 'README.md'
+    if not entry.is_file():
+        return {}
+    from workspace_archive import context
+    found = context(entry, [root, *list(root.parents)[:2]])
+    return {'entry_context': {'characters': found['characters'],
+                              'missing': [name for _, name in found['missing']],
+                              'older': [name for _, name, _ in found['older']]}}
 
 
 def check_example():

@@ -82,6 +82,14 @@ def statuses(body):
 
 
 class ProjectBoardStatusTest(unittest.TestCase):
+    def test_entry_context_reports_absent_paths_of_the_project_readme(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'work' / 'p'
+            (root / 'notes').mkdir(parents=True)
+            self.assertEqual(project_board.entry_context(root), {})
+            (root / 'README.md').write_text('Start at `notes/` and `notes/plan.md`.\n')
+            self.assertEqual(project_board.entry_context(root)['entry_context']['missing'], ['notes/plan.md'])
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

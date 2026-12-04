@@ -43,7 +43,7 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "b07587bcec3404184f4c223ceb4a2821af2a54c285b4f3b2d5d0fff52d4b14b9"
+      "sha256": "922b2aef661ae98fb3e228853eaba35464bdcd307dc7043acc79d7eaf2e0e397"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",
@@ -807,7 +807,7 @@
     },
     "resource:project-board-tool": {
       "path": "harness/project_board.py",
-      "sha256": "1da7186fcefa097fe7962dc338c71f11e251843e055d5dbb38ae20771986da7b"
+      "sha256": "19a2917af0fdd21c7504ccbbc1051fc49688ed5a85e615743b3585c5b7fc526e"
     },
     "resource:project-context": {
       "path": "docs/ai/repo_context.md",
@@ -831,7 +831,7 @@
     },
     "resource:project-practice": {
       "path": "skills/project-work/references/practice.md",
-      "sha256": "984d26f8ec4fc8b223938e73ae9fffcf27642b506dfd7486ac67745df291ec30"
+      "sha256": "4a5b85bf7c2c5f747b8c17e82024f1272d73b0ab807d32c6f7cf33d50d6f6ad1"
     },
     "resource:project-skill": {
       "path": "skills/project-work/references/skill.md",
@@ -1359,7 +1359,7 @@
     },
     "route_registry": {
       "path": "scripts/route_registry.py",
-      "sha256": "9df327c2302c623965690fbeeeb39fabf0237404510d41dedaaf62c3e1550c3b"
+      "sha256": "4483e0b3ef9b333287aca8f8e3a9b420edddec4f805176896e36fb923a92cec7"
     },
     "state": {
       "path": "harness/state.py",

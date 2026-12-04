@@ -188,6 +188,8 @@ Read the curator's proposal and register its claims and sources before rewriting
 
 To retire many finished work records at once, write a `src`/`dst` manifest, run `python3 harness/workspace_archive.py refs MANIFEST --scan LIVE_DIR` and repoint or keep every listed reference, then `move MANIFEST --log FILE` (the log's `.undo.tsv` reverses it); `index DIR --output DIR/INDEX.md` lists result packages with their report titles. Name the live directories in `--scan`; a whole large `work/` on a network mount takes minutes.
 
+Keep the project's entry file as the whole reading list of a new session. After each task report and each move, run `python3 harness/workspace_archive.py --root REPO context PROJECT/README.md`: it prints the entry's size, each named path absent from the disk, and each older version named beside a newer one (`draft-v20` beside `draft-v21`). Repair the absent paths in the entry, state in the entry why an older version stays, and move finished records out with `refs` and `move`. `--depth 1 --budget CHARS` adds the Markdown files the entry names to the count. `project_board.py update` runs the same check on `README.md` in the project root and returns it as `entry_context`.
+
 ### Audit literature exploration across studies
 
 Add a `literature_audit` array to the existing `curation.json` for the research inquiries to compare. Each entry names one distinct `research_id`, its `exploration` record, and the original-source record paths in `source_records`. For example, add this field to the project's existing configuration (synthetic labor and industrial-organization projects):

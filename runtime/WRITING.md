@@ -77,6 +77,7 @@ Run retrieval sequentially. Papers use 「，．」, conversational answers 「�
 For the magnitude of an empirical result, give the signed estimate and its saved precision in the table. In prose, state the direction of the point estimate and explain the magnitude in the outcome’s terms. Give the measured change or estimate when describing a series as flat or an effect as disappearing. Compare the interval or observed change with the economically relevant magnitude before characterizing the result.
 
 ### Native Japanese composition
+<!-- language: ja -->
 
 The baseline in `quality/native_baseline.json` reports rates for 51,045 eligible sentences drawn from 174 Japanese economics documents examined by the original builder. It selects sentences of at least 15 characters and documents with fewer than 15 percent polite-style endings. The same configuration defines the diagnostic thresholds, minimum sentence count and applicable genres. Compare the observed rate, denominator and candidate passages with those of the same kind of writing. Use the candidate locations for editorial review of eligible Japanese papers and paper readings; judge the revision against the original passages and the adopted claim. The original comparison is:
 

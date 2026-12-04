@@ -8,6 +8,11 @@ The manifest is a TSV with columns src, dst (paths relative to --root) and an op
                                    logged and makes the exit code 1; FILE.undo.tsv gains a reverse row
                                    after each rename (apply it from the last row up)
   index DIR [--output FILE]        table of DIR's subdirectories with their report.md title
+  context ENTRY [--depth N] [--budget CHARS] [--base DIR ...]
+                                   the files a session reads from ENTRY: paths named in links or
+                                   backticks, characters of the Markdown it opens to depth N, missing
+                                   paths and older versions (draft-v20 while draft-v21 exists); exit 1
+                                   when a path is missing or the Markdown exceeds the budget
 
 Run refs first and repoint or keep the referenced items, then move. The procedure moved 2,009 Ruan
 records on 2026-12-04 (work/ruan-archive/2026-12-04/records/verification/). --scan names the
@@ -16,6 +21,7 @@ live trees."""
 import argparse
 import csv
 import datetime
+import json
 import os
 import re
 import sys
@@ -103,6 +109,65 @@ def index(directory):
     return '\n'.join(lines) + '\n'
 
 
+LINK = re.compile(r'\]\(([^)\s#]+)(?:#[^)]*)?\)')
+CODE = re.compile(r'`([^`\s]+)`')
+VERSION = re.compile(r'^(.*?v)(\d+)(\D.*)?$')
+PLACEHOLDER = re.compile(r'(^|/)[A-Z]{2,}(-|/|$)')
+
+
+def named_paths(text):
+    names = [m.group(1) for m in LINK.finditer(text) if '://' not in m.group(1)]
+    for m in CODE.finditer(text):
+        token = m.group(1).rstrip('.,;:)）')
+        if '/' in token and not any(c in token for c in '*|{}<>$=') and '://' not in token:
+            names.append(token)
+    return list(dict.fromkeys(names))
+
+
+def newer_version(path):
+    match = VERSION.match(path.name)
+    if not match or not path.parent.is_dir():
+        return None
+    prefix, number, rest = match.group(1), int(match.group(2)), match.group(3) or ''
+    newer = []
+    for sibling in path.parent.iterdir():
+        other = VERSION.match(sibling.name)
+        if other and other.group(1) == prefix and (other.group(3) or '') == rest and int(other.group(2)) > number:
+            newer.append((int(other.group(2)), sibling))
+    return max(newer)[1] if newer else None
+
+
+def context(entry, bases, depth=0, budget=40000):
+    entry = entry.resolve()
+    files, missing, older, seen = [], [], [], set()
+    queue = [(entry, 0)]
+    while queue:
+        doc, level = queue.pop(0)
+        if doc in seen:
+            continue
+        seen.add(doc)
+        text = doc.read_text(encoding='utf-8', errors='replace')
+        files.append((doc, len(text), level))
+        ancestors = [d for d in doc.parents if any(d == b or d.is_relative_to(b) for b in bases)]
+        named_dirs = []
+        for name in named_paths(text):
+            candidates = [doc.parent, *ancestors, *bases, *named_dirs]
+            found = next((b / name for b in candidates if (b / name).exists()), None)
+            if found is None:
+                if not PLACEHOLDER.search(name):
+                    missing.append((doc, name))
+                continue
+            found = found.resolve()
+            named_dirs[:0] = [found, found.parent] if found.is_dir() else [found.parent]
+            if (newer := newer_version(found)) is not None:
+                older.append((doc, name, newer))
+            if found.suffix == '.md' and found.is_file() and level < depth:
+                queue.append((found, level + 1))
+    total = sum(size for _, size, _ in files)
+    return {'files': files, 'characters': total, 'missing': missing, 'older': older,
+            'over_budget': total > budget}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--root', type=Path, default=Path.cwd())
@@ -110,6 +175,9 @@ def main(argv=None):
     r = sub.add_parser('refs'); r.add_argument('manifest'); r.add_argument('--scan', action='append', default=None)
     m = sub.add_parser('move'); m.add_argument('manifest'); m.add_argument('--log', required=True)
     i = sub.add_parser('index'); i.add_argument('directory', type=Path); i.add_argument('--output', type=Path)
+    c = sub.add_parser('context'); c.add_argument('entry', type=Path)
+    c.add_argument('--depth', type=int, default=0); c.add_argument('--budget', type=int, default=40000)
+    c.add_argument('--base', type=Path, action='append', default=[])
     args = parser.parse_args(argv)
     root = args.root.resolve()
     if args.command == 'refs':
@@ -121,6 +189,17 @@ def main(argv=None):
         moved, skipped = move(root, read_manifest(args.manifest), args.log)
         print(f'moved {moved} skipped {skipped}')
         return int(bool(skipped))
+    if args.command == 'context':
+        found = context(args.entry, [b.resolve() for b in args.base] or [root], args.depth, args.budget)
+        for doc, size, level in found['files']:
+            print(f'read\t{level}\t{size}\t{doc}')
+        for doc, name in found['missing']:
+            print(f'missing\t{doc.name}\t{name}')
+        for doc, name, newer in found['older']:
+            print(f'older\t{doc.name}\t{name}\tcurrent {newer.name}')
+        print(json.dumps({'files': len(found['files']), 'characters': found['characters'],
+                          'budget': args.budget, 'missing': len(found['missing']), 'older': len(found['older'])}))
+        return int(bool(found['missing']) or found['over_budget'])
     text = index(args.directory)
     if args.output:
         args.output.write_text(text, encoding='utf-8')

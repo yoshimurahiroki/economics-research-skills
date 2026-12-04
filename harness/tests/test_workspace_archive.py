@@ -32,6 +32,30 @@ class WorkspaceArchive(unittest.TestCase):
             table = wa.index(root / 'work/p')
             self.assertLess(table.index('| S2 |'), table.index('| S10 | S10 推定の表 |'))
 
+    def test_context_reports_reads_missing_paths_and_older_versions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for d in ('work/p/paper/draft-v1', 'work/p/paper/draft-v2', 'work/p/revision/consult', 'tools'):
+                (root / d).mkdir(parents=True)
+            (root / 'tools/run.py').write_text('x\n')
+            (root / 'work/p/revision/notes.md').write_text('# notes\n' + 'n' * 50 + '\n')
+            (root / 'work/p/README.md').write_text(
+                '# entry\n\nDraft `paper/draft-v2/`, compared with `paper/draft-v1/`.\n'
+                'Records in `revision/` (talks `consult/`), notes [here](revision/notes.md).\n'
+                'Tool `tools/run.py`, gone `revision/gone.md`, request `analysis/PKG-prompt.md`.\n')
+            entry = root / 'work/p/README.md'
+            found = wa.context(entry, [root])
+            self.assertEqual(len(found['files']), 1)
+            self.assertEqual([name for _, name in found['missing']], ['revision/gone.md'])
+            self.assertEqual([(name, newer.name) for _, name, newer in found['older']],
+                             [('paper/draft-v1/', 'draft-v2')])
+            deeper = wa.context(entry, [root], depth=1, budget=100)
+            self.assertEqual(len(deeper['files']), 2)
+            self.assertTrue(deeper['over_budget'])
+            self.assertEqual(wa.main(['--root', tmp, 'context', str(entry)]), 1)
+            (root / 'work/p/revision/gone.md').write_text('back\n')
+            self.assertEqual(wa.main(['--root', tmp, 'context', str(entry)]), 0)
+
 
 if __name__ == '__main__':
     unittest.main()

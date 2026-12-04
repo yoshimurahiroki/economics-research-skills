@@ -29,6 +29,23 @@ class ReaderSelection(unittest.TestCase):
     def scopes(self, result):
         return {row['resource_id']: row['selection'] for row in result['sources']}
 
+    def test_japanese_only_section_follows_the_output_language(self):
+        english = self.read('econ-writing:compose', 'compose', language='en')['text']
+        japanese = self.read('econ-writing:compose', 'compose', language='ja')['text']
+        self.assertNotIn('### Native Japanese composition', english)
+        self.assertNotIn('#### Calques to avoid', english)
+        self.assertIn('### Native Japanese composition', japanese)
+        self.assertIn('#### Calques to avoid', japanese)
+        self.assertIn('## 3. Expression rules', english)
+        self.assertNotIn('<!-- language:', japanese)
+
+    def test_language_mark_drops_only_the_marked_subtree(self):
+        text = ('## A\n\nshared\n\n### B\n<!-- language: ja -->\n\nja body\n\n#### C\n\nja detail\n\n'
+                '### D\n\nboth\n')
+        english = reader.drop_other_language(text, 'en')
+        self.assertEqual(english, '## A\n\nshared\n\n### D\n\nboth\n')
+        self.assertEqual(reader.drop_other_language(text, 'ja'), text.replace('<!-- language: ja -->\n', ''))
+
     def test_routine_contribution_retrieves_command_not_source(self):
         pages = self.stages('project-work:contribute')
         contract = pages['contract']

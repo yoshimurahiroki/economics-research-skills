@@ -23,6 +23,7 @@ Use `python scripts/route_registry.py index` to select an operation and `read OP
 - [econ-knowledge / verify](../../skills/econ-knowledge/SKILL.md): Derive the sign of a comparative static in a stated economic model.
 - [project-work / contribute](../../skills/project-work/SKILL.md): Complete an assigned project contribution from its adopted economic model through research, calculations, consultation drafts and actual artifacts.
 - [project-work / manage](../../skills/project-work/SKILL.md): Manage a project or shared portfolio through its economic decision, evidence, work, resources, authorized changes, outcomes and handover.
+- [project-work / consult](../../skills/project-work/SKILL.md): Carry an engagement for a client's decision through intake terms, the decision, required economic quantities, deliverables, acceptance and handover in that order.
 - [project-work / clarify](../../skills/project-work/SKILL.md): Clarify requested task requirements, scope or work approaches; compare consequential alternatives and complete the adopted brief or specification.
 - [project-work / prompt](../../skills/project-work/SKILL.md): Create, rewrite or improve an explicitly requested execution prompt from the user request or supplied draft. Preserve technical instructions, inputs, outputs and validation examples.
 - [econ-review / code](../../skills/econ-review/SKILL.md): Explicitly review, debug or simplify research code for estimation, simulation, data pipelines or valuation.

@@ -27,6 +27,9 @@
       "referee_correspondence": [
         ["response", "Match each response to its review comment and authorized revision.", "human", "all", ["body", "design"], true]
       ],
+      "consulting_report": [
+        ["client_decision", "Match the recommendation and its economic magnitude to the commissioned decision and deadline. Compare alternatives by affected actor and period, trace the evidence, and verify implementation owners, sequence, costs and monitoring metrics. In a sensitivity section, quantify the assumption range that moves the conclusion.", "human", "all", ["body", "design", "sources"], true]
+      ],
       "institution_note": [
         ["institution", "Verify dates, eligibility, authority and applicability of institutional rules.", "human", "all", ["body", "sources"], true]
       ]
@@ -91,21 +94,21 @@
       "manuscript_patterns": ["(?im)^\\\\documentclass(?:\\[[^\\]]*\\])?\\{beamer\\}", "(?im)^\\s*(?:format:\\s*)?(?:revealjs|beamer):"],
       "audience": "Seminar or conference participants",
       "checks": {"ja-list-length": "A frame may contain one or two parallel comparisons supporting one result.", "ja-list-lead": "The labeled primary message supplies the list lead.", "ja-list-item": "Compact quantities and matched labels are valid slide items."},
-      "required_checks": ["one_primary_message", "identification_or_model", "result_trace", "frame_title_form", "frame_title_width", "result_layout", "unknown_message_role"]
+      "required_checks": ["one_primary_message", "identification_or_model", "result_trace", "frame_title_form", "frame_title_width", "result_layout", "frame_multiple_results", "frame_title_result_number", "unknown_message_role"]
     },
     "short_talk": {
       "request_patterns": ["短い発表|short talk"],
       "manuscript_patterns": [],
       "audience": "Conference participants",
       "checks": {"ja-list-length": "A frame may contain one or two parallel comparisons supporting one result.", "ja-list-lead": "The labeled primary message supplies the list lead.", "ja-list-item": "Compact quantities and matched labels are valid slide items."},
-      "required_checks": ["one_primary_message", "result_trace", "frame_title_form", "frame_title_width", "result_layout", "unknown_message_role"]
+      "required_checks": ["one_primary_message", "result_trace", "frame_title_form", "frame_title_width", "result_layout", "frame_multiple_results", "frame_title_result_number", "unknown_message_role"]
     },
     "research_meeting": {
       "request_patterns": ["研究会議資料|会議資料|議事録|meeting materials|meeting minutes|research meeting"],
       "manuscript_patterns": ["(?im)^#{1,2}\\s*(?:Today.s agenda|今日の議題)\\s*$[\\s\\S]*?^#{1,2}\\s*(?:Adopted decisions|採用した判断)\\s*$"],
       "audience": "Research team",
       "checks": {"ja-list-length": "A frame may contain one or two parallel comparisons supporting one result.", "ja-list-lead": "The labeled primary message supplies the list lead.", "ja-list-item": "Compact quantities and matched labels are valid slide items.", "ja-ending-run": "Parallel decisions and responsible-owner entries can use the same end form."},
-      "required_checks": ["one_primary_message", "decision_authority", "owner_deadline", "frame_title_form", "frame_title_width", "result_layout", "unknown_message_role", "meeting_next_due", "meeting_discussion", "meeting_premise_classification", "meeting_reading_classification", "meeting_panel"]
+      "required_checks": ["one_primary_message", "decision_authority", "owner_deadline", "frame_title_form", "frame_title_width", "result_layout", "frame_multiple_results", "frame_title_result_number", "unknown_message_role", "meeting_next_due", "meeting_discussion", "meeting_premise_classification", "meeting_reading_classification", "meeting_panel"]
     },
     "memo": {
       "request_patterns": ["研究メモ|政策メモ|research memo|policy memo|policy brief"],
@@ -158,6 +161,13 @@
       "checks": {},
       "required_checks": ["decision_authority", "scientific_conditions", "result_trace"]
     },
+    "consulting_report": {
+      "request_patterns": ["依頼者向け報告書|クライアント向け報告書|経済コンサルティング報告書|client report|consulting report"],
+      "manuscript_patterns": ["(?im)^#{1,2}\\s*(?:Commissioned question and decision|依頼内容と決定)\\s*$[\\s\\S]*?^#{1,2}\\s*(?:Implementation plan|実施計画)\\s*$"],
+      "audience": "Client decision makers",
+      "checks": {},
+      "required_checks": ["result_trace", "source_references", "missing_slots", "slot_order"]
+    },
     "institution_note": {
       "request_patterns": ["制度説明|適用条件の説明|institutional note|institutional explanation"],
       "manuscript_patterns": ["(?im)^#{1,2}\\s*(?:Effective date and applicability period|適用開始日・有効期間)\\s*$"],
@@ -205,18 +215,33 @@
       "manuscript_patterns": [],
       "audience": "Researchers reading a paper",
       "checks": {"ja-list-length": "A frame may contain one or two parallel comparisons supporting one result.", "ja-list-lead": "The labeled primary message supplies the list lead.", "ja-list-item": "Compact quantities and matched labels are valid slide items."},
-      "required_checks": ["one_primary_message", "source_references", "result_trace", "frame_title_form", "frame_title_width", "result_layout", "unknown_message_role", "slot_order", "reading_group_order", "reading_group_slot", "invalid_supporting_slots"]
+      "required_checks": ["one_primary_message", "source_references", "result_trace", "frame_title_form", "frame_title_width", "result_layout", "frame_multiple_results", "frame_title_result_number", "unknown_message_role", "slot_order", "reading_group_order", "reading_group_slot", "invalid_supporting_slots"]
     }
   },
   "prose_lists": {
     "rule": "runtime/WRITING.md#3-expression-rules",
     "genres": {
-      "reading_notes": "prose", "reading_deck": "slide", "research_meeting": "slide",
-      "short_talk": "slide", "seminar": "slide", "memo": "prose", "paper": "prose",
-      "public_column": "prose", "work_report": "prose", "handoff": "prose", "policy_brief": "prose",
-      "research_update": "prose", "coauthor_request": "prose", "referee_correspondence": "prose",
-      "replication_readme": "prose", "abstract": "prose", "proposal": "prose", "institution_note": "prose",
-      "incident_report": "prose", "referee_report": "prose"
+      "reading_notes": "prose",
+      "reading_deck": "slide",
+      "research_meeting": "slide",
+      "short_talk": "slide",
+      "seminar": "slide",
+      "memo": "prose",
+      "paper": "prose",
+      "public_column": "prose",
+      "work_report": "prose",
+      "handoff": "prose",
+      "policy_brief": "prose",
+      "research_update": "prose",
+      "coauthor_request": "prose",
+      "referee_correspondence": "prose",
+      "replication_readme": "prose",
+      "abstract": "prose",
+      "proposal": "prose",
+      "institution_note": "prose",
+      "consulting_report": "prose",
+      "incident_report": "prose",
+      "referee_report": "prose"
     }
   },
   "route_outputs": {
@@ -237,6 +262,7 @@
       "replication_readme": ["研究再現\\s*README|再現パッケージ(?:の)?\\s*README|replication readme|reproduction readme", "skills/econ-writing/references/artifact-writing.md#s5-other-documents"],
       "abstract": ["論文(?:の)?要旨|要旨作成|\\babstract\\b", "skills/econ-writing/references/paper-workflow.md"],
       "proposal": ["研究提案|政策提案|研究計画書|research proposal|policy proposal", "skills/econ-writing/references/proposals.md"],
+      "consulting_report": ["依頼者向け報告書|クライアント向け報告書|経済コンサルティング報告書|client report|consulting report", "skills/econ-writing/references/artifact-writing.md#client-report"],
       "institution_note": ["制度説明|適用条件の説明|institutional note|institutional explanation", "skills/econ-writing/references/artifact-writing.md#s5-other-documents"],
       "incident_report": ["研究(?:実行)?障害報告|再現障害|research execution incident report|replication incident report", "skills/econ-writing/references/artifact-writing.md#s5-other-documents"],
       "referee_report": ["査読報告|査読レポート|レフリーレポート|referee report|reviewer.s report", "skills/econ-writing/references/proposals.md"]
@@ -319,6 +345,7 @@
     "result_placements": ["body", "appendix"],
     "selection": "Answer.support_result_ids links the answer to adopted body results. Use current result IDs and revisions, preserve the main_results order, and give each appendix result a placement_reason. Candidates, rejected and record-only results remain in A4–A6.",
     "research_review": {
+      "consulting_report": "Recover the client's decision and deadline, read the comparison of alternatives by actor and period with its evidence, connect the recommendation and economic magnitude to that comparison, and verify the implementation sequence, owners, costs and monitoring metrics. Trace sensitivity ranges and technical appendix references to the decision.",
       "memo": "Find the answer, comparison, scale and evidence that could change the decision in the opening and its supporting passages. Use the policy order when the reader needs a policy choice.",
       "paper": "Recover the motivation, contribution and main findings from the introduction; follow the dependencies to evidence, decisive interpretation, counterevidence and conclusion. Preserve the reader's required conditions.",
       "seminar": "Read each body frame's question, answer and supporting exhibit at presentation size. Put the decisive comparison close to its interpretation.",
@@ -465,6 +492,22 @@
     "guarantees": {"names": {"en": "Theoretical guarantees", "ja": "理論的性質"}, "short_names": {"en": "Guarantees", "ja": "性質"}, "function": "results", "message_role": "theorem", "main_results": true},
     "simulation": {"names": {"en": "Simulation", "ja": "シミュレーション"}, "short_names": {"en": "Simulation", "ja": "模擬"}, "function": "results", "message_role": "comparison"},
     "application": {"names": {"en": "Application", "ja": "応用"}, "function": "results", "message_role": "comparison"},
+    "method": {
+      "names": {"en": "Analysis method", "ja": "分析方法"},
+      "function": "method",
+      "message_role": "comparison",
+      "storyline_fields": ["identification", "driving_assumptions"]
+    },
+    "sensitivity": {
+      "names": {"en": "Sensitivity of the decision", "ja": "感度分析"},
+      "function": "robustness",
+      "message_role": "comparison"
+    },
+    "implementation": {
+      "names": {"en": "Implementation plan", "ja": "実施計画"},
+      "function": "management",
+      "message_role": "management_action"
+    },
     "decision_requested": {"names": {"en": "Decision requested", "ja": "求める決定"}, "function": "introduction", "message_role": "management_decision"},
     "recommendation": {"names": {"en": "Recommendation and magnitude", "ja": "勧告と効果の大きさ"}, "function": "results", "message_role": "answer", "projection": "preview"},
     "evidence": {"names": {"en": "Evidence", "ja": "根拠"}, "function": "results", "message_role": "estimate", "main_results": true},
@@ -871,6 +914,24 @@
         "default_order": ["decision_requested", "question", "setting", "recommendation", "comparison", "evidence", "sources", "alternatives", "fiscal", "incidence", "next"],
         "dependencies": {"incidence": ["evidence"], "next": ["decision_requested"]},
         "names": {"en": "Research proposal", "ja": "研究提案"},
+        "formats": ["markdown"]
+      }
+    },
+    "consulting_report": {
+      "outlet": {"doc_name": "依頼者向け報告書", "clients": ["codex"]},
+      "general": {
+        "required_slots": ["decision_requested", "recommendation", "comparison", "evidence", "implementation"],
+        "optional_slots": ["summary", "method", "sensitivity", "appendix"],
+        "default_order": ["summary", "decision_requested", "recommendation", "comparison", "evidence", "sensitivity", "implementation", "method", "appendix"],
+        "dependencies": {"recommendation": ["decision_requested"], "implementation": ["recommendation"]},
+        "fixed_order": true,
+        "headings": {
+          "summary": {"en": "Executive summary", "ja": "要旨"},
+          "decision_requested": {"en": "Commissioned question and decision", "ja": "依頼内容と決定"},
+          "appendix": {"en": "Technical appendix", "ja": "技術付録"}
+        },
+        "result_slots": ["evidence"],
+        "names": {"en": "Client report", "ja": "依頼者向け報告書"},
         "formats": ["markdown"]
       }
     },

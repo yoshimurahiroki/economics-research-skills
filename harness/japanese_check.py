@@ -177,7 +177,7 @@ def academic_usage(text, *, profile=None, genre=None):
     formal = not conversational and (
         normalized_profile in ('academic-ja', 'specialist', 'formal', '文語')
         or normalized_genre in ('paper', 'abstract', 'referee_report', 'referee_response',
-                                'referee_correspondence', 'memo', 'proposal', 'institution_note'))
+                                'referee_correspondence', 'memo', 'proposal', 'institution_note', 'consulting_report'))
     sentence_rows = list(_usage_sentences(text))
     styles = []
     for start, end, sentence in sentence_rows:

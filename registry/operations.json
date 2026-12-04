@@ -339,6 +339,26 @@
       ]
     },
     {
+      "id": "project-work:consult",
+      "owner_skill": "project-work",
+      "mode": "consult",
+      "trigger": "Carry an engagement for a client's decision through intake terms, the decision, required economic quantities, deliverables, acceptance and handover in that order.",
+      "required_rules": [
+        "kernel.all",
+        "project-work.all",
+        "project-practice.connect-the-current-case",
+        "project-practice.run-the-engagement",
+        "project-practice.manage-the-case",
+        "project-practice.resources-and-dates",
+        "project-practice.discussion-and-interviews",
+        "state-contract.project-work",
+        "prose.select-the-economic-argument",
+        "prose.connect-the-explanation",
+        "prose.revise-for-the-requested-language",
+        "prose.finish-the-passage"
+      ]
+    },
+    {
       "id": "project-work:clarify",
       "owner_skill": "project-work",
       "mode": "clarify",
@@ -3183,6 +3203,7 @@
     "request_marker": "ください|お願い|てほしい|\\bplease\\b"
   },
   "request_routes": [
+    ["(?=.*(?:コンサルティング|経済コンサル|受任|\\b(?:consulting|client engagement)\\b))(?=.*(?:受付|受任|intake))(?=.*(?:検収|引継ぎ|引き渡し|acceptance|handover))", ["project-work:consult"]],
     ["(?=.*(?:未知の研究分野|未調査の研究分野|研究分野の全体像|unfamiliar (?:research )?(?:field|literature)))(?=.*(?:探索地図|文献地図|探索|landscape|map))", ["econ-literature:investigate", "literature_landscape"]],
     ["(?=.*(?:文献|論文|公的資料|official publications|literature))(?=.*(?:新着と改版|新着・改版|定期追跡|monitor .*revisions|monitor new publications))", ["econ-literature:investigate", "literature_monitor"]],
     ["(?=.*(?:原稿|manuscript))(?=.*(?:文意図|文の意図|sentence intent))(?=.*(?:作成|執筆|compose|draft))", ["econ-writing:compose", "versioned_manuscript"]],
@@ -3235,6 +3256,7 @@
     ["(?:進捗|保留事項|割当(?:の)?管理).*確認", ["project-work:manage"]]
   ],
   "purpose_routes": [
+    {"route": ["project-work:consult"], "all": ["コンサルティング|経済コンサル|受任|\\b(?:consulting|client engagement)\\b", "受付|受任|intake", "検収|引継ぎ|引き渡し|acceptance|handover"], "none": []},
     {"route": ["econ-data:equity", "equity_investment_decision"],
      "all": ["適正株価|理論株価|株価|一株|企業価値|時価総額|intrinsic value|share price|per share|fair value|\\bDCF\\b|equity valuation|valuation of", "評価|算定|見積|推定|計算|織り込|\\b(?:value|valuation|evaluate|estimate|compute|calculate|appraise)\\b"],
      "none": ["書い|執筆|スライド|\\b(?:write|draft|slides?)\\b"]},

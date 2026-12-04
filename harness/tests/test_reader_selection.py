@@ -74,6 +74,23 @@ class ReaderSelection(unittest.TestCase):
         self.assertIn('P4. Prompt', prompt['project-practice']['sections'])
         self.assertNotIn('project-task-card', prompt)
 
+    def test_consult_routes_and_delivers_engagement_procedure(self):
+        operation = 'project-work:consult'
+        heading = 'P9. Consult: engagement from intake to acceptance'
+        for prompt in ('経済コンサルティング案件を受任から検収と引継ぎまで進めてください。',
+                       'Carry this client engagement from intake through acceptance and handover.'):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(reader.select_request_route(ROOT, prompt), [operation])
+                self.assertEqual(reader.purpose_candidates(ROOT, prompt)[0], [operation])
+        for stage in ('contract', 'compose', 'review', 'finalize'):
+            with self.subTest(stage=stage):
+                page = self.read(operation, stage)
+                self.assertIn(heading, self.scopes(page)['project-practice']['sections'])
+                self.assertIn('kernel.all', page['adopted_required_rules'])
+                self.assertLessEqual(page['total_characters'], 56000)
+        adjacent = self.scopes(self.read('project-work:manage', 'contract'))
+        self.assertNotIn(heading, adjacent['project-practice']['sections'])
+
     def test_specialized_work_selects_existing_procedures(self):
         operation = 'project-work:manage'
         board = self.scopes(self.read(operation, 'contract', conditions=['project_board']))

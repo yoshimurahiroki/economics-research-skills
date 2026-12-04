@@ -3791,6 +3791,9 @@
       "complete-the-assigned-contribution": {
         "heading": "P5. Contribute"
       },
+      "run-the-engagement": {
+        "heading": "P9. Consult: engagement from intake to acceptance"
+      },
       "manage-the-case": {
         "heading": "P6. Manage: work and allocation"
       },
@@ -6643,6 +6646,10 @@
       "resource_id": "project-practice",
       "section_id": "complete-the-assigned-contribution"
     },
+    "project-practice.run-the-engagement": {
+      "resource_id": "project-practice",
+      "section_id": "run-the-engagement"
+    },
     "project-practice.manage-the-case": {
       "resource_id": "project-practice",
       "section_id": "manage-the-case",
@@ -8932,6 +8939,7 @@
         "take-an-issue-through-review-and-merge",
         "maintain-the-project-boards",
         "run-the-weekly-research-meeting",
+        "run-the-engagement",
         "manage-the-case",
         "resources-and-dates",
         "connect-the-current-case",
@@ -9323,7 +9331,8 @@
         "complete-the-assigned-contribution",
         "discussion-and-interviews",
         "write-the-execution-prompt",
-        "manage-the-case"
+        "manage-the-case",
+        "run-the-engagement"
       ],
       "state-contract": [
         "all",
@@ -9529,6 +9538,7 @@
         "all"
       ],
       "project-practice": [
+        "run-the-engagement",
         "resources-and-dates",
         "discussion-and-interviews"
       ],
@@ -9568,6 +9578,7 @@
         "deliver-the-reproduced-result"
       ],
       "project-practice": [
+        "run-the-engagement",
         "discussion-and-interviews"
       ],
       "state-contract": [

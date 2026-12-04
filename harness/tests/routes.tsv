@@ -50,6 +50,8 @@
 "17-1"	"project-work:manage"	"研究班の進捗を見て、次に進める作業を判断し担当を割り当ててください。"
 "17-2"	"project-work:manage,weekly_research_meeting"	"今週の研究会議に向けて、保留中の判断と各担当の進捗をまとめてください。"
 "17-3"	"project-work:manage"	"Review progress across the research portfolio and assign the next tasks."
+"24-1"	"project-work:consult"	"経済コンサルティング案件を受任から検収と引継ぎまで進めてください。"
+"24-2"	"project-work:consult"	"Carry this client engagement from intake through acceptance and handover."
 "18-1"	"project-work:clarify"	"この依頼で必要な成果物と作業範囲を整理し、短い仕様にまとめてください。"
 "18-2"	"project-work:clarify"	"調査会社への委託範囲を決めて、集計結果を受け取るときの仕様を書いてください。"
 "18-3"	"project-work:clarify"	"Clarify the scope of this request and turn the decision into a brief."

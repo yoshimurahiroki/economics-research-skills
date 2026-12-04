@@ -10,6 +10,7 @@ Project work treats the project as an economic decision: who decides, what each 
 | Write or improve an executable prompt | `prompt` | P2, P4 |
 | Complete an assigned contribution in a case | `contribute` | P2, P5 |
 | Run a project: work, people, resources, dates, handover | `manage` | P2, P6, P7, P8 |
+| Carry a client engagement from intake to acceptance | `consult` | P9 |
 
 ## P2. Project decision
 
@@ -66,6 +67,17 @@ Complete the calculation, source comparison or artifact through the specialist s
 - **Outcomes and handover:** define adoption and outcome measures with population, period, units and denominator; deliver usable artifacts and instructions to the receiving owner, with the remaining obligations and who measures the outcome.
 
 All text follows [WRITING](../../../runtime/WRITING.md).
+
+## P9. Consult: engagement from intake to acceptance
+
+Keep the engagement records in `work/<engagement-id>/` under the project root. Link existing records in place. Proceed through the six stages in order and record the evidence for each transition.
+
+1. **Intake.** In `intake.md`, record the original request, client and authorized decision maker, decision and deadline, scope, budget, deliverables and acceptance criteria. Record the analyst's independence, interests, conflicts and their resolution, and the client's agreement to the engagement terms. For each input, record the rights holder, authorized uses and recipients, access controls, storage location, retention period and disposal obligation. Use [P3](#p3-clarify) to settle terms and [release control](#review-staged-research-files) for restricted outputs. Begin decision definition when the authorized parties agree to the terms, resolve conflicts and establish the permitted data uses and storage.
+2. **Decision and quantities.** In `decision.md`, apply [P2](#p2-project-decision). Define the current course of action, every feasible alternative, every affected actor and each period. In `comparison.md`, register one row per alternative × actor × period with the economic quantity, population, unit, comparison baseline, source or result ID, effect, resource cost and valuation basis. Define the aggregation across actors and periods, the decision criterion and the quantity that changes the ranking. Begin the work plan when the comparisons, required quantities and criterion determine how to select an action.
+3. **Assign and execute.** In `plan.md`, name the operations, input versions, output paths, result IDs, dependencies and acceptance criteria. Use [P6](#p6-manage-work-and-allocation) and [P7](#p7-manage-changes-dates-and-recovery). Route the economic model and identification to `econ-design:design`, source needs to `econ-literature:investigate` or `econ-knowledge:lookup`, calculations to `econ-data:execute`, and assessment of the decision claims to `econ-review:assess`. Order the assignments by input dependencies: adopt the model and source definitions, produce the saved quantities, populate the comparison, then assess the recommendation. Use [P5](#p5-contribute) and the [task card](#write-and-run-one-research-task-card) for assigned work. Begin composition when the saved quantities populate the required comparison and support the selected action.
+4. **Deliverables.** Send the adopted comparison and result IDs to `econ-writing:compose` and use `econ-writing:convert` for agreed formats. In the client-facing report, present the recommendation first, then the comparison of alternatives, effects and costs, implementation steps and the technical appendix with definitions, sources and regeneration commands. Record the actual deliverable paths, versions, recipients and saved result IDs in `deliverables.md`. Begin client review when the agreed artifacts meet their recorded criteria and are ready for authorized delivery.
+5. **Client review.** Use [P8](#p8-manage-discussion-contact-artifacts-and-handover) to conduct the discussion. In `review.md`, record each question, answer and cited result, the agreed decision, amendments, responsible actor, date and approved artifact version. Route changed premises through [P7](#p7-manage-changes-dates-and-recovery) and update their dependent outputs. Begin acceptance when the client's questions have recorded answers and the authorized decision maker has agreed to the final deliverable versions and acceptance criteria.
+6. **Acceptance and handover.** In `handover.md`, record the client's acceptance decision and date against the criteria in `intake.md`, the accepted deliverables and the receiving owner. Record the implementation owners, delivery receipts, access instructions, data disposition record, monitoring indicators with units, population and frequency, and the source and owner of each future update. Use [P8](#p8-manage-discussion-contact-artifacts-and-handover) for the transfer. Close the engagement when the authorized client has accepted the listed versions, the receiving owners have the usable files and instructions, and monitoring and update responsibilities are assigned.
 
 ## Sections read on condition
 

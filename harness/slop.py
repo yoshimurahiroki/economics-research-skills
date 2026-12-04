@@ -766,7 +766,7 @@ class AcademicLexicalContext:
             if reason == 'required or standard section heading':
                 return reason
             if reason != 'not a section heading' and self.genre_info()['genre'] in (
-                    'paper', 'memo', 'reading_notes', 'proposal', 'institution_note',
+                    'paper', 'memo', 'reading_notes', 'proposal', 'institution_note', 'consulting_report',
                     'referee_report', 'referee_correspondence', 'research_update'):
                 return 'research section title; review its actual evidence and conditions'
             return None

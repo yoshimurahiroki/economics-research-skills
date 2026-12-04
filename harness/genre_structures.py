@@ -3,6 +3,7 @@ import argparse
 from collections import Counter, defaultdict
 from copy import deepcopy
 from datetime import date
+from decimal import Decimal, InvalidOperation, localcontext
 from difflib import SequenceMatcher
 from functools import lru_cache
 import hashlib
@@ -262,7 +263,8 @@ def _template_entry(template, genre, research_type):
             raise ValueError("Length must be a numeric min/max range with unit")
     if "style" in template and not _short_text(template["style"]):
         raise ValueError("Template style must be a short form convention")
-    entry["headings"] = deepcopy(headings)
+    entry["headings"] = {**{slot: heading for slot, heading in entry.get("headings", {}).items() if slot in order},
+                         **deepcopy(headings)}
     entry["template_checks"] = list(template.get("checks", []))
     return entry
 
@@ -1703,6 +1705,168 @@ def placement_catalog(root, rows, *, gallery=None, reproduction=None):
     return {"schema": "ers-placements-v1", "placements": placements, "unresolved": missing}
 
 
+RESULT_JSON = (".json", ".json.gz")
+DATA_SUFFIXES = {".csv", ".tsv", ".parquet", ".arrow", ".feather", ".dta", ".sas7bdat", ".sqlite", ".db"}
+TITLE_NUMBER = re.compile(r"(?<![\d.])[-+−]?(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)(?:[eE][-+]?\d+)?")
+
+
+def file_mentions(content, tex):
+    """Literal exhibit paths, excluding comments and fenced code."""
+    if tex:
+        content = re.sub(r"(?m)(?<!\\)%.*$", "", content)
+    else:
+        content = re.sub(r"(?s)<!--.*?-->", "", content)
+    paths = re.findall(r"\\(?:includegraphics\*?|input|include)(?:\s*\[[^\]]*\])?\s*\{([^{}]+)\}", content)
+    if not tex:
+        paths += re.findall(r"\]\(\s*<?([^\s)>]+)>?(?:\s+[^)]*)?\)", content)
+        paths += re.findall(r"\{\{<\s*include\s+([^\s>]+)\s*>\}\}", content)
+    return paths
+
+
+def result_numbers(value):
+    if isinstance(value, dict):
+        for item in value.values():
+            yield from result_numbers(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from result_numbers(item)
+    elif type(value) in (int, float) or isinstance(value, str) and TITLE_NUMBER.fullmatch(value):
+        try:
+            number = Decimal(str(value).replace(",", "").replace("−", "-"))
+            if number.is_finite():
+                yield number
+        except InvalidOperation:
+            pass
+
+
+def data_hashes(value):
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if key == "data_sha256" and isinstance(item, str) and item:
+                yield item
+            elif isinstance(item, (dict, list)):
+                yield from data_hashes(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from data_hashes(item)
+
+
+def title_value_matches(number, saved):
+    # Match the printed precision using the scalar projection's default
+    # Decimal half-even rounding.
+    if number == saved:
+        return True
+    with localcontext() as context:
+        context.prec = max(50, len(number.as_tuple().digits) + 16, len(saved.as_tuple().digits) + 16)
+        try:
+            return saved.quantize(Decimal(1).scaleb(number.as_tuple().exponent)) == number
+        except InvalidOperation:
+            return False
+
+
+def result_frame_findings(frame, title, content, row, sources, gallery, *, tex, draft):
+    """Follow a frame's exhibits and scalar bindings to saved results."""
+    result_paths, data_paths, mentioned, hashes, numbers = set(), set(), set(), set(), set()
+
+    def path_key(path):
+        if not isinstance(path, str) or not path or "://" in path:
+            return None
+        absolute = (sources.root / path).resolve()
+        return absolute.relative_to(sources.root).as_posix() if absolute.is_relative_to(sources.root) else None
+
+    def result_ref(ref, producer=None):
+        if isinstance(ref, str):
+            ref = {"path": ref}
+        if not isinstance(ref, dict):
+            return
+        hashes.update(data_hashes(ref))
+        path = path_key(ref.get("path"))
+        if not path:
+            return
+        if Path(path).suffix.lower() in DATA_SUFFIXES:
+            data_paths.add(path)
+            _, digest = sources.read(path, False)
+            hashes.add(digest or path)
+        elif path.lower().endswith(RESULT_JSON):
+            full, _ = sources.read(path, True)
+            keys = ref.get("keys", [])
+            resolved, _ = sources.resolve(ref)
+            # A registry collects results; follow its selected source.
+            if isinstance(full, dict) and full.get("schema") == "research-artifact-registry-v1":
+                if resolved is None:
+                    return
+                if len(keys) >= 2 and keys[0] in ("statistics", "records"):
+                    rid = keys[1].split(".", 1)[0] if keys[0] == "statistics" else keys[1]
+                    record = full.get("records", {}).get(rid, {})
+                    result_ref(record.get("references", {}).get("result"), record)
+                elif len(keys) >= 2 and keys[0] == "items":
+                    exhibit(full.get("items", {}).get(keys[1], {}))
+                return
+            result_paths.add(path)
+            if resolved is not None:
+                numbers.update(result_numbers(full))
+                hashes.update(data_hashes(full))
+        elif Path(path).suffix.lower() in {".tex", ".pdf", ".png", ".svg", ".jpg", ".jpeg", ".webp"}:
+            mentioned.add(path)
+        if producer:
+            hashes.update(data_hashes(producer.get("provenance", {})))
+            data = producer.get("references", {}).get("data") or {}
+            if data.get("sha256"):
+                hashes.add(data["sha256"])
+                if data_path := path_key(data.get("path")):
+                    data_paths.add(data_path)
+
+    def exhibit(item):
+        producers = item.get("metadata", {}).get("producers", {})
+        for rid in item.get("result_ids", []):
+            producer = producers.get(rid, {})
+            result_ref(producer.get("references", {}).get("result"), producer)
+
+    selected = set(row.get("exhibit_ids", [])) | set(row.get("support_exhibit_ids", []))
+    for ref in row.get("source_references", []):
+        if isinstance(ref, str) and ref in gallery:
+            selected.add(ref)
+        else:
+            result_ref(ref)
+    direct = mentioned | {path for name in file_mentions(content, tex) if (path := path_key(name))}
+    for key, item in gallery.items():
+        files = {path for name in item.get("files", []) if (path := path_key(name))}
+        if key in selected or any(p in files or p + ".tex" in files or
+                                  p + ".pdf" in files or p + ".png" in files for p in direct):
+            exhibit(item)
+    for path in direct:
+        mentioned.add(path)
+        if path.lower().endswith(RESULT_JSON) or Path(path).suffix.lower() in DATA_SUFFIXES:
+            result_ref(path)
+    for occurrence in row.get("occurrences", []):
+        for lineage in sources.scalar(occurrence):
+            ref = lineage.get("result")
+            if ref:
+                result_ref(ref)
+                # A replayed trace supplies the rendered number, including
+                # its registered scale and rounding rule.
+                numbers.update(result_numbers(occurrence.get("rendered_value")))
+
+    detail = {"frame": frame, "title": title, "files": sorted(result_paths | data_paths | mentioned),
+              "data_sha256": sorted(hashes),
+              "message": "Give the slide a title stating the result of its own data; split the slide if the other result needs its own display."}
+    if len(result_paths) > 1 or len(hashes) > 1:
+        return [{"code": "frame_multiple_results", **detail,
+                 "message": "Split the slide by result file and give each slide a title stating its own result."}]
+
+    plain = EXHIBIT_NUMBER.sub("", STAT.sub("", unicodedata.normalize("NFKC", title)))
+    # An unfinished skeleton may have its evidence assigned later.
+    if draft and not result_paths:
+        return []
+    missing = []
+    for match in TITLE_NUMBER.finditer(plain):
+        literal = match[0]
+        number = Decimal(literal.replace(",", "").replace("−", "-"))
+        if not any(title_value_matches(number, value) for value in numbers):
+            missing.append(literal)
+    return [{"code": "frame_title_result_number", **detail, "numbers": missing}] if missing else []
+
+
 def result_layout(title, layout, exhibit_ids):
     """Check saved result-frame geometry against its primary exhibit and comparison population."""
     try:
@@ -1897,7 +2061,7 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
                 or (kind == "actual" and not (sources or has_reference))):
             errors.append({"code": "case_provenance"})
     quantities = defaultdict(list)
-    locations, displayed_rows = [], []
+    locations, displayed_rows, result_frames = [], [], []
     used_exhibits = set()
     known_exhibits = metadata.get("exhibit_ids", [])
     if not ids(known_exhibits):
@@ -2005,6 +2169,14 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
                                "display_position": {"frame" if deck else "section": location,
                                                     "start": start, "end": end}})
 
+    roles = registry()["roles"]
+    result_slots = set(entry.get("result_slots", [
+        slot for slot in entry["default_order"]
+        if roles[slot].get("main_results") or roles[slot].get("function") in ("results", "robustness")
+    ]))
+    compressed = registry()["genres"][genre].get("adopted_result_slot")
+    if compressed:
+        result_slots.add(compressed)
     actual = []
     for index, (title, start, end, content) in enumerate(blocks, 1):
         if not deck:
@@ -2048,6 +2220,10 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
             if "result_layout" in row and not result_layout(title, row["result_layout"], row.get("exhibit_ids", [])):
                 errors.append({"code": "result_layout", "frame": index})
             placements(row, index, start, end)
+            if (format_name in ("beamer", "quarto") and
+                    (slot in result_slots or row.get("result_usage") in ("evidence", "appendix")
+                     or roles.get(slot, {}).get("message_role") == "estimate")):
+                result_frames.append((index, title, content, displayed_rows[-1]))
         information.append({"frame": index, **slide_density(row, content, language)})
     if not deck:
         occupied = set()
@@ -2105,7 +2281,7 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
                     move_end = moves[move_index + 1][0] if move_index + 1 < len(moves) else end
                     placements(move, name, pos, move_end)
                 layout_findings(by_move, move_order, "introduction", errors, information)
-        if genre in ("paper", "memo"):
+        if genre in ("paper", "memo", "consulting_report"):
             sentence = module("skills/econ-writing/scripts/exemplars.py").first_sentence
             outline = [sentence(paragraph, language) for paragraph in prose_paragraphs(source, tex)]
     layout_findings(entry, actual, genre, errors, information)
@@ -2156,15 +2332,6 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
     unknown = sorted(used_exhibits - set(known_exhibits))
     if unknown:
         errors.append({"code": "unknown_exhibits", "exhibit_ids": unknown})
-    body_hash = hashlib.sha256(body.encode()).hexdigest()
-    result = {"genre": genre, "research_type": research_type, "language": language, "body_sha256": body_hash,
-              "errors": errors, "information": information, "orphan_exhibits": orphans, "unassigned_frames": unassigned,
-              "pass": not (errors or orphans or unassigned)}
-    if recorded_ref is not None:
-        result["template_ref"] = recorded_ref
-    if deck or genre in ("paper", "memo"):
-        outline_bytes = json.dumps(outline, ensure_ascii=False, separators=(",", ":")).encode()
-        result.update(outline=outline, outline_sha256=hashlib.sha256(body_hash.encode() + b"\0" + outline_bytes).hexdigest())
     if root is not None:
         if gallery is None and metadata.get("gallery"):
             from research_artifacts import gallery_items
@@ -2172,6 +2339,21 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
                 gallery = {item["id"]: item for item in gallery_items(root, metadata["gallery"])}
             except (KeyError, OSError, TypeError, ValueError):
                 gallery = {}
+        if result_frames:
+            sources = PlacementSources(root, reproduction or metadata.get("reproduction"))
+            for frame, title, content, row in result_frames:
+                errors.extend(result_frame_findings(frame, title, content, row, sources, gallery or {},
+                                                    tex=tex, draft=draft))
+    body_hash = hashlib.sha256(body.encode()).hexdigest()
+    result = {"genre": genre, "research_type": research_type, "language": language, "body_sha256": body_hash,
+              "errors": errors, "information": information, "orphan_exhibits": orphans, "unassigned_frames": unassigned,
+              "pass": not (errors or orphans or unassigned)}
+    if recorded_ref is not None:
+        result["template_ref"] = recorded_ref
+    if deck or genre in ("paper", "memo", "consulting_report"):
+        outline_bytes = json.dumps(outline, ensure_ascii=False, separators=(",", ":")).encode()
+        result.update(outline=outline, outline_sha256=hashlib.sha256(body_hash.encode() + b"\0" + outline_bytes).hexdigest())
+    if root is not None:
         result["placement_catalog"] = placement_catalog(
             root, displayed_rows, gallery=gallery, reproduction=reproduction or metadata.get("reproduction"))
     return result

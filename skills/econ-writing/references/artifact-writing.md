@@ -54,6 +54,7 @@ Use the same storyline and slot IDs in both languages. Read the titles in sequen
 
 1. Assign one reader question, answer and `primary_message_id` to each body frame. Use the registry’s `label_message` form by default: join the localized role label and the concrete primary message with `: ` in English or `：` in Japanese. Omit the role label when the title itself poses the next question, names the comparison shown in a figure, or states a concrete finding supported by the frame. For example, use “Does the wage gap narrow with experience?” → “Wage profiles by region” → “The gap widens with experience,” or `経験とともに地域間の賃金格差は縮まるか` → `地域別の賃金プロファイル` → `経験とともに地域間の賃金格差は広がる`. Choose the title by what it tells the reader, retaining the role label for other messages. Give a data, model or identification frame the proposition it establishes, and a result frame its finding. Use the registry’s short label when the full label exceeds the one-line width. The title page, references, appendix dividers and backup frames are exempt. Record the main placement and any re-display with the registry’s quantity roles.
 
+   Bind each result slide to one saved result file and state its finding in the title. The deck lint checks the result and data file identities and matches the numbers in the title against that slide's saved result.
    For a generated deck, set `title_kind` to `question`, `figure_comparison` or `result` in the localized `frame_messages[genre][primary_message_id]` object alongside `en` and `ja`. A figure comparison requires a bound exhibit ID. When editing a marked source, retain that kind in the `ers-slot` marker. The selection changes the title and keeps the slot, message ID, exhibit and quantity bindings and dependencies. Read the title against the slide's evidence to confirm that the question, comparison or finding is concrete.
 2. **Japanese wording** follows the Japanese passages selected under WRITING section 2. Use a single line when the reader needs one relation, and bullets for parallel facts or comparisons. Use the slide profile and S3 type sizes. The registry’s density counts by function locate frames for review; judge readability and scientific content at presentation size. Remove auxiliary content or divide the comparison at the same type size. Use Markdown bullets in Quarto and editable meeting bodies. Use the native `itemize` environment when editing the generated Beamer source.
 3. Give the exhibit the area it needs to show the decisive comparison. Put the shortest useful interpretation next to it: the relevant series or panel, magnitude in economic units, and the condition or mechanism that determines the finding. For an exhibit used on several frames, give each re-display a different comparison and corresponding title. Record the interpretation a display supports in `metadata.public_claims` when the display carries one.
@@ -110,6 +111,7 @@ Use the registry's slot order as the initial outline and retain authorized custo
 | Paper, abstract or talk | Research question, identifying comparisons or assumptions, results and economic implications. For a talk, give each slide one primary message and preserve quantity and exhibit placement. |
 | Meeting material | Previous agreement, new result, question under discussion, decision, owner and due date. Preserve the basis of each decision. |
 | Decision proposal or policy memo | Recommended action, alternatives and their evidence, scope of effect, costs or incidence, implementation and decision conditions. |
+| Client report | Commissioned question, decision and deadline; recommendation and economic magnitude; alternatives by actor and period; evidence; implementation owners, sequence, costs and monitoring metrics. |
 | Institution note | Rule, applicability and effective date, affected units and exceptions, and official source. Record both the announcement date and the effective date. |
 | Incident report | Observed error, affected estimates or outputs, reproduction circumstances, cause established by evidence, recovery result and owner. |
 | Research update, coauthor request, referee correspondence | Adopted result or comment, original evidence or location, requested action, responsibility, deadline and role authority; see [proposals](proposals.md#c-research-updates-and-correspondence). |
@@ -117,6 +119,20 @@ Use the registry's slot order as the initial outline and retain authorized custo
 | Replication README | Purpose, data acquisition and access, environment, actual reproduction commands, outputs and comparisons, citation and rights. Use the reproduction manifest as the source of the command sequence. |
 
 For `public_column`, first state whether the case is an observed event or a hypothetical example. An illustrative household budget demonstrates a mechanism; a population effect estimate requires evidence on the named population. Carry the evidence's actual population and time period into the interpretation. An anecdote attributed to the author uses an admitted source ID from `experience_source_ids`, with the authorized voice of the brief. Derive the reader's decision or action from the evidence. Select author experiences from the admitted sources and use source details authorized for the intended circulation.
+
+### Client report
+
+Select `consulting_report` for a completed economic consulting report for a client decision maker, with the research type determined by the analysis. Generate the Markdown skeleton with `genre_structures.py skeleton --genre consulting_report --research-type general --language ja --storyline FILE --format markdown`. Select the other applicable research type when the analysis supplies its method. Use the required slots in the following reading order:
+
+| Slot | Content |
+| --- | --- |
+| `decision_requested` | Commissioned question, the decision the client must make, and its deadline. |
+| `recommendation` | Answer to the decision and its economic magnitude. |
+| `comparison` | Alternatives on a common basis, by affected actor and period, with economic quantities and units. |
+| `evidence` | Adopted evidence supporting the comparisons, with source and result references. |
+| `implementation` | Responsible actors, sequence, costs and monitoring metrics. |
+
+Add `summary` (executive summary) at the front, `sensitivity` after the evidence, and `method` and `appendix` (technical appendix) at the end when the reader needs them. The sensitivity section gives assumption ranges that move the conclusion's quantity. The technical appendix links calculations, definitions and additional exhibits to the evidence used in the body. Use `--include` for each optional slot and preserve the generated bindings. Run `genre_structures.py lint FILE` on the marked Markdown source and review the client-decision item from `compose_checklist` before delivery. Render the inspected source to Word when the client requests DOCX.
 
 ### Replication README
 

@@ -5,7 +5,7 @@ description: Clarify economics project requirements, write prompts, complete con
 
 # Project work
 
-1. `clarify` settles requirements, `prompt` writes executable prompts, `contribute` delivers assigned work and `manage` runs resources and handover through [case connection](references/practice.md).
+1. `clarify` settles requirements, `prompt` writes executable prompts, `contribute` delivers assigned work and `manage` runs resources and handover through [case connection](references/practice.md). `consult` runs the client decision through [intake to acceptance](references/practice.md#p9-consult-engagement-from-intake-to-acceptance).
 2. Research uses [ECONOMIST](../../runtime/ECONOMIST.md): record the decision maker, stakes, adopted economic structure and source tags in the worksheet. Reuse saved results and complete the deliverable through [WRITING](../../runtime/WRITING.md).
 3. `skill` follows [ERS content](references/skill.md); `init` follows [project setup](references/init.md). Code, development and file operations run directly as coordinator.
 
@@ -21,6 +21,7 @@ For exploration that has a literature inquiry, connect its current leaf issue ID
 
 - `contribute`: Complete an assigned project contribution from its adopted economic model through research, calculations, consultation drafts and actual artifacts.
 - `manage`: Manage a project or shared portfolio through its economic decision, evidence, work, resources, authorized changes, outcomes and handover.
+- `consult`: Carry an engagement for a client's decision through intake terms, the decision, required economic quantities, deliverables, acceptance and handover in that order.
 - `clarify`: Clarify requested task requirements, scope or work approaches; compare consequential alternatives and complete the adopted brief or specification.
 - `prompt`: Create, rewrite or improve an explicitly requested execution prompt from the user request or supplied draft. Preserve technical instructions, inputs, outputs and validation examples.
 - `skill`: Create, revise or install an ERS skill, operation, reference, profile or template.

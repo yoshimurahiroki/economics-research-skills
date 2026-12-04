@@ -501,6 +501,55 @@ The tax raises the marginal cost of labor.
                 bad = g.inspect_structure(erase_slot(body, required[0]), draft=True)
                 self.assertFalse(bad["pass"])
 
+    def test_client_report_structure_and_required_slots(self):
+        required = ["decision_requested", "recommendation", "comparison", "evidence", "implementation"]
+        optional = ["summary", "method", "sensitivity", "appendix"]
+        order = ["summary", "decision_requested", "recommendation", "comparison", "evidence",
+                 "sensitivity", "implementation", "method", "appendix"]
+        st = story()
+        st["slots"] = {
+            "decision_requested": "Decide the payroll-tax schedule by the next budget deadline.",
+            "comparison": "Compare the two schedules for eligible employers in the next year.",
+            "implementation": "The finance team sets the schedule, updates payroll, budgets the cost and tracks employment.",
+        }
+        for language, request, summary_title, appendix_title in (
+            ("en", "Write a client report.", "Executive summary", "Technical appendix"),
+            ("ja", "依頼者向け報告書を作成する。", "要旨", "技術付録"),
+        ):
+            with self.subTest(language=language):
+                selected = g.resolve_template(request=request, research_type="empirical")
+                self.assertEqual(selected["genre"], "consulting_report")
+                entry = selected["entry"]
+                self.assertEqual(entry["required_slots"], required)
+                self.assertEqual(entry["optional_slots"], optional)
+                self.assertEqual([r["slot"] for r in g.slot_rows("consulting_report", "empirical", language, st)],
+                                 required)
+                body = g.skeleton("consulting_report", "empirical", language, st, "markdown",
+                                  optional, selection=selected)
+                self.assertIn("## " + summary_title, body)
+                self.assertIn("## " + appendix_title, body)
+                self.assertEqual([r["slot"] for r in g.slot_rows("consulting_report", "empirical",
+                                 language, st, optional, selection=selected)], order)
+                result = g.inspect_structure(body)
+                self.assertTrue(result["pass"], result["errors"])
+                self.assertIn("outline_sha256", result)
+                for slot in required:
+                    with self.subTest(missing=slot):
+                        bad = g.inspect_structure(erase_slot(body, slot))
+                        self.assertFalse(bad["pass"])
+                        self.assertTrue(any(e["code"] == "missing_slots" and slot in e["slots"]
+                                            for e in bad["errors"]), bad["errors"])
+                checks = g.compose_checklist("consulting_report", "empirical", language)
+                self.assertTrue(any(c["check_id"] == "genre:consulting_report:client_decision" and c["required"] for c in checks))
+
+    def test_client_report_adopted_result_and_appendix_bindings(self):
+        st = adopted_story()
+        body = g.skeleton("consulting_report", "empirical", "en", st, "markdown",
+                          ["summary"])
+        self.assertIn("## Technical appendix", body)
+        result = g.inspect_structure(body)
+        self.assertTrue(result["pass"], result["errors"])
+
     def test_result_trace_and_public_column_sequence(self):
         rows = g.slot_rows("public_column", "general", "en", story())
         order = [row["slot"] for row in rows]

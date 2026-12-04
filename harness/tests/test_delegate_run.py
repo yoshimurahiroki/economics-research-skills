@@ -202,7 +202,7 @@ esac
         self.assertEqual(self.state('X')['state'], 'refused')
 
     def test_refusal_reruns_once_with_series_legitimacy(self):
-        # Opioid statistics briefs were refused until the legitimacy statement led the brief (2026-11-30).
+        # A brief on a sensitive public-health statistic was refused until the legitimacy statement led it.
         self.setup_packages(['R'], '''
 if [ "$pkg" = "LEGIT" ]; then printf 'done\\n' > "$dir/reports/R.md"; exit 0; fi
 printf 'tokens used\\n9,000\\nI cannot assist with this request.\\n'; exit 0

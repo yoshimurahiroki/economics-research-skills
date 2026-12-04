@@ -14,8 +14,7 @@ The manifest is a TSV with columns src, dst (paths relative to --root) and an op
                                    paths and older versions (draft-v1 while draft-v2 exists); exit 1
                                    when a path is missing or the Markdown exceeds the budget
 
-Run refs first and repoint or keep the referenced items, then move. The procedure moved 2,009 Ruan
-records on 2026-12-04 (work/ruan-archive/2026-12-04/records/verification/). --scan names the
+Run refs first and repoint or keep the referenced items, then move. --scan names the
 directories to search; walking all of a large work/ on a network mount took 143 s, so name only the
 live trees."""
 import argparse

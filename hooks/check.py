@@ -10,6 +10,7 @@ import os
 import re
 import sys
 import time
+from collections import Counter
 from decimal import Decimal, InvalidOperation
 from textwrap import shorten
 from pathlib import Path
@@ -27,7 +28,8 @@ COORDINATOR = (
     'Use runtime/HANDOFF.md for authorized handoffs.'
 )
 CONVERSATION_FORM = (
-    'Use runtime/WRITING.md section 4 for the reply: answer the question first, explain the evidence and '
+    'Use runtime/WRITING.md section 4 (harness/doc_section.py runtime/WRITING.md 4) for the reply: '
+    'answer the question first, explain the evidence and '
     'interpretation that determine the judgment, and include the execution record when it is relevant to the reader.'
 )
 FORMAL_REPORT_FORM = (
@@ -39,7 +41,8 @@ POINTER = (
     'Reuse settled work and record sources and knowledge IDs in work/<topic>.md per runtime/WORKSHEET.md. '
     'Apply runtime/WRITING.md section 3 from the first message, retrieve exemplars at stage 7 '
     'and use section 5 to finish the selected genre. Complete the worksheet header and return the saved body. '
-    'Reuse delivered sections with the registry reader in the same session.'
+    'Reuse delivered sections with the registry reader in the same session. '
+    'Read a named section, not a whole file: harness/doc_section.py FILE lists the sections with their sizes.'
 )
 PAPER_READING = (
     'Use the paper-reading procedure in skills/econ-writing/references/explain.md. '
@@ -1493,9 +1496,11 @@ def finish_evidence_problems(found, text):
     model = found.get(SECTIONS[2], [])
     knowledge = label_value(model, 'Knowledge units')
     cited = set(re.findall(r'\[knowledge:\s*([^\]\s]+)\s*\]', text))
-    recorded = set(re.findall(r'[A-Za-z0-9][A-Za-z0-9_-]*', knowledge))
+    # Knowledge IDs keep their dots (models-causal.marginal-effects); a dot inside an ID joins it.
+    recorded = set(re.findall(r'[A-Za-z0-9][A-Za-z0-9_-]*(?:\.[A-Za-z0-9][A-Za-z0-9_-]*)*', knowledge))
     if missing := sorted(cited - recorded):
-        problems.append(f'{SECTIONS[2]}: record Knowledge units ' + ', '.join(missing))
+        problems.append(f'{SECTIONS[2]}: record Knowledge units ' + ', '.join(missing)
+                        + ' as [knowledge: ID] with the full ID; keep the tags where they are cited')
     if filled(model, 'Candidate models and fit to the case') and not (knowledge or filled(model, 'G7')):
         problems.append(f'{SECTIONS[2]}: record Knowledge units for the adopted model')
     expression = found.get(SECTIONS[6], [])
@@ -1514,8 +1519,9 @@ def interpretation_entry(lines, *labels):
     return ''
 
 
-def interpretation_references(text, cwd):
-    """Return the source tags and existing file references recorded in a worksheet entry."""
+def interpretation_references(text, cwd, unresolved=None):
+    """Return the source tags and existing file references recorded in a worksheet entry.
+    Path-like names that resolve to no file under CWD are appended to UNRESOLVED when given."""
     tags = set(re.findall(r'\[(?:user|(?:context|literature|data):\s*[^\]\s][^\]]*)\]', text))
     files = set()
     # Path references can occur in source tags or the ordinary backticked saved-result path.
@@ -1530,8 +1536,11 @@ def interpretation_references(text, cwd):
             path = (Path(cwd) / name).resolve()
             if path.is_file():
                 files.add(path)
+            elif unresolved is not None:
+                unresolved.append(name)
         except (OSError, ValueError):
-            pass
+            if unresolved is not None:
+                unresolved.append(name)
     return tags, files
 
 
@@ -1582,8 +1591,9 @@ def interpretation_problems(found, cwd, state=None):
         problems.append('section 6: fill Result against the predictions with the comparison or interpretation and its saved evidence')
     else:
         earlier = '\n'.join(line for section in SECTIONS[:5] for line in found.get(section, []))
-        source_tags, source_files = interpretation_references(earlier, cwd)
-        result_tags, result_files = interpretation_references(against, cwd)
+        unresolved = []
+        source_tags, source_files = interpretation_references(earlier, cwd, unresolved)
+        result_tags, result_files = interpretation_references(against, cwd, unresolved)
         # User and literature sources have no filesystem requirement. Local
         # data/context path tags must resolve, not merely repeat a typo.
         supplied = any(tag in source_tags and (tag == '[user]' or tag.startswith('[literature:'))
@@ -1599,7 +1609,14 @@ def interpretation_problems(found, cwd, state=None):
         formulation = (filled(found.get(SECTIONS[2], []), 'G8') and filled(found.get(SECTIONS[2], []), 'G9')
                        and filled(found.get(SECTIONS[3], []), 'G10'))
         if not (result_files & source_files or supplied or registered or formulation):
-            problems.append('section 6: Result against the predictions must reference an existing saved result path, recorded result ID or cited source')
+            def listed(paths):
+                return ', '.join(sorted(str(path) for path in paths)) or 'none'
+            problems.append(
+                'section 6: Result against the predictions must reference an existing saved result path, recorded result ID or cited source. '
+                'Record the same [data: PATH] tag, one file per tag, in section 5 "Commands run and saved result files" and in '
+                'section 6 "Result against the predictions" (or the result ID in both, or the section 1-5 source tag). '
+                f'Paths resolve from {Path(cwd).resolve()}. Files found in sections 1-5: {listed(source_files)}. '
+                f'Files found in section 6: {listed(result_files)}. Unresolved: {", ".join(sorted(set(unresolved))) or "none"}.')
         if formulation:
             predictions_registered = list(conduct.records('\n'.join(found.get(SECTIONS[2], [])), 'G8'))
             known = {row['id'] for record in predictions_registered
@@ -1857,6 +1874,15 @@ PROSE_REPAIR_INSTRUCTION = (
 )
 
 
+def project_root(worksheet, state=None):
+    """The session's project, else the directory holding the worksheet's work/ ancestor
+    (work/<topic>.md and deeper worksheets such as work/a/b/worksheet.md share one root)."""
+    if (state or {}).get('project'):
+        return Path(state['project'])
+    worksheet = Path(worksheet).resolve()
+    return next((parent.parent for parent in worksheet.parents if parent.name == 'work'), worksheet.parent.parent)
+
+
 def answer_paths(worksheet):
     return (worksheet.with_name(worksheet.stem + '-answer.md'),
             worksheet.with_name(worksheet.stem + '-answer-state.json'))
@@ -1864,7 +1890,7 @@ def answer_paths(worksheet):
 
 def decision_body(worksheet, *, cwd=None, state=None):
     found = sections(worksheet.read_text(encoding='utf-8'))
-    if problems := interpretation_problems(found, cwd or worksheet.parent.parent, state):
+    if problems := interpretation_problems(found, cwd or project_root(worksheet, state), state):
         raise ValueError('; '.join(problems))
     return decision_projection(found)
 
@@ -1943,8 +1969,29 @@ def repair(code, worksheet=None, session='default', missing=None, passages=None,
             'expected_inputs': ['worksheet', registered['format'] + ' JSON draft' if registered.get('format')
                                 else 'complete UTF-8 body', 'session'],
             'transition': 'repair', 'repair_command': command,
-            **({'procedure': 'runtime/WRITING.md section 2',
-                'writing_instruction': PROSE_REPAIR_INSTRUCTION} if code == 'PROSE_REPAIR' else {})}
+            # A second rejection carries the same instruction as the first, so the repair needs no earlier output.
+            **({'procedure': 'runtime/WRITING.md section 2 (harness/doc_section.py runtime/WRITING.md 2)',
+                'writing_instruction': PROSE_REPAIR_INSTRUCTION}
+               if code in ('PROSE_REPAIR', 'PROSE_REPAIR_INCOMPLETE') else {})}
+
+
+SPILL_CHARS = 6000
+
+
+def spill_passages(result, limit=SPILL_CHARS):
+    """Keep a long repair list readable: hosts cut tool output, so a list past LIMIT characters goes to
+    WORKSHEET-repair.jsonl (one marked passage per line) and the reply keeps the counts, the first passages,
+    the file and the command that pages it."""
+    passages = result.get('marked_passages') or []
+    worksheet = result.get('worksheet')
+    if not worksheet or len(json.dumps(result, ensure_ascii=False)) <= limit:
+        return result
+    path = Path(worksheet).with_name(Path(worksheet).stem + '-repair.jsonl')
+    path.write_text(''.join(json.dumps(item, ensure_ascii=False) + '\n' for item in passages), encoding='utf-8')
+    counts = Counter(str(item.get('file', '')) for item in passages if isinstance(item, dict))
+    return {**result, 'marked_passages': passages[:5], 'marked_passage_count': len(passages),
+            'marked_passages_by_file': dict(counts), 'marked_passages_file': str(path),
+            'read_command': f'sed -n 1,40p {shlex.quote(str(path))}'}
 
 
 class FinishError(ValueError):
@@ -2436,7 +2483,7 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
         raise ValueError('Give --max-words a positive limit.')
     worksheet = Path(worksheet).resolve()
     state = load_state(session)
-    root = Path(state.get('project', worksheet.parent.parent))
+    root = project_root(worksheet, state)
     _, problems = worksheet_problems(root, 0, 7, worksheet, state=state)
     if problems:
         raise FinishError(repair('WORKSHEET_MISSING' if not worksheet.is_file() else 'REQUIRED_FIELDS', worksheet, session, problems))
@@ -3201,5 +3248,6 @@ if __name__ == '__main__':
     except (OSError, ValueError, TypeError, InvalidOperation) as exc:
         result = exc.result if isinstance(exc, FinishError) else repair(
             'INPUT_ERROR', getattr(args, 'worksheet', None), getattr(args, 'session', 'default'), [str(exc)])
+        result = spill_passages(result)
         sys.stdout.buffer.write((json.dumps(result, ensure_ascii=False) + '\n').encode('utf-8'))
         sys.exit(1)

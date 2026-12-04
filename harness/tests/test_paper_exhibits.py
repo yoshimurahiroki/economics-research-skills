@@ -71,7 +71,7 @@ class PaperExhibitsTests(unittest.TestCase):
 
     def test_did_table_both_formats_share_values_and_order(self):
         markdown, latex = self.table(
-            caption="Effects on opioid prescribing", digits=4,
+            caption="Effects on household spending", digits=4,
             notes=["County-year observations; SEs clustered by state."],
             interval_label="95% CI",
         )

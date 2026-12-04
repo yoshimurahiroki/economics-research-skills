@@ -438,9 +438,9 @@ if (fixed_event_window) {
 agg_args$MP <- aggregation_fit
 e <- do.call(did::aggte, agg_args)
 ap <- a$DIDparams; ep <- e$DIDparams
-if (isTRUE(call_args$cband) && !isTRUE(ap$cband)) stop('did did not retain the requested group-time simultaneous band')
+if (isTRUE(call_args$cband) && !isTRUE(ap$cband)) stop('did did not retain the requested group-time simultaneous band (its warning above states why). Set options.cband=false for pointwise group-time intervals, or widen the event window')
 requested_band <- if(!is.null(o$aggregation$cband)) o$aggregation$cband else call_args$cband
-if (isTRUE(requested_band) && e$type != 'simple' && !isTRUE(ep$cband)) stop('did did not retain the requested aggregate simultaneous band')
+if (isTRUE(requested_band) && e$type != 'simple' && !isTRUE(ep$cband)) stop('did did not retain the requested aggregate simultaneous band (its warning above states why; a window of one or two event times often gives a band narrower than the pointwise intervals). Set options.aggregation.cband=false for pointwise aggregate intervals; the overall estimate and its influence-function covariance stay the same')
 pd <- as.data.frame(ap$data)
 if (!all(c(unit,tm) %in% names(pd))) stop('did did not retain the entity-time sample mapping')
 # Exact numeric entity-time key: unit is the integer recode and time is a validated

@@ -1,0 +1,476 @@
+{
+  "cases": [
+    {
+      "text": "原稿の正本は第3版である。",
+      "fire": [
+        "ja-ai-vocabulary-seihon"
+      ]
+    },
+    {
+      "text": "参考文献の正本を共有フォルダに置いた。",
+      "fire": [
+        "ja-ai-vocabulary-seihon"
+      ]
+    },
+    {
+      "text": "推定の正本として表5を使う。",
+      "fire": [
+        "ja-ai-vocabulary-seihon"
+      ]
+    },
+    {
+      "text": "各件に回帰のテストを足した。",
+      "fire": [
+        "ja-no-split-compound"
+      ]
+    },
+    {
+      "text": "処理は正常の終了で止まった。",
+      "fire": [
+        "ja-no-split-compound"
+      ]
+    },
+    {
+      "text": "完全なケースの標本で推定した。",
+      "fire": [
+        "ja-no-split-compound"
+      ]
+    },
+    {
+      "text": "変更のたびにテストを回した。",
+      "fire": [
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "新しい分析は票を足して委任の系列に流す。",
+      "fire": [
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "推定のコードを回して表を作った。",
+      "fire": [
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "The reform moved household spending in the treated regions.",
+      "fire": [
+        "en-vague-move-outcome"
+      ]
+    },
+    {
+      "text": "The subsidy moves outcomes in rural districts.",
+      "fire": [
+        "en-vague-move-outcome"
+      ]
+    },
+    {
+      "text": "The one thing that changes is the eligibility threshold.",
+      "fire": [
+        "en-one-thing-that"
+      ]
+    },
+    {
+      "text": "Two magnitudes govern that number.",
+      "fire": [
+        "en-numeral-teaser"
+      ]
+    },
+    {
+      "text": "Two families of thresholds enter.",
+      "fire": [
+        "en-numeral-teaser"
+      ]
+    },
+    {
+      "text": "Two further conditions complete the design.",
+      "fire": [
+        "en-numeral-teaser"
+      ]
+    },
+    {
+      "text": "Section 7 turns to the firms themselves.",
+      "fire": [
+        "en-section-signpost"
+      ]
+    },
+    {
+      "text": "The text leads with the restriction that matches the pre-reform path.",
+      "fire": [
+        "en-text-meta"
+      ]
+    },
+    {
+      "text": "We lead with the relative-magnitude restriction.",
+      "fire": [
+        "en-text-meta"
+      ]
+    },
+    {
+      "text": "判決の正本を裁判所から取り寄せた。",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "回帰テストを足した。",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "資金を設備投資に回した。",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "家計は所得の一部を貯蓄に回す。",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "完全な標本で推定した。",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "処理は正常に終了した。",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "川の水を農地に流す権利が争点になった。",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "実績は推定を上回る。",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "得票を上回る。",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "検査を2回した。",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "時系列に沿って資金が流れる。",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "分析を3回した。",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "推定を下回った。",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "票が他党に流れた。",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "The reform moved lending toward smaller firms.",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "Employment moved down by 3.1 percent.",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "Workers move to cities with higher wages.",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "Firms move production abroad when tariffs rise.",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "Dropping these controls can move the estimates in magnitude and sign.",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "Their post-move behavior is unobserved.",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "Two of the four estimates fall within 1 percent of each other.",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "Two features of the reform matter for firms that export most because their exposure is largest.",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "Section 9 estimates a 3 percent decline among large exporters.",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "Section 2 describes the law, and Section 3 the model.",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "The paper studies how credit limits change household decisions.",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "Two papers estimate this elasticity.",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "Section 6 studies the long-run legacy of the diaspora on racial inequity.",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    },
+    {
+      "text": "We begin with descriptive evidence of the differential impact of the new zoning code.",
+      "pass": [
+        "en-numeral-teaser",
+        "en-one-thing-that",
+        "en-section-signpost",
+        "en-text-meta",
+        "en-vague-move-outcome",
+        "ja-ai-vocabulary-seihon",
+        "ja-no-split-compound",
+        "ja-vague-run-verb"
+      ]
+    }
+  ]
+}

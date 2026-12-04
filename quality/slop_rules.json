@@ -106,22 +106,54 @@
     "literal_reading": "読み仮名|読みがな|ふりがな|振り仮名|音読み|訓読み|発音|文字|漢字|書いて|と声に出して",
     "example_column": "修正を要する例",
     "opening_transition": "^(?:(?:したがって|そのため|その結果|すなわち|次に|そこで)[、，]\\s*)+",
-    "opening_subject": ["は", "が"],
-    "opening_modifiers": ["の"],
-    "opening_punctuation": ["、", "，"],
-    "opening_nominals": ["名詞", "代名詞", "接頭辞", "接尾辞", "連体詞"],
+    "opening_subject": [
+      "は",
+      "が"
+    ],
+    "opening_modifiers": [
+      "の"
+    ],
+    "opening_punctuation": [
+      "、",
+      "，"
+    ],
+    "opening_nominals": [
+      "名詞",
+      "代名詞",
+      "接頭辞",
+      "接尾辞",
+      "連体詞"
+    ],
     "opening_particle": "助詞",
     "opening_connective": "接続詞",
     "opening_space": "空白",
     "list_item": {
-      "skip": ["補助記号", "空白"],
-      "subject": ["は", "が", "も"],
+      "skip": [
+        "補助記号",
+        "空白"
+      ],
+      "subject": [
+        "は",
+        "が",
+        "も"
+      ],
       "particle": "助詞",
-      "predicate": ["動詞", "形容詞", "形状詞", "助動詞"],
-      "nominal": ["名詞", "接尾辞"],
+      "predicate": [
+        "動詞",
+        "形容詞",
+        "形状詞",
+        "助動詞"
+      ],
+      "nominal": [
+        "名詞",
+        "接尾辞"
+      ],
       "numeral": "数詞",
       "counter": "助数詞",
-      "fraction": ["半数", "半分"]
+      "fraction": [
+        "半数",
+        "半分"
+      ]
     },
     "advice": {
       "ja-short-run": "短文が続く理由を確認する。因果・比較・順序が明瞭なら短文のままでよい。並列する比較や定義は項目数を増やさず、箇条書きが読みやすい場合だけ使う。",
@@ -4192,14 +4224,16 @@
       "language": "en",
       "action": "flag",
       "category": "incompletion",
-      "pattern": "(?<![a-z0-9_])(?:unfinished|incomplete|uncompleted|unresolved|unimplemented|unaddressed|unfinali[sz]ed|pending completion|work in progress|partially (?:done|complete(?:d)?|implemented)|(?:not yet|still to be)(?:[ \\t]+[a-z-]+){0,3}|(?:not|never)[ \\t]+(?:fully[ \\t]+)?(?:finished|completed|done|finali[sz]ed|resolved|implemented|ready))(?![a-z0-9_])"
+      "pattern": "(?<![a-z0-9_])(?:unfinished|incomplete|uncompleted|unresolved|unimplemented|unaddressed|unfinali[sz]ed|pending completion|work in progress|partially (?:done|complete(?:d)?|implemented)|(?:not yet|still to be)(?:[ \\t]+[a-z-]+){0,3}|(?:not|never)[ \\t]+(?:fully[ \\t]+)?(?:finished|completed|done|finali[sz]ed|resolved|implemented|ready))(?![a-z0-9_])",
+      "advice": "State what was done and its result; put remaining work in the plan as a named next operation."
     },
     {
       "id": "G1-ja-incompletion-forms",
       "language": "ja",
       "action": "flag",
       "category": "incompletion",
-      "pattern": "未(?:完了|完成|完|了|済|処理|着手|実施|導入|解決|対応|実装|決定|提出|審査|推定|検証|確認|確定)|不完全(?!な(?:情報|監視|検出|競争|市場))|作りかけ|作業中|実施中|進行中|(?:の|する)途中|残作業|部分実装|校正が済んでいない|(?:まだ|未だ)[^。！？\\n、，]{0,32}(?:いない|いません|でない|済まない|なし|ない)"
+      "pattern": "未(?:完了|完成|完|了|済|処理|着手|実施|導入|解決|対応|実装|決定|提出|審査|推定|検証|確認|確定)|不完全(?!な(?:情報|監視|検出|競争|市場))|作りかけ|作業中|実施中|進行中|(?:の|する)途中|残作業|部分実装|校正が済んでいない|(?:まだ|未だ)[^。！？\\n、，]{0,32}(?:いない|いません|でない|済まない|なし|ない)",
+      "advice": "行った作業とその結果を書く．残る作業は計画の側に，操作の名で置く．"
     },
     {
       "id": "G1-ja-corrective_contrast-forms",
@@ -4225,21 +4259,24 @@
       "action": "flag",
       "category": "propositional_inclusion",
       "pattern": "(?<![a-z0-9_])(?:includ(?:e[sd]?|ing)|incorporat(?:e[sd]?|ing)|insert(?:s|ed|ing)?|(?:state|say|specify)[ \\t]+(?:it[ \\t]+)?explicitly|make[ \\t]+(?:it[ \\t]+)?explicit|note[ \\t]+that|mention(?:s|ed|ing)?|spell[ \\t]+out|set[ \\t]+out[ \\t]+that)(?![a-z0-9_])",
-      "delivery_action": "review"
+      "delivery_action": "review",
+      "advice": "State the content itself in place of saying that the text includes or states it."
     },
     {
       "id": "G1-en-ornamentation-forms",
       "language": "en",
       "action": "flag",
       "category": "ornamentation",
-      "pattern": "(?<![a-z0-9_])(?:important(?:ly)?|crucial(?:ly)?|essential|meaningful|valuable|vital|pivotal|noteworthy|transformative|indispensable|groundbreaking|game[- ]changing|profound|remarkable|(?:key|core|central|critical)[ \\t]+(?:insight|assumptions?|factor|finding|point|lesson|feature|takeaway|result|driver|issue|role|question|challenge|step|differences?)|(?:the[ \\t]+)?heart[ \\t]+of)(?![a-z0-9_])"
+      "pattern": "(?<![a-z0-9_])(?:important(?:ly)?|crucial(?:ly)?|essential|meaningful|valuable|vital|pivotal|noteworthy|transformative|indispensable|groundbreaking|game[- ]changing|profound|remarkable|(?:key|core|central|critical)[ \\t]+(?:insight|assumptions?|factor|finding|point|lesson|feature|takeaway|result|driver|issue|role|question|challenge|step|differences?)|(?:the[ \\t]+)?heart[ \\t]+of)(?![a-z0-9_])",
+      "advice": "Replace the evaluative adjective with the magnitude, the comparison or the consequence it stands for."
     },
     {
       "id": "G1-ja-ornamentation-forms",
       "language": "ja",
       "action": "flag",
       "category": "ornamentation",
-      "pattern": "重要(?:なのは|な|です|である|性|視する)?|大事(?:なのは|な|です|である)?|大切(?:なのは|な|です|である)?|鍵(?:となる|を握る|である)|分析の鍵|不可欠|核心|本質的|意義深い|有意義|画期的|革新的|要(?:である|となる)|極めて|きわめて|中心課題|驚くべき|根幹|重大な|価値がある|肝心なのは"
+      "pattern": "重要(?:なのは|な|です|である|性|視する)?|大事(?:なのは|な|です|である)?|大切(?:なのは|な|です|である)?|鍵(?:となる|を握る|である)|分析の鍵|不可欠|核心|本質的|意義深い|有意義|画期的|革新的|要(?:である|となる)|極めて|きわめて|中心課題|驚くべき|根幹|重大な|価値がある|肝心なのは",
+      "advice": "評価の語を，それが指す大きさ・比較・帰結に置き換える．"
     },
     {
       "id": "G1-en-unknown-forms",
@@ -4365,42 +4402,48 @@
       "language": "en",
       "action": "flag",
       "category": "caution",
-      "pattern": "(?<![a-z0-9_])(?:interpret(?:ed)?[ \\t]+with[ \\t]+caution|avoid[ \\t]+rushing[ \\t]+to[ \\t]+judg(?:e)?ment|proceed[ \\t]+carefully|(?:should|must)[ \\t]+be[ \\t]+interpreted[ \\t]+carefully|cautious[ \\t]+interpretation)(?![a-z0-9_])"
+      "pattern": "(?<![a-z0-9_])(?:interpret(?:ed)?[ \\t]+with[ \\t]+caution|avoid[ \\t]+rushing[ \\t]+to[ \\t]+judg(?:e)?ment|proceed[ \\t]+carefully|(?:should|must)[ \\t]+be[ \\t]+interpreted[ \\t]+carefully|cautious[ \\t]+interpretation)(?![a-z0-9_])",
+      "advice": "State the estimate, its interval and the condition it rests on; the reader weighs them."
     },
     {
       "id": "G1-ja-caution-forms",
       "language": "ja",
       "action": "flag",
       "category": "caution",
-      "pattern": "慎重(?:に|な|を期して)|注意を要する|注意が必要|早計|即断を避け(?:る|て)|注意深く(?:検討|解釈)"
+      "pattern": "慎重(?:に|な|を期して)|注意を要する|注意が必要|早計|即断を避け(?:る|て)|注意深く(?:検討|解釈)",
+      "advice": "推定値・区間・前提の条件を書き，読者に判断の材料を渡す．"
     },
     {
       "id": "G1-en-conservatism-forms",
       "language": "en",
       "action": "flag",
       "category": "conservatism",
-      "pattern": "(?<![a-z0-9_])(?:conservative[ \\t]+(?:estimate|projection|approach)s?|err[ \\t]+on[ \\t]+the[ \\t]+(?:safe|side[ \\t]+of[ \\t]+caution)|(?:favor|maintain|preserve)[ \\t]+the[ \\t]+status[ \\t]+quo)(?![a-z0-9_])"
+      "pattern": "(?<![a-z0-9_])(?:conservative[ \\t]+(?:estimate|projection|approach)s?|err[ \\t]+on[ \\t]+the[ \\t]+(?:safe|side[ \\t]+of[ \\t]+caution)|(?:favor|maintain|preserve)[ \\t]+the[ \\t]+status[ \\t]+quo)(?![a-z0-9_])",
+      "advice": "Name the bound and the assumption that produces it ('a lower bound under X')."
     },
     {
       "id": "G1-ja-conservatism-forms",
       "language": "ja",
       "action": "flag",
       "category": "conservatism",
-      "pattern": "現状維持|保守的(?:に|な)?|安全側(?:に|の)|控えめに見積も(?:る|った)"
+      "pattern": "現状維持|保守的(?:に|な)?|安全側(?:に|の)|控えめに見積も(?:る|った)",
+      "advice": "境界の値と，それを生む仮定を名指す（「X の下での下限」）．"
     },
     {
       "id": "G1-en-vagueness-forms",
       "language": "en",
       "action": "flag",
       "category": "vagueness",
-      "pattern": "(?<![a-z0-9_])(?:to[ \\t]+some[ \\t]+extent|in[ \\t]+some[ \\t]+sense|somewhat|relatively|various[ \\t]+(?:factors|aspects|ways|issues)|some[ \\t]+(?:sort|kind)[ \\t]+of|a[ \\t]+certain[ \\t]+degree)(?![a-z0-9_])"
+      "pattern": "(?<![a-z0-9_])(?:to[ \\t]+some[ \\t]+extent|in[ \\t]+some[ \\t]+sense|somewhat|relatively|various[ \\t]+(?:factors|aspects|ways|issues)|some[ \\t]+(?:sort|kind)[ \\t]+of|a[ \\t]+certain[ \\t]+degree)(?![a-z0-9_])",
+      "advice": "Give the number, the named items or the range in place of the vague quantifier."
     },
     {
       "id": "G1-ja-vagueness-forms",
       "language": "ja",
       "action": "flag",
       "category": "vagueness",
-      "pattern": "ある程度|何らか|なんらか|さまざま|様々|おおむね|概ね|一定程度|それなり|いくつかの|何となく|ある種の|比較的"
+      "pattern": "ある程度|何らか|なんらか|さまざま|様々|おおむね|概ね|一定程度|それなり|いくつかの|何となく|ある種の|比較的",
+      "advice": "曖昧な量の語を，数・名指しの項目・範囲に置き換える．"
     },
     {
       "id": "G1-en-tentativeness-forms",
@@ -4416,28 +4459,32 @@
       "language": "en",
       "action": "flag",
       "category": "verbosity",
-      "pattern": "(?<![a-z0-9_])(?:in other words|to put it (?:simply|another way)|put differently|as (?:said|noted|stated) above|needless to say|in point of fact|to reiterate)(?![a-z0-9_])"
+      "pattern": "(?<![a-z0-9_])(?:in other words|to put it (?:simply|another way)|put differently|as (?:said|noted|stated) above|needless to say|in point of fact|to reiterate)(?![a-z0-9_])",
+      "advice": "Delete the rephrasing signal and keep the single clearest statement."
     },
     {
       "id": "G1-ja-verbosity-forms",
       "language": "ja",
       "action": "flag",
       "category": "verbosity",
-      "pattern": "言い換え(?:ると|れば)|要するに|端的に言えば|一言で言えば|繰り返しになるが|まとめると|結論から言うと"
+      "pattern": "言い換え(?:ると|れば)|要するに|端的に言えば|一言で言えば|繰り返しになるが|まとめると|結論から言うと",
+      "advice": "言い直しの合図を削り，最も明確な一文を残す．"
     },
     {
       "id": "G1-en-deferral-forms",
       "language": "en",
       "action": "flag",
       "category": "deferral",
-      "pattern": "(?<![a-z0-9_])(?:left[ \\t]+for[ \\t]+future[ \\t]+(?:work|research)|(?:leave|leaves|leaving)[ \\t]+[^.!?\\n]{1,45}[ \\t]+(?:for later|for future work)|(?:future|later)[ \\t]+(?:work|extension|discussion)|to be discussed elsewhere|further research|hold[ \\t]+off[ \\t]+on|(?:defer|postpone)[ \\t]+(?:the[ \\t]+)?(?:decision|discussion|analysis))(?![a-z0-9_])"
+      "pattern": "(?<![a-z0-9_])(?:left[ \\t]+for[ \\t]+future[ \\t]+(?:work|research)|(?:leave|leaves|leaving)[ \\t]+[^.!?\\n]{1,45}[ \\t]+(?:for later|for future work)|(?:future|later)[ \\t]+(?:work|extension|discussion)|to be discussed elsewhere|further research|hold[ \\t]+off[ \\t]+on|(?:defer|postpone)[ \\t]+(?:the[ \\t]+)?(?:decision|discussion|analysis))(?![a-z0-9_])",
+      "advice": "Do the work now or record it as a named operation in the plan."
     },
     {
       "id": "G1-ja-deferral-forms",
       "language": "ja",
       "action": "flag",
       "category": "deferral",
-      "pattern": "今後の(?:課題|検討|研究)|別の(?:機会に|調査を要する)|後日(?:説明|判断|検討)|先送り|後回し"
+      "pattern": "今後の(?:課題|検討|研究)|別の(?:機会に|調査を要する)|後日(?:説明|判断|検討)|先送り|後回し",
+      "advice": "その場で行うか，計画に操作の名で記録する．"
     },
     {
       "id": "G1-en-supplementation-forms",
@@ -4462,42 +4509,48 @@
       "language": "en",
       "action": "flag",
       "category": "annotation",
-      "pattern": "(?<![a-z0-9_])(?:speaker[ \\t]+notes|presenter[ \\t]+notes|footnotes?|parenthetically|(?:translator's|editor's)[ \\t]+note|note(?=[ \\t]*:))(?![a-z0-9_])|\\((?=[a-z]+[ \\t]+here[ \\t]+(?:refers?|refer)[ \\t]+to)[^().!?\\n]{1,60}\\)"
+      "pattern": "(?<![a-z0-9_])(?:speaker[ \\t]+notes|presenter[ \\t]+notes|footnotes?|parenthetically|(?:translator's|editor's)[ \\t]+note|note(?=[ \\t]*:))(?![a-z0-9_])|\\((?=[a-z]+[ \\t]+here[ \\t]+(?:refers?|refer)[ \\t]+to)[^().!?\\n]{1,60}\\)",
+      "advice": "Put the content in the sentence that needs it."
     },
     {
       "id": "G1-ja-annotation-forms",
       "language": "ja",
       "action": "flag",
       "category": "annotation",
-      "pattern": "脚注|訳注|注釈|注記|(?:発表|発表者)(?:ノート|メモ)|注(?=[：:）)])|[（(](?=ここでいう)[^。！？\\n）)]{1,60}[）)]"
+      "pattern": "脚注|訳注|注釈|注記|(?:発表|発表者)(?:ノート|メモ)|注(?=[：:）)])|[（(](?=ここでいう)[^。！？\\n）)]{1,60}[）)]",
+      "advice": "内容を，それを使う文の中に置く．"
     },
     {
       "id": "G1-en-warning-forms",
       "language": "en",
       "action": "flag",
       "category": "warning",
-      "pattern": "(?<![a-z0-9_])(?:warning(?=[ \\t]*:|[ \\t]+to readers)|caution(?=[ \\t]*:)|beware[ \\t]+of|exercise[ \\t]+(?:care|caution)[ \\t]+when)(?![a-z0-9_])"
+      "pattern": "(?<![a-z0-9_])(?:warning(?=[ \\t]*:|[ \\t]+to readers)|caution(?=[ \\t]*:)|beware[ \\t]+of|exercise[ \\t]+(?:care|caution)[ \\t]+when)(?![a-z0-9_])",
+      "advice": "State the condition and its consequence as a plain sentence."
     },
     {
       "id": "G1-ja-warning-forms",
       "language": "ja",
       "action": "flag",
       "category": "warning",
-      "pattern": "注意事項|注意(?=[：:])|留意点|警告(?:する|しておく|[：:])|リスクに注意"
+      "pattern": "注意事項|注意(?=[：:])|留意点|警告(?:する|しておく|[：:])|リスクに注意",
+      "advice": "条件とその帰結を平叙の文で書く．"
     },
     {
       "id": "G1-en-defensiveness-forms",
       "language": "en",
       "action": "flag",
       "category": "defensiveness",
-      "pattern": "(?<![a-z0-9_])(?:to avoid misunderstanding|for the avoidance of doubt|to be clear|in our defense|before anyone objects|lest anyone think|just to be clear)(?![a-z0-9_])"
+      "pattern": "(?<![a-z0-9_])(?:to avoid misunderstanding|for the avoidance of doubt|to be clear|in our defense|before anyone objects|lest anyone think|just to be clear)(?![a-z0-9_])",
+      "advice": "Delete the preemptive clause and state the claim with its evidence."
     },
     {
       "id": "G1-ja-defensiveness-forms",
       "language": "ja",
       "action": "flag",
       "category": "defensiveness",
-      "pattern": "誤解を(?:避ける|避け|防ぐ|招かない)|念のため|言い訳をすると|弁明(?:する|し)|批判を先回り|と誤解されないよう"
+      "pattern": "誤解を(?:避ける|避け|防ぐ|招かない)|念のため|言い訳をすると|弁明(?:する|し)|批判を先回り|と誤解されないよう",
+      "advice": "先回りの句を削り，主張と根拠を書く．"
     },
     {
       "id": "G1-en-caveat_notice-forms",
@@ -4522,21 +4575,24 @@
       "language": "en",
       "action": "flag",
       "category": "disclaimer",
-      "pattern": "(?<![a-z0-9_])(?:this is not (?:legal |medical |financial |investment )?advice|for informational purposes only|we (?:accept|assume) no liability|results are not guaranteed|no warranty|use at your own risk)(?![a-z0-9_])"
+      "pattern": "(?<![a-z0-9_])(?:this is not (?:legal |medical |financial |investment )?advice|for informational purposes only|we (?:accept|assume) no liability|results are not guaranteed|no warranty|use at your own risk)(?![a-z0-9_])",
+      "advice": "Delete the disclaimer; state the scope of the analysis by its data and period."
     },
     {
       "id": "G1-ja-disclaimer-forms",
       "language": "ja",
       "action": "flag",
       "category": "disclaimer",
-      "pattern": "(?:法律|医療|投資)?(?:上の)?助言では(?:ありません|ない)|(?:一切の)?責任を負(?:いません|わない)|(?:結果|正確性|成果)を保証(?:しません|しない)|自己責任で"
+      "pattern": "(?:法律|医療|投資)?(?:上の)?助言では(?:ありません|ない)|(?:一切の)?責任を負(?:いません|わない)|(?:結果|正確性|成果)を保証(?:しません|しない)|自己責任で",
+      "advice": "免責の文を削り，分析の範囲をデータと期間で書く．"
     },
     {
       "id": "G1-en-ai_slop-forms",
       "language": "en",
       "action": "flag",
       "category": "ai_slop",
-      "pattern": "(?<![a-z0-9_])(?:let['’]s[ \\t]+(?:delve|dive)[ \\t]+into|in[ \\t]+today['’]s[ \\t]+ever[- ]evolving[ \\t]+landscape|here['’]s[ \\t]+the[ \\t]+breakdown|(?:ever[- ]evolving|rich)[ \\t]+tapestry|great question|takeaway(?=[ \\t]*:))(?![a-z0-9_])"
+      "pattern": "(?<![a-z0-9_])(?:let['’]s[ \\t]+(?:delve|dive)[ \\t]+into|in[ \\t]+today['’]s[ \\t]+ever[- ]evolving[ \\t]+landscape|here['’]s[ \\t]+the[ \\t]+breakdown|(?:ever[- ]evolving|rich)[ \\t]+tapestry|great question|takeaway(?=[ \\t]*:))(?![a-z0-9_])",
+      "advice": "Delete the stock phrase and start with the content."
     },
     {
       "id": "G1-ja-ai_slop-forms",
@@ -4698,7 +4754,8 @@
       "language": "en",
       "action": "flag",
       "category": "greeting",
-      "pattern": "(?:^|(?<=[.!?]\\s))(?:Certainly|Of course|Absolutely|Sure|Great)[!.,]|\\b(?:glad|happy) to help\\b|\\bhope this helps\\b"
+      "pattern": "(?:^|(?<=[.!?]\\s))(?:Certainly|Of course|Absolutely|Sure|Great)[!.,]|\\b(?:glad|happy) to help\\b|\\bhope this helps\\b",
+      "advice": "Delete the greeting and start with the answer."
     },
     {
       "id": "g2-ja-business-jargon",
@@ -4715,35 +4772,40 @@
       "language": "en",
       "action": "flag",
       "category": "business_jargon",
-      "pattern": "\\bbest[ \\t]+practices?\\b|\\bactionable[ \\t]+insights?\\b|\\bsynerg(?:y|ies|istic)\\b|\\bcircle[ \\t]+back\\b|\\btouch[ \\t]+base\\b|\\bvalue[- ]add(?:ed)?\\b|\\bleverag(?:e|es|ing)[ \\t]+(?:our|the|this|these|synergies)\\b|\\bdrill[ \\t]+down\\b"
+      "pattern": "\\bbest[ \\t]+practices?\\b|\\bactionable[ \\t]+insights?\\b|\\bsynerg(?:y|ies|istic)\\b|\\bcircle[ \\t]+back\\b|\\btouch[ \\t]+base\\b|\\bvalue[- ]add(?:ed)?\\b|\\bleverag(?:e|es|ing)[ \\t]+(?:our|the|this|these|synergies)\\b|\\bdrill[ \\t]+down\\b",
+      "advice": "Name the concrete action, quantity or mechanism."
     },
     {
       "id": "g2-ja-stock-metaphor",
       "language": "ja",
       "action": "flag",
       "category": "stock_metaphor",
-      "pattern": "車の両輪|思考のOS|羅針盤|諸刃の剣|両刃の剣|試金石|起爆剤|青写真|一石二鳥|パズルのピース|追い風|向かい風"
+      "pattern": "車の両輪|思考のOS|羅針盤|諸刃の剣|両刃の剣|試金石|起爆剤|青写真|一石二鳥|パズルのピース|追い風|向かい風",
+      "advice": "比喩を，それが指す関係（補完・代替・因果）の名に置き換える．"
     },
     {
       "id": "g2-en-stock-metaphor",
       "language": "en",
       "action": "flag",
       "category": "stock_metaphor",
-      "pattern": "\\bdouble-edged[ \\t]+sword\\b|\\bcornerstone\\b|\\blinchpin\\b|\\bnorth[ \\t]+star\\b|\\btip[ \\t]+of[ \\t]+the[ \\t]+iceberg\\b|\\bmove[ \\t]+the[ \\t]+needle\\b|\\blow-hanging[ \\t]+fruit\\b|\\bholy[ \\t]+grail\\b|\\bperfect[ \\t]+storm\\b|\\bsilver[ \\t]+bullet\\b"
+      "pattern": "\\bdouble-edged[ \\t]+sword\\b|\\bcornerstone\\b|\\blinchpin\\b|\\bnorth[ \\t]+star\\b|\\btip[ \\t]+of[ \\t]+the[ \\t]+iceberg\\b|\\bmove[ \\t]+the[ \\t]+needle\\b|\\blow-hanging[ \\t]+fruit\\b|\\bholy[ \\t]+grail\\b|\\bperfect[ \\t]+storm\\b|\\bsilver[ \\t]+bullet\\b",
+      "advice": "Replace the metaphor with the relation it stands for (complement, substitute, cause)."
     },
     {
       "id": "g2-ja-meta-verb",
       "language": "ja",
       "action": "flag",
       "category": "meta_verb",
-      "pattern": "(?:以下に|次のように|ここで|改めて)整理(?:する|します|した|しておく|しました)|(?:論点|要点|内容|議論|状況)を(?:整理|まとめ)(?:る|ます|た|ると|ておく|する|します|した)"
+      "pattern": "(?:以下に|次のように|ここで|改めて)整理(?:する|します|した|しておく|しました)|(?:論点|要点|内容|議論|状況)を(?:整理|まとめ)(?:る|ます|た|ると|ておく|する|します|した)",
+      "advice": "整理の宣言を削り，整理した中身から書き始める．"
     },
     {
       "id": "g2-en-meta-verb",
       "language": "en",
       "action": "flag",
       "category": "meta_verb",
-      "pattern": "\\blet[ \\t]+me[ \\t]+(?:outline|summarize|recap|break[ \\t]+down|lay[ \\t]+out)\\b|\\bto[ \\t]+(?:summarize|recap|sum[ \\t]+up),|\\blet's[ \\t]+(?:recap|summarize|break[ \\t]+down)\\b|\\bhere(?:'s|[ \\t]+is)[ \\t]+(?:an?[ \\t]+)?(?:overview|recap|rundown)\\b"
+      "pattern": "\\blet[ \\t]+me[ \\t]+(?:outline|summarize|recap|break[ \\t]+down|lay[ \\t]+out)\\b|\\bto[ \\t]+(?:summarize|recap|sum[ \\t]+up),|\\blet's[ \\t]+(?:recap|summarize|break[ \\t]+down)\\b|\\bhere(?:'s|[ \\t]+is)[ \\t]+(?:an?[ \\t]+)?(?:overview|recap|rundown)\\b",
+      "advice": "Delete the announcement and start with the summary itself."
     },
     {
       "id": "g3-ja-answer-announcement",
@@ -4875,7 +4937,8 @@
       "language": "ja",
       "action": "flag",
       "category": "connection",
-      "pattern": "(?:両者|双方|二つの(?:視点|立場|議論|手法)|理論と実証|研究と(?:実務|政策)|視点|観点|知見|アプローチ|枠組み|考え方|議論|研究|分析|手法|発想)を統合(?:する|した|して|し|させ)|統合(?:的な|した)(?:枠組み|視点|アプローチ|理解|考え方|分析)"
+      "pattern": "(?:両者|双方|二つの(?:視点|立場|議論|手法)|理論と実証|研究と(?:実務|政策)|視点|観点|知見|アプローチ|枠組み|考え方|議論|研究|分析|手法|発想)を統合(?:する|した|して|し|させ)|統合(?:的な|した)(?:枠組み|視点|アプローチ|理解|考え方|分析)",
+      "advice": "「統合」を，二つの要素がどうつながるか（AをBの入力にする，Aの推定をBの検定に使う）で書く．"
     },
     {
       "id": "ja-estimate-reservation",
@@ -5151,7 +5214,10 @@
       "language": "ja",
       "action": "review",
       "pattern": "(?!)",
-      "genres": ["paper", "memo"],
+      "genres": [
+        "paper",
+        "memo"
+      ],
       "min_body_chars": 300,
       "max_per_1000": 3,
       "advice": "強調する推定値・概念を選ぶ。定義、有意性印、数値を維持し、強調が本文の主張を明確にするか判断する。"
@@ -5162,7 +5228,10 @@
       "language": "ja",
       "action": "review",
       "pattern": "(?!)",
-      "genres": ["paper", "memo"],
+      "genres": [
+        "paper",
+        "memo"
+      ],
       "max_line_share": 0.25,
       "advice": "列挙が答える問いと重要度を照合する。主要な比較に説明量を配り、識別仮定、変数定義、査読番号、業務上の項目は残す。"
     },
@@ -5180,7 +5249,11 @@
       "language": "ja",
       "action": "review",
       "pattern": "(?!)",
-      "genres": ["paper", "referee_report", "referee_correspondence"],
+      "genres": [
+        "paper",
+        "referee_report",
+        "referee_correspondence"
+      ],
       "advice": "推定結果や査読の主張は装飾なしで述べる。統計記号、回答欄、矢印、チェック印は維持する。"
     },
     {
@@ -5189,7 +5262,18 @@
       "language": "ja",
       "action": "review",
       "pattern": "(?!)",
-      "genres": ["paper", "abstract", "memo", "public_column", "proposal", "institution_note", "reading_notes", "referee_report", "referee_correspondence", "research_update"],
+      "genres": [
+        "paper",
+        "abstract",
+        "memo",
+        "public_column",
+        "proposal",
+        "institution_note",
+        "reading_notes",
+        "referee_report",
+        "referee_correspondence",
+        "research_update"
+      ],
       "advice": "段落の装飾的なダッシュを確認する。期間、負号、経済関係、出典の区切りを表す記号は維持する。"
     },
     {
@@ -5198,7 +5282,18 @@
       "language": "ja",
       "action": "review",
       "pattern": "(?!)",
-      "genres": ["paper", "abstract", "memo", "public_column", "proposal", "institution_note", "reading_notes", "referee_report", "referee_correspondence", "research_update"],
+      "genres": [
+        "paper",
+        "abstract",
+        "memo",
+        "public_column",
+        "proposal",
+        "institution_note",
+        "reading_notes",
+        "referee_report",
+        "referee_correspondence",
+        "research_update"
+      ],
       "advice": "挿入事項と本文の関係を、仮定、標本の限定、例示などの役割を保って記述する。"
     },
     {
@@ -5207,7 +5302,18 @@
       "language": "ja",
       "action": "review",
       "pattern": "(?!)",
-      "genres": ["paper", "abstract", "memo", "public_column", "proposal", "institution_note", "reading_notes", "referee_report", "referee_correspondence", "research_update"],
+      "genres": [
+        "paper",
+        "abstract",
+        "memo",
+        "public_column",
+        "proposal",
+        "institution_note",
+        "reading_notes",
+        "referee_report",
+        "referee_correspondence",
+        "research_update"
+      ],
       "advice": "列挙の対象が結果変数、原因、制約のいずれかを明らかにし、それらと対応する述語で結ぶ。"
     },
     {
@@ -5216,7 +5322,18 @@
       "language": "ja",
       "action": "review",
       "pattern": "(?!)",
-      "genres": ["paper", "abstract", "memo", "public_column", "proposal", "institution_note", "reading_notes", "referee_report", "referee_correspondence", "research_update"],
+      "genres": [
+        "paper",
+        "abstract",
+        "memo",
+        "public_column",
+        "proposal",
+        "institution_note",
+        "reading_notes",
+        "referee_report",
+        "referee_correspondence",
+        "research_update"
+      ],
       "advice": "見出しが示す処置、投資、識別戦略などの内容を名詞句で特定する。必要な定義、指定された見出しは維持する。"
     },
     {
@@ -5225,7 +5342,17 @@
       "language": "ja",
       "action": "review",
       "pattern": "(?!)",
-      "genres": ["paper", "memo", "research_update", "public_column", "proposal", "institution_note", "reading_notes", "incident_report", "research_handback"],
+      "genres": [
+        "paper",
+        "memo",
+        "research_update",
+        "public_column",
+        "proposal",
+        "institution_note",
+        "reading_notes",
+        "incident_report",
+        "research_handback"
+      ],
       "max_body_chars": 2000,
       "advice": "短い文書のまとめと先行本文を比べ、新たな結論や効果量がない場合は重複の解消を検討する。論文の結論や指定書式を維持する。"
     },
@@ -5235,7 +5362,18 @@
       "language": "ja",
       "action": "review",
       "pattern": "(?!)",
-      "genres": ["paper", "abstract", "memo", "public_column", "proposal", "institution_note", "reading_notes", "referee_report", "referee_correspondence", "research_update"],
+      "genres": [
+        "paper",
+        "abstract",
+        "memo",
+        "public_column",
+        "proposal",
+        "institution_note",
+        "reading_notes",
+        "referee_report",
+        "referee_correspondence",
+        "research_update"
+      ],
       "advice": "見出しで同じ意味を繰り返す括弧を確認する。推定仕様、標本期間、変数定義、資料の版を示す括弧は維持する。"
     },
     {
@@ -5244,7 +5382,18 @@
       "language": "ja",
       "action": "review",
       "pattern": "(?!)",
-      "genres": ["paper", "abstract", "memo", "public_column", "proposal", "institution_note", "reading_notes", "referee_report", "referee_correspondence", "research_update"],
+      "genres": [
+        "paper",
+        "abstract",
+        "memo",
+        "public_column",
+        "proposal",
+        "institution_note",
+        "reading_notes",
+        "referee_report",
+        "referee_correspondence",
+        "research_update"
+      ],
       "advice": "後続の値、箇条、式や証明に対応しないコロンを確認する。出典、変数、表、見出しのラベルは維持する。"
     },
     {
@@ -5253,7 +5402,17 @@
       "language": "ja",
       "action": "review",
       "pattern": "(?!)",
-      "genres": ["paper", "memo", "abstract", "proposal", "public_column", "institution_note", "reading_notes", "referee_report", "referee_correspondence"],
+      "genres": [
+        "paper",
+        "memo",
+        "abstract",
+        "proposal",
+        "public_column",
+        "institution_note",
+        "reading_notes",
+        "referee_report",
+        "referee_correspondence"
+      ],
       "min_run": 3,
       "advice": "連続する太字ラベルが支える主張を示し、段落又は小見出しでまとめる必要があるか判断する。査読番号と仕様ラベルを維持する。"
     },
@@ -5485,7 +5644,7 @@
       "language": "en",
       "action": "flag",
       "category": "vagueness",
-      "pattern": "(?<![-\\w])mov(?:e|es|ed|ing)\\s+(?:the\\s+)?(?:\\w+\\s+)?(?:outcomes?|behaviou?r|prescribing|spending|lending|investment|employment)\\b(?![^.!?\\n]{0,40}\\b(?:toward|towards|away|up|down|by|from|to)\\b)",
+      "pattern": "(?<![-\\w])mov(?:e|es|ed|ing)\\s+(?:the\\s+)?(?:\\w+\\s+)?(?:outcomes?|behaviou?r|spending|lending|investment|employment)\\b(?![^.!?\\n]{0,40}\\b(?:toward|towards|away|up|down|by|from|to)\\b)",
       "advice": "Name the direction and size of the change (raised, lowered, by how much) in place of 'moved'."
     },
     {

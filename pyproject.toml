@@ -101,6 +101,7 @@ r-foreach = ">=1.5.2,<2"
 r-latex2exp = ">=0.9.8,<0.10"
 r-matrixstats = ">=1.5.0,<2"
 r-ecosolver = ">=0.6.2,<0.7"
+lxml = ">=6,<7"
 
 [tool.pixi.pypi-dependencies]
 # Saved-result viewing and figure editing.

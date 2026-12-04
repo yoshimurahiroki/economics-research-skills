@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import atexit
 import sys
 import symtable
 import tempfile
@@ -2584,8 +2585,9 @@ def fix_deliverables(source, path, artifacts=(), *, inspect=False, previous=None
     return cleaned, reports
 
 
-def blocking_hits(paths, *, policy=None):
-    """Each blocking prose hit as 'FILE:LINE: RULE: TEXT', for rewriting a brief or a delegated deliverable."""
+def blocking_hits(paths, *, policy=None, advice=False):
+    """Each blocking prose hit as 'FILE:LINE: RULE: TEXT', for rewriting a brief or a delegated deliverable.
+    With advice, the rule's advice (or note) follows on an indented line, so the repair needs no rule lookup."""
     policy = dictionary() if policy is None else policy
     lines = []
     for path in paths:
@@ -2599,6 +2601,9 @@ def blocking_hits(paths, *, policy=None):
                 start = match.start() if hasattr(match, 'start') else match[0]
                 text = match.group(0) if hasattr(match, 'group') else str(match)
                 lines.append(f"{path}:{source.count(chr(10), 0, start) + 1}: {rule['id']}: {text}")
+                hint = rule.get('advice') or rule.get('note')
+                if advice and hint:
+                    lines.append(f"    -> {hint}")
     return lines
 
 
@@ -3863,7 +3868,9 @@ def main(argv=None):
     count_parser.add_argument('--max-block', type=int, help='Fail above this many blocking hits')
     count_parser.add_argument('--hits', action='store_true',
                               help='Also print each blocking hit as FILE:LINE: RULE: TEXT (delegated deliverables, briefs)')
-    count_parser.add_argument('files', nargs='+', type=Path)
+    count_parser.add_argument('--advice', action='store_true',
+                              help='With each hit, print the rule\'s advice on the next line (implies --hits)')
+    count_parser.add_argument('files', nargs='+', type=Path, help='Files, or - for a Markdown text on standard input')
     fix_parser = commands.add_parser('fix')
     fix_parser.add_argument('--inspect', action='store_true', help='Report review findings')
     fix_parser.add_argument('files', nargs='+', type=Path)
@@ -3884,14 +3891,21 @@ def main(argv=None):
     try:
         if args.command == 'review':
             return run_review(args)
+        stdin_file = None
+        if args.command == 'count' and Path('-') in args.files:
+            stdin_file = tempfile.NamedTemporaryFile('w', suffix='.md', encoding='utf-8', delete=False)
+            with stdin_file:
+                stdin_file.write(sys.stdin.read())
+            atexit.register(os.unlink, stdin_file.name)
+            args.files = [Path(stdin_file.name) if path == Path('-') else path for path in args.files]
         for path in args.files:
             if path.suffix.lower() not in PROSE | CODE.keys():
                 raise ValueError(f'Unsupported slop file type: {path}')
         if args.command == 'count':
             report = count(args.files)
-            if args.hits:
-                for line in blocking_hits(args.files):
-                    print(line)
+            if args.hits or args.advice:
+                for line in blocking_hits(args.files, advice=args.advice):
+                    print(line.replace(stdin_file.name, '<stdin>', 1) if stdin_file else line)
             print(json.dumps(report, ensure_ascii=False))
             if args.max_block is not None and report['block'] > args.max_block:
                 raise ValueError(f"{report['block']} blocking hits exceed the limit of {args.max_block}")

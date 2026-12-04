@@ -13,8 +13,7 @@ Reports, as JSON on standard output:
   missing_exhibits       referenced labels with no file in --exhibits (stem table-4, fig_A1, figure3, T4, F1 ...)
   unreferenced_exhibits  exhibit files the text never refers to
 The exit code is 1 when any missing, unresolved or unreferenced item is found, else 0; 2 when the BibTeX file
-has an entry that cannot be parsed (the message names its line).
-The same checks closed the Ruan paper build (work/ruan/paper/latex-v20/build.py, 2026-12-04)."""
+has an entry that cannot be parsed (the message names its line)."""
 import argparse
 import json
 import re

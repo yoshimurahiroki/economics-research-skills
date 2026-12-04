@@ -23,7 +23,7 @@
     },
     "dictionary": {
       "path": "quality/slop_rules.json",
-      "sha256": "db2f5ec5af84c737ebf8bc036ff23d48ad86ddeb0abd686a2860dec0c0588223"
+      "sha256": "0955c88493c1af4cf4e8a7eb4929515375e15b7092a6c3de043d54efb6d34723"
     },
     "local_checks": {
       "path": "harness/local_checks.py",
@@ -87,7 +87,7 @@
     },
     "resource:conduct-tool": {
       "path": "hooks/conduct.py",
-      "sha256": "344fc5fc515fbc904ae9341d3835640e7875120486ed6168f4dee2dda7f6da83"
+      "sha256": "779bef188b90521f62b3f99234b64c4720e9ac70f1eb1ecc1d8ddeb828c7d83e"
     },
     "resource:config-template-codex-example-toml": {
       "path": "docs/ai/config-templates/codex.example.toml",
@@ -427,7 +427,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "4677293137b1b477874543d4e0a37f16f9accc558d1f6b774af71b307129bae6"
+      "sha256": "a7e766f1dc7ca6d87cede1f44e3efc35d0d7b81902a1ff0b6018307e83e66867"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",
@@ -947,7 +947,7 @@
     },
     "resource:research-causal": {
       "path": "skills/econ-data/scripts/research_causal.py",
-      "sha256": "4d7ae5c9978689b021f2ec44474f3bca0423640d4a15dee4fecb991bf307d153"
+      "sha256": "05f37c55d81325a8be0666408a63d5d127e02e9fd6a701dfbf5d28bc458db344"
     },
     "resource:research-causal-dependencies": {
       "path": "skills/econ-data/scripts/requirements-causal.txt",
@@ -987,7 +987,7 @@
     },
     "resource:research-data": {
       "path": "skills/econ-data/scripts/research_data.py",
-      "sha256": "c6183531dbeb117d4bbc94c39b788f06b9590ec8c4bf3cecd9941be9922317ab"
+      "sha256": "31efabe994aacbc0a10414d4d421422c3f2647acf4837bd3921c088b21699a05"
     },
     "resource:research-data-guide": {
       "path": "skills/econ-data/references/research-data.md",
@@ -1123,7 +1123,7 @@
     },
     "resource:slop-tool": {
       "path": "harness/slop.py",
-      "sha256": "d04f6de3cb5477963c2bb18428b497572e92711459725d7137b95759334e292e"
+      "sha256": "fd4cc297fc867f58f17231047e429e9d69db6dfb325fd9f29e74eda303ecf50d"
     },
     "resource:source-discovery": {
       "path": "skills/econ-literature/references/source-discovery.md",
@@ -1175,7 +1175,7 @@
     },
     "resource:worksheet": {
       "path": "runtime/WORKSHEET.md",
-      "sha256": "9cef8d7a99a106625f9c4c0b0cf1828f13b9337b113d2b031d21a3ab33340f55"
+      "sha256": "f563ba173d9086208904a93c812f285a8e3101792af5f8a79de8e1277a2a60ca"
     },
     "resource:writing-artifacts": {
       "path": "skills/econ-writing/references/artifact-writing.md",

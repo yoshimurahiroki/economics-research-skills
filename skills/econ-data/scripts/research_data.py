@@ -52,7 +52,13 @@ def companion_command(language, executable=None, *, default_options=()):
     variable = 'ERS_' + language.upper() + '_ARGV'
     bound = os.environ.get(variable)
     if bound is None:
-        prefix = [executable or {'r': 'Rscript', 'julia': 'julia'}[language], *default_options]
+        name = executable or {'r': 'Rscript', 'julia': 'julia'}[language]
+        # The runner's own environment (pixi) carries the R and Julia packages it calls;
+        # its executables come before PATH, which may hold a system R without them.
+        sibling = Path(sys.executable).parent / name
+        if executable is None and sibling.is_file() and os.access(sibling, os.X_OK):
+            name = str(sibling)
+        prefix = [name, *default_options]
     else:
         prefix = json.loads(bound)
         require(isinstance(prefix, list) and prefix

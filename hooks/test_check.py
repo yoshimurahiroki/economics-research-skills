@@ -1125,7 +1125,7 @@ class FinishTests(unittest.TestCase):
         proc, result = self.cli('finish', self.path, '--session', 's', body=draft)
         self.assertNotEqual(proc.returncode, 0)
         self.assertEqual(result['code'], 'PROSE_REPAIR_INCOMPLETE')
-        self.assertNotIn('writing_instruction', result)
+        self.assertEqual(result['writing_instruction'], check.PROSE_REPAIR_INSTRUCTION)
         self.assertFalse(check.answer_paths(self.path)[0].exists())
         self.assertEqual(report.read_text(), original_report)
         self.assertEqual(slides.read_text(), original_slides)

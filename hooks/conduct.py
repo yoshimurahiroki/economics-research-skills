@@ -465,6 +465,7 @@ def prose_problems(text, *, list_sections=(), dated_list_section=None, genre=Non
     found = [{'code': 'HOST_ROUTE', 'line': text.count('\n', 0, hit.start()) + 1, 'text': hit[0]}
              for hit in HOST_ROUTE_CLAIM.finditer(text)
              if not any(start <= hit.start() < end for start, end in spans)]
+    advised = set()
     for rule, match in slop.prose_matches(text, policy, 'flag', spans=spans, genre=genre,
                                           required_headings=list_sections):
         start = match.start() if hasattr(match, 'start') else 0
@@ -472,8 +473,12 @@ def prose_problems(text, *, list_sections=(), dated_list_section=None, genre=Non
         category = rule.get('category', rule['action'])
         if category in OPEN_CATEGORIES and not leaves_open(text, start, end, category):
             continue
+        hint = rule.get('advice') or rule.get('note')
         found.append({'code': 'PROSE', 'rule': rule['id'], 'category': category,
-                      'line': text.count('\n', 0, start) + 1, 'text': text[start:end]})
+                      'line': text.count('\n', 0, start) + 1, 'text': text[start:end],
+                      # The rewrite advice travels with the first hit of each rule, so one pass repairs it.
+                      **({'advice': hint} if hint and rule['id'] not in advised else {})})
+        advised.add(rule['id'])
     form_items = set()
     section = None
     for number, line in enumerate(slop.fenced_prose(text).splitlines(), 1):

@@ -64,13 +64,13 @@ G11:
 
 ## 5. Execution
 
-Commands run and saved result files: (cite the inputs and run, each result path or ID and adoption decision; identify the current adopted result and its definition for section 6)
+Commands run and saved result files: (cite the inputs and run, each result path or ID and adoption decision; identify the current adopted result and its definition for section 6; record each local adopted result file as one `[data: PATH]` tag, PATH from the project root)
 Checks (convergence, nesting, diagnostics):
 Saved statistics for the adopted inference procedure:
 
 ## 6. Interpretation and decision
 
-Result against the predictions: (cite the adopted result and its stage 4 specification; state the comparison, actors or observations, population, period, unit, evidence type and economic reason. For consequential alternative mechanisms, record the supported, contradicted and observationally equivalent predictions.)
+Result against the predictions: (repeat the section 5 `[data: PATH]` tag, result ID or source tag of the adopted result, and cite its stage 4 specification; state the comparison, actors or observations, population, period, unit, evidence type and economic reason. For consequential alternative mechanisms, record the supported, contradicted and observationally equivalent predictions.)
 Magnitude: (value and unit against the sourced baseline, counterfactual, threshold or relevant range; retain the adopted precision and conditions when they determine the judgment)
 Specification changes:
 Decision: (answer the original question with the adopted claim, action, estimate or verdict and its determining evidence and economic reason)

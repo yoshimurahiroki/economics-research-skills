@@ -182,3 +182,13 @@ Contents:
 - Map tables, figures and prose to these saved quantities through the same result dependencies and renderer used by existing fits.
 
 The selector describes the required native result in `result_contract`; the program's producing call and returned output establish the result. Existing `bayesian_model` PyMC/CausalPy specifications continue through their native causal-runner interface with `model_file`, `builder`, sampling and posterior output.
+
+## Cost-benefit accounts
+
+Run `python3 skills/econ-data/scripts/research_welfare.py run SPEC.json`. Set `method` to `cost_benefit` and give the CSV path in `data` and the result JSON path in `output`, relative to the specification. In `columns`, give the CSV header for each of `alternative`, `actor`, `period`, `category`, `value`, `unit`, and `source` or `result_id`. Each row records an increment from the common comparison baseline, valued in the common currency at `options.price_base_year` prices.
+
+- Record `benefit` and `externality` as signed monetary gains, `resource_cost` as expenditure on resources (savings are negative), and `transfer` as receipts less payments. Enter the two sides of transfers in the same year. Record government expenditures less receipts in `fiscal`; these entries form the government budget account.
+- In `options`, give the valuation year `base_year` and the list `discount_rates` of objects with `rate` (annual real rate as a decimal fraction), `source` and `page`. Give `fiscal_actors` as the government budget actor names; use an empty list when the decision concerns private budgets.
+- For distributional analysis, give `options.distribution_weights` as an object keyed by actor, each with `weight` (nonnegative), `source` and `page`. Give a weight for each actor.
+
+Net benefits are the sum of benefits, externalities and net transfers less resource costs. The sum of the net benefits of actors outside the government budget account gives willingness to pay; divide it by the net fiscal cost to obtain the MVPF (Hendren and Sprung-Keyser 2020, pp. 1212, 1216, 1219–1222). The JSON records the positive-benefit, nonpositive-cost case as `"infinity"`; for nonpositive willingness to pay and nonpositive cost it records `null` with status `undefined`. The status for an empty government budget account is `not_applicable`. The ranking uses net benefits or, where supplied, the weighted sum of actors' net benefits; equal values receive equal ranks. The results retain the discount factor and present value of each ledger row, the accounts by alternative and actor, and the range of ranks and net benefits over the discount rates.

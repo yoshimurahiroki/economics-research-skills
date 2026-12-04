@@ -2436,6 +2436,14 @@
     "harness-slop-rule": {
       "source_path": "harness/slop_rule.py",
       "resource_kind": "support"
+    },
+    "skills-econ-data-scripts-research-welfare": {
+      "source_path": "skills/econ-data/scripts/research_welfare.py",
+      "resource_kind": "support"
+    },
+    "skills-econ-writing-scripts-manuscript-check": {
+      "source_path": "skills/econ-writing/scripts/manuscript_check.py",
+      "resource_kind": "support"
     }
   },
   "sections": {

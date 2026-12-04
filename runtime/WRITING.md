@@ -6,6 +6,7 @@ Writing expresses the adopted economic result from worksheet stages 1–6. Apply
 
 This core applies at every stage and to every reply. Full recipes and exemplars apply to a deliverable that is a text (paper, section, memo, slides, referee report, translation, revision) and load at the compose and review stages (`scripts/route_registry.py read prose.all`).
 
+- Treat every default LLM expression as slop (R5 in AGENTS.md). Take the wording, vocabulary, phrases, expressions and notation of each text a person reads from human-written documents of the same kind: the exemplar library, the project's literature and the user's own documents. LLM house style and its standard notation are prohibited.
 - Apply the [regulated-expression definitions](../quality/prose_rules.md#規制表現の判定基準) from the first worksheet entry and visible message. Delete by function any sentence that disclaims, hedges, concedes, limits, defers, annotates or pads. State the supported fact directly. Keep a necessary assumption, denial or limit next to the result it determines.
 - Lead with the answer to the actual question: what the comparison identifies, what the adopted specification does, which action follows. Give each number its source, population, unit, period, sign and saved interval, and a reference such as a baseline mean or decision threshold.
 - Explain the actors, margins or constraints that produce the result, and report which predictions the observed outcomes support.

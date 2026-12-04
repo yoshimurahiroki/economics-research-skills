@@ -6607,7 +6607,9 @@
         "H43",
         "D61"
       ],
-      "contract_ids": []
+      "contract_ids": [
+        "MC-cost-benefit"
+      ]
     },
     {
       "id": "PUBLIC-06",
@@ -8475,7 +8477,9 @@
         "D63",
         "D71"
       ],
-      "contract_ids": []
+      "contract_ids": [
+        "MC-cost-benefit"
+      ]
     },
     {
       "id": "WELFARE-03",
@@ -8537,7 +8541,9 @@
         "D61",
         "H43"
       ],
-      "contract_ids": []
+      "contract_ids": [
+        "MC-cost-benefit"
+      ]
     },
     {
       "id": "WELFARE-05",
@@ -38095,6 +38101,109 @@
         {
           "anchor": "math-04",
           "unit": "MATH-04"
+        }
+      ]
+    },
+    {
+      "id": "MC-cost-benefit",
+      "owner": "WELFARE-04",
+      "units": [
+        "WELFARE-04",
+        "WELFARE-02",
+        "PUBLIC-05"
+      ],
+      "inputs": [
+        {
+          "name": "ledger",
+          "unit": "currency at base-year prices",
+          "meaning": "Benefits, resource costs, transfers, externalities and fiscal costs by alternative, actor and year."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "discount_rates",
+          "meaning": "Annual real discount rates with source and page."
+        },
+        {
+          "name": "base_year",
+          "meaning": "Year at which present values are measured."
+        },
+        {
+          "name": "price_base_year",
+          "meaning": "Year of the common price level."
+        },
+        {
+          "name": "fiscal_actors",
+          "meaning": "Actors whose budgets enter the government account."
+        },
+        {
+          "name": "distribution_weights",
+          "meaning": "Social marginal weights by actor, with their sources."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "net_benefit",
+          "unit": "currency in present value",
+          "meaning": "Sum of resource benefits and externalities less resource costs."
+        },
+        {
+          "name": "actors",
+          "unit": "currency in present value",
+          "meaning": "Present values by actor and category, including transfer receipts and payments."
+        },
+        {
+          "name": "fiscal_net_cost",
+          "unit": "currency in present value",
+          "meaning": "Present value of changes in government spending less changes in receipts."
+        },
+        {
+          "name": "wtp",
+          "unit": "currency in present value",
+          "meaning": "Sum of monetary net benefits outside the government budget account."
+        },
+        {
+          "name": "mvpf",
+          "unit": "ratio",
+          "meaning": "Aggregate willingness to pay per unit of net government cost."
+        },
+        {
+          "name": "weighted_net_benefit",
+          "unit": "weighted currency in present value",
+          "meaning": "Sum of net benefits weighted by social marginal values."
+        },
+        {
+          "name": "rank",
+          "unit": "ordinal",
+          "meaning": "Ordering of alternatives by net benefit; range over the specified discount rates."
+        }
+      ],
+      "implementation": [
+        {
+          "path": "skills/econ-data/scripts/research_welfare.py",
+          "symbol": "run",
+          "command": "run"
+        }
+      ],
+      "checks": [],
+      "results": [],
+      "counterfactual_inputs": [
+        "ledger",
+        "discount_rate",
+        "distribution_weights"
+      ],
+      "defined_in": [
+        {
+          "unit": "WELFARE-04",
+          "anchor": "welfare-04"
+        },
+        {
+          "unit": "WELFARE-02",
+          "anchor": "welfare-02"
+        },
+        {
+          "unit": "PUBLIC-05",
+          "anchor": "public-05"
         }
       ]
     },

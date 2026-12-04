@@ -1568,6 +1568,14 @@
     "harness-slop-rule": {
       "deployment_path": ".agents/harness/slop_rule.py",
       "export_alias": "slop_rule.py"
+    },
+    "skills-econ-data-scripts-research-welfare": {
+      "deployment_path": ".agents/skills/econ-data/scripts/research_welfare.py",
+      "export_alias": "research_welfare.py"
+    },
+    "skills-econ-writing-scripts-manuscript-check": {
+      "deployment_path": ".agents/skills/econ-writing/scripts/manuscript_check.py",
+      "export_alias": "manuscript_check.py"
     }
   },
   "deployed": {

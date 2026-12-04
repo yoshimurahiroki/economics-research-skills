@@ -14,3 +14,5 @@ PUBLIC-05の便益が150で、実物費用が100かかり、受益者が税を20
 
 健康政策で受益者の貨幣による支払意思額が未観測で、費用と健康効果が観測される場合は、同じ対象人口・期間における増分費用と増分QALYを HEALTH-04 の費用効果比較に使う。健康一単位の機会費用を $\lambda$、増分費用を $\Delta C$、増分QALYを $\Delta Q$ として、$\lambda\Delta Q-\Delta C$ の符号で比較できる。対象者のWTPと政府の純財政費用を揃えた MVPF は財政一単位当たりの受益者価値を表す。両方法では健康価値、所得・税負担、対象集団の社会的重みと政府資金の評価を同じ政策に対応させる。比による順位と純便益額による順位は政策規模や予算制約に依存するため、実行可能な政策量の上で定義した社会目的で選ぶ。制度の評価指針、予算制約下で置き換わる医療、効果と費用の測定期間を確認し、`health opportunity cost threshold cost effectiveness` と `marginal value public funds distribution weights` で閾値と財政評価の根拠を探す。置換される治療や支払者の負担が変われば機会費用と重みを更新し、econ-design で比較対象と社会目的を定めてから、econ-data で集団別の費用・効果と財政差を計算する。
 
+代替案別・主体別・年次別の台帳、採用した割引率とその出典、価格の基準年を research_welfare.py run（Economics Research Skills (2026), 経済学知識ライブラリ, `skills/econ-data/scripts/research_welfare.py`） に渡し、純現在価値、主体別便益、政府純費用、MVPFと代替案の順位を求める。
+

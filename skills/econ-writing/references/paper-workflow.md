@@ -431,7 +431,7 @@ Use the same requirements and evidence for all subsequent wording changes.
 
 ## W6. Submission and referee response
 
-- **Submission:** apply the journal's current instructions on length, anonymity, abstract, references, exhibits and supplements; keep the document class; build and inspect the output.
+- **Submission:** apply the journal's current instructions on length, anonymity, abstract, references, exhibits and supplements; keep the document class; build and inspect the output. Run `python3 skills/econ-writing/scripts/manuscript_check.py submission MANIFEST.json` to check the submission files, references, anonymity, replication checksums, metadata and journal limits. Save the JSON report with the submission.
 - **Referee comments:** retrieve all comments together; locate each comment's question and premise in the manuscript, equations, exhibits and results; repair shared premises once, at their source; update dependent passages, then the abstract, introduction and conclusion. For a versioned run, use the comment ledger above to retain the original and identify each resolution's target version. The response states for each comment the answer, the change made, the evidence or reasoning, and the exact location ([claim coverage and re-review](result-artifacts.md#claims-coverage-and-requested-re-review)).
 
 ### Final checks of a versioned manuscript

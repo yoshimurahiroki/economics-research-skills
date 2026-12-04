@@ -161,7 +161,9 @@
         "C-CH-23",
         "C-OBJ-TRUE-INCIDENCE"
       ],
-      "contract_ids": [],
+      "contract_ids": [
+        "MC-cost-benefit"
+      ],
       "domain": "公共",
       "file": "chapters/23-public-economics.md",
       "id": "PUBLIC-05",

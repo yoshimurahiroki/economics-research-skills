@@ -1,5 +1,5 @@
 {
-  "catalog_sha256": "98ba2f22db4a5b58a95d89491f1fcab9b0ae57533f280fbe35ee61b01912cfe7",
+  "catalog_sha256": "0b6d5be88ba8583b721a5a2188759402f02b94f3643e005d0d13caa433e8102a",
   "chapters": {
     "chapters/01-mathematics.md": "5c6541798f2c8ab48fd610cf62cbd2e88b68c1ef86547899b38111c5ad015470",
     "chapters/02-probability-statistics.md": "17e3dc9d8dfab1ec5e8b0ac7497e576303e944655dacdc1a4afe8b0185e71a83",
@@ -23,7 +23,7 @@
     "chapters/20-asset-pricing.md": "56c00931924e1322685a414d8fd446a516304344d6ec26808f37f0e07b404a88",
     "chapters/21-corporate-banking.md": "7ba79f8d4545958904adeac3e46f1f6eaa82ddb8bdebfa44fcb17af7c6c26089",
     "chapters/22-labor-demography.md": "f2807b72fda3329e8498f9838ae1a5194d86bcb88a4c234f112e6ee5f14fc14c",
-    "chapters/23-public-economics.md": "450b4dfda34ecb1eb98ca845326a9ecf63a881af4f48d7e50d68610b1a76e463",
+    "chapters/23-public-economics.md": "ee5f9747187ce70aa7213d5d07438483b12ebe93631da0e2e885d2482e6e9baa",
     "chapters/24-spatial-housing-transport.md": "3862d9f7e81478e62768a7e7801e0e7d64ae6379b37a68ece8977b7b21cb3fcd",
     "chapters/25-trade-globalization.md": "8efdc781de2e14a16d65447abca8e1c4840f3ba8dbd69c6c98bc39312c738e44",
     "chapters/26-health-education.md": "b146c0e7aaed4ec5ade4f73864f79f972b7ca9475222923199bd9e14a2fa56ca",
@@ -32,13 +32,13 @@
     "chapters/29-political-law-institutions.md": "fbaa2413bd386c82feacf5682610ab792e775bea43af2a122b9f6f3bacbbc400",
     "chapters/30-innovation-history-marketing.md": "b90101c8c168f39c4cd1574a7668cca785556fae6920f7606579d9e633acaece",
     "chapters/31-forecasting-decisions.md": "b51721b8dc54d2f7ab0514db9a96af7ee93db273c41ac2367c1faecb56b96ffe",
-    "chapters/32-welfare-policy.md": "5e7f13f8b6bd855a5dad3de91dad03ea165820ae2a30c6b49d1d666331ccb870",
+    "chapters/32-welfare-policy.md": "bba4ae2db4186e66b424e3625702e6c0925244ea04c22f8c6d8f343d87880420",
     "chapters/33-numerical-simulation.md": "b78141f7f17f9176938267e0c2e37771deed67fde53a8999f067a0fda089ea38",
     "chapters/34-integrated-cases.md": "53d87985b3810438870f3cfd83576d02b0601a4c20675007d3d2a730a8aa4712",
     "chapters/35-measurement-aggregation.md": "1773b199eae77693c90b6469485e1323791cd66d439a8efe9ebe708f6b9501c5",
     "chapters/36-problem-formulation.md": "e0880c518d6e9a91f28ddd0b285068917bb2ae9ee2b4cc4cb69a1347aede1254"
   },
-  "domain_listing_sha256": "6cd6e0ee77fc9abe4ca3f16befe1741185d5569f574cc84254e315c4b025ccbc",
+  "domain_listing_sha256": "f975fcefd2da508e13e4b404002e25ace08cb3a5afbff19c6529e45ec1e932c7",
   "domains": {
     "ゲーム": {
       "count": 9,
@@ -68,7 +68,7 @@
     "公共": {
       "count": 6,
       "path": "domains/06.json",
-      "sha256": "0d3c780069b7c3c83db6e7ff4a6c1d582e2545414dd8781c48c69fb8003b6cdf"
+      "sha256": "ea2a37c548ba6151565ff3d6a9d9f15a0522914c7b4070c800b342eef2e3670e"
     },
     "分野横断例題": {
       "count": 5,
@@ -93,7 +93,7 @@
     "厚生政策": {
       "count": 7,
       "path": "domains/11.json",
-      "sha256": "25ca1ce5b4f5982ef4ba7f8b46d947c71a609885a6111694d94e4c5877a6d14f"
+      "sha256": "23a4cc74e93d06fe7db3e76f898c4ad5af3988815010dca1cc29ec0022112dfd"
     },
     "問題定式化": {
       "count": 30,
@@ -972,7 +972,7 @@
     },
     "model-contracts.json": {
       "path": "model-contracts.json",
-      "sha256": "239ae33993c194c7f611ed77895ccae1f99bb8f37899860d0a6e9cfc408d1704"
+      "sha256": "d90f574c78071b893bfd5debf302ec2dda70fdaf4d3ee0fa42dabad73e98ab1e"
     },
     "relations.json": {
       "path": "relations.json",
@@ -2431,7 +2431,7 @@
       "chapter": "chapters/23-public-economics.md",
       "domain": "公共",
       "path": "units/PUBLIC-05.md",
-      "sha256": "7f47d5fae04e989c5f67aa4c13763eca43cf80dbfec0650eb03d9344689749e3"
+      "sha256": "2d49cd015fdf39614b75f9bdb1f0f11ecd995e145301d63a8e232c8ba474a0f3"
     },
     "PUBLIC-06": {
       "chapter": "chapters/23-public-economics.md",
@@ -2665,7 +2665,7 @@
       "chapter": "chapters/32-welfare-policy.md",
       "domain": "厚生政策",
       "path": "units/WELFARE-02.md",
-      "sha256": "ef2f43aca4fa79ffa662fc2bf1cd21f10dbe61df1ba14404aff2329152bb64fa"
+      "sha256": "9c01dee11636e23548861d6ca06ec5de1bd9c0ed8fb7d9fc18ebd5758e8bc59c"
     },
     "WELFARE-03": {
       "chapter": "chapters/32-welfare-policy.md",
@@ -2677,7 +2677,7 @@
       "chapter": "chapters/32-welfare-policy.md",
       "domain": "厚生政策",
       "path": "units/WELFARE-04.md",
-      "sha256": "8fef9feb9214a52e4521f14f74742f76f4343f864f6cdb917a92a8c5d495f8c7"
+      "sha256": "13eee1df57d5d35b46518fc32e33cbc1052a3ad2f583159f447068b9021c4e26"
     },
     "WELFARE-05": {
       "chapter": "chapters/32-welfare-policy.md",

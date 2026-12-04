@@ -50,7 +50,9 @@
         "C-WELFARE-02",
         "C-CH-32"
       ],
-      "contract_ids": [],
+      "contract_ids": [
+        "MC-cost-benefit"
+      ],
       "domain": "厚生政策",
       "file": "chapters/32-welfare-policy.md",
       "id": "WELFARE-02",
@@ -124,7 +126,9 @@
         "C-CH-32",
         "C-TERM-MVPF"
       ],
-      "contract_ids": [],
+      "contract_ids": [
+        "MC-cost-benefit"
+      ],
       "domain": "厚生政策",
       "file": "chapters/32-welfare-policy.md",
       "id": "WELFARE-04",

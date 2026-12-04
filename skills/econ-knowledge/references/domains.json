@@ -28,7 +28,7 @@
     {
       "domain": "公共",
       "path": "domains/06.json",
-      "sha256": "0d3c780069b7c3c83db6e7ff4a6c1d582e2545414dd8781c48c69fb8003b6cdf"
+      "sha256": "ea2a37c548ba6151565ff3d6a9d9f15a0522914c7b4070c800b342eef2e3670e"
     },
     {
       "domain": "分野横断例題",
@@ -53,7 +53,7 @@
     {
       "domain": "厚生政策",
       "path": "domains/11.json",
-      "sha256": "25ca1ce5b4f5982ef4ba7f8b46d947c71a609885a6111694d94e4c5877a6d14f"
+      "sha256": "23a4cc74e93d06fe7db3e76f898c4ad5af3988815010dca1cc29ec0022112dfd"
     },
     {
       "domain": "問題定式化",

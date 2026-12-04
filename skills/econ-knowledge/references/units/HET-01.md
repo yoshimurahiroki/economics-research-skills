@@ -28,7 +28,7 @@ HARKの[公式ノートブック](https://github.com/econ-ark/HARK/blob/4c285e86
 
 ### 家計の問題とHARKの実行契約
 
-モデルを選ぶ基準は価格、所得、選択集合と集計対象である。価格と所得が予見可能で選択変数が消費と貯蓄の家計には`PerfForesightConsumerType`、恒久・一時所得ショックと借入制約を持つ家計には`IndShockConsumerType`を使う。両クラスの[HARK 0.17.2の正本](https://github.com/econ-ark/HARK/blob/269085077b84cb50feb49d0cd54bbf4da5fa3199/HARK/ConsumptionSaving/ConsIndShockModel.py)に従って効用の曲率と割引、金利を指定し、生存と成長の過程、借入下限を設定する。後者にはショックの同時支持と質量を与え、積分点と資産格子も指定する。有限寿命では`cycles=1`と`T_cycle`、定常的な無限期間では`cycles=0`を指定し、有限寿命の終端で全資源を消費する条件を研究仕様へ対応させる。
+モデルを選ぶ基準は価格、所得、選択集合と集計対象である。価格と所得が予見可能で選択変数が消費と貯蓄の家計には`PerfForesightConsumerType`、恒久・一時所得ショックと借入制約を持つ家計には`IndShockConsumerType`を使う。両クラスの[HARK 0.17.2のソースコード](https://github.com/econ-ark/HARK/blob/269085077b84cb50feb49d0cd54bbf4da5fa3199/HARK/ConsumptionSaving/ConsIndShockModel.py)に従って効用の曲率と割引、金利を指定し、生存と成長の過程、借入下限を設定する。後者にはショックの同時支持と質量を与え、積分点と資産格子も指定する。有限寿命では`cycles=1`と`T_cycle`、定常的な無限期間では`cycles=0`を指定し、有限寿命の終端で全資源を消費する条件を研究仕様へ対応させる。
 
 `solve()`は消費者オブジェクトの`solution`を更新する。有限寿命では`T_cycle+1`個の解を持ち、対象年齢の`cFunc`をその年齢の正規化資源で評価する。値を使う`IndShockConsumerType`には`vFuncBool=True`を指定し、`vFunc`の正規化を効用集計と揃える。模擬では`AgentCount`、`T_sim`、`seed`、`track_vars`、初期資産・恒久所得分布を固定し、`initialize_sim()`の後に`simulate()`を呼ぶ。所得・資産の水準分布を比較する研究では、同じ個体の正規化量と恒久所得を掛けてから人口加重する。
 

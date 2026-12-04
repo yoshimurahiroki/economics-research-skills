@@ -5455,6 +5455,46 @@
       "academic_context": "lexical",
       "pattern": "(?:主張|論証|分析|議論|結果|研究|資料|論文)の(?:背骨|鎖)|(?:主の仕様|結論の枝[Ａ-ＺA-Z])",
       "advice": "主張・推定仕様・選択肢の実際の意味を述べる。数式の解の枝や定義済みの分類は保持する。"
+    },
+    {
+      "id": "ja-ai-vocabulary-seihon",
+      "language": "ja",
+      "action": "flag",
+      "category": "ai_slop",
+      "pattern": "(?<!判決の)(?<!判決)正本(?!・?謄本)",
+      "advice": "「正本」は分野の語に置き換える（現行の版，最新版，採用した表，原本）．"
+    },
+    {
+      "id": "ja-no-split-compound",
+      "language": "ja",
+      "action": "flag",
+      "category": "ai_slop",
+      "pattern": "回帰のテスト|単体のテスト|結合のテスト|正常の終了|異常の終了|完全なケース|実行の時間",
+      "advice": "定着した複合語は「の」で分けずに書く（回帰テスト，単体テスト，正常終了，異常終了，完全ケース，実行時間）．"
+    },
+    {
+      "id": "ja-vague-run-verb",
+      "language": "ja",
+      "action": "flag",
+      "category": "vagueness",
+      "pattern": "(?:テスト|検査|コード|スクリプト|script|ジョブ|票|パイプライン|推定|分析|系列|待ち行列|キュー|queue)(?:を|に)[^。．！？\\n]{0,10}?(?:回(?:す|し|さ|せ|る)|流(?:す|し|さ|せ|れ))",
+      "advice": "操作を名指す動詞にする（実行する，走らせる → 実行する，委任する，推定する）．"
+    },
+    {
+      "id": "en-vague-move-outcome",
+      "language": "en",
+      "action": "flag",
+      "category": "vagueness",
+      "pattern": "\\bmov(?:e|es|ed|ing)\\s+(?:the\\s+)?(?:opioid\\s+)?(?:prescribing|outcomes?|behaviou?r|decisions?|estimates?|effects?)\\b(?![^.!?\\n]{0,40}\\b(?:toward|towards|away|up|down|by|from|to)\\b)",
+      "advice": "Name the direction and size of the change (raised, lowered, by how much) in place of 'moved'."
+    },
+    {
+      "id": "en-one-thing-that",
+      "language": "en",
+      "action": "flag",
+      "category": "ai_slop",
+      "pattern": "\\b[Tt]he\\s+(?:one|single)\\s+thing\\s+that\\b",
+      "advice": "Name the change itself as the subject: 'The standard of intent changes; the sample stays fixed.'"
     }
   ],
   "version": "3.0",

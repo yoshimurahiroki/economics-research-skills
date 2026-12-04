@@ -19,7 +19,7 @@
     "chapters/16-competition-platforms.md": "3e834560d972bbe99f9338b7dd8ac0aeac36f8655a084bb234bb467c1243cd56",
     "chapters/17-growth-macro.md": "707cebf05e497108f6956d1032a60158286329431b9abaf424519cc91ef75b28",
     "chapters/18-monetary-open-macro.md": "632e86c97edeccd5f16667ba623d28c2ce4db74601a0029c60092b932b100488",
-    "chapters/19-heterogeneous-macro.md": "2ed2f9763fd8c053c77e03f49027fd1a1dd253581123bda12327060c89bcb5d5",
+    "chapters/19-heterogeneous-macro.md": "acab989dfca9dacd0c8dd8c47b664af43758e9fd552f0c1096d49f375560ac1f",
     "chapters/20-asset-pricing.md": "56c00931924e1322685a414d8fd446a516304344d6ec26808f37f0e07b404a88",
     "chapters/21-corporate-banking.md": "7ba79f8d4545958904adeac3e46f1f6eaa82ddb8bdebfa44fcb17af7c6c26089",
     "chapters/22-labor-demography.md": "f2807b72fda3329e8498f9838ae1a5194d86bcb88a4c234f112e6ee5f14fc14c",
@@ -1849,7 +1849,7 @@
       "chapter": "chapters/19-heterogeneous-macro.md",
       "domain": "異質マクロ",
       "path": "units/HET-01.md",
-      "sha256": "bcf60ca987ef1e7f212d1ab738195d410ced4ab346cd892a7b1a12dec574e225"
+      "sha256": "13901f8c0d1a731f5f8f557c4f0f5fea26aaa41e4220a43709b6a052a45a6e0e"
     },
     "HET-02": {
       "chapter": "chapters/19-heterogeneous-macro.md",

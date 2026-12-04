@@ -66,6 +66,65 @@ def codes(problems):
     return {p.get('rule') or p['code'] for p in problems}
 
 
+def run_conduct(root, *args):
+    return subprocess.run([sys.executable, str(HERE / 'conduct.py'), 'run', *args], cwd=root, capture_output=True, text=True)
+
+
+def receipt_fixes():
+    state = {'dependencies': ['job'], 'start': 1}
+    row = lambda start, end, code, command='job': {'command': command, 'start': start, 'end': end, 'exit': code}
+    assert conduct.failed_dependency(state, {'a': row(1, 2, 1), 'b': row(3, 4, 0)}) is False
+    assert conduct.failed_dependency(state, {'a': row(3, 4, 0), 'b': row(1, 2, 1)}) is False
+    assert conduct.failed_dependency(state, {'a': row(1, 2, 0), 'b': row(3, 4, 1)}) is True
+    assert conduct.failed_dependency(state, {'a': row(1, 2, 1, 'other'), 'b': row(3, 4, 0, 'other2')}) is False
+    assert conduct.failed_dependency(state, {'a': row(1, 2, 1), 'b': row(3, 4, 0, 'other')}) is True
+
+    root, _ = repo()
+    missing = Path(os.environ['PLUGIN_DATA']) / 'never-written.txt'
+    done = run_conduct(root, '--output', str(missing), '--', 'true')
+    assert done.returncode != 0 and str(missing) in done.stderr and 'exit 1' in done.stdout, (done.stdout, done.stderr)
+    rows = conduct.receipts(root)
+    assert rows[done.stdout.split()[0].removeprefix('run:')]['exit'] == 1
+    present = Path(os.environ['PLUGIN_DATA']) / 'written.txt'
+    done = run_conduct(root, '--output', str(present), '--', sys.executable, '-c',
+                       'import sys; open(sys.argv[1], "w").write("1")', str(present))
+    assert done.returncode == 0, done.stderr
+
+    # A step with declared inputs is reused only while the inputs keep their content.
+    target = Path(os.environ['PLUGIN_DATA']) / 'step-result.txt'
+    argv = ('--step', 'fix3:step', '--input', 'src/build.py', '--output', str(target), '--', sys.executable, '-c',
+            'import sys; open(sys.argv[1], "w").write("x")', str(target))
+    first = run_conduct(root, *argv)
+    assert first.returncode == 0 and 'reused' not in first.stdout, first
+    again = run_conduct(root, *argv)
+    assert 'reused' in again.stdout and again.stdout.split()[0] == first.stdout.split()[0], again.stdout
+    (root / 'src/build.py').write_text('print(3)\n')
+    changed = run_conduct(root, *argv)
+    assert changed.returncode == 0 and 'reused' not in changed.stdout, changed.stdout
+    sh(root, 'git', 'restore', 'src/build.py')
+    unreadable = run_conduct(root, '--step', 'fix3:step', '--input', 'src/absent.py', '--output', str(target), '--',
+                             sys.executable, '-c', 'import sys; open(sys.argv[1], "w").write("x")', str(target))
+    assert 'reused' not in unreadable.stdout, unreadable.stdout
+
+    # A failed git status is an explicit failure, not an empty change set, and it is not cached.
+    real = conduct.git
+    conduct.git = lambda directory, *args: (1, '') if args[:1] == ('status',) else real(directory, *args)
+    try:
+        failed = conduct.repository_state(root)
+        assert conduct.repository_error(failed) and 'git status failed' in conduct.repository_error(failed)
+        assert failed[3] == {} and conduct.snapshot(root).get('unavailable')
+        prior = {'snapshot': {'head': 'x', 'paths': {'a.txt': [[], 'd']}}}
+        assert conduct.turn_changes(prior, failed) == (set(), set())
+        stopped = conduct.stop('作業を終えました。', root, {'snapshot': {}})
+        assert 'REPOSITORY_STATE_UNAVAILABLE' in json.dumps(stopped, ensure_ascii=False), stopped
+    finally:
+        conduct.git = real
+    ok = conduct.repository_state(root)
+    assert conduct.repository_error(ok) is None and ok[0] and ok[2]
+    assert 'a.txt' in conduct.turn_changes({'snapshot': {'head': ok[2], 'paths': {'a.txt': [[], 'd']}}}, ok)[0]
+    print('receipt fixes: latest receipt per command, missing outputs, input fingerprint, git status failure')
+
+
 def main():
     os.environ['PLUGIN_DATA'] = tempfile.mkdtemp()
     root, head = repo()
@@ -497,6 +556,7 @@ A群は13人、B群は10人であり、B群を基準とした相対差は30%で�
     assert conduct.brief_stop('終えます。', work, capped) is None
     assert conduct.brief_stop('対応できません。', work, {'original_prompt': '質問です。'}) is None
     print('brief gate: refusal and non-execution blocked until the Return report is written')
+    receipt_fixes()
     print('conduct tests passed')
 
 

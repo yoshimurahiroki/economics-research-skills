@@ -1242,10 +1242,11 @@ def structure_diagnostics(value):
                 path = (value.get('import_record') or {}).get('path', 'manuscript.md')
                 view = _source_view(text, path)
                 actual = _footnote_refs(view, 0, len(text))
-            if declared is not None and actual and declared != actual:
+            # The text decides: a reference deleted from the text leaves its note unreferenced.
+            if declared is not None and declared != actual:
                 diagnostics.append({'code': 'footnote-reference-mismatch', 'unit_id': uid,
                                     'declared': declared, 'observed': actual})
-            for label in (actual if actual else declared or []):
+            for label in actual:
                 refs.setdefault(label, []).append((position, uid))
     for label, occurrences in refs.items():
         if label not in labels:

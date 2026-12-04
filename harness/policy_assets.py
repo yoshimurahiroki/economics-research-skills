@@ -517,27 +517,6 @@ def section_ranges(routes, resource_id, text, resolver, section_ids=None, cache=
     return result
 
 
-def kernel_context(root, manifest):
-    """Supplies the exact common bodies and their identities for native delivery."""
-    root = Path(root)
-    assets = {key: regular_bytes(root / manifest['assets'][key]['path'])
-              for key in (*REGISTRY_KEYS.values(), 'route_registry')}
-    resolver, routes = _routes(assets)
-    bodies, hashes = {}, {}
-    for resource, section in (('core', 'all'), ('prose', 'common-output')):
-        record = manifest['assets'][resource_key(resource)]
-        raw = regular_bytes(root / record['path'])
-        if digest(raw) != record['sha256']:
-            raise ValueError('kernel source changed: ' + resource)
-        source = raw.decode('utf-8')
-        start, end = section_ranges(routes, resource, source, resolver, {section})[section]
-        bodies[resource] = source[start:end]
-        hashes[resource] = digest(bodies[resource].encode('utf-8'))
-    text = ('[Kernel core=' + hashes['core'] + ' prose-common=' + hashes['prose'] + ']\n' +
-            bodies['core'] + '\n' + bodies['prose'])
-    return text, digest(text.encode('utf-8'))
-
-
 def final_form_card(root, manifest):
     record = manifest['assets']['prose']
     raw = regular_bytes(Path(root) / record['path'])

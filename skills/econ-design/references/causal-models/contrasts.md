@@ -11,7 +11,7 @@ Use for quantile treatment effects, distributional DiD (quantile DiD, changes in
 - `quantile_did` calls `qte::qdid`; `changes_in_changes` calls `qte::cic`.
 - Both request `gt_type="qtt"`.
 - Quantile DID requires parallel trends in the untreated marginal quantiles at the adopted ranks, no anticipation and stable comparison populations.
-- Changes in changes uses an outcome transformation strictly increasing in the latent rank and a time-invariant latent-rank distribution within each group.
+- Changes in changes uses an untreated outcome Y(0)=h_t(U), with a common transformation h_t across groups, strictly increasing in U, and a time-invariant distribution of U within each group.
 - The observed common-support condition determines where the counterfactual distribution is identified.
 - Conditional implementations use the official native covariate adjustment before forming the marginal target.
 - Choose the distributional identification design from its own conditions in addition to mean parallel trends.
@@ -67,6 +67,7 @@ Use for quantile treatment effects, distributional DiD (quantile DiD, changes in
 - The original estimation sample is the default evaluation population.
 - An alternative population supplies both `options.evaluation_data` (CSV) and `evaluation_id`; its IDs are nonmissing, unique and retained in input order.
 - `population`, `period`, `estimand` and `unit` describe this evaluation target.
+- Interpret predictions, slopes and comparisons as fitted-model quantities. For a causal contrast, establish identification of the intervention and applicability to the evaluation population and its covariate support.
 - `options.args` contains the selected function's native arguments; `model` and `newdata` are bound by the saved source and evaluation specification.
 - `source_model` records the original engine, versions, native-fit hash, sample and adopted specification.
 - Diagnostics retain the estimation and evaluation IDs, weights and counts separately.

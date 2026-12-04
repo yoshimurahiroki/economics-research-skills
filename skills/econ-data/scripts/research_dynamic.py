@@ -18,7 +18,7 @@ import tempfile
 import numpy as np
 import scipy
 from scipy.optimize import minimize, minimize_scalar, root
-from scipy.special import expit, logsumexp, softmax
+from scipy.special import expit, logsumexp, softmax, xlogy
 from scipy.linalg import expm
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -1077,7 +1077,7 @@ def discrete_policy_value(policies, beta, profit, competition, entry_cost):
                                            - entry_cost * action[i] * (1-state[i]))
         for i in range(2):
             q = p[i, sidx]
-            payoff[i, sidx] -= q*np.log(q) + (1-q)*np.log1p(-q)
+            payoff[i, sidx] -= xlogy(q, q) + xlogy(1-q, 1-q)
     value = np.array([np.linalg.solve(np.eye(4)-beta*transition, payoff[i]) for i in range(2)])
     return value, transition
 
@@ -1513,17 +1513,20 @@ def fit_observed_adoption(rows, transition, beta, heterogeneity, weights, price_
     coefficients, _, rank, _ = np.linalg.lstsq(design, inversion.x, rcond=None)
     if rank != 2:
         raise ArithmeticError('dynamic price slope is not identified by price variation')
-    fitted = predicted(design@coefficients)
+    # Hold the state-specific unobserved quality xi fixed (BLP convention): the baseline reproduces the observed shares.
+    xi = inversion.x-design@coefficients
+    fitted = predicted(inversion.x)
+    baseline_error = float(np.max(np.abs(fitted[0]-observed)))
     scenario_price = price+price_change
     if (scenario_price < 0).any():
         raise ValueError('changed prices must be nonnegative')
-    changed_delta = coefficients[0]+coefficients[1]*scenario_price
+    changed_delta = inversion.x+coefficients[1]*price_change
     changed = dynamic_adoption(changed_delta, scenario_price, heterogeneity, weights, beta, transition)
     return {'observed_shares': observed.tolist(), 'observed_counts': rows[:, 2].astype(int).tolist(),
             'cohort_sizes': rows[:, 3].astype(int).tolist(), 'prices': price.tolist(),
             'mean_utility': inversion.x.tolist(), 'linear_coefficients': coefficients.tolist(),
-            'linear_residuals': (inversion.x-design@coefficients).tolist(), 'linear_design_rank': int(rank),
-            'inversion_residual': inversion_error,
+            'linear_residuals': xi.tolist(), 'linear_design_rank': int(rank),
+            'inversion_residual': inversion_error, 'baseline_share_max_abs_error': baseline_error,
             'baseline': {'shares': fitted[0].tolist(), 'values': fitted[1].tolist(), 'policy': fitted[2].tolist(),
                          'bellman_residual': fitted[3]},
             'scenario': {'prices': scenario_price.tolist(), 'shares': changed[0].tolist(), 'values': changed[1].tolist(),

@@ -178,6 +178,24 @@ class CorpusIndexTest(unittest.TestCase):
             hit, = index.search(['obsoleteword'], include_retained=True)
         self.assertEqual((hit['status'], hit['evidence_allowed']), ('unavailable', False))
 
+    def test_current_alias_represents_a_text_shared_with_a_retained_alias(self):
+        body = b'The sharedword estimate appears in both registered versions.'
+        old, new = self.original('a-old.txt', body), self.original('b-new.txt', body)
+        config = {'corpus_index': {'path': 'index.sqlite', 'files': [
+            {'path': str(old), 'research_id': 'a-old'}, {'path': str(new), 'research_id': 'b-new'}]}}
+        sys.path.insert(0, str(PACKAGE / 'harness'))
+        import research_curation as curation
+        curation.build_corpus_index(self.root, config)
+        config['corpus_index']['files'] = config['corpus_index']['files'][1:]
+        curation.build_corpus_index(self.root, config)
+        hit, = curation.search_corpus_index(self.root, config, ['sharedword'], include_retained=True)['matches']
+        by_status = {s['status']: s for s in hit['sources']}
+        self.assertEqual(set(by_status), {'current', 'retained'})
+        self.assertEqual((hit['status'], hit['evidence_allowed']), ('current', True))
+        self.assertEqual((hit['document_id'], hit['raw_sha256']),
+                         (by_status['current']['document_id'], by_status['current']['raw_sha256']))
+        self.assertEqual(hit['sources'][0]['status'], 'current')
+
     def test_removed_changed_and_missing_originals_leave_the_current_hits(self):
         sys.path.insert(0, str(PACKAGE / 'harness'))
         import research_curation as curation

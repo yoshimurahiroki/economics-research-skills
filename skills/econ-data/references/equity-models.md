@@ -391,7 +391,7 @@ Given available cash \(w\), investment \(I\), present value of future returns \(
 
 - Relate required cash to payroll and purchases, fluctuations in working capital, collateral, regulation and contractual restrictions.
 - Treat required cash as operating capital and add distributable excess cash when calculating equity value.
-- Use cash balances after implementing the investment plan for equity value. Reflect cash spent on growth in the balance.
+- Add surplus cash at the valuation date to operating value at that date. Place future growth investment in forecast FCFF and financing cash flows at the dates it occurs. For a valuation immediately after a date-zero investment, use the post-investment balance and start future FCFF after that outlay.
 - Calculate total firm NPV and existing shareholder NPV separately when investment transfers value to creditors.
 
 ### Economic channels of interest rates
@@ -432,6 +432,8 @@ For a constant target debt policy with usable tax deductions, discount FCFF at t
 V^{APV}=PV(FCFF;r_U)
  +PV(TaxShield;r_{TS})-PV(FinancingCost;r_{FC})
 \]
+
+Add the present value of expected financial-distress and financing-induced agency costs in FinancingCost to the extent that they are outside forecast operating cash flows; reflect changes in these costs and tax shields when debt policy changes.
 
 
 - For `method: apv`, align `financing` with operating forecast years. Pass `interest_expense`, `tax_rate` or explicit `tax_shield`, `financing_cost` and row `discount_rate`.
@@ -519,6 +521,7 @@ W_0(n)=C_0(n)+
 
 - Maximize over \(n\) satisfying budget \(C_0(n)\ge0\), lot size and position limits.
 - This is equivalent to comparing after-tax terminal wealth when interim distributions earn the alternative return.
+- For random payoffs, this NPV criterion corresponds to linear utility of discounted wealth under the stated alternative return. With risk preferences or loss constraints, add existing portfolio exposures and maximize the adopted expected utility or constrained wealth objective over the same feasible share counts.
 - Record the respective cost bases for existing and new shares and the tax dates for current and future sales.
 - Apply the specified tax and fee rules for gains, losses and transaction charges.
 

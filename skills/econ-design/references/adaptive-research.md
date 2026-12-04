@@ -40,6 +40,7 @@
 - For adaptive execution the identity has exactly `estimand`, `population`, `sample`, `evaluator` and `partition`.
 - The evaluation protocol records the seed, the exact model and objective, `partitions` mapping `train`, `validation` and `holdout` to nonempty lists of root-relative files, and `partition_membership` mapping those roles to distinct nonempty lists of observation IDs.
 - Paths and observation IDs are mutually disjoint across roles.
+- Partition at the independent unit of the prediction or evaluation target. Keep dependent units together for transfer across groups and respect chronological order for forecasts; fit preprocessing and tuning on the training partition.
 - Evaluators must return the actual IDs they used as `partition_membership`, with exactly the `train` and `validation` roles in candidate results.
 - They must also outputs the unchanged `identity`, `protocol`, parameter values and the named finite score.
 - The final evaluation reports its actual held-out IDs.

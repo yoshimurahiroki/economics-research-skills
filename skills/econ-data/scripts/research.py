@@ -48,6 +48,19 @@ def _ols_options(groups):
                                                  "df_correction": True}, "use_t": True}
 
 
+_FILTER_OPS = ("eq", "ne", "lt", "le", "gt", "ge", "in")
+
+
+def validate_filters(filters):
+    """Check the filter list shape shared by every estimation branch."""
+    if not isinstance(filters, list):
+        raise TypeError("filters must be a list")
+    for f in filters:
+        if (not isinstance(f, dict) or set(f) != {"column", "op", "value"}
+                or not isinstance(f["column"], str) or f["op"] not in _FILTER_OPS):
+            raise ValueError("each filter needs column, op (eq/ne/lt/le/gt/ge/in), and value")
+
+
 def analysis_sample(data, filters, columns, sample_columns):
     eligible = pd.Series(True, index=data.index)
     operators = {"eq": "eq", "ne": "ne", "lt": "lt", "le": "le", "gt": "gt", "ge": "ge"}
@@ -60,7 +73,9 @@ def analysis_sample(data, filters, columns, sample_columns):
         else:
             matched = getattr(s, operators[f["op"]])(f["value"])
         eligible &= matched.fillna(False) & s.notna()
-    numeric = data[columns].apply(pd.to_numeric, errors="raise").astype(float)
+    # Only rows that pass the filters are converted; cells in excluded rows may hold anything.
+    numeric = (data.loc[eligible, columns].apply(pd.to_numeric, errors="raise")
+               .astype(float).reindex(data.index))
     complete = pd.Series(np.isfinite(numeric.to_numpy(dtype=float)).all(axis=1), index=data.index)
     for column in set(sample_columns) - set(columns):
         values = data[column]
@@ -68,8 +83,8 @@ def analysis_sample(data, filters, columns, sample_columns):
         present = values.notna() & labels.ne("").fillna(False)
         parsed = pd.to_numeric(values.where(present), errors="coerce")
         # Purely numeric fields must also be finite; categorical labels need
-        # only be present. This does not encode them as model regressors.
-        if parsed[present].notna().all():
+        # only be present. The type is judged on rows that pass the filters.
+        if parsed[present & eligible].notna().all():
             complete &= present & pd.Series(np.isfinite(parsed.to_numpy(dtype=float)), index=data.index)
         else:
             complete &= present
@@ -129,12 +144,7 @@ def estimate(spec, *, spec_path):
         path = spec_path.parent / path
     path = path.resolve()
     filters = spec.get("filters", [])
-    if not isinstance(filters, list):
-        raise TypeError("filters must be a list")
-    for f in filters:
-        if (not isinstance(f, dict) or set(f) != {"column", "op", "value"}
-                or not isinstance(f["column"], str) or f["op"] not in ("eq", "ne", "lt", "le", "gt", "ge", "in")):
-            raise ValueError("each filter needs column, op (eq/ne/lt/le/gt/ge/in), and value")
+    validate_filters(filters)
     # Model columns are numeric. Additional complete-case fields can be labels.
     columns = list(dict.fromkeys([spec["outcome"], *design]))
     required_columns = [spec["id"], *columns, *sample_columns]
@@ -328,12 +338,7 @@ def estimate_dml(spec, *, spec_path):
     path = (path if path.is_absolute() else spec_path.parent / path).resolve()
     required = list(dict.fromkeys(roles + sample_columns))
     filters = spec.get("filters", [])
-    if not isinstance(filters, list):
-        raise TypeError("filters must be a list")
-    for f in filters:
-        if (not isinstance(f, dict) or set(f) != {"column", "op", "value"} or
-                not isinstance(f["column"], str) or f["op"] not in ("eq", "ne", "lt", "le", "gt", "ge", "in")):
-            raise ValueError("filter requires a column, supported op, and value")
+    validate_filters(filters)
     data = research_data.read_frame(path,
         columns=list(dict.fromkeys(required + [f["column"] for f in filters])),
         string_columns=[spec["id"]])

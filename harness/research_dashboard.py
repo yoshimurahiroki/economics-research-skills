@@ -407,9 +407,9 @@ def supersede(root, gallery, old, new):
         _, registry = p6.gallery_registry(root, path)
         require(old in registry['records'] and new in registry['records'] and old != new,
                 'supersede needs two different saved results')
-        require(current_result({**registry, 'superseded': {**registry.get('superseded', {}), old: new}}, new) == new,
-                'superseded results form a cycle')
-        registry.setdefault('superseded', {})[old] = new
+        candidate = {**registry.get('superseded', {}), old: new}
+        p6.validate_superseded({**registry, 'superseded': candidate})
+        registry['superseded'] = candidate
         p6.save_registry(path, registry)
     return {'superseded': old, 'by': new}
 

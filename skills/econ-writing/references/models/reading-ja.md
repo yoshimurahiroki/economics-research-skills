@@ -45,6 +45,8 @@ $$
 
 生年月日が1978年8月22日の境界の直前と直後にある受給者を比べる．1996年法は18歳を迎える時期で適用する審査手続を定めたため，生年月日の境界によって成人基準で再審査を受ける割合が変わる．
 
+境界で医学的再審査の確率は85.3ポイント，不利な審査による打ち切り確率は36ポイント上がる．潜在帰結の連続性，排除制約，単調性の下で，割当効果を0.36で割ると境界で制度によって打ち切られる者の平均効果を識別できる．
+
 ## 4. 結果
 
 <!-- ers-slot {"slot":"summary","primary_message_id":"summary","message_role":"answer","exhibit_ids":[],"quantities":[{"id":"charges_kept","role":"main"},{"id":"charges_removed","role":"main"},{"id":"incarceration_kept","role":"main"},{"id":"incarceration_removed","role":"main"},{"id":"men_incarceration_kept","role":"main"},{"id":"men_incarceration_removed","role":"main"},{"id":"women_incarceration_kept","role":"main"},{"id":"women_incarceration_removed","role":"main"},{"id":"illicit_income_charge_change","role":"main"},{"id":"steady_employment_change","role":"main"},{"id":"early_income_crime_gap","role":"main"},{"id":"late_income_crime_gap","role":"main"},{"id":"gross_saving","role":"main"},{"id":"ssi_saving","role":"main"},{"id":"medicaid_saving","role":"main"},{"id":"tax_gain","role":"main"},{"id":"enforcement_cost","role":"main"},{"id":"net_government_saving","role":"main"},{"id":"victim_cost","role":"main"},{"id":"social_loss","role":"main"},{"id":"mvpf","role":"main"},{"id":"mvpf_with_victims","role":"main"}],"supporting_slots":["results","interpretation","policy_implication"]} -->
@@ -60,6 +62,8 @@ $$
 | 男性 | 7.2% | 10.8% | +50% |
 | 女性 | 0.7% | 2.4% | +220% |
 
+IV推定値（標準誤差）は訴追件数0.464（0.249），所得目的0.380（0.105），その他0.098（0.205）．年間収監確率の効果は全体2.9（1.0）ポイント，男性3.6（1.5），女性1.6（0.7）．絶対尺度での男女差は2.0ポイントであり，差の区間は二つの推定値の共同共分散から求める．
+
 打ち切りは，所得目的の違法行為で訴追される確率を9.3%ポイント，最低賃金水準の安定就労に就く確率を4.4%ポイント高める．著者はこれを直接的所得効果と解釈し，若者は失ったSSI所得を，就労よりも犯罪で補う．
 
 所得目的の訴追に対する打ち切りの効果は，両群の受給率の差が縮小した後も持続した．1997–2001年から2007–2012年にかけて，SSI受給率の差は45%ポイントから14%ポイントへ縮むが，所得目的の訴追確率の差は3.6%ポイントから5.7%ポイントへ広がる．著者は持続の原因を大不況と経路依存に求めた．
@@ -72,4 +76,4 @@ $$
 
 <!-- ers-slot {"slot":"publication_verdict","primary_message_id":"publication_verdict","message_role":"judgment","exhibit_ids":[],"quantities":[],"supporting_slots":["design_evaluation"]} -->
 
-本論文は，福祉の経済学の定番の議論を，信頼できるデザインで覆す．福祉の犯罪抑止的な所得効果が就労抑制的な所得効果を上回ることを示し，不利な立場の若年成人へのあらゆる現金移転の評価を変える．識別の根拠は第1段階がほぼ完全な規則ベースの境界であり，データはSSA記録とCJARS記録を20年間にわたり初めて接続したものである．厚生計算（MVPF）は推定値を財政学上の結論に変える．持続性の結果は，先行研究に欠けていた動学的事実を加える．
+本論文は，福祉の経済学の定番の議論を，信頼できるデザインで覆す．福祉の犯罪抑止的な所得効果が就労抑制的な所得効果を上回ることを示し，不利な立場の若年成人へのあらゆる現金移転の評価を変える．識別の根拠は打ち切り確率が36ポイント上がる規則ベースの境界であり，データはSSA記録とCJARS記録を20年間にわたり初めて接続したものである．厚生計算（MVPF）は推定値を財政学上の結論に変える．持続性の結果は，先行研究に欠けていた動学的事実を加える．

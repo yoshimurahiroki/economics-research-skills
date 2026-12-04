@@ -62,6 +62,7 @@ Use for the StatsPAI-based extensions: DiD and synthetic-control variants, media
 - ASCM saves the native placebo-ATT standard deviation, rank p value and normal-reference interval.
 - `inference.type="none"` supplies `placebo=false`.
 - `args.ridge_lambda`, `progfunc`, `scm` and `fixedeff` select the ASCM outcome model and weighting rule; native augmented weights can be negative.
+- Augmentation corrects the weighted-control imbalance using an adopted untreated-outcome prediction model. Negative weights permit extrapolation; justify that prediction model and its applicability to the treated unit's pretreatment history.
 - The existing `synthetic_control` method fits donor weights on training outcomes with fixed V=1 and reports the raw gaps and the post-minus-validation mean gap contrast. Its HC1 fitted-weight inference concerns that scalar; a classic SCM placebo from StatsPAI uses a different estimator. At stage 6 use the same statistic and estimating procedure across assignments, with a justified assignment set and fit adjustment. See [SCM inference](did.md#inference). Source: Abadie (2021), pp. 396–397, 402–405.
 
 Sources: [LP-DiD implementation](https://github.com/brycewang-stanford/StatsPAI/blob/ddb3b45f2d3fc649ea794aa15f8989bb10f8e543/src/statspai/did/lp_did.py), [Bacon implementation](https://github.com/brycewang-stanford/StatsPAI/blob/ddb3b45f2d3fc649ea794aa15f8989bb10f8e543/src/statspai/did/bacon.py), [classic SCM](https://github.com/brycewang-stanford/StatsPAI/blob/ddb3b45f2d3fc649ea794aa15f8989bb10f8e543/src/statspai/synth/scm.py), [native placebo/LOO reports](https://github.com/brycewang-stanford/StatsPAI/blob/ddb3b45f2d3fc649ea794aa15f8989bb10f8e543/src/statspai/synth/_classic_report.py), and [ASCM](https://github.com/brycewang-stanford/StatsPAI/blob/ddb3b45f2d3fc649ea794aa15f8989bb10f8e543/src/statspai/synth/augsynth.py).
@@ -74,6 +75,7 @@ Sources: [LP-DiD implementation](https://github.com/brycewang-stanford/StatsPAI/
 - `interaction`, `mediator_model`, `outcome_model`, `treat_values`, `n_boot`, `seed` and `pvalue_method` retain their official meanings.
 - Optional `weights` binds sampling weights.
 - The result saves potential-outcome means and their covariance when returned; the proportion-mediated row has its own unit.
+- For potential mediator M(d) and outcome Y(d,m), define NDE=E[Y(1,M(0))−Y(0,M(0))] and NIE=E[Y(1,M(1))−Y(1,M(0))] for a common total-effect decomposition. CDE(m)=E[Y(1,m)−Y(0,m)]. A mediated share equals NIE/TE for TE≠0 and lies outside [0,1] when NIE and TE have opposite signs or |NIE|>|TE|.
 
 - The meta-learner binding takes binary 0/1 treatment.
 - `args.learner` selects `s`, `t`, `x`, `r` or `dr`.

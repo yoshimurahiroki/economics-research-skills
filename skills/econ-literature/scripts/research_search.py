@@ -167,8 +167,8 @@ def publication_details(metadata, as_of=None):
     if year is not None and year <= current.year:
         window = next(w['id'] for w in search_windows(current.isoformat())['windows']
                       if (w['start_year'] is None or year >= w['start_year']) and year <= w['end_year'])
-    formal = next((dates[k] for k in ('published_print', 'published', 'issued', 'published_online') if k in dates), None)
-    first = next((dates[k] for k in ('wp_first_release', 'first_release', 'posted') if k in dates), None)
+    formal = next((dates[k] for k in ('published_print', 'published', 'issued', 'published_online') if k in dated), None)
+    first = next((dates[k] for k in ('wp_first_release', 'first_release', 'posted') if k in dated), None)
     manuscript = next((dates[k] for k in ('latest_revision', 'revised', 'posted', 'published_online', 'published', 'issued')
                        if k in dated and dated[k] <= current), None)
     return {'status': status, 'dates': dates, 'selection_date': dates[chosen[0]] if chosen else None,
@@ -198,7 +198,7 @@ def venue_priority(metadata, plan, publication):
               for group, order in plan['groups'].items() for key in venue_ids if key in order]
     leading = any(row['leading'] for row in memberships) or any(
         key in field.get('leading_journals', []) for field in plan['fields'].values() for key in venue_ids)
-    series_names = names + ([metadata.get('publisher', '')] if publication['status'] == 'working_paper' else [])
+    series_names = names + ([metadata['publisher']] if publication['status'] == 'working_paper' and isinstance(metadata.get('publisher'), str) else [])
     series = next((row for row in plan['working_papers'] if any(name_key(name) in
                   {name_key(row['name']), *(name_key(x) for x in row['aliases'])} for name in series_names)), None)
     official = metadata.get('official_wp')
@@ -470,7 +470,7 @@ def search_paged(owner, queries, directory, per_page=20, pages=2, *, as_of=None,
         stable = len(set(totals)) <= 1
         coverage.append({'query':query, 'query_index':qi+1, 'pages_retrieved':len(successful),
                          'reported_totals':totals, 'stable_total':stable,
-                         'complete':bool(successful and stable and not any(x['status'] == 'error' for x in matched) and (successful[-1]['page']*per_page >= successful[-1]['total'] or successful[-1]['returned'] < per_page))})
+                         'complete':bool(successful and stable and not any(x['status'] == 'error' for x in matched) and sum(x['returned'] for x in successful) == totals[0])})
     record={'source':'Crossref','queries':queries,'per_page':per_page,'maximum_pages':pages,'pages':results,'coverage':coverage,
             'as_of':timing['as_of'], 'window':window, 'filters':filters, 'venue_query':venue,
             'works':works,'returned':len(works),'status':'partial' if any(x['status']=='error' for x in results) else 'ok'}
@@ -1209,14 +1209,6 @@ def extract_source(raw, kind, *, source_url=None, content_type=None, expected_do
             'text': text}
 
 
-def pages_from_bytes(raw, kind, **kwargs):
-    """Compatibility wrapper for callers that only need ordered page strings."""
-    result = extract_source(raw, kind, **kwargs)
-    if result['document_validity'] == 'error':
-        raise ValueError('source extraction failed: ' + str(result['issues'] or result['receipts']))
-    return [page['text'] for page in result['pages']]
-
-
 def page_evidence_allowed(extraction, page):
     quality = page.get('quality', {})
     return (extraction.get('evidence_allowed', True) and quality.get('complete', True)
@@ -1589,6 +1581,7 @@ class CorpusIndex:
             sources = [self._source_range(source, page, start, end) for source in by_text[key] if listed(source)]
             if not sources:
                 continue
+            sources.sort(key=lambda s: s['status'] != 'current')  # stable: a current alias represents the shared text
             extraction = json.loads(self.db.execute('select extraction from corpus_texts where key=?', (key,)).fetchone()[0])
             statuses = [s['status'] for s in sources]
             result.append({**{k: v for k, v in hit.items() if k != 'key'},
@@ -2395,7 +2388,7 @@ _RAW_QUANTITY = re.compile(r'(?<![\w.])[$€£¥]?' + _SIGNED +
     r'(?:\s{0,8}(?:[–—~〜～−-]|\bto\b)\s{0,8}[$€£¥]?' + _SIGNED + r')?'
     r'(?:[ \t]{0,2}' + _UNIT + r')*', re.I)
 _MATH_RANGE = re.compile(r'(?<!\$)\$\$[^$]+\$\$|(?<!\$)\$[^$\n]+\$|\\\([^\n]+?\\\)|\\\[[\s\S]+?\\\]')
-_SIGN_ONLY = re.compile(_SIGN)
+_MINUS_ONLY = re.compile(r'[-−–﹣－]')
 _QUANTITY_CACHE = {}
 
 
@@ -2426,15 +2419,10 @@ def span_quantities(text, start, end):
                                  f'at [{a},{b}); the span drops {dropped.strip()!r}')
     if (start and unicodedata.combining(text[start]) or end < len(text) and unicodedata.combining(text[end])):
         raise ValueError('quote cuts through a combined character')
-    return [{'start': a, 'end': b, 'raw': raw.strip(), 'negative': bool(_SIGN_ONLY.match(raw.lstrip('$€£¥ '))),
+    return [{'start': a, 'end': b, 'raw': raw.strip(), 'negative': bool(_MINUS_ONLY.match(raw.lstrip('$€£¥ '))),
              'range': bool(re.search(r'\d\s{0,8}(?:[–—~〜～−-]|\bto\b)\s{0,8}[$€£¥]?[+\-−–﹣＋－]?[ \t]{0,2}[\d.,]', raw))}
             for a, b, raw, kind in quantities[bisect.bisect_left(quantities, (start,)):hit]
             if kind == 'quantity' and b <= end]
-
-
-def check_quote_boundary(text, start, end):
-    """Reject an excerpt that cuts through a signed quantity, range, unit or delimited equation."""
-    span_quantities(text, start, end)
 
 
 def quote_candidates(document, page, transcription):

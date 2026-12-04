@@ -46,6 +46,8 @@ The interrogator can prove that the evidence meets a minimum strength, prompting
 
 In the baseline pure-strategy Nash equilibrium, innocent suspects report truthfully, guilty suspects choose a denial, and the interrogator sets a release cutoff for each report. Suspects’ indifference across denials determines the slope of the release cutoff. The interrogator’s indifference between release and prosecution determines the interval in which truthful reports and lies coincide.
 
+The enforcer minimizes expected loss $L(a,y)=\alpha\max(a,0)\mathbf{1}_{y<t}+(1-\alpha)(1-a)\mathbf{1}_{y\ge t}$, where $a\in\{1,0,-b\}$ denotes the disposition, $y$ is the suspect's type, $t$ is the guilt cutoff and $0<\alpha<1$ measures the weight on releasing the guilty. On the equilibrium path, posteriors follow Bayes' rule given the report and evidence. At an interior pooling cutoff the probability of innocence equals $\alpha$. Each type maximizes its expected payoff given the other's strategy; in the staged game assess deviations using complete contingent strategies.
+
 $$g(z(m))z'(m)=-b g(m)$$
 
 | Symbol | Meaning | Unit or range |

@@ -29,7 +29,7 @@ source, target = map(Path, sys.argv[1:3])
 extensions = json.loads(source.read_text())['recommendations']
 if (not isinstance(extensions, list) or not extensions or
         any(not isinstance(x, str) or not x or any(c.isspace() for c in x) or x.startswith('-') for x in extensions) or
-        len(set(extensions)) != len(extensions)):
+        len({x.casefold() for x in extensions}) != len(extensions)):
     raise ValueError('Invalid extension list')
 if sys.argv[3] == '1':
     data = json.loads(target.read_text())

@@ -1,7 +1,9 @@
 """Design selection contracts and guide-based examples (H1–H5)."""
 import copy
 import hashlib
+import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 import sys
@@ -274,6 +276,62 @@ class ProposalNextOperation(unittest.TestCase):
         self.assertEqual(result["proposed_operation"]["argv"], ["run-rate"])
         self.assertIsNone(result["next_operation"])
         self.assertTrue(result["adoption_required"])
+
+
+class FitPeriodAndSample(unittest.TestCase):
+    def data(self):
+        rows = [{"unit": "a", "year": "2020", "x": "0"}, {"unit": "a", "year": "2021", "x": "1"}]
+        return {"id": "d", "sha256": "0", "unit": "u", "population": "p", "period": {"start": 2020, "end": 2021},
+                "grain": ["unit", "year"], "fields": ["unit", "year", "x"], "rows": rows, "missing_tokens": ["", "NA"]}
+
+    def request(self, **extra):
+        return {"unit": "u", "population": "p", "period": {"start": 2020, "end": 2020}, "year_field": "year", **extra}
+
+    def test_numeric_sample_condition_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "must be strings"):
+            design.fit(self.data(), self.request(sample={"year": [2020]}), {})
+
+    def test_string_sample_condition_selects_the_row(self):
+        result = design.fit(self.data(), self.request(sample={"year": ["2020"]}), {})
+        self.assertEqual(result["rows"], 1)
+        self.assertTrue(result["feasible"])
+
+    def test_rows_outside_the_requested_period_are_excluded_from_every_check(self):
+        result = design.fit(self.data(), self.request(variation={"x": 2}), {})
+        self.assertEqual((result["rows"], result["input_rows"]), (1, 2))
+        self.assertEqual(result["coverage"]["observed_years"], [2020])
+        self.assertEqual(result["period_filter"], {"field": "year", "start": 2020, "end": 2020, "excluded_rows": 1})
+        self.assertEqual(result["variation"]["x"]["distinct_values"], ["0"])
+        self.assertIn("variation:x", result["reasons"])
+        self.assertEqual(result["missing_counts"]["x"], 0)
+
+
+class SelectKeepsAdoptedDecision(unittest.TestCase):
+    def test_output_equal_to_decision_file_or_its_source_is_refused(self):
+        script = ROOT / "skills/econ-design/scripts/research_design.py"
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            ref = lambda name: {"path": name, "sha256": hashlib.sha256((root / name).read_bytes()).hexdigest()}
+            (root / "source.txt").write_text("source text")
+            (root / "decision.json").write_text(json.dumps(
+                {"formulation": {"status": "adopted"}, "sources": {"s": ref("source.txt")}}))
+            request = GuideSelection("did_request").did_request()
+            request["target"]["kind"] = "treatment_path_effect"
+            request["options"]["estimator"] = "DCDH"
+            request["research_decisions"] = {"formulation": ref("decision.json")}
+            (root / "request.json").write_text(json.dumps(request))
+            for target in ("decision.json", "source.txt"):
+                before = {name: (root / name).read_bytes() for name in ("decision.json", "source.txt")}
+                done = subprocess.run([sys.executable, "-I", str(script), "select", str(root / "request.json"),
+                                       "--root", str(root), "--output", str(root / target)],
+                                      capture_output=True, text=True, timeout=300)
+                self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+                self.assertIn("Output must differ", done.stderr)
+                self.assertEqual(before, {name: (root / name).read_bytes() for name in before})
+            done = subprocess.run([sys.executable, "-I", str(script), "select", str(root / "request.json"),
+                                   "--root", str(root), "--output", str(root / "out.json")],
+                                  capture_output=True, text=True, timeout=300)
+            self.assertEqual(done.returncode, 0, done.stderr)
 
 
 if __name__ == "__main__":

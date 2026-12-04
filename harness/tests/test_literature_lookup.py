@@ -343,6 +343,20 @@ class LiteratureLookupTest(unittest.TestCase):
         self.assertTrue(any(e['status'] == 'error' for e in events if 'metadata' in e['route_id']))
         self.assertEqual(len(self.works()['works']), 3)
 
+    def test_snowball_fails_when_no_direction_has_a_successful_fetch(self):
+        def unavailable(url, name):
+            return {'message': 'unavailable'}, 503
+        self.assertEqual(self.run_search(['snowball', '--doi', DOI], unavailable), 1)
+        self.assertTrue((self.output / 'works.json').exists())
+
+        def backward_only(url, name):
+            if 'api.openalex.org/works/' in url:
+                return oa_work(referenced_works=[]), 200
+            if 'api.crossref.org/works/' in url:
+                return {'message': {'reference': []}}, 200
+            return {'message': 'unavailable'}, 503
+        self.assertEqual(self.run_search(['snowball', '--doi', DOI], backward_only), 0)
+
     def test_snowball_zero_index_then_body_references_and_other_links(self):
         def reply(url, name):
             if 'api.openalex.org/works/' in url:

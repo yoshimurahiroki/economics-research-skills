@@ -136,6 +136,8 @@
     \item $i$ indexes recipients, $Y_i$ is the outcome, and $D_i$ indicates a birthday after the cutoff, which assigns the review.
     \item $B_i$ is date of birth, $f$ its fitted function, and $X_i$ the covariates.
     \item $\alpha$ is the intercept, $\beta$ the assignment effect, $\gamma$ the covariate coefficients, and $\varepsilon_i$ the error.
+    \item $T_i$ indicates an unfavorable age-18 review (SSI removal). The cutoff raises its probability by 36 percentage points.
+    \item Let $\Delta_T$ denote the cutoff jump in the treatment rate. Under continuity of potential outcome and treatment responses, exclusion and monotonicity, $\beta/\Delta_T$ identifies the local effect for youth removed because of the reform.
   \end{itemize}
 \end{frame}
 
@@ -143,6 +145,8 @@
 % ers-slot {"slot":"results","primary_message_id":"results","message_role":"estimate","exhibit_ids":["crime_outcomes"],"quantities":[{"id":"charges_increase","role":"main"},{"id":"incarceration_increase","role":"main"}],"supporting_slots":["summary"],"title_kind":"result"}
   \vspace{20bp}
   \erstiles{+20\%}{criminal charges, 1997--2017}{+60\%}{income-generating\\charges}{+60\%}{annual incarceration}
+
+  The reported percentages scale the IV effects by the control means.
 \end{frame}
 
 \begin{frame}{Income-related charges outpace steady work}

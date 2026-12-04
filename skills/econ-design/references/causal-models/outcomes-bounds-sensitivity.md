@@ -107,6 +107,8 @@ Method cards for selection, censoring, duration, decomposition, bunching, distri
 
 **Identification.** Survival times follow the selected Weibull, exponential, log-normal, or log-logistic parametric distribution.
 
+For both Cox and AFT, establish conditional independent censoring and the corresponding independent delayed-entry or truncation conditions for the risk set, as in outcomes.md. Informative observation needs its own observation model.
+
 **Run.** `method="survival_aft"` → `StatsPAI` `statspai.survival.models.survreg` (1.43.1). Inference is `official` or `cluster`.
 
 **Options.** Required: `status`. Optional: `args`, `definitions`, `entry`, `group`, `weights`.
@@ -275,6 +277,8 @@ Method cards for selection, censoring, duration, decomposition, bunching, distri
 
 **Estimand.** Q_{Y(1)}(τ) − Q_{Y(0)}(τ).
 
+This marginal quantile contrast compares the two potential-outcome distributions at the same rank. A quantile of individual treatment effects requires their joint distribution.
+
 **Identification.** (Y(0), Y(1)) ⟂ D | X. Overlap: 0 < P(D = 1 | X) < 1.
 
 **Run.** `method="qte"` or `method="qtt"` calls `qte::unc_qte` (2.0.0), setting `target` to the selected method.
@@ -377,9 +381,9 @@ Use the [QTE card](#qte) for the shared execution and sources.
 
 **Versus.** `manski_bounds`: Uses differential outcome retention and trimming. Manski bounds use known outcome support. `heckman`: Uses trimming to obtain a set. Heckman specifies a parametric selection equation.
 
-**Estimand.** Lower and upper ATE bounds under monotonic treatment-induced sample selection.
+**Estimand.** Bounds for E[Y(1)−Y(0)|R(1)=R(0)=1], the mean effect among units observed under either assignment.
 
-**Identification.** Treatment changes sample retention in a common monotone direction.
+**Identification.** The treatment is randomly or conditionally exogenously assigned with overlap, consistent potential outcomes and monotone selection R(1)≥R(0) or R(1)≤R(0) for every unit. Apply trimming within the strata of the adopted assignment design.
 
 **Run.** `method="lee_bounds"` → `StatsPAI` `statspai.bounds.lee_manski.lee_bounds` (1.43.1). `monotonicity` is `increasing` or `decreasing`; the runner refuses it when observed retention by arm contradicts the declared direction.
 
@@ -427,9 +431,9 @@ Use the [QTE card](#qte) for the shared execution and sources.
 
 **Versus.** `network_spillover`: Uses design-based exposure-level comparisons. The spillover regression uses OLS on neighbor treatment intensity. `spatial_lag`: Treats neighbors’ assignments as exposure. The spatial lag model uses a lagged outcome regressor.
 
-**Estimand.** E[Y(h1)]−E[Y(h0)] among units eligible for both exposure levels.
+**Estimand.** The finite-population contrast E[Y(h1)]−E[Y(h0)] among units whose probabilities for every mapped exposure exceed the declared min_prob.
 
-**Identification.** Assignment follows the supplied Bernoulli or complete-randomization design. Exposure depends on own and neighbor treatment through the supplied mapping.
+**Identification.** The registered route uses independent Bernoulli treatment with known common p_treat. The adopted exposure mapping relates each unit's potential outcome to own and neighbor assignments.
 
 **Run.** `method="network_exposure"` → `StatsPAI` `statspai.interference.network_exposure.network_exposure` (1.43.1).
 
@@ -453,7 +457,7 @@ Use the [QTE card](#qte) for the shared execution and sources.
 
 **Estimand.** OLS coefficient on W D in Y=α+βD+γWD+Xθ+ε for row-standardized W.
 
-**Identification.** Random assignment of own treatment. The exposure is the row-standardized sum of neighbours' treatment.
+**Identification.** Define potential outcomes by own treatment and the declared neighbor exposure. Establish joint exogeneity and support for those exposures under the assignment mechanism and the adopted linear response model. The exposure is the row-standardized sum of neighbors' treatment.
 
 **Run.** `method="network_spillover"` → `libpysal.weights.W`, `statsmodels.api.OLS.fit` (libpysal==4.15.1; statsmodels==0.14.6). `weights` names an edge CSV with `source,target,weight`, positive weights on edges between distinct units, and a neighbour for every unit; the runner row-standardizes it. Requires a complete sample.
 
@@ -463,7 +467,7 @@ Use the [QTE card](#qte) for the shared execution and sources.
 
 **Outputs.** `params`: Coefficients on own treatment and weighted neighbor treatment; `bse`: Coefficient standard errors; `conf_int`: Confidence intervals for fitted coefficients.
 
-**Checks before reporting.** Report the direct and spillover coefficients together. Errors of linked units are correlated; cluster at a level that contains most links.
+**Checks before reporting.** Report the direct and spillover coefficients together. Match inference to the dependence graph or to independently assigned clusters that contain the relevant dependence.
 
 **Sources.** https://www.statsmodels.org/v0.14.6/regression.html, https://pysal.org/libpysal/generated/libpysal.weights.W.html, https://www.statsmodels.org/v0.14.6/generated/statsmodels.regression.linear_model.OLS.fit.html.
 
@@ -567,7 +571,7 @@ For event-study sensitivity to bounded parallel-trends violations, use the [hone
 
 **Use when.** The question is how much of a treatment effect works through an observed channel (training raises wages through skills).
 
-**Estimand.** Total Effect = ACME + ADE; ACME is the indirect effect through the mediator.
+**Estimand.** ACME(d)=E[Y(d,M(1))−Y(d,M(0))], ADE(d)=E[Y(1,M(d))−Y(0,M(d))]. Total Effect=ACME(1)+ADE(0)=ACME(0)+ADE(1). Report the treatment level for each natural effect.
 
 **Identification.** Sequential ignorability: treatment is ignorable given covariates, and the mediator is ignorable given treatment and covariates.
 

@@ -3,7 +3,7 @@
 - A fresh cohort in observed price state `z` chooses a single durable product or waits; adoption ends the modeled choice problem and waiters expect price state `z'` with known probability `Q_zz'`.
 - Each consumer has a permanent observed-in-distribution price taste `η_k` with known weight `w_k`.
 - Conditional utility of adoption is `δ_z+η_k p_z`, and waiting gives zero current flow.
-- With unit-scale extreme-value choice shocks and normalized adoption terminal value zero,
+- With mean-zero unit-scale type-I extreme-value choice shocks (location −γ, Euler's constant) and normalized adoption terminal value zero,
 
 `V_k(z)=log[exp(δ_z+η_k p_z)+exp(β Σ_z' Q_zz' V_k(z'))]`,
 

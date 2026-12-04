@@ -78,6 +78,7 @@ On pinned 0.11.4, IIVM and SSM reject `normalize_ipw=true` pending their officia
 ### A6. Inference and minimum robustness
 
 - With the primary exhibits placed, evaluate the adopted native score variance and confidence interval using the design's independent sampling units. Under strong identification, regularity and sufficient nuisance convergence, Ahrens et al. (p. 22, Eq. 19) use the independent-unit sandwich covariance `J^-1 mean(score score') J^-T / n`; clustered or panel units require the appropriate cluster score covariance. Match the choice to the recorded dependence and supported native interface.
+- For the cross-fitted AIPW mean-effect score, sufficient regularity comprises overlap, finite variance and L2 errors of outcome and propensity estimates whose product is o_p(n^(-1/2)) for n independent sampling units. Match any TMLE influence-function inference to its corresponding remainder and nuisance-fit conditions.
 - For repeated splitting, Ahrens et al. (p. 32) “suggest median aggregation as a simple and practical strategy for summarizing results.” Eq. (23) defines θ_med = median(θ_s), se_guide = sqrt(median(se_s² + (θ_s − θ_med)²)), elementwise for vector parameters. This guide summary accounts for sampling and split variability; keep it separately labelled from the native 0.11.4 aggregate saved in A5. Examine split variability and candidate learner sensitivity when they affect the main claim; predictive accuracy evaluates the nuisance predictions, whereas identification and rates follow from the model and design. See [DoubleML analysis sequence](ml-heterogeneity.md#doubleml-analysis-sequence) for overlap, weak identification and revision of claims.
 - Use official repeated-split estimates and inference; `confidence_level` defaults to .95.
 - `joint=true` requires `bootstrap={"method":"normal","n_rep_boot":500}` (also `Bayes`/`wild`); retain returned native t statistics and official `coef`, `se`, `pval`, `confint(level=...)`.
@@ -104,6 +105,7 @@ The causal requirements pin supplies the [official 0.11.4 implementation](https:
 - `options.args` supplies native options, and `options.columns` binds vectors or ordered matrices to analysis columns.
 - `quantity="average"` is the default: the main rows contain the native population aggregate and its standard error, with out-of-bag conditional predictions saved separately.
 - `quantity="conditional"` makes the out-of-bag conditional predictions, native pointwise variances and normal intervals the main rows . Use the average-effect setting to calculate the average effect.
+- A CATE prediction estimates a conditional mean of potential-outcome differences. To establish heterogeneity, use a calibrated out-of-fold contrast or a preselected subgroup comparison with its joint inference; evaluate data-selected groups on independent data.
 - The existing `grf` default and the separate EconML `causal_forest` path retain their targets.
 
 | Method | Required role bindings | Conditional target and aggregate |

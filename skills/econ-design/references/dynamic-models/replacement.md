@@ -81,12 +81,13 @@
 - Type `k` has replacement cost `R_k` and share `ω_k`; maintenance cost, discount factor, transitions and shock scale are common and fixed.
 - Its policy solves the replacement Bellman equation.
 - A panel has type-conditional likelihood `L_ik=∏_t p_k(a_it|s_it)`, for its observed initial state and transitions, and mixture likelihood `Σ_k ω_k L_ik`.
+- The common shares ω_k require the permanent type to be independent of the observed initial state. When past choices generate the initial state, use Pr(k|s_i0) in the conditional history mixture or model the joint initial-state and type distribution; use that same joint distribution for initial-population counterfactual welfare.
 - The two types have unequal costs. Panel variation in actions and states must identify both types, up to permutation of type labels; label the types by cost order.
 - Repeated conditionally independent measurements, with suitable rank of type-specific response matrices and distinct eigenvalues for a separating measurement, can identify a finite mixture. For this model, specify the parametric restrictions on type-specific costs, transitions and conditional action probabilities, and verify that their history likelihood tells the types and shares apart. EM convergence is a property of likelihood maximization; identification comes from the restrictions and variation.
 - A time-varying latent state requires the latent transition law and initial distribution. Use a history likelihood that sums or integrates the state path, or a CCP-EM method with an identified latent-state first stage. The runner estimates exactly two permanent types; its EM weights apply to a whole panel.
 
 - EM computes posterior type weights `τ_ik=ω_k L_ik/Σ_h ω_h L_ih`, updates each share to its sample mean, and maximizes the weighted panel log likelihood for each type's replacement cost with a new Bellman solution at every trial.
-- The observed likelihood must increase at each iteration.
+- The observed log likelihood is nondecreasing at each EM iteration, up to the specified numerical tolerance.
 - The result saves the likelihood trace, starting values, input identity and final parameter change.
 - Its counterfactual reports the initial-state value averaged across the fitted type shares, using fitted type costs before and after a replacement-cost change.
 - The specification supplies the shared maintenance cost, starting replacement costs, initial type share and estimation bounds.
@@ -97,6 +98,7 @@
 - Supply `seed`, at least two `replications`, two `initial_costs`, a two-by-two `bounds` array and optimizer `tolerance`.
 - Each replication starts every observed ID in its observed initial state, follows its observed panel length, draws new action shocks and applies the same maintenance/replacement transition as the Bellman model.
 - The same seeded draws are reused at every parameter trial; separate replications use independent draws.
+- Replication variability gives Monte Carlo error given the empirical sample. For sampling inference combine the estimator's sample and simulation variation under its simulation design.
 
 - The ordered moment vector is the overall replacement frequency followed by the replacement frequency conditional on each mileage state.
 - With observed moments `m` and the mean simulated moments `m̂(θ)`, the identity-weighted criterion is `(m̂(θ)-m)'(m̂(θ)-m)`.

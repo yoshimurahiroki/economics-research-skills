@@ -27,7 +27,7 @@ These routines implement the stated models. The general finite-state game NFXP a
 
 ## Discrete-time entry game and policy deviations
 
-- Two firms observe last period's activity `s=(s₁,s₂)` and independently choose current activity `a=(a₁,a₂)` simultaneously after receiving independent private type-I extreme-value shocks.
+- Two firms observe last period's activity `s=(s₁,s₂)` and independently choose current activity `a=(a₁,a₂)` simultaneously after receiving independent mean-zero unit-scale private type-I extreme-value shocks.
 - Next period's state is `a`.
 - Firm `i` earns `a_i(A-Ba_j)-K a_i(1-s_i)`.
 - Discounting and shock normalization are fixed. The solver's zero-logit starting point defines a numerical equilibrium selection. To interpret the result as a prediction for the observed economy, specify how the data and intervention select an equilibrium.
@@ -47,7 +47,7 @@ These routines implement the stated models. The general finite-state game NFXP a
 - The sample inequality set and its representative describe the observed sample. At the final inference stage, select a confidence procedure according to the desired coverage: pointwise coverage of each true parameter or simultaneous coverage of the entire identified set. Coverage of either kind comes from the chosen confidence procedure, while the sample set and its midpoint describe the observed sample.
 - The result retains the input identity, estimated probabilities, deviations and gains.
 - Specify `options.estimation_method="bbl"` (or `"moment_inequalities"`) for the finite-deviation estimator, or select one of the sequential estimators below. The default is EPL. To compare methods explicitly, supply the other names in `comparison_methods`; for example, EPL with `["npl","slc","bbl"]` executes the former four-method comparison.
-- The primary estimate determines the entry cost for both baseline and changed equilibria. With BBL, the scenario evaluates the sample set's midpoint or the minimum-violation representative when the sample set is empty; `counterfactual_parameter` records this status and the two costs. This representative effect is a single point of the set's effects. For a set-wide policy claim, solve the adopted equilibria over the identified set and report the resulting range.
+- The primary estimate determines the entry cost for both baseline and changed equilibria. With BBL, the scenario evaluates the sample set's midpoint or the minimum-violation representative when the sample set is empty; `counterfactual_parameter` records this status and the two costs. For a nonempty sample inequality set this representative effect comes from its midpoint. For an empty set the effect evaluates the minimum-violation parameter recorded in the result. For a set-wide policy claim, solve the adopted equilibria over the identified set and report the resulting range.
 - The runner saves the primary method and actual comparison methods in `fullresults` and `computation`. Estimates from BBL and sequential methods retain separate `bbl` and `sequential` fields when those methods run.
 - Initial-state weights and horizon determine the private-value comparison. Set `options.initial_state_distribution` in state order, giving weights that sum to one. The default puts mass one on the empty state. `initial_state_comparison` preserves weights, horizon and baseline and changed summed private values.
 
@@ -76,7 +76,7 @@ These routines implement the stated models. The general finite-state game NFXP a
 - The chosen pair becomes the next state.
 - Firm `i`'s payoff is `q_i[m(product_i)-B q_j h(product_i,product_j)]-K max(q_i-q_i,previous,0)-C 1{active before and after and product changes}`, where `h` is 1 for the same product and 0.3 for different products.
 - Demand margins, competition, investment and switching costs are supplied in the specification.
-- Independent unit-scale private extreme-value shocks produce multinomial logit policies.
+- Independent mean-zero unit-scale private extreme-value shocks produce multinomial logit policies.
 
 - For the 16 joint states, the policy-weighted transition and flow plus own entropy determine each firm's value by a 16-by-16 linear solve.
 - For each firm, state and own action, the response integrates current payoff and continuation value over the rival's action.

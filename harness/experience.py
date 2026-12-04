@@ -81,11 +81,12 @@ def checked_native(record):
     return outcomes[0]
 
 
-def terminal_return(record):
+def terminal_return(record, *, success=True):
     terminal = record.get('continuations', [])[-1] if record.get('continuations') else record
     returned = json.loads(terminal['return_text'])
-    require(type(returned.get('exit_code')) is int and returned['exit_code'] == 0,
-            'Native command requires an observed successful terminal exit')
+    require(type(returned.get('exit_code')) is int, 'Native command requires an observed terminal exit')
+    if success:
+        require(returned['exit_code'] == 0, 'Native command requires an observed successful terminal exit')
     return returned
 
 
@@ -114,7 +115,7 @@ def native_execution(root, producer, ids, config, record):
     if 'failure_record' in evidence:
         failure = evidence['failure_record']
         checked_native(failure)
-        prior = terminal_return(failure)
+        prior = terminal_return(failure, success=False)
         previous_args = json.loads(failure['call_args_text'])
         require(failure.get('tool_name') == 'exec_command' and failure.get('operation') == 'execute_command'
                 and isinstance(previous_args.get('workdir'), str) and previous_args['workdir'] != wanted

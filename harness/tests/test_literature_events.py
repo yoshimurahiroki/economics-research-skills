@@ -182,6 +182,15 @@ class LiteratureEventsTest(unittest.TestCase):
         self.assertEqual(events, before)
         self.assertEqual(view, landscape.project_search_events(events, threshold=.8))
 
+    def test_failed_search_hits_do_not_count_toward_later_saturation(self):
+        failed = self.event(hits=[self.dp], status='error', error='HTTP 503')
+        retry = self.event(hits=[], status='zero')
+        route = landscape.project_search_events([failed, retry])['routes'][0]
+        self.assertEqual(route['hit_count'], 1)
+        self.assertEqual(route['saturation']['total'], 0)
+        self.assertIsNone(route['saturation']['rate'])
+        self.assertIsNone(route['saturation']['at_reference_threshold'])
+
     def test_provisional_identifier_aliases_do_not_double_count_or_merge_collisions(self):
         stub = dict(self.dp, study_id='openalex:W123', edition_id='openalex:W123',
                     identity_status='identifier_candidate', ids={'openalex': 'https://openalex.org/W123'})
@@ -242,7 +251,7 @@ class LiteratureEventsTest(unittest.TestCase):
         self.assertEqual(route['status'], 'error')
         self.assertEqual(route['l1_status'], 'failed')
         self.assertEqual(route['hit_count'], 2)
-        self.assertEqual(route['counts']['study_ids']['total'], 2)
+        self.assertEqual(route['counts']['study_ids']['total'], 1)
         self.assertEqual(route['source_ids'], ['S-dp', 'S-policy'])
         self.assertIsNone(route['saturation']['rate'])
         self.assertEqual(view['comparisons'], [])

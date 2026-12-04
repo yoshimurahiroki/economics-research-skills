@@ -49,7 +49,7 @@ lang: ja
 
 <!-- ers-slot {"slot":"question","primary_message_id":"question","message_role":"question","exhibit_ids":[],"quantities":[],"meeting_evidence":{"premise_required":false}} -->
 
-医療保険改革法（ACA）によるメディケイド拡大の後でも，18歳での補足的保障所得（SSI）の打ち切りは成人後の犯罪を増やすか．
+1996年に18歳となった境界周辺のコホートについて，成人後のメディケイド拡大はSSI打ち切りの長期の刑事司法上の効果をどう変えるか．
 
 ## 記述統計：打ち切りで年10,000ドルの給付を失う
 
@@ -66,7 +66,7 @@ lang: ja
 
 <!-- ers-slot {"slot":"identification","primary_message_id":"identification","message_role":"comparison","exhibit_ids":[],"quantities":[],"meeting_evidence":{"premise_required":true}} -->
 
-- 前提：公表推定と比較できるよう1996年8月22日の境界をそのまま使い，延長部分はメディケイドを拡大する前後の州×年を比べる．
+- 前提：1996年の境界を維持し，州・期間別に打ち切りの効果を推定する．拡大による効果差の変化を，同時期に未拡大の州での変化と比べる．未拡大状態での打ち切り効果差の平行トレンドと，先取り効果が0であることを用いる．
 
 ## 主な推定結果：執行費用が節約の84%を相殺する
 
@@ -117,7 +117,7 @@ lang: ja
 
 <!-- ers-slot {"slot":"discussion","primary_message_id":"discussion","message_role":"management_decision","exhibit_ids":[],"quantities":[]} -->
 
-- 比較単位：メディケイド拡大の前後の州×年．打ち切りはどの州×年でも現金を奪うため，医療保険の差は拡大から生じる．
+- 比較単位：同じ境界コホートの州・期間別打ち切り効果．拡大コホートごとに，各比較時点で未処置の州と比べる．
 - 主な帰結：所得目的の訴追は所得の経路を捉え，年間の収監確率には取締りの強さも反映される．
 
 ## 採用した判断：所得目的の訴追件数を主な帰結にする
@@ -125,7 +125,7 @@ lang: ja
 <!-- ers-slot {"slot":"decisions","primary_message_id":"decisions","message_role":"management_decision","exhibit_ids":[],"quantities":[]} -->
 
 - 採用する主張：1996年の境界で識別する．主な帰結は所得目的の訴追件数．
-- 修正する主張・論拠：現金と医療保険の経路を州×年の比較で調べる．
+- 修正する主張・論拠：1996年コホートの打ち切りの長期効果が成人後のメディケイド拡大でどう変わるかを推定する．
 - 追加検証の論点：拡大州で訴追の増加は小さいか．
 - 継続する作業：SSAへの接続申請と拡大年の対応表．
 - 中止・変更する作業：年間収監確率を副次的な帰結に移す．

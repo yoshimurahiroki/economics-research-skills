@@ -1,6 +1,8 @@
 # Expression review
 
-[WRITING](../runtime/WRITING.md) governs expression. The [R3/R5 dictionary](slop_rules.json) holds English, Japanese and code rules. Add a pattern and its reason here through the dictionary when the loop finds a recurring expression or mistake.
+## Running the checker
+
+[WRITING](../runtime/WRITING.md) governs expression. The [R3/R5 dictionary](slop_rules.json) holds English, Japanese and code rules. Add a pattern and its reason here through the dictionary when the loop finds a recurring expression or mistake. The checker loads the dictionary itself: repair each hit from its rule ID and source coordinates, and read the dictionary entry by rule ID when adding or changing a rule.
 
 Run [slop.py](../harness/slop.py) with `count FILE...` for read-only totals or `fix FILE...` to apply safe edits and return one JSON report per file. Python uses the standard library and Ruff when available. R syntax checking uses `Rscript`. SQL syntax checking uses the DuckDB Python package.
 

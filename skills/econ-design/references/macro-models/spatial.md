@@ -52,6 +52,7 @@
 - `solver.tolerance` defaults to `1e-9` and accepts `[1e-12,1e-3)`; `max_iterations` defaults to 10000.
 - The saved original residuals retain their units, with relative and log residuals in `diagnostics`.
 - The selected root starts from the inverted baseline; counterfactuals retain the baseline units and primitive normalization.
+- The baseline-initialized root defines the computed equilibrium selection. Establish its economic selection rule for policy interpretation and state whether the selected root is a unique or stable equilibrium.
 
 ### Saved counterfactuals and welfare
 
@@ -87,6 +88,7 @@
 - Floor-supply policies change an endowed quantity with zero construction resource cost.
 - `baseline_price_worker_and_external_owner_equivalent` sums the worker and owner income equivalents with unit weights.
 - Their individual amounts, worker utility ratio and firm-profit change have separate named statistics.
+- For a construction policy, subtract the real development and conversion costs and add any external effects in the worker and owner welfare accounting.
 
 - The result saves the complete baseline, scenario, original residuals, commuting probabilities and worker counts, local net exports of the common good, calibrated parameter roles and definitions.
 - Local and aggregate quantities enter `statistics` and `displays` for the existing registry, gallery and Writing path.

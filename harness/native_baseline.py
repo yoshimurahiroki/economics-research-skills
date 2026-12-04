@@ -7,6 +7,7 @@ only the rates are tracked.
 """
 import ast
 import collections
+import contextlib
 import hashlib
 import json
 from pathlib import Path
@@ -39,14 +40,17 @@ def library():
 
 def build():
     documents = collections.defaultdict(list)
-    for doc, text in library().execute("select doc, text from sentences where lang='ja' and length>=15"):
-        documents[doc].append(text)
-    plain = [text for texts in documents.values() if sum(bool(POLITE.search(t)) for t in texts) / len(texts) < 0.15
-             for text in texts]
+    with contextlib.closing(library()) as connection:
+        for doc, text in connection.execute("select doc, text from sentences where lang='ja' and length>=15"):
+            documents[doc].append(text)
+    selected = [texts for texts in documents.values() if sum(bool(POLITE.search(t)) for t in texts) / len(texts) < 0.15]
+    plain = [text for texts in selected for text in texts]
+    if not plain:
+        raise ValueError('No eligible Japanese plain-style sentences')
     rates = {name: round(sum(bool(pattern.search(text)) for text in plain) / len(plain), 4) for name, pattern in RATES.items()}
-    OUTPUT.write_text(json.dumps({'sentences': len(plain), 'documents': len(documents), 'style': 'plain (である調)',
+    OUTPUT.write_text(json.dumps({'sentences': len(plain), 'documents': len(selected), 'examined_documents': len(documents), 'style': 'plain (である調)',
                                   'rates': rates}, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print(f'{len(plain)} sentences of {len(documents)} documents: {rates}')
+    print(f'{len(plain)} sentences of {len(selected)} plain-style documents ({len(documents)} examined): {rates}')
 
 
 def show():

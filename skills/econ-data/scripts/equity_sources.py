@@ -554,11 +554,17 @@ def parse_feed(data: bytes, *, source_url: str | None = None) -> dict:
             "publisher_url": parsed.feed.get("link"), "items": items}
 
 
+DEFINITION_KEYS = ("entity_id", "taxonomy", "concept", "unit", "start", "end",
+                   "dimensions", "consolidation", "scope")
+
+
 def select_facts(payload: dict, mapping: dict) -> dict:
     """Map explicitly selected account, unit, period and context to model fields.
 
     Each field has a `where` dictionary and optional `multiplier`. The newest
-    filed observation is selected inside that exact accounting definition.
+    filed observation is selected inside that exact accounting definition
+    (entity, taxonomy, concept, unit, period, dimensions, consolidation); more
+    than one definition among the matches is an error naming the keys to add.
     Distinct contexts or values remaining in that vintage require an explicit
     selector. No cross-unit or cross-period summation is performed.
     """
@@ -577,6 +583,17 @@ def select_facts(payload: dict, mapping: dict) -> dict:
         matches = [r for r in payload["records"] if all(r.get(k) == v for k, v in where.items())]
         if not matches:
             raise ValueError(f"{field}: no fact matches {where}")
+        # Filing dates order restatements of one accounting definition only; the
+        # remaining facts must share entity, concept, unit, period and scope first.
+        definitions = {}
+        for r in matches:
+            definition = {k: r.get(k) for k in DEFINITION_KEYS}
+            definitions.setdefault(json.dumps(definition, sort_keys=True, default=json_value), definition)
+        if len(definitions) != 1:
+            differing = [k for k in DEFINITION_KEYS if len({json.dumps(d[k], sort_keys=True, default=json_value)
+                                                            for d in definitions.values()}) > 1]
+            raise ValueError(f"{field}: selector matches {len(definitions)} accounting definitions; "
+                             f"add {', '.join(differing)} to where")
         newest = max(r.get("filed") or "" for r in matches)
         matches = [r for r in matches if (r.get("filed") or "") == newest]
         # Retain cross-filing duplicates only when the accounting observation is identical.

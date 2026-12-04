@@ -47,11 +47,13 @@ Apply the [six stages of data analysis](../skills/econ-data/references/workflow.
 1. Set the issues, hypotheses and storyline (worksheet stages 1–3). Identify the reader's question, the initial answer, its economic importance and the observations that would change it.
 2. Run systematic conditional descriptive statistics and time-series or other comparisons tied to the storyline and describe observed design support as relevant; update it as the comparisons arrive.
 3. Reconsider the issues, hypotheses and storyline before completing worksheet stage 4. Select the central claim from the observed comparisons and rank the evidence by its contribution to that claim.
-4. Specify the analyses needed to substantiate the storyline and complete the claim-to-exhibit table before running candidates (worksheet stage 4). Record the identifying restrictions, sampling and assignment structure, dependence and estimation criteria. Select each claim's role in the answer and the comparison that would change it. Reserve inference and robustness for the last analysis stage.
+4. Specify the analyses needed to substantiate the storyline and complete the claim-to-exhibit table before running candidates (worksheet stage 4). Record the identifying restrictions, sampling and assignment structure, dependence and estimation criteria. Select each claim's role in the answer and the comparison that would change it. Select the primary inference procedure, its independent units and applicability branches before estimating, with the statistics it requires. Reserve the evaluation of realized precision and robustness for the last analysis stage.
 5. Run the candidates, record every run, its result or failure and any estimator-returned covariance and intervals, adopt analyses by the specified substantive and estimation criteria for each claim and exhibit, and place the main-text exhibits (worksheet stage 5).
-6. Determine inference for the adopted analyses and the minimum robustness, sensitivity and placebo comparisons needed by the claims (worksheet stage 6). Record the result and implication of each selected exercise. Complete the interpretation of the adopted evidence in stage 6.
+6. Apply the adopted inference procedure to the fitted analyses and the minimum robustness, sensitivity and placebo comparisons needed by the claims (worksheet stage 6). Record the result and implication of each selected exercise. Complete the interpretation of the adopted evidence in stage 6.
 
 For a routine request, reuse the adopted records of earlier stages and execute the requested stage. For evidence that changes a claim or its identifying restrictions in A6, return to A3–A5, retain prior results and decisions, and complete A6 for the revised analyses.
+
+Record which estimands and specifications were fixed before seeing the outcomes used for inference. Data-dependent selection changes the sampling distribution; use independent confirmation or inference accounting for the selection when claiming confirmatory coverage.
 
 ## 1. Situation and stakes
 
@@ -88,7 +90,7 @@ Solve the case's model analytically through [modeling](../skills/econ-design/ref
 
 ## 6. Interpretation
 
-For data analysis, complete A6 after adopting the main analyses and exhibits: determine inference and select the minimum robustness checks, sensitivity analyses and placebo comparisons that affect the claims. Save the final measures of precision with their adopted results. Reconsider claims whose interpretation changes. For empirical results use [E7](../skills/econ-data/references/empirical.md#step-e7-interpretation) with the adopted results.
+For data analysis, complete A6 after adopting the main analyses and exhibits: apply the adopted inference procedure and select the minimum robustness checks, sensitivity analyses and placebo comparisons that affect the claims. Save the final measures of precision with their adopted results. Reconsider claims whose interpretation changes. For empirical results use [E7](../skills/econ-data/references/empirical.md#step-e7-interpretation) with the adopted results.
 
 A model-based direction question gets a signed answer with a magnitude for the case the question names. When the premises leave the sign open, adopt standard parameter values for that case from the knowledge units or literature (cost share, pass-through, elasticity), cite their source and compute the net effect for that setting. For data analysis report the adopted estimate and the direction and magnitude established by its inference; where the direction varies across the confidence or identification set, preserve that range and its conditions.
 
@@ -115,6 +117,8 @@ Use [econ-literature](../skills/econ-literature/SKILL.md) for an institution, pr
 For a choice request, derive relevant problem settings whose economic structure changes the preferred action: who chooses what, available information, timing, feasible contracts or market organization. Solve the actors' responses and resulting allocation in each setting with the same objective and accounting. Explain why the recommended actions diverge, then select one concrete action for the submitted setting and carry it into Decision and the answer. Omit self-evident premises. Objective restatements such as choosing the higher payoff or requiring a positive gain stay in the internal calculation. The public comparison names the changed economic structure, induced behavior and resulting action; a numerical cutoff serves a request that actually uses that quantity.
 
 For a saved numerical choice, add a worksheet line `Decision calculation: {…}` under stage 6. Its JSON gives `objective`, `unit`, `options` with `action`, `feasible` and `value`, and `selected`. Use `tie_order` for the user's priority and then the option order. Use the same objective, feasible set and output unit for all options. For a saved comparison of two levels, use `Effect calculation: {…}` with `assignment`, `design`, `population`, `period`, `outcome`, `unit`, `treated`, `comparison`, and optional `scale` and `threshold`. The finish gate compares the saved arithmetic with the published outcome.
+
+For the adopted objective and constraints, establish a feasible optimum; for a continuous or nonconvex problem, state whether the solution is an attained global, local or approximate solution and record the relevant optimality conditions.
 
 ## Choosing what to do next
 

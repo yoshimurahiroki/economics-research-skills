@@ -1,5 +1,6 @@
 """Baker et al. (2026), Sections 3.3 and 5: group-time design defaults."""
 import copy
+import fcntl
 from pathlib import Path
 import subprocess
 import sys
@@ -191,6 +192,29 @@ class RunnerMemoryAdmission(unittest.TestCase):
                 causal.admit_memory(env, meminfo=meminfo, sleep=lambda s: now.__setitem__(0, now[0] + s),
                                     clock=lambda: now[0])
             self.assertIsNone(causal.admit_memory({}, meminfo=Path(tmp) / 'missing'))
+
+    def test_waiting_on_another_runners_lock_is_bounded_by_the_timeout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            meminfo, now = Path(tmp) / 'meminfo', [0.0]
+            meminfo.write_text('MemTotal: 32000000 kB\nMemAvailable: 9000000 kB\n')
+            lock_path = Path(tmp) / 'c.lock'
+            env = {'ERS_RUNNER_MEM_LOCK': str(lock_path), 'ERS_RUNNER_ADMIT_HOLD': '0', 'ERS_RUNNER_ADMIT_TIMEOUT': '40'}
+            other = open(lock_path, 'w')
+            fcntl.flock(other, fcntl.LOCK_EX)
+            try:
+                with self.assertRaisesRegex(ValueError, 'memory lock'):
+                    causal.admit_memory(env, meminfo=meminfo, sleep=lambda s: now.__setitem__(0, now[0] + s),
+                                        clock=lambda: now[0])
+                self.assertEqual(now[0], 40)
+                # The holder releases during the wait: the run is admitted after one poll.
+                now[0] = 0.0
+                def release(seconds):
+                    now[0] += seconds
+                    fcntl.flock(other, fcntl.LOCK_UN)
+                self.assertIsNotNone(causal.admit_memory(env, meminfo=meminfo, sleep=release, clock=lambda: now[0]))
+                self.assertEqual(now[0], 15)
+            finally:
+                other.close()
 
 
 class HonestBreakdown(unittest.TestCase):

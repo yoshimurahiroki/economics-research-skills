@@ -79,6 +79,7 @@ Use when every unit keeps a fixed dose and adoption is common or staggered. Choo
 | Dose scalar summaries | `overall_att`, `overall_att_se`, `overall_acrt`, `overall_acrt_se` in `displays.overall_effects`, with each row's own unit. |
 | Event-study `pte_results` | `event_study.egt`, `att.egt`, `se.egt`, `crit.val.egt`; `target_parameter="slope"` identifies these native `att`-named fields as ACRT. Negative event times retain their varying-base diagnostic role. |
 | Event-study scalar summaries | `overall_att.overall.att` / `overall_att.overall.se` give the cohort-weighted post-treatment average; `event_study.overall.att` / `event_study.overall.se` give the equal-weight average over nonnegative event times. Both keep separate rows and definitions. |
+| Slope interpretation | For standard parallel trends, label the saved slope as the derivative of the dose-group ATT curve, with its selection component. Label a slope as causal ACRT under the adopted strong parallel-trends restriction for its stated population. |
 - Rows retain full-precision estimates, SEs, `ci_low` / `ci_high` for the selected family, separate `pointwise_ci_low/high`, and `uniform_ci_low/high` when computed.
 - Scalar summaries use pointwise intervals.
 - `native_fit` retains the official object, data and row IDs as a hashed `R-serialize-v3` bundle.

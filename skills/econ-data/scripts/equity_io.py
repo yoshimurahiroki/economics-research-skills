@@ -22,13 +22,28 @@ def _array(values, name, shape=None):
     return result
 
 
+def require_identifiers(frame, columns=("market_ids", "product_ids", "firm_ids")):
+    """Reject missing or empty identifiers; groupby would silently drop their rows."""
+    for column in columns:
+        if column not in frame:
+            continue
+        values = frame[column]
+        missing = values.isna() | values.map(lambda x: isinstance(x, str) and not x.strip())
+        if missing.any():
+            row = int(np.flatnonzero(missing.to_numpy())[0])
+            raise ValueError(f"{column}: row {row} is missing or empty; every row needs an identifier")
+
+
 def conditional_logit(products, alpha, counterfactual=None):
     """Recover costs and solve all firms in a fixed-total conditional market."""
     if not np.isfinite(alpha) or alpha >= 0:
         raise ValueError("conditional logit requires a negative homogeneous price coefficient")
+    require_identifiers(products)
     prices = _array(products.prices, "conditional prices")
     shares = _array(products.shares, "conditional shares")
-    costs = np.empty(len(products))
+    if (shares <= 0).any():
+        raise ValueError(f"conditional shares: row {int(np.flatnonzero(shares <= 0)[0])} must be positive")
+    costs = np.full(len(products), np.nan)
     intercepts = np.log(shares) - alpha * prices
     groups = products.groupby("market_ids", sort=False).indices
     for market, indices in groups.items():
@@ -38,6 +53,8 @@ def conditional_logit(products, alpha, counterfactual=None):
             raise ValueError("each conditional market requires at least two owners and shares summing to one")
         ownership_share = np.asarray([shares[indices][firms == firm].sum() for firm in firms])
         costs[indices] = prices[indices] + 1 / (alpha * (1-ownership_share))
+    if not np.isfinite(costs).all():
+        raise ArithmeticError("conditional baseline costs were not solved for every product")
     output = {"baseline_costs": costs}
     if counterfactual is None:
         return output
@@ -46,9 +63,10 @@ def conditional_logit(products, alpha, counterfactual=None):
         if name != "firm_ids":
             raise ValueError("conditional product_changes supports ownership; use utility_shift for product utility changes")
         changed[name] = values
+    require_identifiers(changed)
     new_costs = _array(counterfactual.get("costs", costs), "conditional counterfactual costs", (len(products),))
     shifts = np.broadcast_to(_array(counterfactual.get("utility_shift", 0), "conditional utility_shift"), (len(products),))
-    new_prices, new_shares = prices.copy(), shares.copy()
+    new_prices, new_shares = np.full(len(products), np.nan), np.full(len(products), np.nan)
     residuals = []
     tolerance = float(counterfactual.get("equilibrium_tolerance", 1e-8))
     if not np.isfinite(tolerance) or tolerance <= 0:
@@ -80,6 +98,8 @@ def conditional_logit(products, alpha, counterfactual=None):
             raise ValueError("conditional equilibrium requires nonnegative prices on its adopted support")
         residuals.append({"market_ids": market, "best_response_max_abs_error": error,
                           "evaluations": int(solution.nfev)})
+    if not (np.isfinite(new_prices).all() and np.isfinite(new_shares).all()):
+        raise ArithmeticError("conditional counterfactual was not solved for every product")
     return {**output, "products": changed, "prices": new_prices, "shares": new_shares,
             "costs": new_costs, "equilibrium_residuals": residuals}
 

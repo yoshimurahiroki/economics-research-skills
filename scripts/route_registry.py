@@ -124,11 +124,13 @@ def select_request_route(root, prompt, *, continued=()):
                if re.search(pattern, prompt, re.I | re.S)]
     owners = {row[0] for row in matches}
     if len(owners) == 1:
-        if matches[0][0].startswith('project-work:'):
-            # A meeting or board request can also match ordinary progress
-            # management. Keep its more specific conditions in the same route.
-            return [matches[0][0], *dict.fromkeys(cid for row in matches for cid in row[1:])]
-        return matches[0]
+        # Rows of one operation can each name a condition the request needs; keep them all. An output
+        # outlet (publish-*, finish-*) names one deliverable, so the first matching row's outlet stands.
+        def outlet(cid):
+            return cid.startswith(('publish-', 'finish-'))
+        first = matches[0][1:]
+        return [matches[0][0], *dict.fromkeys([*first, *(cid for row in matches[1:] for cid in row[1:]
+                                                         if not (outlet(cid) and any(map(outlet, first))))])]
     return ['econ-workflow'] if boundary or owners else []
 
 
@@ -1464,13 +1466,18 @@ def parse_cli_args(argv=None):
     return args
 
 
-def output_genre(root, layout, *, genre=None, prompt=''):
+def output_genre(root, layout, *, genre=None, prompt='', writing_genres=True):
     data = _read_genre_registry(root, layout)
     outputs = data['route_outputs']
     requested = re.search(r'(?:^|\s)--genre\s+([a-z_]+)\b', prompt)
     if not genre:
         genre = requested[1] if requested else next(
             (key for key, (pattern, _) in outputs['requested'].items() if re.search(pattern, prompt, re.I)), 'freeform')
+        if not requested and genre == 'freeform' and writing_genres:
+            # The writing stage classifies with writing_genres; one unambiguous match selects the same genre at entry.
+            named = [name for name, policy in data.get('writing_genres', {}).items()
+                     if any(re.search(pattern, prompt, re.I | re.M) for pattern in policy.get('request_patterns', []))]
+            genre = named[0] if len(named) == 1 else genre
         if not requested and genre == 'freeform' and re.search(
                 r'スライド(?:を作|にして)|\binto a slide deck\b', prompt, re.I):
             genre = 'seminar'

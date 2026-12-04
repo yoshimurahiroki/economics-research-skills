@@ -10,6 +10,8 @@ Use this record in A4–A6 of the [six stages of data analysis](../../econ-data/
 
 For a DiD claim, give the estimand and comparison group, reference period, aggregation, sample, weights and identifying restriction in the primary specification. For a descriptive claim, give the unit, measure, population, denominator and aggregation. Specify candidate analyses by the question they answer. The primary specification and the conditions for changing the storyline precede estimation. Define candidate acceptance by the claim's substantive comparison; record contrary evidence and revise the claim when its condition holds.
 
+For each estimate, link the A4 record of the estimand, identifying restrictions, assignment and sampling units, and shock dependence. Use that record to select and document inference in A6.
+
 ## Analysis runs and adoption (A5)
 
 Add one row for every analysis run. Record failed runs and unused candidates in the same table. Record the input version and saved result path or failure record. Each exhibit uses one saved result file as its numerical source; retain the result ID and the adoption decision for that exhibit. In Adoption decision and reason, give the question that follows from the preceding current claim, the proposition the result establishes and the reason for its placement. A5 is run and adoption history. Keep the current adopted claim and exhibit sequence in A4 and W2/G1; when adoption changes, carry the new claims to that sequence and retain the old conditions and results in the history. Generate results in English in paper format.

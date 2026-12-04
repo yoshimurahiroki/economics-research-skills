@@ -139,6 +139,22 @@ class SupersededResults(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'cycle|different'):
                 research_dashboard.supersede(root, 'gallery.json', 'new', 'old')
 
+    def test_superseding_a_result_that_already_has_a_successor_extends_the_chain(self):
+        with tempfile.TemporaryDirectory() as base:
+            root = Path(base).resolve()
+            (root / 'gallery.json').write_text(json.dumps({
+                'schema': 'research-artifact-registry-v1', 'items': {},
+                'records': {name: {'source_result': {'v': name}} for name in 'ABC'}}))
+            research_dashboard.supersede(root, 'gallery.json', 'B', 'C')
+            research_dashboard.supersede(root, 'gallery.json', 'A', 'B')
+            registry = research_dashboard.p6.gallery_registry(root, 'gallery.json')[1]
+            self.assertEqual(registry['superseded'], {'B': 'C', 'A': 'B'})
+            self.assertEqual(research_dashboard.current_result(registry, 'A'), 'C')
+            with self.assertRaisesRegex(ValueError, 'cycle'):
+                research_dashboard.supersede(root, 'gallery.json', 'C', 'A')
+            registry = research_dashboard.p6.gallery_registry(root, 'gallery.json')[1]
+            self.assertEqual(registry['superseded'], {'B': 'C', 'A': 'B'})
+
     def test_replacing_an_item_result_supersedes_the_old_result(self):
         registry = {'records': {'old': {}, 'new': {}, 'other': {}},
                     'items': {'i': {'result_ids': ['old']}, 'j': {'result_ids': ['other']}}}

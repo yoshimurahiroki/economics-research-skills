@@ -393,6 +393,7 @@ def weighted_totals(frame, quantity, weight):
     if usable.empty:
         return {'rows': len(frame), 'usable': 0, 'numerator': None, 'weight_sum': None,
                 'weight_range': None, 'maximum_weight_share': None, 'value': None}
+    usable = usable.astype('float64')
     numerator = float((usable[quantity] * usable[weight]).sum())
     denominator = float(usable[weight].sum())
     require(math.isfinite(numerator) and math.isfinite(denominator), 'Weighted totals must be finite')

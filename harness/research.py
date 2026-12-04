@@ -786,8 +786,14 @@ def validate(root, manifest, profile=None):
             fail('Stage IDs must be unique simple names')
         if not isinstance(s.get('inputs'), list) or any(not isinstance(x, str) for x in s['inputs']):
             fail('Every stage requires an inputs list')
-        for x in s['inputs']:
-            path(root, x)
+        # Keep the normalized names so ledger keys match state.relative on reruns.
+        s['inputs'] = [path(root, x) for x in s['inputs']]
+        runtime = s.get('runtime')
+        if isinstance(runtime, dict):
+            companions = runtime.get('companions')
+            for owner in [runtime, *(companions if isinstance(companions, list) else [])]:
+                if isinstance(owner, dict) and isinstance(owner.get('files'), list):
+                    owner['files'] = [Path(x).as_posix() if isinstance(x, str) and x else x for x in owner['files']]
         if len(s['inputs']) != len(set(s['inputs'])):
             fail('Duplicate inputs')
         if not isinstance(s.get('depends'), dict) or not isinstance(s.get('outputs'), dict) or not s['outputs']:
@@ -1026,8 +1032,12 @@ def output_checks(stage, destinations):
             kind = field.get('type')
             if not types[kind](value):
                 fail('JSON field has incorrect type: ' + '.'.join(field['key']))
-            if 'equals' in field and (type(value) is not type(field['equals']) or value != field['equals']):
-                fail('JSON field differs from its required value: ' + '.'.join(field['key']))
+            if 'equals' in field:
+                expected = field['equals']
+                same = (types['number'](expected) and value == expected if kind == 'number'
+                        else type(value) is type(expected) and value == expected)
+                if not same:
+                    fail('JSON field differs from its required value: ' + '.'.join(field['key']))
             if ('min' in field and value < field['min']) or ('max' in field and value > field['max']):
                 fail('JSON field is outside its declared bounds: ' + '.'.join(field['key']))
         reports.append({'type': 'json', 'output': check['output'], 'fields': check['fields']})

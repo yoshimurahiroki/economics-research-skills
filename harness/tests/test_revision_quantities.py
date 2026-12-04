@@ -199,6 +199,19 @@ class RegisteredRevisionTests(unittest.TestCase):
         self.assertEqual(detail['candidates'][0]['severity'], 'info')
         self.assertFalse(artifacts.revision_matches(self.old, new, self.contract))
 
+    def test_yen_multipliers_apply_before_comparison(self):
+        contract = {'results': [{'id': 'cost', 'labels': '費用', 'unit': 'JPY', 'population': '世帯', 'period': '2025年'}]}
+        text = '2025年の世帯の費用は{}。'
+        match = lambda a, b: artifacts.revision_matches(text.format(a), text.format(b), contract)
+        self.assertFalse(match('+3万円', '+3円'))
+        self.assertTrue(match('+3万円', '+30000円'))
+        self.assertTrue(match('+3万円', '+30,000円'))
+        self.assertTrue(match('+3億円', '+300,000,000円'))
+        self.assertFalse(match('+3万円', '+3千円'))
+        self.assertTrue(match('+3万円', '+3万円'))
+        self.assertEqual(artifacts.quantities(text.format('+3~5万円'), {'cost': contract['results'][0]})['cost']
+                         ['occurrences'][0]['values'], ['+30000', '+50000'])
+
     def test_registered_population_and_period_reasons(self):
         new = self.old.replace('Treated households', 'All households').replace('2024', '2025')
         detail = artifacts.revision_details(self.old, new, self.contract)

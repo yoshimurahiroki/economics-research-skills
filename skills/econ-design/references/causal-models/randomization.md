@@ -7,6 +7,7 @@ Use the [experiment method card](rd-iv-experiments.md#rct_design) to choose the 
 - The common specification supplies data, unique row ID, outcome, population, period, outcome unit and estimand. Adopt the intervention and interference mapping before allocation.
 - `regressors` names numeric pretreatment covariates; `endogenous` and `instruments` are empty.
 - Supply one roster row per outcome unit for `assign` and complete numeric outcomes with observed assignment labels for `analyze`.
+- With missing assigned outcomes, record retention by arm and assignment unit and derive the identification condition for complete-case analysis, selection reweighting or bounds for the assigned population. Use the complete-outcome runner for the applicable identified comparison.
 
 Required options are `operation` (`assign`, `analyze` or `diagnose`), `treatment`, integer `seed` and `experimental_design`. For example:
 
@@ -86,6 +87,7 @@ For complete allocation, the default pairwise estimator is `estimatr::horvitz_th
 - The declaration provides the marginal and joint inclusion probabilities for its `youngs` variance calculation, under block allocation and joint cluster assignment.
 - The result saves official standard errors and normal pointwise intervals.
 - A multi-contrast HT result retains each native variance and interval; `inference.covariance_available` records availability of the joint contrast covariance.
+- For a family of jointly interpreted experimental outcomes or contrasts, define the family before inference and apply an appropriate familywise or false-discovery procedure or joint confidence region. Report the adjustment and the tested family.
 
 - `estimator="difference_in_means"` selects the official unweighted two-arm individual/block complete-design calculation.
 - `estimator="lm_robust"` selects a regression containing each block-by-condition cell and its interactions with pretreatment covariates centered at that block's weighted population mean.

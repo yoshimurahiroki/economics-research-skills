@@ -1430,8 +1430,10 @@ class Reader:
         if contract_id:
             contract = self.contract(contract_id)
             binding = contract.get('selection_binding', {})
-            if 'implementation' in binding and binding['implementation'] != implementation:
-                raise ValueError(f'{contract_id} requires implementation={binding["implementation"]}')
+            for key, requested in (('design', design), ('structural_model', model),
+                                   ('implementation', implementation)):
+                if key in binding and binding[key] != requested:
+                    raise ValueError(f'{contract_id} requires {key}={binding[key]}')
             contracts = [contract]
         else:
             for item in self.semantic('model-contracts.json')['contracts']:

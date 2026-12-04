@@ -6,6 +6,7 @@
 - Young income is `m_i = w e_i + Π − G`; young consumption and investment are `c_i = m_i − s_i`.
 - Old consumption is `d_i = (1−δ+r)s_i` one period after saving.
 - Young households maximize `log(c_i)+β log(d_i)` subject to `0 ≤ s_i ≤ θ m_i`.
+- The log-utility solution uses β>0, m_i>0, θ>0 and a positive gross return 1−δ+r; the chosen saving has positive young and old consumption.
 - Hence `s_i = min{β/(1+β), θ} m_i`.
 - The multiplier on the investment limit is `β/s_i − 1/c_i`; it is zero when slack and positive when binding.
 - The limit sets financial capacity as a function of current disposable income.
@@ -90,6 +91,7 @@
 - The saved diagnostics evaluate the original Bellman maximum, chosen-policy value equation, household budgets, distribution propagation, total mass, income marginal, capital market and aggregate resources.
 - They also yields minimum consumption, mass at both asset-grid boundaries, and the stationary identity `Σmu V=Σmu u(c)/(1−beta)`.
 - Bellman and distribution residuals must meet their respective declared tolerances.
+- For a continuous-asset target, interpret the finite grid as an approximation and determine accuracy from asset-choice and welfare convergence under grid refinement. For welfare of the initial population, evaluate the transition and continuation values using the baseline distribution; the saved stationary welfare uses each scenario's stationary population.
 
 - The specification requires `calibration_source`; `parameters.alpha`, `beta`, `delta`, `crra`, `asset_grid`, `income_states`, `income_transition`; `baseline.productivity`; `scenario.productivity`; and `solver.capital_bracket`, `capital_tolerance`, `bellman_tolerance`, `distribution_tolerance`, `resource_tolerance`, `max_iterations`.
 - Asset points must be finite and increasing; labor efficiencies must be positive; transition rows must be nonnegative and sum to one.

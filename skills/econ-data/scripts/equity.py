@@ -193,12 +193,14 @@ def fit(spec: dict) -> dict:
                     "q_i=clip((A-c_i-b*Q)/(b+cost_slope_i),0,capacity_i)",
                     "gross_profit_i=(P*q_i-c_i*q_i-cost_slope_i*q_i^2/2)*price_unit"],
                 "equilibrium_selection": "capacity-constrained Nash quantities with decreasing linear demand and convex variable costs"}
-    import pyblp
+    from equity_io import require_identifiers
     products = records(spec["products"])
     required = {"market_ids", "product_ids", "firm_ids", "prices", "shares", "market_size"}
     absent = sorted(required - set(products.columns))
     if absent:
         raise ValueError(f"products requires {', '.join(absent)}")
+    require_identifiers(products)
+    import pyblp
     if products.duplicated(["market_ids", "product_ids"]).any():
         raise ValueError("market_ids and product_ids must identify one product observation")
     numeric = products[["prices", "shares", "market_size"]].to_numpy(dtype=float)
@@ -307,7 +309,10 @@ def fit(spec: dict) -> dict:
         if nonlinear or nested or supply or "reference_price" not in linear:
             raise ValueError("conditional_logit uses homogeneous demand in prices-reference_price and no supply equation")
         reference = records(spec["reference_products"])
-        if not required.issubset(reference.columns) or reference.market_ids.duplicated().any():
+        if not required.issubset(reference.columns):
+            raise ValueError("reference_products requires one complete reference product per market")
+        require_identifiers(reference)
+        if reference.market_ids.duplicated().any():
             raise ValueError("reference_products requires one complete reference product per market")
         lookup = reference.set_index("market_ids")
         if set(lookup.index) != set(products.market_ids) or not np.allclose(
@@ -960,12 +965,16 @@ def investment_decision(terms: dict, valuation: dict) -> dict:
             if lower < boundary < higher:
                 candidates.add(boundary)
     attainable = {0.0}
+    # The position limit is counted in whole lots from the held position, so a tolerance
+    # on the limit never yields a share count that is not a lot multiple.
+    room = (upper-owned)/lot
+    last_step = math.floor(room + 1e-12*max(1.0, abs(room)))
     for candidate in candidates:
         steps = (candidate-owned)/lot
         for step in (math.floor(steps), math.ceil(steps)):
             shares = owned + step * lot
-            if 0 <= shares <= upper + 1e-9:
-                attainable.add(min(shares, upper))
+            if 0 <= shares and step <= last_step:
+                attainable.add(shares)
     if owned <= upper:
         attainable.add(owned)
     alternatives = [position(shares) for shares in sorted(attainable)]
@@ -1258,6 +1267,28 @@ def json_default(value):
     raise TypeError(f"cannot encode {type(value).__name__}")
 
 
+def atomic_write(path, content) -> None:
+    """Write bytes or text through a same-directory temporary file, then os.replace."""
+    destination = Path(path)
+    data = content if isinstance(content, bytes) else content.encode("utf-8")
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile("wb", dir=destination.parent, prefix=destination.name + ".",
+                                         suffix=".part", delete=False) as file:
+            temporary = Path(file.name)
+            file.write(data)
+        os.chmod(temporary, destination.stat().st_mode & 0o777 if destination.exists() else 0o644)
+        os.replace(temporary, destination)
+        temporary = None
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def write_json(path, value) -> None:
+    atomic_write(path, json.dumps(value, ensure_ascii=False, indent=2, default=json_default, allow_nan=False) + "\n")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("operation", choices=("fit", "dynamic", "value", "reverse", "update"))
@@ -1286,17 +1317,7 @@ def main(argv=None):
                       "update": update}[args.operation](spec)
         output = json.dumps(result, ensure_ascii=False, indent=2, default=json_default, allow_nan=False) + "\n"
         if args.output:
-            destination = Path(args.output)
-            temporary = None
-            try:
-                with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=destination.parent, delete=False) as file:
-                    temporary = Path(file.name)
-                    file.write(output)
-                os.replace(temporary, destination)
-                temporary = None
-            finally:
-                if temporary is not None:
-                    temporary.unlink(missing_ok=True)
+            atomic_write(args.output, output)
         else:
             print(output, end="")
         return 0

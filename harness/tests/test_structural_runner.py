@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "skills/econ-data/scripts"))
 import research_dynamic as dynamic
 import research_markets as markets
+import research_numerics as numerics
 
 
 def records(upper):
@@ -332,6 +333,31 @@ class NativeDemand(unittest.TestCase):
                 sum(sizes[str(w["market_ids"])]*w["social_welfare"] for w in fit["welfare"]))
         self.assertEqual(result["agent_population"]["weights"],
                          [row["weights"] for row in agents])
+
+
+class FixedQualityAndBoundaries(unittest.TestCase):
+    ROWS = np.array([[0, 1, 20, 100], [1, 2, 70, 100], [2, 3, 30, 100]])
+
+    def test_adoption_baseline_reproduces_observed_shares(self):
+        out = dynamic.fit_observed_adoption(self.ROWS, np.eye(3), .8, [-.1], [1.], 0.)
+        np.testing.assert_allclose(out["baseline"]["shares"], [.2, .7, .3], atol=1e-9)
+        self.assertLess(out["baseline_share_max_abs_error"], 1e-9)
+        np.testing.assert_allclose(out["scenario"]["shares"], out["baseline"]["shares"], atol=1e-9)
+        moved = dynamic.fit_observed_adoption(self.ROWS, np.eye(3), .8, [-.1], [1.], .5)
+        self.assertGreater(np.max(np.abs(np.subtract(moved["scenario"]["shares"], moved["baseline"]["shares"]))), 1e-4)
+
+    def test_deterministic_policies_have_finite_values(self):
+        zero, _ = dynamic.discrete_policy_value(np.zeros((2, 4)), .9, 1, 1, 1)
+        np.testing.assert_allclose(zero, 0.)
+        one, _ = dynamic.discrete_policy_value(np.ones((2, 4)), .9, 1, 1, 1)
+        self.assertTrue(np.isfinite(one).all())
+
+    def test_complete_market_with_arrow_securities_is_priced(self):
+        out = numerics.state_price_bounds([[1, 0], [0, 1]], [.5, .5], [1, 2])
+        self.assertEqual(out["price_set"], "singleton")
+        self.assertAlmostEqual(out["lower_bound"], 1.5)
+        self.assertAlmostEqual(out["upper_bound"], 1.5)
+        np.testing.assert_allclose(out["positive_state_prices"], [.5, .5], atol=1e-8)
 
 
 if __name__ == "__main__":

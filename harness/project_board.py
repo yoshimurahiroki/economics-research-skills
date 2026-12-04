@@ -152,7 +152,8 @@ ARTIFACT = re.compile(r'[\w.-]+(?:/[\w.-]+)+|[\w-]+(?:\.[\w-]+)*\.[A-Za-z0-9]+')
 
 def artifacts_exist(root, cell):
     """A report completes a task only when every listed deliverable file exists."""
-    names = ARTIFACT.findall(cell.replace('`', ' '))
+    # A backquoted path is one deliverable even when it holds spaces.
+    names = re.findall(r'`([^`]+)`', cell) + ARTIFACT.findall(re.sub(r'`[^`]+`', ' ', cell))
     try:
         return bool(names) and all((root / relative(root, name, exists=False)).is_file() for name in names)
     except ValueError:
@@ -175,10 +176,8 @@ def apply_reports(root, tasks):
         if not count:
             raise ValueError(f'{path}: {remaining_title} needs a count')
         if task['状態'] not in ('差し戻し', '停止', '打切り'):
-            if int(count[1]):
-                task['状態'] = '実行中'
-            elif artifacts_exist(root, task['成果物']):
-                task['状態'] = '完了'
+            # A finished report completes the task only while its deliverables exist.
+            task['状態'] = '実行中' if int(count[1]) or not artifacts_exist(root, task['成果物']) else '完了'
         learning = next((line.partition('→')[2].strip() for line in remaining if '→' in line), '') or next(
             (line.strip()[2:] for line in remaining if line.lstrip().startswith('- ')), '')
         if learning:

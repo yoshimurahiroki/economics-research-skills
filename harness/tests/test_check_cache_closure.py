@@ -170,15 +170,6 @@ class ClosureTests(unittest.TestCase):
         self.write('harness/tests/test_sample.py', 'different source')
         self.assertEqual(second, self.fp('json'))
 
-    def test_manifest_profile_inputs(self):
-        self.write(cache.PROJECT, '{"profiles":{"demo":{"stages":["first"]}},"stages":[{"id":"first","inputs":["fixtures/example.csv"]}]}')
-        with patch.dict(cache.PROFILES, {'sample': ('demo',)}):
-            self.assertIn(self.root / cache.PROJECT, cache.Inputs().paths('sample'))
-            base = self.fp()
-            self.write(cache.PROJECT, '{"profiles":{"demo":{"stages":["first"]}},"stages":[{"id":"first","inputs":["unrelated.md"]}]}')
-            self.assertNotEqual(base, self.fp())
-            self.assertIn(self.root / 'unrelated.md', cache.Inputs().paths('sample'))
-
     def test_directory_strings_are_not_expanded_and_prose_rules_are_skipped(self):
         self.write('harness/tests/test_sample.py',
                    "ROOTS = ('fixtures', 'runtime/WRITING.md', 'notes/data.csv')\n")
@@ -207,6 +198,62 @@ class ClosureTests(unittest.TestCase):
             base = self.fp()
             self.write('unrelated.md', 'edited\n')
             self.assertNotEqual(base, self.fp())
+
+
+class AcademicStepTests(unittest.TestCase):
+    """The generated academic:* stages over the real tree."""
+    ROOT = Path(__file__).resolve().parents[2]
+    # Imported by test_number_density.py only; test_workspace_archive.py never reaches it.
+    # The path is assembled so that this file's own closure does not name the module.
+    MODULE = 'number_density'
+    ONE = (f'academic:{MODULE}', f'harness/{MODULE}.py')
+    OTHER = 'academic:workspace_archive'
+
+    def test_generated_names_cover_every_test_module(self):
+        stems = sorted(path.stem.removeprefix('test_') for path in (self.ROOT / 'harness/tests').glob('test_*.py'))
+        self.assertTrue(stems)
+        self.assertEqual(stems, sorted(name.removeprefix('academic:') for name in cache.STEPS
+                                       if name.startswith('academic:')))
+        self.assertNotIn('academic-tests', cache.STEPS)
+        for stem in stems:
+            command, scope, entry = cache.STEPS['academic:' + stem]
+            self.assertEqual((scope, entry), ('closure', f'harness/tests/test_{stem}.py'))
+            self.assertTrue(command.endswith(f"-p 'test_{stem}.py'"), command)
+            self.assertIn('academic:' + stem, cache.EXTRA)
+        for broad in ('harness/tests', 'hooks', 'scripts'):
+            self.assertNotIn(broad, cache.ACADEMIC_EXTRA)
+
+    def test_module_change_affects_only_its_importing_step(self):
+        name, module = self.ONE
+        inputs = cache.Inputs()
+        self.assertIn(self.ROOT / module, inputs.paths(name))
+        self.assertNotIn(self.ROOT / module, inputs.paths(self.OTHER))
+        self.assertNotIn(name, inputs.tree_scopes)
+        self.assertTrue(cache.affected(name, {module}, inputs))
+        self.assertFalse(cache.affected(self.OTHER, {module}, inputs))
+
+    def test_fixture_change_affects_all_academic_steps(self):
+        inputs = cache.Inputs()
+        for name in (n for n in cache.STEPS if n.startswith('academic:')):
+            self.assertTrue(cache.affected(name, {'harness/tests/fixtures/any.json'}, inputs), name)
+
+    def test_plan_lists_generated_names(self):
+        with redirect_stdout(io.StringIO()) as out:
+            cache.plan({self.ONE[1]})
+        lines = [line for line in out.getvalue().splitlines() if ' academic:' in line]
+        self.assertEqual(len(lines), sum(name.startswith('academic:') for name in cache.STEPS))
+        self.assertEqual([line.split()[1] for line in lines if line.startswith('run')], [self.ONE[0]])
+
+    def test_worker_cap(self):
+        with patch.dict(os.environ, {'CHECK_WORKERS': ''}):
+            self.assertEqual(cache.worker_count(80, 64), 8)
+            self.assertEqual(cache.worker_count(80, 3), 3)
+            self.assertEqual(cache.worker_count(2, 64), 2)
+            self.assertLessEqual(cache.worker_count(80), 8)
+        with patch.dict(os.environ, {'CHECK_WORKERS': '12'}):
+            self.assertEqual(cache.worker_count(80, 4), 12)
+            self.assertEqual(cache.worker_count(5), 5)
+        self.assertNotIn('CHECK_WORKERS', cache.ENV_KEYS)
 
 
 class PromotionKeyTests(unittest.TestCase):

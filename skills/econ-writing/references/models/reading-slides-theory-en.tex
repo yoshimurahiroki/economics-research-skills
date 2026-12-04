@@ -106,6 +106,7 @@ Can a discretionary enforcer elicit the truth?
     \item Lawfulness $y$, evidence $z>y$; guilt means $y<t$.
     \item A claim $m$ is refuted when $m\ge z$.
     \item Release, prosecute, prosecute at extra cost:\newline suspect payoffs $1$, $0$, $-b$.
+    \item Enforcer loss: $\alpha\max(a,0)\mathbf{1}_{y<t}+(1-\alpha)(1-a)\mathbf{1}_{y\ge t}$; $a\in\{1,0,-b\}$, $0<\alpha<1$ is the weight on releasing the guilty.
   \end{itemize}
 \end{frame}
 
@@ -113,6 +114,7 @@ Can a discretionary enforcer elicit the truth?
 % ers-slot {"slot":"assumptions","primary_message_id":"assumptions","message_role":"assumption","exhibit_ids":[],"quantities":[]}
   \begin{itemize}
     \item Density $h(y)g(z)$: the posterior at a pooling claim\newline is constant in $z$.
+    \item Pure-strategy Nash equilibrium: each type best responds; on-path beliefs follow Bayes' rule and the enforcer minimizes posterior expected loss. At an interior pooling cutoff the probability of innocence is $\alpha$.
     \item $b>0$: larger lies are riskier.
     \item The enforcer can certify any bound $\zeta\ge z$;\newline verifiable bounds let disclosure replicate commitment.
   \end{itemize}

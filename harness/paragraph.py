@@ -75,8 +75,9 @@ def compact_packet(packet):
             if is_record or is_task:
                 raw = canonical(value)
                 digest = sha(raw)
-                blobs.setdefault(digest, {'encoding': 'zlib+base64', 'uncompressed_bytes': len(raw),
-                                          'data': base64.b64encode(zlib.compress(raw)).decode('ascii')})
+                if digest not in blobs:
+                    blobs[digest] = {'encoding': 'zlib+base64', 'uncompressed_bytes': len(raw),
+                                     'data': base64.b64encode(zlib.compress(raw)).decode('ascii')}
                 return {'$paragraph_blob': digest}
             return {key: pack(item) for key, item in value.items()}
         if isinstance(value, list):
@@ -256,6 +257,7 @@ def invoke_host(host, task, observe, *, execution_kind='single-agent-sequential'
     return observed_return(task, host(copy.deepcopy(task)), observe, execution_kind=execution_kind, author_id=author_id)
 
 
+@lru_cache(maxsize=1)
 def _argument_io():
     parent = Path(__file__).resolve().parent
     file = next((parent / name for name in ('argument.py', 'ARGUMENT.py') if (parent / name).is_file()), None)
@@ -795,6 +797,7 @@ def generate_specifications(blueprint, sources, rules, host, observe, *, request
     return {'specifications': specs, 'execution': record, 'blueprint_sha256': blueprint['sha256'], 'sources': sources}
 
 
+@lru_cache(maxsize=1)
 def _local_io():
     parent = Path(__file__).resolve().parent
     file = next((parent / name for name in ('local_checks.py', 'LOCAL_CHECKS.py') if (parent / name).is_file()), None)
@@ -3268,11 +3271,13 @@ class ParagraphRun:
             row['status'] = 'source-ready'
             self._event('source-ready', [pid], spec_sha256=row['spec_sha256'])
 
-    def tasks(self):
+    def tasks(self, paragraph_id=None):
         self._active()
         _validate_storyline_order(self.state['blueprint'])
         result = []
         for bp in self.state['blueprint']['paragraphs']:
+            if paragraph_id is not None and bp['paragraph_id'] != paragraph_id:
+                continue
             pid, row = bp['paragraph_id'], self.state['paragraphs'][bp['paragraph_id']]
             if row['status'] != 'source-ready' or pid not in self.state['editable_ids']:
                 continue
@@ -3311,7 +3316,7 @@ class ParagraphRun:
         pid = task['payload']['specification']['paragraph_id']
         row = self.state['paragraphs'][pid]
         require(row['status'] == 'source-ready', 'paragraph is not ready for assignment')
-        require(task in self.tasks(), 'assignment differs from current contract')
+        require(task in self.tasks(paragraph_id=pid), 'assignment differs from current contract')
         row['assignment'] = copy.deepcopy(task)
         row['status'] = 'assigned'
         row['instruction_delivery'].append({'state': 'sent', 'instruction_sha256': content_hash(task['instruction_context']),
@@ -3690,10 +3695,12 @@ class ParagraphRun:
         sources = normalize_sources(sources)
         require(set(sources) == set(self.state['sources']), 'source-set changes require revised specifications')
         changed = {key for key in sources if sources[key]['sha256'] != self.state['sources'][key]['sha256']}
+        # A corrected citation or result note leaves paragraphs valid but changes the integration's source binding.
+        record_changed = {key for key in sources if sources[key] != self.state['sources'][key]}
         affected = [pid for pid in self.state['paragraphs'] if changed & self._source_ids(pid)]
         invalidated = self.invalidate('source-change', affected, reason='Source bytes changed.') if affected else []
         self.state['sources'] = sources
-        if changed:
+        if record_changed:
             # Argument and integration assignments consume the complete source
             # catalog.  Their original inputs change even when only another
             # paragraph owns the updated passage.  Local reviews retain their
@@ -3926,8 +3933,11 @@ class ParagraphRun:
         hashes = manuscript_hashes(raw)
         source_snapshot = copy.deepcopy(self.state['sources'])
         design_sha256 = _current_design(self.state)['sha256']
+        metadata = self.state.get('metadata_versions', [])
+        metadata_sha256 = metadata[-1]['sha256'] if metadata else None
         if (versions and versions[-1]['value']['hashes'] == hashes and versions[-1]['value']['sources'] == source_snapshot
-                and versions[-1]['value']['design_snapshot_sha256'] == design_sha256):
+                and versions[-1]['value']['design_snapshot_sha256'] == design_sha256
+                and versions[-1]['value'].get('metadata_sha256') == metadata_sha256):
             require(parent_sha256 in (None, versions[-1]['sha256']), 'stale manuscript parent')
             return self.document_identity()
         require(parent_sha256 == (versions[-1]['sha256'] if versions else None), 'stale or absent manuscript parent')
@@ -4608,6 +4618,8 @@ def register_document(root, manuscript_path, run, *, task_id, document_id=None, 
                 if (previous['relative_path'] == relative and old_identity['hashes'] == manuscript_hashes(raw)
                         and saved.state['manuscript_versions'][previous['revision'] - 1]['value']['sources'] == run.state['sources']
                         and saved.state['manuscript_versions'][previous['revision'] - 1]['value']['design_snapshot_sha256'] == _current_design(run.state)['sha256']
+                        and saved.state['manuscript_versions'][previous['revision'] - 1]['value'].get('metadata_sha256')
+                        == (run.state['metadata_versions'][-1]['sha256'] if run.state.get('metadata_versions') else None)
                         and (expected is None or expected == previous)):
                     return copy.deepcopy(previous)
                 require(expected == previous, 'registration changed since read; supply current index entry')
@@ -4899,7 +4911,10 @@ def execute_operation(run, operation, host, observe, *, paragraph_id=None, secti
     if operation == 'argument-review':
         return run.review_argument(host, observe)
     if operation == 'write':
-        return {'written_paragraph_ids': run.write(host, observe, max_workers=max_workers)}
+        written = run.write(host, observe, max_workers=max_workers)
+        pending = [pid for pid in run.state['editable_ids'] if not run._current_draft(pid)]
+        return {'status': 'recheck-required' if pending else 'completed', 'written_paragraph_ids': written,
+                'pending_paragraph_ids': pending}
     if operation == 'repair':
         require(paragraph_id in run.state['paragraphs'], 'repair requires a paragraph id')
         return run.repair(paragraph_id, host, observe)
@@ -5180,8 +5195,9 @@ def main(argv=None):
     run = ParagraphRun.load(args.state)
     if args.command == 'tasks':
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_bytes(canonical(run.tasks()))
-        print(json.dumps({'task_count': len(run.tasks()), 'output': str(args.output)}))
+        tasks = run.tasks()
+        args.output.write_bytes(canonical(tasks))
+        print(json.dumps({'task_count': len(tasks), 'output': str(args.output)}))
     elif args.command == 'resume':
         run.save(args.state)
         print(json.dumps({'run_id': run.state['run_id'], 'paragraphs': {k: v['status'] for k, v in run.state['paragraphs'].items()},

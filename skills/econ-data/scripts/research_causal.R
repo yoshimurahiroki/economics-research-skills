@@ -158,6 +158,14 @@ if(length(o$columns)) for(k in names(o$columns)) {
   if(!all(cols %in% names(d))) stop(paste('Missing bound columns for',k))
   call_args[[k]] <- if(length(cols)==1L) d[[cols]] else as.matrix(d[,cols,drop=FALSE])
 }
+ers_complete_rows <- function(frame,columns) {
+  ok <- rep(TRUE,nrow(frame))
+  for(column in unique(columns)) {
+    ok <- ok & !is.na(frame[[column]])
+    if(is.numeric(frame[[column]])) ok <- ok & is.finite(frame[[column]])
+  }
+  ok
+}
 owned <- list(); diagnostics <- list(); estimates <- NULL; intervals <- NULL; covariance <- NULL; rows <- NULL
 covariance_terms <- NULL; display_metadata <- list(); extra_displays <- list(); plot_options <- NULL
 confidence_level <- if(is.null(o$confidence_level)) .95 else o$confidence_level
@@ -492,14 +500,35 @@ if(method=='heckman') {
     if(!setequal(before[[o$entity]],after[[o$entity]])) stop('DRDID panel requires both observations for every entity')
     after <- after[match(before[[o$entity]],after[[o$entity]]),,drop=FALSE]
     if(any(before[[o$treatment]] != after[[o$treatment]])) stop('DRDID treated-group membership must be fixed')
-    if('i.weights' %in% names(o$columns)) call_args$i.weights <- before[[o$columns[['i.weights']]]]
+    has_weights <- 'i.weights' %in% names(o$columns)
+    weight_column <- if(has_weights) o$columns[['i.weights']] else NULL
+    # Complete cases are fixed before model.matrix: pre-period covariates and weights, pre/post outcomes, treatment.
+    keep <- ers_complete_rows(before,c(o$entity,o$treatment,s$regressors,weight_column,s$outcome)) &
+      ers_complete_rows(after,c(o$entity,o$treatment,s$outcome))
+    dropped_ids <- c(before[[s$id]][!keep],after[[s$id]][!keep])
+    n_entities <- nrow(before)
+    before <- before[keep,,drop=FALSE]; after <- after[keep,,drop=FALSE]
+    if(!nrow(before)) stop('DRDID panel has no complete entities')
+    ids <- ids[!ids %in% as.character(dropped_ids)]
+    if(has_weights) call_args$i.weights <- before[[weight_column]]
     x <- model.matrix(reformulate(if(length(s$regressors)) s$regressors else '1'),before)
+    if(nrow(x)!=nrow(before)) stop('DRDID covariate matrix lost rows after the complete-case sample was fixed')
     owned <- list(y1=after[[s$outcome]],y0=before[[s$outcome]],D=before[[o$treatment]],covariates=x,inffunc=TRUE)
-    diagnostics <- list(entity_ids=I(as.character(before[[o$entity]])),pre_ids=I(before[[s$id]]),post_ids=I(after[[s$id]]),covariate_period=o$pre)
+    diagnostics <- list(entity_ids=I(as.character(before[[o$entity]])),pre_ids=I(before[[s$id]]),post_ids=I(after[[s$id]]),covariate_period=o$pre,
+      input_entities=n_entities,excluded_incomplete_count=sum(!keep),excluded_incomplete_ids=I(as.character(dropped_ids)))
   } else {
+    weight_column <- if('i.weights' %in% names(o$columns)) o$columns[['i.weights']] else NULL
+    keep <- ers_complete_rows(d,c(o$time,o$treatment,s$regressors,weight_column,s$outcome))
+    dropped_ids <- ids[!keep]
+    n_rows <- nrow(d)
+    if(!any(keep)) stop('DRDID repeated cross section has no complete observations')
+    d <- d[keep,,drop=FALSE]; ids <- ids[keep]
+    if(!is.null(call_args$i.weights)) call_args$i.weights <- call_args$i.weights[keep]
     x <- model.matrix(reformulate(if(length(s$regressors)) s$regressors else '1'),d)
+    if(nrow(x)!=nrow(d)) stop('DRDID covariate matrix lost rows after the complete-case sample was fixed')
     owned <- list(y=d[[s$outcome]],post=as.integer(d[[o$time]]==o$post),D=d[[o$treatment]],covariates=x,inffunc=TRUE)
-    diagnostics <- list(covariate_period='observation period')
+    diagnostics <- list(covariate_period='observation period',input_rows=n_rows,
+      excluded_incomplete_count=sum(!keep),excluded_incomplete_ids=I(as.character(dropped_ids)))
   }
 } else if(method=='did_multiplegt_dyn') {
   owned <- list(df=d,outcome=s$outcome,group=o$entity,time=o$time,treatment=o$treatment,
@@ -876,7 +905,7 @@ if(method=='heckman') {
   if(method=='sunab') {
     diagnostics$cohort_coefficients <- coef(fit,agg=FALSE)
     diagnostics$cohort_covariance <- vcov(fit)
-    diagnostics$cohort_covariance_terms <- rownames(vcov(fit))
+    diagnostics$cohort_covariance_terms <- rownames(diagnostics$cohort_covariance)
     fit <- summary(fit,agg=if(is.null(o$aggregation)) 'period' else o$aggregation)
   }
   table <- if(method %in% c('ols_r','negative_binomial_r')) coef(summary(fit)) else fixest::coeftable(fit)

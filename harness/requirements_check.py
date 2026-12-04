@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Evaluate adopted source-bound requirements against current task results."""
+import functools
 import hashlib
 import importlib.util
 import io
@@ -290,7 +291,8 @@ def _check_type(data, file_type):
                 raise ValueError('missing Office package members')
 
 
-def _sections(text, level):
+@functools.lru_cache(maxsize=1)
+def _markdown_module():
     directory = Path(__file__).resolve().parent
     path = next((path for path in (directory.parent / 'scripts/route_registry.py',
                                   directory / 'TOOL_route_registry.py') if path.is_file()), None)
@@ -299,7 +301,11 @@ def _sections(text, level):
     spec = importlib.util.spec_from_file_location('requirements_markdown_sections', path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    _, headings = module.markdown_sections(text)
+    return module
+
+
+def _sections(text, level):
+    _, headings = _markdown_module().markdown_sections(text)
     return sum(heading['level'] == level for heading in headings)
 
 

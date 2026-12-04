@@ -734,7 +734,8 @@ def search_identity_aliases(events):
 
 def search_route_counts(events, known, threshold, *, identities=None):
     completed = [event for event in events if event['status'] in ('found', 'zero')]
-    hits = [hit for event in events for hit in event['hits']]
+    # Hits of failed searches stay in the event history and hit_count; only completed searches count.
+    hits = [hit for event in completed for hit in event['hits']]
     aliases, known_aliases, ambiguous = identities or ({}, {}, set())
 
     def study(hit):
@@ -766,7 +767,7 @@ def search_route_counts(events, known, threshold, *, identities=None):
     unresolved = {search_hit_id(hit) or ('hit', number)
                   for number, hit in enumerate(hits) if not study(hit)}
     status = combined_search_status(latest.values())
-    source_ids = sorted({h['source_id'] for h in hits if h.get('source_id')})
+    source_ids = sorted({h['source_id'] for event in events for h in event['hits'] if h.get('source_id')})
     return {'event_ids': [event['event_id'] for event in events],
             'status': status, 'l1_status': L1_SEARCH_STATES[status], 'source_ids': source_ids,
             'statuses': {status: sum(event['status'] == status for event in events) for status in SEARCH_STATES},

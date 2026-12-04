@@ -71,6 +71,7 @@ Audit each outcome on the eligible population during descriptive analysis. Updat
 1. Read the provider's documentation for suppression thresholds, observed zeros, coverage, listing and reporting rules. Save the source, version, page or section, and the classification rule for each observation state. Preserve the original outcome and codes.
 2. Construct the eligible unit-period frame (P3). Add rows for eligible unit-periods absent from the published file. Classify the outcome using the documented rules. Compute the count and share of each state by design group and period with [`missingness_table`](../templates/data_audit.py). Use all eligible unit-periods within each group and period as the denominator.
 3. Record the number of rows and distinct units entering and leaving each stage, from the eligible population through joins, outcome availability, eligibility filters, complete cases and the estimation sample. Save the counts by design group and period and the reasons for exclusions. Reconcile them with the estimation N. For the stages handled by `assemble`, set `sample.accounting` and use `data-record.json.sample.flow` from the [assembly sample record](research-data.md#constructed-variables-and-analysis-samples).
+4. For complete cases with observation indicator R, establish the estimator's identifying conditions on R=1 and the relationship between that population and the intended population. Transport an average to the eligible population using justified selection restrictions and overlap.
 
 | Observation state | Classification |
 | --- | --- |

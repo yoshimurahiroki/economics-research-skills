@@ -7,6 +7,7 @@ the document renderer. They never import the analysis runner or open raw data.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import copy
 from datetime import date
 import hashlib
@@ -48,6 +49,34 @@ def write_text(path, text):
 
 def write_json(path, value):
     write_text(path, json.dumps(value, ensure_ascii=False, indent=2) + "\n")
+
+
+def verified_asset(bundle, entry, role):
+    """Bundled file for one exhibit role, checked against the SHA-256 saved in content_versions."""
+    files = entry.get("files", {})
+    if not isinstance(files, dict) or role not in files:
+        raise ValueError("Exhibit has no saved file for role: " + str(role))
+    path = bundled_path(bundle, files[role])
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    expected = entry.get("content_versions", {}).get(role)
+    if expected and expected != digest:
+        raise ValueError("Saved exhibit changed; select its current display version: " + files[role])
+    return path, digest
+
+
+@contextlib.contextmanager
+def bundle_locked(bundle):
+    """Hold one lock across load, revision check, edit and save of a bundle's two source files."""
+    from state import locked
+
+    with locked(bundle_lock_path(bundle)):
+        yield
+
+
+def bundle_lock_path(bundle):
+    """Lock file name beside the bundle, so edits of its two source files serialize without a file inside it."""
+    bundle = Path(bundle).resolve()
+    return bundle.parent / (bundle.name + ".json")
 
 
 def bundled_path(bundle, relative):
@@ -821,10 +850,12 @@ def issue_draft(root, *, project_id, draft_id, manuscript, outputs, parent_draft
             raise ValueError("Draft output must be a file: " + str(value))
         output_hash = digest(target)
         receipt_path = target.with_name("render.json")
-        if meeting is not None and receipt_path.is_file():
+        if meeting is not None:
+            if not receipt_path.is_file():
+                raise ValueError("Meeting output needs the render receipt beside it: " + str(value))
             receipt = read_json(receipt_path)
-            if (receipt.get("artifact") == target.name and
-                    (receipt.get("artifact_sha256") != output_hash or receipt.get("source_content_sha256") != source_hash)):
+            if (receipt.get("artifact") != target.name or receipt.get("artifact_sha256") != output_hash
+                    or receipt.get("source_content_sha256") != source_hash):
                 raise ValueError("Render output differs from the selected manuscript: " + str(value))
         published[target.relative_to(root).as_posix()] = output_hash
     path = ledger_path(root, project_id)
@@ -858,6 +889,11 @@ def issue_draft(root, *, project_id, draft_id, manuscript, outputs, parent_draft
 
 
 def edit_section(bundle, section_id, changes, *, expected_revision, body=None):
+    with bundle_locked(bundle):
+        return _edit_section(bundle, section_id, changes, expected_revision=expected_revision, body=body)
+
+
+def _edit_section(bundle, section_id, changes, *, expected_revision, body=None):
     meeting, bodies, revision = load_meeting(bundle)
     if revision != expected_revision:
         raise ValueError("Meeting sources changed; reload the current edition before saving")
@@ -891,16 +927,26 @@ def fold_into_exhibit(bundle, source_id, exhibit_id, *, layout="stack"):
     The exhibit page takes the prose section's heading and body, so the claim and
     its table or figure share one page.
     """
+    with bundle_locked(bundle):
+        _fold_into_exhibit(bundle, source_id, exhibit_id, layout)
+
+
+def _fold_into_exhibit(bundle, source_id, exhibit_id, layout):
     meeting, bodies, revision = load_meeting(bundle)
     source = next((row for row in meeting["sections"] if row["id"] == source_id), None)
     if source is None:
         raise ValueError("Unknown section: " + source_id)
-    edit_section(bundle, exhibit_id, {"title": source["title"], "layout": layout},
-                 body=bodies.get(source_id, ""), expected_revision=revision)
-    edit_section(bundle, source_id, {"visible": False}, expected_revision=load_meeting(bundle)[2])
+    _edit_section(bundle, exhibit_id, {"title": source["title"], "layout": layout},
+                  body=bodies.get(source_id, ""), expected_revision=revision)
+    _edit_section(bundle, source_id, {"visible": False}, expected_revision=load_meeting(bundle)[2])
 
 
 def change_sections(bundle, *, expected_revision, order=None, add=None, remove=None):
+    with bundle_locked(bundle):
+        return _change_sections(bundle, expected_revision=expected_revision, order=order, add=add, remove=remove)
+
+
+def _change_sections(bundle, *, expected_revision, order=None, add=None, remove=None):
     meeting, bodies, revision = load_meeting(bundle)
     if revision != expected_revision:
         raise ValueError("Meeting sources changed; reload before saving")
@@ -1176,11 +1222,7 @@ def render_bundle(root, bundle, output, *, quarto="quarto", output_format="html"
                 for role, relative in entry.get("files", {}).items():
                     if relative in consumed or "(" + relative + ")" not in source:
                         continue
-                    source_asset = bundled_path(bundle, relative)
-                    asset_version = hashlib.sha256(source_asset.read_bytes()).hexdigest()
-                    expected = entry.get("content_versions", {}).get(role)
-                    if expected and expected != asset_version:
-                        raise ValueError("Saved exhibit changed; select its current display version: " + relative)
+                    source_asset, asset_version = verified_asset(bundle, entry, role)
                     target = stage / relative
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(source_asset, target)
@@ -1259,6 +1301,12 @@ def render_bundle(root, bundle, output, *, quarto="quarto", output_format="html"
 
 
 def register_edition(bundle, url, *, kind, expected_revision, source_revision=None):
+    with bundle_locked(bundle):
+        return _register_edition(bundle, url, kind=kind, expected_revision=expected_revision,
+                                 source_revision=source_revision)
+
+
+def _register_edition(bundle, url, *, kind, expected_revision, source_revision=None):
     meeting, _, revision = load_meeting(bundle)
     if revision != expected_revision:
         raise ValueError("Meeting sources changed; reload before linking an edition")
@@ -1371,6 +1419,7 @@ def native_slides_requests(bundle, *, asset_base_url=None):
             files = entry.get("files", {})
             paths = files.values() if isinstance(files, dict) else files
             picture = next((value for value in paths if Path(value).suffix.lower() in {".png", ".jpg", ".jpeg"}), None)
+            picture_role = next((role for role, value in files.items() if value == picture), None) if isinstance(files, dict) else None
             if entry.get("rows") and (is_table(entry) or not picture):
                 headers, rows = table_cells(entry)
                 column_count = len(headers[-1])
@@ -1400,7 +1449,7 @@ def native_slides_requests(bundle, *, asset_base_url=None):
                         requests.append({"updateTextStyle": {"objectId": identity, "cellLocation": location, "textRange": {"type": "ALL"},
                             "style": {"fontFamily": "Noto Sans JP", "fontSize": {"magnitude": body_size, "unit": "PT"}, "bold": row_index < len(headers)}, "fields": "fontFamily,fontSize,bold"}})
             elif picture:
-                local = str(bundled_path(bundle, picture))
+                local = str(verified_asset(bundle, entry, picture_role)[0] if picture_role else bundled_path(bundle, picture))
                 url = asset_base_url.rstrip("/") + "/" + quote(picture, safe="/") if asset_base_url else local
                 identity = prefix + "image_" + str(index) + "_" + str(number)
                 # Slides fits the image inside this frame while preserving its intrinsic aspect ratio.

@@ -6,6 +6,7 @@ Use to select the implementing function from a design file or structural model c
 - Supply `question`, `estimand`, `identification`, `design`, `outcome_scale`, `data_structure`, `treatment_pattern` and `dependence`; each is a nonempty string.
 - `options` carries the proposed native arguments.
 - The output supplies `method`, `engine`, `entry_point`, determining conditions, the selected method's quantity and the unchanged options.
+- The selection status describes the specified target and runnable interface. A causal interpretation requires the identifying restrictions of the selected method and their economic justification for the target population and comparison.
 
 - An optional `model_contract_id` locates through the existing knowledge reader and the catalog's `selection_binding`.
 - It carries the full input/output/equation contract, body locators and hashes, actual check/result provenance and knowledge prerequisites into `method_selection`.

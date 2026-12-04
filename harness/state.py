@@ -1607,6 +1607,7 @@ def completion_current(root, tasks, key):
             and not input_changes(root, task) and not context_changes(root, task) and not output_changes(root, task)
             and not missing_checks(root, task) and consumed_current(root, tasks, task))
 
+@lru_cache(maxsize=1)
 def _native():
     spec = importlib.util.spec_from_file_location('state_advanced_native', _base / 'native_check.py')
     module = importlib.util.module_from_spec(spec)
@@ -3728,6 +3729,10 @@ def _project_forecast(root, tasks, projects, priority=None, capacities=None, obs
             done = completion_current(root, tasks, key)
             duration = 0 if done else row['duration_hours']
             start = base
+            recorded = actual.get(key) if done else None
+            if recorded:
+                # A completed task keeps its recorded times; the data date does not move it forward.
+                start = base = critical = recorded.get('start_hour', recorded['finish_hour'])
             while duration:
                 end = start + duration
                 conflict_ends = []
@@ -3742,13 +3747,14 @@ def _project_forecast(root, tasks, projects, priority=None, capacities=None, obs
                 if not conflict_ends:
                     break
                 start = min(conflict_ends)
-            finish = start + duration
+            finish = recorded['finish_hour'] if recorded else start + duration
             for name, units in row['resources'].items():
                 if duration:
                     intervals[name].append((start, finish, units))
             cost = row.get('fixed_cost', 0) + row['duration_hours'] * sum(units * resources[name]['hourly_cost'] for name, units in row['resources'].items())
             schedules[key] = {'project_id': owner_project[key], 'start_hour': start, 'finish_hour': finish,
-                              'precedence_start_hour': critical, 'precedence_finish_hour': critical + duration, 'critical_path': critical_path,
+                              'precedence_start_hour': critical, 'precedence_finish_hour': finish if recorded else critical + duration,
+                              'critical_path': critical_path,
                               'resource_wait_hours': start - base, 'remaining_duration_hours': duration,
                               'planned_direct_cost': cost, 'remaining_direct_cost': 0 if done else cost,
                               'resource_units': row['resources'], 'owner': task['owner'],
@@ -4250,13 +4256,14 @@ def main(argv=None):
             consumed = snapshot(root, args.input)
             reads = snapshot(root, args.read_dependency)
             reads.update({p: v for p, v in consumed.items() if args.operation_kind != 'modify' or not in_scope(p, scopes)})
-            tasks[args.id] = {'task_id': args.id, 'owner': args.owner, 'record': record, 'revision': revision(root),
+            rev = revision(root)
+            tasks[args.id] = {'task_id': args.id, 'owner': args.owner, 'record': record, 'revision': rev,
                 'parent': args.parent, 'parent_id': args.parent, 'after': args.after, 'scope': scopes, 'write_scope': scopes,
                 'operation_kind': args.operation_kind, 'read_paths': list(dict.fromkeys(args.read_dependency)), 'read_dependencies': reads,
                 'consumed_inputs': consumed, 'required_checks': list(dict.fromkeys(args.required_check)), 'check_receipts': {},
                 'authority': args.authority, 'holds': args.hold, 'next_action': args.next,
                 'consumes': consumes, 'compatibility_dependencies': [], 'dependency_versions': expected_dependencies(tasks, consumes),
-                'record_version': {'revision': revision(root), 'sha256': digest(root / record) if record else None},
+                'record_version': {'revision': rev, 'sha256': digest(root / record) if record else None},
                 'input_contract': 2, 'input_paths': list(dict.fromkeys(args.input)),
                 'inputs': consumed, 'outputs': {}, 'completion_contract': 1,
                 'required_outputs': required_outputs, 'required_actions': required_actions,
@@ -4584,9 +4591,7 @@ def main(argv=None):
                     observed = gate.parse_json((root / evidence_path).read_bytes())
                     if not isinstance(observed, dict):
                         raise ValueError('External action evidence must contain its returned tool record')
-                    spec = importlib.util.spec_from_file_location('state_operation_results', _base / 'native_check.py')
-                    native = importlib.util.module_from_spec(spec)
-                    spec.loader.exec_module(native)
+                    native = _native()
                     event = {'event_id': observed.get('event_id'), 'operation': args.operation,
                              'target': target, 'status': 'success'}
                     outcomes = []

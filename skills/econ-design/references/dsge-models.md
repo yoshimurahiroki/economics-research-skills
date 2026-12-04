@@ -55,6 +55,7 @@ The deterministic steady state is `k*=[α/(1/β−1+δ)]^[1/(1−α)]`, `y*=k*^�
 - Its terminal value is the first-order approximation `V*+vₖ x_T+v_z z_T`, where `V*=log(c*)/(1−β)`, `vₖ=A/(1−βa)` and `v_z=(B+βvₖb)/(1−βρ)`.
 - The result reports baseline, conditional-mean-path and mean simulated welfare under this approximation.
 - Positive consumption is required throughout each computed path.
+- The level paths and reported utility are evaluations of the local policy on the simulated feasible paths. An expectation over the full shock distribution requires a global policy satisfying the budget and consumption constraints over that distribution.
 
 - The JSON specification contains `parameters.alpha`, `beta`, `delta`; `observations.type`, `source`, `path`, `sha256`, `period_column`, `value_column`; `horizon`, `simulation_paths`, `seed` and `technology_shock`.
 - Model levels are goods per period, capital is goods, and z is log productivity.
@@ -118,6 +119,7 @@ The deterministic steady state is `k*=[α/(1/β−1+δ)]^[1/(1−α)]`, `y*=k*^�
 - The runner saves the original value-equation residual.
 - Transition welfare is `Σ_(t=0)^(T−1) beta^t Σ D_t u(c_t,n_t)+beta^T Σ D_T V_ss`; terminal `D_T` is propagated from the final computed asset policy and the same income process.
 - Backward state values and this forward-distribution sum must agree within `1e-9`.
+- The nonlinear impulse solves a perfect-foresight transition given the supplied aggregate shock path, integrating household idiosyncratic risk. The terminal stationary continuation approximates welfare when the remaining transition is negligible; extend the horizon until the terminal price and policy deviations and continuation-value error meet the adopted tolerance.
 - All scenarios use the baseline initial distribution.
 - The common consumption equivalent permanently scales baseline consumption while retaining baseline hours.
 - With `p=1−1/eis`, baseline discounted consumption utility `C_b`, baseline labor cost `L_b` and scenario welfare `W_s`, it is `((W_s+L_b)/C_b)^(1/p)−1`; at `eis=1`, it is `exp((1−beta)*(W_s−W_b))−1`.

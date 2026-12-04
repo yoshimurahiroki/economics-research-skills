@@ -12908,6 +12908,28 @@
       "kind": "concept"
     },
     {
+      "id": "C-METHOD-QUANTILE-REGRESSION",
+      "preferred": {
+        "en": "quantile regression",
+        "ja": "分位点回帰"
+      },
+      "aliases": {
+        "en": [],
+        "ja": []
+      },
+      "broader": [
+        "C-ECON-03"
+      ],
+      "definition": {
+        "unit": "ECON-03",
+        "anchor": "econ-03"
+      },
+      "jel_codes": [
+        "C13"
+      ],
+      "kind": "method"
+    },
+    {
       "id": "C-ECON-04",
       "preferred": {
         "en": "Fixed effects and dynamic panels",
@@ -13233,7 +13255,9 @@
           "group-time ATT",
           "event study",
           "not-yet-treated",
-          "balanced event study"
+          "balanced event study",
+          "TWFE DiD",
+          "two-way fixed effects DiD"
         ],
         "ja": [
           "段階導入DID",
@@ -13243,7 +13267,8 @@
         ]
       },
       "broader": [
-        "C-CH-11"
+        "C-CH-11",
+        "C-TERM-DID"
       ],
       "definition": {
         "unit": "CAUSAL-04",
@@ -13318,7 +13343,8 @@
         ]
       },
       "broader": [
-        "C-CH-11"
+        "C-CH-11",
+        "C-TERM-DID"
       ],
       "definition": {
         "unit": "CAUSAL-07",
@@ -13419,8 +13445,14 @@
         "ja": "shift-share"
       },
       "aliases": {
-        "en": [],
-        "ja": []
+        "en": [
+          "Bartik instrument",
+          "shift-share instrument",
+          "shift-share IV"
+        ],
+        "ja": [
+          "バーティック操作変数"
+        ]
       },
       "broader": [
         "C-CH-12"
@@ -13480,6 +13512,30 @@
         "C14"
       ],
       "kind": "concept"
+    },
+    {
+      "id": "C-OBJ-QTE",
+      "preferred": {
+        "en": "quantile treatment effect",
+        "ja": "分位点処置効果"
+      },
+      "aliases": {
+        "en": [
+          "QTE"
+        ],
+        "ja": []
+      },
+      "broader": [
+        "C-ADVCAUSAL-06"
+      ],
+      "definition": {
+        "unit": "ADVCAUSAL-06",
+        "anchor": "advcausal-06"
+      },
+      "jel_codes": [
+        "C21"
+      ],
+      "kind": "object"
     },
     {
       "id": "C-ADVCAUSAL-07",
@@ -17635,7 +17691,6 @@
         "anchor": "econ-02"
       },
       "jel_codes": [
-        "C26",
         "C13"
       ],
       "kind": "concept"
@@ -17664,6 +17719,56 @@
         "C13"
       ],
       "kind": "concept"
+    },
+    {
+      "id": "C-TERM-WEAK-IV",
+      "preferred": {
+        "en": "weak instruments",
+        "ja": "弱操作変数"
+      },
+      "aliases": {
+        "en": [
+          "weak IV identification"
+        ],
+        "ja": [
+          "弱IV識別"
+        ]
+      },
+      "broader": [
+        "C-TERM-IV"
+      ],
+      "definition": {
+        "unit": "ECON-02",
+        "anchor": "econ-02"
+      },
+      "jel_codes": [
+        "C26"
+      ],
+      "kind": "concept"
+    },
+    {
+      "id": "C-METHOD-2SLS",
+      "preferred": {
+        "en": "two-stage least squares",
+        "ja": "二段階最小二乗法"
+      },
+      "aliases": {
+        "en": [
+          "2SLS"
+        ],
+        "ja": []
+      },
+      "broader": [
+        "C-TERM-IV"
+      ],
+      "definition": {
+        "unit": "ECON-02",
+        "anchor": "econ-02"
+      },
+      "jel_codes": [
+        "C26"
+      ],
+      "kind": "method"
     },
     {
       "id": "C-TERM-EGM",
@@ -19981,6 +20086,32 @@
       "kind": "concept"
     },
     {
+      "id": "C-TERM-CLUSTER-ROBUST",
+      "preferred": {
+        "en": "cluster-robust inference",
+        "ja": "クラスタ頑健推論"
+      },
+      "aliases": {
+        "en": [
+          "clustered standard errors"
+        ],
+        "ja": [
+          "クラスタ標準誤差"
+        ]
+      },
+      "broader": [
+        "C-ECON-01"
+      ],
+      "definition": {
+        "unit": "ECON-01",
+        "anchor": "econ-01"
+      },
+      "jel_codes": [
+        "C13"
+      ],
+      "kind": "concept"
+    },
+    {
       "id": "C-TERM-RECTANGULARITY",
       "preferred": {
         "en": "Rectangularity of prior sets",
@@ -20046,7 +20177,8 @@
         ]
       },
       "broader": [
-        "C-CH-10"
+        "C-CH-10",
+        "C-TERM-CLUSTER-ROBUST"
       ],
       "definition": {
         "unit": "ECON-01",
@@ -25215,6 +25347,22 @@
         }
       ],
       "version": "2.0.0"
+    },
+    {
+      "id": "R-CAUSAL-03-ECON-01",
+      "source": "CAUSAL-03",
+      "target": "ECON-01",
+      "type": "prerequisite_to_understand",
+      "conditions": [],
+      "when": {},
+      "use": "Choose the inference unit from treatment assignment, sampling and dependence; evaluate cluster-score variance.",
+      "evidence": [
+        {
+          "unit": "CAUSAL-03",
+          "anchor": "causal-03"
+        }
+      ],
+      "version": "2.3.74"
     },
     {
       "id": "R-0176",
@@ -34800,6 +34948,11 @@
           "meaning": "Post-change maximum profit gradient."
         },
         {
+          "name": "counterfactual.firm_best_response_gap",
+          "unit": "currency per potential consumer in the market",
+          "meaning": "For each firm, the maximum feasible profit with rival prices fixed minus profit at the candidate prices; certify the maximum by global optimality conditions or bounds."
+        },
+        {
           "name": "consumer_surpluses",
           "unit": "currency per potential consumer",
           "meaning": "Market log-sum surplus after checking price-linearity and agent-specific product-common negative price derivatives."
@@ -34891,7 +35044,7 @@
         {
           "name": "inverse_demand",
           "unit": "coefficients or IV design",
-          "meaning": "Intercept, quantity slope, controls and optional instruments."
+          "meaning": "Intercept, quantity slope, controls and optional instruments. For IV-estimated demand, apply ECON-02 and DEMAND-02 to verify relevance and exclusion, and propagate joint demand-parameter uncertainty to quantities, profits and firm value. For supplied coefficients, record their source and applicable market."
         },
         {
           "name": "markets",
@@ -39014,15 +39167,18 @@
       "stages": {
         "contract": [
           "CAUSAL-01",
-          "ECON-08"
+          "ECON-08",
+          "ADVCAUSAL-01"
         ],
         "compose": [
           "ECON-08",
-          "FORECAST-02"
+          "FORECAST-02",
+          "ADVCAUSAL-01"
         ],
         "review": [
           "CAUSAL-01",
-          "STAT-06"
+          "STAT-06",
+          "ADVCAUSAL-01"
         ]
       }
     },
@@ -39038,14 +39194,17 @@
       "stages": {
         "contract": [
           "CAUSAL-03",
-          "CAUSAL-04"
+          "CAUSAL-04",
+          "CAUSAL-07"
         ],
         "compose": [
-          "CAUSAL-04"
+          "CAUSAL-04",
+          "CAUSAL-07"
         ],
         "review": [
           "CAUSAL-03",
-          "STAT-06"
+          "STAT-06",
+          "CAUSAL-07"
         ]
       }
     },
@@ -39053,8 +39212,7 @@
       "designs": [
         "rct",
         "randomized",
-        "rct_design",
-        "rd_power"
+        "rct_design"
       ],
       "methods": [],
       "stages": {
@@ -39066,6 +39224,26 @@
           "CAUSAL-02"
         ],
         "review": [
+          "STAT-06"
+        ]
+      }
+    },
+    {
+      "designs": [
+        "rd_power"
+      ],
+      "methods": [],
+      "stages": {
+        "contract": [
+          "CAUSAL-05",
+          "STAT-06"
+        ],
+        "compose": [
+          "CAUSAL-05",
+          "STAT-06"
+        ],
+        "review": [
+          "CAUSAL-05",
           "STAT-06"
         ]
       }
@@ -39150,19 +39328,41 @@
     },
     {
       "designs": [
-        "network_interference",
-        "partial_identification"
+        "network_interference"
       ],
       "methods": [],
       "stages": {
         "contract": [
           "CAUSAL-01",
-          "STRUCT-01"
+          "ADVCAUSAL-05",
+          "NET-06"
         ],
         "compose": [
+          "ADVCAUSAL-05",
+          "NET-06"
+        ],
+        "review": [
+          "ADVCAUSAL-05",
+          "STAT-06"
+        ]
+      }
+    },
+    {
+      "designs": [
+        "partial_identification"
+      ],
+      "methods": [],
+      "stages": {
+        "contract": [
+          "STRUCT-01",
+          "ADVCAUSAL-07"
+        ],
+        "compose": [
+          "ADVCAUSAL-07",
           "STRUCT-01"
         ],
         "review": [
+          "ADVCAUSAL-07",
           "STAT-06"
         ]
       }
@@ -39212,13 +39412,16 @@
       "stages": {
         "contract": [
           "STAT-04",
-          "ECON-06"
+          "ECON-06",
+          "ECON-01"
         ],
         "compose": [
-          "ECON-06"
+          "ECON-06",
+          "ECON-01"
         ],
         "review": [
-          "STAT-06"
+          "STAT-06",
+          "ECON-01"
         ]
       }
     },
@@ -39361,14 +39564,17 @@
       "stages": {
         "contract": [
           "ECON-02",
-          "ECON-08"
+          "ECON-08",
+          "ADVCAUSAL-01"
         ],
         "compose": [
-          "ECON-08"
+          "ECON-08",
+          "ADVCAUSAL-01"
         ],
         "review": [
           "ECON-02",
-          "STAT-06"
+          "STAT-06",
+          "ADVCAUSAL-01"
         ]
       }
     },
@@ -39376,7 +39582,25 @@
       "designs": [],
       "methods": [
         "shift_share",
-        "shift_share_inference",
+        "shift_share_inference"
+      ],
+      "stages": {
+        "contract": [
+          "ECON-02",
+          "ADVCAUSAL-04"
+        ],
+        "compose": [
+          "ADVCAUSAL-04"
+        ],
+        "review": [
+          "ADVCAUSAL-04",
+          "STAT-06"
+        ]
+      }
+    },
+    {
+      "designs": [],
+      "methods": [
         "iv_ar_robust",
         "grf_instrumental"
       ],
@@ -39419,9 +39643,7 @@
         "romano_wolf",
         "specification_curve",
         "holm",
-        "spatial_conley",
-        "wild_cluster_bootstrap",
-        "club_sandwich"
+        "spatial_conley"
       ],
       "stages": {
         "contract": [
@@ -39433,6 +39655,28 @@
         ],
         "review": [
           "STAT-06"
+        ]
+      }
+    },
+    {
+      "designs": [],
+      "methods": [
+        "wild_cluster_bootstrap",
+        "club_sandwich"
+      ],
+      "stages": {
+        "contract": [
+          "STAT-04",
+          "ECON-06",
+          "ECON-01"
+        ],
+        "compose": [
+          "ECON-06",
+          "ECON-01"
+        ],
+        "review": [
+          "STAT-06",
+          "ECON-01"
         ]
       }
     },
@@ -39457,13 +39701,16 @@
       "stages": {
         "contract": [
           "CAUSAL-03",
-          "CAUSAL-04"
+          "CAUSAL-04",
+          "CAUSAL-07"
         ],
         "compose": [
-          "CAUSAL-04"
+          "CAUSAL-04",
+          "CAUSAL-07"
         ],
         "review": [
-          "STAT-06"
+          "STAT-06",
+          "CAUSAL-07"
         ]
       }
     },

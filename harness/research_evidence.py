@@ -118,24 +118,44 @@ def lookup(data, keys, context):
     return data
 
 
+def registry_records(result, key=None):
+    """Records a registry selection rests on: the whole registry, or the records named by the selected key."""
+    records = obj(result.get('records'), 'registry records')
+    if not key:
+        return records
+    if key[0] == 'items':
+        require(len(key) > 1 and key[1] in obj(result.get('items'), 'gallery items'),
+                'selected saved gallery item is missing')
+        ids = obj(result['items'][key[1]], 'gallery item').get('result_ids')
+        require(isinstance(ids, list) and ids and all(isinstance(name, str) and name in records for name in ids),
+                'selected gallery item needs saved result records')
+        return {name: records[name] for name in ids}
+    if len(key) > 1 and key[0] in {'statistics', 'records'}:
+        name = key[1].split('.', 1)[0] if key[0] == 'statistics' else key[1]
+        require(name in records, 'selected registry source is missing')
+        return {name: records[name]}
+    return records
+
+
 def check_registered_inputs(result, root, key=None, *, cache=None):
     """Recheck the selected producing record, or the whole registry when required."""
     if not isinstance(result, dict) or result.get('schema') != 'research-artifact-registry-v1':
         return
-    if key and key[0] == 'items':
-        require(len(key) > 1 and key[1] in obj(result.get('items'), 'gallery items'),
-                'selected saved gallery item is missing')
-        return
-    records = obj(result.get('records'), 'registry records')
-    if key and len(key) > 1 and key[0] in {'statistics', 'records'}:
-        name = key[1].split('.', 1)[0] if key[0] == 'statistics' else key[1]
-        require(name in records, 'selected registry source is missing')
-        records = {name: records[name]}
-    for name, record in records.items():
+    for name, record in registry_records(result, key).items():
         refs = obj(obj(record, 'registry record').get('references'), 'registry references')
         require('result' in refs and 'code' in refs, 'registry source needs result and code references')
         for kind, reference in refs.items():
             file_bytes(root, reference, f'registry {name} {kind}', cache=cache)
+
+
+def units_agree(stored, display, unit_map=None):
+    """Equal or registered-synonym units; unregistered pairs need an explicit map or identical text."""
+    from research_artifacts import quantity_unit, REVISION_UNITS
+    left, right = quantity_unit(stored, REVISION_UNITS), quantity_unit(display, REVISION_UNITS)
+    if left != 'unitless' or right != 'unitless':
+        return left == right
+    return stored.strip().casefold() == display.strip().casefold() or (
+        isinstance(unit_map, dict) and unit_map == {'result': stored, 'display': display})
 
 
 def check_identity(result, keys, adopted, context):
@@ -539,12 +559,17 @@ def review(contract, root, *, claim_ids=None, writing=None):
             context['producing_inputs'] = {name: data[name] for name in
                 ('spec_sha256', 'data_sha256', 'script_sha256', 'provenance', 'engine') if name in data}
             if data.get('schema') == 'research-artifact-registry-v1' and key:
-                source_id = key[1].split('.', 1)[0] if key[0] == 'statistics' else key[1]
-                record = data['records'][source_id]
-                context['producing_inputs'] = {name: value for name, value in record.items()
-                    if name not in {'source_result', 'references', 'quantity_origins'}}
-                context['producing_inputs']['references'] = {name: ref for name, ref in record['references'].items()
-                                                            if name != 'result'}
+                def producing(record):
+                    inputs = {name: value for name, value in record.items()
+                              if name not in {'source_result', 'references', 'quantity_origins'}}
+                    inputs['references'] = {name: ref for name, ref in record['references'].items() if name != 'result'}
+                    return inputs
+                if key[0] == 'items':
+                    context['producing_inputs'] = {name: producing(record)
+                                                   for name, record in registry_records(data, key).items()}
+                else:
+                    source_id = key[1].split('.', 1)[0] if key[0] == 'statistics' else key[1]
+                    context['producing_inputs'] = producing(data['records'][source_id])
             if 'code' in row:
                 code = utf8(file_bytes(root, row['code'], 'review code', cache=cache), 'review code')
                 context['code_quote'] = span(row['code']['span'], code, 'review code')
@@ -682,6 +707,8 @@ def bind(contract, root):
         display_unit = text(row.get('unit_display'), 'number unit_display')
         require(span(row.get('unit_target'), manuscript, 'number ' + name + ' unit') == display_unit,
                 'display unit differs: ' + name)
+        require(units_agree(unit, display_unit, row.get('unit_map')),
+                'display unit differs: ' + name + ' (stored unit ' + unit + ' is not ' + display_unit + ')')
         numeric_spans.append((target['start'], target['end']))
         statistic_checks.append({'id': name, 'value': value, 'formatted': format(value, fmt),
                                  'unit': unit, 'unit_display': display_unit,
@@ -901,7 +928,22 @@ def _revision_units(correspondence, bodies):
                               'kind': unit.get('kind'), **excerpt})
             projected[side] = units
         result.append({**projected, 'basis': pair.get('basis'), 'confidence': pair.get('confidence')})
+    _revision_coverage(result, bodies)
     return result
+
+
+def _revision_coverage(pairs, bodies):
+    """Every old and new sentence of the documents must lie in a corresponded unit; zero pairs need zero sentences."""
+    import revision_diff
+    import slop
+    for i, side in enumerate(('old', 'new')):
+        spans = [(unit['start'], unit['end']) for pair in pairs for unit in pair[side]]
+        view = slop.source_view(bodies[i], 'draft.md')
+        for sentence in revision_diff.document_units(view):
+            if sentence['kind'] != 'sentence':
+                continue
+            require(any(a < sentence['raw_end'] and sentence['raw_start'] < b for a, b in spans),
+                    'revision correspondence does not cover ' + side + ' sentence: ' + sentence['text'][:60])
 
 
 def _revision_materials(contract, root, bodies, source_metadata, selected, cache):

@@ -161,6 +161,11 @@ def stationary_branches(objective, choices, equalities, inequalities, assumption
                 values = solution.values()
                 if any(value.is_real is False or value.is_finite is False for value in values):
                     continue
+                in_domain = sp.simplify(sp.And(*(
+                    condition(relation, argument.xreplace(solution)) for argument, relation in domain
+                )))
+                if sp.simplify(sp.And(assumptions, in_domain)) is sp.false:
+                    continue
                 requirements = [sp.Contains(value, sp.S.Reals) for value in values]
                 requirements.extend(
                     condition(sp.Ne, value.as_numer_denom()[1]) for value in values
@@ -175,9 +180,7 @@ def stationary_branches(objective, choices, equalities, inequalities, assumption
                     condition(sp.Gt, solution[multiplier])
                     for multiplier in multipliers[len(equalities):]
                 )
-                requirements.extend(
-                    condition(relation, argument.xreplace(solution)) for argument, relation in domain
-                )
+                requirements.append(in_domain)
                 for choice in choices:
                     if choice.is_positive:
                         requirements.append(condition(sp.Gt, solution[choice]))
@@ -283,7 +286,7 @@ def verify(model):
         name: expression(value, symbols) for name, value in model.get("outcomes", {}).items()
     }
     domain = tuple(domain_requirements(
-        objective, *(outcomes[name] for name in model.get("outcomes", {}))
+        objective, *equalities, *inequalities, *(outcomes[name] for name in model.get("outcomes", {}))
     ).items())
     choices = tuple(decisions.values())
     branches = list(stationary_branches(

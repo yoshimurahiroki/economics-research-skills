@@ -209,8 +209,10 @@ def outlet_genre(state, role, *, genre=None, selector=None, conditions=(), cwd=N
         return 'handoff'
     root = Path(__file__).resolve().parents[1]
     installed = root.name == '.agents'
+    # A paper-reading request names the paper it reads; its genre words do not request a new paper.
     output = route_registry().output_genre(root.parent if installed else root,
-                                           'installed' if installed else 'source', genre=genre, prompt=prompt)
+                                           'installed' if installed else 'source', genre=genre, prompt=prompt,
+                                           writing_genres='paper_reading' not in (*route, *conditions))
     if output['genre'] != 'freeform' or genre:
         return output['genre']
     if 'paper_reading' in (*route, *conditions):
@@ -406,21 +408,44 @@ def state_path(session):
     return base / (hashlib.sha256(str(session).encode('utf-8')).hexdigest()[:32] + '.json')
 
 
+class StateError(ValueError):
+    """The session state file is corrupt or cannot be written; the hook reports it as an input error."""
+
+
 def load_state(session):
+    path = state_path(session)
     try:
-        value = json.loads(state_path(session).read_text(encoding='utf-8'))
-        return value if isinstance(value, dict) else {'start': 0.0, 'blocks': 0}
-    except Exception:
+        text = path.read_text(encoding='utf-8')
+    except FileNotFoundError:
         return {'start': 0.0, 'blocks': 0}
+    except (OSError, UnicodeError) as error:
+        raise StateError(f'session state unreadable: {path}: {error}') from error
+    try:
+        value = json.loads(text)
+    except ValueError as error:
+        raise StateError(f'session state corrupt: {path}: {error}') from error
+    if not isinstance(value, dict):
+        raise StateError(f'session state corrupt: {path}: expected a JSON object')
+    return value
 
 
 def save_state(session, state):
+    path = state_path(session)
+    temporary = None
     try:
-        path = state_path(session)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(state), encoding='utf-8')
-    except Exception:
-        pass
+        with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=path.parent, prefix=path.name + '.',
+                                         suffix='.tmp', delete=False) as handle:
+            temporary = handle.name
+            handle.write(json.dumps(state))
+        os.replace(temporary, path)
+    except (OSError, TypeError, ValueError) as error:
+        if temporary:
+            try:
+                os.unlink(temporary)
+            except OSError:
+                pass
+        raise StateError(f'session state not saved: {path}: {error}') from error
 
 
 REVISION_REQUEST = re.compile(

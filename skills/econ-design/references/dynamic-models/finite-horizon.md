@@ -63,6 +63,7 @@ Select the model from the actor's problem and requested quantity:
 - The SMM factory also requires `calc_moments`, `replace_nans`, `empirical_moments`, the adopted `weighting_matrix` and `n_simulation_periods`.
 - Match simulated moment labels and ordering to the empirical moments.
 - Simulation length and `options.n_periods`, which sets the decision horizon, retain separate meanings.
+- For nonlinear simulated moments or a log of a simulated likelihood, establish convergence of the simulated criterion to the intended population criterion; increase integration accuracy or simulation size as required.
 - The likelihood factory requires the observed choice/wage `df` in the official estimation-data format.
 - Retain `solution_seed`, `simulation_seed`, `estimation_seed`, integration/draw settings and the chosen optimizer.
 - Parameter inference uses the adopted likelihood or moment procedure and independent sampling unit.

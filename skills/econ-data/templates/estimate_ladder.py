@@ -40,9 +40,10 @@ def simulate(seed=0, units=300, years=range(2000, 2012)):
     return data, float((0.5 * (treated.year - treated.first_treat + 1)).mean())
 
 
-# 2. LADDER: one rung per change, simplest first. Each returns (estimate, standard error).
+# 2. LADDER: one rung per change, simplest first. Each returns (estimate, standard error, observations used).
 def coef(fit, name='treat'):
-    return float(fit.coef()[name]), float(fit.se()[name])
+    nobs = getattr(fit, '_N', None)
+    return float(fit.coef()[name]), float(fit.se()[name]), None if nobs is None else int(nobs)
 
 
 def rung_raw_difference(d, r):
@@ -62,16 +63,24 @@ def rung_twfe_controls(d, r):
     return coef(fit)
 
 
+def first_stage_formula(r):
+    """Untreated-outcome model of did2s: the adopted pre-treatment controls and the fixed effects."""
+    controls = ' + '.join(r['controls']) if r['controls'] else '0'
+    return f"~ {controls} | {r['unit']} + {r['time']}"
+
+
 def rung_imputation(d, r):
-    fit = pf.did2s(d, yname=r['outcome'], first_stage=f"~ 0 | {r['unit']} + {r['time']}", second_stage='~ treat',
+    fit = pf.did2s(d, yname=r['outcome'], first_stage=first_stage_formula(r), second_stage='~ treat',
                    treatment='treat', cluster=r['cluster'])
     return coef(fit)
 
 
-LADDER = [('raw difference', rung_raw_difference),
-          ('two-way fixed effects', rung_twfe),
-          ('+ pre-determined controls', rung_twfe_controls),
-          ('imputation (did2s)', rung_imputation)]
+def ladder(r):
+    """The controls rung exists only when controls are adopted; the imputation rung then uses the same controls."""
+    rungs = [('raw difference', rung_raw_difference), ('two-way fixed effects', rung_twfe)]
+    if r['controls']:
+        rungs.append(('+ pre-determined controls', rung_twfe_controls))
+    return rungs + [('imputation (did2s)', rung_imputation)]
 
 
 # 3. INFERENCE RULES that apply to this design and sample.
@@ -94,13 +103,13 @@ def main(path=None, out=None):
         data, truth = simulate()
     clusters, notes = flags(data, ROLES)
     report, previous = [], None
-    for name, rung in LADDER:
+    for name, rung in ladder(ROLES):
         t0 = time.time()
-        estimate, se = rung(data, ROLES)
+        estimate, se, nobs = rung(data, ROLES)
         low, high = estimate - 1.96 * se, estimate + 1.96 * se
         moved = None if previous is None else not (previous[0] <= estimate <= previous[1])
         report.append({'rung': name, 'estimate': round(estimate, 4), 'se': round(se, 4),
-                       'ci95': [round(low, 4), round(high, 4)], 'moved_outside_previous_ci': moved,
+                       'ci95': [round(low, 4), round(high, 4)], 'nobs': nobs, 'moved_outside_previous_ci': moved,
                        'seconds': round(time.time() - t0, 2)})
         previous = (low, high)
     diagnostics = {}

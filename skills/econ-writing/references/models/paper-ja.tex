@@ -117,6 +117,8 @@ Y_i=\alpha+\beta\,\mathrm{AfterPRWORA}_i+f(\mathrm{DOB}_i)+X_i'\gamma+\varepsilo
 \end{equation}
 $\mathrm{AfterPRWORA}_i$ は18歳の誕生日が1996年8月22日より後であることを示し，$f$ は割当変数の関数，$X_i$ は性別，初回受給年齢，障害の種類，家族構成，親の所得，州である．バンド幅は10か月である．打ち切りの効果は，$\beta$ を境界での打ち切り確率の上昇36\%ポイントで割った値である．推定値は，共変量調整前の推定，ノンパラメトリック推定，複数のバンド幅で一致する．
 
+潜在帰結の連続性，排除制約，単調性の下で，このWald比は境界で制度によって打ち切られる受給者の平均効果を識別する．
+
 \section{結果}\label{sec:results}
 % ers-slot {"slot":"results","primary_message_id":"results","message_role":"estimate","exhibit_ids":["crime_effects"],"quantities":[{"id":"charges_kept","role":"main"},{"id":"charges_removed","role":"main"},{"id":"incarceration_kept","role":"main"},{"id":"incarceration_removed","role":"main"},{"id":"men_incarceration_kept","role":"main"},{"id":"men_incarceration_removed","role":"main"},{"id":"women_incarceration_kept","role":"main"},{"id":"women_incarceration_removed","role":"main"}]}
 
@@ -141,6 +143,7 @@ $\mathrm{AfterPRWORA}_i$ は18歳の誕生日が1996年8月22日より後であ�
 \end{tabular}
 \begin{tablenotes}\footnotesize
 \item (1)列は受給継続時の平均，(2)列は打ち切りがある場合の平均．出典：\citet{deshpande2022}．
+\item IV推定値（標準誤差）：全訴追件数0.464（0.249），所得目的0.380（0.105），その他0.098（0.205）．年間収監確率は2.9（1.0）ポイント，男性3.6（1.5），女性1.6（0.7）．出典：表I，B6，B7．
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -160,6 +163,7 @@ $\mathrm{AfterPRWORA}_i$ は18歳の誕生日が1996年8月22日より後であ�
   \fill[Waseda] (90,118) rectangle ++(9,9); \node[right,font=\small] at (101,122.5) {18歳で打ち切り};
 \end{tikzpicture}
 \caption{年間の収監確率（\%，18–38歳）}\label{fig:main}
+\par\footnotesize IV効果の1.96標準誤差区間（ポイント）：全体[0.94,4.86]，男性[0.66,6.54]，女性[0.23,2.97]．各棒の起点は境界左側の平均であり，区間は処置効果についてのものである．
 \end{figure}
 
 \section{メカニズム}\label{sec:mechanisms}

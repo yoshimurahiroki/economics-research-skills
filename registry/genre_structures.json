@@ -1187,7 +1187,7 @@
                 {
                   "id": "publication_verdict",
                   "prompt": {"ja": "なぜトップジャーナルに載ったか。何が新しく分かり，どのモデル化がそれを可能にしたか。結果はどの環境で成り立つか。", "en": "What is the new insight, which modeling choice delivers it, and in what settings does the mechanism apply?"},
-                  "prompt_status": {"ja": "先行研究のどの問いが未解決だったか。名指しした先行研究と，その限界を述べる（gap）。この論文の変動やデータが，その問いをどう信頼できる形で解くか（design）。結論から，経済学者や政策担当者が新しく言えることは何か（consequence）。掲載先と，その状況に対する判定の理由（status）。", "en": "Which question did a named prior study leave open (gap)? How do the paper’s variation or data answer it credibly (design)? What can economists or policy makers now conclude (consequence)? Where was it published or where would it fit, and why (status)?"},
+                  "prompt_status": {"ja": "先行研究のどの問いが未解決だったか。名指しした先行研究と，その限界を述べる（gap）。この論文のモデル化・仮定・均衡条件と証明が，その問いをどう解くか（design）。結論から，経済学者や政策担当者が新しく言えることは何か（consequence）。掲載先と，その状況に対する判定の理由（status）。", "en": "Which question did a named prior study leave open (gap)? Which modeling choices, assumptions, equilibrium conditions and proofs of the paper answer it (design)? What can economists or policy makers now conclude (consequence)? Where was it published or where would it fit, and why (status)?"},
                   "cap": 3, "types": ["verdict"]
                 }
               ]
@@ -1310,7 +1310,7 @@
                 {
                   "id": "publication_verdict",
                   "prompt": {"ja": "なぜトップジャーナルに載ったか。どの範囲の問題を解いたか。既存の手法と何が違い，何が実装を容易にしたか。", "en": "How broadly does the problem arise, what can the new method measure directly, and what data and computation make it feasible?"},
-                  "prompt_status": {"ja": "先行研究のどの問いが未解決だったか。名指しした先行研究と，その限界を述べる（gap）。この論文の変動やデータが，その問いをどう信頼できる形で解くか（design）。結論から，経済学者や政策担当者が新しく言えることは何か（consequence）。掲載先と，その状況に対する判定の理由（status）。", "en": "Which question did a named prior study leave open (gap)? How do the paper’s variation or data answer it credibly (design)? What can economists or policy makers now conclude (consequence)? Where was it published or where would it fit, and why (status)?"},
+                  "prompt_status": {"ja": "先行研究のどの問いが未解決だったか。名指しした先行研究と，その限界を述べる（gap）。この論文の識別条件・推定量と証明が，従来の推定・推論上の問題をどう解くか（design）。結論から，経済学者や政策担当者が新しく言えることは何か（consequence）。掲載先と，その状況に対する判定の理由（status）。", "en": "Which question did a named prior study leave open (gap)? Which identifying conditions, estimators and proofs of the paper solve the earlier estimation or inference problem (design)? What can economists or policy makers now conclude (consequence)? Where was it published or where would it fit, and why (status)?"},
                   "cap": 3, "types": ["verdict"]
                 }
               ]

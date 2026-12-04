@@ -12,6 +12,8 @@
 
 純行動集合が非凸でも、有限人数、各人の非空なコンパクト距離化可能な行動空間、連続な実数値利得の下では、独立に混合するBorel確率分布のナッシュ均衡が存在する。混合すると各人の分布の集合が凸になり、他者の分布を固定した期待利得は自分の分布に線形となる。[MathEconLibの存在定理](https://github.com/matheconlib/matheconlib/blob/3eb53c7e18db062a27c4825526c393f46ba24420/MathEconLib/GameTheory/Strategic/Existence.lean#L620-L632)はこの対象の存在を示す。純粋均衡が必要な設計では、先の純行動上の条件を調べる。
 
+不完備情報の同時ゲームではタイプ $\theta_i$、共同分布 $F$、タイプ別戦略 $a_i(\theta_i)$ を定める。Bayesian Nash均衡は各主体の各タイプについて $a_i(\theta_i)\in\arg\max_{a_i}E[u_i(a_i,a_{-i}(\theta_{-i}),\theta)\mid\theta_i]$ を満たす戦略の組である。混合戦略はタイプごとの行動分布で表す。各タイプの最適反応を連立して解く。
+
 連続行動を格子に制限して求めた候補は、元の行動集合で各人の最大逸脱利得を計算して判定する。[制限ゲームの定義と定理](https://github.com/matheconlib/matheconlib/blob/3eb53c7e18db062a27c4825526c393f46ba24420/MathEconLib/GameTheory/Strategic/Basic.lean#L107-L146)では、元の均衡を構成する行動を残した制限ゲームでも、その行動は均衡である。逆向きには格子外の行動が残る。例えば他者の行動を固定し $u(a)=-(a-.4)^2,\ a\in[0,1]$ として、格子 $\{0,1\}$ での最適反応は0、元の最適反応は .4 で逸脱利得は .16 である。自分の行動に関する利得のLipschitz定数が $L$、任意の行動から最近傍格子点までの距離が $h$ 以下のときは、元の最大逸脱利得は格子上の最大逸脱利得に $Lh$ を加えた値以下となる。
 
 同じ参入補助や価格規制の効果を比較する際は、誰が何を観測して同時に選ぶかを固定して均衡を列挙する。複数の最適反応の交点がある市場では、観測前後の均衡選択を指定して政策効果を計算するか、各適格均衡の結果集合を返す。先行者の行動を後続者が観測する制度にはGAME-02、過去の選択が将来の状態を変える場合にはDYN-02とSTRUCT-05を使う。調査する語は「equilibrium selection entry games」「strategic timing observed actions」であり、econ-literatureが実際の行動時点と選択規則を確定した後、econ-dataで全主体の逸脱利得を検査する。

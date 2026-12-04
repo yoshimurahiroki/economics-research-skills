@@ -2344,6 +2344,15 @@
         "project-work:contribute"
       ]
     },
+    "source_intake_and_extraction": {
+      "description": "Take in held originals, lecture transcripts or subtitle tracks, or extract and quality-check original text for an index.",
+      "required_rules": [
+        "source-discovery.source-scope",
+        "source-discovery.held-originals-and-transcripts",
+        "source-discovery.text-extraction"
+      ],
+      "applies_to": "*"
+    },
     "section_source_discovery_source_scope": {
       "required_rules": [
         "source-discovery.source-scope"
@@ -3057,7 +3066,9 @@
       "required_rules": [
         "literature-methods.source-question",
         "literature-methods.initial-map-and-successive-rounds",
+        "literature-methods.evidence-contract",
         "literature-methods.search-events-and-round-comparison",
+        "literature-methods.resolve-a-seed",
         "literature-methods.handoff",
         "source-discovery.source-scope",
         "source-discovery.acquire-public-original",
@@ -3081,7 +3092,9 @@
       "required_rules": [
         "literature-methods.source-question",
         "literature-methods.initial-map-and-successive-rounds",
+        "literature-methods.evidence-contract",
         "literature-methods.search-events-and-round-comparison",
+        "literature-methods.resolve-a-seed",
         "literature-methods.handoff",
         "source-discovery.source-scope",
         "source-discovery.acquire-public-original",
@@ -3209,7 +3222,7 @@
     ["(?:今週の|週次)研究会議.*資料|今週の研究会議.*保留中の判断.*進捗をまとめ|weekly research meeting", ["project-work:manage", "weekly_research_meeting"]],
     ["伏せた原稿.*再現", ["econ-data:run", "masked_manuscript_replication"]],
     ["パネル.*コードブック", ["econ-data:execute", "data_intake_normalization_and_codebook"]],
-    ["記述分析.*予測.*標本", ["econ-data:execute", "empirical_data_analysis", "empirical_prediction", "empirical_causal_design"]],
+    ["記述分析.*予測.*標本", ["econ-data:execute", "empirical_data_analysis", "empirical_prediction"]],
     ["HTMLダッシュボード", ["econ-data:execute", "research_dashboard"]],
     ["保存済みの推定値.*図.*表", ["econ-writing:compose", "research_result_artifacts"]],
     ["同じ環境.*再生成|元の分析環境.*表と図を再生成|保存された手順で論文の表.*再現|\\breproduce table\\b.*\\bexisting pipeline\\b", ["econ-data:run"]],
@@ -3367,7 +3380,7 @@
       "project-exploration": {
         "stages": ["contract"],
         "notice": "contract",
-        "conditions": ["project_exploration", "economic_exploration"],
+        "conditions": ["project_exploration", "economic_exploration", "literature_landscape", "literature_monitor"],
         "keep": ["classification"]
       }
     },

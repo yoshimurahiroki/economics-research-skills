@@ -47,6 +47,8 @@ def rate_composition(before, after):
 
 def panel_change(before, after):
     """Attribute a change in a total to continuers, entrants and exits."""
+    if any(not isfinite(level) for level in (*before.values(), *after.values())):
+        raise ValueError('Panel change requires finite levels')
     return [{'entity': entity, 'state': ('entrant' if entity not in before else
                                          'exit' if entity not in after else 'continuing'),
              'before': before.get(entity), 'after': after.get(entity),

@@ -348,6 +348,7 @@ Every operation below uses `op` plus the listed fields. `input` and `output` nam
 - An optional `reason` labels the condition.
 - Missing values fail ordinary comparisons.
 - `complete_cases:[columns]` adds explicit nonmissing conditions after these filters.
+- Complete-case and common-sample membership define the observed target. Establish the identifying restrictions given inclusion and the restrictions required to transport it to the intended population.
 - All transformations run before selection, preserving the history needed by lags and treatment measures.
 
 - `data-record.json.sample` saves `{id,row_id,row_ids,policy:"explicit",require_common,flow,exclusions}`.
@@ -433,7 +434,7 @@ The [store-month run](empirical-workflows.md#store-month-walkthrough) publishes 
 - Source row IDs and variable-specific usable row IDs stay in the saved sample record.
 
 - An explicit `balance` selects the contrast and inference, for example `{"control":"0","treated":"1","inference":{"method":"welch","confidence_level":0.95},"smd":{"denominator":"pooled_sd"},"plot_smd":true}`.
-- `welch` calls `stats::t.test` for unweighted or integer-frequency samples.
+- `welch` calls `stats::t.test` for independent unweighted observations or integer-frequency samples representing independent underlying units; dependent observations require the corresponding design-based or cluster covariance.
 - `estimatr` calls `estimatr::difference_in_means` for an unweighted design and accepts declared `clusters` and `blocks` columns.
 - Probability weights select `survey` with `ids`, optional `strata`/`fpc` column lists and an explicit `nest` boolean; `ids:[]` specifies independent sampling.
 - `analytic_wls` calls `stats::lm` with adopted inverse-variance weights.

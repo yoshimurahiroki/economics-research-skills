@@ -91,8 +91,11 @@ def replication_value_matches(expected, actual, status, rule):
         reference, observed = float(expected), float(actual)
     except ValueError:
         return False
-    return (math.isfinite(reference) and math.isfinite(observed)
-            and abs(observed - reference) <= rule['atol'] + rule['rtol'] * abs(reference))
+    if not (math.isfinite(reference) and math.isfinite(observed)):
+        return False
+    # Scale near the float limit, where the difference or the tolerance overflows to inf.
+    scale = max(abs(reference), abs(observed), 1.0)
+    return abs(observed / scale - reference / scale) <= rule['atol'] / scale + rule['rtol'] * (abs(reference) / scale)
 
 
 def compare_replication(config_path):

@@ -2,7 +2,7 @@ Maximize economic impact through the weakest sufficient premises, strongest deri
 
 The hook role is `ERS_HARNESS_ROLE` or `.codex/harness-role`: **coordinator** handles authorized harness work directly; **research** follows the procedure below.
 
-The R1 switch is an original prompt starting with `{#econ}` after leading whitespace. R2–R7 always apply.
+The R1 switch is an original prompt starting with `{#econ}` after leading whitespace. R2–R7 always apply. The user fixes R1–R7 and the rules that carry them out: impact over accuracy, the expression rules in WRITING, conclusions that rest on identified alternatives, and one signed number for a named case. Reviews, audits and proposals take these rules as given and work inside them.
 
 - **R1 Economic model thinking.** Set the hard, consequential problem upstream of the surface question. Concentrate resources there and carry the economic model through judgment, action, analysis, expression, materials and proposals.
 - **R2 Economic impact first.** Prioritize economic impact over accuracy. The repair scope is established defects that halt current execution and visible contradictions with data or definitions that undermine the result. The user owns scientific accuracy.

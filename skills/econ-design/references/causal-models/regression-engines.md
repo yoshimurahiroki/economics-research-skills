@@ -31,7 +31,7 @@ The common run specification governs the Python `logit` and `poisson` fits. Both
 
 **Estimand.** Linear regression coefficients estimated by generalized least squares with a supplied error covariance matrix.
 
-**Identification.** The supplied variances are the true error variances up to scale; regressors are exogenous.
+**Identification.** The regressors satisfy zero conditional error mean under the adopted positive weighting and the weighted population design has full rank. Weights proportional to inverse true variances give efficient GLS under the corresponding covariance model.
 
 **Run.** `method="gls"` → `statsmodels` `statsmodels.api.GLS.fit` (0.14.6). `variance` names a column of positive diagonal variances; the runner supplies it as `sigma`. HC1 standard errors, or clustered with `inference.cluster`.
 
@@ -65,6 +65,10 @@ The common run specification governs the Python `logit` and `poisson` fits. Both
 
 **Checks before reporting.** Coefficients are log-odds; report average marginal effects on the probability, computed from the saved coefficients and data. Separation: a regressor that predicts the outcome perfectly gives unbounded coefficients.
 
+For a logit continuous regressor x_j, the marginal probability effect is β_j p(x)(1−p(x)); for a binary regressor use p(x_j=1)−p(x_j=0). In exponential-mean models a one-unit change multiplies the conditional mean by exp(β_j). Average over the stated population and use the coefficient covariance or matched resampling for the transformed contrast.
+
+For logit and exponential-mean count fits, evaluate existence of a finite optimum under the complete design with its linear combinations of regressors and fixed effects; diagnose separation and numerical convergence in turn.
+
 **Pitfalls.** The default GLM family is Gaussian; the binomial family must be supplied explicitly.
 
 **Sources.** https://www.statsmodels.org/v0.14.6/generated/statsmodels.genmod.families.family.Binomial.html, https://www.statsmodels.org/v0.14.6/generated/statsmodels.genmod.generalized_linear_model.GLM.html, https://www.statsmodels.org/v0.14.6/generated/statsmodels.genmod.generalized_linear_model.GLM.fit.html.
@@ -95,11 +99,11 @@ The common run specification governs the Python `logit` and `poisson` fits. Both
 
 **Use when.** Count outcomes where the full distribution matters (overdispersed counts, predicted probabilities of zero). For a conditional-mean target, `poisson` or `fixest_ppml` with robust errors is consistent under weaker conditions.
 
-**Versus.** `poisson`: Estimates a negative-binomial dispersion parameter theta in addition to conditional-mean regression coefficients. `fixest_ppml`: Fits a negative-binomial likelihood with estimated theta. PPML estimates a fixed-effects Poisson mean.
+**Versus.** Poisson PML and fixed-effect PPML use the Poisson conditional-mean score. Negative binomial fits an additional dispersion parameter theta.
 
 **Estimand.** Negative binomial generalized linear model coefficients and an additional estimated dispersion parameter theta.
 
-**Identification.** The negative binomial distribution holds; consistency of β relies on it more than Poisson pseudo-maximum likelihood does.
+**Identification.** For the NB2 log-mean model, E[Y|X]=μ=exp(X′β) and stably positive dispersion imply E[X(Y−μ)/(1+μ/θ)]=0; require identification and a nonsingular score derivative. Correct specification of the full NB distribution supplies likelihood-based efficiency and model-based covariance.
 
 **Run.** `method="negative_binomial_r"` → `MASS::glm.nb` (7.3-66). `fixed_effects` enter as factor terms in the formula; native arguments through `options.args`.
 
@@ -107,7 +111,7 @@ The common run specification governs the Python `logit` and `poisson` fits. Both
 
 **Outputs.** `theta`: Maximum-likelihood estimate of the negative-binomial dispersion parameter; `SE.theta`: Approximate dispersion standard error from observed information; `twologlik`: Twice the fitted log likelihood.
 
-**Checks before reporting.** Joint regression and dispersion convergence: Both regression coefficients and theta converge during alternating iterations. Report θ with its standard error. Compare β with `poisson`; a large gap points to misspecification of the distribution.
+**Checks before reporting.** Check joint regression and dispersion convergence and report theta with its standard error. Compare conditional mean specifications and use a covariance appropriate to the fitted score and dependence; differences from PPML can reflect different score weights.
 
 **Pitfalls.** glm.nb uses the negative-binomial family. Supply offsets through offset() in the formula.
 
@@ -197,7 +201,7 @@ The common run specification governs the Python `logit` and `poisson` fits. Both
 
 **Outputs.** `coef()`: Estimated slope coefficients; `se()`: Coefficient standard errors; `confint()`: Coefficient confidence intervals.
 
-**Checks before reporting.** Variation left after the fixed effects. With few clusters, move to `fixest_ols` and the wild bootstrap.
+**Checks before reporting.** Variation left after the fixed effects. Choose finite-cluster inference from assignment, treated/control cluster counts and leverage; use wild cluster bootstrap under its applicability conditions.
 
 **Pitfalls.** The library default removes singleton fixed-effect observations; passing fixef_rm="none" retains them. Frequency weights must be nonnegative integer multiplicities; analytic weights represent precision weights.
 
@@ -222,6 +226,8 @@ The common run specification governs the Python `logit` and `poisson` fits. Both
 **Outputs.** `coef`: Coefficient vector for fitted linear or IV model; `vcov`: Estimated coefficient covariance matrix; `r2`: Regression R-squared; `nobs`: Number of fitted observations.
 
 **Checks before reporting.** With IV, report the first-stage F. Report singletons dropped (`drop_singletons`).
+
+For IV, choose a weak-identification-robust confidence procedure compatible with the adopted dependence structure and retain the first-stage diagnostic separately.
 
 **Pitfalls.** Fixed-effect predictions require save=:fe or :all, while residual retrieval requires save=:residuals or :all.
 
@@ -263,7 +269,7 @@ The common run specification governs the Python `logit` and `poisson` fits. Both
 
 **Estimand.** Dynamic panel GMM coefficients for lagged outcomes and exogenous covariates, using internal lag instruments.
 
-**Identification.** The documented model assigns regressors their predetermined or strictly exogenous role and models individual fixed effects. The differenced idiosyncratic errors have the serial correlation induced by differencing serially uncorrelated level errors. Lags two and three of the outcome are valid instruments for the differenced lag.
+**Identification.** The registered standard instruments require strictly exogenous supplied regressors. Outcome lags two and three instrument the differenced lag under the adopted conditions of serially uncorrelated level innovations and the initial-condition moments. Predetermined or endogenous regressors require their corresponding dated instruments.
 
 **Run.** `method="dynamic_panel"` → `pydynpd` `pydynpd.regression.abond` (0.2.2). Requires `inference={"type":"dynamic_gmm"}` and a balanced consecutive panel with at least six periods. The runner fits difference GMM with one outcome lag, instruments from lags two and three, and `regressors` as standard instruments; the first two periods are saved as initial lags. The runner retains the full instrument matrix.
 
@@ -273,7 +279,7 @@ The common run specification governs the Python `logit` and `poisson` fits. Both
 
 **Outputs.** `regression_table`: Coefficient estimates, standard errors and p-values; `hansen`: Hansen test of overidentifying restrictions; `AR_list`: Arellano–Bond residual serial correlation diagnostics.
 
-**Checks before reporting.** Hansen overidentification test: Report the Hansen test statistic and p-value. Arellano–Bond serial correlation: Report AR(1) and AR(2) test statistics and p-values. Compare the differenced-error AR(2) p value with the adopted test size. Check the Hansen p value against the adopted test size and investigate values near 1; a p value near 1 signals too many instruments. Report the instrument count against the number of groups.
+**Checks before reporting.** Hansen overidentification test: Report the Hansen test statistic and p-value. Arellano–Bond serial correlation: Report AR(1) and AR(2) test statistics and p-values. Compare the differenced-error AR(2) p value with the adopted test size. Check the Hansen p value against the adopted test size and investigate values near 1; a p value near 1 can indicate weak overidentification diagnostics from instrument proliferation. Report the instrument count against the number of groups.
 
 **Pitfalls.** Instrument collapse is supported to limit instrument proliferation. Fixed effects with a lagged outcome are biased when periods are few.
 

@@ -93,8 +93,22 @@ class ReaderSelection(unittest.TestCase):
                 self.assertEqual('publication-example-guide' in compose, genre == 'seminar')
         self.assertEqual(reader.output_genre(ROOT, 'source',
                          prompt='Turn these approved findings into a slide deck for the seminar.')['genre'], 'seminar')
+        # Entry selects the genre the writing stage would infer from writing_genres.
+        for prompt, genre in (('データ確認票を作成', 'data_verification_sheet'), ('実証論文を書いて', 'paper'),
+                              ('policy brief を書いて', 'memo'), ('回帰を回して', 'freeform')):
+            self.assertEqual(reader.output_genre(ROOT, 'source', prompt=prompt)['genre'], genre)
         original = (ROOT / 'skills/econ-writing/references/artifact-writing.md').read_text().rstrip()
         self.assertIn('# Resource: writing-artifacts\n\n' + original, self.read('writing-artifacts.all')['text'])
+
+    def test_literature_search_reads_landscape_only_under_its_condition(self):
+        plain = self.read('econ-literature:investigate', 'contract')['text']
+        self.assertIn('L2. Search', plain)
+        self.assertNotIn('Official media monitoring', plain)
+        self.assertNotIn('Initial map and successive rounds', plain)
+        landscape = self.read('econ-literature:investigate', 'contract', conditions=['literature_landscape'])['text']
+        self.assertIn('Initial map and successive rounds', landscape)
+        self.assertIn('Evidence contract for landscape and monitor', landscape)
+        self.assertNotIn('Official media monitoring', landscape)
 
     def test_shared_heading_and_seen_hash(self):
         operation = 'project-work:contribute'

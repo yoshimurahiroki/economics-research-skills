@@ -269,10 +269,6 @@ def protected_spans(source, policy):
     return local_checks_module().merge_intervals(protection_records(source, policy, academic=False))
 
 
-def prose_pieces(source, policy):
-    return prose_regions(source, protected_spans(source, policy))
-
-
 def prose_regions(source, spans):
     edges = [0] + [edge for span in spans for edge in span] + [len(source)]
     return [(start, end) for start, end in zip(edges[::2], edges[1::2]) if start < end]
@@ -1516,13 +1512,6 @@ def read_calques(source, *, include_lists=False, include_bullets=True, list_exem
     return found
 
 
-def plain_sentences(source):
-    """Find plain-style Japanese sentences in a polite-style report."""
-    return [row('ja-plain-in-report', number, sentence[-40:] + '。')
-            for paragraph in ja_paragraphs(source, minimum=4) for number, sentence in paragraph
-            if not POLITE_END.search(re.sub(r'[）)」』】`*\s]+$', '', sentence))]
-
-
 def ja_paragraphs(source, minimum=8, *, terminated=False):
     """Japanese prose paragraphs as lists of (line, sentence); lists, tables, headings and quotes end a paragraph."""
     visible = fenced_prose(source)
@@ -2116,10 +2105,11 @@ def python_findings(source, path):
 
 
 def r_findings(source, path):
-    script = ('d <- utils::getParseData(parse(file=commandArgs(TRUE)[1], keep.source=TRUE, encoding="UTF-8")); '
+    # Parse the supplied source, which can differ from the file saved at path.
+    script = ('d <- utils::getParseData(parse(text=readLines(file("stdin", encoding="UTF-8"), warn=FALSE), keep.source=TRUE)); '
               'cat(d$line1[d$token == "COMMENT"], sep="\\n")')
     try:
-        result = subprocess.run(['Rscript', '--vanilla', '-e', script, str(path.resolve())],
+        result = subprocess.run(['Rscript', '--vanilla', '-e', script], input=source,
                                 text=True, capture_output=True, env={**os.environ, 'LANGUAGE': 'C'})
     except FileNotFoundError as error:
         raise ValueError('R syntax checking requires Rscript on PATH.') from error
@@ -2505,9 +2495,11 @@ def blocking_hits(paths, *, policy=None):
     policy = dictionary() if policy is None else policy
     lines = []
     for path in paths:
-        if path.suffix.lower() in CODE:
-            continue
         source = file_text(path)
+        if path.suffix.lower() in CODE:
+            flags, _ = code_matches(source, path, policy)
+            lines.extend(f"{path}:{hit['line']}: {hit['rule']}: {hit.get('text', '')}" for hit in flags)
+            continue
         for rule, match in prose_matches(source, policy):
             if rule['action'] == 'flag':
                 start = match.start() if hasattr(match, 'start') else match[0]

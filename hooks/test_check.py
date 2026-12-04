@@ -41,6 +41,11 @@ def empty_outlet(root, session):
         sheet.write_text(sheet.read_text(encoding='utf-8').replace('- 節番号: ', '- 該当なし'), encoding='utf-8')
 
 
+# A complete 1x1 PNG: signature, IHDR, IDAT and IEND with valid CRCs.
+MINIMAL_PNG = bytes.fromhex('89504e470d0a1a0a0000000d4948445200000001000000010800000000'
+                            '3a7e9b550000000a49444154789c636000000002000148afa4710000000049454e44ae426082')
+
+
 class HookTests(unittest.TestCase):
     def test_registered_operation_condition_reads(self):
         root = Path(__file__).resolve().parents[1]
@@ -704,7 +709,7 @@ class FinishTests(unittest.TestCase):
         marked.write_text('\n'.join(f"{row['text']} <!-- c:{row['id']} -->"
                                     for _, row in claim_record.validate(record)
                                     if row['type'] not in claim_record.EXHIBITS), encoding='utf-8')
-        (self.root / 'work/dispatch.png').write_bytes(b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR')
+        (self.root / 'work/dispatch.png').write_bytes(MINIMAL_PNG)
         output = self.root / 'work/reading.md'
         command = [sys.executable, str(root / 'harness/claim_record.py'), 'check', str(record_file),
                    str(marked), '--output', str(output)]
@@ -1686,6 +1691,38 @@ class OutletTests(unittest.TestCase):
         aside = self.event('Stop', last_assistant_message='In conclusion, the estimate is crucial.')
         self.assertEqual(aside.get('decision'), 'block', aside)
         self.assertTrue(sheet.is_file())
+
+
+class SessionStateTests(unittest.TestCase):
+    def test_missing_state_starts_fresh_and_corrupt_state_is_reported(self):
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {'PLUGIN_DATA': folder}):
+            self.assertEqual(check.load_state('fresh'), {'start': 0.0, 'blocks': 0})
+            path = check.state_path('broken')
+            path.write_text('{"start": ', encoding='utf-8')
+            with self.assertRaises(check.StateError) as raised:
+                check.load_state('broken')
+            self.assertIn(str(path), str(raised.exception))
+            path.write_text('[1]', encoding='utf-8')
+            with self.assertRaises(check.StateError):
+                check.load_state('broken')
+
+    def test_save_is_atomic_and_failures_are_reported(self):
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {'PLUGIN_DATA': folder}):
+            check.save_state('s', {'start': 1.0, 'blocks': 2})
+            self.assertEqual(check.load_state('s'), {'start': 1.0, 'blocks': 2})
+            self.assertEqual([p.name for p in Path(folder).iterdir()], [check.state_path('s').name])
+            with patch.object(check.os, 'replace', side_effect=OSError('disk full')):
+                with self.assertRaises(check.StateError):
+                    check.save_state('s', {'start': 9.0})
+            self.assertEqual(check.load_state('s'), {'start': 1.0, 'blocks': 2})
+            self.assertEqual([p.name for p in Path(folder).iterdir()], [check.state_path('s').name])
+            with self.assertRaises(check.StateError):
+                check.save_state('s', {'bad': object()})
+            blocked = Path(folder) / 'blocked'
+            blocked.write_text('file', encoding='utf-8')
+            with patch.dict(os.environ, {'PLUGIN_DATA': str(blocked)}):
+                with self.assertRaises(check.StateError):
+                    check.save_state('s', {})
 
 
 class CodexHookSchemaTests(unittest.TestCase):

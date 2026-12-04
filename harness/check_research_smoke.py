@@ -6,6 +6,7 @@ number that differs from the adopted result, and a stale pinned version. This fi
 stage program of the project (`python smoke.py STAGE ...`).
 """
 import csv
+from collections import Counter
 import hashlib
 import json
 import math
@@ -134,8 +135,8 @@ def check_intake(source, out):
     assert (record['rows_received'], record['rows_void'], record['rows_analysis']) == counts, 'denominator differs from the source'
     assert record['rows_treated'] + record['rows_control'] == record['rows_analysis'] == N, 'denominator is not the analysis sample'
     analysis = read_rows(out['analysis'])
-    assert len(analysis) == record['rows_analysis'] and not {row['id'] for row in analysis} & {
-        row['id'] for row in rows if row['status'] == 'void'}, 'analysis rows differ from the record'
+    assert len(analysis) == record['rows_analysis'] and Counter(row['id'] for row in analysis) == Counter(
+        row['id'] for row in rows if row['status'] == 'ok'), 'analysis rows differ from the record'
     assert record['raw_sha256'] == sha(out['raw']) == sha(source), 'saved raw data differs from the source'
     assert not out['raw'].stat().st_mode & (stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH), 'saved raw data is writable'
 

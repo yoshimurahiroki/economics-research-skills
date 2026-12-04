@@ -34,6 +34,8 @@ Henrik Sigstad (2026). American Economic Review 116(1), 189–208.
 
 $$w_i=\frac{\operatorname{Cov}_J(\hat p(J),D_{iJ})}{\operatorname{Var}_J(\hat p(J))}$$
 
+母集団の重みは割当分布についてのCov_J(p(J),D_i(J))/Var_J(p(J))であり，p(J)=E_i[D_i(J)]とする．共通の無作為割当では事件間の平均重みは1となる．合議票で対応する共分散比を推定する．裁判官IVで効果を推定する際は自己事件を除いた処置率又はJIVEを割当層に対応させて用いる．
+
 | 記号 | 意味 | 単位 or 値域 |
 | --- | --- | --- |
 | $w_i$ | 事件に付く二段階最小二乗法の推定上の重み | 無次元 |

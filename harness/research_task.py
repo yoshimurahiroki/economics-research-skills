@@ -239,6 +239,8 @@ def validate_board(body, path=None):
                     if match[1] not in finding_sources[source]:
                         raise ValueError(f'board_exploration: unknown finding ID {identity}, {match[1]}')
     for row in tables['ストーリー']:
+        if not board_value(row['論拠']):
+            raise ValueError('board_story: missing argument')
         if row['検証状況'] not in ('確認済み', '要検証'):
             raise ValueError(f'board_story: the verification status is invalid {row["論拠"]}')
         if (row['検証状況'] == '要検証' or board_value(row['ワークプランID'])) and row['ワークプランID'] not in plan:
@@ -271,7 +273,7 @@ def validate_board(body, path=None):
             if not board_value(row[field]):
                 raise ValueError(f'board_idea: {key} {field}')
     for key, row in board_ids(tables['決定'], '決定').items():
-        if not board_value(row['決定者']) or not board_date(row['日付']):
+        if not board_value(row['決定者']) or not board_date(row['日付']) or not board_value(row['内容']):
             raise ValueError(f'board_decision: a decision maker and date are required {key}')
     return tables
 

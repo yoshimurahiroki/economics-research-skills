@@ -193,9 +193,10 @@ def document_text(path):
         if result.returncode or not result.stdout.strip():
             raise ValueError(f'{path}: supply the editable source for the PDF')
         return result.stdout
+    if suffix == '.xlsx':
+        return workbook_text(path)
     patterns = {'.docx': r'word/(?:document|header\d+|footer\d+|footnotes|endnotes)\.xml',
-                '.pptx': r'ppt/slides/slide\d+\.xml',
-                '.xlsx': r'xl/(?:sharedStrings|worksheets/sheet\d+)\.xml'}
+                '.pptx': r'ppt/slides/slide\d+\.xml'}
     if suffix not in patterns:
         raise ValueError('Unsupported deliverable: ' + str(path))
     try:
@@ -205,6 +206,38 @@ def document_text(path):
                                for node in ElementTree.fromstring(archive.read(name)).iter()
                                if node.tag.rsplit('}', 1)[-1] in ('p', 'si', 'is'))
     except (BadZipFile, ElementTree.ParseError) as error:
+        raise ValueError(f'{path}: {error}') from error
+
+
+def workbook_text(path):
+    """Cell text of each worksheet in row order: shared strings resolved, inline strings and values kept."""
+    def local(node):
+        return node.tag.rsplit('}', 1)[-1]
+    try:
+        with ZipFile(path) as archive:
+            names = archive.namelist()
+            shared = []
+            if 'xl/sharedStrings.xml' in names:
+                shared = [''.join(t.text or '' for t in si.iter() if local(t) == 't')
+                          for si in ElementTree.fromstring(archive.read('xl/sharedStrings.xml')) if local(si) == 'si']
+            sheets = sorted((n for n in names if re.fullmatch(r'xl/worksheets/sheet\d+\.xml', n)),
+                            key=lambda n: int(re.search(r'(\d+)\.xml$', n)[1]))
+            out = []
+            for name in sheets:
+                for row in (n for n in ElementTree.fromstring(archive.read(name)).iter() if local(n) == 'row'):
+                    cells = []
+                    for cell in (c for c in row if local(c) == 'c'):
+                        kind = cell.get('t')
+                        if kind == 'inlineStr':
+                            cells.append(''.join(t.text or '' for t in cell.iter() if local(t) == 't'))
+                            continue
+                        value = next((v.text or '' for v in cell if local(v) == 'v'), '')
+                        cells.append(shared[int(value)] if kind == 's' and value.isdigit() and int(value) < len(shared) else value)
+                    if any(cells):
+                        out.append('\t'.join(cells))
+                out.append('')
+            return '\n'.join(out).strip('\n')
+    except (BadZipFile, ElementTree.ParseError, KeyError) as error:
         raise ValueError(f'{path}: {error}') from error
 
 

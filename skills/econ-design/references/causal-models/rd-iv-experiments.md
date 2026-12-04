@@ -5,6 +5,7 @@ Method cards for the regression-discontinuity, instrumental-variable, experiment
 ## Analysis sequence
 
 - **A1.** Define the research question, competing hypotheses, population, assignment, treatment receipt and outcome. Define the assignment effect (ITT) and receipt effect as separate targets.
+- Specify treatment versions and interference restrictions for individual potential outcomes. When other units' assignments affect outcomes, define exposures and the direct, spillover and policy-saturation effects.
 - **A2.** Describe the variation on which the comparison rests: scores and their support, assignment and receipt rates, outcome means, counts by assignment unit, instruments and exposure. Save the descriptive comparisons separately from formal tests.
 - **A3.** Reconsider the question, hypotheses and comparison in view of those facts.
 - **A4.** Select the estimand, identifying conditions, population, sample, controls, candidate estimators and conditions for adoption. For RD, record the score, cutoff, treatment side, effective date and outcome unit. For IV, record the population and the variation the instrument induces. For an experiment, record the assignment mechanism and sampling units.
@@ -104,7 +105,7 @@ Methodological sources: Cattaneo, Idrobo and Titiunik (2020, *Foundations*, PDF 
 
 **Versus.** `rdd_sharp`: Uses continuity and local-polynomial estimation at the cutoff. Local randomization compares outcomes under a specified finite-window assignment mechanism. `rct`: Randomizes across the entire declared sample.
 
-**Estimand.** Difference in mean outcomes between the two sides of c inside the window [c − w, c + w]; the permutation test is for the sharp null of zero effect for every unit in the window.
+**Estimand.** The mean assignment effect for units in the local-randomization window [c−w,c+w]. The observed mean difference estimates it under the adopted complete randomization; permutation inference tests the individual sharp null.
 
 **Identification.** Specify the potential-outcome restriction within the window (score-invariant potential outcomes or a modeled score dependence) and its assignment mechanism. The registered runner requires complete randomization with the observed fixed arm counts. Bernoulli, blocked or clustered assignment requires a method reproducing that mechanism.
 
@@ -252,7 +253,7 @@ Methodological sources: Słoczyński et al. (2026, PDF pp. 3–13, 16–19, 22);
 
 **Estimand.** Set of IV coefficients beta with an Anderson–Rubin F statistic at or below the critical value for test size alpha.
 
-**Identification.** Excluded instruments satisfy exogeneity and exclusion under the null. The independent homoskedastic F reference holds; the registered route requires one endogenous regressor.
+**Identification.** Excluded instruments satisfy exogeneity and exclusion. The exact conditional F reference requires independent homoskedastic normal errors under the null and fixed instruments and controls. The registered route requires one endogenous regressor.
 
 **Run.** `method="iv_ar"` → `IV2SLS.fit`, `OLS.fit`, `scipy.stats.f.ppf` (linearmodels 7.0; statsmodels 0.14.6; scipy 1.17.0). The Anderson–Rubin set is computed by solving a quadratic inequality in β; `diagnostics.anderson_rubin.intervals` holds one interval, two rays, the whole line or nothing. The point estimate is IV2SLS with unadjusted covariance. Requires exactly one endogenous column and `inference.type="homoskedastic"`.
 
@@ -304,7 +305,7 @@ Methodological sources: Słoczyński et al. (2026, PDF pp. 3–13, 16–19, 22);
 
 **Versus.** `rdd_localrand`: Analyzes two-arm randomization across the full sample. Local-randomization RD uses a running-score cutoff window. `rct_design`: Use the design-declaration route for blocked, clustered, factorial or multiarm assignment.
 
-**Estimand.** Observed mean outcome difference between two randomized assignment arms.
+**Estimand.** The finite-population mean assignment effect E_N[Y(1)−Y(0)] for the randomized roster. The observed arm mean difference is its estimator.
 
 **Identification.** Treatment assignment follows individual complete randomization with fixed arm counts; assignment indicators are jointly constrained by these counts.
 
@@ -328,9 +329,11 @@ Methodological sources: Słoczyński et al. (2026, PDF pp. 3–13, 16–19, 22);
 
 **Versus.** `rct`: Supports declared multiarm, blocked and clustered assignments and design-based weighting.
 
-**Estimand.** Randomized assignment effects estimated as differences in means, regression-adjusted contrasts, or Horvitz–Thompson contrasts.
+**Estimand.** The adopted roster-population average assignment contrast of potential outcomes; estimate it by means, regression adjustment or Horvitz–Thompson contrasts matched to the assignment.
 
 **Identification.** Known treatment assignment probabilities follow the declared randomization mechanism.
+
+Match the estimator to the assignment probabilities and target weights. With unequal probabilities π_i, the unit-average ITT uses N^(-1) sum_i[D_i Y_i/π_i−(1−D_i)Y_i/(1−π_i)] or a justified design-adjusted estimator. Cluster means target equal cluster weights; use unit-population weights for the individual-average target.
 
 **Run.** `method="rct_design"` → `randomizr::declare_ra`, `randomizr::conduct_ra`, `estimatr::difference_in_means`, `estimatr::lm_robust`, `estimatr::horvitz_thompson` (randomizr 2.0.1.9000; estimatr 2.1.0). `operation` is `assign`, `analyze` or `diagnose`; the declaration and its options are in [RCT design, assignment and diagnosis](randomization.md#rct-design-assignment-and-diagnosis).
 
@@ -341,6 +344,8 @@ Methodological sources: Słoczyński et al. (2026, PDF pp. 3–13, 16–19, 22);
 **Outputs.** `Z`: Assigned experimental arm from randomizr::conduct_ra; `estimate`: Design-based treatment-effect point estimate; `std.error`: Estimated standard error of treatment contrast.
 
 **Checks before reporting.** In A4 record the assignment declaration and probabilities by unit and the population weights. In A5 estimate the declared assignment contrasts. In A6 select design-based inference and check the effective independence from sampling and assignment; for RI, use the declaration’s actual blocks, clusters, probabilities and allocation counts and the statistic and sharp null, with the declared assignment unit. Match analysis weights and assignment probabilities to their separate roles. Save RI probabilities or draws, p value and sharp null separately from the average-effect interval. For pre-fielding diagnosis, evaluate simulated power and bias at the A1 decision threshold as a planning operation.
+
+For outcome attrition, compare retention and its determinants across assignment arms and establish the observation assumptions for the target ITT. Similar retention rates permit different selection processes; use weighting, bounds or another identified observation model as warranted.
 
 **Pitfalls.** Horvitz–Thompson variance calculations depend on the specified randomization declaration.
 
@@ -353,6 +358,8 @@ Methodological sources: Słoczyński et al. (2026, PDF pp. 3–13, 16–19, 22);
 **Design (A4).** Define z_i = Σ_k s_ik g_k and choose between quasi-random shocks and exogenous baseline shares as the source of identification. For shock-based identification describe the hypothetical shock assignment, conditional exogeneity, exclusion and sufficiently many independent, nonconcentrated shocks. On this path shock exogeneity permits endogenous shares. For share-based identification explain why the influential shares are exogenous to the outcome changes conditional on controls. Separate a regression treating exposure as the treatment from a 2SLS regression treating exposure as an excluded instrument; determine whether the target is a constant coefficient or a weighted heterogeneous effect.
 
 For the shock path, use observation-level confounders as controls and aggregate shock-level confounders q_k as Σ_k s_ik q_k with the same exposure shares as the instrument. Use q_k directly in the shock-level equivalent regression. For shares summing to less than one retain the original denominator and exposed categories; when the sum of shares S_i varies, use it as a control (interact with time as needed in panel designs). Renormalizing those shares to one changes instrument and estimand. The current specialized methods below accept nonnegative shares summing to one and fixed supplied shocks, the present software domain. For exposures with lower share sums, use a constructed IV with S_i in controls and a verified shock-level equivalent estimation. For dependent shocks, choose the shock-level dependence-aware inference in A6. For shocks estimated from the sample consider leave-out construction; the supplied fixed-shock route has `leave_one_out=False`.
+
+When constructing shocks from the study sample, derive the shock-exogeneity condition for the constructed measure. Use leave-unit-out or leave-cluster-out shocks, or externally measured shocks, when required to remove the unit's own contribution and preserve the adopted independent shock units.
 
 **Estimation (A5).** Save the constructed IV, exposure weights, specified controls, sample and 2SLS estimates. The shock-level equivalent 2SLS uses exposure-weighted unit outcome and treatment residuals and shock-level controls appropriate to the same design. For complete shares, a common shift added to every g_k changes the intercept while preserving slopes in regressions with a constant. In the share path use centered shifts and record the normalization and signed Rotemberg contribution weights; these signed weights depend on normalization; a complier interpretation has its own conditions.
 

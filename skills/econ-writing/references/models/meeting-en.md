@@ -49,7 +49,7 @@ Model research meeting using published estimates and derived values. [Japanese v
 
 <!-- ers-slot {"slot":"question","primary_message_id":"question","message_role":"question","exhibit_ids":[],"quantities":[],"meeting_evidence":{"premise_required":false}} -->
 
-Does removal from Supplemental Security Income (SSI) at 18 still raise adult crime after the Affordable Care Act (ACA) expanded Medicaid?
+In the cohorts reaching age 18 near the 1996 cutoff, how does Medicaid expansion in adulthood change the long-run criminal justice effect of SSI removal?
 
 ## Descriptive statistics: Removal costs recipients $10,000 a year
 
@@ -66,7 +66,7 @@ Does removal from Supplemental Security Income (SSI) at 18 still raise adult cri
 
 <!-- ers-slot {"slot":"identification","primary_message_id":"identification","message_role":"comparison","exhibit_ids":[],"quantities":[],"meeting_evidence":{"premise_required":true}} -->
 
-- Premise: The extension keeps the August 22, 1996 cutoff so that it stays comparable with the published estimates, and it compares state-years before and after each state adopted the Medicaid expansion.
+- Premise: Retain the 1996 cutoff and estimate the removal effect by state and period. Compare changes in that effect after Medicaid expansion with contemporaneous changes in states in pre-expansion status at that date, under parallel trends in the untreated removal-effect contrast and zero anticipation.
 
 ## Main estimates: Enforcement absorbs 84% of savings
 
@@ -117,7 +117,7 @@ The published estimate combines a cash channel and a coverage channel.
 
 <!-- ers-slot {"slot":"discussion","primary_message_id":"discussion","message_role":"management_decision","exhibit_ids":[],"quantities":[]} -->
 
-- Comparison unit: state-years under adoption and pre-adoption of the Medicaid expansion. Removal costs cash in every state-year, so differences in coverage come from the expansion.
+- Comparison unit: state-period removal-effect contrasts for the same cutoff cohorts, compared by expansion cohort against states unaffected at each comparison date.
 - Main outcome: income-generating charges isolate the income channel, while the annual likelihood of incarceration also reflects enforcement intensity.
 
 ## Decisions: Use income-related charges as the main outcome
@@ -125,7 +125,7 @@ The published estimate combines a cash channel and a coverage channel.
 <!-- ers-slot {"slot":"decisions","primary_message_id":"decisions","message_role":"management_decision","exhibit_ids":[],"quantities":[]} -->
 
 - Adopted claims: Use the 1996 cutoff and count income-generating charges as the main outcome.
-- Revised claims or reasons: Use the state-year comparison to study the cash and coverage channels.
+- Revised claims or reasons: Estimate how adult Medicaid expansion changes the long-run removal effect for the 1996 cohorts.
 - Issues for further verification: Do charges rise less in expansion states?
 - Work continued: Prepare the linkage application and the expansion crosswalk.
 - Work stopped or changed: Move annual incarceration to the secondary outcomes.

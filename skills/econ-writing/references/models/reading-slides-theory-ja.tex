@@ -106,6 +106,7 @@
     \item 合法性 $y$，証拠 $z>y$，有罪の条件は $y<t$
     \item 主張 $m$ は $m\ge z$ で反証される
     \item 釈放・起訴・費用つき起訴の利得は $1$，$0$，$-b$
+    \item 執行者の損失：$\alpha\max(a,0)\mathbf{1}_{y<t}+(1-\alpha)(1-a)\mathbf{1}_{y\ge t}$。$a\in\{1,0,-b\}$，$0<\alpha<1$ は有罪者を釈放する損失の重み。
   \end{itemize}
 \end{frame}
 
@@ -113,6 +114,7 @@
 % ers-slot {"slot":"assumptions","primary_message_id":"assumptions","message_role":"assumption","exhibit_ids":[],"quantities":[]}
   \begin{itemize}
     \item 密度 $h(y)g(z)$：一括主張の事後確率は $z$ に対して一定
+    \item 純粋戦略ナッシュ均衡では各型が最適反応する。均衡経路上でベイズ則に従い信念を更新し，執行者は事後期待損失を最小化する。一括供述の内点の境界では無実の事後確率は $\alpha$ になる。
     \item $b>0$：大きな嘘ほど危険
     \item 執行者は任意の上限 $\zeta\ge z$ を証明できる
   \end{itemize}

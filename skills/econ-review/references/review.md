@@ -37,6 +37,7 @@ An explicitly requested diagnostic is interpreted against its own null and targe
 Choose the causal method from the assignment recorded in the source.
 
 - For random assignment, use [experiments](../../econ-design/references/causal-models/rd-iv-experiments.md#experiments). For assignment at a known threshold, use [regression discontinuity](../../econ-design/references/causal-models/rd-iv-experiments.md#regression-discontinuity).
+- For a common policy date with treated and comparison groups, use [difference-in-differences](../../econ-design/references/causal-models/did.md).
 - For staggered policy timing, use [staggered adoption](../../econ-design/references/causal-models/did.md#staggered-adoption). For an instrument that changes treatment, use [instrumental variables](../../econ-design/references/causal-models/rd-iv-experiments.md#instrumental-variables).
 
 ### Exploration criteria

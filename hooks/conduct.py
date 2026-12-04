@@ -92,6 +92,19 @@ def repo_root(cwd):
 REUSE = None
 
 
+class Unavailable(dict):
+    """An empty path map that stands for a failed git status, with the reason in .reason."""
+
+    def __init__(self, reason):
+        super().__init__()
+        self.reason = reason
+
+
+def repository_error(repository):
+    """The reason git status failed for a repository_state result, or None when the state was read."""
+    return getattr(repository[3], 'reason', None)
+
+
 def repository_state(cwd):
     root = repo_root(cwd)
     if root is None:
@@ -100,8 +113,11 @@ def repository_state(cwd):
         return REUSE[root]
     # A submodule's own status stats every tracked file one by one on a 9p mount
     # (about 5 s for ers/); its new commits still show, its worktree is its own repository's business.
-    _, status = git(root, 'status', '--porcelain=v2', '--untracked-files=all',
-                    '--ignore-submodules=dirty', '--no-renames', '--branch', '-z')
+    code, status = git(root, 'status', '--porcelain=v2', '--untracked-files=all',
+                       '--ignore-submodules=dirty', '--no-renames', '--branch', '-z')
+    if code != 0:
+        # A failed or timed-out status is not an empty change set; it is not cached, so the next call retries.
+        return root, '', '', Unavailable(f'git status failed (exit {code}) in {root}')
     fields = status.rstrip(chr(0)).split(chr(0))
     headers = dict(field[2:].split(' ', 1) for field in fields if field.startswith('# '))
     branch, head = headers.get('branch.head', ''), headers.get('branch.oid', '')
@@ -120,7 +136,10 @@ def repository_state(cwd):
 
 
 def snapshot(cwd):
-    root, _, head, paths = repository_state(cwd)
+    repository = repository_state(cwd)
+    root, _, head, paths = repository
+    if repository_error(repository):
+        return {'unavailable': repository_error(repository)}
     return {'head': head, 'paths': paths} if root else {}
 
 
@@ -269,14 +288,18 @@ def run(command, cwd, output_paths=(), inputs=(), step=None, external=False):
     root = repo_root(cwd) or Path(cwd).resolve()
     if step is None:
         return execute(command, cwd, root, output_paths, inputs)
+    _, version = git(root, 'rev-parse', 'HEAD') if inputs else (0, '')
+    fingerprint = check_key(command, cwd, inputs, version)
     packet = {'step': step, 'command': shlex.join(command), 'cwd': str(Path(cwd).resolve()),
               'paths': [str((Path(cwd) / name).resolve()) for name in output_paths], 'external': external}
+    if fingerprint:
+        packet['check_key'] = fingerprint
     digest = hashlib.sha256(json.dumps(packet, sort_keys=True).encode()).hexdigest()
     intent = runs_path(root).parent / (digest + '.pending')
     intent.parent.mkdir(parents=True, exist_ok=True)
     completed = next((row for row in reversed(list(receipts(root).values()))
                       if row.get('step_key') == digest), None)
-    if completed and completed['exit'] == 0:
+    if completed and completed['exit'] == 0 and (fingerprint or not inputs):
         outputs = completed.get('outputs', {})
         if outputs.keys() == set(packet['paths']) and all(
                 file_digest(Path(path)) == version for path, version in outputs.items()):
@@ -313,8 +336,9 @@ def execute(command, cwd, root, output_paths, inputs, step_key=None):
     done = subprocess.run(command, cwd=cwd, capture_output=True)
     sys.stdout.buffer.write(done.stdout)
     sys.stderr.buffer.write(done.stderr)
+    returncode = done.returncode
     rid = hashlib.sha256(f'{start}\0{shlex.join(command)}\0{os.getpid()}'.encode()).hexdigest()[:8]
-    row = {'id': rid, 'command': shlex.join(command), 'cwd': str(Path(cwd).resolve()), 'exit': done.returncode,
+    row = {'id': rid, 'command': shlex.join(command), 'cwd': str(Path(cwd).resolve()), 'exit': returncode,
            'output_sha256': hashlib.sha256(done.stdout + done.stderr).hexdigest(), 'start': start, 'end': time.time()}
     row['step_key'] = step_key
     row['check_key'] = fingerprint
@@ -323,7 +347,11 @@ def execute(command, cwd, root, output_paths, inputs, step_key=None):
         row['check_version'] = version
     row['outputs'] = {str(path): digest for name in output_paths
                       if (digest := file_digest(path := (Path(cwd) / name).resolve()))}
-    if done.returncode == 0 and claim_check_command(command):
+    missing = sorted({str((Path(cwd) / name).resolve()) for name in output_paths} - row['outputs'].keys())
+    if returncode == 0 and missing:
+        returncode = row['exit'] = 1
+        print('declared output missing: ' + ', '.join(missing), file=sys.stderr)
+    if returncode == 0 and claim_check_command(command):
         try:
             reading = json.loads(done.stdout).get('reading_receipt')
         except (AttributeError, ValueError):
@@ -331,7 +359,7 @@ def execute(command, cwd, root, output_paths, inputs, step_key=None):
         if reading:
             row['reading_receipt'] = reading
             row['outputs'][reading['path']] = reading['sha256']
-    if done.returncode == 0 and command[:2] == ['git', 'ls-remote']:
+    if returncode == 0 and command[:2] == ['git', 'ls-remote']:
         row['remote_refs'] = dict((ref, commit) for item in done.stdout.decode().splitlines()
                                   if len(parts := item.split()) == 2 for commit, ref in [parts])
         row['remote'] = next((arg for arg in command[2:] if not arg.startswith('-')), None)
@@ -341,8 +369,8 @@ def execute(command, cwd, root, output_paths, inputs, step_key=None):
         handle.write(json.dumps(row) + '\n')
         handle.flush()
         os.fsync(handle.fileno())
-    print(f'run:{rid} exit {done.returncode}')
-    return done.returncode
+    print(f'run:{rid} exit {returncode}')
+    return returncode
 
 
 @lru_cache(maxsize=None)
@@ -871,14 +899,22 @@ def key(problem):
 
 
 def failed_dependency(state, runs):
-    return any(row.get('exit') != 0 and row.get('command') in state.get('dependencies', ())
-               and row.get('start', 0) >= state.get('start', 0) for row in runs.values())
+    latest = {}
+    for row in runs.values():
+        command = row.get('command')
+        if command in state.get('dependencies', ()) and row.get('start', 0) >= state.get('start', 0):
+            if command not in latest or (row.get('end', 0), row.get('start', 0)) >= (
+                    latest[command].get('end', 0), latest[command].get('start', 0)):
+                latest[command] = row
+    return any(row.get('exit') != 0 for row in latest.values())
 
 
 
 def turn_changes(state, repository):
     shot = state.get('snapshot') or {}
     root, _, head, paths = repository
+    if repository_error(repository) or shot.get('unavailable'):
+        return set(), set()  # the change set is unknown, not empty
     previous = shot.get('paths', {})
     changed = {name for name in previous.keys() | paths.keys() if previous.get(name) != paths.get(name)}
     committed = set()
@@ -1159,6 +1195,7 @@ def stop(message, cwd, state):
     """Coordinator Stop: produce a hook result and update state['conduct'] in place."""
     repository = repository_state(cwd)
     root = repository[0]
+    unavailable = repository_error(repository) or (state.get('snapshot') or {}).get('unavailable')
     changed_names, _ = turn_changes(state, repository)
     state['turn_changes'] = sorted(changed_names)
     runs = receipts(root or cwd)
@@ -1176,6 +1213,8 @@ def stop(message, cwd, state):
                                include_advisories=True)
     else:
         problems = lint_reply(message, cwd, since, state, repository, runs, saved_report=saved_report)
+    if unavailable:
+        problems.append({'code': 'REPOSITORY_STATE_UNAVAILABLE', 'advisory': True, 'text': unavailable})
     counts = state.setdefault('conduct', {})
     if blocked := scope_stop(message + '\n' + saved_report, root or Path(cwd).resolve(), state):
         return blocked

@@ -43,13 +43,17 @@ def split_rows(d, mode, test_groups, start, end, *, group=None, lookback=None, c
         training &= ~ordered[group].isin(test_groups)
         evaluation &= ordered[group].isin(test_groups)
     if mode in ('time', 'group_time'):
-        training &= ordered[available] <= start
+        training &= ordered[available].le(start) & ordered[time].lt(start)
         evaluation &= ordered[time].between(start, end)
         if lookback is not None:
             training &= ordered[time] >= start - lookback
     if mode not in ('group', 'time', 'group_time') or not training.any() or not evaluation.any():
         raise ValueError('Split requires a supported mode and populated training and evaluation sets')
-    return ordered.loc[training], ordered.loc[evaluation]
+    train, test = ordered.loc[training], ordered.loc[evaluation]
+    shared = set(train[columns['id']]) & set(test[columns['id']])
+    if shared:
+        raise ValueError(f'Training and evaluation rows overlap: {sorted(shared)[:10]}')
+    return train, test
 
 
 def features(rows, training, columns=COLUMNS):
@@ -295,9 +299,9 @@ def classify(folds, training, test):
     return {'costs': costs, 'selected': best, 'validation': scores, 'test': report, 'multiclass': multi}, final
 
 
-def prediction_panel(d):
+def prediction_panel(d, horizon=SPLIT['horizon']):
     labeled = d[['district', 'month', 'wage', 'placed']].rename(columns={'month': 'label_at'})
-    dated = d.drop(columns=['wage', 'placed']).assign(label_at=d.month + 2)
+    dated = d.drop(columns=['wage', 'placed']).assign(label_at=d.month + horizon)
     d = dated.merge(labeled, on=['district', 'label_at'], how='left', validate='one_to_one')
     d = d.loc[d.wage.notna()].set_index('id', drop=False)
     return d.assign(feature_at=d.month,
@@ -308,7 +312,7 @@ def prediction_panel(d):
 
 
 def prediction(d, split=SPLIT):
-    d = prediction_panel(d)
+    d = prediction_panel(d, split['horizon'])
     training, test = split_rows(d, split['mode'], split['test_groups'], split['origin'], split['end'])
     periods = [(fold['groups'], fold['origin'], fold['end']) for fold in split['folds']]
     folds = [split_rows(training, 'group_time', groups, start, end, lookback=split['lookback'])

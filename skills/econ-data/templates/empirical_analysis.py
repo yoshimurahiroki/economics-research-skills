@@ -44,10 +44,12 @@ def employment():
     d['x'] = (d.month + d.district) % 10
     d['capacity'] = 20 + 2 * d.x + rng.integers(0, 6, len(d))
     d['wait'] = 30 - d.x + rng.integers(0, 9, len(d))
-    d['wage'] = 18 + .35 * d.x + .12 * d.x**2 + 1.1 * d.district + d.program * d.x + rng.normal(0, 2, len(d))
+    # The program starts in month 4: earlier months carry no program effect.
+    d['started'] = (d.program * d.month.ge(4)).astype(int)
+    d['wage'] = 18 + .35 * d.x + .12 * d.x**2 + 1.1 * d.district + d.started * d.x + rng.normal(0, 2, len(d))
     d['income'] = d.wage * np.where(d.x == 0, 0, 40)
     d['benefit'] = d.x - 5
-    d['placed'] = rng.binomial(1, 1 / (1 + np.exp(1 - .22 * d.x - .45 * d.program)))
+    d['placed'] = rng.binomial(1, 1 / (1 + np.exp(1 - .22 * d.x - .45 * d.started)))
     d['exposure'] = 4 + d.x
     d['visits'] = rng.poisson(d.exposure * np.exp(-1 + .09 * d.x))
     d.loc['00-00', ['exposure', 'visits']] = 0
@@ -527,9 +529,23 @@ def monthly_sales():
 FORECAST = {'horizon': 3, 'season': 12, 'rolling': 24, 'first_origin': 26, 'releases': [(0, -1.5), (2, 0)]}
 
 
+def require_monthly(series):
+    months = pd.Index(series.period)
+    months = months if isinstance(months, pd.PeriodIndex) else pd.DatetimeIndex(months).to_period('M')
+    if len(series) == 0 or not (np.diff(months.asi8) == 1).all():
+        raise ValueError('The forecast series needs one row per month, in consecutive calendar order')
+
+
+def latest_vintages(vintages, origin):
+    """One value per period: the release with the latest release date available at the origin, whatever the list order."""
+    return (vintages.loc[vintages.released.le(origin)].sort_values(['released', 't'], kind='stable')
+            .drop_duplicates('t', keep='last').sort_values('t'))
+
+
 def forecast(panel, series=None, design=FORECAST):
     # Release dates are monthly indices. The first release is available at the close of its month.
     series = monthly_sales() if series is None else series
+    require_monthly(series)
     releases = design['releases']
     actual = series.sales.to_numpy()
     activity = series.activity.to_numpy()
@@ -538,7 +554,7 @@ def forecast(panel, series=None, design=FORECAST):
     predictions, snapshots = [], []
     h_max, season = design['horizon'], design['season']
     for origin in range(design['first_origin'], len(actual) - h_max):
-        available = vintages.loc[vintages.released.le(origin)].drop_duplicates('t', keep='last')
+        available = latest_vintages(vintages, origin)
         for window in ('expanding', 'rolling'):
             train = available if window == 'expanding' else available.tail(design['rolling'])
             y = train.value.to_numpy()

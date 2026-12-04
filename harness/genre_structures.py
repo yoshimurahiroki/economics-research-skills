@@ -432,32 +432,6 @@ def claim_slots(genre, research_type):
     return {slot: caps[slot] for slot in genre_entry(genre, research_type)["default_order"] if slot in caps}
 
 
-def render_claim_sections(genre, research_type, language, title, sections, output_format):
-    entry = genre_entry(genre, research_type)
-    groups = []
-    separator = "" if language == "ja" else " "
-    for group in entry["reading_groups"]:
-        paragraphs = [separator.join(sections[slot]) for slot in group["slots"] if sections.get(slot)]
-        if paragraphs:
-            groups.append((group["names"][language], paragraphs))
-    if output_format == "markdown":
-        body = ["## " + name + "\n\n" + "\n\n".join(paragraphs) for name, paragraphs in groups]
-        return "# " + title + "\n\n" + "\n\n".join(body) + "\n"
-    if output_format == "beamer":
-        template = asset("tex/slides/main.tex").read_text(encoding="utf-8")
-        template = re.sub(r"(?m)^\\title\{.*\}$",
-                          lambda _: r"\title{" + tex_text(title) + "}", template, count=1)
-        frames = ["\\begin{frame}{" + tex_text(name) + "}\n" + tex_text(paragraph)
-                  + "\n\\end{frame}" for name, paragraphs in groups for paragraph in paragraphs]
-        return region(template, "BODY", "\n\n".join(frames))
-    template = asset("tex/slides/quarto_template.qmd", "slides_quarto_template.qmd")
-    yaml = template.read_text(encoding="utf-8").split("\n---\n", 1)[0]
-    yaml = re.sub(r"(?m)^title: .*$", lambda _: "title: " + json.dumps(title, ensure_ascii=False), yaml)
-    yaml = re.sub(r"(?m)^lang: .*\n?", "", yaml).rstrip() + "\nlang: " + language
-    slides = ["## " + name + "\n\n" + paragraph for name, paragraphs in groups for paragraph in paragraphs]
-    return yaml + "\n---\n\n" + "\n\n".join(slides) + "\n"
-
-
 def localized(value, language):
     if isinstance(value, dict):
         return value.get(language, "")
@@ -1835,8 +1809,7 @@ def unmarked_review(body, source, selection, output_format):
 def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction=None, draft=False, selection=None,
                       output_format=None, storyline=None):
     """Return findings for a marked source and the outline bound to that body."""
-    body = body.rstrip("\r\n")
-    source = visible_source(body)
+    source = visible_source(body.rstrip("\r\n"))
     source_markers = list(MARKER.finditer(source))
     documents = [json.loads(match[2]) for match in source_markers if match[1] == "structure"]
     if not documents:
@@ -2435,6 +2408,11 @@ def inspect_output(body, format_name):
             math_stack.append(match)
     for match in math_stack:
         found("math-boundary", "display-math", *match.span())
+    if format_name == "latex":
+        # An unescaped single dollar opens or closes inline math; an odd count leaves one open.
+        inline = [m for m in re.finditer(r"(?<![\\$])\$(?!\$)", source)]
+        if len(inline) % 2:
+            found("math-boundary", "inline-math", *inline[-1].span())
 
     for match in re.finditer(r"(?<!\\)\\(?:label|hiddenlabel|hiddenfiglabel|hiddentablabel)\{([^{}]+)\}", source):
         labels[match[1]].append(match.start())
@@ -2753,6 +2731,8 @@ def _latex_markdown_edits(body):
         add(m, m[1] + "#" * level + " " + m[3] + (" {#" + m[4] + "}" if m[4] else ""))
     for m in re.finditer(r"(?s)\\begin\{(itemize|enumerate|quote)\}(.*?)\\end\{\1\}", body):
         value = m[2].strip("\n")
+        if re.search(r"\\begin\{(?:itemize|enumerate|quote)\}", value):
+            continue  # A nested list ends at its inner \end; keep the whole range as raw TeX.
         if m[1] == "quote":
             value = "\n".join("> " + line for line in value.splitlines())
         else:

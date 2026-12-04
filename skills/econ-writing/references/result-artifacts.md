@@ -28,6 +28,7 @@ Exhibits come from the main-text results adopted in A5 of the [analysis sequence
 - Present explanatory tables in concise Japanese and empirical result tables and figures in English, using economics journal conventions. Give a concrete example of the observation unit (e.g., a named municipality in the sample or its geographic code) and identify the sample, period, outcome units and inference method for each exhibit.
 - Choose the display to answer its comparison question. Give the decisive result the greatest visual prominence; put competing scales and identifying conditions near the result whose interpretation they change. Select each panel for its role in the argument and its legibility in the medium.
 - For event studies and group trends, the level and log panels are the default when both scales have economic meaning. Use an appropriate saved scale in displays of outcomes such as percentage-point employment effects or other outcomes defined in levels. Draw one adopted interval per plotted estimate; different specifications or inference sets retain their own series or panels.
+- In a DiD with level and log panels, preserve each panel's estimand, sample, outcome transformation and identifying restriction. Define the log support and save any exclusions or alternative transformations in that panel's specification.
 
 Use the existing result registration and provenance paths for registered displays. For a saved CSV or TSV, the following templates produce paper exhibits directly from its rows. Keep the selected source result and its version and definitions alongside the exhibit. Labels, captions, notes and interval labels follow the [English profile](../../../profiles/top-five-en/PROFILE.md); the adjoining text or a concise note explains the decisive contrast.
 
@@ -84,9 +85,9 @@ Example input (illustrative quarterly event-study estimates):
 
 ```csv
 scale,x,series,estimate,ci_low,ci_high
-level,-1,ATT,0,,
+level,-1,ATT,,,
 level,0,ATT,-0.6,-1.5,0.3
-log,-1,ATT,0,,
+log,-1,ATT,,,
 log,0,ATT,-0.01,-0.03,0.01
 ```
 
@@ -94,7 +95,7 @@ log,0,ATT,-0.01,-0.03,0.01
 pixi run --locked python skills/econ-writing/templates/paper_figure.py analysis/event.csv \
   --output outputs/figure-event --kind event-study --event-time 0 \
   --xlabel "Quarters since reform" --level-label "Employment per establishment" \
-  --log-label "Log employment" --interval-label "95% simultaneous CI"
+  --log-label "Log employment" --interval-label "Illustrative intervals"
 ```
 
 Use `--kind group-trends --xlabel Year` for saved means by group and time. The command writes the figure to `outputs/figure-event.pdf` and `outputs/figure-event.png`. Give the population, period, weights and inference method in the accompanying figure caption.
@@ -288,6 +289,7 @@ Labels, axes, captions and discussion follow [WRITING](../../../runtime/WRITING.
 - These fields flow through result comparison and `composition_context` to Writing.
 - DID definitions retain treatment history, anticipation, cohort composition, aggregation weights, comparison groups and base period.
 - Record the SE method, inference unit, clustering, degrees of freedom, interval type and level in `inference`.
+- For clustered inference, table and figure notes give the cluster unit and independent cluster count, treated and comparison cluster counts where applicable, and the adopted finite-cluster reference procedure.
 - Producers retain the executed official function, effective options and saved-result format version.
 - A source's optional `metadata` object supplies run, environment and economic definitions to the normalizer; an item's metadata supplies its shared display definitions.
 - The selected input's provenance remains in the registry; fitted individual IDs stay in the scientific result.

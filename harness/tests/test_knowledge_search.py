@@ -167,6 +167,17 @@ class KnowledgeSearchTests(unittest.TestCase):
         self.assertTrue(all(result['value_kind'] == 'measured'
                             for row in contracts.values() for result in row['results']))
 
+    def test_explicit_contract_must_match_requested_design_and_model(self):
+        for method, design, model in (('ols', 'causal', None), ('ols', 'causal', 'cournot'),
+                                      ('cournot', 'structural', 'bertrand')):
+            with self.assertRaisesRegex(ValueError, 'MC-cournot-fcff requires'):
+                self.reader.for_method(method, design, 'contract', model=model,
+                                       contract_id='MC-cournot-fcff')
+        result = self.reader.for_method('cournot', 'structural', 'contract', model='cournot',
+                                        contract_id='MC-cournot-fcff')
+        self.assertEqual(result['status'], 'ready')
+        self.assertEqual([c['id'] for c in result['contracts']], ['MC-cournot-fcff'])
+
 
 class ShippedDeliveryTests(unittest.TestCase):
     """The delivered references answer a search and then the body fetch of every candidate."""

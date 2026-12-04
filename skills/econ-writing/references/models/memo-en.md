@@ -18,6 +18,8 @@ End removals from Supplemental Security Income (SSI) at the age-18 medical redet
 
 The estimates compare youth just before and after the birthday cutoff that assigned the adult eligibility review. Youth removed at 18 were charged with 20 percent more crimes over the next two decades (2.04 to 2.50 per person), and their annual likelihood of incarceration rose by 60 percent (4.7 to 7.6 percent).
 
+These are IV effects for recipients induced into removal at the cutoff, using the 36-point removal first stage.
+
 Removal pushed youth toward crime more than toward work: it raised the probability of an illicit income-generating charge by 9.3 percentage points and of steady work at minimum-wage earnings by 4.4 points.
 
 The effect persisted. The gap in benefit receipt shrank from 45 to 14 points, while the gap in income-generating charges widened from 3.6 points in the first five years to 5.7 points twenty years on, so the extra crime traces to the income lost at removal.

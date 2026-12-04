@@ -172,8 +172,11 @@ def adopted_statistics(root, manifest):
     for ident, key in adoption['curation_results'].items():
         if not re.fullmatch(r'R-[0-9]+', ident):
             raise ValueError('Invalid adopted result ID: ' + ident)
+        result_id = key.split('.', 1)[0]
+        if result_id in registry.get('superseded', {}):
+            raise ValueError('Adoption references a superseded result: ' + result_id)
         statistic = registry['statistics'][key]
-        record = registry['records'][key.split('.', 1)[0]]
+        record = registry['records'][result_id]
         results[ident] = {**statistic, 'version': state.content_hash([statistic, record]),
                           'path': path.relative_to(root).as_posix(), 'generation': generation}
     return results
@@ -2588,6 +2591,8 @@ def render_gallery_item(root, item, assets, formats=None):
             except OSError:
                 if not all((destination / filename).is_file() for filename in filenames):
                     raise
+    elif not all((destination / filename).is_file() for filename in filenames):
+        raise ValueError('Incomplete display generation: ' + destination.relative_to(root).as_posix())
     return [(destination / filename).relative_to(root).as_posix() for filename in filenames]
 
 
@@ -3621,6 +3626,12 @@ def quantities(answer, outcomes, *, view=None):
                     continue  # an unsigned level under a negated label states no change
                 signed = [{"+": "-", "-": "+"}[number[0]] + number[1:] for number in signed]
             key = owner[key]
+            if outcomes[key]["unit"] == "JPY" and unit in ("万円", "億円", "JPY"):
+                # Restate the amount in yen, so 3万円 equals 30,000 yen and differs from 3 yen.
+                notation = value["last_unit"] or value["first_unit"] or ""
+                signed = [(number[0] if number[0] in "+-" else "")
+                          + format(_canonical_measure(Decimal(number.lstrip("+-").replace(",", "")), unit, notation)[0].normalize(), "f")
+                          for number in signed]
             found[key].append({"values": signed, "unit": outcomes[key]["unit"], "occurrence": occurrence.strip()})
     return {key: {"pass": len(matches) == 1, "occurrences": matches} for key, matches in found.items()}
 

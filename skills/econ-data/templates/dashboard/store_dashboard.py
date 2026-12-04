@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 import csv
+import hashlib
 from decimal import Decimal
 from itertools import product
 import json
@@ -382,6 +383,13 @@ def worked(original, expanded, p11):
     return panels, blocks
 
 
+def verify_p11(record_path, p11_path):
+    """The dashboard data record names the exact p11 result its numbers were read from."""
+    recorded = json.loads(record_path.read_bytes()).get('p11_sha256')
+    if recorded != hashlib.sha256(p11_path.read_bytes()).hexdigest():
+        raise ValueError('The p11 result differs from the sha256 in the dashboard data record')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for label in ('root', 'original', 'p11', 'gallery', 'record'):
@@ -397,11 +405,14 @@ def main():
                      'store_id': row['store_id'], 'group': row['store_id'], 'month': row['month']}
                     for row in csv.DictReader(stream)]
     expanded = expanded_rows()
+    p11_bytes = args.p11.read_bytes()
+    p11_sha256 = hashlib.sha256(p11_bytes).hexdigest()
     save(args.record, {'schema': 'store-dashboard-data-v1', 'original': content_hash(original),
-                       'expanded': content_hash(expanded), 'samples': {k: len(r) for k, r in
-                                                                     zip(SAMPLES, (original, expanded))}})
+                       'expanded': content_hash(expanded), 'p11_sha256': p11_sha256,
+                       'samples': {k: len(r) for k, r in zip(SAMPLES, (original, expanded))}})
+    verify_p11(args.record, args.p11)
     data_version = digest(args.record)
-    panels, blocks = worked(original, expanded, json.loads(args.p11.read_bytes()))
+    panels, blocks = worked(original, expanded, json.loads(p11_bytes))
     source_result = {'result_id': RESULT, 'provenance': {'data_record': {'sha256': data_version}}, 'displays': blocks}
     registry = {'schema': 'research-artifact-registry-v1', 'records': {RESULT: {'source_result': source_result}}}
     registry['items'] = prepare_gallery_items(registry)

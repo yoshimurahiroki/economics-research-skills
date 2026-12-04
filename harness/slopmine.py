@@ -22,6 +22,9 @@ if __package__:
     from . import slop
 else:
     import slop
+# Internal helpers (native_baseline, revision_diff, claim_record) import by module name in both modes.
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 ROOT = Path(os.environ.get('ERS_SLOP_ROOT') or Path(__file__).resolve().parents[1])
 DATA = Path(os.environ.get('ERS_SLOP_DATA') or ROOT)
@@ -83,15 +86,22 @@ def ai_documents():
     return docs
 
 
+_FINGERPRINTS = {}
+
+
 def cached_rows(lang, text, masked, policy):
-    fingerprint = hashlib.sha256()
-    for value in (slop.protected_spans, slop.token_end, slop.masked_prose, slop.sentences,
-                  slop.style_tokens, slop.english_lemma):
-        fingerprint.update(inspect.getsource(value).encode())
-    fingerprint.update(repr((sorted(slop.EN_FUNCTION), slop.BREAKS.pattern, slop.TOKEN.pattern,
-                             policy['allowlist'])).encode())
-    digest = hashlib.sha256(text.encode()).hexdigest()
-    path = CACHE / f'pos-{fingerprint.hexdigest()[:12]}' / lang / digest[:24]
+    key = repr(policy['allowlist'])
+    if key not in _FINGERPRINTS:
+        fingerprint = hashlib.sha256()
+        for value in (slop.protected_spans, slop.token_end, slop.masked_prose, slop.sentences,
+                      slop.style_tokens, slop.english_lemma):
+            fingerprint.update(inspect.getsource(value).encode())
+        fingerprint.update(repr((sorted(slop.EN_FUNCTION), slop.BREAKS.pattern, slop.TOKEN.pattern,
+                                 policy['allowlist'])).encode())
+        _FINGERPRINTS[key] = fingerprint.hexdigest()[:12]
+    # The rows come from the masked text, so its protected spans are part of the key.
+    digest = hashlib.sha256(text.encode() + b'\0' + masked.encode()).hexdigest()
+    path = CACHE / f'pos-{_FINGERPRINTS[key]}' / lang / digest[:24]
     if path.exists():
         return pickle.loads(path.read_bytes())
     rows = [(start, end, tuple(slop.style_tokens(lang, masked[start:end])))

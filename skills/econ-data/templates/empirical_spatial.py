@@ -136,6 +136,10 @@ def partition(d, source_digest, output, design=PARTITION):
     reconstructed = reconstructed.sort_values([unit, time])
     if reconstructed.duplicated([unit, time]).any():
         raise ValueError(f'Partition outputs overlap on the {unit}-{time} key')
+    id_column = design['carry'][0]
+    if len(reconstructed) != len(selected) or set(reconstructed[id_column]) != set(selected[id_column]):
+        raise ValueError('Partition windows do not reconstruct the selected rows: '
+                         f'{len(reconstructed)} rows against {len(selected)} selected')
     by_unit = reconstructed.groupby(unit)
     lag = by_unit[value].shift().where(by_unit[time].diff().eq(1))
     n = sum(entry['n'] for entry in records.values())

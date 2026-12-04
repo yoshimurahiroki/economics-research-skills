@@ -130,6 +130,19 @@ def replacements(docs):
             for key in doc.header['supersedes']}
 
 
+def live_successor(ident, successors):
+    """Follow supersession from ident to the first non-superseded document; None at a cycle or a gap."""
+    successor = successors.get(ident)
+    seen = {ident}
+    while successor is not None and successor.header['status'] == 'superseded':
+        key = successor.header['id']
+        if key in seen:
+            return None
+        seen.add(key)
+        successor = successors.get(key)
+    return successor
+
+
 def archive(root, docs):
     successors = replacements(docs)
     for doc in docs:
@@ -141,14 +154,9 @@ def archive(root, docs):
         target.parent.mkdir(parents=True, exist_ok=True)
         if target.exists() and target.read_bytes() != original.read_bytes():
             raise ValueError(f'Archive already contains another version of {doc.path}')
-        successor = successors[doc.header['id']]
-        seen = {doc.header['id']}
-        while successor.header['status'] == 'superseded':
-            key = successor.header['id']
-            if key in seen or key not in successors:
-                raise ValueError(f'No live replacement for {doc.path}')
-            seen.add(key)
-            successor = successors[key]
+        successor = live_successor(doc.header['id'], successors)
+        if successor is None:
+            raise ValueError(f'No live replacement for {doc.path}')
         if not target.exists():
             board.publish(target, original.read_text(encoding='utf-8'))
         link = os.path.relpath(root / successor.path, original.parent)
@@ -202,7 +210,7 @@ def dependency_version(root, key, decisions, results, by_id):
             return state.digest(local(root, key, exists=True))
         except (OSError, ValueError):
             pass
-    return '参照先なし'
+    return None
 
 
 def opening_issues(root, doc):
@@ -270,6 +278,8 @@ def inspect(root, docs, decisions, results):
                 original = local(root, doc.path.removeprefix('archive/'))
                 if not original.is_file() or not original.read_bytes().startswith(POINTER.encode()):
                     issues.append(('3.1', 1, '元の場所に置換先への案内を置いてください'))
+                if live_successor(doc.header['id'], successors) is None:
+                    issues.append(('3.1', 1, '置換の連鎖が閉路か、現行の文書に達していません'))
             continue
         if archived:
             issues.append(('3.1', 1, 'archive/ の資料には superseded を指定してください'))
@@ -279,8 +289,8 @@ def inspect(root, docs, decisions, results):
         issues.extend(reference_issues(doc, decisions, results, by_id))
         for key, pinned in doc.header['depends_on'].items():
             version = dependency_version(root, key, decisions, results, by_id)
-            if version != pinned:
-                issues.append(('3.3', 1, f'{key} は {pinned} から {version} に変わりました'))
+            if version is None or version != pinned:
+                issues.append(('3.3', 1, f'{key} は {pinned} から {"参照先なし" if version is None else version} に変わりました'))
         issues.extend(opening_issues(root, doc))
         issues.extend(prose_issues(root, doc))
         for left, _, text in slop.prose_units(doc.body):
@@ -1178,7 +1188,8 @@ def observed(root, saved, decisions, results, feedback, now, head, schedule):
     return pending
 
 
-def refresh(root, *, schedule=False, run_pending=False, force=False, now=None):
+def refresh(root, *, schedule=False, run_pending=False, force=False, now=None, on_failure=None):
+    """Refresh the materials; with on_failure, a failed pending work is reported to it and the pending state stays."""
     started = now or datetime.now(timezone.utc)
     config = read(root / CONFIG)
     if config is None:
@@ -1214,17 +1225,22 @@ def refresh(root, *, schedule=False, run_pending=False, force=False, now=None):
         index(root, started, summary, docs, decisions, results, problems, feedback, saved.get('completed'))
         if not (force or run_pending and pending):
             return docs, problems
-        work = writer(docs, (root / 'CONTEXT.md').read_text(encoding='utf-8'),
-                      pending.get('feedback', {}).values())
-        publish(root, REPORT, work)
-        ended = now or datetime.now(timezone.utc)
-        saved['completed'] = {'at': ended.isoformat(), 'head': head, 'canonical': state.content_hash([decisions, results])}
-        saved['reviewed_feedback'] = sorted(set(saved.get('reviewed_feedback', [])) | set(pending.get('feedback', {})))
-        saved.pop('pending', None)
-        state.save(store, saved)
-        index(root, ended, summary, docs, decisions, results, problems, memo(root), saved['completed'])
-        if (root / board.RECORDS).is_file():
-            board.update(root, now=ended.isoformat(), material_decisions=log, maintenance=maintenance_rows(saved))
+        try:
+            work = writer(docs, (root / 'CONTEXT.md').read_text(encoding='utf-8'),
+                          pending.get('feedback', {}).values())
+            publish(root, REPORT, work)
+            ended = now or datetime.now(timezone.utc)
+            saved['completed'] = {'at': ended.isoformat(), 'head': head, 'canonical': state.content_hash([decisions, results])}
+            saved['reviewed_feedback'] = sorted(set(saved.get('reviewed_feedback', [])) | set(pending.get('feedback', {})))
+            saved.pop('pending', None)
+            state.save(store, saved)
+            index(root, ended, summary, docs, decisions, results, problems, memo(root), saved['completed'])
+            if (root / board.RECORDS).is_file():
+                board.update(root, now=ended.isoformat(), material_decisions=log, maintenance=maintenance_rows(saved))
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            if on_failure is None:
+                raise
+            on_failure(exc)
         return docs, problems
 
 
@@ -1263,12 +1279,11 @@ def repository_maintenance(cwd):
 
 
 def hook_context(root, event):
-    docs, problems = refresh(root, schedule=event == 'SessionStart')
-    if event == 'UserPromptSubmit' and read(root / STORE, {}).get('pending'):
-        try:
-            docs, problems = refresh(root, run_pending=True)
-        except (OSError, ValueError, subprocess.SubprocessError) as exc:
-            return f'整理の作業が待機中です。make curate: {exc}\n' + material_context(root, docs, problems)
+    failures = []
+    docs, problems = refresh(root, schedule=event == 'SessionStart', run_pending=event == 'UserPromptSubmit',
+                             on_failure=failures.append)
+    if failures:
+        return f'整理の作業が待機中です。make curate: {failures[0]}\n' + material_context(root, docs, problems)
     return material_context(root, docs, problems)
 
 

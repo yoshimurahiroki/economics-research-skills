@@ -117,6 +117,8 @@ Y_i=\alpha+\beta\,\mathrm{AfterPRWORA}_i+f(\mathrm{DOB}_i)+X_i'\gamma+\varepsilo
 \end{equation}
 where $\mathrm{AfterPRWORA}_i$ indicates an 18th birthday after August 22, 1996, $f$ is a function of the running variable, and $X_i$ contains sex, age at first SSI receipt, disability type, family structure, parental earnings, and state. The bandwidth is ten months. The effect of removal is $\beta$ divided by the 36-percentage-point jump in removal at the cutoff. Estimates agree across the unadjusted specification, a nonparametric estimator, and across bandwidths.
 
+The Wald ratio identifies the local removal effect for recipients whose removal status changes at the cutoff under continuity, exclusion and monotonicity.
+
 \section{Results}\label{sec:results}
 % ers-slot {"slot":"results","primary_message_id":"results","message_role":"estimate","exhibit_ids":["crime_effects"],"quantities":[{"id":"charges_kept","role":"main"},{"id":"charges_removed","role":"main"},{"id":"incarceration_kept","role":"main"},{"id":"incarceration_removed","role":"main"},{"id":"men_incarceration_kept","role":"main"},{"id":"men_incarceration_removed","role":"main"},{"id":"women_incarceration_kept","role":"main"},{"id":"women_incarceration_removed","role":"main"}]}
 
@@ -141,6 +143,7 @@ Annual incarceration likelihood (\%) & 4.7 & 7.6 & +60\% \\
 \end{tabular}
 \begin{tablenotes}\footnotesize
 \item Column (1): mean for continued receipt; column (2): mean with removal. Source: \citet{deshpande2022}.
+\item IV effects (SE): all charges 0.464 (0.249), income-generating charges 0.380 (0.105), other charges 0.098 (0.205); annual incarceration likelihood 2.9 (1.0) percentage points, men 3.6 (1.5), women 1.6 (0.7). Source: Tables I, B6 and B7.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -160,6 +163,7 @@ Annual incarceration likelihood (\%) & 4.7 & 7.6 & +60\% \\
   \fill[Waseda] (90,118) rectangle ++(9,9); \node[right,font=\small] at (101,122.5) {Removed at 18};
 \end{tikzpicture}
 \caption{Annual likelihood of incarceration (percent), ages 18--38}\label{fig:main}
+\par\footnotesize IV effect intervals using 1.96 SE: overall [0.94,4.86], men [0.66,6.54], women [0.23,2.97] percentage points. These intervals concern the effects, with the left-of-cutoff means as the display's bases.
 \end{figure}
 
 \section{Mechanisms}\label{sec:mechanisms}

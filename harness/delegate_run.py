@@ -293,7 +293,7 @@ class Package:
             try:
                 gate.record(self.directory, self.package, 'end', self.repo)
             except (OSError, ValueError, subprocess.CalledProcessError) as error:
-                reason += f'; end snapshot failed: {error}'
+                state, reason = 'failed', reason + f'; end snapshot failed: {error}'
         if self.tries > 1 and self.restart_reason:
             reason += f'; restart: {self.restart_reason}'
         self.update(state=state, exit=code, ended=timestamp(), reason=reason)
@@ -361,8 +361,10 @@ class Package:
             elif now - self.report_stable_since >= grace:
                 code = stop_worker(self.process)
                 self.process = None
+                # The runner ended the worker after its deliverable settled: a normal end (exit 0)
+                # whose signal code stays in the reason; the gate still checks the declared outputs.
                 self.finish('done', f'report written; worker ended after {grace:g} seconds '
-                            'without report changes', code)
+                            f'without report changes (stop code {code})', 0)
                 return
         if now - self.started_at >= self.cap:
             code = stop_worker(self.process)

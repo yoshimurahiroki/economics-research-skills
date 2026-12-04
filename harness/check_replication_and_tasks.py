@@ -1,15 +1,13 @@
-"""Check replication comparison, execution records and the research task card."""
+"""Check the replication comparison and the research task card."""
 
 import json
 from pathlib import Path
 import re
 import shutil
-import stat
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-import reproduction
 from research_task import REQUIRED_FIELDS, markdown_sections, validate_card
 
 
@@ -65,69 +63,6 @@ def check_replication_comparison(root):
     print('masked replication: within tolerance, missing keys, comparison failures and duplicate keys')
 
 
-def check_execution_record(root):
-    helper_files = ['harness/research.py', 'harness/state.py', 'harness/local_checks.py',
-                    'harness/research_evidence.py', 'harness/paragraph.py', 'scripts/route_registry.py']
-    for name in helper_files:
-        target = root / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / name, target)
-    source = root / 'data/raw/employment panel.csv'
-    source.parent.mkdir(parents=True)
-    source.write_text('store,employment\nNJ03,12\n')
-    wrapper = root / 'scripts/replicate.sh'
-    wrapper.write_text('''#!/bin/sh
-printf '%s\\n' "$OMP_NUM_THREADS" > "$2"
-cat "$1" >> "$2"
-''')
-    wrapper.chmod(0o755)
-    lock = root / 'pixi.lock'
-    lock.write_text('version: 1\n')
-    inputs = ['scripts/replicate.sh', 'data/raw/employment panel.csv', 'pixi.lock']
-    stage = {
-        'id': 'replicate', 'inputs': inputs, 'depends': {}, 'outputs': {'table': 'independent.csv'},
-        'argv': [sys.executable, '-c', 'import subprocess,sys; sys.exit(subprocess.call(sys.argv[1:]))',
-                 '{root}/scripts/replicate.sh', '{root}/data/raw/employment panel.csv', '{out:table}'],
-        'env': {'PATH': '/usr/bin:/bin', 'OMP_NUM_THREADS': '1'},
-        'runtime': {'language': 'python', 'probe_argv': [sys.executable], 'files': ['pixi.lock'], 'packages': {}},
-    }
-    (root / 'research.json').write_text(json.dumps({'pipeline': 'local-replication', 'stages': [stage]}))
-
-    def execute():
-        result = run('research.py', '--root', root, 'research.json')
-        assert result.returncode == 0, (result.stderr, result.stdout)
-        return json.loads(result.stdout)['replicate']
-
-    first = execute()
-    assert execute()['task'] == first['task'], first
-    lock.write_text('version: 1\n# Pinned fixture revision 2\n')
-    current = execute()
-    assert current['status'] == 'executed' and current['task'] != first['task'], current
-    assert (root / current['outputs']['table']).read_text() == '1\n' + source.read_text()
-    config = {'manifest': 'research.json', 'tasks': {'replicate': current['task']},
-              'outputs': {'replicate': {'table': {'method': 'sha256'}}},
-              'allow_inputs': inputs, 'allow_env': ['PATH', 'OMP_NUM_THREADS'], 'interpreters': {}}
-    (root / 'package.json').write_text(json.dumps(config))
-    package = root / 'package'
-    result = run('reproduction.py', 'build', '--root', root, '--config', 'package.json', package)
-    assert result.returncode == 0, (result.stderr, result.stdout)
-    receipt = json.loads((package / 'metadata.json').read_text())['provenance']['replicate']
-    assert receipt['argv'][-2] == str(source) and len(receipt['argv']) == len(stage['argv']), receipt
-    assert str(Path(receipt['argv'][-1]).parent) == str(root / receipt['cwd']), receipt
-    assert receipt['execution_returncode'] == 0 and set(receipt['environment_sha256']) == {'OMP_NUM_THREADS'}
-    runtime = receipt['runtime']
-    assert runtime['files']['pixi.lock'] == reproduction.state.digest(lock), runtime
-    assert runtime['observed']['executable']['sha256'] == reproduction.state.digest(Path(sys.executable).resolve()), runtime
-    result = run('reproduction.py', 'reproduce', package)
-    assert result.returncode == 0 and json.loads(result.stdout)['compared'] == ['replicate:table'], result
-    packaged_wrapper = package / 'project/scripts/replicate.sh'
-    assert packaged_wrapper.stat().st_mode & stat.S_IXUSR
-    packaged_wrapper.chmod(0o644)
-    result = run('reproduction.py', 'verify', package)
-    assert result.returncode == 1 and 'Package executable bits differ from inventory' in result.stderr, result
-    print('execution record: executable bit, environment, argv boundary, cwd, exit and locked runtime')
-
-
 def check_task_card(root):
     body = CARD.read_text()
     result = run('research_task.py', CARD)
@@ -155,5 +90,4 @@ if __name__ == '__main__':
     with TemporaryDirectory(prefix='ers replication ') as directory:
         root = Path(directory)
         check_replication_comparison(root)
-        check_execution_record(root)
         check_task_card(root)

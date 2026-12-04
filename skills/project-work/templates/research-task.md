@@ -13,7 +13,7 @@ For a new estimate, use the same fields. The following entries show how to speci
 | Inputs | A-016, parent E3. Use the adopted `regional-empirical-v1` specification and the assigned hashes for the input panel and `pixi.lock`. |
 | Outputs | Save `empirical-compute.outputs.fit` and use `empirical-figures.outputs.workforce-bins-pdf` to show the wage comparison. |
 | Adopted result | Produce `regional-empirical-analysis` for the assigned 2024 district-month sample. |
-| Acceptance condition | The estimation command exits 0. The saved result carries the assigned ID and the figure uses its saved coordinates. |
+| Acceptance condition | The estimation command exits 0. The saved estimate matches the adopted estimand, specification and sample, and meets the estimator-specific acceptance conditions in econ-data/references/workflow.md X4. Attach the result ID and needed termination or residual diagnostics. The figure uses the saved coordinates. |
 | Regeneration command | Run from the project root with `pixi run --locked python harness/research.py --root . --profile empirical-analysis skills/econ-data/templates/research-project.json`. Put the exact command in a fenced block. |
 
 Run `pixi run --locked python harness/research_task.py CARD.md` before handoff. Send the checked card with its result ID and acceptance condition.

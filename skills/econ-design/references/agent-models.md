@@ -22,6 +22,7 @@ Use for agent-based market and policy experiments: actor rules, matching and cle
 - Select the action by the adopted welfare or profit objective and resource constraints; use the existing research process for result-dependent experiments.
 
 - The continuous price-taking benchmark with utility `v log(1+q)` has aggregate demand `n max(v/p−1,0)`.
+- The benchmark uses identical households with v>0, utility U=v log(1+q)+m, nonbinding money constraints and p>0. With heterogeneous v_i, aggregate demand is sum_i max(v_i/p−1,0).
 - For supply `ms>0`, the market-clearing price is `p=nv/(n+ms)`.
 - This benchmark imposes divisible goods, cash-free feasibility and same-period clearing.
 - A decentralized bargaining allocation uses its declared cash, network and inventory constraints.

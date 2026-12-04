@@ -32,6 +32,17 @@ def has_citations(aux: Path, directory: Path, seen: set[Path] | None = None) -> 
     return False
 
 
+def run_latex(command: list[str], cwd: Path, pdf: Path) -> None:
+    """One LaTeX pass: drop the previous PDF first, then require exit 0 and a new PDF.
+
+    A PDF left by an earlier pass must not stand in for the output of a failed or empty later pass.
+    """
+    pdf.unlink(missing_ok=True)
+    subprocess.run(command, cwd=cwd, check=True)
+    if not pdf.is_file():
+        raise FileNotFoundError(f"LaTeX produced no PDF: {pdf}")
+
+
 def build(source: Path) -> Path:
     source = source.absolute()
     if not source.is_file():
@@ -65,10 +76,8 @@ def build(source: Path) -> Path:
         backup = Path(temporary) / pdf.name
         if pdf.exists():
             shutil.copy2(pdf, backup)
-        # Even a zero-exit run must produce a new PDF (empty documents may not).
-        pdf.unlink(missing_ok=True)
         try:
-            subprocess.run(latex, cwd=source.parent, check=True)
+            run_latex(latex, source.parent, pdf)
             aux = source.with_suffix(".aux")
             if aux.is_file() and b"\\bibdata{" in aux.read_bytes():
                 if has_citations(aux, source.parent):
@@ -81,14 +90,12 @@ def build(source: Path) -> Path:
                     # An earlier cited version can leave a bibliography which
                     # would otherwise be printed by this citation-free build.
                     source.with_suffix(".bbl").unlink(missing_ok=True)
-            subprocess.run(latex, cwd=source.parent, check=True)
-            subprocess.run(latex, cwd=source.parent, check=True)
+            run_latex(latex, source.parent, pdf)
+            run_latex(latex, source.parent, pdf)
             # Page backreferences can first reach .brf on the third pass.
             # Read them once more so a clean paper build includes their pages.
             if source.with_suffix(".brf").is_file():
-                subprocess.run(latex, cwd=source.parent, check=True)
-            if not pdf.is_file():
-                raise FileNotFoundError(f"LaTeX produced no PDF: {pdf}")
+                run_latex(latex, source.parent, pdf)
         except BaseException:
             if backup.is_file():
                 backup.replace(pdf)

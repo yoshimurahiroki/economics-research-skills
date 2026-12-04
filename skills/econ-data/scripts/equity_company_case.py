@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import copy
 import hashlib
+from io import BytesIO
 import json
 import re
 from datetime import datetime, timezone
@@ -55,23 +56,47 @@ WORKBOOK_CELLS = {
 
 
 def save(directory, name, content):
-    (directory / name).write_text(json.dumps(content, ensure_ascii=False, indent=2,
-                                            default=equity.json_default, allow_nan=False) + "\n")
+    equity.write_json(directory / name, content)
+
+
+def check_source(key, filename, data):
+    """Reject bytes that cannot be a complete source document before they are cached or reused."""
+    if not data:
+        raise ValueError(f"{filename}: empty source document")
+    if key in WORKBOOK_CELLS and hashlib.sha256(data).hexdigest() != WORKBOOK_CELLS[key]["sha256"]:
+        raise ValueError(f"{filename}: archived workbook changed; review its cited cell before using it")
+    if filename.endswith(".html"):
+        html.fromstring(data.decode("utf-8"))
+    elif filename.endswith(".json"):
+        json.loads(data.decode("utf-8"))
+    elif filename.endswith(".pdf") and not (data.startswith(b"%PDF") and b"%%EOF" in data[-2048:]):
+        raise ValueError(f"{filename}: incomplete PDF")
+
+
+def source_bytes(key, filename, url, directory):
+    """Use a cached file only if it passes the same check as a fresh download; cache atomically."""
+    path = directory / filename
+    if path.exists():
+        data = path.read_bytes()
+        try:
+            check_source(key, filename, data)
+            return data
+        except Exception:
+            if key in WORKBOOK_CELLS:
+                raise
+    request = Request(url, headers={"User-Agent": "EconomicsResearchCase/0.8 public-source-reproduction"})
+    with urlopen(request, timeout=60) as response:
+        data = response.read()
+    check_source(key, filename, data)
+    equity.atomic_write(path, data)
+    return data
 
 
 def source_documents(directory):
     registry, documents = {}, {}
     for key, (filename, url, published) in SOURCES.items():
-        path = directory / filename
-        if not path.exists():
-            request = Request(url, headers={"User-Agent": "EconomicsResearchCase/0.8 public-source-reproduction"})
-            with urlopen(request, timeout=60) as response:
-                data = response.read()
-            path.write_bytes(data)
-        data = path.read_bytes()
+        data = source_bytes(key, filename, url, directory)
         digest = hashlib.sha256(data).hexdigest()
-        if key in WORKBOOK_CELLS and digest != WORKBOOK_CELLS[key]["sha256"]:
-            raise ValueError(f"{filename}: archived workbook changed; review its cited cell before using it")
         registry[key] = {"url": url, "published_at": published, "file": filename,
                          "sha256": digest, "checked_at": datetime.now(timezone.utc).isoformat()}
         accession = re.search(r"/(\d{10}-\d{2}-\d{6})/", url)
@@ -266,10 +291,13 @@ def forecast_input(facts, quarter, capex=2750, *, fuel_news=False, io_correction
 
 
 def structural_news(directory, facts):
-    products = pd.read_csv(directory / "airline-baseline-2025q2-ar_interval-valid.csv")
+    airline = json.loads((directory / "airline-case-summary.json").read_text())
+    support = (directory / "airline-baseline-2025q2-ar_interval-valid.csv").read_bytes()
+    if airline.get("support_csv_sha256") != hashlib.sha256(support).hexdigest():
+        raise ValueError("airline-case-summary.json does not belong to the support CSV; rerun equity_airline_case.py")
+    products = pd.read_csv(BytesIO(support))
     if "flown_miles" not in products:
         raise ValueError("rerun equity_airline_case.py to include actual 2025Q2 flown miles")
-    airline = json.loads((directory / "airline-case-summary.json").read_text())
     lower, upper = sorted(airline["identification_diagnostics"]["anderson_rubin"]["interval"])
     alphas = [lower, airline["price_coefficient_usd_inverse"], upper]
     products = products.rename(columns={"price": "prices", "share": "shares"})

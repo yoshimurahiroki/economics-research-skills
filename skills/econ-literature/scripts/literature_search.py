@@ -792,6 +792,7 @@ def cmd_snowball(args):
         return [record('openalex', ids={'openalex': w}, url=w) for w in refs], None
 
     backward, error, _ = run.call('openalex-backward', doi, root_query, parent=parent, relation='reference')
+    backward_ok = error is None
     if error:
         notes.append(error)
     if not backward:
@@ -808,6 +809,7 @@ def cmd_snowball(args):
                            authors=[r['author']] if r.get('author') else [], raw_reference=r)
                     for r in refs], None
         backward, error, _ = run.call('crossref-backward', doi, crossref_refs, parent=parent, relation='reference')
+        backward_ok = error is None
         if error:
             notes.append(error)
         else:
@@ -849,6 +851,7 @@ def cmd_snowball(args):
             run, 'openalex-forward', doi, {'filter': 'cites:' + wid, 'per-page': min(per_source, 200),
              'sort': 'cited_by_count:desc', 'select': WORK_SELECT}, 'openalex-forward.json',
             relation='cited_by', parent=parent)
+    forward_ok = forward_error is None
     if forward_error:
         notes.append(forward_error)
         def s2_forward():
@@ -860,6 +863,7 @@ def cmd_snowball(args):
                 return [], f'Semantic Scholar forward HTTP {status}'
             return [semantic_record(item.get('citingPaper') or {}) for item in json_rows(body, 'data')], None
         forward, error, _ = run.call('semanticscholar-forward', doi, s2_forward, parent=parent, relation='cited_by')
+        forward_ok = error is None
         notes.append(error or 'forward from Semantic Scholar')
     if not forward:
         notes.append('Forward index returned no candidates or was unavailable; recent works may not yet be indexed.')
@@ -867,7 +871,8 @@ def cmd_snowball(args):
     merged = rank(merge(records), [], args.field)
     notes.insert(0, f'backward {len(backward)}, forward {len(forward)}')
     save(run.output, merged, notes, args.limit, f'# Snowball: {doi}\n\n')
-    return 0
+    # Zero candidates from a successful fetch is a result; no successful fetch in either direction is a failure.
+    return 0 if backward_ok or forward_ok else 1
 
 
 def semantic_record(w):
@@ -875,19 +880,6 @@ def semantic_record(w):
                   doi=(w.get('externalIds') or {}).get('DOI'), cited_by=w.get('citationCount'),
                   url=w.get('url'), ids={'semanticscholar': w.get('paperId')},
                   authors=[a.get('name') for a in w.get('authors', []) if a.get('name')])
-
-def crossref_by_doi(dois, raw):
-    """Metadata for many DOIs through Crossref's doi filter, 40 per request."""
-    found = {}
-    for i in range(0, len(dois), 40):
-        chunk = dois[i:i + 40]
-        b, st = _fetch('https://api.crossref.org/works?' + urlencode({'filter': ','.join('doi:' + d for d in chunk),
-                      'rows': len(chunk)}), raw, f'crossref-doi-batch-{i}.json')
-        if st == 200:
-            for w in json.loads(b).get('message', {}).get('items', []):
-                r = crossref_record(w)
-                found[r['doi']] = r
-    return found
 
 
 def openalex_records(body):

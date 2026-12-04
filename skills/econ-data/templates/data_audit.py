@@ -241,8 +241,17 @@ def detect_reference_period_use(rules, reference_period):
 
 def audit(frame, key, codebook, numeric):
     report = {'rows': len(frame), 'columns': len(frame.columns), 'blocks': [], 'flags': [], 'variables': {}}
-    if not frame.columns.is_unique:
-        report['blocks'].append('duplicate column names')
+    declared = list(dict.fromkeys([*key, *numeric, *codebook]))
+    missing_columns = [column for column in declared if column not in set(frame.columns)]
+    duplicated = [str(column) for column in frame.columns[frame.columns.duplicated()].unique()]
+    if duplicated:
+        report['blocks'].append(f'duplicate column names {duplicated}')
+    if missing_columns:
+        report['blocks'].append(f'declared columns missing from the table {missing_columns}')
+    if duplicated or missing_columns:
+        report['key'] = {'columns': key}
+        report['status'] = 'BLOCK'
+        return report
     if frame.empty:
         report['blocks'].append('empty table')
     issues = key_issues(frame, key)

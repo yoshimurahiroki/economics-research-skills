@@ -2997,6 +2997,18 @@
     "prose-check-guide": {
       "all": {
         "whole_resource": true
+      },
+      "running": {
+        "heading": "Running the checker"
+      },
+      "manuscript-review": {
+        "heading": "Read-only manuscript review"
+      },
+      "criteria": {
+        "heading": "規制表現の判定基準"
+      },
+      "candidates": {
+        "heading": "日本語の論証・語用・文法・表記の確認候補"
       }
     },
     "prose-check-rules": {
@@ -3545,6 +3557,12 @@
       },
       "acquire-public-original": {
         "heading": "Acquire a selected public original"
+      },
+      "held-originals-and-transcripts": {
+        "heading": "Intake of held originals and lecture transcripts"
+      },
+      "text-extraction": {
+        "heading": "Original text extraction and quality"
       }
     },
     "research-data": {
@@ -3858,43 +3876,43 @@
         "whole_resource": true
       },
       "economic-methods-and-replication": {
-        "whole_resource": true
+        "heading": "Literature procedure"
       },
       "novelty-and-coverage": {
-        "whole_resource": true
+        "heading": "Literature procedure"
       },
       "public-source-acquisition": {
-        "whole_resource": true
+        "heading": "Literature procedure"
       },
       "research-discovery": {
-        "whole_resource": true
+        "heading": "Literature procedure"
       },
       "structural-methods": {
-        "whole_resource": true
+        "heading": "Literature procedure"
       },
       "numerical-implementation": {
-        "whole_resource": true
+        "heading": "Literature procedure"
       },
       "citation-and-institutional-checks": {
-        "whole_resource": true
+        "heading": "Literature procedure"
       },
       "interview-evidence": {
-        "whole_resource": true
+        "heading": "Literature procedure"
       },
       "ai-method-assessment": {
-        "whole_resource": true
+        "heading": "Literature procedure"
       },
       "find-the-work-that-answers-the-comparison": {
-        "whole_resource": true
+        "heading": "Literature procedure"
       },
       "establish-the-supporting-passages-and-versions": {
-        "whole_resource": true
+        "heading": "Literature procedure"
       },
       "deliver-the-literatures-economic-relevance": {
-        "whole_resource": true
+        "heading": "Literature procedure"
       },
       "source-and-data-discovery": {
-        "whole_resource": true
+        "heading": "Literature procedure"
       },
       "source-question": {
         "heading": "L1. Source question"
@@ -3910,6 +3928,12 @@
       },
       "handoff": {
         "heading": "L6. Hand-off"
+      },
+      "evidence-contract": {
+        "heading": "Evidence contract for landscape and monitor"
+      },
+      "resolve-a-seed": {
+        "heading": "Resolve a seed and follow its relations"
       }
     },
     "search-priority": {
@@ -5894,12 +5918,36 @@
       "resource_id": "prose-check-guide",
       "section_id": "all",
       "requires": [
-        "prose-check-rules.all",
         "prose.select-the-economic-argument",
         "prose.revise-for-the-requested-language",
         "local-checks.all",
         "local-checks-guide.all"
       ]
+    },
+    "prose-check-guide.running": {
+      "resource_id": "prose-check-guide",
+      "section_id": "running",
+      "requires": [
+        "prose.select-the-economic-argument",
+        "prose.revise-for-the-requested-language",
+        "local-checks.all",
+        "local-checks-guide.all",
+        "prose-check-guide.manuscript-review",
+        "prose-check-guide.criteria",
+        "prose-check-guide.candidates"
+      ]
+    },
+    "prose-check-guide.manuscript-review": {
+      "resource_id": "prose-check-guide",
+      "section_id": "manuscript-review"
+    },
+    "prose-check-guide.criteria": {
+      "resource_id": "prose-check-guide",
+      "section_id": "criteria"
+    },
+    "prose-check-guide.candidates": {
+      "resource_id": "prose-check-guide",
+      "section_id": "candidates"
     },
     "prose-check-rules.all": {
       "resource_id": "prose-check-rules",
@@ -5966,7 +6014,7 @@
             "argument-engine.all",
             "paragraph-schema.all",
             "argument-schema.all",
-            "prose-check-guide.all"
+            "prose-check-guide.running"
           ]
         }
       ]
@@ -7841,6 +7889,14 @@
       "resource_id": "source-discovery",
       "section_id": "source-scope"
     },
+    "source-discovery.held-originals-and-transcripts": {
+      "resource_id": "source-discovery",
+      "section_id": "held-originals-and-transcripts"
+    },
+    "source-discovery.text-extraction": {
+      "resource_id": "source-discovery",
+      "section_id": "text-extraction"
+    },
     "source-discovery.select-a-field-and-retain-its-ranking": {
       "resource_id": "source-discovery",
       "section_id": "select-a-field-and-retain-its-ranking",
@@ -8532,6 +8588,14 @@
       "resource_id": "literature-methods",
       "section_id": "handoff"
     },
+    "literature-methods.evidence-contract": {
+      "resource_id": "literature-methods",
+      "section_id": "evidence-contract"
+    },
+    "literature-methods.resolve-a-seed": {
+      "resource_id": "literature-methods",
+      "section_id": "resolve-a-seed"
+    },
     "project-exploration.classification": {
       "resource_id": "project-exploration",
       "section_id": "classification"
@@ -8805,13 +8869,28 @@
         "select-a-field-and-retain-its-ranking",
         "read-a-bounded-saved-selection",
         "discover-current-doleac-sources",
-        "acquire-public-original"
+        "acquire-public-original",
+        "held-originals-and-transcripts",
+        "text-extraction"
       ],
       "literature-methods": [
         "all",
+        "economic-methods-and-replication",
+        "novelty-and-coverage",
+        "public-source-acquisition",
+        "research-discovery",
+        "structural-methods",
+        "numerical-implementation",
+        "citation-and-institutional-checks",
+        "interview-evidence",
+        "ai-method-assessment",
         "find-the-work-that-answers-the-comparison",
-        "source-question",
+        "establish-the-supporting-passages-and-versions",
+        "deliver-the-literatures-economic-relevance",
+        "source-and-data-discovery",
+        "evidence-contract",
         "initial-map-and-successive-rounds",
+        "resolve-a-seed",
         "official-media-monitoring"
       ],
       "search-priority": [
@@ -8947,6 +9026,12 @@
       "paragraph-workflow": [
         "versioned-requirements",
         "manuscript-identity"
+      ],
+      "equity-guide": [
+        "purpose-and-entry",
+        "execution-rules",
+        "company-market-and-date",
+        "free-data-and-mcp"
       ]
     },
     "compose": {
@@ -9107,10 +9192,6 @@
         "all"
       ],
       "equity-guide": [
-        "purpose-and-entry",
-        "execution-rules",
-        "company-market-and-date",
-        "free-data-and-mcp",
         "accounting-to-free-cash-flow",
         "select-and-estimate-the-io-model",
         "rates-and-sector-valuation",
@@ -9423,7 +9504,10 @@
         "all"
       ],
       "prose-check-guide": [
-        "all"
+        "running",
+        "manuscript-review",
+        "criteria",
+        "candidates"
       ],
       "prose-check-rules": [
         "all"

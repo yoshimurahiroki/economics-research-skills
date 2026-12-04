@@ -40,8 +40,6 @@ STEPS = {
     'regulated-prose': ('{PY} harness/regulated_prose.py --check', 'closure', 'harness/regulated_prose.py'),
     'hook-tests': (HOOK_TEST + ' && env -u ERS_HARNESS_ROLE {PY} -I hooks/test_entry_delivery.py', 'tree', None),
     'conduct-tests': ('env -u ERS_HARNESS_ROLE {PY} -I hooks/test_conduct.py', 'closure', 'hooks/test_conduct.py'),
-    # Discovery includes future test files and their fixtures.
-    'academic-tests': ("{PY} -m unittest discover -s harness/tests -p 'test_*.py'", 'closure', 'harness/tests'),
     'research-board': ('{PY} harness/research_task.py explore --check && {PY} harness/research_task.py board --check '
                        '&& {PY} harness/project_board.py check', 'closure', 'harness/research_task.py'),
     'claim-record': ('{PY} harness/check_claim_record.py', 'closure', 'harness/check_claim_record.py'),
@@ -50,12 +48,14 @@ STEPS = {
     'research-smoke': ('{PY} harness/check_research_smoke.py', 'closure', 'harness/check_research_smoke.py'),
     'exemplars': ('{PY} skills/econ-writing/scripts/test_exemplars.py', 'closure', 'skills/econ-writing/scripts/test_exemplars.py'),
 }
+# One stage per harness/tests/test_*.py, found at import time, so new test files are picked up
+# automatically. Each stage's closure is its own import graph plus ACADEMIC_EXTRA.
+ACADEMIC = 'academic:'
+for _test in sorted((ROOT / 'harness/tests').glob('test_*.py')):
+    STEPS[ACADEMIC + _test.stem.removeprefix('test_')] = (
+        f"{PY} -m unittest discover -s harness/tests -p '{_test.name}'", 'closure', f'harness/tests/{_test.name}')
 DATA = 'skills/econ-data/templates'
 MODELS = 'skills/econ-writing/references/models'
-PROJECT = DATA + '/research-project.json'
-# Stages whose inputs come from the research-project manifest (stage id -> manifest profiles).
-# research-smoke declares its roots in EXTRA and has no entry.
-PROFILES = {}
 # Numeric pipeline code. Prose-rule modules (paragraph, claim_record, genre structures) enter
 # only through the import graph; prose-rule documents never enter these closures.
 RESEARCH_INPUTS = ('harness/research.py', 'harness/experience.py', 'harness/local_checks.py', 'harness/state.py',
@@ -74,11 +74,13 @@ CHANGED = {'regulated-prose'}
 # These roots cover paths assembled at runtime (fixtures, schema siblings,
 # registry-selected documents, dynamically loaded code). Tree stages have no
 # claim to a narrower dependency boundary.
+# Shared by every academic:* stage. The code roots harness/tests, hooks and scripts are absent:
+# test code enters through each module's import/literal graph; fixtures are read by path.
+ACADEMIC_EXTRA = ('harness/tests/fixtures', 'harness/tests/regulated_probes.json', 'harness/tests/routes.tsv',
+                  'harness/*.schema.json', 'registry', 'quality', 'skills/econ-knowledge/references',
+                  'runtime', 'docs', 'references', 'profiles', 'tex', 'AGENTS.md',
+                  'CLAUDE.md', 'CODEX.md', 'README.md', 'Makefile', 'plugin.json')
 EXTRA = {
-    'academic-tests': ('harness/tests', 'harness/*.schema.json', 'hooks', 'scripts', 'registry', 'quality',
-                       'skills/econ-knowledge/references',
-                       'runtime', 'docs', 'references', 'profiles', 'tex', 'AGENTS.md',
-                       'CLAUDE.md', 'CODEX.md', 'README.md', 'Makefile', 'plugin.json'),
     'conduct-tests': ('harness/tests/fixtures', 'harness/tests/regulated_probes.json', 'hooks', 'registry', 'quality', 'runtime',
                       'harness/slop.py', 'harness/claim_record.py', 'harness/project_board.py'),
     'regulated-prose': ('harness/slop.py', 'quality/slop_rules.json', 'quality/lexicon_whitelist.json',
@@ -95,6 +97,7 @@ EXTRA = {
     'templates': ('skills/econ-design/templates',),
     'json': ('registry/*.json', 'quality/*.json'),
 }
+EXTRA.update({name: ACADEMIC_EXTRA for name in STEPS if name.startswith(ACADEMIC)})
 # Path-like strings, including paths built by joining a directory and a filename.
 PATH_TOKEN = re.compile(r'[A-Za-z0-9_./-]+\.[A-Za-z0-9_-]+')
 # A directory named in an ordinary string (e.g. 'scripts') is not necessarily a
@@ -273,24 +276,6 @@ class Inputs:
             raise ValueError('git changes unavailable') from error
         return {self.root / name for name in names} & self.files
 
-    def profile_inputs(self, name):
-        project = self.root / PROJECT
-        manifest = json.loads(project.read_text())
-        ids = {stage for profile in PROFILES[name] for stage in manifest['profiles'][profile]['stages']}
-        paths = {project}
-        for stage in manifest['stages']:
-            if stage['id'] in ids:
-                for token in stage['inputs']:
-                    path = self.root / token
-                    if name == 'dashboard' and (token.startswith('.cache/nltk_data/') or
-                                                token.startswith('analysis/dashboard/')) and not path.is_file():
-                        # Dashboard supplies these from outside the checkout or from its fixture.
-                        continue
-                    if not path.is_file():
-                        raise ValueError(f'Unknown project input: {token}')
-                    paths.add(path)
-        return paths
-
     def paths(self, name):
         if name in self.closures:
             return self.closures[name]
@@ -306,15 +291,6 @@ class Inputs:
                 if entry and not self.expand(entry):
                     raise ValueError(f'Missing entry: {entry}')
                 executable = self.expand(entry) if entry else set()
-                if name in PROFILES:
-                    profile = self.profile_inputs(name)
-                    found.update(profile)
-                    executable |= profile
-                if name == 'academic-tests':
-                    # Reader tests select registered resources by operation rather than file name.
-                    registry = json.loads((self.root / 'registry/resources.json').read_text())['resources']
-                    for resource in registry.values():
-                        found.update(self.expand(resource['source_path']))
                 if name in CHANGED:
                     found.update(self.changed())
                 # Declared Python roots are executable; broad asset directories
@@ -322,8 +298,6 @@ class Inputs:
                 for token in EXTRA[name]:
                     if token.endswith('.py') or token.endswith('/scripts') or token == DATA:
                         executable |= self.expand(token)
-                if name == 'academic-tests':
-                    executable |= self.expand('harness/tests')
                 seen = set()
                 queue = list(executable)
                 while queue:
@@ -331,13 +305,18 @@ class Inputs:
                     if path in seen:
                         continue
                     seen.add(path)
-                    imports, literals = self.dependencies(path, include_check_fixtures=name not in (*PROFILES, *NO_FIXTURES))
+                    imports, literals = self.dependencies(path, include_check_fixtures=name not in NO_FIXTURES)
                     if name in PROSE_FREE:
                         literals = {path for path in literals if not self.prose_rule(path)}
                     found.update(imports | literals)
                     queue.extend(imports - seen)
                     # Named Python files (including dynamically executed scripts)
                     # are followed like imports. Directory assets remain inputs.
+                if name.startswith(ACADEMIC) and self.root / 'scripts/route_registry.py' in found | seen:
+                    # Reader tests select registered resources by operation rather than file name.
+                    registry = json.loads((self.root / 'registry/resources.json').read_text())['resources']
+                    for resource in registry.values():
+                        found.update(self.expand(resource['source_path']))
             except (OSError, ValueError, KeyError, SyntaxError, TypeError, UnicodeError):
                 found = set(self.files)
                 self.tree_scopes.add(name)
@@ -402,6 +381,15 @@ def run(name):
     return name, done.returncode, time.monotonic() - started, done.stdout.decode(errors='replace')
 
 
+def worker_count(queued, workers=None):
+    """Concurrent stages: at most 8 for memory, unless CHECK_WORKERS sets the limit.
+
+    It selects parallelism only, so it stays out of ENV_KEYS."""
+    override = os.environ.get('CHECK_WORKERS')
+    limit = int(override) if override else min(workers or os.cpu_count() or 4, 8)
+    return max(1, min(queued, limit))
+
+
 def run_misses(workers=None):
     """Run every stage that misses the cache in one queue, longest recorded time first.
 
@@ -425,7 +413,7 @@ def run_misses(workers=None):
 
     started = time.monotonic()
     results, failure = [], None
-    with ThreadPoolExecutor(max_workers=min(len(todo), workers or os.cpu_count() or 4)) as pool:
+    with ThreadPoolExecutor(max_workers=worker_count(len(todo), workers)) as pool:
         for future in as_completed([pool.submit(work, name) for name in todo]):
             result = future.result()
             if result is None:

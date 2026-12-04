@@ -7,7 +7,7 @@ Method cards for the difference-in-differences, event-study and synthetic-contro
 Follow the eight steps of [Baker et al. (2026), §6, pp. 550–551](https://doi.org/10.1257/jel.20251650). Steps 1–4 fix the design before any estimate is computed; the pre-treatment event-study coefficients are estimates as well. Step 5 estimates; Steps 6 and 7 assess sensitivity and heterogeneity; Step 8 changes the design when its assumptions are implausible or refuted.
 
 1. **Target and weights (Step 1).** Define the ATT(t) or ATT(g,t), the summary aggregation and the unit weights. Weights are part of the target: weighted and unweighted estimates answer different questions and are reported as different targets (§3.1, p. 504).
-2. **Identification (Step 2).** Take the anticipation window from institutional dates (announcement, enactment, court decision) and set the reference period g−1 at the last period before it (§3.1, p. 503; §5.1.1, pp. 527–528). State the parallel-trends assumption and the comparison group. Choose covariates among the determinants of untreated outcome changes or of treatment assignment, measured before the anticipation window (§5.1.4, p. 533). Report a balance table of baseline levels and of pre-treatment changes with normalized differences, weighted and unweighted (§4.1, pp. 511–513). State the outcome scale; when several scales are reported, state parallel trends for each and apply Roth and Sant’Anna’s (2023b) falsification tests of functional-form invariance (§3.2, pp. 506–507).
+2. **Identification (Step 2).** Take the anticipation window from institutional dates (announcement, enactment, court decision) and set the reference period at g−A−1, where g is the first treatment period and A is the adopted number of anticipation periods (§3.1, p. 503; §5.1.1, pp. 527–528). State the parallel-trends assumption and the comparison group. Choose covariates among the determinants of untreated outcome changes or of treatment assignment, measured before the anticipation window (§5.1.4, p. 533). Report a balance table of baseline levels and of pre-treatment changes with normalized differences, weighted and unweighted (§4.1, pp. 511–513). State the outcome scale; when several scales are reported, state parallel trends for each and apply Roth and Sant’Anna’s (2023b) falsification tests of functional-form invariance (§3.2, pp. 506–507).
 3. **Estimator and inference (Steps 3–4).** Fix the estimator, comparison group, base period and the source of randomness with its clustering level before estimation (§6, p. 551).
 4. **One design across data sources.** When several data sources measure the same outcome, apply the same target definition, estimator, comparison group, anticipation window, reference period, covariate set and weighting rule to every source. Record each difference that the data structure forces, such as an unbalanced-panel option for a source published in some unit-years, with its reason.
 5. **Pre-treatment fit selects nothing.** Keep the anticipation window, reference period, covariate set, comparison group, sample and estimator fixed after the pre-treatment coefficients are seen. Alternative anticipation windows and reference periods belong to Step 6. Conditioning the specification on a pre-trend test can exacerbate bias (Roth 2022, AER: Insights 4(3), p. 305; Baker et al. 2026, §5.1.2, p. 530).
@@ -33,7 +33,7 @@ When the treatment and comparison groups have differential pre-treatment trends,
 
 1. **Conditional parallel trends.** Select covariates that explain differences in untreated outcome changes or treatment assignment, chosen from the setting. Fix their values before treatment and the anticipation window. Report unconditional and conditional pre-treatment group trends and assess overlap, then estimate the conditional ATT using regression adjustment, IPW or doubly robust estimation. [Baker et al. (2026), §5.1.2, p. 531](https://doi.org/10.1257/jel.20251650): “When pre-trends suggest that Assumption PT-ES fails, a way forward is to assume that it holds only after conditioning on covariates and proceeding similarly to Section 4.4; we discuss this path in detail in Section 5.1.4.” In §5.1.4, p. 533: “Figure 4 shows weighted event study estimates using our three preferred covariate strategies: regression adjustment, inverse propensity weighting, or doubly-robust estimation.”
 2. **Unit- or group-specific linear trends.** [Baker et al. (2026), §5.1.2, p. 531](https://doi.org/10.1257/jel.20251650): “We note, however, that the practice of using unit-specific linear trends deviates from the standard DiD procedures: It relies on alternative identification assumptions involving an explicit parametric model for unit-specific trends.” Baker et al. list Mora and Reggio (2019), Wooldridge (2025, §7), Lee and Wooldridge (2023) and Freyaldenhoven et al. (2024). For an exponential mean, Wooldridge (2023, EJ 26, p. C53) adds cohort-specific linear trends to the index. The adjustment is valid when the difference in trends is exactly linear (Rambachan and Roth 2023, RES 90, p. 2558). State the parametric model, the fitting period, the extrapolated counterfactual, and the target and weights of each result; check the model on held-out pre-treatment periods (Liu et al. 2024, p. 168) or with the richer untreated model of Borusyak et al. (2024, Test 1).
-3. **Measured confounder.** When a measured variable accounts for the pre-trends, Freyaldenhoven, Hansen and Shapiro (2019) recover the ATT(t) by two-stage least squares that extrapolates the pre-period relationship between the outcome and that variable (Baker et al. 2026, n. 18, p. 530).
+3. **Measured confounder.** Freyaldenhoven, Hansen and Shapiro (2019) use a proxy affected by the confounder of treatment and outcome, with a zero direct treatment effect on that proxy and valid, relevant instruments for the proxy in the outcome equation. Derive the corresponding GMM or 2SLS moments from the timing and exclusion restrictions.
 4. **Rambachan–Roth sensitivity (Step 6).** Use smoothness (SD) and relative magnitudes (RM) with the adopted event-study coefficients and their full covariance. Choose economically relevant bounds and report robust confidence sets for the target ATT. [Baker et al. (2026), §5.1.2, p. 530](https://doi.org/10.1257/jel.20251650): “Rambachan and Roth (2023) develop inference methods for an approach that bounds the ATT(t)s under assumptions about the maximum size of parallel trends violations based on pretreatment periods (see also Manski and Pepper 2018).” “We also note that sensitivity analysis procedures that do not rely on such models are available—Rambachan and Roth (2023) is one example—and we encourage practitioners to consider them.” See the [HonestDiD card](#honest_did) for both restrictions.
 
 For example, condition on a predetermined policy status or baseline characteristic that predicts the outcome trend. When the adjusted group gap continues to slope before treatment, decide from the setting whether item 2 or 3 holds, apply it to every source, and assess SD and RM bounds in Step 6.
@@ -111,6 +111,8 @@ Plot fitted propensity scores by group and report extreme comparison weights and
 
 Use the [panel card](#drdid_panel) for the shared ATT, identifying conditions, inference arguments, outputs and group coding.
 
+Repeated cross sections sample stable group populations across periods, or use a justified adjustment to a fixed target population. Specify time-specific sampling and the conditional parallel-trends and overlap restrictions for that target.
+
 **Run.** `method="drdid_rc"` → `DRDID::drdid_rc` (1.4.0).
 
 **Options.** Required: `post`, `pre`, `time`, `treatment`. Optional: `args`, `columns`, `definitions`, `seed`.
@@ -123,7 +125,7 @@ Use the [panel card](#drdid_panel) for the shared ATT, identifying conditions, i
 
 **Estimand.** Coefficients of the treatment vector in the regression of post-minus-pre outcomes on the treatments and pre-period controls.
 
-**Identification.** Conditional parallel trends for each treatment, joint support of the treatment combinations, and additive effects.
+**Identification.** The linear specification requires conditional parallel trends, joint support, and the adopted conditional-mean restriction with additive constant treatment coefficients. For heterogeneous effects, derive the coefficient's projection weights or use an estimator targeting the specified treatment-specific ATT.
 
 **Run.** `method="multitreatment_did"` → `statsmodels` `OLS.fit` (0.14.6). The runner differences the outcome, requires every treatment to be zero before, and uses pre-period controls.
 
@@ -144,6 +146,8 @@ Use the [panel card](#drdid_panel) for the shared ATT, identifying conditions, i
 **Versus.** `sunab`: Uses group-time ATT(g,t) identification and selectable `never-treated` or `not-yet-treated` comparison groups. `continuous_did`: Treatment is indexed by adoption cohort; contdid additionally indexes treatment effects by dose.
 
 **Estimand.** Group-time average treatment effects ATT(g,t), aggregated by cohort, calendar period, event time, or overall. The direct runner defaults to `aggregation.type="dynamic"` and accepts `simple`, `group`, `dynamic` and `calendar`. Choose the aggregation, cohort and horizon weights for the adopted target; report the weighting rule of the native `overall.att` scalar and the weights of each identified ATT(g,t) entering the target. ([Baker et al. 2026, Sections 5.1.3 and 5.2.4](https://doi.org/10.1257/jel.20251650)).
+
+Record the cohort-time weights for each aggregate. Compare dynamic effects at different event times on a common supported cohort population when the question concerns its evolution; the simple aggregate weights treated cohort-period cells by their specified population weights.
 
 **Identification.** Conditional parallel trends in untreated potential outcomes for treated cohorts and comparison groups. Untreated potential outcomes apply up to the start of the specified anticipation period. Describe the adoption mechanism and the information on which units or policymakers choose adoption: permanent outcome components, recent outcomes and transitory shocks. Assess the joint restrictions on treatment selection and untreated outcome dynamics needed for parallel trends. ([Baker et al. 2026, Section 3.2](https://doi.org/10.1257/jel.20251650)).
 
@@ -169,7 +173,7 @@ Sources: Roth et al. (2023), pp. 2224, 2226–2229, 2230; Ahrens et al. (2026), 
 
 **Checks before reporting.** Under no anticipation, common-base pre-treatment coefficients measure differences in untreated outcome changes between groups. Read them with their uniform band, the power against an economically relevant violation and the adoption mechanism; the identifying restriction concerns the post-treatment counterfactual. ([Baker et al. 2026, Section 5.1.2](https://doi.org/10.1257/jel.20251650)). The specification stays as fixed in Steps 1–4; apply the [response to pre-treatment trends](#response-to-pre-treatment-trends) through Step 2 and Step 6.
 
-Set `base_period="universal"` for event-study coefficients relative to g−1 (the last unaffected period before anticipation in designs with anticipation). The direct runner uses the universal reference by default for dynamic aggregation and varying for other aggregations. The varying reference supplies adjacent-period pretreatment diagnostics; post-treatment comparisons use the last unaffected baseline in either mode. ([Baker et al. 2026, Section 5.1.2](https://doi.org/10.1257/jel.20251650)).
+Set `base_period="universal"` for event-study coefficients relative to g−A−1, where A denotes the anticipation window (g−1 when A=0). The direct runner uses the universal reference by default for dynamic aggregation and varying for other aggregations. The varying reference supplies adjacent-period pretreatment diagnostics; post-treatment comparisons use the last unaffected baseline in either mode. ([Baker et al. 2026, Section 5.1.2](https://doi.org/10.1257/jel.20251650)).
 
 **Pitfalls.** Conventional TWFE comparisons to already-treated cohorts mix changes in treatment effects with newly treated cohort effects. See the [Bacon card](#bacon) for the weights.
 
@@ -275,7 +279,7 @@ With weak serial correlation, additional unaffected periods can improve precisio
 
 **Estimand.** Horizon-specific local-projection difference-in-differences treatment effects based on clean treated-control comparisons.
 
-**Identification.** Clean controls must remain unaffected over the horizon of each comparison and its anticipation window, and provide support for the same long-difference comparison. Save the horizon sample sizes and eligible groups; unsupported horizons leave the effect unidentified in this design. See the [extension contract](extensions.md#did-and-synthetic-controls).
+**Identification.** Given the adopted controls, the mean untreated long difference over each horizon equals that for the eligible comparison units. Clean controls remain unaffected over that horizon and its anticipation window; establish support for each comparison. Save the horizon sample sizes and comparison populations.
 
 **Run.** `method="lp_did"` → `StatsPAI` `statspai.did.lp_did.lp_did` (git:ddb3b45f2d3fc649ea794aa15f8989bb10f8e543).
 
@@ -463,7 +467,7 @@ Prespecify unaffected outcome and other predictor measurement windows, training/
 
 **Estimand.** Average treatment effect over the treated unit-by-post-period block using synthetic difference-in-differences.
 
-**Identification.** Untreated outcomes follow a model in which unit and time weights balance pre-treatment trends (Arkhangelsky et al. 2021).
+**Identification.** Specify the untreated-outcome factor or additive model, the treatment selection mechanism and the conditions under which estimated unit and time weights remove the systematic untreated-outcome difference in the adopted design.
 
 **Run.** `method="synthdid"` → `synthdid::panel.matrices; synthdid_estimate` (0.0.9).
 
@@ -473,7 +477,7 @@ Prespecify unaffected outcome and other predictor measurement windows, training/
 
 **Outputs.** `estimate`: Average treatment effect estimate over treated block; `weights`: Unit and time weights attached as estimate attributes; `setup`: Panel matrix and treatment-block structure attached as attributes.
 
-**Checks before reporting.** The weights are fitted to the pre-treatment periods, so their in-sample fit holds by construction; check held-out pre-treatment periods instead (see [counterfactual-model diagnostics](#inference)). Check the sample-size conditions of Arkhangelsky et al. (2021, arXiv v4, Assumption 2, p. 24): many control units and many pre-periods with their ratio bounded away from zero, and control units far more numerous than treated units times post-periods. Placebo variance is designed for few treated units (pp. 28–29). Baker et al. (2026, n. 33, p. 552) leave synthetic DiD outside their guide. Treated unit and donor pool fixed before estimation, with each omitted donor and its reason saved in `definitions`. The saved effect curve reports period-specific results.
+**Checks before reporting.** The weights are fitted to the pre-treatment periods, so the in-sample criterion is minimized by construction; check held-out pre-treatment periods instead (see [counterfactual-model diagnostics](#inference)). Check the sample-size conditions of Arkhangelsky et al. (2021, arXiv v4, Assumption 2, p. 24): many control units and many pre-periods with their ratio bounded away from zero, and control units far more numerous than treated units times post-periods. Placebo variance is designed for few treated units (pp. 28–29). Baker et al. (2026, n. 33, p. 552) leave synthetic DiD outside their guide. Treated unit and donor pool fixed before estimation, with each omitted donor and its reason saved in `definitions`. The saved effect curve reports period-specific results.
 
 **Pitfalls.** panel.matrices requires a balanced panel and simultaneous treatment adoption.
 

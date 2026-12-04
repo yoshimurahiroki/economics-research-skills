@@ -74,6 +74,7 @@ Use the [store-month specifications](empirical-workflows.md#store-month-walkthro
 - A restriction absent from worksheet section 4 is BLOCK: write it with its dependence on the outcome or post-treatment variables and ask the user.
 - Record the actual selection rule and its causal dependence. A substitute pre-treatment rule requires adoption.
 - When already adopted, retain the rule and make its conditioning explicit in the analysis handoff.
+- For a causal estimand on the selected sample, derive the identifying comparison among selected units from the assumptions connecting it to the target potential outcomes.
 
 - Output: the shared sample, retained identities and exclusion accounting under one rule version.
 - Continue when membership implements the adopted rules and the counts reconcile.

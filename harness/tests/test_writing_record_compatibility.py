@@ -328,7 +328,7 @@ class WritingRecordCompatibilityTests(unittest.TestCase):
         run = p.ParagraphRun.create(**fixture_input())
         example = documented_example('annotation')
         target = find_unit(run, example.pop('text'))
-        predecessor = find_unit(run, example.pop('predecessor_text'))
+        predecessor = find_unit(run, example.pop('predecessor_text').split('. ')[-1])
         pid = example.pop('paragraph_id')
         binding = run.contract_binding(pid)
         annotate_run(run, pid, target['unit_id'], predecessor=predecessor['unit_id'], **example)

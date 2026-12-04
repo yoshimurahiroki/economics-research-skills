@@ -675,7 +675,7 @@ def _rct_design(spec, spec_path):
         'producer_path':str(Path(__file__).resolve()), 'producer_sha256':producing_hashes[Path(__file__).resolve()],
         'helper_path':str(helper), 'helper_sha256':producing_hashes[helper]}
     if assignment_path is not None:
-        result['provenance'].update(assignment_path=str(assignment_path), assignment_sha256=_hash(assignment_path))
+        result['provenance'].update(assignment_path=str(assignment_path), assignment_sha256=producing_hashes[assignment_path])
     result['native_fit']['sha256'] = hashlib.sha256(base64.b64decode(result['native_fit']['data'])).hexdigest()
     result['producer'] = {'entry_point':'research_causal.py run', 'function':result['engine'],
         'signature':result['signature'], 'versions':result['versions']}
@@ -4168,7 +4168,10 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
         py=sm.OLS(yr,zr).fit().fittedvalues; pd_=sm.OLS(dr,zr).fit().fittedvalues
         my=yr-py; md=dr-pd_; crit=float(f_distribution.ppf(1-alpha,q,df)); c=q*crit/df
         A=float(pd_@pd_-c*(md@md)); B=float(-2*(py@pd_-c*(my@md))); C=float(py@py-c*(my@my))
-        scale=max(abs(A),abs(B),abs(C),1.0); eps=1e-12*scale
+        quadratic=[A,B,C]
+        # Classify the quadratic after normalizing by its own magnitude so the AR set does not depend on the units of Y and D.
+        qscale=max(abs(A),abs(B),abs(C))
+        A,B,C=(A/qscale,B/qscale,C/qscale) if qscale>0 else (0.0,0.0,0.0); eps=1e-12
         if abs(A)<=eps:
             if abs(B)<=eps: intervals=[{'lower':None,'upper':None}] if C<=0 else []
             else:
@@ -4177,7 +4180,8 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
             disc=B*B-4*A*C
             if disc<0: intervals=[{'lower':None,'upper':None}] if A<0 else []
             else:
-                roots=sorted([(-B-np.sqrt(disc))/(2*A),(-B+np.sqrt(disc))/(2*A)])
+                qroot=-0.5*(B+np.copysign(np.sqrt(disc),B))
+                roots=sorted([float(qroot/A),float(C/qroot)] if qroot!=0 else [0.0,0.0])
                 intervals=[{'lower':roots[0],'upper':roots[1]}] if A>0 else [{'lower':None,'upper':roots[0]},{'lower':roots[1],'upper':None}]
         fit=IV2SLS(d[spec['outcome']],X,d[spec['endogenous']],d[spec['instruments']]).fit(cov_type='unadjusted',debiased=True)
         engine='linearmodels.iv.IV2SLS + statsmodels.OLS + scipy.stats.f'; coef=fit.params; cov=fit.cov; se=fit.std_errors; pv=fit.pvalues; ci=fit.conf_int(); reference='Student t'
@@ -4188,7 +4192,7 @@ write_json(obj,args[10],auto_unbox=TRUE,digits=16,na='null',null='null')
         stage_test=first_stage.f_test(restriction)
         diagnostics={'anderson_rubin':{'confidence_level':1-alpha,'intervals':intervals,
             'null_endpoint':'unbounded','f_critical':crit,'numerator_df':q,'denominator_df':int(df),
-            'quadratic':[A,B,C]},
+            'quadratic':quadratic},
             'first_stage':{'coefficients':first_stage.params.to_dict(),'standard_errors':first_stage.bse.to_dict(),
                 'f_statistic':float(stage_test.fvalue) if np.isfinite(stage_test.fvalue) else None,'f_definition':'homoskedastic joint F for excluded instruments',
                 'f_numerator_df':q,'f_denominator_df':int(df)},
@@ -4510,7 +4514,8 @@ def admit_memory(environ=None, meminfo=Path('/proc/meminfo'), sleep=None, clock=
     One physician-level run peaked near 4.7 GB and parallel runs restarted the 31 GB VM (2026-12-01).
     A shared lock admits one run at a time once MemAvailable reaches ERS_RUNNER_MIN_FREE_MB
     (default: 8000 or a quarter of MemTotal, whichever is smaller) and keeps the next run waiting ERS_RUNNER_ADMIT_HOLD seconds (default 45)
-    while this run allocates. Without /proc/meminfo the run starts at once."""
+    while this run allocates. ERS_RUNNER_ADMIT_TIMEOUT (default 7200 s) bounds the whole wait, lock and memory together.
+    Without /proc/meminfo the run starts at once."""
     import fcntl
     import os
     import tempfile
@@ -4525,22 +4530,65 @@ def admit_memory(environ=None, meminfo=Path('/proc/meminfo'), sleep=None, clock=
     minimum = float(environ.get('ERS_RUNNER_MIN_FREE_MB') or min(8000, info.get('MemTotal', 32000) / 4))
     hold = float(environ.get('ERS_RUNNER_ADMIT_HOLD', '45'))
     limit = float(environ.get('ERS_RUNNER_ADMIT_TIMEOUT', '7200'))
-    lock = open(environ.get('ERS_RUNNER_MEM_LOCK') or Path(tempfile.gettempdir()) / 'ers-runner-memory.lock', 'w')
-    fcntl.flock(lock, fcntl.LOCK_EX)
     start = clock()
+    lock = open(environ.get('ERS_RUNNER_MEM_LOCK') or Path(tempfile.gettempdir()) / 'ers-runner-memory.lock', 'w')
+    held = False
     while True:
-        free = next((int(line.split()[1]) / 1024 for line in meminfo.read_text().splitlines()
-                     if line.startswith('MemAvailable:')), minimum)
-        if free >= minimum:
-            break
-        if clock() - start >= limit:
+        if not held:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                held = True
+            except BlockingIOError:
+                pass
+        free = None
+        if held:
+            free = next((int(line.split()[1]) / 1024 for line in meminfo.read_text().splitlines()
+                         if line.startswith('MemAvailable:')), minimum)
+            if free >= minimum:
+                break
+        remaining = limit - (clock() - start)
+        if remaining <= 0:
             lock.close()
+            if not held:
+                raise ValueError(f'another runner held the memory lock for {limit:.0f} s (ERS_RUNNER_ADMIT_TIMEOUT)')
             raise ValueError(f'free memory stayed at {free:.0f} MB below ERS_RUNNER_MIN_FREE_MB={minimum:.0f} for {limit:.0f} s')
-        sleep(15)
+        sleep(min(15, remaining))
     timer = threading.Timer(hold, lock.close)
     timer.daemon = True
     timer.start()
     return timer
+
+
+def spec_io_paths(spec, spec_path):
+    """Return the resolved input paths a run spec reads and the side-output paths it writes (the common JSON excluded)."""
+    base = spec_path.parent
+
+    def resolve(value):
+        return (base/value).resolve()
+
+    inputs, outputs = set(), []
+    if isinstance(spec.get('data'), str):
+        inputs.add(resolve(spec['data']))
+    if isinstance(spec.get('data_record'), dict) and isinstance(spec['data_record'].get('path'), str):
+        record_path = resolve(spec['data_record']['path'])
+        inputs.add(record_path)
+        table = json.loads(record_path.read_text(encoding='utf-8'))['table']
+        inputs.add((record_path.parent/table['path']).resolve())
+    options = spec.get('options', {})
+    if not isinstance(options, dict):
+        return inputs, outputs
+    method = spec.get('method')
+    for key in ('baseline_result', 'model_file', 'assignment_result', 'evaluation_data', 'adjacency'):
+        if isinstance(options.get(key), str): inputs.add(resolve(options[key]))
+    if method in ('spatial_lag', 'network_spillover') and isinstance(options.get('weights'), str):
+        inputs.add(resolve(options['weights']))
+    if isinstance(options.get('model_dependencies'), list):
+        inputs |= {resolve(v) for v in options['model_dependencies'] if isinstance(v, str)}
+    for key in ('native_output', 'posterior_output'):
+        if isinstance(options.get(key), str): outputs.append(resolve(options[key]))
+    if method == 'continuous_did' and isinstance(options.get('plot'), dict) and isinstance(options['plot'].get('path'), str):
+        outputs.append(resolve(options['plot']['path']))
+    return inputs, outputs
 
 
 def main():
@@ -4557,28 +4605,14 @@ def main():
     a=parser.parse_args()
     try:
         spec=json.loads(a.spec.read_text(encoding='utf-8'))
-        protected = {a.spec.resolve()}
+        protected, outputs = {a.spec.resolve()}, [a.output.resolve()]
         if a.operation == 'run' and isinstance(spec, dict):
-            if isinstance(spec.get('data'), str):
-                protected.add((a.spec.parent / spec['data']).resolve())
-            if isinstance(spec.get('data_record'),dict) and isinstance(spec['data_record'].get('path'),str):
-                record_path = (a.spec.parent/spec['data_record']['path']).resolve()
-                protected.add(record_path)
-                table = json.loads(record_path.read_text(encoding='utf-8'))['table']
-                protected.add((record_path.parent/table['path']).resolve())
-            options = spec.get('options', {})
-            if isinstance(options,dict):
-                for key in ('baseline_result','model_file'):
-                    if isinstance(options.get(key),str): protected.add((a.spec.parent/options[key]).resolve())
-                for key in ('native_output','posterior_output'):
-                    if isinstance(options.get(key),str) and (a.spec.parent/options[key]).resolve() in protected | {a.output.resolve()}:
-                        raise ValueError('Native model/posterior, common JSON and source inputs must have separate destinations')
-            if spec.get('method') == 'rct_design' and isinstance(options, dict):
-                assignment_path = options.get('assignment_result')
-                if isinstance(assignment_path, str):
-                    protected.add((a.spec.parent / assignment_path).resolve())
-        if a.output.resolve() in protected:
-            raise ValueError('Output must use a separate path from the specification, input data and saved assignment')
+            inputs, written = spec_io_paths(spec, a.spec)
+            protected |= inputs
+            outputs += written
+        if any(outputs.count(o) > 1 for o in outputs) or protected & set(outputs):
+            raise ValueError('Output, native model/posterior and plot destinations must be separate from the specification, '
+                             'every input file (data, saved results, evaluation data, network files, model dependencies) and each other')
         result=select_method(spec,spec_path=a.spec,stage=a.stage,task=a.task,root=a.root,store=a.store,restore=a.restore) if a.operation=='select' else (admit_memory(), run(spec,a.spec))[1]
         state.save(a.output,result)
     except (ValueError,TypeError,KeyError,OSError,ArithmeticError) as exc: parser.exit(2,f'error: {exc}\n')

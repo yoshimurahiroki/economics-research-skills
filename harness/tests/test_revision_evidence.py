@@ -281,6 +281,91 @@ class RevisionEvidenceTests(unittest.TestCase):
         self.assertIn('question', {r['decision'] for r in report['decisions']})
         self.assertEqual((self.root / 'new.md').read_text(), new)
 
+    def number_contract(self, body, stored_unit, display, value=5):
+        c = self.contract(body)
+        result = self.write('stat.json', json.dumps({'stat': {'value': value, 'unit': stored_unit}}))
+        c['numbers'] = [{'id': 'n', 'result': {**result, 'key': ['stat'], 'unit': stored_unit, 'format': '.0f'},
+                         'target': target(body, '5'), 'unit_target': target(body, display), 'unit_display': display}]
+        return c
+
+    def test_bind_requires_stored_and_displayed_units_to_agree(self):
+        for stored, display, body in (('percent', 'dollars', 'The effect is 5 dollars.'),
+                                      ('percent', 'pp', 'The effect is 5 pp.'),
+                                      ('sd', 'standard deviations', 'The effect is 5 standard deviations.')):
+            with self.subTest(stored=stored, display=display):
+                with self.assertRaisesRegex(evidence.EvidenceError, 'display unit differs'):
+                    evidence.bind(self.number_contract(body, stored, display), self.root)
+        for stored, display, body in (('USD', 'dollars', 'The effect is 5 dollars.'),
+                                      ('percent', '%', 'The effect is 5%.'),
+                                      ('pp', 'percentage points', 'The effect is 5 percentage points.'),
+                                      ('sd', 'SD', 'The effect is 5 SD.')):
+            with self.subTest(stored=stored, display=display):
+                packet = evidence.bind(self.number_contract(body, stored, display), self.root)
+                self.assertEqual(packet['statistic_checks'][0]['unit'], stored)
+        mapped = self.number_contract('The effect is 5 standard deviations.', 'sd', 'standard deviations')
+        mapped['numbers'][0]['unit_map'] = {'result': 'sd', 'display': 'standard deviations'}
+        evidence.bind(mapped, self.root)
+
+    def registry(self, references):
+        return {'schema': 'research-artifact-registry-v1',
+                'records': {'R': {'references': references, 'label': 'late'}},
+                'items': {'I': {'result_ids': ['R']}}}
+
+    def test_registered_item_checks_producer_references_of_its_result_records(self):
+        with self.assertRaisesRegex(evidence.EvidenceError, 'item is missing'):
+            evidence.check_registered_inputs(self.registry({}), self.root, ['items', 'missing'])
+        with self.assertRaisesRegex(evidence.EvidenceError, 'result and code references'):
+            evidence.check_registered_inputs(self.registry({}), self.root, ['items', 'I'])
+        refs = {'result': self.write('r.json', '{}'), 'code': self.write('r.py', 'x = 1')}
+        evidence.check_registered_inputs(self.registry(refs), self.root, ['items', 'I'])
+        stale = copy.deepcopy(refs)
+        stale['code']['sha256'] = '0' * 64
+        with self.assertRaisesRegex(evidence.EvidenceError, 'hash differs'):
+            evidence.check_registered_inputs(self.registry(stale), self.root, ['items', 'I'])
+
+    def test_review_resolves_item_ids_to_result_records(self):
+        body = 'The effect is 5 pp.'
+        refs = {'result': self.write('r.json', '{}'), 'code': self.write('r.py', 'x = 1')}
+        registry = self.registry(refs)
+        registry['items']['I'].update(value=5, unit='pp')
+        saved = self.write('registry.json', json.dumps(registry))
+        c = self.contract(body)
+        c['numbers'] = [{'id': 'n', 'result': {**saved, 'key': ['items', 'I'], 'unit': 'pp', 'format': '.0f'},
+                         'target': target(body, '5'), 'unit_target': target(body, 'pp'), 'unit_display': 'pp'}]
+        c['claims'] = [{'id': 'c1', 'target': target(body, body), 'bindings': ['n']}]
+        inputs = evidence.review(c, self.root)['binding_context']['n']['producing_inputs']
+        self.assertEqual(set(inputs), {'R'})
+        self.assertEqual(inputs['R']['label'], 'late')
+        self.assertEqual(set(inputs['R']['references']), {'code'})
+        registry['records']['R']['references'] = {}
+        c['numbers'][0]['result'] = {**self.write('registry.json', json.dumps(registry)), 'key': ['items', 'I'],
+                                     'unit': 'pp', 'format': '.0f'}
+        with self.assertRaisesRegex(evidence.EvidenceError, 'result and code references'):
+            evidence.review(c, self.root)
+
+    def test_empty_correspondence_must_cover_every_sentence(self):
+        old = 'The LATE is 2.6 pp. The ATT is 1.0 pp.'
+        new = 'The LATE is 2.6 pp.'
+        c = self.contract(old)
+        revised = self.write('new.md', new)
+        for empty in ([], {'correspondence': []}):
+            with self.subTest(empty=empty):
+                with self.assertRaisesRegex(evidence.EvidenceError, 'does not cover old sentence'):
+                    evidence.compare_revision_evidence(c, self.root, revised, empty)
+        # A full diff that omits one old sentence from its correspondence is rejected as well.
+        diff = compare_revisions(old, new)
+        diff['correspondence'] = [p for p in diff['correspondence'] if p['new']]
+        with self.assertRaisesRegex(evidence.EvidenceError, 'does not cover old sentence: The ATT'):
+            evidence.compare_revision_evidence(c, self.root, revised, diff)
+        full = evidence.compare_revision_evidence(c, self.root, revised, compare_revisions(old, new))
+        self.assertEqual(full['execution_status'], 'ok')
+
+    def test_empty_correspondence_is_allowed_only_for_documents_without_sentences(self):
+        c = self.contract('')
+        revised = self.write('new.md', '')
+        report = evidence.compare_revision_evidence(c, self.root, revised, [])
+        self.assertEqual(report['execution_status'], 'ok')
+
 
 if __name__ == '__main__':
     unittest.main()

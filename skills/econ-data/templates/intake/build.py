@@ -2,10 +2,10 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 
@@ -52,12 +52,22 @@ def measure_map(panel):
 
 
 def snapshot(root, config, output):
-    for source in (config['raw'] | config.get('municipal_sources', {})).values():
+    raw, municipal = config['raw'], config.get('municipal_sources', {})
+    require(not set(raw) & set(municipal), 'Input source names collide')
+    sources = list((raw | municipal).values())
+    names = [Path(source['path']).name for source in sources]
+    require(len(set(names)) == len(names), f'Input file names collide: {sorted(names)}')
+    for source in sources:
         path = root / source['path']
-        require(sha256(path) == source['sha256'], f'Input hash differs: {path}')
-        snapshot_path = output / path.name
-        shutil.copyfile(path, snapshot_path)
-        snapshot_path.chmod(0o444)
+        content = path.read_bytes()
+        require(hashlib.sha256(content).hexdigest() == source['sha256'], f'Input hash differs: {path}')
+        target = output / path.name
+        if target.exists():
+            require(sha256(target) == source['sha256'], f'Existing snapshot differs from the input: {target}')
+            continue
+        target.write_bytes(content)
+        target.chmod(0o444)
+        require(sha256(target) == source['sha256'], f'Saved snapshot hash differs: {target}')
 
 
 def receive(root, config, output, raw_path):
@@ -201,7 +211,6 @@ def construct_panel(root, config, output, received_path):
 
 def aggregate_regions(root, config, output, panel_record):
     panel = config['panel']
-    panel_key = config['adopted']['panel']['key']
     calendar = {'by': ['region_id'], 'time': 'month', 'frequency': panel['frequency']}
     numeric = ['events', 'exposure', 'stock']
     stock = {'op': 'baseline', 'input': 'stock', 'output': 'stock_final', 'mode': 'value',
@@ -223,8 +232,14 @@ def quantity(value, n, numerator, denominator, unit):
 
 
 def saved_quantities(transactions, regions, region_record):
-    sales = pd.to_numeric(transactions['real_sales'])
-    n, total, sold = len(sales), float(sales.sum()), float(pd.to_numeric(transactions['quantity']).sum())
+    def numeric(name):
+        return pd.to_numeric(transactions[name].replace('', pd.NA))
+
+    sales, items = numeric('real_sales'), numeric('quantity')
+    priced = sales.dropna()
+    both = sales.notna() & items.notna()
+    n, total = len(priced), float(priced.sum())
+    n_items, item_total, sold = int(both.sum()), float(sales[both].sum()), float(items[both].sum())
     region_metrics = ('event_rate', 'weighted_events')
     support = {(entry['group'][0], entry['output']): entry['usable_rows']
                for entry in region_record['transformations'][-1]['support']}
@@ -247,8 +262,8 @@ def saved_quantities(transactions, regions, region_record):
             'stock_final': quantity(number(row, 'stock_final'), int(bool(row['stock_final'])), None, None, 'items'),
         }
     return {'transactions': {
-        'mean_real_sales': quantity(total / n, n, total, n, 'JPY at 2020 prices per transaction'),
-        'real_sales_per_item': quantity(total / sold if sold else None, n, total, sold,
+        'mean_real_sales': quantity(total / n if n else None, n, total, n, 'JPY at 2020 prices per transaction'),
+        'real_sales_per_item': quantity(item_total / sold if n_items and sold else None, n_items, item_total, sold,
                                         'JPY at 2020 prices per item'),
     }, 'regions': by_region}
 

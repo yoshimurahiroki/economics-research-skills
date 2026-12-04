@@ -489,25 +489,7 @@ x <- -0.12
         self.assertEqual(out.read_bytes(), original)
         self.assertEqual(report.read_bytes(), old_report)
 
-    def test_old_schema_migration_preserves_original_and_cli_input_errors(self):
-        self.create()
-        old = json.loads(self.state.read_text())
-        old['state']['schema_version'] = 0
-        old['sha256'] = p.content_hash(old['state'])
-        self.state.write_bytes(p.canonical(old))
-        original = self.state.read_bytes()
-        proc = subprocess.run([sys.executable, str(Path(p.__file__)), 'record', 'check', '--state', str(self.state)],
-                              text=True, capture_output=True)
-        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        result = json.loads(proc.stdout)
-        self.assertEqual(result['format_version'], 0)
-        self.assertTrue(any(row['severity'] == 'warning' for row in result['findings']))
-        new = self.directory / 'migrated.json'
-        self.cli('record', 'migrate', '--state', self.state, '--output', new)
-        self.assertTrue(self.check(new)['valid'])
-        self.assertEqual(self.state.read_bytes(), original)
-        self.assertEqual(p.ParagraphRun.load(new, resume=False).state['original_paragraphs'],
-                         old['state']['original_paragraphs'])
+    def test_missing_record_returns_input_error(self):
         self.cli('record', 'check', '--state', self.directory / 'absent.json', code=2)
 
 

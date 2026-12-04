@@ -61,7 +61,7 @@ For example, this two-bank specification has nominal debts `(10,6)` and clearing
 - For parameter vector θ and fixed covariates xᵢ, `moment_map(theta, x)` defines pᵢ(θ) = 1/(1 + exp(−θ₀ − θ₁xᵢ)) and m(θ) = n⁻¹ Σᵢ (pᵢ, xᵢpᵢ)ᵀ.
 - Parameter order is intercept then slope; moment order is mean probability then x-weighted mean probability.
 - `moment_jacobian` computes n⁻¹ Σᵢ pᵢ(1−pᵢ) (1, xᵢ)ᵀ(1, xᵢ).
-- Full column rank establishes local identification at the evaluated parameter.
+- Full column rank of the population moment Jacobian establishes local identification under the adopted moments. The fixed-design Jacobian describes the corresponding sample map; weak singular values can make estimates and inference sensitive even at full rank.
 
 ## Derivatives, devices and sparse systems
 

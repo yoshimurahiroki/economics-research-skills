@@ -24,7 +24,6 @@ from pathlib import Path
 from urllib.request import urlopen
 import zipfile
 
-import numpy as np
 import pandas as pd
 
 import equity
@@ -40,13 +39,6 @@ FUEL_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DJFUELUSGULF"
 PRODUCT_COLUMNS = ["market_ids", "product_ids", "firm_ids", "prices", "shares", "market_size",
                    "reference_price", "route", "route_carrier", "carrier_period", "period",
                    "demand_instruments0", "clustering_ids", "baseline_exposure", "fuel_lag", "nonstop"]
-
-
-def write_json(path, value):
-    temporary = path.with_suffix(path.suffix + ".part")
-    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2,
-                                   default=equity.json_default, allow_nan=False) + "\n")
-    temporary.replace(path)
 
 
 def digest(path):
@@ -110,7 +102,7 @@ def aggregate(path, source):
     if len(pd.read_csv(temporary, usecols=["Year"])) != len(result):
         raise RuntimeError(f"Incomplete aggregate: {output.name}")
     temporary.replace(output)
-    write_json(receipt, {**source, "source_rows": source_rows, "retained_rows": retained_rows,
+    equity.write_json(receipt, {**source, "source_rows": source_rows, "retained_rows": retained_rows,
                         "aggregate_rows": len(result), "sample_passengers": result.Passengers.sum(),
                         "csv": output.name, "aggregate_sha256": digest(output),
                         "aggregation_contract": aggregation_contract()})
@@ -191,12 +183,12 @@ def prepare(directory):
                 "absorb": "C(route):C(firm_ids) + C(route):C(period) + C(firm_ids):C(period)"},
             "solve": {"method": "1s", "se_type": "clustered", "W_type": "clustered"},
             "sources": sources, "identification": identification}
-    write_json(directory / "airline-fit-input.json", spec)
-    write_json(directory / "airline-identification-diagnostics.json", checks)
+    equity.write_json(directory / "airline-fit-input.json", spec)
+    equity.write_json(directory / "airline-identification-diagnostics.json", checks)
     coverage = [{"period": period, "firm": carrier, "all_retained_db1b_passengers": total * 10,
         "modeled_passengers": data.loc[(data.period == period) & (data.firm_ids == carrier), "Passengers"].sum() * 10}
         for (period, carrier), total in total_coverage.items() if period != PREPERIOD]
-    write_json(directory / "coverage.json", coverage)
+    equity.write_json(directory / "coverage.json", coverage)
     return spec, checks, coverage
 
 
@@ -214,17 +206,20 @@ def support_tables(result, directory, checks):
     if interval and interval[-1] < 0:
         products["ar_upper_unit_cost"] = products.price + 1 / (interval[-1] * (1 - products.share))
         rules.append(("ar_interval", "ar_upper_unit_cost"))
-    rows = []
+    rows, csv_sha256 = [], {}
     for label, cost in rules:
         valid = products.groupby("market_ids")[cost].min().ge(0)
         selected = products.loc[products.market_ids.isin(valid[valid].index)]
-        selected.to_csv(directory / f"airline-baseline-2025q2-{label}-valid.csv", index=False)
+        path = directory / f"airline-baseline-2025q2-{label}-valid.csv"
+        equity.atomic_write(path, selected.to_csv(index=False))
+        csv_sha256[label] = digest(path)
         for carrier, group in selected.groupby("firm_ids"):
             rows.append({"support": label, "firm": carrier, "market_count": len(group),
                          "quantity": group.quantity.sum(), "revenue_usd": group.revenue.sum(),
                          "point_gross_profit_usd": group.gross_profit.sum(),
                          "share_of_retained_carrier_db1b_passengers": group.quantity.sum() / denominator[carrier]})
     return {"baseline_period": BASELINE, "all_modeled_markets": products.market_ids.nunique(), "rows": rows,
+        "support_csv_sha256": csv_sha256,
         "support_rule": "Every carrier in a retained market has nonnegative inverse-FOC marginal cost. The interval support is fixed at the least price-elastic AR endpoint. Estimation uses the full sample; support restricts only the monetized counterfactual coverage.",
         "financial_bridge": "Use the corresponding quarter's change in gross profit only. If a financial fuel forecast already counts the direct cost effect, subtract that fixed-quantity direct effect before adding the strategic response. Do not multiply the covered market change into all company routes or four quarters."}
 
@@ -267,9 +262,9 @@ def run(directory, reuse_fit=False):
         if contract != fit_contract(spec):
             raise RuntimeError("Case inputs or calculation code changed during estimation; rerun the case")
         result["case_contract"] = contract
-        write_json(fit_path, result)
+        equity.write_json(fit_path, result)
     support = support_tables(result, directory, checks)
-    write_json(directory / "airline-cost-support-coverage.json", support)
+    equity.write_json(directory / "airline-cost-support-coverage.json", support)
     cost_support = {key: value for key, value in result["cost_support"].items() if key != "affected_products"}
     summary = {"case": "LUV and AA/DL/UA conditional carrier demand", "as_of": AS_OF,
         "baseline_period": BASELINE, "data_vintage": "Currently retrieved historical archives; later revisions possible",
@@ -279,10 +274,11 @@ def run(directory, reuse_fit=False):
         "pyblp_error_clustering": "route", "identification_diagnostics": checks,
         "solution_residuals": result["solution_residuals"], "cost_support": cost_support,
         "financial_coverage": support, "all_modeled_coverage": coverage,
+        "support_csv_sha256": support["support_csv_sha256"].get("ar_interval"),
         "input_sha256": result["input_sha256"], "case_contract": contract, "sources": spec["sources"],
         "economic_conditions": {key: value for key, value in spec["identification"].items() if key != "diagnostics"},
         "use": "Observed-data estimation and conditional sensitivity analysis. The wide price-response interval and limited common cost support do not establish a company-wide structural valuation."}
-    write_json(directory / "airline-case-summary.json", summary)
+    equity.write_json(directory / "airline-case-summary.json", summary)
     return summary
 
 

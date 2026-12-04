@@ -5,6 +5,7 @@ changes in prescribing behavior, and the panel models a regional intervention.
 """
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -189,6 +190,25 @@ class CausalRunnerGuides(unittest.TestCase):
                     inside = any((r['lower'] is None or r['lower'] <= b)
                                  and (r['upper'] is None or b <= r['upper']) for r in intervals)
                     self.assertEqual(inside, fit.f_pvalue >= .05)
+
+    @unittest.skipUnless(importlib.util.find_spec('linearmodels'), 'linearmodels is unavailable')
+    def test_h2_ar_set_is_invariant_to_rescaling_outcome_and_endogenous_variable(self):
+        # C15: an absolute tolerance floor of 1 turned a nonempty AR set into [] when Y and D were multiplied by 1e-8.
+        rng = np.random.default_rng(42)
+        z = rng.normal(size=100)
+        d = .6*z + rng.normal(size=100)
+        y = 2*d + rng.normal(size=100)
+        sets = []
+        for scale in (1., 1e-8, 1e8):
+            frame = pd.DataFrame(dict(id=range(100), z=z, d=d*scale, prescriptions=y*scale))
+            result = run_fit(frame, 'iv_ar', endogenous=['d'], instruments=['z'],
+                             inference={'type': 'homoskedastic'}, options={'alpha': .05})
+            sets.append(result['diagnostics']['anderson_rubin']['intervals'])
+        self.assertEqual(len(sets[0]), 1)
+        for other in sets[1:]:
+            self.assertEqual(len(other), 1)
+            for end in ('lower', 'upper'):
+                self.assertAlmostEqual(other[0][end], sets[0][0][end], places=6)
 
     @unittest.skipUnless(importlib.util.find_spec('linearmodels'), 'linearmodels is unavailable')
     def test_h2_shift_share_keeps_complete_share_contract(self):
@@ -441,6 +461,122 @@ stopifnot(v$selected_first_stage_test=='F.cluster',abs(v$first_stage_t_squared-2
         for row in result['displays']['rdd']['rows']:
             if row['component'] == 'points':
                 self.assertTrue(row['bin_high'] <= 0 if row['side'] == 'left' else row['bin_low'] >= 0)
+
+    def drdid_frame(self):
+        rows = [dict(id=f'u{i}t{t}', unit=f'u{i}', period=t, treat=int(i < 3), y=float(i + t),
+                     x=.5*i, w=1. + i) for i in range(6) for t in (0, 1)]
+        frame = pd.DataFrame(rows)
+        frame.loc[frame.id == 'u1t0', 'x'] = np.nan   # pre-period covariate missing
+        frame.loc[frame.id == 'u2t1', 'y'] = np.nan   # post-period outcome missing
+        return frame
+
+    def run_drdid_with_stub(self, method):
+        """Run the real R script against a minimal DRDID that rejects misaligned vectors."""
+        try:
+            command = companion_command('r')
+        except ValueError as exc:
+            self.skipTest(str(exc))
+        with tempfile.TemporaryDirectory() as directory:
+            stub = Path(directory) / 'DRDID'
+            (stub / 'R').mkdir(parents=True)
+            (stub / 'DESCRIPTION').write_text('Package: DRDID\nVersion: 1.2.1\nTitle: Stub\n'
+                                              'Description: Stub.\nLicense: GPL-3\n')
+            (stub / 'NAMESPACE').write_text('export(drdid_panel)\nexport(drdid_rc)\n')
+            (stub / 'R' / 's.R').write_text(
+                'check <- function(n, ...) if(any(vapply(list(...), function(v) '
+                'if(is.matrix(v)) nrow(v) else length(v), 1L) != n)) stop("stub: misaligned lengths")\n'
+                'drdid_panel <- function(y1,y0,D,covariates=NULL,i.weights=NULL,boot=FALSE,inffunc=FALSE) {\n'
+                '  check(length(D), y1, y0, covariates, i.weights)\n'
+                '  list(ATT=mean(y1-y0),se=1,lci=-1,uci=1,att.inf.func=rep(0,length(D)),argu=list())}\n'
+                'drdid_rc <- function(y,post,D,covariates=NULL,i.weights=NULL,boot=FALSE,inffunc=FALSE) {\n'
+                '  check(length(D), y, post, covariates, i.weights)\n'
+                '  list(ATT=mean(y),se=1,lci=-1,uci=1,att.inf.func=rep(0,length(D)),argu=list())}\n')
+            library = Path(directory) / 'lib'
+            library.mkdir()
+            install = subprocess.run([str(Path(command[0]).with_name('R')), 'CMD', 'INSTALL', '-l', str(library), str(stub)],
+                                     capture_output=True, text=True)
+            if install.returncode:
+                self.skipTest('cannot install the DRDID stub: ' + install.stderr[-200:])
+            options = dict(time='period', pre=0, post=1, treatment='treat', columns={'i.weights': 'w'})
+            if method == 'drdid_panel':
+                options['entity'] = 'unit'
+            old = os.environ.get('R_LIBS')
+            os.environ['R_LIBS'] = str(library)
+            try:
+                return run_fit(self.drdid_frame(), method, regressors=['x'], outcome='y',
+                               inference={'type': 'official'}, options=options)
+            finally:
+                if old is None:
+                    del os.environ['R_LIBS']
+                else:
+                    os.environ['R_LIBS'] = old
+
+    def test_drdid_panel_builds_complete_case_sample_before_model_matrix(self):
+        result = self.run_drdid_with_stub('drdid_panel')
+        diag = result['diagnostics']
+        # u1 lacks a pre covariate and u2 lacks a post outcome; both entities leave together.
+        self.assertEqual(sorted(diag['excluded_incomplete_ids']), ['u1t0', 'u1t1', 'u2t0', 'u2t1'])
+        self.assertEqual(diag['excluded_incomplete_count'], 2)
+        self.assertEqual(diag['observations'], 4)
+        self.assertEqual(diag['entity_ids'], ['u0', 'u3', 'u4', 'u5'])
+        self.assertEqual(result['sample']['included_ids'],
+                         ['u0t0', 'u0t1', 'u3t0', 'u3t1', 'u4t0', 'u4t1', 'u5t0', 'u5t1'])
+
+    def test_drdid_rc_drops_incomplete_rows_from_every_vector(self):
+        result = self.run_drdid_with_stub('drdid_rc')
+        diag = result['diagnostics']
+        self.assertEqual(sorted(diag['excluded_incomplete_ids']), ['u1t0', 'u2t1'])
+        self.assertEqual(diag['excluded_incomplete_count'], 2)
+        self.assertEqual(diag['observations'], 10)
+        self.assertEqual(len(result['sample']['included_ids']), 10)
+        self.assertNotIn('u1t0', result['sample']['included_ids'])
+
+    def test_sunab_reuses_the_saved_cohort_covariance_for_term_names(self):
+        source = (ROOT / 'skills/econ-data/scripts/research_causal.R').read_text(encoding='utf-8')
+        self.assertIn('diagnostics$cohort_covariance_terms <- rownames(diagnostics$cohort_covariance)', source)
+        self.assertEqual(source.count('rownames(vcov(fit))'), 0)
+
+
+class CliOutputProtection(unittest.TestCase):
+    """C15: auxiliary inputs and side outputs are protected from the common JSON and from each other."""
+
+    def run_cli(self, directory, spec, output='out.json'):
+        (directory/'spec.json').write_text(json.dumps(spec), encoding='utf-8')
+        return subprocess.run([sys.executable, str(ROOT/'skills/econ-data/scripts/research_causal.py'),
+                               'run', str(directory/'spec.json'), '-o', str(directory/output)],
+                              capture_output=True, text=True)
+
+    def test_every_auxiliary_input_and_side_output_is_refused_before_estimation(self):
+        cases = {
+            'evaluation_data': ('marginaleffects', {'evaluation_data': 'aux.csv'}, 'aux.csv'),
+            'adjacency': ('network_exposure', {'adjacency': 'aux.csv'}, 'aux.csv'),
+            'weights': ('network_spillover', {'weights': 'aux.csv'}, 'aux.csv'),
+            'model_dependencies': ('bayesian_model', {'model_dependencies': ['aux.csv']}, 'aux.csv'),
+            'plot': ('continuous_did', {'plot': {'path': 'aux.csv'}}, 'aux.csv'),
+            'native_output': ('fixed_effects_julia', {'native_output': 'aux.csv'}, 'aux.csv'),
+        }
+        for name, (method, options, target) in cases.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
+                directory = Path(tmp)
+                (directory/target).write_bytes(b'a,b\n1,2\n')
+                done = self.run_cli(directory, {'method': method, 'data': 'data.csv', 'options': options}, output=target)
+                self.assertEqual(done.returncode, 2, done.stderr)
+                self.assertIn('separate', done.stderr)
+                self.assertEqual((directory/target).read_bytes(), b'a,b\n1,2\n')
+
+    def test_outputs_must_differ_from_each_other_and_from_inputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            inputs, outputs = causal.spec_io_paths(
+                {'method': 'continuous_did', 'data': 'd.csv',
+                 'options': {'plot': {'path': 'p.pdf'}, 'native_output': 'n.rds', 'baseline_result': 'b.json'}},
+                directory/'spec.json')
+            self.assertEqual(inputs, {(directory/'d.csv').resolve(), (directory/'b.json').resolve()})
+            self.assertEqual(outputs, [(directory/'n.rds').resolve(), (directory/'p.pdf').resolve()])
+            done = self.run_cli(directory, {'method': 'continuous_did', 'data': 'd.csv',
+                                            'options': {'plot': {'path': 'x.pdf'}, 'native_output': 'x.pdf'}})
+            self.assertEqual(done.returncode, 2, done.stderr)
+            self.assertIn('each other', done.stderr)
 
 
 if __name__ == '__main__':

@@ -45,6 +45,8 @@ Here $i$ indexes recipients, $Y_i$ is an outcome such as criminal charges, and $
 
 The analysis compares recipients born immediately before and after August 22, 1978. Because the 1996 law assigned review procedures by the date a recipient turned eighteen, the birthday cutoff changes the share reviewed under the adult criteria.
 
+The cutoff raises medical review by 85.3 percentage points and unfavorable review by 36 points. Under continuity, exclusion and monotonicity, the removal LATE equals the reduced-form jump divided by the latter first stage.
+
 ## 4. Results
 
 <!-- ers-slot {"slot":"summary","primary_message_id":"summary","message_role":"answer","exhibit_ids":[],"quantities":[{"id":"charges_kept","role":"main"},{"id":"charges_removed","role":"main"},{"id":"incarceration_kept","role":"main"},{"id":"incarceration_removed","role":"main"},{"id":"men_incarceration_kept","role":"main"},{"id":"men_incarceration_removed","role":"main"},{"id":"women_incarceration_kept","role":"main"},{"id":"women_incarceration_removed","role":"main"},{"id":"illicit_income_charge_change","role":"main"},{"id":"steady_employment_change","role":"main"},{"id":"early_income_crime_gap","role":"main"},{"id":"late_income_crime_gap","role":"main"},{"id":"gross_saving","role":"main"},{"id":"ssi_saving","role":"main"},{"id":"medicaid_saving","role":"main"},{"id":"tax_gain","role":"main"},{"id":"enforcement_cost","role":"main"},{"id":"net_government_saving","role":"main"},{"id":"victim_cost","role":"main"},{"id":"social_loss","role":"main"},{"id":"mvpf","role":"main"},{"id":"mvpf_with_victims","role":"main"}],"supporting_slots":["results","interpretation","policy_implication"]} -->
@@ -60,6 +62,8 @@ The analysis compares recipients born immediately before and after August 22, 19
 | Men | 7.2% | 10.8% | +50% |
 | Women | 0.7% | 2.4% | +220% |
 
+IV effects (SE) are 0.464 (0.249) charges, 0.380 (0.105) income-generating charges, 0.098 (0.205) other charges; incarceration effects are 2.9 (1.0) percentage points for all recipients, 3.6 (1.5) for men, and 1.6 (0.7) for women. The sex difference is 2.0 points on the absolute scale; its interval uses the joint covariance of the two effects.
+
 Removal raises the probability of an illicit income-generating charge by 9.3 percentage points and steady minimum-wage-level employment by 4.4 points. The authors interpreted this as the direct income effect: youth replace lost SSI income through crime more than through work. 
 
 The effect persists: the gap in SSI receipt falls from 45 to 14 points between 1997–2001 and 2007–2012, while the gap in income-generating charges rises from 3.6 to 5.7 points. They attribute persistence to the Great Recession and to path dependence.
@@ -72,4 +76,4 @@ Each third of the later effect comes from youth previously charged with income c
 
 <!-- ers-slot {"slot":"publication_verdict","primary_message_id":"publication_verdict","message_role":"judgment","exhibit_ids":[],"quantities":[],"supporting_slots":["design_evaluation"]} -->
 
-The paper reverses a standard argument in welfare economics with a credible design. It shows that the anti-crime income effect of welfare exceeds the work-discouraging income effect, which changes how every cash transfer to disadvantaged young adults is valued. The cutoff is a rule with a near-complete first stage, the data link SSA and CJARS records over two decades for the first time, and the welfare calculation (MVPF) turns the estimates into a public finance verdict. The persistence result adds a dynamic fact the literature lacked.
+The paper reverses a standard argument in welfare economics with a credible design. It shows that the anti-crime income effect of welfare exceeds the work-discouraging income effect, which changes how every cash transfer to disadvantaged young adults is valued. The cutoff raises the removal probability by 36 percentage points, the data link SSA and CJARS records over two decades for the first time, and the welfare calculation (MVPF) turns the estimates into a public finance verdict. The persistence result adds a dynamic fact the literature lacked.

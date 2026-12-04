@@ -99,6 +99,8 @@ For group-time ATT under staggered adoption, see [DiD](did.md#staggered_did) and
 
 **Estimand.** E[Y(d)] at treatment level d.
 
+For a contrast of two saved potential-outcome means, use their joint covariance or a joint influence-function or resampling calculation on the same target population.
+
 **Identification.** Outcome regression depends on treatment and observed X under the interactive regression model. Conditional exchangeability and overlap at the selected treatment level.
 
 **Run.** `method="dml_apo"` → `DoubleML` `doubleml.DoubleMLAPO` (0.11.4). `treatment_level` must be an observed numeric level with at least five observations and another level present.
@@ -247,7 +249,7 @@ For group-time ATT under staggered adoption, see [DiD](did.md#staggered_did) and
 
 **Estimand.** E[Y(1) − Y(0)].
 
-**Identification.** Selection mechanism uses missing-at-random or nonignorable selection score specifications. `missing-at-random`: outcome and selection independent given D and X. `nonignorable`: an excluded instrument shifts selection and satisfies the outcome exclusion restriction.
+**Identification.** The ATE requires conditional treatment exchangeability, treatment overlap and consistency. Missing-at-random additionally requires Y independent of selection given D and X and positive observation probability. Nonignorable selection uses the adopted selection instrument, its relevance and exclusion, and the additional conditional selection and outcome restrictions of the SSM score; use them to derive identification of the same ATE.
 
 **Run.** `method="dml_ssm"` → `DoubleML` `doubleml.DoubleMLSSM` (0.11.4). `selection` is a 0/1 column. `normalize_ipw=true` is refused on DoubleML 0.11.4; the nonignorable score refuses clustered inference and needs a regression `ml_g`.
 
@@ -267,9 +269,11 @@ For group-time ATT under staggered adoption, see [DiD](did.md#staggered_did) and
 
 **Versus.** `grf_instrumental`: Uses conditional unconfoundedness. The instrumental forest uses instrument Z. `grf_multi_arm`: This path uses binary or continuous treatment. The multi-arm forest uses factor-valued treatment arms. `causal_forest`: This path uses R generalized random forest. The EconML path uses DML-residualized CausalForestDML.
 
-**Estimand.** τ(x) = E[Y(1) − Y(0) | X=x].
+**Estimand.** For binary W, τ(x)=E[Y(1)−Y(0)|X=x]. For continuous W, the forest targets Var(W|X=x)^(-1)Cov(W,Y|X=x), a conditional partial-linear slope.
 
 **Identification.** Binary W is unconfounded conditional on X for a causal treatment effect interpretation. Overlap in treatment given X.
+
+For the slope's causal interpretation, specify conditional exchangeability and the treatment-response restriction connecting that slope to the adopted causal marginal effect.
 
 **Run.** `method="grf"` → `grf::causal_forest`, `grf::predict.causal_forest`, `grf::average_treatment_effect` (2.6.1). `quantity="average"` (default) saves the aggregate and its standard error; `quantity="conditional"` saves out-of-bag τ(x) with pointwise intervals. `aggregation` sets `target.sample` and `method`.
 
@@ -280,6 +284,8 @@ For group-time ATT under staggered adoption, see [DiD](did.md#staggered_did) and
 **Outputs.** `predictions`: Estimated conditional treatment effects from predict(); `variance.estimates`: Estimated prediction variances when estimate.variance=TRUE; `estimate`: Doubly robust aggregate treatment effect; `std.err`: Standard error for aggregated treatment effect.
 
 **Checks before reporting.** Forest excess error: Add trees when excess.error exceeds the adopted tolerance. Overlap: range of the forest's propensity estimates. The intervals cover τ(x) pointwise; claims about who gains more rest on a comparison of groups fixed before results.
+
+For forest heterogeneity claims, treat conditional predictions as conditional averages. Use a prespecified group contrast with joint inference or out-of-fold calibration or ranking validation; assess data-selected subgroups in independent evaluation data.
 
 **Pitfalls.** Confidence interval estimation generally requires more trees than point prediction. Training weights must be independent of potential outcomes conditional on X.
 
@@ -439,7 +445,7 @@ For group-time ATT under staggered adoption, see [DiD](did.md#staggered_did) and
 
 **Estimand.** 1/n ∑_i ∑_j a_j(X_i) * y_ij.
 
-**Identification.** Known assignment probabilities (`propensity`) and overlap in the training data.
+**Identification.** Consistent well-defined actions, no interference, randomized assignment with known propensities and overlap for the evaluated policy.
 
 **Run.** `method="policy_tree"` → `econml.policy.PolicyTree.fit`, `econml.policy.DRPolicyTree.fit`, `statspai.policy_learning.ope.doubly_robust`, `ips` (econml 0.17.0; StatsPAI git:ddb3b45f2d3fc649ea794aa15f8989bb10f8e543). Requires `inference={"type":"policy"}`. The four-option form learns a depth-2 `DRPolicyTree` on the training partition and evaluates the inverse-probability-weighted gain over assigning everyone to control on the evaluation partition. Adding `options.policy` switches to `policy_learning`.
 
@@ -461,7 +467,7 @@ For group-time ATT under staggered adoption, see [DiD](did.md#staggered_did) and
 
 **Estimand.** V = mean_i[∑_a π_e(a|X_i)Q(X_i,a) + w_i(R_i−Q(X_i,A_i))].
 
-**Identification.** Known or consistently estimated assignment probabilities, with overlap for every arm.
+**Identification.** Consistent well-defined actions, no interference, conditional action exchangeability, known or consistently estimated propensities, and overlap for every evaluated arm.
 
 **Run.** `method="policy_tree"` → `statspai.policy_learning.ope.doubly_robust`, `statspai.policy_learning.ope.ips` (git:ddb3b45f2d3fc649ea794aa15f8989bb10f8e543). Add `options.policy` (arms, baseline, `value_method` ipw or aipw, propensity, evaluation target) and `inference={"type":"policy"}`; see [multi-arm policy learning](policy.md#multi-arm-policy-learning-and-evaluation). Tree defaults: depth 2, minimum leaf 10, honest false, set in `policy.tree`.
 

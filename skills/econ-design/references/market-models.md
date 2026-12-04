@@ -95,6 +95,7 @@ Contents:
 - Specify the entrant characteristics, utility shock and cost from the adopted identification and simulation design.
 - For a new choice set, compare entrant attributes with their observed joint support. State the source of entrant unobserved attributes and costs separately. Predictions outside the observed support depend on the adopted taste distribution, utility function and cost restrictions; measured characteristics leave those predictions unidentified.
 - Specify availability and the resulting market population consistently.
+- For entry, exit and policy comparisons, add the adopted real fixed and entry costs, external benefits or damages, and policy implementation costs to the same welfare accounting; record each cost at its adopted value, zero where so adopted.
 
 - For observed individual heterogeneity, supply the native `agent_formulation` and an `agent_data` record array with `market_ids`, `weights`, `nodes0` through `nodes{K2-1}`, and the demographic variables used by the formula.
 - Optional `agent_ids` preserves observed identifiers.
@@ -226,6 +227,7 @@ See the [structural execution reference](../../econ-data/references/implementati
 - The consumer inspects sequentially until the best observed value reaches `z=1-sqrt(2c)` or the offer set is exhausted.
 - This satisfies `E[(X-z)+]=c`.
 - For outside below z, expected inspections are `sum_{k=0}^{n-1} z^k`; the integrated distribution of the final maximum gives expected gross and net surplus.
+- The registered Uniform search model uses 0≤c≤1/2 and an outside value in [0,1]. A consumer whose outside value is at least the reservation value chooses it directly, skipping inspection.
 - `offers`, `search_cost`, `outside_option` are the required inputs.
 - The scenario changes the search environment and recomputes the rule and value.
 - This runner evaluates a supplied search cost. For estimation from observed histories or market equilibrium, select an estimator that implements the adopted information and search rules and invoke it through the [existing structural analysis entry](../../econ-data/references/implementation-structural.md#structural-model-execution). Save the estimated cost distribution, observation model and implied search and purchase outcomes together.
@@ -264,11 +266,11 @@ where \(\omega\) is productivity known to the firm when choosing inputs and \(\e
 With panel output and input data, construct the control function at the input decision date.
 
 1. Verify whether investment or intermediate input policy \(d_{it}=d_t(\omega_{it},K_{it},X_{it})\) is monotone in scalar productivity at fixed values of the other variables. Treat inversion separately at zero investment or binding capacity. Condition on firm-level input prices, demand or quality when they enter the policy.
-2. Estimate \(\widehat\phi_{it}=E[\log Q_{it}\mid d_{it},K_{it},X_{it}]\) flexibly. Recover technological elasticities from second-stage structural coefficients.
+2. Estimate the conditional output mean flexibly given the proxy, capital and all inputs entering f, with additional state variables required by the proxy policy. Under the control-function inversion and a zero conditional mean of transitory output error, this mean equals f(inputs;β)+ω. Recover technological elasticities in the second stage.
 3. For each candidate \(\beta\), form \(\widehat\omega_{it}(\beta)=\widehat\phi_{it}-f(\cdot;\beta)\) and estimate \(\omega_{it}=g(\omega_{i,t-1})+\xi_{it}\). When exit depends on state or productivity, condition on survival probability as well.
 4. Select \(Z_{it}\) using decision timing, such as capital set before the current innovation and suitably lagged variable inputs. Solve \(E[Z_{it}\xi_{it}(\beta)]=0\) by GMM. Align capital accumulation \(K_t=(1-\delta)K_{t-1}+I_{t-1}\) with order timing.
 5. Use multiple starting values, search for other solutions or examine local rank when requested or to correct an observed local error.
-Under price taking, zero adjustment costs and interior cost minimization for variable input \(V\), calculate the markup from output elasticity \(\theta^V\) and input expenditure share in revenue \(\alpha^V=P^VV/(PQ)\).
+Under price taking in the variable-input market, zero adjustment costs and interior cost minimization for variable input \(V\), calculate the markup from output elasticity \(\theta^V\) and input expenditure share in revenue \(\alpha^V=P^VV/(PQ)\).
 
 \[
 \mu=\frac{P}{MC}=\frac{\theta^V}{\alpha^V}
@@ -336,7 +338,7 @@ Let \(C_{ud}\) be the contract between upstream firm \(u\) and downstream firm \
 \Delta\pi_u=\pi_u(C_{ud},C_{-ud})-\pi_u(0,C_{-ud})
 \]
 
-and solve the following over contracts with nonnegative gains for both sides.
+and solve the log Nash objective over contracts with strictly positive gains for both sides and 0<b_ud<1. When every feasible agreement leaves a side with gain ≤0, use the disagreement payoffs.
 
 \[
 \max_{C_{ud}}\;
@@ -390,6 +392,8 @@ At each candidate price, solve \(q-D(p,q)=0\). The interior participation respon
 \]
 
 Use that response to solve firms' price first-order conditions with revenue and cost on both sides.
+
+This response applies on a differentiable interior equilibrium branch with nonsingular I−D_q. Use a declared equilibrium selection rule linking the baseline and changed environment when computing a policy response.
 - Search negative fees when subsidies can make them feasible.
 - Use constrained best responses at participation boundaries, capacity limits or minimum fees.
 - Check Jacobians and roots when requested or to correct an observed local error. Retain profits and values under each participation equilibrium when there are several.
@@ -401,7 +405,7 @@ Use that response to solve firms' price first-order conditions with revenue and 
 - The matching market consists of equal-size sets with strict complete preferences and one-to-one assignments.
 - The official `matching.games.StableMarriage.create_from_dictionaries` constructs the supplied strict preference game, and `solve(optimal="suitor")` selects its proposer-optimal stable assignment.
 - The returned object passes the package's `check_validity` and `check_stability` before welfare is calculated.
-- Welfare is the sum of provided cardinal partner values; these values strictly follow each supplied preference ordering.
+- The welfare criterion sums the supplied cardinal partner values on an adopted common interpersonal scale with declared weights. Stability characterizes the matching through ordinal preferences; the reported value sum uses the separate adopted welfare criterion.
 - Specify arrays `proposers`, `receivers` and maps `proposer_preferences`, `receiver_preferences`, `proposer_values`, `receiver_values`.
 - A changed institution or preference profile is represented by a full scenario.
 - Outcomes retain each match, total cardinal welfare, proposals and the number of blocking pairs.
@@ -436,6 +440,7 @@ Use that response to solve firms' price first-order conditions with revenue and 
 - For first price, the equilibrium bid is `(n-1)v/n`, so each observed bid yields `v=nb/(n-1)`; second-price bidding gives `v=b`.
 - The likelihood of the recovered independent values under Uniform(0,U) is `U^(-N)` for U at least the largest value, so the maximum-likelihood estimate is their sample maximum.
 - `scipy.stats.uniform.fit` fixes the location at zero and estimates U; the output also reports the unbiased order-statistic correction `(N+1)U_hat/N`, all recovered bidder values, recorded payments and their mean.
+- The Uniform endpoint is a nonregular maximum-likelihood parameter. For N independent recovered values, P(U_hat≤u)=(u/U)^N on [0,U]. A one-sided 1−α confidence interval for U is [U_hat,U_hat/α^(1/N)]; use this order-statistic distribution for endpoint uncertainty.
 - Using U_hat, the runner evaluates expected revenue and welfare at the supplied reserve and calculates the optimal reserve and its revenue.
 - The same complete-record input contract supports second-price auctions.
 - For a policy comparison, the scenario contains `counterfactual_reserve` and optionally `format`. It can repeat the baseline's `n` and `records` unchanged. Both scenarios evaluate the same estimated U_hat and bidder count; a changed auction format changes the payment rule but preserves the fitted valuation data. The output retains `fit_format`, `counterfactual_format`, and `execution.scenario_estimation: reused`.

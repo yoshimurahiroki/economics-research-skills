@@ -1,44 +1,44 @@
 {
-  "catalog_sha256": "6d9facd1249a2d35e1b9438a0f3bac91650eb7df4cc03463d21cd3bd0aa24675",
+  "catalog_sha256": "98ba2f22db4a5b58a95d89491f1fcab9b0ae57533f280fbe35ee61b01912cfe7",
   "chapters": {
-    "chapters/01-mathematics.md": "a0a13039752d86d2300240242180fccc2428b6a4888193db706a2d172e1f669e",
-    "chapters/02-probability-statistics.md": "b59874719657dd7c5782b32ea5c7f6e38f6c05daeaf8c0ea18a91631e2c6df29",
-    "chapters/03-microeconomics.md": "b8e877640a037f4a209c56396a1ad393eab815fee65529215d624b1d55e5ce87",
-    "chapters/04-games.md": "a63d4acc6667901182429c2c1959b793a8cfc33c3f4803d759ef305266d20e7d",
-    "chapters/05-information-behavior.md": "0984a9aad09632e71218f9b487ea839ea74cd3a25b61f383203ec9ce2a40c115",
-    "chapters/06-contracts-organization.md": "f62b306ce7ec2d6cd3ef403560e81eb86d4c65cd8213a9c33089900d664b80da",
-    "chapters/07-market-design.md": "2af64339dede6e2c861f60be7bbc1c115a00a5de38e23d9ff99f79ff9ac60193",
-    "chapters/08-networks.md": "3ac3a4baaf6aad5b16a42fdf8188f90dab5d710b21daaf83dc4041e314cfa8bc",
-    "chapters/09-dynamic-computation.md": "90bd66ed300d1aed72ee568a8f35a743c9471f619e039729eedf61f0c92327f7",
-    "chapters/10-econometrics.md": "ee597a81b79074f16b5fb4b86926d2df2cbcf827f78a353a88f53cf5c3e3b7ab",
-    "chapters/11-causal-designs.md": "8b6cd76986fdb9f36ffa5aa782e4071b883a942f97ed49b1f480b97f3581bfe4",
-    "chapters/12-causal-extensions.md": "b1825eb0a4452175547940e078ab79c017bbb032e5699555127fdb238a748bdd",
-    "chapters/13-time-series.md": "5de94845c937bc4b28534121626e8927427ed0a64221aa6b4d38fe3f4f02fb6f",
-    "chapters/14-structural-estimation.md": "d3eb08e18029d69bb5cde623aef687b1b8914063ca655de0ccade19bd2c4d211",
-    "chapters/15-demand-production.md": "09a13acc6a1364144d6085ad95225379f41d7b9575a97190d63309147f27a64f",
-    "chapters/16-competition-platforms.md": "016911fb66ccfe2d8867b02bc6a5889905d62eeb61059bebe9e0e86265df2691",
-    "chapters/17-growth-macro.md": "afd785d36c2238b4f6757f1ea587b1ce619c42bb148d54d882eeea152d7546bd",
-    "chapters/18-monetary-open-macro.md": "341b652fdac18633ca605360e1d61e92e79b2e5554f41eeb72e5d2ec9c7634b6",
-    "chapters/19-heterogeneous-macro.md": "e8c2d1fd812dd1ddcd95a7e8deaef0a05ff174b67ecd29886707e2a297240b1a",
-    "chapters/20-asset-pricing.md": "d1828c3a764a9f9e56c6fcc4627864a809336e126e7b73363ded133821b58cb2",
+    "chapters/01-mathematics.md": "5c6541798f2c8ab48fd610cf62cbd2e88b68c1ef86547899b38111c5ad015470",
+    "chapters/02-probability-statistics.md": "17e3dc9d8dfab1ec5e8b0ac7497e576303e944655dacdc1a4afe8b0185e71a83",
+    "chapters/03-microeconomics.md": "fa3d6b7a43eeccc758af4bafc78ed3a6e135fc1f906bf2f3a77db082b4862ea9",
+    "chapters/04-games.md": "4be23bf778df6fdb44d8c1dc02867118967568242ded1b9c35435335145cc3ff",
+    "chapters/05-information-behavior.md": "88aeacd4ba1bb83c6302c59d72a09cef48f20da6162feb8c144e6a423effb31a",
+    "chapters/06-contracts-organization.md": "f3555a37e76f9ed8685122baf16c230d4a51ef6b4a86cb41a66f67b6e4730e9a",
+    "chapters/07-market-design.md": "8910fc580c87e2e25bd9d45729a7ce809fc95a14267ed33a49c8c0943006b507",
+    "chapters/08-networks.md": "deb11140fccc09ea6d8ac5bacdda5c0f4b210b9bf0a66b288171eec34359541e",
+    "chapters/09-dynamic-computation.md": "d7a8cda173ee417fef0ad2d4097d7c0beca52897854393afaa72dba799f7d420",
+    "chapters/10-econometrics.md": "a70d04eeec639c64ec093d56d138599d81f59ff86a191fbd11b515862755e690",
+    "chapters/11-causal-designs.md": "f8beebac4fd54299767f4028318646ac934f7e95c11c4de2bda7d06de0984326",
+    "chapters/12-causal-extensions.md": "3556180376bc9b05d34f142267bb05a31bf0afc03f2a4d449d1229997920d70d",
+    "chapters/13-time-series.md": "3f99b657f8ebab1eebdf403b8ccb7876412f1eaedb6729cc1254b999a4b36830",
+    "chapters/14-structural-estimation.md": "a4fd62b2710c9773bf55c32a821130f6e7b511ff6ecd62e97deb5923ed33bd8f",
+    "chapters/15-demand-production.md": "433e749e1efc7d0b661576e2977bfd4e7452536f41a65f8db304415a85d0cb4c",
+    "chapters/16-competition-platforms.md": "3e834560d972bbe99f9338b7dd8ac0aeac36f8655a084bb234bb467c1243cd56",
+    "chapters/17-growth-macro.md": "707cebf05e497108f6956d1032a60158286329431b9abaf424519cc91ef75b28",
+    "chapters/18-monetary-open-macro.md": "632e86c97edeccd5f16667ba623d28c2ce4db74601a0029c60092b932b100488",
+    "chapters/19-heterogeneous-macro.md": "2ed2f9763fd8c053c77e03f49027fd1a1dd253581123bda12327060c89bcb5d5",
+    "chapters/20-asset-pricing.md": "56c00931924e1322685a414d8fd446a516304344d6ec26808f37f0e07b404a88",
     "chapters/21-corporate-banking.md": "7ba79f8d4545958904adeac3e46f1f6eaa82ddb8bdebfa44fcb17af7c6c26089",
-    "chapters/22-labor-demography.md": "4380dfe65fb379cf3df98d63da6fe5a147a2e3cc41557e62ecd703d19979906d",
-    "chapters/23-public-economics.md": "6aee84b79f017072eb83ae45fa0213d52781b9639b787cd64550472999155608",
-    "chapters/24-spatial-housing-transport.md": "360aac1d9d2c693cbe5736a90114db98a59a304ac156c97d7383a3972c2d27a0",
-    "chapters/25-trade-globalization.md": "f9b1cb4d65f948df4bcf78cfe4830c1b999ba151144a4bb850392ffa0b6ef9a0",
-    "chapters/26-health-education.md": "116ff26118067dde0b6cfeec15b97e9be46fedc994829c577463710ea7f2d37b",
-    "chapters/27-development-agriculture.md": "cf202168ab9127101c4a0b0152329aadfe610557a1754e189089f75e893f57c4",
-    "chapters/28-environment-energy.md": "b911719608ab4d0a0fedbc85958e935439e3a0cc8a402f14e9cc2e83a34387d3",
-    "chapters/29-political-law-institutions.md": "37c7a86b4106fc199d952165c390ca1c08b154bc9c377e8d0c7ca295de21607b",
-    "chapters/30-innovation-history-marketing.md": "4b15ffc21e2fb384ce4ed3105de45cc64f67289b7aeb3a951c324c4598c23c2a",
-    "chapters/31-forecasting-decisions.md": "395a8982065ae20bcc50707e0462f24f63a4e6343b4ea4c3ef45fec6923f9e99",
+    "chapters/22-labor-demography.md": "f2807b72fda3329e8498f9838ae1a5194d86bcb88a4c234f112e6ee5f14fc14c",
+    "chapters/23-public-economics.md": "450b4dfda34ecb1eb98ca845326a9ecf63a881af4f48d7e50d68610b1a76e463",
+    "chapters/24-spatial-housing-transport.md": "3862d9f7e81478e62768a7e7801e0e7d64ae6379b37a68ece8977b7b21cb3fcd",
+    "chapters/25-trade-globalization.md": "8efdc781de2e14a16d65447abca8e1c4840f3ba8dbd69c6c98bc39312c738e44",
+    "chapters/26-health-education.md": "b146c0e7aaed4ec5ade4f73864f79f972b7ca9475222923199bd9e14a2fa56ca",
+    "chapters/27-development-agriculture.md": "5b50388c13e9c762bae95b1b0b79e2b1c91d6520c549c0c903cbbf26f14749d3",
+    "chapters/28-environment-energy.md": "5306a89db46b791c636411a8b63f67758ee82b67a6d0e8e0b4c703c921070987",
+    "chapters/29-political-law-institutions.md": "fbaa2413bd386c82feacf5682610ab792e775bea43af2a122b9f6f3bacbbc400",
+    "chapters/30-innovation-history-marketing.md": "b90101c8c168f39c4cd1574a7668cca785556fae6920f7606579d9e633acaece",
+    "chapters/31-forecasting-decisions.md": "b51721b8dc54d2f7ab0514db9a96af7ee93db273c41ac2367c1faecb56b96ffe",
     "chapters/32-welfare-policy.md": "5e7f13f8b6bd855a5dad3de91dad03ea165820ae2a30c6b49d1d666331ccb870",
-    "chapters/33-numerical-simulation.md": "4f8936ba537f52d5db79d418b0abb28de4a5ab9e13470bc3707e1c7ed06b2861",
-    "chapters/34-integrated-cases.md": "b42d1ca3344d3e5fdda850763b94332fc3500a95055b2dd93ddce3c2dfe3c3e5",
-    "chapters/35-measurement-aggregation.md": "f23e9e0d25ec0168dab0c230919968bd5e4ffb8053a6573beed19c6cbe248a83",
-    "chapters/36-problem-formulation.md": "a96160b581bb8845a8ab197ad8fdd1fa2ccb4d02a8f2948c95a985fbc8758e70"
+    "chapters/33-numerical-simulation.md": "b78141f7f17f9176938267e0c2e37771deed67fde53a8999f067a0fda089ea38",
+    "chapters/34-integrated-cases.md": "53d87985b3810438870f3cfd83576d02b0601a4c20675007d3d2a730a8aa4712",
+    "chapters/35-measurement-aggregation.md": "1773b199eae77693c90b6469485e1323791cd66d439a8efe9ebe708f6b9501c5",
+    "chapters/36-problem-formulation.md": "e0880c518d6e9a91f28ddd0b285068917bb2ae9ee2b4cc4cb69a1347aede1254"
   },
-  "domain_listing_sha256": "08b96fbd850e5346a779f316929e7dd9bab2725c33bd98bb7b12ca7717e7f00b",
+  "domain_listing_sha256": "6cd6e0ee77fc9abe4ca3f16befe1741185d5569f574cc84254e315c4b025ccbc",
   "domains": {
     "ゲーム": {
       "count": 9,
@@ -103,7 +103,7 @@
     "因果デザイン": {
       "count": 7,
       "path": "domains/13.json",
-      "sha256": "ef09747f35dd7aea3e2349428fdd87922d6c35e0f50f3c54f82a057e01e66297"
+      "sha256": "5d36568b8d563188813a9518ae0927bee923a915274f279083767fbe0ef750d3"
     },
     "因果拡張": {
       "count": 8,
@@ -269,15 +269,18 @@
       "stages": {
         "compose": [
           "ECON-08",
-          "FORECAST-02"
+          "FORECAST-02",
+          "ADVCAUSAL-01"
         ],
         "contract": [
           "CAUSAL-01",
-          "ECON-08"
+          "ECON-08",
+          "ADVCAUSAL-01"
         ],
         "review": [
           "CAUSAL-01",
-          "STAT-06"
+          "STAT-06",
+          "ADVCAUSAL-01"
         ]
       }
     },
@@ -292,15 +295,18 @@
       "methods": [],
       "stages": {
         "compose": [
-          "CAUSAL-04"
+          "CAUSAL-04",
+          "CAUSAL-07"
         ],
         "contract": [
           "CAUSAL-03",
-          "CAUSAL-04"
+          "CAUSAL-04",
+          "CAUSAL-07"
         ],
         "review": [
           "CAUSAL-03",
-          "STAT-06"
+          "STAT-06",
+          "CAUSAL-07"
         ]
       }
     },
@@ -308,8 +314,7 @@
       "designs": [
         "rct",
         "randomized",
-        "rct_design",
-        "rd_power"
+        "rct_design"
       ],
       "methods": [],
       "stages": {
@@ -321,6 +326,26 @@
           "STAT-04"
         ],
         "review": [
+          "STAT-06"
+        ]
+      }
+    },
+    {
+      "designs": [
+        "rd_power"
+      ],
+      "methods": [],
+      "stages": {
+        "compose": [
+          "CAUSAL-05",
+          "STAT-06"
+        ],
+        "contract": [
+          "CAUSAL-05",
+          "STAT-06"
+        ],
+        "review": [
+          "CAUSAL-05",
           "STAT-06"
         ]
       }
@@ -405,19 +430,41 @@
     },
     {
       "designs": [
-        "network_interference",
+        "network_interference"
+      ],
+      "methods": [],
+      "stages": {
+        "compose": [
+          "ADVCAUSAL-05",
+          "NET-06"
+        ],
+        "contract": [
+          "CAUSAL-01",
+          "ADVCAUSAL-05",
+          "NET-06"
+        ],
+        "review": [
+          "ADVCAUSAL-05",
+          "STAT-06"
+        ]
+      }
+    },
+    {
+      "designs": [
         "partial_identification"
       ],
       "methods": [],
       "stages": {
         "compose": [
+          "ADVCAUSAL-07",
           "STRUCT-01"
         ],
         "contract": [
-          "CAUSAL-01",
-          "STRUCT-01"
+          "STRUCT-01",
+          "ADVCAUSAL-07"
         ],
         "review": [
+          "ADVCAUSAL-07",
           "STAT-06"
         ]
       }
@@ -466,14 +513,17 @@
       "methods": [],
       "stages": {
         "compose": [
-          "ECON-06"
+          "ECON-06",
+          "ECON-01"
         ],
         "contract": [
           "STAT-04",
-          "ECON-06"
+          "ECON-06",
+          "ECON-01"
         ],
         "review": [
-          "STAT-06"
+          "STAT-06",
+          "ECON-01"
         ]
       }
     },
@@ -615,15 +665,18 @@
       ],
       "stages": {
         "compose": [
-          "ECON-08"
+          "ECON-08",
+          "ADVCAUSAL-01"
         ],
         "contract": [
           "ECON-02",
-          "ECON-08"
+          "ECON-08",
+          "ADVCAUSAL-01"
         ],
         "review": [
           "ECON-02",
-          "STAT-06"
+          "STAT-06",
+          "ADVCAUSAL-01"
         ]
       }
     },
@@ -631,7 +684,25 @@
       "designs": [],
       "methods": [
         "shift_share",
-        "shift_share_inference",
+        "shift_share_inference"
+      ],
+      "stages": {
+        "compose": [
+          "ADVCAUSAL-04"
+        ],
+        "contract": [
+          "ECON-02",
+          "ADVCAUSAL-04"
+        ],
+        "review": [
+          "ADVCAUSAL-04",
+          "STAT-06"
+        ]
+      }
+    },
+    {
+      "designs": [],
+      "methods": [
         "iv_ar_robust",
         "grf_instrumental"
       ],
@@ -674,9 +745,7 @@
         "romano_wolf",
         "specification_curve",
         "holm",
-        "spatial_conley",
-        "wild_cluster_bootstrap",
-        "club_sandwich"
+        "spatial_conley"
       ],
       "stages": {
         "compose": [
@@ -688,6 +757,28 @@
         ],
         "review": [
           "STAT-06"
+        ]
+      }
+    },
+    {
+      "designs": [],
+      "methods": [
+        "wild_cluster_bootstrap",
+        "club_sandwich"
+      ],
+      "stages": {
+        "compose": [
+          "ECON-06",
+          "ECON-01"
+        ],
+        "contract": [
+          "STAT-04",
+          "ECON-06",
+          "ECON-01"
+        ],
+        "review": [
+          "STAT-06",
+          "ECON-01"
         ]
       }
     },
@@ -711,14 +802,17 @@
       ],
       "stages": {
         "compose": [
-          "CAUSAL-04"
+          "CAUSAL-04",
+          "CAUSAL-07"
         ],
         "contract": [
           "CAUSAL-03",
-          "CAUSAL-04"
+          "CAUSAL-04",
+          "CAUSAL-07"
         ],
         "review": [
-          "STAT-06"
+          "STAT-06",
+          "CAUSAL-07"
         ]
       }
     },
@@ -874,15 +968,15 @@
   "semantic_assets": {
     "lexicon.json": {
       "path": "lexicon.json",
-      "sha256": "c3fa5ce6c597bc6c1af232b01612b9c67b105b88702038557e399e62d568f2aa"
+      "sha256": "a0e4fd36f2aea8c49ead5cd85b489c9888c1088010238bb81058bc7e4d6e4789"
     },
     "model-contracts.json": {
       "path": "model-contracts.json",
-      "sha256": "5bf5a717ee83b7c0f84e2e2ae009d4a639c4fd476869690b463efe9538cf1de3"
+      "sha256": "27f8044ac693c9b5501d35b3daf79ec7fbd29ca5ffe85dcf7c928692ca8b93ce"
     },
     "relations.json": {
       "path": "relations.json",
-      "sha256": "b95d6c6ad5e014884817e05f43029e2f62e9077436aca801d72e76868fdf2293"
+      "sha256": "f368544012451e8a20d19ee9843c491526666c4bcc66761e69b611cdab373ba7"
     }
   },
   "spec_version": "knowledge-v2",
@@ -903,13 +997,13 @@
       "chapter": "chapters/12-causal-extensions.md",
       "domain": "因果拡張",
       "path": "units/ADVCAUSAL-03.md",
-      "sha256": "5bda5363a11384cf8e78bfead517fb9f3dd1fce72dafc91af46d36933b267007"
+      "sha256": "40adb81d3f4510cf81102be09f3f48d73483db9e172ffbefbad9dc0e09a22815"
     },
     "ADVCAUSAL-04": {
       "chapter": "chapters/12-causal-extensions.md",
       "domain": "因果拡張",
       "path": "units/ADVCAUSAL-04.md",
-      "sha256": "eefc7c73cc38c3e689bd7412753116e116f270de454ad324f0334ddd488af4cd"
+      "sha256": "b549e9307ff077b3c64ee745ba9e1779c6a09ba01dc827588c0473c1e6bac21f"
     },
     "ADVCAUSAL-05": {
       "chapter": "chapters/12-causal-extensions.md",
@@ -963,7 +1057,7 @@
       "chapter": "chapters/20-asset-pricing.md",
       "domain": "資産価格",
       "path": "units/ASSET-05.md",
-      "sha256": "0e8673469beca49a3ebbf4f4929081e0425531fc29f6d44f9a1e7b155f809379"
+      "sha256": "39d45def5bd49235ba694364da450d9ac6e22ca0a26b2f333d95087f00d89b5d"
     },
     "ASSET-06": {
       "chapter": "chapters/20-asset-pricing.md",
@@ -993,7 +1087,7 @@
       "chapter": "chapters/34-integrated-cases.md",
       "domain": "分野横断例題",
       "path": "units/CASE-04.md",
-      "sha256": "19ec5554292fc5e2c3e8684dcc97a9f54460d17b4b215547476b58fcf434f644"
+      "sha256": "c3b184c5e3352fd889da3709da82ff6a190c39f8fd16b1dd78935850702d654a"
     },
     "CASE-05": {
       "chapter": "chapters/34-integrated-cases.md",
@@ -1011,13 +1105,13 @@
       "chapter": "chapters/11-causal-designs.md",
       "domain": "因果デザイン",
       "path": "units/CAUSAL-02.md",
-      "sha256": "e5086496dadd7895b57f9c6a436ad94fe0fbef28bdd12dac2e036bc87e8ba305"
+      "sha256": "9a7e6663f4b015834949455eb3f49a8cea42fefeb9753b04315647750261946d"
     },
     "CAUSAL-03": {
       "chapter": "chapters/11-causal-designs.md",
       "domain": "因果デザイン",
       "path": "units/CAUSAL-03.md",
-      "sha256": "6d3a76e6624716dd03a71c9e6d8d45481422a5919f5ec218c027fda96545863f"
+      "sha256": "065cec637271434a867729194f18046e39554628076055e942a2d15fc88ef333"
     },
     "CAUSAL-04": {
       "chapter": "chapters/11-causal-designs.md",
@@ -1029,7 +1123,7 @@
       "chapter": "chapters/11-causal-designs.md",
       "domain": "因果デザイン",
       "path": "units/CAUSAL-05.md",
-      "sha256": "f1bc906ea3e1d14fe829049c4abf5a548c3cab9f5350fc387fb48a435b3fe50a"
+      "sha256": "e7cb297e1f13a7a08983dd35650608d81f6cd5e89291e6cfebc89c291eb09427"
     },
     "CAUSAL-06": {
       "chapter": "chapters/11-causal-designs.md",
@@ -1047,7 +1141,7 @@
       "chapter": "chapters/06-contracts-organization.md",
       "domain": "契約組織",
       "path": "units/CONTRACT-01.md",
-      "sha256": "6dc0bd7aa3051dcb0103453f57b9e1eaa39c10bef470d7057d56f8882704f430"
+      "sha256": "1cb8b0d415c1b46d01931fe93e2bfcc1adfe1f905ee3e98123dc837dde4399bc"
     },
     "CONTRACT-02": {
       "chapter": "chapters/06-contracts-organization.md",
@@ -1107,7 +1201,7 @@
       "chapter": "chapters/15-demand-production.md",
       "domain": "需要生産",
       "path": "units/DEMAND-02.md",
-      "sha256": "e7c486d65149daab3a5ae203a58d494412fc03a1b87b4b20dbea2004c882c7dc"
+      "sha256": "5fa23ae253d396250c0308cce663850759d74e856ae4393745e7a164e25933cc"
     },
     "DEMAND-03": {
       "chapter": "chapters/15-demand-production.md",
@@ -1155,13 +1249,13 @@
       "chapter": "chapters/07-market-design.md",
       "domain": "市場設計",
       "path": "units/DESIGN-03.md",
-      "sha256": "a83b6f6050e6d13c5e4534c41c5d797a7e97d784b68c525cb88a811ba272db0f"
+      "sha256": "6bdd589c81edc40f7fd4558ac66fafc18c165573e5e11f09c9078437e26c9803"
     },
     "DESIGN-04": {
       "chapter": "chapters/07-market-design.md",
       "domain": "市場設計",
       "path": "units/DESIGN-04.md",
-      "sha256": "50d7f5dc3ed79bb18140975c3b526ce6199a329c46adb1555e00de7d15931603"
+      "sha256": "73ef0d5dc522a533d5de8d1a05d89475b0c852e66cac91e980f49505f5875c5b"
     },
     "DESIGN-05": {
       "chapter": "chapters/07-market-design.md",
@@ -1221,7 +1315,7 @@
       "chapter": "chapters/27-development-agriculture.md",
       "domain": "開発農業",
       "path": "units/DEV-06.md",
-      "sha256": "991e88a1ac61017a9c1fb8ff16988420f129b23da63ecd35805ea301c7545a1b"
+      "sha256": "bde79d0c0818bc7e08c0cdddbfb094e6c5e01e5da2365b4f5e25d7b6333818d0"
     },
     "DEV-07": {
       "chapter": "chapters/27-development-agriculture.md",
@@ -1233,7 +1327,7 @@
       "chapter": "chapters/09-dynamic-computation.md",
       "domain": "動学計算",
       "path": "units/DYN-01.md",
-      "sha256": "2c353709226acce8c79f9711e134c19ec96bf3558b4f216eecb08a89b7ea7bab"
+      "sha256": "628de2697bdf61c6b24985338cd2b9857c08e84125f89ea80ff1a3a6b58dbd66"
     },
     "DYN-02": {
       "chapter": "chapters/09-dynamic-computation.md",
@@ -1287,7 +1381,7 @@
       "chapter": "chapters/10-econometrics.md",
       "domain": "計量",
       "path": "units/ECON-01.md",
-      "sha256": "db7b55af8b5835e9098642b1c3c3453805b8465529b7e070aeab3efffa65c358"
+      "sha256": "23dec09d8c9de0855375f4a3d87e6a98892482dc5fa1b06a99c33895f83d347e"
     },
     "ECON-02": {
       "chapter": "chapters/10-econometrics.md",
@@ -1305,7 +1399,7 @@
       "chapter": "chapters/10-econometrics.md",
       "domain": "計量",
       "path": "units/ECON-04.md",
-      "sha256": "c04821bcbe55a385f83e8bde126eaeee095724471db06fabc8019b3a78c20d40"
+      "sha256": "86846e6f8bc0b91011ae6a1f4267137810fec47dcef66b2b6e0f23b99390b7a4"
     },
     "ECON-05": {
       "chapter": "chapters/10-econometrics.md",
@@ -1317,7 +1411,7 @@
       "chapter": "chapters/10-econometrics.md",
       "domain": "計量",
       "path": "units/ECON-06.md",
-      "sha256": "0bfc593a09dc6748b3da2488dc747a4cd85a6f89fa525f1c7f86b232edcd774c"
+      "sha256": "653bf9c2c767670112f6ad3c301998bf0ffd21c5053e8640a648684eccd612fd"
     },
     "ECON-07": {
       "chapter": "chapters/10-econometrics.md",
@@ -1371,7 +1465,7 @@
       "chapter": "chapters/28-environment-energy.md",
       "domain": "環境エネルギー",
       "path": "units/ENV-05.md",
-      "sha256": "ecf307e7d9ba4ceff034d14e2152e08043f10093c2edec53d073fd6cb496ece5"
+      "sha256": "d49b78b349eb39869d0d66ab7fe526da984b180359043f254be00165ef26ff19"
     },
     "ENV-06": {
       "chapter": "chapters/28-environment-energy.md",
@@ -1437,7 +1531,7 @@
       "chapter": "chapters/31-forecasting-decisions.md",
       "domain": "予測意思決定",
       "path": "units/FORECAST-02.md",
-      "sha256": "26aa8ec8c7864151626b7d382fa7aa8500c9bfe7dda14f1b75bd07f06e09e911"
+      "sha256": "54dcc25a9402cc72d47a7533e66c4007b1c19cdef83f5d50417282265e3a7bd0"
     },
     "FORECAST-03": {
       "chapter": "chapters/31-forecasting-decisions.md",
@@ -1497,7 +1591,7 @@
       "chapter": "chapters/36-problem-formulation.md",
       "domain": "問題定式化",
       "path": "units/FORM-04.md",
-      "sha256": "d3f33d7fffa44ff9e63e1f2119142e194eec316b5431d2ac8d145e8f136c4066"
+      "sha256": "19a23f918596fb132894460123fda46e5e25d7237a6aaf22d9238ad308b84707"
     },
     "FORM-05": {
       "chapter": "chapters/36-problem-formulation.md",
@@ -1521,7 +1615,7 @@
       "chapter": "chapters/36-problem-formulation.md",
       "domain": "問題定式化",
       "path": "units/FORM-08.md",
-      "sha256": "abccc645b8f04b329db92280aba43b9c8f43d173775389f659c549e7bb956bc9"
+      "sha256": "02aafe2682798aca63fa5bd6724f0af4dbcfa7c806d7139ca81d457993d5f1a0"
     },
     "FORM-09": {
       "chapter": "chapters/36-problem-formulation.md",
@@ -1659,13 +1753,13 @@
       "chapter": "chapters/04-games.md",
       "domain": "ゲーム",
       "path": "units/GAME-01.md",
-      "sha256": "2a22d027e41c066a7a6e0f5c400c766ca65056c551ffd9b7a35025873e7736fa"
+      "sha256": "f16ffe0020ea1962b2db93472d35265d39e30ad0b08da0311a3f9731286c3713"
     },
     "GAME-02": {
       "chapter": "chapters/04-games.md",
       "domain": "ゲーム",
       "path": "units/GAME-02.md",
-      "sha256": "c397c094c6a002fdf9b3ee1f1c42b0eb9454213fc307cae21e194c49856af8b7"
+      "sha256": "530601edb187b8b14408fadd9a909140946f04dadef587a8ef8844c3386c2dc5"
     },
     "GAME-03": {
       "chapter": "chapters/04-games.md",
@@ -1719,7 +1813,7 @@
       "chapter": "chapters/26-health-education.md",
       "domain": "医療教育",
       "path": "units/HEALTH-02.md",
-      "sha256": "f317c48503a9af5743641b2cf01f300715ba3baccddb0a7b79aabbabe5be93a3"
+      "sha256": "927a1a9776ef940b44c1a71889825c5de6d327485b7106dc0358ccc248c0d6fa"
     },
     "HEALTH-03": {
       "chapter": "chapters/26-health-education.md",
@@ -1737,7 +1831,7 @@
       "chapter": "chapters/26-health-education.md",
       "domain": "医療教育",
       "path": "units/HEALTH-05.md",
-      "sha256": "e7289a580b56ce89e26101856c64312a0d2d141ea7108fa380d106d7227e7400"
+      "sha256": "9b2d0807432cde77205e0086c8bf9b4d43a0fd69020257c43dc2b4462ff4b6c6"
     },
     "HEALTH-06": {
       "chapter": "chapters/26-health-education.md",
@@ -1779,7 +1873,7 @@
       "chapter": "chapters/19-heterogeneous-macro.md",
       "domain": "異質マクロ",
       "path": "units/HET-05.md",
-      "sha256": "8558cff586f0af9d5d9180df3a8ff120fa5b8a08bf91c7c542e24c56d0c54227"
+      "sha256": "a34514fb2e8421ae8953709335b80943e7ec746716e079fbf33a1ecf1529a322"
     },
     "HET-06": {
       "chapter": "chapters/19-heterogeneous-macro.md",
@@ -1791,7 +1885,7 @@
       "chapter": "chapters/05-information-behavior.md",
       "domain": "情報行動",
       "path": "units/INFO-01.md",
-      "sha256": "db4a6b16b47f3f55eeaa51619e4cc985134c4642113e007a4b097e02cf0ff8fa"
+      "sha256": "8441001a45423488ab7dd2f56bfbb38c1aab5ae127af7dd883dce4738b068d1e"
     },
     "INFO-02": {
       "chapter": "chapters/05-information-behavior.md",
@@ -1839,7 +1933,7 @@
       "chapter": "chapters/30-innovation-history-marketing.md",
       "domain": "革新歴史広告",
       "path": "units/INNOV-01.md",
-      "sha256": "caf637a9ee4056fedb6de36a740b46d17cf312a2534987436e9d644c93a82e8c"
+      "sha256": "2d22eee3dbf7a61c584a6483462739030ab410a291088f926de8a1fdfd61a533"
     },
     "INNOV-02": {
       "chapter": "chapters/30-innovation-history-marketing.md",
@@ -1857,7 +1951,7 @@
       "chapter": "chapters/30-innovation-history-marketing.md",
       "domain": "革新歴史広告",
       "path": "units/INNOV-04.md",
-      "sha256": "6644949ab19e6a68a46e3ca20fa46b7491a702e3abf1fef92a7b79f34b8c62b3"
+      "sha256": "b09e428f9a3265dd360d14c2aa50e6caa98d1417f8c04ece9d4f602bd3d2e67c"
     },
     "INNOV-05": {
       "chapter": "chapters/30-innovation-history-marketing.md",
@@ -1875,7 +1969,7 @@
       "chapter": "chapters/16-competition-platforms.md",
       "domain": "産業組織",
       "path": "units/IO-01.md",
-      "sha256": "7a9e6c6b372bfe3ea9a31bdc2633b728ce7daec84275f94589885ba6f468d4c8"
+      "sha256": "80a8413b1da5e909152d727a2518d302d1a61f24a7fb257c9a8e73c9b4e76b4f"
     },
     "IO-02": {
       "chapter": "chapters/16-competition-platforms.md",
@@ -1923,7 +2017,7 @@
       "chapter": "chapters/22-labor-demography.md",
       "domain": "労働人口",
       "path": "units/LABOR-02.md",
-      "sha256": "963f8dd720975f092a9aed252be347c7f9014e59e90559255a1081afd6912d1a"
+      "sha256": "d903c7f22cf7c13ddd958aa5077468fccef13de310d294aa9cc7eb4d04b2b8e6"
     },
     "LABOR-03": {
       "chapter": "chapters/22-labor-demography.md",
@@ -1935,13 +2029,13 @@
       "chapter": "chapters/22-labor-demography.md",
       "domain": "労働人口",
       "path": "units/LABOR-04.md",
-      "sha256": "4b750f633e123bbd8af097483db5f7be8bb5d758286f609bb3a579eb598a8791"
+      "sha256": "4fb2ae9ef7b174a101f38e5d621984514e7e64a1aee8f12630fd0320618993f1"
     },
     "LABOR-05": {
       "chapter": "chapters/22-labor-demography.md",
       "domain": "労働人口",
       "path": "units/LABOR-05.md",
-      "sha256": "fcf04bb627317c051b026bcffc9f0ad80e1537dbf075a2debee3f8be7fbd717b"
+      "sha256": "b80fe2f6d248cd4820c31485a6f4a3d3a791b01f380d581db30fb31364cbe7e9"
     },
     "LABOR-06": {
       "chapter": "chapters/22-labor-demography.md",
@@ -1971,7 +2065,7 @@
       "chapter": "chapters/17-growth-macro.md",
       "domain": "成長マクロ",
       "path": "units/MACRO-03.md",
-      "sha256": "e26d835e6001810d6c24f62cd0cffa5b92c6af1ad0775cd9b57a28228df8cb74"
+      "sha256": "44e357ecad4abf6f923fc2ee7152cb6c3bc9ce07d9fd83fc404a26b1978047a2"
     },
     "MACRO-04": {
       "chapter": "chapters/17-growth-macro.md",
@@ -2013,7 +2107,7 @@
       "chapter": "chapters/01-mathematics.md",
       "domain": "数理基盤",
       "path": "units/MATH-04.md",
-      "sha256": "d9ae06f4015114dc95da3e54fe781e2382055d58b8bf7d18e90b1d19ca86bf79"
+      "sha256": "03d847ff20d6554b48b4c9d299aa17447bcca1fd79c71d7537863fcfb2641035"
     },
     "MATH-05": {
       "chapter": "chapters/01-mathematics.md",
@@ -2061,7 +2155,7 @@
       "chapter": "chapters/35-measurement-aggregation.md",
       "domain": "測定集計",
       "path": "units/MEASURE-02.md",
-      "sha256": "f7eb30e9485a7f98d72ab0caf318a0424afe03cc8cdbe35a09a5ab1b747aa9d5"
+      "sha256": "171e1518cba72ae5380daabf2a1e7bb68a5d1fb5c21e7be8f77a5f0d4917c9a5"
     },
     "MEASURE-03": {
       "chapter": "chapters/35-measurement-aggregation.md",
@@ -2085,7 +2179,7 @@
       "chapter": "chapters/35-measurement-aggregation.md",
       "domain": "測定集計",
       "path": "units/MEASURE-06.md",
-      "sha256": "d281c7c847e9218cb94b813daa016646d8d4a5174f4d5b421f738358ba162a65"
+      "sha256": "8b8878a6eaea90ee8dd1fe254506110c16555a4d02e655ea611de09d724db115"
     },
     "MEASURE-07": {
       "chapter": "chapters/35-measurement-aggregation.md",
@@ -2097,13 +2191,13 @@
       "chapter": "chapters/03-microeconomics.md",
       "domain": "ミクロ理論",
       "path": "units/MICRO-01.md",
-      "sha256": "996ad16ac82fdc472de64f5d149b2af18b6eec090546527d112f5daed15db133"
+      "sha256": "73aefedd326d61281e1f192b2cdad4be5ed38412fd46ee1e1a3659f888957d07"
     },
     "MICRO-02": {
       "chapter": "chapters/03-microeconomics.md",
       "domain": "ミクロ理論",
       "path": "units/MICRO-02.md",
-      "sha256": "a8a25d1ef1a53da913743a8f86620c087d38c05cf1a1f2666d49945d3b439425"
+      "sha256": "745aa0297a0164bb7c9652465d3e9281512a6d2e1d534e61619ba424a6225588"
     },
     "MICRO-03": {
       "chapter": "chapters/03-microeconomics.md",
@@ -2121,7 +2215,7 @@
       "chapter": "chapters/03-microeconomics.md",
       "domain": "ミクロ理論",
       "path": "units/MICRO-05.md",
-      "sha256": "a5d527812a6362196e3eb57c6a5501b5d103a328f2bbfee56a4564c798b0c300"
+      "sha256": "4d691f19ef0050878f40701ec911a2f55fdf1e3ca995cebd048d2890ba30847a"
     },
     "MICRO-06": {
       "chapter": "chapters/03-microeconomics.md",
@@ -2139,13 +2233,13 @@
       "chapter": "chapters/18-monetary-open-macro.md",
       "domain": "金融財政開放",
       "path": "units/MONETARY-01.md",
-      "sha256": "63687867508531729e61bb0f72a08ae2e80042f40d59f223f550f0177b0f7ca8"
+      "sha256": "006cb1918c2f154860ceef6d266de2fd0c34eb00aecfe813568c56a240c99143"
     },
     "MONETARY-02": {
       "chapter": "chapters/18-monetary-open-macro.md",
       "domain": "金融財政開放",
       "path": "units/MONETARY-02.md",
-      "sha256": "ec2f918569b65416cc51cbe8c34ab1bbd2c2d3b1ebfc0cf4db0a758a5c404949"
+      "sha256": "1de116cf08f9f842401a95506c1400bfefc887451417a6291a1bcb426b57258f"
     },
     "MONETARY-03": {
       "chapter": "chapters/18-monetary-open-macro.md",
@@ -2205,13 +2299,13 @@
       "chapter": "chapters/08-networks.md",
       "domain": "ネットワーク",
       "path": "units/NET-05.md",
-      "sha256": "d4e912ca857c6ba1347e0472fdc912e526865c5385730ce5227827fb1d0de41d"
+      "sha256": "bb21a32604b30cbf2bfab3f04cfd1cf1534a342dde0ef2aa85e3de0a4f0543c0"
     },
     "NET-06": {
       "chapter": "chapters/08-networks.md",
       "domain": "ネットワーク",
       "path": "units/NET-06.md",
-      "sha256": "d6ba5920b881c8d48a99048294b0e417a1d14002491eb87c7b6008fcb7ec50b8"
+      "sha256": "51f7be76d9c67e2f7edcc78922d23da5f384bd8b1f60662a521bdc95c6d4a6a4"
     },
     "NET-07": {
       "chapter": "chapters/08-networks.md",
@@ -2223,7 +2317,7 @@
       "chapter": "chapters/33-numerical-simulation.md",
       "domain": "数値シミュレーション",
       "path": "units/NUM-01.md",
-      "sha256": "06b92a5e0b23112611533cf31841c67f24f08a590a2f51156430ba4d7338c317"
+      "sha256": "edfeca92a6ae6c3a80d3c29dece18f220df6dfef15abe75d1a77bc27d347628e"
     },
     "NUM-02": {
       "chapter": "chapters/33-numerical-simulation.md",
@@ -2295,7 +2389,7 @@
       "chapter": "chapters/29-political-law-institutions.md",
       "domain": "政治法制度",
       "path": "units/POL-05.md",
-      "sha256": "9768699d54380076bffd1b284647cb29620b68bfab1928ee50ef39507f1012b1"
+      "sha256": "93f0d85025b70426f9cac8cd1ca17e575c0dccd1b00aca6003957b36bf5d1ee9"
     },
     "POL-06": {
       "chapter": "chapters/29-political-law-institutions.md",
@@ -2331,7 +2425,7 @@
       "chapter": "chapters/23-public-economics.md",
       "domain": "公共",
       "path": "units/PUBLIC-04.md",
-      "sha256": "ca412cdd71e59329908398a30c727cbba18582c2f39d583abbe480546e397325"
+      "sha256": "23fbc237fc035f893fb1be41e1e2b706fe76f29ffe9edd0447ca60b2d6f72105"
     },
     "PUBLIC-05": {
       "chapter": "chapters/23-public-economics.md",
@@ -2355,7 +2449,7 @@
       "chapter": "chapters/24-spatial-housing-transport.md",
       "domain": "都市住宅交通",
       "path": "units/SPATIAL-02.md",
-      "sha256": "9f30aaf085db520baa05c04da58da1c7479bbeb987d09189e2f592e82287505f"
+      "sha256": "42ca3e5ab9aefb93c008ab4369c310c0831daba4898083d4c714f14aca480fc4"
     },
     "SPATIAL-03": {
       "chapter": "chapters/24-spatial-housing-transport.md",
@@ -2391,13 +2485,13 @@
       "chapter": "chapters/02-probability-statistics.md",
       "domain": "確率統計",
       "path": "units/STAT-02.md",
-      "sha256": "2fffd34ad59abe16f039efbb4ac9faef3399adcee7923ff4bb75ea704ee8e572"
+      "sha256": "4168fb0702e27d21cfd0b368fc374b10bfc1d31e3a4497d480d0c1f8dbffae71"
     },
     "STAT-03": {
       "chapter": "chapters/02-probability-statistics.md",
       "domain": "確率統計",
       "path": "units/STAT-03.md",
-      "sha256": "314cd3fd48cc424c45ed1b36f195aef8a996f106deb594de3d4b5c0f6307325e"
+      "sha256": "d7fc86d36a3edc90bb2f8f65ea20f411bb9b2042a9bb93d807d5bc4a60a799fb"
     },
     "STAT-04": {
       "chapter": "chapters/02-probability-statistics.md",
@@ -2409,7 +2503,7 @@
       "chapter": "chapters/02-probability-statistics.md",
       "domain": "確率統計",
       "path": "units/STAT-05.md",
-      "sha256": "a9c4fe2e07310b64c2221a066ec4e18d7fbda0838e580cbc9e2ac0d77566173b"
+      "sha256": "c944ced1ba8e82412cc2f8a11dbab0407b52eb2f9d9ecc2af1d0637941e1c752"
     },
     "STAT-06": {
       "chapter": "chapters/02-probability-statistics.md",
@@ -2421,7 +2515,7 @@
       "chapter": "chapters/02-probability-statistics.md",
       "domain": "確率統計",
       "path": "units/STAT-07.md",
-      "sha256": "d6380ea5fcbe9bcfbcdf4f9bad11971b61fe2c5a605c0dbe37635de0dbd0e7c8"
+      "sha256": "d6673c72067d366c19cbeef83d629afb05930e6e9e5b91d2d41e0ca453216acb"
     },
     "STAT-08": {
       "chapter": "chapters/02-probability-statistics.md",
@@ -2445,7 +2539,7 @@
       "chapter": "chapters/14-structural-estimation.md",
       "domain": "構造推定",
       "path": "units/STRUCT-02.md",
-      "sha256": "0ae5ed2f4a42013bd3ee38173cdc2e16b602b3ac706d58c34f8e9d95170e61e5"
+      "sha256": "824a46ddaa1985915cf168746429d19f7ece5f017c3b65cf8363e2bb35998f17"
     },
     "STRUCT-03": {
       "chapter": "chapters/14-structural-estimation.md",
@@ -2463,7 +2557,7 @@
       "chapter": "chapters/14-structural-estimation.md",
       "domain": "構造推定",
       "path": "units/STRUCT-05.md",
-      "sha256": "d11360c13743027209908e90584c257e4b11f41fdfc31dc5bbf3052aa912d44c"
+      "sha256": "0c930a7f03cf00a6c5d488a2dc3c7c3a5d615cba5fa72676869b36432d324a97"
     },
     "STRUCT-06": {
       "chapter": "chapters/14-structural-estimation.md",
@@ -2499,7 +2593,7 @@
       "chapter": "chapters/25-trade-globalization.md",
       "domain": "貿易",
       "path": "units/TRADE-04.md",
-      "sha256": "accb95e28310732e5fe92c5db37d5baebea8243d554ced57704e06e397326cd9"
+      "sha256": "48d7adf26a15dfd9b42f472a35c893168e79545c4fe5dcb6a96ac98f057972fa"
     },
     "TRADE-05": {
       "chapter": "chapters/25-trade-globalization.md",
@@ -2523,7 +2617,7 @@
       "chapter": "chapters/13-time-series.md",
       "domain": "時系列",
       "path": "units/TS-02.md",
-      "sha256": "2731742f649700c6442d8513d954ed6228aef223d53b1be46424d1329e7b9e51"
+      "sha256": "57dc57ac714eaa7bf9bb1e86052639c394b9f21877f69974fd619e85af25ecbe"
     },
     "TS-03": {
       "chapter": "chapters/13-time-series.md",

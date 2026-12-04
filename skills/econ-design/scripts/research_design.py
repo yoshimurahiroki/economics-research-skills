@@ -349,9 +349,21 @@ def fit(data, req, datasets):
     all_rows, missing = data['rows'], set(data['missing_tokens'])
     sample = req.get('sample', {})
     require(isinstance(sample, dict) and all(isinstance(k, str) and isinstance(v, list) and v for k, v in sample.items()), 'Sample filters must map fields to accepted values')
+    require(all(x is None or isinstance(x, str) for values in sample.values() for x in values),
+            'Sample filter values must be strings (or null for missing); observations are read as strings, e.g. {"year": ["2020"]}')
     if set(sample) - fields:
         reasons.append('sample_fields')
     rows = [row for row in all_rows if all(row.get(k) in values for k, values in sample.items())]
+    period_filter = None
+    if req.get('year_field'):
+        # Every fit check below describes only the requested period; unreadable years stay in and are flagged by the coverage check.
+        col, kept = req['year_field'], []
+        for row in rows:
+            val = row.get(col)
+            if not (isinstance(val, str) and val not in missing and val.isascii() and val.isdigit()) or period['start'] <= int(val) <= period['end']:
+                kept.append(row)
+        period_filter = {'field': col, 'start': period['start'], 'end': period['end'], 'excluded_rows': len(rows) - len(kept)}
+        rows = kept
     if not rows:
         reasons.append('empty_dataset')
     missing_counts = {k: sum(row.get(k) in missing or row.get(k) is None for row in rows) for k in sorted(fields)}
@@ -405,7 +417,7 @@ def fit(data, req, datasets):
         invalid, years = 0, set()
         for row in rows:
             val = row.get(col)
-            if val is None or val in missing or not val.isdigit():
+            if val is None or val in missing or not (val.isascii() and val.isdigit()):
                 invalid += 1
             else:
                 years.add(int(val))
@@ -444,7 +456,7 @@ def fit(data, req, datasets):
         links.append({'dataset': target['id'], 'target_sha256': target['sha256'], 'matched': matched, 'rows': len(rows), 'match_fraction': fraction, 'right_unique': unique})
         if fraction < minimum or (link.get('right_unique', True) and not unique):
             reasons.append('linkage:' + target['id'])
-    return {'feasible': not reasons, 'reasons': reasons, 'rows': len(rows), 'input_rows': len(all_rows), 'sample': sample, 'fields': data['fields'],
+    return {'feasible': not reasons, 'reasons': reasons, 'rows': len(rows), 'input_rows': len(all_rows), 'sample': sample, 'period_filter': period_filter, 'fields': data['fields'],
             'missing_fields': missing_fields, 'grain': grain, 'duplicate_keys': duplicate_count, 'missing_keys': missing_key_count,
             'missing_counts': missing_counts, 'variation': variations, 'coverage': coverage, 'status': status, 'links': links}
 
@@ -4131,8 +4143,10 @@ def _select_method(request, *, spec_path=None):
         'method_selection':selection,'executed':False}
 
 
-def select_method(request, *, spec_path=None, stage='contract', task=None, root=None, store='.agents/state/team.json', restore=False):
-    """Select through the existing scientific owner and attach current-stage knowledge."""
+def select_method(request, *, spec_path=None, stage='contract', task=None, root=None, store='.agents/state/team.json', restore=False, inputs=None):
+    """Select through the existing scientific owner and attach current-stage knowledge.
+
+    When `inputs` is a set, it receives the resolved paths of every verified research-decision file and of the sources it records."""
     require(isinstance(request, dict), 'Method selection request must be an object')
     decisions = request.get('research_decisions', request.get('adopted_specification', {}).get('research_decisions', {}))
     require(isinstance(decisions, dict) and not set(decisions)-{'formulation','interpretation'}, 'Invalid research decision references')
@@ -4153,8 +4167,12 @@ def select_method(request, *, spec_path=None, stage='contract', task=None, root=
         require(isinstance(ref, dict) and {'path','sha256'} <= set(ref) and
                 not set(ref)-{'path','sha256','candidate_id'}, 'Decision reference needs its path and hash')
         record = json.loads(file_bytes(base, ref['path'], ref['sha256']))
+        paths = [ref['path']]
         for source in record.get('sources', {}).values():
             file_bytes(base, source['path'], source['sha256'])
+            paths.append(source['path'])
+        if inputs is not None:
+            inputs.update((Path(x) if Path(x).is_absolute() else base / x).resolve() for x in paths)
         if kind == 'formulation':
             value = record.get('formulation')
             definition = record.get('definition', {})
@@ -4229,12 +4247,12 @@ def main():
     raw = args.contract.read_bytes()
     contract = json.loads(raw)
     require(isinstance(contract, dict), 'Contract must be an object')
-    result = (select_method(contract, spec_path=args.contract, stage=args.stage, task=args.task, root=args.root, store=args.store, restore=args.restore) if args.command == 'select' else
+    protected = set()
+    result = (select_method(contract, spec_path=args.contract, stage=args.stage, task=args.task, root=args.root, store=args.store, restore=args.restore, inputs=protected) if args.command == 'select' else
               formulate_problem(contract, args.root.resolve()) if args.command == 'formulate' else
               interpret_result(contract, args.root.resolve()) if args.command == 'interpret' else
               variable_design(contract) if args.command == 'variables' else
               (assess if args.command == 'assess' else propose)(contract, args.root.resolve()))
-    protected = set()
     if isinstance(contract.get('adopted_design'), dict):
         path = Path(contract['adopted_design']['path'])
         protected.add((path if path.is_absolute() else args.root / path).resolve())

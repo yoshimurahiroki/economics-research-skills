@@ -34,6 +34,8 @@ The estimator uses each judge’s prosecution vote share as stringency and divid
 
 $$w_i=\frac{\operatorname{Cov}_J(\hat p(J),D_{iJ})}{\operatorname{Var}_J(\hat p(J))}$$
 
+The population weight is Cov_J(p(J),D_i(J))/Var_J(p(J)) under the assignment distribution, where p(J)=E_i[D_i(J)]; its mean across cases is one under common random assignment. The displayed panel-vote weight estimates the analogous covariance ratio. In judge-IV estimation use leave-case-out propensities or JIVE with the assignment strata.
+
 | Symbol | Meaning | Unit or range |
 | --- | --- | --- |
 | $w_i$ | Estimated weight on a case’s treatment effect | Unitless |

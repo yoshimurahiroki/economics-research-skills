@@ -4,6 +4,10 @@
 
 二次近似の目的を \(E_0\sum_t\beta^t(\pi_t^2+\lambda x_t^2)\) と定める。裁量政策は各時点のPhillips曲線制約の下で当期と予想を扱い、commitmentは将来政策への約束を制約系に課す。価格分散や労働供給の歪みから \(\lambda\) と目的の定義を導く。
 
+厚生の産出目標と柔軟価格産出が一致する設定では $x_t$ を二次損失へ使う。独占・税等の楔で両産出が異なる設定では厚生上の産出目標とPhillips曲線の費用ショックを対応させる。
+
+名目金利水準の下限 $i_{floor}^{level}$ を定常偏差の下限 $\underline i=i_{floor}^{level}-i^{ss}$ に変換する。以下は偏差単位の $i_t\ge\underline i$ を課す。
+
 名目金利下限 \(i_t\ge\underline i\) がある完全予見の有限期間 \(t=0,\ldots,T-1\) では、終端 \(x_T=\pi_T=0\) とし、cost-push shock \(u_t\) が作用する制約を
 \[
 f_t=x_t-x_{t+1}+\sigma^{-1}(i_t-\pi_{t+1}-r_t^n)=0,\quad

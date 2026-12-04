@@ -16,7 +16,7 @@ Supplemental Security Income (SSI) pays cash to the families of 1.2 million low-
 
 <!-- ers-slot {"slot":"comparison","primary_message_id":"comparison","message_role":"comparison","exhibit_ids":[],"quantities":[]} -->
 
-The economists Manasi Deshpande and Michael Mueller-Smith answered it with a rule that sorted teenagers by birthday. A 1996 law sent teenagers who turned 18 after August 22 of that year to an adult review and left earlier birthdays under the existing rules. Teenagers born a few days apart landed on opposite sides of the line with comparable health and family circumstances, so any later difference between the two groups comes from losing SSI.
+The economists Manasi Deshpande and Michael Mueller-Smith answered it with a rule that sorted teenagers by birthday. A 1996 law sent teenagers who turned 18 after August 22 of that year to an adult review and left earlier birthdays under the existing rules. At the cutoff the probability of removal rises by 36 percentage points. Continuity of potential outcomes, exclusion and monotonicity identify the local removal effect as the outcome jump divided by 0.36.
 
 ## Crime after removal
 

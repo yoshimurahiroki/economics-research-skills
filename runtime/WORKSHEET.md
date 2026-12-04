@@ -47,6 +47,7 @@ Knowledge units: (cite the units used and state their mechanism in the predictio
 Candidate models and fit to the case:
 Structural comparison (changed economic premise):
 Key condition (first-order, incentive, equilibrium):
+Equilibrium solution: existence conditions, optimality and market-clearing conditions, and the equilibrium selection rule used in the baseline and intervention.
 Prediction and competing prediction: (actor, choice, changed constraint or information, predicted outcome; when a rival matters, record common and contrasting observations and the result or source that measures them)
 G7:
 G8:
@@ -54,7 +55,7 @@ G9:
 
 ## 4. Estimand and identification
 
-With data: (cite the adopted specification and record the comparison, population, unit and inference)
+With data: (cite the adopted specification and record the comparison, population, unit and primary inference specification, independent units and required statistics)
 Analytical solution: (cite the adopted derivation or record the plan)
 Fixed before results:
 Plan:
@@ -65,6 +66,7 @@ G11:
 
 Commands run and saved result files: (cite the inputs and run, each result path or ID and adoption decision; identify the current adopted result and its definition for section 6)
 Checks (convergence, nesting, diagnostics):
+Saved statistics for the adopted inference procedure:
 
 ## 6. Interpretation and decision
 

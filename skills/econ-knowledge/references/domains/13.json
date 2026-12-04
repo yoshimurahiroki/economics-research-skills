@@ -137,7 +137,8 @@
         "二重頑健スコア"
       ],
       "prerequisites": [
-        "CAUSAL-01"
+        "CAUSAL-01",
+        "ECON-01"
       ],
       "related": [],
       "subdomain": "差の差",

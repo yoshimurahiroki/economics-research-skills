@@ -75,6 +75,8 @@ In A2 trace large wages and extreme x to original row IDs. In A6 inspect residua
 
 Classical regressor measurement error in simple regression attenuates the slope toward zero. With group-dependent reporting errors or multiple regressors, assess the direction from covariation between errors, true values and other regressors. Update the training-hours definition when original remeasurement records arrive.
 
+Additive outcome measurement error uncorrelated with the regressors preserves the population regression slope and adds residual variation. Group- or treatment-dependent reporting errors can change that slope.
+
 ## BK-08 and MSU-S10 Value definitions, ranges and centers
 
 Check Y, N and U placement counts and denominators. Compare full-range wage plots with JPY 5 and JPY 20 bin widths. Use quantiles and a zoomed axis for the center while retaining the sample. Show exact frequencies for integer bunching in hours. Count zero income and compare positive incomes on original and log scales. Real income uses 2020 yen. Visit rates are visits per hour. When a 0–1 measure exceeds 1, examine source rows for mixing with percentages, denominator timing and multiple counting in the numerator.
@@ -211,6 +213,8 @@ Save event counts and exposure for monthly regional rates. Mark region 03 missin
 The March 2024 source row for region 01 is missing. April's previous-month event count, difference and growth rate are therefore missing. Track row presence in the spine. Match stocks to month-end and flows to monthly totals. Save original levels, changes and growth rates. Compare trends, seasons and policy changes on the calendar axis. Levels describe market size and differences describe monthly changes. Adjust seasonality and trends for short-run relationships between series with shared upward trends.
 
 A distributed lag estimates revenue responses to current and previous-month activity. Save the sum of the two coefficients and its interval using HAC covariance. Select lags from the economic response horizon. HAC handles dependent errors, while lagged revenue defines a dynamic specification.
+
+In levels regressions, classify each trend as deterministic or stochastic. Use differences or a cointegrating relationship as the economic model requires; HAC estimates covariance under the applicable moment and dependence assumptions.
 
 ## BK-32 Forecasts at the release date
 

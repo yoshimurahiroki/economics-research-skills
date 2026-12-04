@@ -4,8 +4,9 @@
 The manifest is a TSV with columns src, dst (paths relative to --root) and an optional category.
 
   refs MANIFEST [--scan DIR ...]   list kept text files that name a src path; exit 1 when any does
-  move MANIFEST --log FILE         rename each src to dst; a missing src or an existing dst is skipped
-                                   and logged; writes FILE.undo.tsv to reverse the moves
+  move MANIFEST --log FILE         rename each src to dst; a missing src or an existing dst is skipped,
+                                   logged and makes the exit code 1; FILE.undo.tsv gains a reverse row
+                                   after each rename (apply it from the last row up)
   index DIR [--output FILE]        table of DIR's subdirectories with their report.md title
 
 Run refs first and repoint or keep the referenced items, then move. The procedure moved 2,009 Ruan
@@ -35,17 +36,21 @@ def read_manifest(path):
 
 def refs(root, rows, scan):
     sources = sorted({row['src'].rstrip('/') for row in rows}, key=len, reverse=True)
-    moving = [root / s for s in sources]
-    pattern = re.compile('|'.join(re.escape(s) for s in sources))
+    moving = {root / s for s in sources}
+
+    def moved(path):
+        return path in moving or any(parent in moving for parent in path.parents)
+
+    # A source path counts only as a whole path: old matches old and old/file.md, never oldish/file.md.
+    pattern = re.compile(r'(?<![\w./-])(' + '|'.join(re.escape(s) for s in sources) + r')(?=$|[/\s"\'`)\]>,;:])', re.M)
     hits = []
     for base in scan:
         for folder, names, files in os.walk(root / base):
             folder = Path(folder)
-            names[:] = [n for n in names if n not in SKIP_DIRS
-                        and not any(folder / n == m or m in (folder / n).parents for m in moving)]
+            names[:] = [n for n in names if n not in SKIP_DIRS and not moved(folder / n)]
             for name in files:
                 path = folder / name
-                if path.suffix not in TEXT or any(path == m or m in path.parents for m in moving):
+                if path.suffix not in TEXT or moved(path):
                     continue
                 try:
                     if path.stat().st_size > MAX_BYTES:
@@ -58,23 +63,28 @@ def refs(root, rows, scan):
 
 
 def move(root, rows, log):
-    moved, skipped, undo = 0, 0, []
-    with open(log, 'w', encoding='utf-8') as out:
+    """Rename each row; a source already at its destination counts as moved before, others as skipped.
+
+    The undo journal gains a row right after each rename, so an interrupted run can still be reversed
+    (apply it from the last row up)."""
+    moved, skipped = 0, 0
+    with open(log, 'w', encoding='utf-8') as out, \
+            open(str(log) + '.undo.tsv', 'w', encoding='utf-8', newline='') as handle:
+        writer = csv.DictWriter(handle, fieldnames=['src', 'dst', 'category'], delimiter='\t')
+        writer.writeheader()
         for row in rows:
             src, dst = root / row['src'], root / row['dst']
             if not os.path.lexists(src):
-                out.write(f"MISSING\t{row['src']}\n"); skipped += 1; continue
+                kind = 'MOVED-BEFORE' if os.path.lexists(dst) else 'MISSING'
+                out.write(f"{kind}\t{row['src']}\n"); skipped += kind == 'MISSING'; continue
             if os.path.lexists(dst):
                 out.write(f"EXISTS\t{row['dst']}\n"); skipped += 1; continue
             dst.parent.mkdir(parents=True, exist_ok=True)
             os.rename(src, dst)
-            undo.append({'src': row['dst'], 'dst': row['src'], 'category': 'undo'})
+            writer.writerow({'src': row['dst'], 'dst': row['src'], 'category': 'undo'})
+            handle.flush()
             moved += 1
         out.write(f'DONE moved={moved} skipped={skipped} at {datetime.datetime.now().astimezone().isoformat()}\n')
-    with open(str(log) + '.undo.tsv', 'w', encoding='utf-8', newline='') as handle:
-        writer = csv.DictWriter(handle, fieldnames=['src', 'dst', 'category'], delimiter='\t')
-        writer.writeheader()
-        writer.writerows(reversed(undo))
     return moved, skipped
 
 
@@ -110,7 +120,7 @@ def main(argv=None):
     if args.command == 'move':
         moved, skipped = move(root, read_manifest(args.manifest), args.log)
         print(f'moved {moved} skipped {skipped}')
-        return 0
+        return int(bool(skipped))
     text = index(args.directory)
     if args.output:
         args.output.write_text(text, encoding='utf-8')

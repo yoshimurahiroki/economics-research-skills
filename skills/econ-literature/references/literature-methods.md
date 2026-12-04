@@ -103,11 +103,11 @@ Rules:
 
 Copy the settled claims with their passages into the worksheet section they serve (2, 3 or 4) and name the remaining gap. Originals, extracted text and reading notes stay in the user's private records.
 
-## Landscape and monitor procedures
+# Landscape and monitor procedures
 
 Targeted work ends at L6 above. The sections below serve `landscape` and `monitor`: the evidence contract, the initial map and successive rounds, search events, seed relations and official media monitoring. A targeted source question stays within L1–L6.
 
-### Evidence contract for landscape and monitor
+## Evidence contract for landscape and monitor
 
 Open or reuse the [exploration record](../../project-work/templates/exploration-record.md). Keep the exact request, purpose, decision, deadline, population, policy, jurisdiction and period, identifying variation, estimand and outcome. Record non-applicable dimensions explicitly. Use the existing issue tree and its current leaves after updates. Set the number of leaves according to what can change the economic decision. The initial inquiry records where the field's evidence is published and which original language the institution uses. Preserve each consequential request condition in at least one issue.
 
@@ -145,7 +145,7 @@ The matching contract just after a zero-result initial route records the search 
 
 When new evidence arrives, record `sources` entries with `source_id`, `issue_ids`, `url`, `source_type`, `evidence_role`, `status`, and `document_id`/`raw_sha256` for each acquired edition. Add a `passages` entry with `passage_id`, `source_id`, `locator` and `evidence_type` for each inspected passage; use its ID in the issue row. Use `unreachable_reason` and `alternate_urls` for an unreachable source. The `monitor` purpose takes `monitor: {"scope": "...", "cadence": "..."}`; use `unspecified` for an absent requested cadence. At a stop record `reason`, `unresolved_issue_ids`, `rationale`, `additional_search_value` and `additional_search_cost`; qualitative value and cost comparisons are valid. `completed_rounds` counts synchronized rounds after the initial map; `closed_rounds` in the validation result counts synchronized rounds starting at round 0. The checker validates evidence references; scientific judgments continue to use the inspected source and its economic applicability.
 
-### Initial map and successive rounds
+## Initial map and successive rounds
 
 Round 0 locates the field before following individual studies. Ask where knowledge is published, which institutions and terminology matter, and which research designs or results are foundational. Return four sets, retaining the source of each candidate:
 
@@ -196,7 +196,7 @@ For each successive round:
 
 Stop after synchronization when the evidence settles the issues, when the decision stands across remaining answers, when the marginal value falls below the cost, when access prevents further useful authorized search, or when a deadline/budget is reached. State the actual reason, coverage and open and partial issues; unreachable sources, exhausted budgets and zero-result searches describe search outcomes, and evidence fulfillment requires adopted passages. For `monitor`, report the current round's coverage and record the requested next update as a cadence in the contract. Execute updates on request. Generate explanations after adoption, drawing each settled claim from its determining passages.
 
-### Search events and round comparison
+## Search events and round comparison
 
 Keep `search_events.jsonl` in the research output directory; `landscape.py` owns its validation, append and projection. The existing ranked table is a view of selected, merged bibliographic candidates; the ledger records the full search history. Save each provider response under `raw/` and reference its SHA-256 in the event. Keep the raw response for failed and empty queries as well. Retain every hit within the actual provider response: hits outside the display limit, repeated editions, unrelated results and those with missing metadata. The request's retrieval bounds (source, date, result cap) still delimit the responses that were actually obtained.
 
@@ -255,7 +255,7 @@ python3 skills/econ-literature/scripts/literature_search.py search --query "mini
 
 `round1-known.json` can contain `{"study_ids":["study-a"],"author_ids":["A123"],"term_ids":["term-min-wage"]}`. Supply repeatable `--derived-from EVENT_ID` for dependent searches. An optional `--identities` JSON object maps index keys such as `doi:10.1234/wp.1` or `openalex:W123` to established `{"study_id":"study-a","edition_id":"dp-1"}`; apply the same mapping on each comparable route. Enter reconciled identities with separate IDs for working-paper and journal editions. An absent mapping leaves index identifiers as discovery identifiers and cross-edition identity awaiting verification.
 
-### Resolve a seed and follow its relations
+## Resolve a seed and follow its relations
 
 Use the existing search command's bibliographic records, raw responses and ranking for the seed and subsequent candidates.
 
@@ -299,11 +299,11 @@ For a manual reference or related-material link, use the same journal and preser
 
 Use `links --parent-study-id study-a --input references.json --index-event-id EVENT_ID --publication-date YYYY-MM-DD --output work/lit/<topic>` for a reference-list follow-up to a zero index response (`EVENT_ID` is that recorded zero). For other related material omit the index-event argument and choose its typed relation, such as `policy`, `data`, `implementation` or `law`. The original locator belongs to the parent edition; a separate acquisition receipt records access to the target.
 
-### Official media monitoring
+## Official media monitoring
 
 Use a watchlist to follow publications and institutional revisions for an existing research question. Reuse its `contract.json`, `questions.tsv` and projected `landscape.json`. A feed carries discovery metadata; acquire and inspect originals for passages. Use a Python environment with the RSS/Atom parser (`feedparser`) specified in the existing [equity source requirements](../../econ-data/scripts/requirements-equity.txt); the watchlist reuses that parser. For an environment missing the parser install the existing pin from that file (currently `python -m pip install feedparser==6.0.14`). Feed monitoring uses that parser independently of the other equity libraries.
 
-#### Select and register
+### Select and register
 
 1. Select official field journals, discussion-paper and working-paper series, central bank publications, statistical releases and relevant researchers' publication pages by their ability to change the answer to an issue. For a known field missing a map, establish the initial map using its principal publishers and institutions; for an unfamiliar field, run round 0 before selecting the monitoring sources.
 2. Identify the official URL and the map node(s) behind each proposed subscription. Retain the existing issue IDs, field, language and series. Obtain approval for the sources; write the approved public source pages to the approval file. An `author_id` must reference the map's `researcher_id` field.
@@ -359,7 +359,7 @@ python3 skills/econ-literature/scripts/literature_watch.py pause work/lit/wage-p
 python3 skills/econ-literature/scripts/literature_watch.py resume work/lit/wage-policy SOURCE_ID
 ```
 
-#### Check new publications and revisions
+### Check new publications and revisions
 
 Run on explicit request and supply its `as_of` calendar date explicitly. Each requested check is a separate one-time operation. The date bounds selection from today's retrieved feed; the retrieval timestamp denotes the observed feed version. Keep actual `checked_at` and the requested date in their respective fields.
 
@@ -386,7 +386,7 @@ The check preserves every returned item: exact repeats receive `duplicate` statu
 
 Examine each registered source's result status: `new`, `updated` and `new_and_updated` describe selected items, and `zero` denotes a successful check with zero selected items. Establish publication coverage from publication records; the feed selection counts describe the requested window. Use the returned count (zero for an empty feed, null for a feed absent from the response), latest dated item and last publication date to identify an old latest item or an empty feed. A revision date establishes the revision; a publication date requires publication metadata. Record `failed`, `paused`, `undiscovered` and `unsupported` as their defined states. A failed attempt retains the last successful cursor and previously seen identities, so a later successful attempt compares against the same baseline. Keep dates nondecreasing; several checks on the same calendar date are separate runs.
 
-#### Report and return to the question
+### Report and return to the question
 
 The run writes `watch/<run_id>.json` (all sources and all returned items), `watch/<run_id>.md` (human-readable report), and `watch/<run_id>.leads.tsv` (candidate table). Preserve the result hash, unique run ID, preceding run ID, requested date, actual check time, acquisition receipts and each source's prior/success cursor. The run history is the success-state record; `watch.tsv` projects its cursor. Each check creates a new result and retains the preceding result on the same day. Retrieve raw bytes and attempt history through the L3 owner and retain originals in the existing corpus.
 

@@ -36,10 +36,17 @@ def state_price_bounds(payoffs, prices, claim, tolerance=1e-9):
             or not np.isscalar(tolerance) or not np.isfinite(tolerance) or tolerance <= 0):
         raise ValueError('payoffs, prices, claim and positive tolerance must have compatible finite dimensions')
     positive_columns = np.flatnonzero(np.all(X > 0, axis=0))
-    if not len(positive_columns):
-        raise ValueError('a traded asset must have strictly positive payoff in every state')
-    anchor = positive_columns[0]
-    q_scale = p[anchor] / X[:, anchor].sum()
+    if len(positive_columns):
+        anchor = positive_columns[0]
+        anchor_payoff, anchor_price = X[:, anchor], p[anchor]
+    else:
+        # No single asset pays in every state: anchor the scale on a synthetic portfolio with strictly positive payoff.
+        synthetic = optimize.linprog(p, A_ub=-X, b_ub=-np.ones(X.shape[0]),
+                                     bounds=(None, None), method='highs')
+        if not synthetic.success:
+            raise ValueError('no portfolio of traded assets has strictly positive payoff in every state')
+        anchor_payoff, anchor_price = X @ synthetic.x, float(p @ synthetic.x)
+    q_scale = anchor_price / anchor_payoff.sum()
     if not np.isfinite(q_scale) or q_scale <= 0:
         raise ValueError('the market has no strictly positive state prices')
     price_scale = np.maximum(np.abs(p), np.max(np.abs(X), axis=0)*q_scale)

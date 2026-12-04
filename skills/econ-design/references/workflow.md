@@ -95,6 +95,7 @@ Population and contrast:
 Observation unit and assignment unit:
 Outcome and scale:                    levels, logs, rates, shares, counts
 Identifying variation:
+Identifying equation and restrictions: the adopted result from designs.md, its assumptions, support and economic justification for the proposed target.
 Inference:                            source of randomness, dependence, covariance or resampling; cluster level, count and small-sample rule as applicable
 Method:                               the row matching the target and economic comparison in empirical.md E4
 Package call:                         from the implementation table

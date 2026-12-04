@@ -16,6 +16,8 @@ x_t=E_tx_{t+1}-\sigma^{-1}(i_t-E_t\pi_{t+1}-r_t^n),
 
 を得る。\(x\) は柔軟価格産出からのgap、\(r^n\) は自然実質金利、\(\pi\) はインフレ率である。Calvo価格調整では各期確率 \(1-\theta\) で価格を変更し、\(\kappa\) はその調整率と限界費用の産出反応から導く。
 
+MONETARY-01・02の名目金利、自然実質金利とインフレ率は定常値からの偏差とし、名目金利水準を $i_t^{level}=i^{ss}+i_t$ と定める。
+
 労働を唯一の投入とする線形生産、CRRA消費効用の曲率 $\sigma$、労働不効用 $N^{1+\varphi}/(1+\varphi)$、価格indexation0を置く。実質限界費用の対数gapは $\widehat{mc}=(\sigma+\varphi)x$ となる。価格を変更できる企業の将来限界費用への割引和と、据え置き企業の価格にも重みを付けた価格指数を合わせると、$\kappa=(1-\theta)(1-\beta\theta)(\sigma+\varphi)/\theta$ を得る。
 
 政策則 \(i_t=\phi_\pi\pi_t+\phi_xx_t+\varepsilon_t^m\) とショック過程を加える。\(E_t\) はMACRO-05で定義した合理的期待であり、政策則の下での均衡の条件付き平均である。\(\beta\in(0,1),\sigma>0,\kappa>0,\phi_x=0\) の基本系では \(\phi_\pi>1\) がTaylor principleを満たす。同次系は \(E_tz_{t+1}=Az_t\)、\(z_t=(x_t,\pi_t)'\) と書け、
@@ -32,6 +34,10 @@ A=\begin{pmatrix}
 ## MONETARY-02　政策目的と下限
 
 二次近似の目的を \(E_0\sum_t\beta^t(\pi_t^2+\lambda x_t^2)\) と定める。裁量政策は各時点のPhillips曲線制約の下で当期と予想を扱い、commitmentは将来政策への約束を制約系に課す。価格分散や労働供給の歪みから \(\lambda\) と目的の定義を導く。
+
+厚生の産出目標と柔軟価格産出が一致する設定では $x_t$ を二次損失へ使う。独占・税等の楔で両産出が異なる設定では厚生上の産出目標とPhillips曲線の費用ショックを対応させる。
+
+名目金利水準の下限 $i_{floor}^{level}$ を定常偏差の下限 $\underline i=i_{floor}^{level}-i^{ss}$ に変換する。以下は偏差単位の $i_t\ge\underline i$ を課す。
 
 名目金利下限 \(i_t\ge\underline i\) がある完全予見の有限期間 \(t=0,\ldots,T-1\) では、終端 \(x_T=\pi_T=0\) とし、cost-push shock \(u_t\) が作用する制約を
 \[

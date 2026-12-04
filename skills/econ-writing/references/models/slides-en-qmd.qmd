@@ -71,6 +71,7 @@ SSA benefit records linked to criminal records follow former child SSI recipient
 
 - Compare youth turning 18 just before and just after the cutoff.
 - Birth dates fixed each family's assignment 18 years before the reform.
+- Under continuity of potential outcomes and treatments, exclusion and monotonicity, divide the outcome jump by the jump in the probability of SSI removal through an unfavorable review. The IV estimates measure the effect on youth removed because of the reform.
 
 ```{=latex}
 \vspace{6bp}
@@ -117,6 +118,7 @@ Criminal charges increased by 20\% over 20 years. Charges per person went from 2
 \raggedright
 Annual likelihood of incarceration, ages 18 to 38.
 Incarceration rises 60\% overall and 220\% for women.
+Each pair shows the control mean and the control mean plus the subgroup IV estimate.
 ```
 
 # Mechanism: Income-related charges rise more than work

@@ -1,6 +1,7 @@
 """Continue the store-month DAG from its saved description to the board."""
 
 import argparse
+import io
 from itertools import product
 import json
 from pathlib import Path
@@ -11,7 +12,7 @@ import pandas as pd
 from store_month import POPULATION, UNIT, descriptive_spec, reference
 from exploration import (HANDOFF, PRIORITY, independence_reference, index_components, next_exploration,
                          panel_change, panel_variation, participation, product_change, rate_composition, shares)
-from research_data import describe, write_json
+from research_data import describe, digest, write_json
 
 FIRST, SECOND, LAST = '2020-01', '2020-02', '2020-04'
 RESULT = 'store-month-exploration-v1'
@@ -196,12 +197,24 @@ def board_source(findings):
 """
 
 
+def verified_panel(panel_path, record_path, description_path):
+    """Read the panel only when its bytes match the data record and the description was built from that record."""
+    record_bytes = record_path.read_bytes()
+    panel_bytes = panel_path.read_bytes()
+    if digest(panel_bytes) != json.loads(record_bytes)['table']['sha256']:
+        raise ValueError('The panel differs from the table hash in the data record')
+    description_record = (read(description_path).get('data_construction') or {}).get('record') or {}
+    if description_record.get('sha256') != digest(record_bytes):
+        raise ValueError('The description was built from a different data record')
+    return pd.read_csv(io.BytesIO(panel_bytes), dtype={'store_id': str, 'row_id': str})
+
+
 def run(args):
     sys.path.insert(0, str(args.root / 'harness'))
     from project_board import update
     from research_artifacts import prepare_gallery_items, save_registry
 
-    panel = pd.read_csv(args.panel, dtype={'store_id': str, 'row_id': str})
+    panel = verified_panel(args.panel, args.record, args.description)
     monthly = pd.read_csv(args.monthly).set_index('month')
     base = read(args.description)
     rules = read(args.rules)

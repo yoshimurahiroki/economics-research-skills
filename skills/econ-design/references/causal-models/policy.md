@@ -5,6 +5,7 @@ Use to learn and evaluate a treatment-assignment rule: policy value on an indepe
 - Select `design="policy_learning"` and `target.kind="policy_value"`; the same target with `design="auto"` and randomized or selection-on-observables assignment reaches this owner.
 - A policy value is the expected potential outcome under the declared action rule on its evaluation population.
 - The mean of a fitted CATE surface retains its separate effect target.
+- The holdout value compares rules under the adopted outcome environment. For a change in program scale, solve the induced supply, prices, congestion and spillovers when they change potential outcomes; add real implementation costs in the welfare calculation.
 - The original `options={"treatment":"d","propensity":"p","partition":"split","seed":512}` fits binary `econml.policy.DRPolicyTree` on the training partition and uses the independent evaluation partition for the IPW gain over assigning everyone to control, with HC1 inference.
 
 - The extension requires `options.treatment`, `partition`, `seed` and `policy`.
@@ -73,6 +74,7 @@ Use to learn and evaluate a treatment-assignment rule: policy value on an indepe
 - Paired gains and weighted/clustered means use native `statsmodels.WLS` with an intercept.
 - HC1 multiplies centered weighted-score cross-products by `n/(n-1)`.
 - Cluster covariance first sums contributions within each cluster, multiplies by `G/(G-1)`, and uses a Student t reference with `G-1` degrees of freedom.
+- Cluster-based reference distributions require enough effective independent assignment or sampling clusters with dispersed score contributions. Record the treated and comparison cluster counts when applicable and use a reference procedure justified by the actual assignment and dependence structure.
 - The joint covariance retains the policy/baseline dependence.
 - Weights describe represented people; counts retain observed persons.
 

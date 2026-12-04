@@ -621,15 +621,23 @@ def solve_dolo(spec, base_dir):
 
 
 MODELS = ('stochastic_rbc', 'hank_one_asset', 'dolo_yaml')
+# options.algorithm per model: the RBC default is its native solver; its Dolo time-iteration dispatch is the documented compatibility path.
+ALGORITHMS = {'stochastic_rbc': (None, 'dolo_time_iteration'), 'hank_one_asset': (None,), 'dolo_yaml': (None, 'dolo_time_iteration')}
 
 
 def solve(spec, base_dir=Path.cwd()):
     model = spec.get('model')
     if model not in MODELS:
         raise ValueError(f'unknown model {model!r}; model must be one of ' + ', '.join(MODELS))
+    options = spec.get('options') or {}
+    if not isinstance(options, dict):
+        raise ValueError('options must be an object')
+    algorithm = options.get('algorithm')
+    if algorithm not in ALGORITHMS[model]:
+        raise ValueError(f'{model} accepts options.algorithm in {sorted(a for a in ALGORITHMS[model] if a)} or none; got {algorithm!r}')
     if model == 'hank_one_asset':
         return solve_hank(spec, base_dir)
-    if model == 'dolo_yaml' or spec.get('options', {}).get('algorithm') == 'dolo_time_iteration':
+    if model == 'dolo_yaml' or algorithm == 'dolo_time_iteration':
         return solve_dolo(spec, base_dir)
     p = spec['parameters']
     alpha, beta, delta = (float(p[k]) for k in ('alpha', 'beta', 'delta'))

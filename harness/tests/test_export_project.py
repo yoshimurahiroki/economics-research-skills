@@ -8,6 +8,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
+from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
@@ -32,6 +35,51 @@ class Manifests(unittest.TestCase):
             manifest = json.loads(data)
             for field in ('name', 'version', 'description'):
                 self.assertEqual(manifest[field], identity[field])
+
+
+class BinaryResources(unittest.TestCase):
+    WORKBOOK = 'skills/econ-data/templates/intake/municipal-sales.xlsx'
+
+    def test_flat_and_deployed_exports_keep_binary_resources_as_bytes(self):
+        source = (ROOT / self.WORKBOOK).read_bytes()
+        with self.assertRaises(UnicodeDecodeError):
+            source.decode('utf-8')
+        with tempfile.TemporaryDirectory() as directory:
+            for output_format, name in (('flat', 'MUNICIPAL_SALES.xlsx'),
+                                        ('deployed', '.agents/skills/econ-data/templates/intake/municipal-sales.xlsx')):
+                target = Path(directory) / output_format
+                count = export_project.export(target, task='econ-data', references=['data-intake'],
+                                              output_format=output_format)
+                self.assertEqual((target / name).read_bytes(), source, output_format)
+                self.assertEqual(count, sum(1 for path in target.rglob('*') if path.is_file()), output_format)
+
+
+class CheckRunsTheDistributionOnce(unittest.TestCase):
+    def check(self, changed, stop=False):
+        calls = []
+        def prepare(root, check=False):
+            calls.append(check)
+            return changed
+        out = StringIO()
+        with patch.object(export_project, '_prepare_distribution', prepare), \
+                patch('sync_common_core.repository', return_value=(ROOT, ROOT, 'rev')), \
+                patch.object(export_project, 'load_routes',
+                             side_effect=ValueError('stop after the distribution check') if stop else export_project.load_routes), \
+                patch.object(sys, 'argv', ['export_project.py', '--check']), redirect_stdout(out):
+            try:
+                export_project.main()
+                code = 0
+            except SystemExit as exit:
+                code = exit.code
+        return calls, code, out.getvalue()
+
+    def test_changed_files_print_once_and_exit_one(self):
+        calls, code, out = self.check(['skills/a.md', 'skills/b.md'])
+        self.assertEqual((calls, code, out), ([True], 1, 'skills/a.md\nskills/b.md\n'))
+
+    def test_a_clean_distribution_is_checked_once_before_the_build(self):
+        calls, code, _ = self.check([], stop=True)
+        self.assertEqual((calls, code), ([True], 2))
 
 
 class CheckBuildsThePlugin(unittest.TestCase):

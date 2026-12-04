@@ -19,7 +19,7 @@ import genre_structures as genres
 import slop
 
 
-NUMBER = re.compile(r'[+\-−]?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?(?:[ \t]*[%‰])?')
+NUMBER = re.compile(r'[+\-−]?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?(?:[eE][+\-−]?[0-9]+)?(?:[ \t]*[%‰])?')
 MARKER = re.compile(r'<!--[ \t]*c:([A-Za-z0-9][A-Za-z0-9_.:-]*)[ \t]*-->')
 MULTI_MARKER = re.compile(r'<!--[ \t]*c:([^\n]*?)[ \t]*-->')
 PNG_NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]*\.png\Z')
@@ -923,7 +923,7 @@ def writer_prompt(record, ordered):
         verdict_instruction = (
             'Give each verdict subtype its own sentence in gap, design, consequence, status order. '
             'The gap names the prior study with its year and the question it left open. The design says why this '
-            'paper’s variation or data answer that question credibly. The consequence states what economists or '
+            'paper’s variation and data, or its model, method and proofs, answer that question, as the slot asks. The consequence states what economists or '
             'policy makers can now conclude, in words free of any estimate. The status names the venue and gives '
             'the reason for the publication status. '
             if status else
@@ -1129,14 +1129,6 @@ def framework_unit_blocks(record, layout, rows, accepted):
                 paragraph.append((key, text))
     flush()
     return blocks
-
-
-def framework_sections(record, layout, ordered, accepted):
-    """Semantic slot blocks for callers inspecting a record's tables and figures."""
-    slots = defaultdict(list)
-    for slot, claim in ordered:
-        slots[slot].append((slot, claim))
-    return {slot: framework_unit_blocks(record, layout, rows, accepted) for slot, rows in slots.items()}
 
 
 def markdown_block(kind, text, *fields):
@@ -2152,9 +2144,26 @@ def check_figure_files(record, directory):
             if claim['type'] != 'figure':
                 continue
             path = directory / claim['figure']['file']
-            with path.open('rb') as stream:
-                if stream.read(16) != b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR':
-                    raise ValueError(f'{path}: expected a PNG crop from the paper')
+            if not png_complete(path.read_bytes()):
+                raise ValueError(f'{path}: expected a PNG crop from the paper')
+
+
+def png_complete(data):
+    """A PNG signature, IHDR first, every chunk's CRC intact and IEND last."""
+    import zlib
+    if data[:16] != b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR':
+        return False
+    offset = 8
+    while offset + 12 <= len(data):
+        length = int.from_bytes(data[offset:offset + 4], 'big')
+        kind, body = data[offset + 4:offset + 8], data[offset + 8:offset + 8 + length]
+        crc = data[offset + 8 + length:offset + 12 + length]
+        if len(body) != length or len(crc) != 4 or zlib.crc32(kind + body) != int.from_bytes(crc, 'big'):
+            return False
+        offset += 12 + length
+        if kind == b'IEND':
+            return offset == len(data)
+    return False
 
 
 def publish(record, draft, draft_path, output, output_format=None):

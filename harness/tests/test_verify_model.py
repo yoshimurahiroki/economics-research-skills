@@ -40,6 +40,12 @@ class VerifyModelScope(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("No regular local optimum", result.stderr)
 
+    def test_constraint_domain_drops_interior_branch_with_complex_comparison(self):
+        result = run('{"objective": "-(x-a)**2", "choices": {"x": "real"}, "parameters": {"a": "positive"}, "constraints": ["log(-x) >= 0"], "outcomes": {"x": "x"}, "comparative_statics": [{"outcome": "x", "parameter": "a"}]}')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("d x*/d a = 0; sign region [0 everywhere]", result.stdout)
+        self.assertIn("binding log(-x)=0", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

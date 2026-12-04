@@ -172,6 +172,24 @@ def solve_hark(spec):
         'provenance': {'python': sys.version.split()[0], 'numpy': np.__version__, 'HARK': version('econ-ark')}}
 
 
+def terminal_condition_diagnostics(alive, saving, horizon, solver, settings):
+    """Final-period survivor count, maximum absolute saving and terminal consumption error (0 with no survivors)."""
+    final_alive = alive['period'].to_numpy() == horizon-2
+    count = int(final_alive.sum())
+    terminal_saving = saving[final_alive]
+    max_saving = float(np.max(np.abs(terminal_saving))) if count else 0.
+    error = max_saving
+    if solver == 'grid_search':
+        grid = np.asarray(settings['consumption_grid'])
+        wealth = alive['wealth'].to_numpy()[final_alive]
+        indices = np.searchsorted(grid, wealth + 1e-12, side='right')-1
+        if np.any(indices < 0):
+            raise ArithmeticError('final resources are below the declared consumption grid')
+        chosen = alive['consumption'].to_numpy()[final_alive]
+        error = float(np.max(np.abs(chosen-grid[indices]))) if count else 0.
+    return count, max_saving, error
+
+
 def lifecycle_run(spec, base_dir=Path.cwd()):
     """Construct an official pylcm model, save its solution, and replay policies."""
     import jax
@@ -465,21 +483,14 @@ def lifecycle_run(spec, base_dir=Path.cwd()):
                 expected = (1+scenario_spec['parameters']['interest_rate'])*saving+income
                 residuals = (next_wealth-expected)[linked].tolist()
                 residual = max(map(abs, residuals), default=0.)
-                final_alive = alive['period'].to_numpy() == horizon-2
-                terminal_saving = saving[final_alive]
-                terminal_consumption_error = float(np.max(np.abs(terminal_saving)))
-                if spec['solver'] == 'grid_search':
-                    grid = np.asarray(settings['consumption_grid'])
-                    wealth = alive['wealth'].to_numpy()[final_alive]
-                    indices = np.searchsorted(grid, wealth + 1e-12, side='right')-1
-                    if np.any(indices < 0):
-                        raise ArithmeticError('final resources are below the declared consumption grid')
-                    chosen = alive['consumption'].to_numpy()[final_alive]
-                    terminal_consumption_error = float(np.max(np.abs(chosen-grid[indices])))
+                final_alive_count, max_final_saving, terminal_consumption_error = terminal_condition_diagnostics(
+                    alive, saving, horizon, spec['solver'], settings)
+                minimum_saving = float(saving.min()) if len(saving) else 0.
                 outcome['diagnostics'] = {'max_wealth_transition_residual': residual,
-                    'minimum_savings': float(saving.min()), 'max_final_alive_savings': float(np.max(np.abs(terminal_saving))),
+                    'minimum_savings': minimum_saving, 'final_alive_count': final_alive_count,
+                    'max_final_alive_savings': max_final_saving,
                     'max_terminal_consumption_optimality_residual': terminal_consumption_error}
-                if residual > 1e-9 or saving.min() < -1e-9 or terminal_consumption_error > 1e-9:
+                if residual > 1e-9 or minimum_saving < -1e-9 or terminal_consumption_error > 1e-9:
                     raise ArithmeticError('the simulated retirement path violates its wealth transition, borrowing bound or terminal condition')
             actions.append('simulate')
             native_calls.append({'scenario': scenario_name, 'function': 'lcm.Model.simulate', 'solution': str(solution_path),

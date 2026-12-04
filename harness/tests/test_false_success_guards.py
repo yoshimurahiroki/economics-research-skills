@@ -7,6 +7,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'skills/econ-data/scripts'))
@@ -116,6 +119,17 @@ class DsgeModelSelection(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'unknown model'):
                 dsge.solve(spec)
 
+    def test_algorithm_is_validated_per_model_before_solving(self):
+        for model, algorithm in (('stochastic_rbc', 'nonexistent'), ('hank_one_asset', 'dolo_time_iteration'),
+                                 ('dolo_yaml', 'nonexistent')):
+            with self.subTest(model=model, algorithm=algorithm):
+                with self.assertRaisesRegex(ValueError, 'options.algorithm'):
+                    dsge.solve({'model': model, 'options': {'algorithm': algorithm}})
+        # The documented RBC + dolo_time_iteration path passes validation and reaches the Dolo solver.
+        with patch.object(dsge, 'solve_dolo', return_value='dolo') as solver:
+            self.assertEqual(dsge.solve({'model': 'stochastic_rbc', 'options': {'algorithm': 'dolo_time_iteration'}}), 'dolo')
+            solver.assert_called_once()
+
     def test_cli_exits_nonzero_with_reason(self):
         with tempfile.TemporaryDirectory() as directory:
             spec = Path(directory) / 'spec.json'
@@ -202,6 +216,27 @@ class OlgJacobianMethod(unittest.TestCase):
             self.assertNotIn('analytic_max_abs_error', result['sequence_space_jacobian'])
             self.assertNotIn('sequence_jacobian', result['provenance'])
             self.assertEqual(len(result['sequence_space_jacobian']['output_to_log_productivity']), 4)
+
+
+class TerminalConditionDiagnostics(unittest.TestCase):
+    def frame(self, periods):
+        import pandas as pd
+        return pd.DataFrame({'period': periods, 'wealth': [2.] * len(periods), 'consumption': [2.] * len(periods)})
+
+    def test_no_final_period_survivor_gives_zero_errors(self):
+        for solver in ('grid_search', 'other'):
+            alive = self.frame([0, 1])
+            result = macro.terminal_condition_diagnostics(alive, np.array([.5, .5]), 4, solver,
+                                                          {'consumption_grid': [0., 1., 2.]})
+            self.assertEqual(result, (0, 0., 0.))
+
+    def test_final_period_survivors_are_measured(self):
+        alive = self.frame([0, 2, 2])
+        result = macro.terminal_condition_diagnostics(alive, np.array([.5, .25, -.5]), 4, 'other', {})
+        self.assertEqual(result, (2, .5, .5))
+        grid = macro.terminal_condition_diagnostics(alive, np.array([.5, .25, -.5]), 4, 'grid_search',
+                                                    {'consumption_grid': [0., 1., 2.]})
+        self.assertEqual(grid, (2, .5, 0.))
 
 
 if __name__ == '__main__':

@@ -51,14 +51,15 @@ Lead with the economic question and the comparison that tests the competing pred
 
 1. **Question and hypotheses.** The question (worksheet section 2) and the hypotheses as the predictions of the competing mechanisms (section 3), each with the sign or pattern that would support it.
 2. **Design.** Assignment or source of variation, the comparison group and the estimand (section 4); the method card for the chosen method ([which method](../../econ-design/references/causal-models.md#which-method)).
-3. **Population and sample.** Eligibility, unit, period, sample size, exclusion rules written before the data, and the handling of attrition.
-4. **Outcomes.** The primary outcome with its definition and unit; secondary outcomes as a declared family.
-5. **Specification.** The headline specification, its determining comparison and conditions for adoption, and the ladder rungs ([empirical procedure](../../econ-data/references/empirical.md), steps E4 and E5), with covariates and fixed effects listed.
-6. **Inference.** Cluster level, the few-cluster rule, the multiple-testing family and procedure, and the interval reported.
-7. **Requested precision plan.** Use the numerical test threshold and target power supplied by the user. Report the computed quantity for that plan.
-8. **Heterogeneity.** The subgroups declared in advance, each with the mechanism that predicts it.
-9. **Decision rule.** The action taken for each range of the primary estimate.
-10. **Deviations.** Changes after data arrive follow the classes of [step E6b](../../econ-data/references/empirical.md#step-e6b-specification-changes-after-the-first-result) and are reported with their number and reason.
+3. For randomized designs specify assignment unit and probabilities by stratum, treatment receipt and the interference restrictions. Define the ITT contrast from assignment; for a receipt effect give the IV identifying restrictions and complier population.
+4. **Population and sample.** Eligibility, unit, period, sample size, exclusion rules written before the data, and the handling of attrition.
+5. **Outcomes.** The primary outcome with its definition and unit; secondary outcomes as a declared family.
+6. **Specification.** The headline specification, its determining comparison and conditions for adoption, and the ladder rungs ([empirical procedure](../../econ-data/references/empirical.md), steps E4 and E5), with covariates and fixed effects listed.
+7. **Inference.** Cluster level, the few-cluster rule, the multiple-testing family and procedure, and the interval reported.
+8. **Requested precision plan.** Use the supplied test size, target power and economic decision threshold, with justified variance, assignment shares, sample size or target effect, clustering and compliance inputs for the adopted design. For independent equal-variance two-arm observations with treatment share p, MDE≈(z_(1−α/2)+z_power)σ/sqrt(Np(1−p)).
+9. **Heterogeneity.** The subgroups declared in advance, each with the mechanism that predicts it.
+10. **Decision rule.** The action taken for each range of the primary estimate.
+11. **Deviations.** Changes after data arrive follow the classes of [step E6b](../../econ-data/references/empirical.md#step-e6b-specification-changes-after-the-first-result) and are reported with their number and reason.
 
 ### B3. Values the user sets
 
@@ -81,7 +82,7 @@ Use [REPORT](../../../runtime/REPORT.md) for an execution report with operations
 For a referee response, preserve comment numbering and the link between the comment, answer and revised manuscript. For example:
 
 - **Comment 2:** “Does the instrument identify an effect for the whole sample?”
-- **Response:** The instrument identifies the local average treatment effect for compliers, the units whose treatment status moves with the instrument and so enter the first stage. The revised text describes this population.
+- **Response:** In this binary-instrument, binary-treatment design, independence, exclusion, relevance and monotone receipt identify the Wald ratio as the average effect for compliers. The revised text defines that population and the identifying conditions.
 - **Change and evidence:** Cite the revised identification paragraph and the saved estimation result. A new admitted result replaces the estimate and its standard error.
 
 In a referee report, the referee recommends publication or revision; the editor decides. In the author's reply, retain the estimate's magnitude and precision when responding to a requested tone. Preserve the identification scope, standard errors and intervals when condensing the message.

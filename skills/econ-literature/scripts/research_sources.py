@@ -517,6 +517,25 @@ def crossref_message(payload):
     return payload["message"]
 
 
+def csl_issued_date(entry):
+    """Return the CSL issued date as an ISO string that keeps its year, month or day precision, or None when absent."""
+    record = entry.get('issued')
+    if record is None:
+        return None
+    parts = record.get('date-parts') if isinstance(record, dict) else None
+    if not parts:
+        return None
+    if not isinstance(parts, list) or not isinstance(parts[0], list):
+        raise ValueError('CSL issued date-parts must be a list of lists')
+    values = parts[0]
+    if not values or values == [None]:
+        return None
+    if not 1 <= len(values) <= 3 or any(type(value) is not int for value in values):
+        raise ValueError('CSL issued date-parts must be 1 to 3 integers')
+    datetime(*(values + [1] * (3 - len(values))))
+    return '-'.join(str(value).zfill(4 if i == 0 else 2) for i, value in enumerate(values))
+
+
 def crossref_work(item, response):
     if (not isinstance(item, dict) or not isinstance(item.get("title"), list)
             or any(not isinstance(title, str) for title in item["title"])
@@ -2297,8 +2316,11 @@ def main(argv=None):
                                                     ('volume', 'volume'), ('issue', 'issue'), ('type', 'type'), ('URL', 'url')):
                                 if entry.get(source_key): fields[key] = entry[source_key]
                             if isinstance(entry.get('abstract'), str): fields['abstract'] = text_from_markup(entry['abstract'])
-                            issued = entry.get('issued', {}).get('date-parts', []) if isinstance(entry.get('issued', {}), dict) else []
-                            if issued and isinstance(issued[0], list) and issued[0]: fields['year'] = issued[0][0]
+                            issued = csl_issued_date(entry)
+                            if issued:
+                                fields['year'] = int(issued[:4])
+                                fields['publication_dates'] = {**document.get('metadata', {}).get('publication_dates', {}),
+                                                               'issued': issued}
                             document['metadata'] = {**document.get('metadata', {}), **fields}
                 result = research_search.corpus(owner, specification, args.output, reuse, as_of=args.as_of)
         elif args.command == "literature":

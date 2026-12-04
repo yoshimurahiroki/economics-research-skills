@@ -35,9 +35,20 @@ NUMBER = re.compile(r'(?<![\w.])[−+-]?\$?\d[\d,]*(?:\.\d+)?(?:\s?percent|%)?(?
 
 
 def paragraphs(text):
-    block, start, in_math = [], None, False
+    block, start, in_math, fence = [], None, False, None
     for no, line in enumerate(text.splitlines(), 1):
         stripped = line.strip()
+        marker = re.match(r'(`{3,}|~{3,})', stripped)
+        if fence or marker:
+            # Fenced code is not a paragraph; the fence closes with the same character, at least as long.
+            if fence is None:
+                fence = marker[1]
+                if block:
+                    yield start, ' '.join(block)
+                    block = []
+            elif marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and stripped == marker[1]:
+                fence = None
+            continue
         if stripped.startswith('$$'):
             in_math = not (in_math or stripped.count('$$') >= 2 and len(stripped) > 2)
             if block:

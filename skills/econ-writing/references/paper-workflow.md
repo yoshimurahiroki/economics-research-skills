@@ -97,9 +97,9 @@ interpretations from the current worksheet and saved results.
 | Design | What the section establishes |
 | --- | --- |
 | RCT or encouragement | assigned offer, assignment unit, eligibility; delivered treatment; assignment effect; receipt effect through the first stage |
-| DiD and event study | intervention, comparison group; group-time effects, reference period, aggregation; the population each aggregate describes |
-| IV | instrument's institutional source, the choice it moves, first stage and reduced form, complier population |
-| RD | running variable, cutoff, rule, local population; fuzzy jumps |
+| DiD and event study | intervention, comparison group; parallel trends in untreated potential outcomes and timing of anticipation; group-time effects, reference period, aggregation; the population each aggregate describes |
+| IV | instrument's institutional source, the choice it moves, independence, exclusion and relevance; first stage and reduced form; monotonicity and the complier population for LATE |
+| RD | running variable, cutoff, rule, local population; continuity of potential outcome means or the adopted local randomization conditions; for fuzzy RD, continuity of potential treatment and augmented potential outcome means or local randomization, nonzero first stage, exclusion and monotonicity for local complier effects, and the ratio of outcome and treatment jumps |
 | Synthetic control | treated units, donor pool, fitting period, weights |
 | Shift-share | shares and their reference period, shocks, exposure |
 | Bunching | choice, incentive change, threshold; excess mass and the counterfactual density; the elasticity under the optimization model |
@@ -402,7 +402,7 @@ The saved statistic measures the difference between two probabilities.
 {
   "paragraph_id": "p1",
   "text": "The IV estimate is −0.12 for compliers in 2018–2020.",
-  "predecessor_text": "Assume the instrument is independent of potential outcomes and monotone in treatment.",
+  "predecessor_text": "Assume a binary instrument with both values occurring, independent of potential outcomes and potential treatments. It affects outcomes only through treatment, increases the probability of treatment, and weakly increases each unit's treatment status.",
   "relation": "inference",
   "roles": ["estimate"],
   "importance": "core",

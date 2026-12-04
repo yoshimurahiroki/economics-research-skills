@@ -201,7 +201,7 @@ def _normalize_claim(text):
 
 
 def _ids(value):
-    return isinstance(value, list) and all(_text(item) for item in value)
+    return isinstance(value, list) and all(_text(item) for item in value) and len(value) == len(set(value))
 
 
 def _consuming_dependencies(graph):
@@ -562,13 +562,15 @@ def validate_argument(graph, sources=None):
                 if not _reference(ref, catalog) or ref['source_id'] not in source_ids:
                     issue('source_correspondence', [nid], 'Source range, quote or hash differs from the original', 'Restore the exact source range and review this proposition')
             for quantity in row.get('quantities', []):
-                if not isinstance(quantity, dict) or any(k not in quantity for k in ('value', 'unit', 'period', 'denominator', 'comparison', 'source_ref')):
+                if (not isinstance(quantity, dict) or any(k not in quantity for k in ('value', 'unit', 'period', 'denominator', 'comparison', 'source_ref'))
+                        or any(not _text(quantity[k]) for k in ('unit', 'period', 'denominator', 'comparison'))
+                        or isinstance(quantity['value'], bool) or not isinstance(quantity['value'], (str, int, float))):
                     issue('quantity', [nid], 'Quantity lacks its measurement and evidence fields', 'Bind the value, unit, period, denominator and comparison')
                     continue
                 ref = quantity['source_ref']
                 value = str(quantity['value'])
                 if (not _reference(ref, catalog) or ref.get('source_id') not in source_ids
-                        or re.search(r'(?<![\d.\-−])' + re.escape(value) + r'(?![\d.])', ref.get('quote', '')) is None):
+                        or re.search(r'(?<![\d.\-−])' + re.escape(value) + r'(?!\d|\.\d)', ref.get('quote', '')) is None):
                     issue('quantity', [nid], 'Quantity differs from its original source span', 'Use the saved source value')
                 for key in ('unit', 'period', 'denominator', 'comparison'):
                     if row.get('scope', {}).get(key) not in (None, quantity[key]):

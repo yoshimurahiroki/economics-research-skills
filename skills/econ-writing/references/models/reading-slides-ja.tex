@@ -136,6 +136,8 @@
     \item $i$ は受給者、$Y_i$ は帰結、$D_i$ は誕生日が境界より後で、再審査の対象となる割当て。
     \item $B_i$ は生年月日、$f$ はその関数、$X_i$ は属性。
     \item $\alpha$ は切片、$\beta$ は割当ての効果、$\gamma$ は属性の係数、$\varepsilon_i$ は誤差項。
+    \item $T_i$ は18歳時の再審査で不適格とされたこと（SSI打ち切り）を表す。境界でその確率が36\%ポイント上がる。
+    \item $\Delta_T$ は境界での打ち切り率の変化幅。潜在帰結と潜在処置の連続性，除外制約，単調性の下で $\beta/\Delta_T$ は改革によって打ち切られた若者の局所平均処置効果を識別する。
   \end{itemize}
 \end{frame}
 
@@ -143,6 +145,8 @@
 % ers-slot {"slot":"results","primary_message_id":"results","message_role":"estimate","exhibit_ids":["crime_outcomes"],"quantities":[{"id":"charges_increase","role":"main"},{"id":"incarceration_increase","role":"main"}],"supporting_slots":["summary"],"title_kind":"result"}
   \vspace{20bp}
   \erstiles{+20\%}{刑事訴追\\1997–2017年}{+60\%}{所得目的の\\訴追}{+60\%}{年間の\\収監確率}
+
+  表示した増加率はIV推定値を対照群平均で割った値である。
 \end{frame}
 
 \begin{frame}{所得目的の訴追は安定就労以上に増える}

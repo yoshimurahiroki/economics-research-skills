@@ -22,6 +22,7 @@ import unicodedata
 from urllib.parse import urlencode, urljoin, urlsplit, quote
 
 MISSING_VALUES = ('', '.', 'NA', ':')
+MISSING_GROUP_LABEL = '（群欠損）'  # display label only; rows are matched through a missing mask
 
 
 def source_module():
@@ -433,22 +434,59 @@ def acquire(spec, directory):
         series, filters = spec['series'], spec.get('filters') or {}
         require(isinstance(series, str) and re.fullmatch(r'\d{10}', series), 'e-Stat statsDataId has ten digits')
         require(isinstance(filters, dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in filters.items()), 'e-Stat filters are string parameters')
-        url = 'https://api.e-stat.go.jp/rest/3.0/app/json/getStatsData?' + urlencode({'statsDataId': series, 'lang': 'J', **filters})
-        payload, response = sources.get_json(url, directory / 'original', 'estat.json', estat_app_id=app_id)
-        responses.append(response)
-        root = (payload or {}).get('GET_STATS_DATA', {})
-        require(str(root.get('RESULT', {}).get('STATUS')) in ('0', '1'), 'e-Stat error: ' + str(root.get('RESULT', {}).get('ERROR_MSG')))
-        data = root.get('STATISTICAL_DATA', {})
-        values = data.get('DATA_INF', {}).get('VALUE', [])
-        values = values if isinstance(values, list) else [values]
+        require('startPosition' not in filters, 'e-Stat paging uses startPosition; omit it from filters')
+        period_years = None
+        if spec.get('start') is not None or spec.get('end') is not None:
+            bounds = [str(spec.get(k)) for k in ('start', 'end')]
+            require(all(re.fullmatch(r'\d{4}', b) for b in bounds) and bounds[0] <= bounds[1],
+                    'e-Stat start and end are ordered four-digit years')
+            period_years = (int(bounds[0]), int(bounds[1]))
+        # Follow RESULT_INF.NEXT_KEY through startPosition until the table is complete, then check the cell count.
+        values, data, total, start_position, page = [], None, None, None, 1
+        while True:
+            query = {'statsDataId': series, 'lang': 'J', **filters, **({'startPosition': start_position} if start_position else {})}
+            url = 'https://api.e-stat.go.jp/rest/3.0/app/json/getStatsData?' + urlencode(query)
+            payload, response = sources.get_json(url, directory / 'original', 'estat.json' if page == 1 else f'estat-p{page}.json',
+                                                 estat_app_id=app_id)
+            responses.append(response)
+            root = (payload or {}).get('GET_STATS_DATA', {})
+            require(str(root.get('RESULT', {}).get('STATUS')) in ('0', '1'), 'e-Stat error: ' + str(root.get('RESULT', {}).get('ERROR_MSG')))
+            page_data = root.get('STATISTICAL_DATA', {})
+            data = page_data if data is None else data
+            page_values = page_data.get('DATA_INF', {}).get('VALUE', [])
+            page_values = page_values if isinstance(page_values, list) else [page_values]
+            info = page_data.get('RESULT_INF') or root.get('RESULT_INF') or {}
+            if page == 1:
+                total = info.get('TOTAL_NUMBER')
+            if info.get('FROM_NUMBER') is not None:
+                require(int(info['FROM_NUMBER']) == len(values) + 1, 'e-Stat page does not continue from the cells already retrieved')
+            values += page_values
+            next_key = info.get('NEXT_KEY')
+            if next_key in (None, ''):
+                break
+            require(int(next_key) > (start_position or 1) and (total is None or int(next_key) <= int(total)),
+                    'e-Stat NEXT_KEY does not advance within TOTAL_NUMBER')
+            start_position, page = int(next_key), page + 1
+        if values or total is not None:
+            require(total is not None and int(total) == len(values),
+                    f'e-Stat returned {len(values)} cells but TOTAL_NUMBER is {total}; the table is incomplete')
+        pagination = {'pages': page, 'total_number': None if total is None else int(total)}
+        outside = 0
         for cell in values:
             period = cell.get('@time', '')
+            if period_years is not None:
+                code = re.fullmatch(r'(\d{4})\d{6}', period)
+                require(code, f'e-Stat time code {period!r} is not a calendar code; select cells with cdTime in filters and omit start and end')
+                if not period_years[0] <= int(code.group(1)) <= period_years[1]:
+                    outside += 1
+                    continue
             dims = {k[1:]: v for k, v in cell.items() if k.startswith('@') and k not in ('@time', '@unit')}
             raw_value = cell.get('$')
             missing = raw_value in (None, '', '-', '…', '***', 'x', 'X')
             observations.append({'entity': '|'.join(f'{k}={v}' for k, v in sorted(dims.items())) or series, 'period': period,
                                  'value': None if missing else numeric(raw_value), 'status': raw_value if missing else '',
                                  'unit': cell.get('@unit') or spec['unit']})
+        pagination['cells_outside_period'] = outside
         definitions = {'statsDataId': series, 'table': data.get('TABLE_INF'), 'class': data.get('CLASS_INF'),
                        'metadata': 'https://www.e-stat.go.jp/dbview?sid=' + series}
         conditions = 'https://www.e-stat.go.jp/terms-of-use'
@@ -2489,8 +2527,18 @@ def describe_numeric(job, selected_rows):
     computed = {'rows': [], 'trends': {}, 'distributions': {}, 'engine': engine}
     weights = (numeric_column(selected_rows[job['weights']['column']]) if weighted
                else np.ones(len(selected_rows)))
-    labels = (selected_rows[job['group_column']].replace('', '（群欠損）').to_numpy(dtype=object)
-              if job['grouped'] else None)
+    group_values = group_missing = None
+    if job['grouped']:
+        raw_group = selected_rows[job['group_column']].astype(object).where(selected_rows[job['group_column']].notna(), '')
+        group_values = raw_group.to_numpy(dtype=object)
+        group_missing = raw_group.eq('').to_numpy(dtype=bool)
+    missing_label = job.get('missing_group_label')
+    slots = [(None, np.ones(len(selected_rows), dtype=bool))]
+    if job['grouped']:
+        levels = job['groups'][:-1] if missing_label is not None else job['groups']
+        slots += [(level, ~group_missing & (group_values == level)) for level in levels]
+        if missing_label is not None:
+            slots.append((missing_label, group_missing))
 
     def in_period(period):
         return (selected_rows[job['period_column']] == period).to_numpy(dtype=bool)
@@ -2510,7 +2558,16 @@ def describe_numeric(job, selected_rows):
             usable = ~np.isnan(values) & ~np.isnan(frequency) & (frequency > 0)
             order = np.argsort(values[usable], kind='stable')
             x = values[usable][order]
-            w = frequency[usable][order].astype(np.int64)
+            weight_float = frequency[usable][order]
+            limit = 2 ** 63 - 1
+            require(bool(np.isfinite(weight_float).all() and (weight_float % 1 == 0).all()),
+                    'Frequency weights must be finite integer counts')
+            require(not len(weight_float) or float(weight_float.max()) < 2.0 ** 63,
+                    'Frequency weights must fit in int64')
+            w = weight_float.astype(np.int64)
+            # The float sum bounds the exact total except near the limit, where the exact Python-integer sum decides.
+            require(float(weight_float.sum()) < 2.0 ** 62 or sum(w.tolist()) <= limit,
+                    'Cumulative frequency total must fit in int64')
             counts = np.cumsum(w, dtype=np.int64)
             total = int(counts[-1]) if len(x) else 0
 
@@ -2536,8 +2593,7 @@ def describe_numeric(job, selected_rows):
                       'n_entities': int(selected_rows[job['entity_column']][selection][usable].nunique()) if job['has_entity'] else None}
             return result, x, w, quantile
 
-        for group in [None, *(job['groups'] if job['grouped'] else [])]:
-            in_group = np.ones(len(selected_rows), dtype=bool) if group is None else (labels == group)
+        for group, in_group in slots:
             metadata = {'variable': name, 'group': '全体' if group is None else group,
                         'group_role': 'full' if group is None else 'group'}
             measures_all, x, w, quantile = measures(in_group)
@@ -2717,10 +2773,14 @@ def describe(spec, root, directory, rscript=None):
     if group:
         require(set(group) == {'column', 'levels', 'missing'} and group['column'] in fields and group['missing'] in ('include', 'exclude') and isinstance(group['levels'], list) and group['levels'], 'Group requires column, levels and missing policy')
         groups = [str(value) for value in group['levels']]
-        require(len(groups) == len(set(groups)), 'Group levels must be distinct')
+        require(len(groups) == len(set(groups)) and all(groups), 'Group levels must be distinct and nonempty')
+        raw_group = rows[group['column']]
+        keep = raw_group.isin(groups)
         if group['missing'] == 'include':
-            groups.append('（群欠損）')
-        rows = rows[rows[group['column']].replace('', '（群欠損）').isin(groups)]
+            require(MISSING_GROUP_LABEL not in groups, 'A group level equals the display label of missing groups; use missing=exclude or rename the level')
+            groups.append(MISSING_GROUP_LABEL)
+            keep = keep | raw_group.astype(object).where(raw_group.notna(), '').eq('')
+        rows = rows[keep]
     else:
         groups = ['全体']
     flow.append(sample_count('groups', rows))
@@ -2848,7 +2908,8 @@ def describe(spec, root, directory, rscript=None):
            'period_column': period['column'] if isinstance(period, dict) else None, 'entity_column': entity,
            'groups': groups, 'periods': periods, 'weights': weights, 'quantiles': quantiles,
            'variables': [{'key': 'v' + str(i), **v} for i, v in enumerate(variables)], 'distributions': distributions,
-           'balance': balance, 'grouped': bool(group), 'has_entity': entity is not None}
+           'balance': balance, 'grouped': bool(group), 'has_entity': entity is not None,
+           'missing_group_label': MISSING_GROUP_LABEL if group and group['missing'] == 'include' else None}
     engine = spec.get('engine', 'r')
     require(engine in ('r', 'numeric'), 'Descriptive engine must be r or numeric')
     provenance = {'data_sha256': spec['data']['sha256'], 'script_sha256': digest(Path(__file__).read_bytes())}

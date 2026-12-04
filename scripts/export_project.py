@@ -491,7 +491,9 @@ def export(target, profile='standalone', skills=None, *, task=None, support=(), 
         routes, operations + reference_required, selections,
         lambda rid: resource_path(root, resources[rid], layout).read_text(encoding='utf-8'))
     raw = {rid: resource_path(root, resources[rid], layout).read_bytes() for rid in sorted(selected)}
-    active_anchors = {rid: {h['id'] for h in markdown_sections(extract_sections(raw[rid].decode('utf-8'), selections[rid], rid))[1]} for rid in selected}
+    # Anchors exist only in prose; binary and other non-prose resources are not decoded here.
+    active_anchors = {rid: {h['id'] for h in markdown_sections(extract_sections(raw[rid].decode('utf-8'), selections[rid], rid))[1]}
+                      for rid in selected if prose_resource(resources[rid])}
     project_aliases = {}
     for entry in config['files']:
         if not isinstance(entry, dict) or set(entry) != {'path', 'output'}:
@@ -531,7 +533,7 @@ def export(target, profile='standalone', skills=None, *, task=None, support=(), 
             if name == 'OPTIONAL_INPUTS.md' and parts.fragment:
                 title = previous_optional.get(unquote(parts.fragment))
                 rid, section = optional_reference(resources, title or unquote(parts.fragment))
-                if rid in selected and (section is None or section in active_anchors[rid]):
+                if rid in selected and (section is None or section in active_anchors.get(rid, ())):
                     return local(output_paths[rid]) + ('#' + section if section else '')
                 title = rid + ('--' + section if section else '')
                 omitted.add(title)
@@ -549,10 +551,11 @@ def export(target, profile='standalone', skills=None, *, task=None, support=(), 
         if routes.get('schema_version') in (2, 3) and rid in ('registry-operations', 'native-index'):
             return local(generated['ECON_INDEX.md'])
         if rid in selected:
-            if parts.fragment and unquote(parts.fragment) not in active_anchors[rid]:
+            if parts.fragment and unquote(parts.fragment) not in active_anchors.get(rid, ()):
                 if required_selections.get(rid, {}).get('whole_resource'):
                     raise ValueError(f'Missing section in required resource {rid}: {link}; source {source}')
-                if unquote(parts.fragment) not in {h['id'] for h in markdown_sections(raw[rid].decode('utf-8'))[1]}:
+                if binary_resource(resources[rid]) or unquote(parts.fragment) not in {
+                        h['id'] for h in markdown_sections(raw[rid].decode('utf-8'))[1]}:
                     raise ValueError(f'Missing source section in {source}: {link}; operations ' +
                                      ', '.join(op['canonical_operation'] for op in operations))
                 optional_section = rid + '--' + unquote(parts.fragment)
@@ -580,10 +583,15 @@ def export(target, profile='standalone', skills=None, *, task=None, support=(), 
             other = next(iter(ids))
             if other in selected:
                 code_paths.setdefault(name, output_paths[other])
-    contents = {}
+    contents, blobs = {}, {}
     for rid in sorted(selected):
         res = resources[rid]
         source = resource_path(root, res, layout)
+        if binary_resource(res):
+            if not selections[rid].get('whole_resource'):
+                raise ValueError(f'Executable/data resource must be selected whole: {rid}')
+            blobs[output_paths[rid]] = raw[rid]  # bytes, never decoded
+            continue
         text = raw[rid].decode('utf-8')
         if rid.startswith('policy-codex-agent-'):
             text = public_codex_role(text)
@@ -624,13 +632,13 @@ def export(target, profile='standalone', skills=None, *, task=None, support=(), 
                         else Path('.agents/skills/econ-knowledge/references'))
         for name, data in asset_files.items():
             output = (asset_target / name).as_posix()
-            if output in contents:
+            if output in contents or output in blobs:
                 raise ValueError('Knowledge asset output collision: ' + output)
             contents[output] = data.decode('utf-8')
             knowledge_outputs.add(output)
     for entry in config['files']:
         filename = entry['output']
-        if filename.casefold() in {name.casefold() for name in contents}:
+        if filename.casefold() in {name.casefold() for name in (*contents, *blobs)}:
             raise ValueError('Project file output collision or non-flat alias')
         source = root / relative(entry['path'])
         if source.is_symlink() or not source.resolve().is_relative_to(root):
@@ -722,7 +730,7 @@ def export(target, profile='standalone', skills=None, *, task=None, support=(), 
                 continue
             logical = policy.resource_key(rid)
             paths[logical] = os.path.relpath(destination, policy_root).replace(os.sep, '/')
-            assets[logical] = contents[destination].encode('utf-8')
+            assets[logical] = blobs[destination] if destination in blobs else contents[destination].encode('utf-8')
         catalog = policy.build_manifest(assets, paths=paths)
         for operation in final_operations:
             policy.select_manifest(catalog, assets, operation['canonical_operation'],
@@ -744,7 +752,7 @@ def export(target, profile='standalone', skills=None, *, task=None, support=(), 
                              lambda rid: contents[output_paths[rid]])
     data_outputs = {output_paths[rid] for rid in selected if not prose_resource(resources[rid])}
     validate_internal_links({k: v for k, v in contents.items() if k not in knowledge_outputs},
-                            contexts, data_outputs, external)
+                            contexts, data_outputs, external, assets=set(blobs))
     # Validate all content before publishing the directory. No Git or network needed.
     target.parent.mkdir(parents=True, exist_ok=True)
     temporary = Path(tempfile.mkdtemp(prefix='.econ-export-', dir=target.parent))
@@ -752,6 +760,9 @@ def export(target, profile='standalone', skills=None, *, task=None, support=(), 
         for name, text in contents.items():
             (temporary / name).parent.mkdir(parents=True, exist_ok=True)
             (temporary / name).write_bytes(text.encode('utf-8'))
+        for name, data in blobs.items():
+            (temporary / name).parent.mkdir(parents=True, exist_ok=True)
+            (temporary / name).write_bytes(data)
         if target.exists() or target.is_symlink():
             raise ValueError('Output appeared while preparing export')
         runtime_io().atomic_publish(temporary, target)
@@ -763,7 +774,7 @@ def export(target, profile='standalone', skills=None, *, task=None, support=(), 
                        paths={name: str(target / path) for name, path in generated.items()})
         if (manifest := output_paths.get('policy-manifest')) in contents:
             details['paths']['manifest'] = str(target / manifest)
-    return len(contents)
+    return len(contents) + len(blobs)
 
 
 def _prepare_distribution(root, routes=None, *, check=False, manifest_only=False):
@@ -825,6 +836,14 @@ def _prepare_distribution(root, routes=None, *, check=False, manifest_only=False
     return routes
 
 
+class StaleDistribution(ValueError):
+    """Generated entries or the manifest differ from their sources; .changed lists the files."""
+
+    def __init__(self, changed):
+        super().__init__('Regenerate entries before export: ' + ', '.join(changed))
+        self.changed = list(changed)
+
+
 def export_plugin(target, *, details=None):
     """Publish one native runtime and owner-scoped cloud resources."""
     root, target = ROOT.resolve(), Path(target).absolute()
@@ -839,7 +858,7 @@ def export_plugin(target, *, details=None):
         raise ValueError(f'Use the source Git root with its public origin configured: {root}. {exc}') from exc
     changed = _prepare_distribution(root, check=True)
     if changed:
-        raise ValueError('Regenerate entries before export: ' + ', '.join(changed))
+        raise StaleDistribution(changed)
     routes = load_routes(root)
     resources = routes['resources']
     selected = {rid for rid, item in resources.items()
@@ -1170,14 +1189,13 @@ def main():
         if args.check:
             if args.generate_entries or args.generate_manifest or args.generate_index or args.output:
                 parser.error('--check is a read-only operation; use it separately')
-            changed = _prepare_distribution(ROOT, check=True)
-            if changed:
-                print('\n'.join(changed))
-                raise SystemExit(1)
-            # Run the release path itself, so a distribution failure appears here.
+            # The release path itself checks the distribution once (export_plugin), so a failure appears here.
             scratch = Path(tempfile.mkdtemp(prefix='ers-check-'))
             try:
                 export_plugin(scratch / 'release')
+            except StaleDistribution as stale:
+                print('\n'.join(stale.changed))
+                raise SystemExit(1)
             finally:
                 shutil.rmtree(scratch, ignore_errors=True)
             return

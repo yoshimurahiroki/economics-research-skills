@@ -46,6 +46,8 @@ $\max_{-1\le x\le1}tx$ の最大化集合について、上半連続性と下半
 
 $\max_x f(x)$ を $g_j(x)\le b_j$、$h_k(x)=0$ の下で解く。ラグランジュ関数を $L=f(x)+\sum_j\lambda_j(b_j-g_j(x))+\sum_k\nu_k h_k(x)$ と定める。関数が連続微分可能で、解における結合不等式制約と等式制約の勾配が線形独立のときは、最適解は停留条件 $\nabla_xL=0$、実行可能性、$\lambda_j\ge0$、相補性 $\lambda_j[b_j-g_j(x)]=0$ を満たす。目的が凹、$g_j$ が凸、等式制約がアフィンのときは、これらは大域最大を与える。
 
+二階連続微分可能な無制約問題の内点停留点では、Hessianの負定値性が厳密局所最大の十分条件となる。内点局所最大のHessianは半負定値である。制約付きでは実行可能方向とラグランジアンの曲率を調べる。
+
 双対関数 $q(\lambda,\nu)=\sup_x L$ は実行可能な最大値の上界であり、$\inf_{\lambda\ge0,\nu}q$ が双対問題である。凸最適化で Slater 条件が成り立つと強双対性が得られる。最適値 $V(b)$ が微分可能なときは包絡線定理から $\partial V/\partial b_j=\lambda_j$ となり、制約を一単位緩めた限界価値を表す。価格や政策上限が変化する場合、影価格を共通単位で比較して資源を移す。
 
 固定選択集合の包絡定理を使うには、$X$ を非空のコンパクト集合、パラメータ領域 $\Theta\subset\mathbb R^m$ を開集合とし、$f:X\times\Theta\to\mathbb R$ が連続、各 $x$ で $\theta$ に微分可能、$\nabla_\theta f$ が $(x,\theta)$ に連続であることを確認する。$\theta_0$ の最大解が一つの $x_0$ では、$v(\theta)=\max_{x\in X}f(x,\theta)$ は $\theta_0$ で微分可能で、$\nabla v(\theta_0)=\nabla_\theta f(x_0,\theta_0)$ となる。最大値定理と一意性から、$x_h\in\arg\max_x f(x,\theta_0+h)$ は $h\to0$ で $x_0$ に収束する。最適性より

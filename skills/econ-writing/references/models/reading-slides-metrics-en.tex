@@ -95,6 +95,7 @@ Do judge IV designs measure treatment effects?
   \begin{itemize}
     \item Random judges identify the effect of the judge.
     \item Exclusion and monotonicity identify a treatment effect.
+    \item Assignment is random within assignment strata. Detention rates vary across judges within strata (relevance).
     \item Overidentification tests rely on constant effects,\newline earlier tests on a known ordering.
   \end{itemize}
 \end{frame}
@@ -130,6 +131,7 @@ Do judge IV designs measure treatment effects?
     \item Theorem 2: rejection probability at most $\alpha$\newline with a fixed, finite set of judges.
     \item Theorem 3: 2SLS = weighted effects + direct judge effects.
     \item Average monotonicity and exclusion make it\newline a properly weighted average.
+    \item Pairwise monotonicity yields a nonnegatively weighted average of LATEs. Average monotonicity yields a nonnegatively weighted average of individual effects for defendants whose treatment varies across judges.
   \end{itemize}
 \end{frame}
 
@@ -155,6 +157,7 @@ A smaller $K$ is a stronger restriction on how outcomes vary with detention rate
   \item Report caseloads: the test overrejects below 30 cases per judge.
     \item Justify $K$: the data fit $K=1$ and contradict $K=0.4$.
     \item Show subgroup first stages.
+    \item Many judge indicators can bias 2SLS. Use jackknife IV with covariate adjustment; match leave-out groups and inference to the assignment and dependence structure.
   \end{itemize}
 \end{frame}
 

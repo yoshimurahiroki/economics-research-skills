@@ -6,6 +6,8 @@ The reference for steps 3 and 4 of the [economist's procedure](../../../runtime/
 
 ## Select the needed section
 
+A topic without a design starts at [Find the identifying variation](#find-the-identifying-variation).
+
 | The case has | Section | Output |
 | --- | --- | --- |
 | Choices, constraints, strategic interaction, contracts, continuation | [Model construction](#model-construction) | feasible choices and the optimum, equilibrium, path or value |
@@ -80,6 +82,15 @@ Use when a claim must be proved, refuted or repaired.
 - **Make acquisition and remembered information endogenous when they affect choice.** Choose the feasible experiment menu and cost C(π) from the observation technology: paying for a specified test and choosing any signal kernel imply different attainable beliefs. Compare posterior decision value less cost and reoptimize acquisition when payoffs change. Shannon cost λI(ω;s) is one specification. For unrestricted experiments, finite actions and λ>0, its discrete-choice form P(i|ω) ∝ P(i)exp(u(i,ω)/λ) determines endogenous shares P(i) = E[P(i|ω)] and optimality inequalities for alternatives assigned zero choice share; these shares can change with the prior or menu. When information persists, add the sufficient inherited belief to the physical state, update it after the chosen signal, and transition that belief into the next decision. A conditional-information cost prices new information given the history. Mean/variance compression requires a supporting family such as Gaussian beliefs; use the full posterior for general learning.
 
 - **Select the state-probability aggregator from the preference comparison.** For known-probability lotteries, expected utility and utility curvature describe risk attitudes under the relevant representation axioms. For state-contingent acts, select a single subjective prior or ambiguity preferences; maxmin E_p[u] over p ∈ P requires its own preference restrictions. Select that representation from the actor's preferences over acts. In an urn with known red share 1/3 and unspecified blue/green split, preferring red to blue but blue-or-green to red-or-green implies contradictory rankings of red and blue under any single additive prior and common increasing money utility. Represent those rankings through a model that permits ambiguity preferences. For sequential maxmin, specify the information partition and updating rule. To represent ex ante maxmin recursively across acts under the specified information structure, require rectangularity: admissible event probabilities and conditional priors can be recombined within P. With nonrectangular P, specify ex ante commitment or conditional reoptimization; rectangularizing P changes the preference model.
+
+## Find the identifying variation
+
+Use when a question asks for an effect and the request supplies a topic, a policy or an event, without a design. This step comes before the estimand and decides what the paper or answer can claim.
+
+1. **List the assignment rules.** From the statutes, guidelines, budget rules and program histories in the institution notes, list every rule that changes the treatment for some units and leaves it for others: start dates and staged rollouts, eligibility cutoffs and thresholds, caps and kinks in formulas, lotteries and queues, exclusions and designations, and changes in a rule's coverage. Record for each the date, the units it moves, the units it leaves and the record that proves the assignment.
+2. **Match each rule to data.** For each rule name the outcome series and the unit records that observe the moved and unmoved units before and after it. Fetch the public files and record their coverage, or record the fetch that failed. A rule whose data exist in public files counts as feasible; a rule that needs confidential records goes to the worksheet as a collection task.
+3. **Rank the feasible designs.** Map each feasible rule to its design family (difference-in-differences or event study, regression discontinuity or kink, instrumental variables, shift-share, synthetic control) and rank by the strength of the restriction it needs and the economic size of the effect it identifies. Adopt the strongest feasible design as the main analysis and estimate it through the runner.
+4. **Match the claim to the design.** The title, abstract and answer ask the question the adopted design answers. A causal question has a causal main design. When no feasible rule identifies the requested effect, narrow the question to the effect one feasible rule identifies, such as the effect of a specific reform on a specific margin, and answer it with that design.
 
 ## Choose the estimand and method
 

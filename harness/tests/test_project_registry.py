@@ -143,6 +143,7 @@ class ContractTest(unittest.TestCase):
         (self.root / "spec.json").write_text(json.dumps(self.spec))
         self.analysis = {
             "id": "M1", "role": "main", "status": "adopted", "claim": "effect of the reform on y",
+            "claim_kind": "causal", "variation": "2004-2006 staggered adoption of the reform by unit; never-treated units stay",
             "estimand": "ATT(g,t) aggregated by event time", "population": "all units", "unit": "unit-year",
             "weights": "pop", "columns": {"outcome": "y", "entity": "unit", "time": "year", "weights": "pop"},
             "implementation": {"runner": "research_causal.py", "method": "staggered_did"},
@@ -169,6 +170,13 @@ class ContractTest(unittest.TestCase):
             contract["approved"] = approved
         pr.save_contract(self.root, contract)
         return pr.contract_problems(self.root)
+
+    def test_main_analysis_names_its_claim_kind_and_causal_variation(self):
+        bare = {k: v for k, v in self.analysis.items() if k not in ("claim_kind", "variation")}
+        self.assertTrue(any("claim_kind is one of" in p for p in self.write(bare)))
+        self.assertTrue(any("variation names the assignment rule" in p
+                            for p in self.write({**bare, "claim_kind": "causal"})))
+        self.assertEqual(self.write({**bare, "claim_kind": "descriptive"}), [])
 
     def test_matching_contract_passes_and_is_approved(self):
         self.assertEqual(self.write(self.analysis), [])

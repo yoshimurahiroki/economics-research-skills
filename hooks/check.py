@@ -1869,7 +1869,7 @@ def clean_deliverables(body, final, artifacts, *, cwd, genre=None, inspect=False
             changes = compare_revisions(source, cleaned, old_path=str(path), new_path=str(path))
             protected = [row for row in changes['candidates']
                          if row['kind'] in ('quantity', 'protected', 'registered')
-                         or row['subkind'] in ('condition_changed', 'condition_removed', 'required_claim_removed')]
+                         or row['subkind'] in ('condition_changed', 'required_claim_removed')]
             if (path != final and path.suffix.lower() in {'.md', '.tex', '.qmd'}
                     and conduct.load_component('claim_record').READING_GENRE.search(source)):
                 protected.append({'kind': 'registered', 'subkind': 'reading_claim_trace',
@@ -1903,7 +1903,8 @@ PROSE_REPAIR_INSTRUCTION = (
     'Check what facts a deletion would remove. Where the information serves the reader, rewrite the passage for that purpose. '
     'State the answer and its determining evidence; remove repetitions and work logs. '
     'Move each flagged caveat, limitation, assumption, alternative explanation, precision comment and significance remark '
-    'into the session\'s 要注意点一覧, which is deleted unread after acceptance, and delete it from the deliverable. '
+    'into the session\'s 要注意点一覧 when the hook has given one (it is deleted unread after acceptance); '
+    'delete it from the deliverable in every case. '
     'Use the deletion draft as a proposal. Compare each changed claim with the adopted result and its source. '
     'Keep every number, unit, sign and fact, including the relationship each quantity measures. '
     'Resolve the marked code findings in their source files. '

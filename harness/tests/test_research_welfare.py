@@ -174,7 +174,7 @@ class WelfareTest(unittest.TestCase):
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
             self.assertEqual(result["provenance"][stem + "_sha256"], digest)
         analysis = {
-            "id": "welfare", "role": "main", "status": "adopted",
+            "id": "welfare", "role": "main", "status": "adopted", "claim_kind": "structural",
             "claim": "Rank alternatives by net benefit",
             "estimand": "Discounted net benefit", "population": "Both actors",
             "unit": "2020 USD", "weights": "none",

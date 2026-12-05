@@ -19,7 +19,7 @@
     },
     "core": {
       "path": "runtime/ECONOMIST.md",
-      "sha256": "4bc047dea35414e68ada1cbfc5a8252af03497a312b710cd92cefec5a25e8941"
+      "sha256": "52c2290d7b3a3bd09ac16f290b62346bfac026545ddc305dfc8ef23fc72fbfb8"
     },
     "dictionary": {
       "path": "quality/slop_rules.json",
@@ -191,7 +191,7 @@
     },
     "resource:data-workflow": {
       "path": "skills/econ-data/references/workflow.md",
-      "sha256": "72f14ee87571f66164096e421f55f92030077854b1b9a33a3feec7fd60221453"
+      "sha256": "a5b5e7a0b9c9985da94d012691533df923cc7980acb3cd57166d9651581d2ca1"
     },
     "resource:default-micro": {
       "path": "profiles/default-micro/PROFILE.md",
@@ -203,7 +203,7 @@
     },
     "resource:design-methods": {
       "path": "skills/econ-design/references/designs.md",
-      "sha256": "cdf0b3549f5ab83766a8f20132d0f16d4648a634203b90edad97db81164ab02a"
+      "sha256": "a742cd523b4a729c9281fb90690c8c1cd2d2655f85603c0580251d37178ae206"
     },
     "resource:design-modeling": {
       "path": "skills/econ-design/references/modeling.md",
@@ -447,7 +447,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "a74da3a12c2d4d8735a6dbe3fc371e44b2a9776ea085b849ecdf5fdf8682c3de"
+      "sha256": "b753f1b1707f47cbfb01719bcd08b5788ba4153bf945a3b2a6221f6a1d255379"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",
@@ -747,7 +747,7 @@
     },
     "resource:paper-workflow": {
       "path": "skills/econ-writing/references/paper-workflow.md",
-      "sha256": "9a6eb108285f18f42b47045015d3602d10cdf41ff4fac97d7d118758ba8b4ecc"
+      "sha256": "77adc332611d1b0ecb61a57afa9cf16d2109562ee8ad189db518ba2a16d8c4d3"
     },
     "resource:paragraph-schema": {
       "path": "harness/paragraph.schema.json",
@@ -1151,7 +1151,7 @@
     },
     "resource:slop-tool": {
       "path": "harness/slop.py",
-      "sha256": "869f5cf9787bc0a893442d317109f6290f82e3465e650181555f484a04934095"
+      "sha256": "4c62c6113a51b05b17547c1ab6cd3c7ba91e01c38e8edeab2b65b41644c81bb5"
     },
     "resource:source-discovery": {
       "path": "skills/econ-literature/references/source-discovery.md",

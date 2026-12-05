@@ -41,6 +41,7 @@ LIBRARY_DIRS = {"Rlib", "renv", "site-packages", "dist-packages", ".venv", "venv
                 ".git", "__pycache__", ".pixi", "library", "src"}
 RUN_COLUMNS = ["time", "method", "params", "entry_sha256", "rc", "outputs"]
 ROLES = ("main", "support", "robustness", "descriptive")
+CLAIM_KINDS = ("causal", "descriptive", "structural", "prediction", "theory")
 STATUSES = ("planned", "adopted", "dropped")
 CONTRACT_FIELDS = ("id", "role", "status", "claim", "estimand", "population", "unit", "weights", "implementation")
 # contract column -> the runner keys that hold it (methods name weights and clusters differently)
@@ -512,6 +513,13 @@ def contract_problems(root: Path, results: Path | None = None) -> list[str]:
             problems.append(f"analysis {key}: role is one of {', '.join(ROLES)}")
         if a.get("status") not in STATUSES:
             problems.append(f"analysis {key}: status is one of {', '.join(STATUSES)}")
+        if a.get("role") == "main":
+            if a.get("claim_kind") not in CLAIM_KINDS:
+                problems.append(f"analysis {key}: claim_kind is one of {', '.join(CLAIM_KINDS)}; the title and answer "
+                                "ask the question this kind of claim answers")
+            elif a["claim_kind"] == "causal" and not a.get("variation"):
+                problems.append(f"analysis {key}: variation names the assignment rule that moves treatment (date, units "
+                                "moved and left, the record proving it), from designs.md Find the identifying variation")
         if a.get("status") == "dropped":
             if not a.get("reason"):
                 problems.append(f"analysis {key}: dropped needs reason")

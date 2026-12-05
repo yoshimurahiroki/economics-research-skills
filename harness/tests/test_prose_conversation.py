@@ -157,6 +157,15 @@ class ConversationProse(unittest.TestCase):
         polite = text.replace('した。', 'しました。')
         self.assertFalse(slop.native_style_metrics(polite, genre='paper')['applicable'])
 
+    def test_abstract_states_one_answer(self):
+        many = ('---\ntitle: T\nabstract: |\n  Receipts were 1,309 billion yen in 2025, gifts 348 billion and costs 281 billion;'
+                ' 498 places lost and income rose 0.43 log points.\n---\n')
+        hits = slop.delivery_rhythm(many, 'paper.md')
+        self.assertEqual([h['rule'] for h in hits], ['abstract-number-count'])
+        one = '\\begin{abstract}\nThe 2019 cap raised other places\' receipts by 4.2 percent in 2019 and 2020.\n\\end{abstract}\n'
+        self.assertEqual(slop.abstract_numbers(one), [])
+        self.assertEqual(slop.abstract_numbers('# Results\n\nIncome rose 1, 2, 3, 4 and 5 percent.\n'), [])
+
     def test_contextual_calques_preserve_literal_terms(self):
         rid = 'ja-academic-margin-calque'
         self.assertIn((rid, 'flag'), candidates('雇用の変化は二つの余白で起きた。'))

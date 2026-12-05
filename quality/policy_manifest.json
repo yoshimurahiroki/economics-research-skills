@@ -23,7 +23,7 @@
     },
     "dictionary": {
       "path": "quality/slop_rules.json",
-      "sha256": "2671d895b4358c6d22012f0ef7933a553e06cd73932d98d2b86b2de32b9fa2bb"
+      "sha256": "f4947ab09f48600d2b4eb05390c7ee4e259fad4c51b72a0fa0f2edd72a473a14"
     },
     "local_checks": {
       "path": "harness/local_checks.py",
@@ -747,7 +747,7 @@
     },
     "resource:paper-workflow": {
       "path": "skills/econ-writing/references/paper-workflow.md",
-      "sha256": "275fe2607abd4f73397f87aed69576015e9b798050753013c421a5b419d65e13"
+      "sha256": "9a6eb108285f18f42b47045015d3602d10cdf41ff4fac97d7d118758ba8b4ecc"
     },
     "resource:paragraph-schema": {
       "path": "harness/paragraph.schema.json",

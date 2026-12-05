@@ -2,11 +2,12 @@
 
 From a filled worksheet and saved results to a paper, a section or a revision. Work through the steps in order; each ends with a block in section 7 of the worksheet `work/<topic>.md`. Text follows [WRITING](../../../runtime/WRITING.md): take the structure from English originals (`exemplars.py outline`), the Japanese expression from Japanese exemplars (`exemplars.py find` and `style`), and state direct claims with saved precision measures.
 
-Three rules hold throughout:
+Four rules hold throughout:
 
 1. **The worksheet is the content.** Every paragraph carries the question, the model and its predictions, the comparison, an estimate or a decision from the worksheet. Content missing from the worksheet goes back to the step that produces it.
 2. **One central answer.** Decide which proposition matters most to the reader and build the argument from the evidence that establishes it. Use the same question, estimand, population and units across all sections that refer to them. When the request contains independent questions, select the central answer for each.
 3. **Numbers from saved results.** Every number comes from a saved result through the [result artifacts](result-artifacts.md) producers, with its unit, population and period.
+4. **Every specified design is estimated.** A design the paper writes down (an estimating equation, an event study, an instrument) is run on the data in hand through the runner, and the paper reports its estimate. A design that needs data the project lacks names that dataset as a collection task in the worksheet, and the paper leaves the design out; the text never proposes its own analysis for later.
 
 ## W1. Argument sheet
 

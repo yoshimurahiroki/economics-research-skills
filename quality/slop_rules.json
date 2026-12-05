@@ -1016,8 +1016,8 @@
       "id": "unresolved-direction-review",
       "kind": "deferral",
       "language": "any",
-      "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
-      "pattern": "分かれ(?:る|ます)|次第|方向に働|で決ま(?:る|ります)|どちらが強い|圧力がかか|方向に作用|上昇圧力|下押し圧力|\\b(?:depends on|ambiguous|trade-?off between)\\b"
+      "note": "State the sign and size for the named case as one number or range; delete the unresolved direction.",
+      "pattern": "分かれ(?:る|ます)|次第|方向に働|で決ま(?:る|ります)|どちらが強い|圧力がかか|方向に作用|上昇圧力|下押し圧力|\\b(?:(?:sign|direction|answer|conclusion|interpretation|recommendation|choice|decision|effect|net effect|outcome)s?\\b[^.!?\\n]{0,60}?\\bdepends? on|ambiguous|trade-?off between)\\b"
     },
     {
       "action": "flag",
@@ -5419,6 +5419,13 @@
       "action": "flag",
       "pattern": "(?:(?<=場合に)|(?<=ときに))も(?:同様|同じ|類似|同程度)の(?:[^。．\\n]{0,12})?(?:差|変化|結果|上昇|低下|効果|パターン)が(?:生じ|生まれ|現れ|得られ|観察され)|(?:(?<=別の)|(?<=他の)|(?<=競合する)|(?<=対立する))(?:説明|解釈)(?:も|が)(?:成り立|可能|あり得|残)|観測(?:上)?同値|とも整合(?:する|的|し)|(?:区別|識別|判別|分離)(?:でき|し得)(?:ない|ず)|排除でき(?:ない|ず)|否定でき(?:ない|ず)",
       "advice": "本文と結論には，データで区別した比較とその結果だけを書く．分析で識別していない別の説明を述べる文は削除する．"
+    },
+    {
+      "id": "en-own-analysis-deferral",
+      "language": "en",
+      "action": "flag",
+      "pattern": "\\b(?:would|could)[ \\t]+make[ \\t]+it[ \\t]+possible[ \\t]+to\\b|(?<!we )(?<!I )(?<!they )\\b(?:could|would)[ \\t]+(?:be[ \\t]+used[ \\t]+to[ \\t]+)?(?:measure|identify|trace|test|estimate)[ \\t]+(?:the|a|an|this|these|its|their|industry|establishment|firm|municipal|local)\\b|\\bprovides?[ \\t]+(?:a|an)[ \\t]+candidate(?:[ \\t]+[\\w-]+){0,3}?[ \\t]+(?:shifter|instrument|design|comparison|source[ \\t]+of[ \\t]+variation)\\b|\\bthe[ \\t]+proposed[ \\t]+(?:comparison|design|analysis|estimation|test|strategy)\\b|\\b(?:a|the)[ \\t]+causal[ \\t]+estimate[ \\t]+of[^.!?\\n]{0,120}?\\brequires\\b|\\b(?:is|are|remains?)[ \\t]+left[ \\t]+(?:for|to)[ \\t]+(?:future|further|later)[ \\t]+(?:work|research|analysis)\\b|\\bfuture[ \\t]+(?:work|research)[ \\t]+(?:could|should|can|will|may)\\b",
+      "advice": "Run the design on the data in hand and report its estimate. A design whose data the project lacks goes to the worksheet as a collection task and leaves the text."
     }
   ],
   "version": "3.0",

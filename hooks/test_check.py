@@ -1068,7 +1068,7 @@ class FinishTests(unittest.TestCase):
         self.assertEqual(proc.returncode,0)
         self.assertEqual({hit['rule'] for hit in result['review']},{'en-retention-expression'})
         self.assertEqual(check.answer_paths(self.path)[0].read_text(), ordinary)
-        for qualification in ('Perhaps the result lacks precision.', 'The reported result depends on rainfall.'):
+        for qualification in ('Perhaps the result lacks precision.', 'The sign of the effect depends on rainfall.'):
             proc,result=self.cli('finish',self.path,'--session','q','--inspect',body=qualification)
             self.assertNotEqual(proc.returncode,0)
             self.assertIn(result['code'],('PROSE_REPAIR','PROSE_REPAIR_INCOMPLETE'))

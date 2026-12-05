@@ -661,6 +661,84 @@
       "pass": [
         "ja-unidentified-alternative"
       ]
+    },
+    {
+      "text": "Firm and procurement records would make it possible to trace supplier sales.",
+      "fire": [
+        "en-own-analysis-deferral"
+      ]
+    },
+    {
+      "text": "A compatible census panel could measure industry-specific employment by municipality.",
+      "fire": [
+        "en-own-analysis-deferral"
+      ]
+    },
+    {
+      "text": "A predicted increase in the available deduction provides a candidate origin-side shifter.",
+      "fire": [
+        "en-own-analysis-deferral"
+      ]
+    },
+    {
+      "text": "The proposed comparison instead studies the absorption of personal-tax credit variation.",
+      "fire": [
+        "en-own-analysis-deferral"
+      ]
+    },
+    {
+      "text": "A causal estimate of the increase in local production caused by the program requires the comparisons just described.",
+      "fire": [
+        "en-own-analysis-deferral"
+      ]
+    },
+    {
+      "text": "The welfare effect is left for future work.",
+      "fire": [
+        "en-own-analysis-deferral"
+      ]
+    },
+    {
+      "text": "Future research could examine the supplier channel.",
+      "fire": [
+        "en-own-analysis-deferral"
+      ]
+    },
+    {
+      "text": "A direct equalization grant delivering the same resources would change expenditure on suppliers.",
+      "pass": [
+        "en-own-analysis-deferral"
+      ]
+    },
+    {
+      "text": "The event study estimates the effect of the cap on procurement at 4.2 percent of receipts.",
+      "pass": [
+        "en-own-analysis-deferral"
+      ]
+    },
+    {
+      "text": "Under the fixed-formula calculation, equalization redistributes a further 311 billion yen.",
+      "pass": [
+        "en-own-analysis-deferral"
+      ]
+    },
+    {
+      "text": "We measure exposure by the 2016 gift share above 30 percent.",
+      "pass": [
+        "en-own-analysis-deferral"
+      ]
+    },
+    {
+      "text": "The instrument is the 2015 change in the deduction ceiling.",
+      "pass": [
+        "en-own-analysis-deferral"
+      ]
+    },
+    {
+      "text": "The sample includes killings where we could identify the incident in the data.",
+      "pass": [
+        "en-own-analysis-deferral"
+      ]
     }
   ]
 }

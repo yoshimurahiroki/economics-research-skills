@@ -853,6 +853,78 @@
       "pass": [
         "en-hypothetical-numbers"
       ]
+    },
+    {
+      "text": "The estimates describe conditional differences in growth, with wide confidence intervals.",
+      "fire": [
+        "en-imprecision-reservation"
+      ]
+    },
+    {
+      "text": "The coefficients are imprecisely estimated.",
+      "fire": [
+        "en-imprecision-reservation"
+      ]
+    },
+    {
+      "text": "The estimates are noisy.",
+      "fire": [
+        "en-imprecision-reservation"
+      ]
+    },
+    {
+      "text": "A one-percentage-point difference in gift expenditure raises income growth by 0.43 log points.",
+      "pass": [
+        "en-imprecision-reservation"
+      ]
+    },
+    {
+      "text": "Table 3 reports the 95 percent confidence intervals.",
+      "pass": [
+        "en-imprecision-reservation"
+      ]
+    },
+    {
+      "text": "Wide roads lower commuting costs.",
+      "pass": [
+        "en-imprecision-reservation"
+      ]
+    },
+    {
+      "text": "推定値の信頼区間は広い。",
+      "fire": [
+        "ja-imprecision-reservation"
+      ]
+    },
+    {
+      "text": "標準誤差が大きく、推定は不正確である。",
+      "fire": [
+        "ja-imprecision-reservation"
+      ]
+    },
+    {
+      "text": "推定の精度は低い。",
+      "fire": [
+        "ja-imprecision-reservation"
+      ]
+    },
+    {
+      "text": "所得の伸びは0.43対数ポイント高い。",
+      "pass": [
+        "ja-imprecision-reservation"
+      ]
+    },
+    {
+      "text": "表3に95%信頼区間を示す。",
+      "pass": [
+        "ja-imprecision-reservation"
+      ]
+    },
+    {
+      "text": "道路の幅が広い地区では通勤費が低い。",
+      "pass": [
+        "ja-imprecision-reservation"
+      ]
     }
   ]
 }

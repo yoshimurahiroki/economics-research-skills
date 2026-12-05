@@ -5447,6 +5447,20 @@
       "action": "flag",
       "pattern": "\\b(?:hypothetical|illustrative|made-up|invented)[ \\t]+(?:numbers|figures|values|calculations?|costs|amounts)\\b|\\bfor[ \\t]+illustration[ \\t]+only\\b",
       "advice": "Compute each option's number from a literature estimate or the data in hand and state one signed number per named option."
+    },
+    {
+      "id": "en-imprecision-reservation",
+      "language": "en",
+      "action": "flag",
+      "pattern": "\\b(?:with|have|has|show|shows)[ \\t]+(?:very[ \\t]+)?(?:wide|large|broad)[ \\t]+(?:confidence[ \\t]+)?(?:intervals?|standard[ \\t]+errors?|error[ \\t]+bands?)\\b|\\b(?:imprecisely|noisily)[ \\t]+estimated\\b|\\b(?:estimates?|coefficients?)[ \\t]+(?:is|are|remains?)[ \\t]+(?:quite[ \\t]+|very[ \\t]+)?(?:imprecise|noisy)\\b",
+      "advice": "Delete the comment on precision. State the estimate with its units in the text and put the interval in the exhibit."
+    },
+    {
+      "id": "ja-imprecision-reservation",
+      "language": "ja",
+      "action": "flag",
+      "pattern": "(?:信頼区間|区間|標準誤差)(?:の幅)?(?:が|は)(?:かなり|非常に|やや)?(?:広い|広く|大きい|大きく)|推定(?:値|結果)?(?:の精度)?(?:が|は)(?:かなり|やや)?(?:不正確|低精度|粗い)|精度(?:が|は)(?:かなり|やや)?低(?:い|く)",
+      "advice": "精度への言及を削除し、推定値を単位つきで本文に書き、区間は図表に置く。"
     }
   ],
   "version": "3.0",

@@ -43,7 +43,7 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "85304848322b3fa3ffd9c6b1a3e5e2b2af3527a46e8b5b01d1882dda9408a539"
+      "sha256": "d769eeb447670a84c857ebaafd79c97cb7ce94f5ab175f24f314791d73e8b165"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",
@@ -79,7 +79,7 @@
     },
     "resource:claim-record-tool": {
       "path": "harness/claim_record.py",
-      "sha256": "4c416a94ce8f5b8e5522aa30ef15204f6ebea2f6698bae3460bb8fbec1c7d9f8"
+      "sha256": "764fab16a60774ac90a55f54fe68496ea0078b4ad02c371cb3e1b62b15132968"
     },
     "resource:conduct-rules": {
       "path": "quality/conduct_rules.json",
@@ -427,7 +427,7 @@
     },
     "resource:harness-exemplar-pages": {
       "path": "harness/exemplar_pages.py",
-      "sha256": "761b4c1c8579d2170b31ebe7dd68812b6dac1225dd22b9a09b973f13165bad8c"
+      "sha256": "4df28d7fa87db413a4c36bc2a92986e62ccade53cc76a96592be4821fefd4e18"
     },
     "resource:harness-method-guides": {
       "path": "harness/method_guides.py",
@@ -1227,7 +1227,7 @@
     },
     "resource:writing-explain": {
       "path": "skills/econ-writing/references/explain.md",
-      "sha256": "909e574fc5652a57a1466d7fb3223fef874bf334a5e8f9b6c6f8a98beef2d5d6"
+      "sha256": "8673b1e14bcf7ec0896f900fb7850d8cbac1c00beb4ba62548782e4a39f49de5"
     },
     "resource:writing-guidance": {
       "path": "skills/econ-writing/references/guidance.md",

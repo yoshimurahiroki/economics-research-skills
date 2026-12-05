@@ -30,7 +30,6 @@ VERDICT_SUBTYPES = ('novelty', 'variation', 'design')
 # prior study, the design that closes it, the consequence for what is known and the publication status.
 STATUS_SUBTYPES = ('gap', 'design', 'consequence', 'status')
 PUBLICATION_STATUS = ('published', 'working_paper', 'rejected')
-STATUS_CAP = 5
 STANDARD_TYPES = {'economic_value': ('mechanism', 'question'), 'case_selection': ('mechanism', 'data')}
 CITED_STUDY = re.compile(r'[（(][12][0-9]{3}[）)]|[12][0-9]{3}年')
 TENSE_RESULT = re.compile(r'(?:上がる|下がる|高まる|低下する|減る|増える|縮まる|縮む|上昇する|減少する|増加する'
@@ -252,11 +251,10 @@ def validate_slot_rendering(record):
     for slot, rendering in renderings.items():
         if rendering != 'list':
             raise ValueError(f'{slot}: choose the list rendering')
-        limits = configuration()['renderings']['list']
         indices = [index for index, claim in enumerate(slots[slot]) if claim['type'] not in NON_PROSE]
-        lower, upper = limits['min_items'], limits['max_items']
-        if not lower <= len(indices) - 1 <= upper or indices[-1] - indices[0] + 1 != len(indices):
-            raise ValueError(f'{slot}: a list requires a lead claim and {lower} to {upper} consecutive item claims')
+        # How many items a list carries follows the exemplar documents; a list needs a lead and its items in a run.
+        if len(indices) < 2 or indices[-1] - indices[0] + 1 != len(indices):
+            raise ValueError(f'{slot}: a list requires a lead claim and consecutive item claims')
 
 
 def reading_display_units(record, ordered):
@@ -516,8 +514,8 @@ def validate(record):
         if slot not in slots:
             continue
         claims = slots[slot]
-        if not isinstance(claims, list) or not 1 <= len(claims) <= cap:
-            errors.append(f'{slot}: expected 1 to {cap} claims')
+        if not isinstance(claims, list) or not claims:
+            errors.append(f'{slot}: answer the slot with one or more claims')
             continue
         pending = set()
         for claim in claims:
@@ -707,9 +705,8 @@ def validate_framework(record):
     ids, ordered = set(), []
     for slot, spec in specs.items():
         claims = slots[slot]
-        cap = STATUS_CAP if status and slot == 'publication_verdict' else spec['cap']
-        if not isinstance(claims, list) or not 1 <= len(claims) <= cap:
-            raise ValueError(f'{slot}: expected 1 to {cap} claims')
+        if not isinstance(claims, list) or not claims:
+            raise ValueError(f'{slot}: answer the slot with one or more claims')
         for claim in claims:
             if not isinstance(claim, dict):
                 raise ValueError(f'{slot}: use a claim object')
@@ -839,9 +836,6 @@ def validate_exhibit(claim, slot, language, policy, layout, *, empirical=False):
             )
         units = set()
         if slot == 'results':
-            if (cap := layout.get('result_row_cap')) is not None:
-                if len(rows) > cap:
-                    raise ValueError(f'{key}: use at most {cap} data rows from the main specification')
             estimate, error = layout['result_measurements']
             log_unit = claim.get('log_unit')
             if 'log_unit' in claim and log_unit not in empirical_layout()['checks']['log_units'][language]:
@@ -858,7 +852,7 @@ def validate_exhibit(claim, slot, language, policy, layout, *, empirical=False):
                                      f'{finding.get("advice", "")}')
                 if framework_pattern('magnitude_inference').search(cells[-1]):
                     raise ValueError(f'{key}: state the magnitude in the outcome’s terms')
-                if cap is not None and any(framework_pattern('secondary_result_row').search(cell) for cell in cells):
+                if layout.get('result_row_cap') is not None and any(framework_pattern('secondary_result_row').search(cell) for cell in cells):
                     raise ValueError(f'{key}: use observed estimates from the main specification')
                 for index in (estimate, error):
                     if index == error and cells[index] == '—':

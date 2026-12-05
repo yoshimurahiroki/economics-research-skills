@@ -19,7 +19,7 @@ hands over their text and pages; it measures nothing and summarizes nothing.
                                                     columns, and levels (section, paragraph, sentence)
                                                     without a row
 
-PART is abstract, introduction, conclusion, "figure N", "table N", "section WORDS" (the first
+PART is abstract, introduction, conclusion, "figure N" (or 図N), "table N" (or 表N), "section WORDS" (the first
 numbered section whose heading contains WORDS) or "page N" / "pages N-M" (a slide or a report page).
 """
 from __future__ import annotations
@@ -35,19 +35,21 @@ RECORD_COLUMNS = ('unit', 'draft_location', 'exemplars', 'content', 'argument', 
                   'vocabulary')
 UNITS = ('section', 'paragraph', 'sentence')
 BREAK = '\x00'
-HEADING = re.compile(r'^(?:[IVX]{1,5}|\d{1,2})\.?\s+(?:[A-Z][A-Za-z’\'\-,:&() ]{2,80})$')
-ABSTRACT = re.compile(r'^(?:Abstract|ABSTRACT)\b')
-INTRODUCTION = re.compile(r'^(?:(?:[IVX]{1,5}|\d{1,2})\.?\s+)?(?:Introduction|INTRODUCTION)\s*$')
-CONCLUSION = re.compile(r'^(?:(?:[IVX]{1,5}|\d{1,2})\.?\s+)?(?:Conclusions?|CONCLUSIONS?|Concluding Remarks|CONCLUDING REMARKS)\b')
-BACK_MATTER = re.compile(r'^(?:References|REFERENCES|Appendix|APPENDIX)\s*$')
+HEADING = re.compile(r'^(?:(?:[IVX]{1,5}|\d{1,2})\.?\s+(?:[A-Z][A-Za-z’\'\-,:&() ]{2,80})'
+                     r'|(?:\d{1,2}|[１-９])[.．]?\s*[\u3040-\u30ff\u3400-\u9fff][^。、，．]{1,30}'
+                     r'|第[0-9０-９一二三四五六七八九十]+[章節][\s　]*[^。、，．]{0,30})$')
+ABSTRACT = re.compile(r'^(?:Abstract|ABSTRACT|要旨|要約|概要)')
+INTRODUCTION = re.compile(r'^(?:(?:[IVX]{1,5}|\d{1,2}|[１-９])[.．]?\s*)?(?:Introduction|INTRODUCTION|はじめに|序論|序)\s*$')
+CONCLUSION = re.compile(r'^(?:(?:[IVX]{1,5}|\d{1,2}|[１-９])[.．]?\s*)?(?:Conclusions?|CONCLUSIONS?|Concluding Remarks|CONCLUDING REMARKS|おわりに|結論|むすび)')
+BACK_MATTER = re.compile(r'^(?:References|REFERENCES|Appendix|APPENDIX|参考文献|付録)\s*$')
 
 
 def caption(kind: str, number: str | None = None) -> re.Pattern:
-    word = {'figure': r'(?:Figure|FIGURE|Fig\.)', 'table': r'(?:Table|TABLE)'}[kind]
-    label = number or r'[A-Z]?\d+'
-    # A caption starts the line and is followed by punctuation, a dash or the line end;
-    # "Figure 1 shows" is a reference in the text.
-    return re.compile(rf'^{word}\s+({label})(?:\s*[.:—–\-]|\s*$)')
+    word = {'figure': r'(?:Figure|FIGURE|Fig\.|図)', 'table': r'(?:Table|TABLE|表)'}[kind]
+    label = number or r'[A-Z]?\d+(?:-\d+)?'
+    # A caption starts the line and is followed by punctuation, a dash, a space before a Japanese title or the
+    # line end; "Figure 1 shows" and 「図1は」 are references in the text.
+    return re.compile(rf'^{word}\s*({label})(?:\s*[.:—–\-．：]|\s+(?=[\u3040-\u30ff\u3400-\u9fff])|\s*$)')
 
 
 def lines(pdf: Path) -> list[tuple[int, str]]:
@@ -124,7 +126,8 @@ def span(rows: list[tuple[int, str]], part: str) -> tuple[int, int] | None:
         first, last = int(pages[1]), int(pages[2] or pages[1])
         inside = [i for i, (page, _) in enumerate(rows) if first <= page <= last]
         return (inside[0], inside[-1] + 1) if inside else None
-    match = re.fullmatch(r'(figure|table)\s+([a-z]?\d+)', part)
+    part = {'図': 'figure ', '表': 'table '}.get(part[:1], '') + part[1:] if part[:1] in '図表' else part
+    match = re.fullmatch(r'(figure|table)\s*([a-z]?\d+(?:-\d+)?)', part)
     if match:
         pattern = caption(match[1], match[2].upper())
         start = next((i for i, (_, t) in enumerate(rows) if pattern.match(t)), None)
@@ -138,7 +141,21 @@ def span(rows: list[tuple[int, str]], part: str) -> tuple[int, int] | None:
 
 FOOTNOTE = re.compile(r'^(?:[*†‡∗§¶\[©]|\d{1,3}[\u2009 ]+[A-Z]|(?:Correspondence|DOI|Received|Accepted)\b)')
 FURNITURE = re.compile(r'Downloaded from|Terms and Conditions|All rights reserved|https?://doi\.org/\S+\s*$')
-SENTENCE_END = re.compile(r'[.?!:;]["”’)]?$')
+SENTENCE_END = re.compile(r'(?:[.?!:;]["”’)]?|[。．！？][」』）)]?)$')
+CJK = re.compile(r'[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]')
+
+
+def size(text: str) -> int:
+    """Words in English; for Japanese, characters divided by three as a comparable length."""
+    return len(CJK.findall(text)) // 3 + len(CJK.sub(' ', text).split())
+
+
+def join(text: str, line: str) -> str:
+    if text.endswith('-') and line[:1].islower():
+        return text[:-1] + line
+    if CJK.search(text[-1:]) or CJK.search(line[:1]):
+        return text + line
+    return (text + ' ' + line).strip()
 ABBREVIATION = re.compile(r'(?:\b(?:et al|e\.g|i\.e|cf|vs|Fig|No|Vol|pp|Dr|Mr|Ms|St|Jr|U\.S|U\.K)\.|\b[A-Z]\.)$')
 
 
@@ -161,15 +178,15 @@ def paragraphs(rows: list[tuple[int, str]]) -> list[tuple[int, str]]:
         text = ''
         for line in block:
             line = line.replace('\xad', '')
-            text = text[:-1] + line if text.endswith('-') and line[:1].islower() else (text + ' ' + line).strip()
+            text = join(text, line)
         if re.fullmatch(r'[A-Z]', text):
             initial = text  # a drop capital printed as its own block
             continue
         text, initial = initial + text, ''
-        if FOOTNOTE.match(text) or FURNITURE.search(text) or len(text.split()) < 8 and not SENTENCE_END.search(text):
+        if FOOTNOTE.match(text) or FURNITURE.search(text) or size(text) < 8 and not SENTENCE_END.search(text):
             continue
         if found and not SENTENCE_END.search(found[-1][1]):
-            found[-1] = (found[-1][0], found[-1][1] + ' ' + text)
+            found[-1] = (found[-1][0], join(found[-1][1], text))
         else:
             found.append((page, text))
     return found
@@ -177,7 +194,7 @@ def paragraphs(rows: list[tuple[int, str]]) -> list[tuple[int, str]]:
 
 def sentences(text: str) -> list[str]:
     parts, start = [], 0
-    for match in re.finditer(r'[.?!]["”’)]?\s+(?=[A-Z“"(])', text):
+    for match in re.finditer(r'[.?!]["”’)]?\s+(?=[A-Z“"(])|[。．！？][」』）)]?', text):
         if ABBREVIATION.search(text[start:match.start() + 1]):
             continue
         parts.append(text[start:match.end()].strip())
@@ -186,11 +203,13 @@ def sentences(text: str) -> list[str]:
 
 
 def record_problems(path: Path) -> list[str]:
-    """What an imitation record lacks: each row names its unit, location, two or more exemplar units and
-    the five things taken; the record has rows at the section, paragraph and sentence levels."""
+    """What an imitation record lacks: each row names its unit, location, two or more exemplar units whose
+    files are saved (beside the record, in exemplars/ or in data/literatures) and the five things taken; the
+    record has rows at the section, paragraph and sentence levels."""
     if not path.is_file():
         return [f'{path}: no imitation record; start it with exemplar_pages.py record {path}']
     rows = [line.split('\t') for line in path.read_text(encoding='utf-8').splitlines()[1:] if line.strip()]
+    folders = [path.parent, path.parent / 'exemplars', *(parent / 'data/literatures' for parent in path.resolve().parents)]
     found, levels = [], set()
     for number, row in enumerate(rows, 2):
         row += [''] * (len(RECORD_COLUMNS) - len(row))
@@ -199,8 +218,14 @@ def record_problems(path: Path) -> list[str]:
             found.append(f'{path}:{number}: unit is one of {", ".join(UNITS)}')
             continue
         levels.add(entry['unit'])
-        if len([unit for unit in entry['exemplars'].split(';') if unit.strip()]) < 2:
+        units = [unit.strip() for unit in entry['exemplars'].split(';') if unit.strip()]
+        if len(units) < 2:
             found.append(f'{path}:{number}: name two or more exemplar units separated by ;')
+        for unit in units:
+            name = unit.split()[0]
+            if not any((folder / name).is_file() for folder in folders):
+                found.append(f'{path}:{number}: {name} is no saved exemplar; save it beside the record, in exemplars/ '
+                             'or in data/literatures')
         empty = [column for column in RECORD_COLUMNS[1:] if not entry[column]]
         if empty:
             found.append(f'{path}:{number}: fill {", ".join(empty)}')

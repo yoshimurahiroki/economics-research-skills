@@ -61,6 +61,20 @@ class ExemplarPagesTest(unittest.TestCase):
         self.assertEqual(exemplar_pages.sentences('We use data from Smith et al. 2020 on 4,000 restaurants. Fees fell.'),
                          ['We use data from Smith et al. 2020 on 4,000 restaurants.', 'Fees fell.'])
 
+    def test_japanese_paragraphs_sentences_and_captions(self):
+        rows = [(1, exemplar_pages.BREAK), (1, '1. はじめに'), (1, exemplar_pages.BREAK),
+                (1, '本稿は最低賃金の引き上げが雇用に与えた影響を調べ'), (1, 'る。賃金の分布は上に移った。'),
+                (1, exemplar_pages.BREAK), (2, '表1 県別の最低賃金と雇用'), (2, exemplar_pages.BREAK),
+                (2, '表1は県別の値を示す。'), (2, exemplar_pages.BREAK), (3, '2. 制度'), (3, exemplar_pages.BREAK),
+                (3, '審議会が毎年改定額を答申する。')]
+        start, end = exemplar_pages.span(rows, 'introduction')
+        paragraphs = exemplar_pages.paragraphs(rows[start:end])
+        self.assertEqual(paragraphs[0], (1, '本稿は最低賃金の引き上げが雇用に与えた影響を調べる。賃金の分布は上に移った。'))
+        self.assertEqual(exemplar_pages.sentences(paragraphs[0][1]),
+                         ['本稿は最低賃金の引き上げが雇用に与えた影響を調べる。', '賃金の分布は上に移った。'])
+        self.assertEqual(rows[slice(*exemplar_pages.span(rows, '表1'))][0][1], '表1 県別の最低賃金と雇用')
+        self.assertIn('審議会', ' '.join(t for _, t in rows[slice(*exemplar_pages.span(rows, 'section 制度'))]))
+
     def test_record_starts_with_its_columns(self):
         with tempfile.TemporaryDirectory() as tmp:
             record = Path(tmp) / 'imitation.tsv'
@@ -74,6 +88,9 @@ class ExemplarPagesTest(unittest.TestCase):
                     ['sentence', 'Abstract s2', 'akey.pdf p.1 ¶1.4', 'size', 'actor then change', 'leads to',
                      'we find that', 'increase']]
             record.write_text(record.read_text() + '\n'.join('\t'.join(row) for row in rows) + '\n')
+            self.assertTrue(any('akey.pdf is no saved exemplar' in p for p in exemplar_pages.record_problems(record)))
+            for name in ('akey.pdf', 'soliman.pdf', 'frakes.pdf'):
+                (Path(tmp) / name).write_bytes(b'%PDF')
             problems = exemplar_pages.record_problems(record)
             self.assertEqual(len(problems), 1)
             self.assertIn('two or more exemplar units', problems[0])

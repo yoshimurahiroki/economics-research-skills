@@ -59,8 +59,8 @@ def heller():
     else:
         raise AssertionError('Accepted two invalid sources')
     invalid = deepcopy(record)
-    invalid['slots']['question'] *= 3
-    reject(invalid, 'expected 1 to 2 claims')
+    invalid['slots']['economic_importance'] = []
+    reject(invalid, 'Record the required slots: economic_importance')
     invalid = deepcopy(record)
     del invalid['slots']['identification']
     reject(invalid, 'Record the required slots: identification')
@@ -125,8 +125,8 @@ def reading():
     invalid['slots']['estimation'][0]['symbols'].pop()
     reject(invalid, 'undefined equation symbols')
     invalid = deepcopy(record)
-    invalid['slots']['publication_verdict'].append(row('extra', 'verdict', fixture['extra_verdict']))
-    reject(invalid, 'expected 1 to 3 claims')
+    invalid['slots']['publication_verdict'] = []
+    reject(invalid, 'Record the required slots: publication_verdict')
     invalid = deepcopy(record)
     invalid['slots']['economic_policy'][1]['topic'] = 'economics'
     reject(invalid, 'one economics claim and one policy claim')

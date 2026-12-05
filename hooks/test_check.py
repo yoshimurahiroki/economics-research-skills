@@ -546,6 +546,8 @@ def write_imitation_record(path):
     rows += [f'{unit}\tbody\ta.pdf p.1; b.pdf p.1\tresult\tresult then reason\twe find\tIn this paper\toutput'
              for unit in ('section', 'paragraph', 'sentence')]
     path.write_text('\n'.join(rows) + '\n')
+    for name in ('a.pdf', 'b.pdf'):
+        (path.parent / name).write_bytes(b'%PDF')
 
 
 class FinishTests(unittest.TestCase):
@@ -1106,11 +1108,14 @@ class FinishTests(unittest.TestCase):
         sheet = 'Exemplar documents read: akey.pdf pp. 1-52; record imitation.tsv\n'
         record = self.path.parent / 'imitation.tsv'
         rows = ['unit\tdraft_location\texemplars\tcontent\targument\texpression\tphrasing\tvocabulary']
-        rows += [f'{unit}\tAbstract\ta.pdf p.1; b.pdf p.1\tsize\tactor then change\tleads to\twe find\tincrease'
+        rows += [f'{unit}\tAbstract\tc.pdf p.1; d.pdf p.1\tsize\tactor then change\tleads to\twe find\tincrease'
                  for unit in ('section', 'paragraph', 'sentence')]
         record.write_text('\n'.join(rows[:2]) + '\n')
         self.assertTrue(any('no paragraph row' in p for p in check.imitation_problems(sheet, self.path, ['x'], [record])))
         record.write_text('\n'.join(rows) + '\n')
+        self.assertTrue(any('c.pdf is no saved exemplar' in p for p in check.imitation_problems(sheet, self.path, ['x'], [record])))
+        for name in ('c.pdf', 'd.pdf'):
+            (self.path.parent / name).write_bytes(b'%PDF')
         self.assertEqual(check.imitation_problems(sheet, self.path, ['x'], [record]), [])
 
     def test_validation_inspection_and_publication_preserve_pair(self):

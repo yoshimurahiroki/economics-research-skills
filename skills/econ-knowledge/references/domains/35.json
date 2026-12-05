@@ -303,6 +303,45 @@
       "title": "解答付き例題：logitと単一製品価格",
       "topic": "logit独占価格と余剰を解く",
       "use_when": "logit独占価格と余剰を解く"
+    },
+    {
+      "alternatives": [],
+      "anchor": "demand-08",
+      "chapter": 15,
+      "concept_ids": [
+        "C-DEMAND-08",
+        "C-CH-15"
+      ],
+      "contract_ids": [],
+      "domain": "需要生産",
+      "file": "chapters/15-demand-production.md",
+      "id": "DEMAND-08",
+      "inputs": [
+        "購入履歴",
+        "製品属性",
+        "選択集合の内外の集合"
+      ],
+      "jel_codes": [
+        "D12",
+        "C25",
+        "D83"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "周辺選択確率",
+        "十分集合",
+        "選好分布",
+        "弾力性と消費者余剰の上下界"
+      ],
+      "prerequisites": [],
+      "related": [
+        "DEMAND-01",
+        "DEMAND-02"
+      ],
+      "subdomain": "選択集合の異質性",
+      "title": "未観測の選択集合と選好推定",
+      "topic": "未観測の選択集合と選好推定",
+      "use_when": "未観測の選択集合を購入履歴と集合分布から扱い選好分布と需要の上下界を求める"
     }
   ]
 }

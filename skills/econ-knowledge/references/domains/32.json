@@ -262,6 +262,81 @@
       "title": "例題：渋滞道路の料金",
       "topic": "線形需要と混雑費用の効率交通量を求める",
       "use_when": "線形需要と混雑費用の効率交通量を求める"
+    },
+    {
+      "alternatives": [],
+      "anchor": "spatial-07",
+      "chapter": 24,
+      "concept_ids": [
+        "C-SPATIAL-07",
+        "C-CH-24"
+      ],
+      "contract_ids": [],
+      "domain": "都市住宅交通",
+      "file": "chapters/24-spatial-housing-transport.md",
+      "id": "SPATIAL-07",
+      "inputs": [
+        "地区別床面積",
+        "商業用床賃料",
+        "住宅用床賃料",
+        "用途規制"
+      ],
+      "jel_codes": [
+        "R13",
+        "R31",
+        "R14"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "用途配分",
+        "商業用床と住宅用床の清算",
+        "多中心都市"
+      ],
+      "prerequisites": [],
+      "related": [
+        "SPATIAL-02"
+      ],
+      "subdomain": "都市内の用途分化",
+      "title": "都市の用途分化と多核の都市構造",
+      "topic": "都市の用途分化と多核の都市構造",
+      "use_when": "商業用と住宅用の床の収益比較から用途特化と雇用中心の形成を求める"
+    },
+    {
+      "alternatives": [],
+      "anchor": "spatial-08",
+      "chapter": 24,
+      "concept_ids": [
+        "C-SPATIAL-08",
+        "C-CH-24"
+      ],
+      "contract_ids": [],
+      "domain": "都市住宅交通",
+      "file": "chapters/24-spatial-housing-transport.md",
+      "id": "SPATIAL-08",
+      "inputs": [
+        "地区別生産性",
+        "住宅amenity",
+        "加重密度",
+        "外生的な曝露指標"
+      ],
+      "jel_codes": [
+        "R12",
+        "R13"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "集積弾力性",
+        "外部経済の距離減衰",
+        "雇用シェア"
+      ],
+      "prerequisites": [],
+      "related": [
+        "SPATIAL-02"
+      ],
+      "subdomain": "集積外部経済",
+      "title": "都市集積の識別と計測",
+      "topic": "都市集積の識別と計測",
+      "use_when": "空間均衡の反転と外生変動から都市集積の弾力性と距離減衰を推定する"
     }
   ]
 }

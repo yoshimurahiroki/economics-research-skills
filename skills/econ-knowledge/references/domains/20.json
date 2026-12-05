@@ -328,6 +328,44 @@
       "title": "例題：収縮写像の残差と定常分布",
       "topic": "例題：収縮写像の残差と定常分布",
       "use_when": "収縮残差と定常分布の例を解く"
+    },
+    {
+      "alternatives": [],
+      "anchor": "num-09",
+      "chapter": 33,
+      "concept_ids": [
+        "C-NUM-09",
+        "C-CH-33"
+      ],
+      "contract_ids": [],
+      "domain": "数値シミュレーション",
+      "file": "chapters/33-numerical-simulation.md",
+      "id": "NUM-09",
+      "inputs": [
+        "データ行列",
+        "レバレッジ",
+        "埋込み誤差"
+      ],
+      "jel_codes": [
+        "C63",
+        "C65"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "行列の積の近似",
+        "subspace embedding",
+        "CountSketch",
+        "Hessian sketch"
+      ],
+      "prerequisites": [],
+      "related": [
+        "NUM-02",
+        "NUM-07"
+      ],
+      "subdomain": "行列の無作為縮小",
+      "title": "Algorithmic subsampling",
+      "topic": "Algorithmic subsampling",
+      "use_when": "無作為抽出と射影で行列を縮小し列空間の埋込みと行数を定める"
     }
   ]
 }

@@ -98,7 +98,7 @@
     {
       "domain": "数値シミュレーション",
       "path": "domains/20.json",
-      "sha256": "b52ded139598009ec5020639774aa496d7e3d5c47c5608db53fab9983ac8c46a"
+      "sha256": "0c4a560deac1ce2abbdb28af9599bf12c0c3d9e9b499b95bc986ee97ebfb724f"
     },
     {
       "domain": "数理基盤",
@@ -143,7 +143,7 @@
     {
       "domain": "計量",
       "path": "domains/29.json",
-      "sha256": "d32965c5c2332d15dfce9691fb626c57e312d1937d634e785867f0180ced0a74"
+      "sha256": "7e0c47269342c7ed89cada1074fcdad04b7c7d5a6dfee75220a46f9e90607bf8"
     },
     {
       "domain": "貿易",
@@ -158,7 +158,7 @@
     {
       "domain": "都市住宅交通",
       "path": "domains/32.json",
-      "sha256": "8ca8eaf25e845c1d3296536022f765c35bc9319e0c83f25d3da62d6fa488e452"
+      "sha256": "215bc42f99cfbdc9f025ff3bd67a50cb16c637e8769c869dbf82c4635e329385"
     },
     {
       "domain": "金融財政開放",
@@ -173,7 +173,7 @@
     {
       "domain": "需要生産",
       "path": "domains/35.json",
-      "sha256": "1878dafb7226c99efe8b4a3f3ec5c7bf84f0c0f4a7f15dd83c5a385a04b64cad"
+      "sha256": "9775c19b443116b6d27b3cc11179a520f9aefd8821405b8f10d6d1937249922d"
     },
     {
       "domain": "革新歴史広告",

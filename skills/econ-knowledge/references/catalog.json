@@ -6,7 +6,7 @@
   "language": "ja",
   "date": "2026-11-09",
   "chapter_count": 36,
-  "unit_count": 286,
+  "unit_count": 296,
   "worked_example_unit_count": 39,
   "chapters": [
     {
@@ -182,7 +182,13 @@
         "ECON-07",
         "ECON-08",
         "ECON-09",
-        "ECON-10"
+        "ECON-10",
+        "ECON-11",
+        "ECON-12",
+        "ECON-13",
+        "ECON-14",
+        "ECON-15",
+        "ECON-16"
       ]
     },
     {
@@ -264,7 +270,8 @@
         "DEMAND-04",
         "DEMAND-05",
         "DEMAND-06",
-        "DEMAND-07"
+        "DEMAND-07",
+        "DEMAND-08"
       ]
     },
     {
@@ -404,7 +411,9 @@
         "SPATIAL-03",
         "SPATIAL-04",
         "SPATIAL-05",
-        "SPATIAL-06"
+        "SPATIAL-06",
+        "SPATIAL-07",
+        "SPATIAL-08"
       ]
     },
     {
@@ -547,7 +556,8 @@
         "NUM-05",
         "NUM-06",
         "NUM-07",
-        "NUM-08"
+        "NUM-08",
+        "NUM-09"
       ]
     },
     {
@@ -3516,6 +3526,199 @@
       "contract_ids": []
     },
     {
+      "id": "ECON-11",
+      "title": "Random sets と generalized IV",
+      "chapter": 10,
+      "domain": "計量",
+      "subdomain": "部分識別",
+      "kind": "knowledge",
+      "topic": "Random sets と generalized IV",
+      "use_when": "ランダム集合と一般化IVを用いて区間観測から分布と構造係数の識別集合を求める",
+      "inputs": [
+        "区間観測",
+        "ランダム閉集合",
+        "操作変数"
+      ],
+      "outputs": [
+        "Artsteinの条件",
+        "Aumann期待値",
+        "識別集合"
+      ],
+      "file": "chapters/10-econometrics.md",
+      "anchor": "econ-11",
+      "concept_ids": [
+        "C-ECON-11",
+        "C-CH-10"
+      ],
+      "jel_codes": [
+        "C14",
+        "C26"
+      ],
+      "contract_ids": []
+    },
+    {
+      "id": "ECON-12",
+      "title": "Sketched least squares",
+      "chapter": 10,
+      "domain": "計量",
+      "subdomain": "縮小標本の最小二乗法",
+      "kind": "knowledge",
+      "topic": "Sketched least squares",
+      "use_when": "縮小標本の最小二乗推定量の分散と精度を求め行数を設計する",
+      "inputs": [
+        "説明変数行列",
+        "結果",
+        "スケッチ写像",
+        "目標精度"
+      ],
+      "outputs": [
+        "縮小標本の最小二乗推定量",
+        "条件付き共分散",
+        "必要な行数"
+      ],
+      "file": "chapters/10-econometrics.md",
+      "anchor": "econ-12",
+      "concept_ids": [
+        "C-ECON-12",
+        "C-CH-10"
+      ],
+      "jel_codes": [
+        "C13",
+        "C63"
+      ],
+      "contract_ids": []
+    },
+    {
+      "id": "ECON-13",
+      "title": "研究結果の選択と事前分析計画",
+      "chapter": 10,
+      "domain": "計量",
+      "subdomain": "分析と公刊の選択",
+      "kind": "knowledge",
+      "topic": "研究結果の選択と事前分析計画",
+      "use_when": "分析候補と公刊結果の選択による標本分布を求め事前分析計画と独立追試を設計する",
+      "inputs": [
+        "分析候補",
+        "選択規則",
+        "公刊確率"
+      ],
+      "outputs": [
+        "選択後の標本分布",
+        "事前分析計画",
+        "独立追試"
+      ],
+      "file": "chapters/10-econometrics.md",
+      "anchor": "econ-13",
+      "concept_ids": [
+        "C-ECON-13",
+        "C-CH-10"
+      ],
+      "jel_codes": [
+        "C12",
+        "C83"
+      ],
+      "contract_ids": []
+    },
+    {
+      "id": "ECON-14",
+      "title": "有限母集団のクラスター推論",
+      "chapter": 10,
+      "domain": "計量",
+      "subdomain": "有限母集団の分散",
+      "kind": "knowledge",
+      "topic": "有限母集団のクラスター推論",
+      "use_when": "集団抽出と処置割当に基づく有限母集団の処置効果の分散を推定する",
+      "inputs": [
+        "有限母集団",
+        "集団抽出率",
+        "個人抽出率",
+        "集団別処置率"
+      ],
+      "outputs": [
+        "OLSと固定効果の分散分解",
+        "因果クラスター分散（CCV）"
+      ],
+      "file": "chapters/10-econometrics.md",
+      "anchor": "econ-14",
+      "concept_ids": [
+        "C-ECON-14",
+        "C-CH-10"
+      ],
+      "jel_codes": [
+        "C13",
+        "C83",
+        "C21"
+      ],
+      "contract_ids": []
+    },
+    {
+      "id": "ECON-15",
+      "title": "単一操作変数の弱識別と頑健な推論",
+      "chapter": 10,
+      "domain": "計量",
+      "subdomain": "単一操作変数の弱識別",
+      "kind": "knowledge",
+      "topic": "単一操作変数の弱識別と頑健な推論",
+      "use_when": "単一IVの五つの統計量から共分散を復元し弱識別に頑健な区間を求める",
+      "inputs": [
+        "IV係数",
+        "誘導形",
+        "第一段階",
+        "標準誤差"
+      ],
+      "outputs": [
+        "Anderson–Rubin集合",
+        "tF",
+        "Conditional Wald",
+        "VtF"
+      ],
+      "file": "chapters/10-econometrics.md",
+      "anchor": "econ-15",
+      "concept_ids": [
+        "C-ECON-15",
+        "C-CH-10"
+      ],
+      "jel_codes": [
+        "C26",
+        "C12"
+      ],
+      "contract_ids": []
+    },
+    {
+      "id": "ECON-16",
+      "title": "Sufficient set の条件付き尤度と仕様検査",
+      "chapter": 10,
+      "domain": "計量",
+      "subdomain": "十分集合の条件付き尤度",
+      "kind": "knowledge",
+      "topic": "Sufficient set の条件付き尤度と仕様検査",
+      "use_when": "十分集合の系列尤度と増分尤度を構成し選好係数を推定して仕様を検査する",
+      "inputs": [
+        "購入系列",
+        "十分集合",
+        "製品属性"
+      ],
+      "outputs": [
+        "Sufficient Set Logit",
+        "選択順列",
+        "Hausman統計量",
+        "尤度比統計量",
+        "上下界の推論"
+      ],
+      "file": "chapters/10-econometrics.md",
+      "anchor": "econ-16",
+      "concept_ids": [
+        "C-ECON-16",
+        "C-CH-10"
+      ],
+      "jel_codes": [
+        "C23",
+        "C25",
+        "C12"
+      ],
+      "contract_ids": []
+    },
+    {
       "id": "CAUSAL-01",
       "title": "潜在結果と調整",
       "chapter": 11,
@@ -4826,6 +5029,39 @@
       "jel_codes": [
         "D12",
         "L12"
+      ],
+      "contract_ids": []
+    },
+    {
+      "id": "DEMAND-08",
+      "title": "未観測の選択集合と選好推定",
+      "chapter": 15,
+      "domain": "需要生産",
+      "subdomain": "選択集合の異質性",
+      "kind": "knowledge",
+      "topic": "未観測の選択集合と選好推定",
+      "use_when": "未観測の選択集合を購入履歴と集合分布から扱い選好分布と需要の上下界を求める",
+      "inputs": [
+        "購入履歴",
+        "製品属性",
+        "選択集合の内外の集合"
+      ],
+      "outputs": [
+        "周辺選択確率",
+        "十分集合",
+        "選好分布",
+        "弾力性と消費者余剰の上下界"
+      ],
+      "file": "chapters/15-demand-production.md",
+      "anchor": "demand-08",
+      "concept_ids": [
+        "C-DEMAND-08",
+        "C-CH-15"
+      ],
+      "jel_codes": [
+        "D12",
+        "C25",
+        "D83"
       ],
       "contract_ids": []
     },
@@ -6859,6 +7095,71 @@
       "jel_codes": [
         "R41",
         "R48"
+      ],
+      "contract_ids": []
+    },
+    {
+      "id": "SPATIAL-07",
+      "title": "都市の用途分化と多核の都市構造",
+      "chapter": 24,
+      "domain": "都市住宅交通",
+      "subdomain": "都市内の用途分化",
+      "kind": "knowledge",
+      "topic": "都市の用途分化と多核の都市構造",
+      "use_when": "商業用と住宅用の床の収益比較から用途特化と雇用中心の形成を求める",
+      "inputs": [
+        "地区別床面積",
+        "商業用床賃料",
+        "住宅用床賃料",
+        "用途規制"
+      ],
+      "outputs": [
+        "用途配分",
+        "商業用床と住宅用床の清算",
+        "多中心都市"
+      ],
+      "file": "chapters/24-spatial-housing-transport.md",
+      "anchor": "spatial-07",
+      "concept_ids": [
+        "C-SPATIAL-07",
+        "C-CH-24"
+      ],
+      "jel_codes": [
+        "R13",
+        "R31",
+        "R14"
+      ],
+      "contract_ids": []
+    },
+    {
+      "id": "SPATIAL-08",
+      "title": "都市集積の識別と計測",
+      "chapter": 24,
+      "domain": "都市住宅交通",
+      "subdomain": "集積外部経済",
+      "kind": "knowledge",
+      "topic": "都市集積の識別と計測",
+      "use_when": "空間均衡の反転と外生変動から都市集積の弾力性と距離減衰を推定する",
+      "inputs": [
+        "地区別生産性",
+        "住宅amenity",
+        "加重密度",
+        "外生的な曝露指標"
+      ],
+      "outputs": [
+        "集積弾力性",
+        "外部経済の距離減衰",
+        "雇用シェア"
+      ],
+      "file": "chapters/24-spatial-housing-transport.md",
+      "anchor": "spatial-08",
+      "concept_ids": [
+        "C-SPATIAL-08",
+        "C-CH-24"
+      ],
+      "jel_codes": [
+        "R12",
+        "R13"
       ],
       "contract_ids": []
     },
@@ -8905,6 +9206,38 @@
       "jel_codes": [
         "C63",
         "C62"
+      ],
+      "contract_ids": []
+    },
+    {
+      "id": "NUM-09",
+      "title": "Algorithmic subsampling",
+      "chapter": 33,
+      "domain": "数値シミュレーション",
+      "subdomain": "行列の無作為縮小",
+      "kind": "knowledge",
+      "topic": "Algorithmic subsampling",
+      "use_when": "無作為抽出と射影で行列を縮小し列空間の埋込みと行数を定める",
+      "inputs": [
+        "データ行列",
+        "レバレッジ",
+        "埋込み誤差"
+      ],
+      "outputs": [
+        "行列の積の近似",
+        "subspace embedding",
+        "CountSketch",
+        "Hessian sketch"
+      ],
+      "file": "chapters/33-numerical-simulation.md",
+      "anchor": "num-09",
+      "concept_ids": [
+        "C-NUM-09",
+        "C-CH-33"
+      ],
+      "jel_codes": [
+        "C63",
+        "C65"
       ],
       "contract_ids": []
     },
@@ -22399,6 +22732,240 @@
         "Q58"
       ],
       "kind": "concept"
+    },
+    {
+      "id": "C-ECON-11",
+      "preferred": {
+        "en": "Random sets と generalized IV",
+        "ja": "Random sets と generalized IV"
+      },
+      "aliases": {
+        "en": [],
+        "ja": []
+      },
+      "broader": [
+        "C-CH-10"
+      ],
+      "definition": {
+        "unit": "ECON-11",
+        "anchor": "econ-11"
+      },
+      "jel_codes": [
+        "C14",
+        "C26"
+      ],
+      "kind": "concept"
+    },
+    {
+      "id": "C-NUM-09",
+      "preferred": {
+        "en": "Algorithmic subsampling",
+        "ja": "Algorithmic subsampling"
+      },
+      "aliases": {
+        "en": [],
+        "ja": []
+      },
+      "broader": [
+        "C-CH-33"
+      ],
+      "definition": {
+        "unit": "NUM-09",
+        "anchor": "num-09"
+      },
+      "jel_codes": [
+        "C63",
+        "C65"
+      ],
+      "kind": "concept"
+    },
+    {
+      "id": "C-ECON-12",
+      "preferred": {
+        "en": "Sketched least squares",
+        "ja": "Sketched least squares"
+      },
+      "aliases": {
+        "en": [],
+        "ja": []
+      },
+      "broader": [
+        "C-CH-10"
+      ],
+      "definition": {
+        "unit": "ECON-12",
+        "anchor": "econ-12"
+      },
+      "jel_codes": [
+        "C13",
+        "C63"
+      ],
+      "kind": "concept"
+    },
+    {
+      "id": "C-ECON-13",
+      "preferred": {
+        "en": "研究結果の選択と事前分析計画",
+        "ja": "研究結果の選択と事前分析計画"
+      },
+      "aliases": {
+        "en": [],
+        "ja": []
+      },
+      "broader": [
+        "C-CH-10"
+      ],
+      "definition": {
+        "unit": "ECON-13",
+        "anchor": "econ-13"
+      },
+      "jel_codes": [
+        "C12",
+        "C83"
+      ],
+      "kind": "concept"
+    },
+    {
+      "id": "C-ECON-14",
+      "preferred": {
+        "en": "有限母集団のクラスター推論",
+        "ja": "有限母集団のクラスター推論"
+      },
+      "aliases": {
+        "en": [],
+        "ja": []
+      },
+      "broader": [
+        "C-CH-10"
+      ],
+      "definition": {
+        "unit": "ECON-14",
+        "anchor": "econ-14"
+      },
+      "jel_codes": [
+        "C13",
+        "C83",
+        "C21"
+      ],
+      "kind": "concept"
+    },
+    {
+      "id": "C-ECON-15",
+      "preferred": {
+        "en": "単一操作変数の弱識別と頑健な推論",
+        "ja": "単一操作変数の弱識別と頑健な推論"
+      },
+      "aliases": {
+        "en": [],
+        "ja": []
+      },
+      "broader": [
+        "C-CH-10"
+      ],
+      "definition": {
+        "unit": "ECON-15",
+        "anchor": "econ-15"
+      },
+      "jel_codes": [
+        "C26",
+        "C12"
+      ],
+      "kind": "concept"
+    },
+    {
+      "id": "C-SPATIAL-07",
+      "preferred": {
+        "en": "都市の用途分化と多核の都市構造",
+        "ja": "都市の用途分化と多核の都市構造"
+      },
+      "aliases": {
+        "en": [],
+        "ja": []
+      },
+      "broader": [
+        "C-CH-24"
+      ],
+      "definition": {
+        "unit": "SPATIAL-07",
+        "anchor": "spatial-07"
+      },
+      "jel_codes": [
+        "R13",
+        "R31",
+        "R14"
+      ],
+      "kind": "concept"
+    },
+    {
+      "id": "C-SPATIAL-08",
+      "preferred": {
+        "en": "都市集積の識別と計測",
+        "ja": "都市集積の識別と計測"
+      },
+      "aliases": {
+        "en": [],
+        "ja": []
+      },
+      "broader": [
+        "C-CH-24"
+      ],
+      "definition": {
+        "unit": "SPATIAL-08",
+        "anchor": "spatial-08"
+      },
+      "jel_codes": [
+        "R12",
+        "R13"
+      ],
+      "kind": "concept"
+    },
+    {
+      "id": "C-DEMAND-08",
+      "preferred": {
+        "en": "未観測の選択集合と選好推定",
+        "ja": "未観測の選択集合と選好推定"
+      },
+      "aliases": {
+        "en": [],
+        "ja": []
+      },
+      "broader": [
+        "C-CH-15"
+      ],
+      "definition": {
+        "unit": "DEMAND-08",
+        "anchor": "demand-08"
+      },
+      "jel_codes": [
+        "D12",
+        "C25",
+        "D83"
+      ],
+      "kind": "concept"
+    },
+    {
+      "id": "C-ECON-16",
+      "preferred": {
+        "en": "Sufficient set の条件付き尤度と仕様検査",
+        "ja": "Sufficient set の条件付き尤度と仕様検査"
+      },
+      "aliases": {
+        "en": [],
+        "ja": []
+      },
+      "broader": [
+        "C-CH-10"
+      ],
+      "definition": {
+        "unit": "ECON-16",
+        "anchor": "econ-16"
+      },
+      "jel_codes": [
+        "C23",
+        "C25",
+        "C12"
+      ],
+      "kind": "concept"
     }
   ],
   "jel": {
@@ -34530,6 +35097,198 @@
         {
           "unit": "FORM-30",
           "anchor": "form-30"
+        }
+      ],
+      "version": "2.3.74"
+    },
+    {
+      "id": "R-ECON-11-ECON-05",
+      "source": "ECON-11",
+      "target": "ECON-05",
+      "type": "related",
+      "conditions": [],
+      "when": {},
+      "use": "関連する知識単位を参照する。",
+      "evidence": [
+        {
+          "unit": "ECON-11",
+          "anchor": "econ-11"
+        }
+      ],
+      "version": "2.3.74"
+    },
+    {
+      "id": "R-NUM-09-NUM-02",
+      "source": "NUM-09",
+      "target": "NUM-02",
+      "type": "related",
+      "conditions": [],
+      "when": {},
+      "use": "関連する知識単位を参照する。",
+      "evidence": [
+        {
+          "unit": "NUM-09",
+          "anchor": "num-09"
+        }
+      ],
+      "version": "2.3.74"
+    },
+    {
+      "id": "R-NUM-09-NUM-07",
+      "source": "NUM-09",
+      "target": "NUM-07",
+      "type": "related",
+      "conditions": [],
+      "when": {},
+      "use": "関連する知識単位を参照する。",
+      "evidence": [
+        {
+          "unit": "NUM-09",
+          "anchor": "num-09"
+        }
+      ],
+      "version": "2.3.74"
+    },
+    {
+      "id": "R-ECON-12-ECON-01",
+      "source": "ECON-12",
+      "target": "ECON-01",
+      "type": "related",
+      "conditions": [],
+      "when": {},
+      "use": "関連する知識単位を参照する。",
+      "evidence": [
+        {
+          "unit": "ECON-12",
+          "anchor": "econ-12"
+        }
+      ],
+      "version": "2.3.74"
+    },
+    {
+      "id": "R-ECON-13-ECON-06",
+      "source": "ECON-13",
+      "target": "ECON-06",
+      "type": "related",
+      "conditions": [],
+      "when": {},
+      "use": "関連する知識単位を参照する。",
+      "evidence": [
+        {
+          "unit": "ECON-13",
+          "anchor": "econ-13"
+        }
+      ],
+      "version": "2.3.74"
+    },
+    {
+      "id": "R-ECON-14-ECON-01",
+      "source": "ECON-14",
+      "target": "ECON-01",
+      "type": "related",
+      "conditions": [],
+      "when": {},
+      "use": "関連する知識単位を参照する。",
+      "evidence": [
+        {
+          "unit": "ECON-14",
+          "anchor": "econ-14"
+        }
+      ],
+      "version": "2.3.74"
+    },
+    {
+      "id": "R-ECON-15-ECON-02",
+      "source": "ECON-15",
+      "target": "ECON-02",
+      "type": "related",
+      "conditions": [],
+      "when": {},
+      "use": "関連する知識単位を参照する。",
+      "evidence": [
+        {
+          "unit": "ECON-15",
+          "anchor": "econ-15"
+        }
+      ],
+      "version": "2.3.74"
+    },
+    {
+      "id": "R-SPATIAL-07-SPATIAL-02",
+      "source": "SPATIAL-07",
+      "target": "SPATIAL-02",
+      "type": "related",
+      "conditions": [],
+      "when": {},
+      "use": "関連する知識単位を参照する。",
+      "evidence": [
+        {
+          "unit": "SPATIAL-07",
+          "anchor": "spatial-07"
+        }
+      ],
+      "version": "2.3.74"
+    },
+    {
+      "id": "R-SPATIAL-08-SPATIAL-02",
+      "source": "SPATIAL-08",
+      "target": "SPATIAL-02",
+      "type": "related",
+      "conditions": [],
+      "when": {},
+      "use": "関連する知識単位を参照する。",
+      "evidence": [
+        {
+          "unit": "SPATIAL-08",
+          "anchor": "spatial-08"
+        }
+      ],
+      "version": "2.3.74"
+    },
+    {
+      "id": "R-DEMAND-08-DEMAND-01",
+      "source": "DEMAND-08",
+      "target": "DEMAND-01",
+      "type": "related",
+      "conditions": [],
+      "when": {},
+      "use": "関連する知識単位を参照する。",
+      "evidence": [
+        {
+          "unit": "DEMAND-08",
+          "anchor": "demand-08"
+        }
+      ],
+      "version": "2.3.74"
+    },
+    {
+      "id": "R-DEMAND-08-DEMAND-02",
+      "source": "DEMAND-08",
+      "target": "DEMAND-02",
+      "type": "related",
+      "conditions": [],
+      "when": {},
+      "use": "関連する知識単位を参照する。",
+      "evidence": [
+        {
+          "unit": "DEMAND-08",
+          "anchor": "demand-08"
+        }
+      ],
+      "version": "2.3.74"
+    },
+    {
+      "id": "R-ECON-16-ECON-10",
+      "source": "ECON-16",
+      "target": "ECON-10",
+      "type": "related",
+      "conditions": [],
+      "when": {},
+      "use": "関連する知識単位を参照する。",
+      "evidence": [
+        {
+          "unit": "ECON-16",
+          "anchor": "econ-16"
         }
       ],
       "version": "2.3.74"

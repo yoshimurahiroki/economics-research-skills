@@ -422,6 +422,229 @@
       "title": "非線形パネル：個体効果を消して傾きを推定する",
       "topic": "固定効果ロジットと固定効果Poisson",
       "use_when": "個体効果と共変量の相関を許し、個人別の二値結果の成功回数または非負結果の総量から期間内の変化を推定する"
+    },
+    {
+      "alternatives": [],
+      "anchor": "econ-11",
+      "chapter": 10,
+      "concept_ids": [
+        "C-ECON-11",
+        "C-CH-10"
+      ],
+      "contract_ids": [],
+      "domain": "計量",
+      "file": "chapters/10-econometrics.md",
+      "id": "ECON-11",
+      "inputs": [
+        "区間観測",
+        "ランダム閉集合",
+        "操作変数"
+      ],
+      "jel_codes": [
+        "C14",
+        "C26"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "Artsteinの条件",
+        "Aumann期待値",
+        "識別集合"
+      ],
+      "prerequisites": [],
+      "related": [
+        "ECON-05"
+      ],
+      "subdomain": "部分識別",
+      "title": "Random sets と generalized IV",
+      "topic": "Random sets と generalized IV",
+      "use_when": "ランダム集合と一般化IVを用いて区間観測から分布と構造係数の識別集合を求める"
+    },
+    {
+      "alternatives": [],
+      "anchor": "econ-12",
+      "chapter": 10,
+      "concept_ids": [
+        "C-ECON-12",
+        "C-CH-10"
+      ],
+      "contract_ids": [],
+      "domain": "計量",
+      "file": "chapters/10-econometrics.md",
+      "id": "ECON-12",
+      "inputs": [
+        "説明変数行列",
+        "結果",
+        "スケッチ写像",
+        "目標精度"
+      ],
+      "jel_codes": [
+        "C13",
+        "C63"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "縮小標本の最小二乗推定量",
+        "条件付き共分散",
+        "必要な行数"
+      ],
+      "prerequisites": [],
+      "related": [
+        "ECON-01"
+      ],
+      "subdomain": "縮小標本の最小二乗法",
+      "title": "Sketched least squares",
+      "topic": "Sketched least squares",
+      "use_when": "縮小標本の最小二乗推定量の分散と精度を求め行数を設計する"
+    },
+    {
+      "alternatives": [],
+      "anchor": "econ-13",
+      "chapter": 10,
+      "concept_ids": [
+        "C-ECON-13",
+        "C-CH-10"
+      ],
+      "contract_ids": [],
+      "domain": "計量",
+      "file": "chapters/10-econometrics.md",
+      "id": "ECON-13",
+      "inputs": [
+        "分析候補",
+        "選択規則",
+        "公刊確率"
+      ],
+      "jel_codes": [
+        "C12",
+        "C83"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "選択後の標本分布",
+        "事前分析計画",
+        "独立追試"
+      ],
+      "prerequisites": [],
+      "related": [
+        "ECON-06"
+      ],
+      "subdomain": "分析と公刊の選択",
+      "title": "研究結果の選択と事前分析計画",
+      "topic": "研究結果の選択と事前分析計画",
+      "use_when": "分析候補と公刊結果の選択による標本分布を求め事前分析計画と独立追試を設計する"
+    },
+    {
+      "alternatives": [],
+      "anchor": "econ-14",
+      "chapter": 10,
+      "concept_ids": [
+        "C-ECON-14",
+        "C-CH-10"
+      ],
+      "contract_ids": [],
+      "domain": "計量",
+      "file": "chapters/10-econometrics.md",
+      "id": "ECON-14",
+      "inputs": [
+        "有限母集団",
+        "集団抽出率",
+        "個人抽出率",
+        "集団別処置率"
+      ],
+      "jel_codes": [
+        "C13",
+        "C83",
+        "C21"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "OLSと固定効果の分散分解",
+        "因果クラスター分散（CCV）"
+      ],
+      "prerequisites": [],
+      "related": [
+        "ECON-01"
+      ],
+      "subdomain": "有限母集団の分散",
+      "title": "有限母集団のクラスター推論",
+      "topic": "有限母集団のクラスター推論",
+      "use_when": "集団抽出と処置割当に基づく有限母集団の処置効果の分散を推定する"
+    },
+    {
+      "alternatives": [],
+      "anchor": "econ-15",
+      "chapter": 10,
+      "concept_ids": [
+        "C-ECON-15",
+        "C-CH-10"
+      ],
+      "contract_ids": [],
+      "domain": "計量",
+      "file": "chapters/10-econometrics.md",
+      "id": "ECON-15",
+      "inputs": [
+        "IV係数",
+        "誘導形",
+        "第一段階",
+        "標準誤差"
+      ],
+      "jel_codes": [
+        "C26",
+        "C12"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "Anderson–Rubin集合",
+        "tF",
+        "Conditional Wald",
+        "VtF"
+      ],
+      "prerequisites": [],
+      "related": [
+        "ECON-02"
+      ],
+      "subdomain": "単一操作変数の弱識別",
+      "title": "単一操作変数の弱識別と頑健な推論",
+      "topic": "単一操作変数の弱識別と頑健な推論",
+      "use_when": "単一IVの五つの統計量から共分散を復元し弱識別に頑健な区間を求める"
+    },
+    {
+      "alternatives": [],
+      "anchor": "econ-16",
+      "chapter": 10,
+      "concept_ids": [
+        "C-ECON-16",
+        "C-CH-10"
+      ],
+      "contract_ids": [],
+      "domain": "計量",
+      "file": "chapters/10-econometrics.md",
+      "id": "ECON-16",
+      "inputs": [
+        "購入系列",
+        "十分集合",
+        "製品属性"
+      ],
+      "jel_codes": [
+        "C23",
+        "C25",
+        "C12"
+      ],
+      "kind": "knowledge",
+      "outputs": [
+        "Sufficient Set Logit",
+        "選択順列",
+        "Hausman統計量",
+        "尤度比統計量",
+        "上下界の推論"
+      ],
+      "prerequisites": [],
+      "related": [
+        "ECON-10"
+      ],
+      "subdomain": "十分集合の条件付き尤度",
+      "title": "Sufficient set の条件付き尤度と仕様検査",
+      "topic": "Sufficient set の条件付き尤度と仕様検査",
+      "use_when": "十分集合の系列尤度と増分尤度を構成し選好係数を推定して仕様を検査する"
     }
   ]
 }

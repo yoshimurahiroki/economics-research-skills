@@ -16,13 +16,5 @@
 
 近似の評価領域は、推定や政策分析で実際に探索するパラメータ範囲と状態の範囲の全域で評価する。検証点での平均誤差が小さくても、均衡の近傍や政策で訪れる境界で誤差が大きければ経済量に影響し、最終候補、その近傍、反実仮想で利用する状態に元の計算を適用し、均衡残差と政策差を直接比較する。訓練点の追加は、その比較で大きな誤差が現れた領域に対応させる。
 
-### Hessian sketch
-
-最小二乗法で $X'y$ を元の行列から計算し、二次項 $X'X$ を $X'\Psi'\Psi X$ で近似する方法を Hessian sketch という。反復式は
-$$
-b_{t+1}=b_t+(X'\Psi_t'\Psi_tX)^{-1}X'(y-Xb_t)
-$$
-であり、元の目的関数の勾配と縮小した曲率行列を使う Newton 型の計算となる (Lee and Ng 2020, p. 68)。
-
-縮小行列の作り方は [NUM-02](#num-02) に示した。
+Hessian sketchについては NUM-09（Economics Research Skills (2026), 経済学知識ライブラリ, `skills/econ-knowledge/references/chapters/33-numerical-simulation.md#num-09`） を参照されたい。
 

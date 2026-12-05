@@ -389,10 +389,8 @@ invalid importance are contract errors. An unregistered technique is a
 classification candidate.
 
 For each supporting sentence, identify the reader's inference that depends on
-that sentence. A local average treatment effect needs its complier population
-and identifying conditions; a policy estimate needs its interval or other
-precision evidence; a claim about regulatory timing needs the institutional
-source; a counterfactual needs its equilibrium restrictions. Record these
+that sentence, judged against the exemplar paragraphs doing the same job; a
+fact earns a sentence only where those paragraphs give it one. Record these
 dependencies and the corresponding necessity references. Count core and
 supporting sentences per paragraph and inspect paragraphs with zero core
 sentences or many supporting sentences. Counts guide review; keep necessary

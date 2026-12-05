@@ -158,6 +158,8 @@ Use [publication contract](../../../runtime/ECONOMIST.md#5-execution) to expose 
 - Keep the reproduced quantities and their source correspondence in the requested research output.
 - Select this operation for an explicit reproduction request.
 
+Use replication studies to examine the analysis choices in the original study. When a subgroup finding arose from examination of the data, specify that subgroup before the follow-up experiment and use the new observations to estimate its treatment effect (Imbens 2021, pp. 168–169).
+
 ## Hand off a masked manuscript for independent replication
 
 1. The original analyst freezes the adopted manuscript, compiled PDF, tables and figure coordinates. Record the raw-data SHA-256, actual fitted sample ID, estimator specification, weights, fixed effects, inference and environment locks. Assign stable keys to counts, coefficients, SEs, interval limits and reference or omitted categories. Use the same key when prose, table cells and plotted points quote the same quantity. Generate `answer.csv` from the saved result at full precision.

@@ -41,8 +41,12 @@ Required options are `operation` (`assign`, `analyze` or `diagnose`), `treatment
 - The full Cartesian cells become named conditions such as `offer=yes|reminder=no`.
 - Each allocation vector follows the saved `factorial_cells` order.
 - Default factorial contrasts multiply the selected factors' low/high signs and divide by `2^(K-1)`, where K is the factor count.
-- In a 2-by-2 design this gives main effects averaged equally over the other factor and an interaction equal to half the difference-in-differences.
-- `contrasts=[{"name":"...","weights":{"cell label":number,...}}]` supplies another finite zero-sum contrast over every cell.
+- For policy experiments define main effects against business-as-usual, effects at specified values of other treatments, joint effects and interactions in the pre-analysis plan. Use explicit contrasts for these estimands: in cell order 00, 10, 01, 11 the weights for the first main effect are (-1, 1, 0, 0), for the second (-1, 0, 1, 0), and for the interaction (1, -1, -1, 1) (Muralidharan et al. 2020, PDF pp. 8–10).
+- `contrasts=[{"name":"...","weights":{"cell label":number,...}}]` supplies a finite zero-sum contrast over every cell; the native defaults in a 2-by-2 design yield equal-weight composite effects and half the interaction, so supply the named cell weights above for the business-as-usual effects and full difference-in-differences (Muralidharan et al. 2020, PDF pp. 8–12).
+
+Choose the allocation from the primary parameters: use separate treatment arms sharing a control when the business-as-usual main effects are the objective, and populate the joint treatment cells when interactions are primary (Muralidharan et al. 2020, PDF pp. 28–32). With equal weights on the precision of the two main effects and common residual variance, allocate (2−√2)/2 of the sample to each treatment and √2−1 to control, using the three-arm declaration (Muralidharan et al. 2020, PDF pp. 28–29).
+
+Use factorial experiments for screening candidate interventions, decisions based on mean squared error, effects averaged over subsidiary conditions and conceptual experiments; choose the distribution of the subsidiary treatments to correspond to the intended population or policy (Muralidharan et al. 2020, PDF pp. 6–7).
 
 ### Covariate-balanced assignment
 
@@ -101,6 +105,12 @@ For complete allocation, the default pairwise estimator is `estimatr::horvitz_th
 - Match `diagnostics.assignment.ids` to the analysis data's row IDs, write the corresponding `condition` labels to the declared `treatment` column, retain the roster order and set `assignment_result` to the saved JSON's relative path.
 - The runner checks identical design, seed, IDs, row order, group correspondence, probabilities and labels before fitting.
 - `receipt` names an observed receipt column for the saved assignment-by-receipt table; the analyzed contrast remains assignment ITT.
+
+Estimate every cell mean and every higher-order interaction for designs with more than two factors, and construct the prespecified contrasts from this saturated fit (Muralidharan et al. 2020, PDF pp. 30–31). Fix the saturated specification in the pre-analysis plan and specify any substantive restrictions on interaction coefficients before examining outcomes (Muralidharan et al. 2020, PDF pp. 20–21).
+
+Use a short regression omitting interactions for a prespecified composite effect weighted by the independent assignment probabilities; its coefficient for treatment 1 is the business-as-usual effect plus the assignment share of treatment 2 times the interaction (Muralidharan et al. 2020, PDF pp. 6–7, 10–12).
+
+For completed factorial experiments, compare the short- and long-model estimates in outcome standard-deviation units and record their absolute differences, relative changes and changes of sign (Muralidharan et al. 2020, PDF pp. 16–19).
 
 ### Randomization inference
 
@@ -163,6 +173,12 @@ Set `operation="diagnose"` and provide `simulation`:
 - `attained=false` means the target is above every attained power on the supplied grid.
 - This criterion and the complete effect grid remain attached to the result.
 - The existing `research.py power` interface retains its pooled two-arm `t_statistic`, noncentral-t power and continuous MDE inversion.
+
+For the interaction contrast choose its own minimum detectable effect; its variance under independent errors of common variance sigma squared is sigma squared times the sum of the four reciprocal cell counts. Equal allocation minimizes this variance; compare the required sample size with the main-effect calculation (Muralidharan et al. 2020, PDF pp. 31–33).
+
+Simulate bias, size and power on a grid with the main effects and interactions varied separately under the proposed allocation; evaluate the standard error, minimum detectable interaction, conditional magnitude exaggeration and probability of a sign error at plausible interaction magnitudes (Muralidharan et al. 2020, PDF pp. 14–15, 31–34).
+
+Obtain likely interaction values or bounds from independent evidence before choosing a test that targets power at particular nuisance values or an interval with a bound on bias; see [STAT-06](../../../econ-knowledge/references/chapters/02-probability-statistics.md#stat-06) (Muralidharan et al. 2020, PDF pp. 23–27).
 
 ### Saved results and official sources
 

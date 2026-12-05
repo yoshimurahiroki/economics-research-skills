@@ -14,6 +14,10 @@ Measure service capacity with available slots and accessibility with negated wai
 
 The first principal component gives the direction of greatest variance in the reference sample. Save training row IDs, center, loadings and singular values. Orient the component so its slot loading is positive. Apply the same center, scale and loadings in evaluation. The capacity example uses equal weights. When one loading dominates and the goal is to improve service, examine the individual components. For estimates of the total policy effect, adjust using pretreatment slots.
 
+For an Engel-like curve, estimate the stable monotone relationship between a relative expenditure share within food and real income in a sample with measures of real income. Invert the curve at the food expenditure shares under each tariff regime to obtain the change in real income (Donaldson 2022, pp. 192–193).
+
+Match advertising airings and durations to household viewing indicators by show or channel and time slot; sum weekly exposure by brand, cumulate depreciated weekly flows, and use the inverse hyperbolic sine of the stock as the advertising regressor (Crawford et al. 2021, pp. 26–27, 41–42).
+
 ## BK-14 Variable roles and common samples
 
 Describe wages using wages and observed groups. For a comparison at fixed capacity, estimate the slope of training hours. Choose adjustments for policy evaluation from confounding paths and measurement timing. Service hours realized after training are a mediator. Build prediction candidates from columns available before the forecast origin, select settings within training and compare loss in evaluation. Save selections under `role`, `causal_role`, `timing`, `measurement` and `rationale`.
@@ -76,6 +80,12 @@ In A2 trace large wages and extreme x to original row IDs. In A6 inspect residua
 Classical regressor measurement error in simple regression attenuates the slope toward zero. With group-dependent reporting errors or multiple regressors, assess the direction from covariation between errors, true values and other regressors. Update the training-hours definition when original remeasurement records arrive.
 
 Additive outcome measurement error uncorrelated with the regressors preserves the population regression slope and adds residual variation. Group- or treatment-dependent reporting errors can change that slope.
+
+For interval observations retain both endpoints and the conditioning variables; use the interval regression restrictions in [Models defined by moment inequalities](../../econ-design/references/causal-models/inference.md#models-defined-by-moment-inequalities) (Kline and Tamer 2023, p. 133, 136–137).
+
+For missing, mismeasured, contaminated, interval or combined data, specify the observation mechanism and the set of complete-data distributions generating the recorded data (Kline and Tamer 2023, p. 143–144).
+
+To bound a population target, impose the known support, contamination fraction and observed marginals as applicable, then minimize and maximize the target over the compatible complete-data distributions (Kline and Tamer 2023, p. 143–144).
 
 ### Measurement errors in predictions from unstructured data
 
@@ -209,6 +219,16 @@ Hold x and baseline status fixed in each evaluation row, switch training and com
 In A5 save average gradients and the corresponding fitted covariance when the estimator returns them. In A5 take the delta-method variance (`g' V g` under the adopted covariance) from the package's average-prediction routines, or select design-appropriate resampling for intervals on average quantities. In R, `avg_predictions`, `avg_comparisons` and `avg_slopes` correspond to levels, finite contrasts and slopes. Match Python predictions to the original design matrix, link, offset, exposure and weights.
 
 In A5 take same-model contrasts `Rβ−r` from the package's linear-hypothesis routine under the adopted covariance and check the rank of `R V R'` for the joint restrictions. For overlapping samples across models, calculate coefficient differences using joint estimation or common resamples. After adding capacity, save the coefficient difference and interval on common rows and the sample for each fit. In A6 select the join rule, scale, extreme-value treatment, period, comparison group, functional form or dependence unit whose sensitivity bears on the adopted claim. Show sizes, signs, intervals, N and comparison populations in one table.
+
+Residualize TH and HX on the same intercept, T, H and X; examine their partial covariances and the coefficients on HX in the fully interacted regression (Feigenberg et al. 2025, p. 1262).
+
+Subtract the split-sample interaction coefficient from the original coefficient to obtain b; calculate 100b/λ_split on the domain λ_split≠0 and express the estimates and difference in standard deviation units on the common sample. Report |b|/SE_original and SE_original/SE_split alongside the signed difference (Feigenberg et al. 2025, pp. 1267–1272).
+
+Recalculate standardized coefficients and the chosen classification using the original standard error for both estimates, then use each estimate's own standard error to assess the contribution of the change in precision (Feigenberg et al. 2025, pp. 1272–1273).
+
+For a replication of J papers with m_j estimates per paper, tabulate threshold exceedance proportions using equal weights on estimates and weights 1/(J m_j); also tabulate the distribution of within-paper exceedance proportions (Feigenberg et al. 2025, pp. 1266, 1268–1270).
+
+Calibrate bivariate normal estimates using the observed joint covariance and relative standard errors of each pair. Vary the fraction with nonzero estimand differences and the magnitudes of these differences relative to the original standard error, and match the observed fraction with |b| greater than that error (Feigenberg et al. 2025, p. 1268).
 
 ## BK-26 Timing and dynamics
 

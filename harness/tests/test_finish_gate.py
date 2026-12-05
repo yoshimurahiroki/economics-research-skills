@@ -74,6 +74,20 @@ class AnalysisContractGate(unittest.TestCase):
             self.assertTrue(any('fill claim' in m for m in result['missing_fields']))
             self.assertIn('project_registry.py', result['check_command'])
 
+    def test_runner_results_without_a_contract_block_finish(self):
+        import json, tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'results').mkdir()
+            (root / 'results/notes.json').write_text(json.dumps({'method': 'x'}))
+            check.finish_analysis_contract(root, root / 'work/t.md', 's')  # no runner provenance: nothing to check
+            (root / 'results/main.json').write_text(json.dumps({'method': 'staggered_did',
+                                                                 'provenance': {'spec_sha256': 'abc'}}))
+            with self.assertRaises(check.FinishError) as raised:
+                check.finish_analysis_contract(root, root / 'work/t.md', 's')
+            self.assertEqual(raised.exception.result['code'], 'ANALYSIS_CONTRACT')
+            self.assertTrue(any('results/main.json' in m for m in raised.exception.result['missing_fields']))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -351,6 +351,8 @@ Use the [QTE card](#qte) for the shared execution and sources.
 
 ## Partial identification
 
+For continuous or multivalued treatment impose the observed point Y(D)=Y and the adopted restrictions on each feasible response function: monotonicity, concavity, supermodularity for multiple treatments, or bounds on derivatives. Optimize the average response or contrast over distributions of such functions reproducing the data (Kline and Tamer 2023, p. 138).
+
 ### `manski_bounds`
 
 **Use when.** For set identification of the average effect, use the outcome's known support, tightened by monotone treatment response or selection.

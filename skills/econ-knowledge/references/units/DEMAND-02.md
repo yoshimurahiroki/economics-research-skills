@@ -45,3 +45,20 @@ s_{jt}(\delta,\theta_2)=\sum_rw_r\frac{\exp(\delta_{jt}+\mu_{jtr})}{1+\sum_k\exp
 
 [PyBLP 1.3.0 `Problem.solve`](https://pyblp.readthedocs.io/en/stable/_api/pyblp.Problem.solve.html)の`sigma`は嗜好共分散の下三角Cholesky因子で、共分散は \(\Sigma\Sigma'\) である。入力の対象は下三角であり、初期値0または上下限が等しい成分は固定する。保存パラメータ表は下三角の固定0も保持し、固定成分の標準誤差は空欄で保存し、推定・固定の別を仕様のboundsと照合し、共分散の成分、Cholesky係数、線形価格係数をそれぞれの意味と単位で解釈する。
 
+企業は未観測属性 $\xi_{jt}$ も知って価格を選ぶ。需要式を観測シェアについて逆算した平均効用から、観測属性と価格の効用寄与を引いた $\xi_{jt}$ に対して操作変数の直交条件を課す。新製品の属性が観測された属性の凸包の外にあるときは、そこまでの効用関数の形を定めて需要を計算する (Pakes 2021, p. 400)。
+
+### 十分集合を用いた選好分布の推定
+
+選択機会の数 \(T\) が大きいパネルでは、各個人の系列について十分集合の条件付き尤度（Economics Research Skills (2026), 経済学知識ライブラリ, `skills/econ-knowledge/references/chapters/10-econometrics.md#econ-10`）を作り、個別の選好係数 \(\theta_i\) を推定する（individual sufficient set logit; ISSL）。識別に必要な選択製品と属性の変動があり、各 \(T\) が増大するときには個別の最尤推定量が一致性を持ち、消費者数も増大させたときは推定値の経験分布から母集団の係数分布を求められる (Crawford et al. 2021, pp. 13–14)。
+
+短いパネルで異質選好の分布を求めるには、十分集合 \(f(Y_i)=r\) の下で選択確率を混合する（sufficient set mixed logit; SSML）。購入する製品の集合は個人の選好に依存するので、
+\[
+P(Y=y\mid f(Y)=r)=\int P(Y=y\mid f(Y)=r,\theta)\,dF(\theta\mid f(Y)=r),\qquad
+F(\theta)=\sum_r F(\theta\mid f(Y)=r)P(f(Y)=r)
+\]
+と書ける。全体の分布は各十分集合に条件付けた分布を、それぞれの集合の出現頻度で加重して得る (Crawford et al. 2021, pp. 14–15)。
+
+係数の支持が既知の有限グリッド \(\{\theta_1,\ldots,\theta_Q\}\) であるとし、十分集合が \(r\) となる観測に現れる \(P\) 通りの属性の組合せと \(S_r\) 通りの系列を行に並べる。第 \(q\) 列に係数 \(\theta_q\) の条件付き選択確率を並べた行列を \(A_r\)、観測された選択の割合を \(b_r\)、集合別の混合確率を \(\psi_r\) とおく。\(b_r=A_r\psi_r\) であり、\(A_r\) の列ランクが \(Q\) のとき \(\psi_r=(A_r'A_r)^{-1}A_r'b_r\) となる。標本では \(\psi_r\ge0,\ \sum_q\psi_{rq}=1\) の制約の下で最小二乗法を適用する (Crawford et al. 2021, pp. 15–16)。
+
+行列が列フルランクとなるための必要条件は \(Q\le P S_r\) である。グリッドを細かくすると、混合確率を識別できる十分集合の種類が減る。母集団の分布を求めるには、全ての集合について混合確率を得て、集合の出現頻度を重みにする (Crawford et al. 2021, p. 16)。
+

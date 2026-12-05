@@ -102,11 +102,19 @@ Sources: [mediation](https://github.com/brycewang-stanford/StatsPAI/blob/ddb3b45
 
 ### Graphical identification and surrogates
 
+For recursive causal models with observed mediators and unobserved confounders, construct a hypothetical model for identification. Fix the value of the input T in the equations for its children and retain the original choice equation and disturbance distribution; use actual choice T to define the effects of treatment on the treated and on the untreated (Heckman and Pinto 2022, pp. 899–901, 913–918).
+
+Introduce an external hypothetical variable T̃, independent of the empirical model's disturbances, in place of the T inputs in its children's equations and condition on T̃=t. Derive the conditional independence relations from the local Markov condition and use the connection rules to replace hypothetical conditionals by empirical conditionals evaluated at the corresponding treatment values; integrate with respect to the target distribution (Heckman and Pinto 2022, pp. 898–903).
+
 For a given causal graph construct the intervention graph by deleting arrows into X. Apply the three rules in their simple forms to derive an observable expression for the causal distribution: delete W from P(Y|do(X),Z,W) when Z blocks its paths to Y in the intervention graph, exchange do(X) for observed X when Z blocks the back-door paths from X to Y, and set P(Y|do(X))=P(Y) in the absence of a directed path from X to Y (Imbens 2020, p. 1141–1142).
 
 For front-door identification choose an accurately measured intermediate variable Z through which the entire effect of X on Y passes, with the X–Z back-door paths closed and X blocking the Z–Y back-door paths; substantiate the exclusion restriction, both confounding restrictions and the measurement of Z before adopting this design (Imbens 2020, p. 1143–1145). For discrete variables estimate P(Y=y|do(X=x))=Σ_z Σ_a P(Y=y|Z=z,X=a)P(X=a)P(Z=z|X=x) by fitting the two conditional distributions and averaging over the observed X distribution, on the requisite common support (Imbens 2020, p. 1142–1144).
 
+For several mediators, seek a nested sequence of observed sets with conditional independence relations alternating between T and T̃, starting with the independence of the outcome from T̃ conditional on T and the largest set. Expand by iterated expectations and apply the connection rules to each factor; when a conditioning variable can be deleted with the bridging and alternating conditional independence relations intact, derive the reduced expression and check its support (Heckman and Pinto 2022, pp. 916–919).
+
 For surrogates observed in two samples, use the experimental sample containing treatment D, short-term outcomes S and baseline X, and the observational sample containing S, X and primary outcome Y; defend exclusion of direct treatment effects and absence of unobserved D–S and S–Y confounders and examine their testable implications when joint measurements are available (Imbens 2020, p. 1147–1148). Establish comparability of the outcome conditional mean E[Y|S,X] across samples and support of experimental (S,X) in the observational sample; fit that surrogate index in the observational sample and compare its experimental arm means with the adopted assignment weights, using potential-outcome inference with variation from both samples (joint influence functions or resampling and refitting at independent sampling units in each sample); save both sample rosters, fitted index, support, arm contrast and joint standard error (Imbens 2020, p. 1148).
+
+In a sample with joint observations of policy X, surrogate outcomes Y and welfare W, estimate the effect of X on the residual W−g(Y,θ), using the exogenous variation in X. The surrogate mapping implies a zero effect on this residual; examine the model's additional observable implications (Donaldson 2022, p. 193).
 
 ### Decomposition and duration
 

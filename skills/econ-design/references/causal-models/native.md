@@ -21,6 +21,7 @@ Use for Bayesian project models (PyMC, CausalPy, Stan engines) and Julia fixed e
 - Associate `specification["options"]["sampling"]` with the model's `sample_kwargs`.
 - The wrapper loads the model's native `idata`.
 - The builder owns transformations, priors, named economic quantities and observation mapping; for marginal-likelihood comparisons apply the [model-averaging prior distributions](#prior-distributions) (Steel 2020, p. 659–661).
+- For a policy decision, elicit the decision maker's prior beliefs about the magnitude of the effect and specify the prior mean and dispersion; when earlier experiments are available, use their estimates and sampling variances to fit an empirical Bayes prior for the effect of the new intervention (Imbens 2021, pp. 164–165).
 - `pm.compute_deterministics` can calculate requested parameter transformations from the existing posterior.
 - Input IDs and the native observed-data coordinates remain attached.
 
@@ -50,6 +51,8 @@ Use for Bayesian project models (PyMC, CausalPy, Stan engines) and Julia fixed e
 - The common JSON identifies the native format and stores its path, SHA-256, group/dimension map, summaries and actual producer/model/dependency versions.
 - Figures and prose consume those saved posterior quantities.
 - Posterior SDs and HDIs retain their Bayesian definitions.
+
+For a decision based on a posterior distribution, the Bernstein–von Mises approximation in a regular model gives posterior intervals approximately equal to confidence intervals. For models with weak instruments or unit roots, examine the adequacy of the approximation using the model's own identification conditions and asymptotic distribution and calculate the posterior for the decision (Imbens 2021, p. 164).
 
 Official APIs: [PyMC sampling](https://www.pymc.io/projects/docs/en/stable/api/generated/pymc.sample.html), [PyMC 5.28.5](https://pypi.org/project/pymc/5.28.5/), [PyMC posterior transformations](https://www.pymc.io/projects/docs/en/stable/api/generated/pymc.compute_deterministics.html), [ArviZ 1 summary](https://arviz-stats.readthedocs.io/en/stable/api/generated/arviz_stats.summary.html), [ArviZ 0.23.4 summary](https://github.com/arviz-devs/arviz/blob/v0.23.4/arviz/stats/stats.py), [InferenceData storage](https://github.com/arviz-devs/arviz/blob/v0.23.4/arviz/data/inference_data.py), [CausalPy 0.9.0 metadata](https://pypi.org/project/causalpy/0.9.0/), [CausalPy model implementation](https://github.com/pymc-labs/CausalPy/blob/v0.9.0/causalpy/pymc_models.py), [pymc-extras 0.10.0](https://pypi.org/project/pymc-extras/0.10.0/), and [DataTree NetCDF](https://docs.xarray.dev/en/stable/generated/xarray.DataTree.to_netcdf.html).
 

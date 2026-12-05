@@ -4,6 +4,8 @@
 
 For the ATT use W independent of Y(0) given X and control support over the treated covariate distribution, identifying E[Y|W=1]−E[E[Y|W=0,X]|W=1]; adopt the unconfoundedness condition from the design independently of the functional form of the outcome regression (Imbens and Xu 2025, p. 181–183).
 
+When matching on proxied unobservables, specify the latent balancing score Q for which Y(t) is independent of T conditional on Q and the measurement equations for its indicators. Establish identification of the conditional outcome distributions and the distribution of Q from the measurement model before standardizing over the target population (Heckman and Pinto 2022, pp. 906–907).
+
 When experimental data and external controls are available, combine the experimentally treated units with the external controls and select the experimental subsample and eligible external units by pretreatment characteristics, preserving random assignment in the experimental comparison; retain earlier outcome histories (Imbens and Xu 2025, p. 176–180).
 
 With a small number of covariates examine their marginal or joint distributions; with many covariates examine the distributions of estimated propensity scores across the treatment and control groups, using a flexible model accommodating nonlinearities and higher-order interactions, such as a generalized random forest (Imbens and Xu 2025, p. 184, 189). Plot group histograms of log(ê/(1−ê)) to reveal differences in the tails: treated mass outside control support and controls with very small propensities (log odds of −3 and 3 correspond to approximately .05 and .95); re-estimate the propensity score after trimming and repeat the plots (Imbens and Xu 2025, p. 189–191).
@@ -125,6 +127,18 @@ On pinned 0.11.4, IIVM and SSM reject `normalize_ipw=true` pending their officia
 - Unexported cross-quantile covariance is JSON `null`, while joint intervals use the actual native bootstrap.
 
 The causal requirements pin supplies the [official 0.11.4 implementation](https://github.com/DoubleML/doubleml-for-py/tree/0.11.4/doubleml). Its constructor, propensity processing, native scores and framework remain the API authority.
+
+## Interacted regression specifications
+
+For discrete H, use group-specific slopes and intercepts; for continuous H, specify the dependence of each control coefficient on H, with nonlinear functions where required by the conditional mean (Feigenberg et al. 2025, p. 1262).
+
+Take the covariates X required for conditional exogeneity of T, fit the regression with T, H, TH and X, and add interactions between H and every element of X to form the fully interacted model on the same observations (Feigenberg et al. 2025, pp. 1262–1264, 1266, 1273–1274).
+
+For binary H, use separate regressions as the benchmark, with the same observations and weights as the fully interacted regression; the coefficients on T and TH give the effect for H=0 and the difference in effects, and their sum gives the effect for H=1 (Feigenberg et al. 2025, pp. 1262–1263, 1273).
+
+Interact the fixed effects used for treatment assignment with H to allow group-specific cell means; for H constant within a cell, its interaction with the cell indicator belongs to the original column space. Determine which additional columns of HX the existing regressors already span (Feigenberg et al. 2025, pp. 1260, 1263–1264, 1266, 1273).
+
+Use the fully interacted model as the starting point, and impose equality of selected control coefficients across subgroups on the grounds of economic theory. Evaluate the movement in the treatment interaction estimate and its standard error when imposing the restrictions (Feigenberg et al. 2025, pp. 1262–1263, 1267, 1273–1274).
 
 ## DiD heterogeneity by pretreatment partition
 

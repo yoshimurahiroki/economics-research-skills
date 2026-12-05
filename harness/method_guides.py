@@ -22,7 +22,9 @@ RUNNER = ROOT / 'skills/econ-data/scripts/research_causal.py'
 FAMILIES = ('did', 'event_study', 'rd', 'iv', 'cluster_inference', 'shift_share', 'synthetic_control',
             'local_projection', 'dml', 'deep_learning', 'causal_framework', 'experimental_benchmark',
             'moment_inequalities', 'model_averaging', 'forecasting', 'descriptive_and_model', 'survey_design',
-            'rct_and_structural')
+            'rct_and_structural', 'partial_identification', 'factorial_experiment', 'interacted_regression',
+            'decision_under_uncertainty', 'welfare_analysis', 'empirical_io', 'static_games', 'discrete_choice',
+            'spatial_equilibrium', 'algorithmic_subsampling')
 KINDS = {'steps': 'decision', 'diagnostics': 'what', 'inference': 'rule'}
 _RANGE = r'[0-9ivxlc]+(?:[–-][0-9ivxlc]+)?'
 PAGE = re.compile(rf'^(?:pdf )?pp?\. ?{_RANGE}(?:, ?(?:(?:pdf )?pp?\. ?)?{_RANGE})*$')

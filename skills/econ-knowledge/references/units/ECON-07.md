@@ -6,5 +6,7 @@
 
 直交性は共分散で書く。\(\operatorname{Cov}(Z,u)=E[Zu]-E[Z]E[u]\) なので、\(E[Z]\) と \(E[u]\) がともに正の例では \(E[Zu]\) より小さい。等確率の2状態で \(Z=(0,2)\)、\(u=(2,0)\)、\(P=(2,6)\)、\(Q=19-2.5P+u=(16,4)\) のとき \(E[Zu]=0\)、\(\operatorname{Cov}(Z,u)=-1\) で、比率は \(-3\) となり、真の傾き \(-2.5\) から0.5離れる。直交性を検討するには、一般式 \(\operatorname{Cov}(Z,Q)/\operatorname{Cov}(Z,P)=-b+\operatorname{Cov}(Z,u)/\operatorname{Cov}(Z,P)\) を見る。分母が小さいと、比率は操作変数と需要ショックの相関に敏感になる。標本の第一段階を調べることと、排除制約を経済的に擁護することの両方が必要である。
 
+操作変数と構造誤差の相関について符号の情報を使う方法もある。単回帰 \(Y=\alpha+\beta X+u\) で \(\operatorname{Cov}(Z,X)>0\)、\(\operatorname{Cov}(Z,u)\ge0\) のとき、\(\beta\le\operatorname{Cov}(Z,Y)/\operatorname{Cov}(Z,X)\) が従う。\(\operatorname{Cov}(Z,u)\le0\) のときは同じ比率が \(\beta\) の下界となる。例えば \(\operatorname{Cov}(Z,X)=2,\operatorname{Cov}(Z,Y)=6\)、\(0\le\operatorname{Cov}(Z,u)\le1\) とおくと、\(\beta\) の範囲は \([2.5,3]\) である。操作変数と誤差の相関の符号や大きさを採用する根拠は、誤差を構成する交絡の経済的な性質から定める (Kline and Tamer 2023, p. 138)。
+
 追加の供給条件が \(P=1+Q/2\) で、需要ショックが0のとき、\(Q=22-3P\) と連立すると均衡は \(P=4.8,Q=7.6\) である。供給の切片が2に上がれば \(P=5.2,Q=6.4\) となる。価格5での条件付き需要は7である。市場清算価格と数量は、追加の供給条件で決まる。
 

@@ -28,7 +28,7 @@ Before running candidate analyses, complete the [storyline and exhibits table](.
 
 Record which targets and specifications were fixed before observing their inferential outcomes. For data-selected claims use independent confirmation or inference that accounts for selection.
 
-Fix each analysis as a contract in `registry/analyses.json` before A5: its claim, role (main, support, robustness or descriptive), estimand, population, unit, weights, columns, implementation (runner and method, package and function with the step the runners leave uncovered, or a registered method), the literature basis with page, the saved A2 descriptives it rests on, its runner spec and result paths, and in `design` the identification choices the spec must equal (a staggered DiD fixes its control group, base period, anticipation, baseline covariates and aggregation, following [the DiD steps](empirical.md#step-e4-design-and-method-decision-rules)). `python3 ERS/harness/project_registry.py --root PROJECT check` compares the contract with each spec and saved result: the method, outcome, entity, time and weights must match, and the result must come from the current spec version, and the research finish gate returns `ANALYSIS_CONTRACT` for a substitute estimator, a changed weight or a stale result. After the user approves the lineup, `approve --note "<the user's words>"` records it; an approved analysis stays in the contract, and the user removes it by recording `dropped` with `dropped_by: user` and the reason, and robustness waits for the main analysis to be adopted. `analyses` prints one line per analysis. The `fixed` block holds the user's title, subtitle and question with the manuscripts that carry them; `check` finds a manuscript that lost the wording and any change made after the approval.
+Fix each analysis as a contract in `registry/analyses.json` before A5: its claim, role (main, support, robustness or descriptive), estimand, population, unit, weights, columns, implementation (runner and method, package and function with the step the runners leave uncovered, or a registered method), the literature basis with page, the saved A2 descriptives it rests on, its runner spec and result paths, and in `design` the identification choices the spec must equal (a staggered DiD fixes its control group, base period, anticipation, baseline covariates and aggregation, following [the DiD steps](empirical.md#step-e4-design-and-method-decision-rules)). `python3 ERS/harness/project_registry.py --root PROJECT check` compares the contract with each spec and saved result: the method, outcome, entity, time and weights must match, and the result must come from the current spec version, and the research finish gate returns `ANALYSIS_CONTRACT` for a substitute estimator, a changed weight or a stale result. A project that holds a saved runner result (a `method` and `provenance.spec_sha256`) within three folders of its root finishes after `registry/analyses.json` lists its analyses. After the user approves the lineup, `approve --note "<the user's words>"` records it; an approved analysis stays in the contract, and the user removes it by recording `dropped` with `dropped_by: user` and the reason, and robustness waits for the main analysis to be adopted. `analyses` prints one line per analysis. The `fixed` block holds the user's title, subtitle and question with the manuscripts that carry them; `check` finds a manuscript that lost the wording and any change made after the approval.
 
 ### A5. Standard estimation and the revision loop
 
@@ -81,6 +81,8 @@ Rules:
 - Keep amounts due and paid, levels and changes, conditional and population targets in their adopted roles.
 - When the intervention changes reporting or detection, use a source or stage that responds differently, so recording and the outcome can be told apart.
 
+Derive the data requirements from the welfare expression: determine the aggregates of microeconomic observations sufficient for evaluating the policy and whether reduced demand functions for factor services must be estimated from the flows themselves (Donaldson 2022, pp. 198–200).
+
 ## X3. Shared tables and the analysis sample
 
 1. Clean each source once, through its `assemble` stage, into one table per grain (household, firm, household-month); keys are complete and unique, joins are declared, and `data-record.json` stores source, version and units ([shared tables](research-data.md#shared-tables-across-sql-python-r-and-julia)).
@@ -112,6 +114,14 @@ Seed:                   <seed>
 ## X5. Power and simulation
 
 Match the data-generating process, assignment, dependence and test to the estimand. `research.py power` covers the two-arm Gaussian individual and cluster designs; other designs simulate their own data-generating process with the adopted estimator. Record the minimum detectable effect against the decision threshold.
+
+To evaluate RD graphical methods, sample representative empirical RD designs and calibrate each score distribution, continuous conditional-mean function, error distribution and sample size; add a known intercept shift on the right and randomly assign graph-generating processes to readers (Korting et al. 2023, pp. 1983–1985, 1990–1997).
+
+Place one empirical graph at a random position among 19 simulated graphs and ask each reader which graph looks different; examine dispersion within and between bins, and use local-linear conditional means, heteroskedastic errors and dependence structures in alternative calibrations (Korting et al. 2023, pp. 1993–1994, 2014).
+
+For each graph rule and imposed jump, first average binary classifications over independent reader and sample draws within each DGP, then average across sampled DGPs; use common data realizations across methods and compare power at matched false-positive rates (Korting et al. 2023, pp. 1984–1986, 1999, 2005–2009).
+
+Choose the graph rule by integrating its false-positive and false-negative probabilities against the distribution of discontinuities and the losses from each classification error; compare RMSE of readers’ magnitude estimates and local polynomial estimates on the same simulated samples (Korting et al. 2023, pp. 1984–1987, 1999–2001, 2009).
 
 ## X6. Changing an existing calculation
 

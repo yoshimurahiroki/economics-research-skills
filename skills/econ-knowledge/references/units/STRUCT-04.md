@@ -28,3 +28,34 @@ NFXPは各 \(\theta\) でBellman固定点を解き \(\sum_{it}\log p_{a_{it}}(s_
 
 全状態・行動に正の標本支持があり、この例の固定係数と遷移を使うと選択確率の未知係数への感応度は正である。実証標本では個体・市場の依存と第一段階推定の変動を反映して分散を計算する。
 
+### 静学ベイジアン・ナッシュ均衡と選択確率
+
+GAME-06 の二社参入ゲームで $X$ を共通知識、$\varepsilon_p$ を各社の私的情報とし、$\varepsilon_1\perp\varepsilon_2\mid X$ を課す。$\varepsilon_p$ の $X$ 所与の連続分布関数を $G_{p,X}$、その密度を $g_{p,X}$ とする。相手の参入確率を $\pi_{-p}(X)$ と予想すると、最適行動は $Y_p=1\{a_p+\Delta_p\pi_{-p}(X)-\varepsilon_p\ge0\}$ である。ベイジアン・ナッシュ均衡（BNE）では
+\[
+\pi_p(X)=G_{p,X}(a_p+\Delta_p\pi_{-p}(X)),\qquad p=1,2
+\]
+を満たす。連続写像が確率正方形 $[0,1]^2$ を自らに写すので、Brouwerの定理から均衡が存在する (Aradillas-López 2020, pp. 147–148)。
+
+均衡残差 $F_p=\pi_p-G_{p,X}(a_p+\Delta_p\pi_{-p})$ のJacobianの対角要素は1、行列式は
+\[
+\det F_\pi=1-\Delta_1\Delta_2g_{1,X}(a_1+\Delta_1\pi_2)g_{2,X}(a_2+\Delta_2\pi_1)
+\]
+である。均衡根で行列式が非零のとき、MATH-06 の陰関数定理から局所的に一意の正則な解を得る。確率正方形のすべての点で行列式が正のとき、Gale–Nikaidoの定理の主小行列式の正値条件が成立し、解は大域的に一意である。$\Delta_1\Delta_2\le0$ はその十分条件である。大きな支持を持つ非戦略的利得変数を利用して、密度の積が十分小さい $X$ の範囲で一意性を得ることもできる。例えば尺度1のlogistic分布、$\Delta_1=\Delta_2=-2$ では各密度が $1/4$ 以下なので行列式は $3/4$ 以上となる (Aradillas-López 2020, p. 148)。
+
+複数のBNEがあり、$\Delta_p\le0$ の場合、相手の均衡参入確率の最小値を $\underline\pi_{-p}$、最大値を $\overline\pi_{-p}$ と書く。単調性から
+\[
+G_{p,X}(a_p+\Delta_p\overline\pi_{-p})\le E[Y_p\mid X]\le G_{p,X}(a_p+\Delta_p\underline\pi_{-p})
+\]
+となる (Aradillas-López 2020, p. 149)。
+
+各 $X$ で一つの均衡を確率1で選ぶ機構の下では $E[Y_p\mid X]=\pi_p^*(X)$ である。第一段階で相手の条件付き平均 $E[Y_{-p}\mid X]$ を推定し、それを $G_{p,X}(X_p'\beta_p+\Delta_p E[Y_{-p}\mid X])$ に代入して第二段階で利得の係数を推定する。反実仮想では新しい利得の下で均衡と解の選択機構を定める (Aradillas-López 2020, pp. 149–150)。
+
+相関する私的情報を扱う場合は、ショックの同時分布をパラメトリックに指定する方法、当事者に共通な有限支持のショックに条件付ける方法、自己の行動にも条件付けた信念 $E[Y_{-p}\mid X,Y_p]$ を用いる方法がある。第三の方法ではショックの同時分布をノンパラメトリックに扱う (Aradillas-López 2020, p. 150)。
+
+戦略的代替関係の下では、合理化可能な参入確率についても反復により境界を求められる。$\underline\pi_p^0=0,\overline\pi_p^0=1$ と置き、
+\[
+\underline\pi_p^k=G_{p,X}(a_p+\Delta_p\overline\pi_{-p}^{k-1}),\qquad
+\overline\pi_p^k=G_{p,X}(a_p+\Delta_p\underline\pi_{-p}^{k-1})
+\]
+と更新する。各段階で得られる区間は前段階の区間の部分集合となり、合理化可能な確率とBNEの確率は各区間に属する (Aradillas-López 2020, pp. 150–152)。
+

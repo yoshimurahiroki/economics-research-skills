@@ -8,6 +8,7 @@ Contents:
 - [Auction models](#auction-models)
 - [Search, bargaining and platforms](#search-bargaining-and-platforms)
 - [Matching](#matching)
+- [Provider reimbursement](#provider-reimbursement)
 - [Estimated and fixed parameters](#estimated-and-fixed-parameters)
 - [Estimating auction value distributions](#estimating-auction-value-distributions)
 - The market runner accepts JSON containing `model`, a complete `baseline`, a `scenario` in the model's specified form (or null when the selected engine owns its counterfactual), `unit`, and `sources`.
@@ -56,6 +57,12 @@ Contents:
 - Candidate instruments are local and quadratic differentiation instruments (the numbers of nearby products and squared distances in exogenous characteristic space, separated by own firm and rival firms), expected price from a first stage using exogenous variables when relevant, and counts of products in the same nest. Justify the exogeneity of the product characteristics, placement and shifters. The direct `pyblp.build_differentiation_instruments` route or data preparation creates explicit instrument columns; the JSON runner consumes those columns.
 - Consider feasible approximate optimal instruments as an estimation candidate when the exclusion restrictions and the model behind the conditional expectations have economic support. With supply, expected prices can come from solving the adopted pricing model; with demand alone, use a first-stage prediction of expected prices from exogenous variables.
 
+- When individual choice histories and alternative characteristics are observed and individual choice sets are latent, specify preferences and the process assigning consumers to sets; for aggregate shares admit latent availability and default-specific consideration (Crawford et al. 2021, pp. 4–7, 18–19).
+- Condition the utility-shock distribution on observed characteristics and the assignment to sets, with assignment depending on characteristics and expected shocks. Integrate over sets for joint estimation and counterfactual reassignment; use sufficient sets formed from choice histories for estimation of preferences by conditioning (Crawford et al. 2021, pp. 5–7, 10, 17–18). See the [structural execution procedure](../../econ-data/references/implementation-structural.md#structural-model-execution) for sufficient-set likelihoods.
+- Specify the support of the assignment distribution, assigning zero probability outside the feasible support; with independent consideration use product-specific logistic inclusion probabilities on the feasible support. Identify assignment and preferences using auxiliary observations, exclusions or the asymmetric demand responses under the restrictions of the consideration model (Crawford et al. 2021, pp. 10–11).
+- With linear utility and exchangeable shocks yielding the probability rank ordering, form the intersection of the occasion-specific sufficient sets; use pairwise maximum score on this common set of two or more alternatives, normalizing coefficient scale (Crawford et al. 2021, pp. 16–18).
+- For aggregate default-specific consideration with active fraction `rho`, specify inside shares `P_j=rho*s_j` and default share `P_0=1-rho+rho*s_0`. With a common active fraction within a market, identify utility slopes from inside-good log share ratios and exogenous attribute differences (Crawford et al. 2021, pp. 18–19).
+
 ### A4. Numerical specification
 
 - Configure share inversion through `solve.iteration` with `squarem` as the main candidate. For a difficult inversion, consider `lm`; use direct `pyblp.Iteration("lm", method_options, compute_jacobian=True)` when adopting its analytic Jacobian. The guide uses an infinity-norm tolerance of `1e-14` to `1e-12` for inversion; select the tolerance and limits for the model and record the actual options.
@@ -68,6 +75,7 @@ Contents:
 - For single-product prices, own and cross derivatives form D, with `D_jk = ds_j/dp_k`.
 - The elasticity is `D_jk p_k / s_j`; diversion from j to k is `-D_kj / D_jj`.
 - With constant marginal costs, multi-product firm f chooses prices to maximize `sum_{j in f} (p_j-c_j)s_j`; the ownership-adjusted derivative matrix gives the first-order markup vector and marginal cost. For quantity-dependent marginal costs derived from total costs, define profit using revenue less those total costs.
+- With price-setting firms, recover the markup `m_j` implied by estimated demand and the pricing first-order conditions, and estimate the price equation `p_j = c(x_j,w_j;gamma) + lambda*m_j + omega_j` by IV using instruments for the markup. The maintained pricing model implies `lambda=1` (Pakes 2021, p. 401).
 - With price-affine quasilinear utility `v_ij - alpha_i p_j`, each agent's `alpha_i > 0` is common across products.
 - Divide each agent's expected log sum by that agent's alpha, then integrate.
 - Multiply shares, per-consumer profit and consumer surplus by market population when reporting aggregate amounts.
@@ -75,6 +83,9 @@ Contents:
 - Social surplus equals consumer surplus plus that producer surplus plus government revenue minus real fixed production costs; equivalently, it equals consumer surplus plus profit plus government revenue.
 - An ownership change changes the first-order conditions.
 - Changes to marginal costs, product attributes, utility, product availability or policy alter the equilibrium and welfare; retain product market size and common currency units in the input interpretation.
+
+- With latent individual choice sets, add the alternative j to the observed inner set and the known outer set, evaluate fitted logit probabilities on both, and average the lower and upper probabilities over the target population for guaranteed availability of j (Crawford et al. 2021, pp. 22–23).
+- Multiply one minus the two probability endpoints by the absolute price coefficient times own price for the own-price elasticity magnitude; multiply the other guaranteed available product's probability endpoints by the absolute price coefficient times its price for the cross-price elasticity. For a common positive marginal utility of money divide the inner and outer expected log sums by that coefficient to bound consumer surplus (Crawford et al. 2021, pp. 22–23).
 
 - `model: blp` requires baseline fields `products`, `linear`, `nonlinear`, `supply`, `integration`, `solve`, `counterfactual`, `optimal_instruments`, and `add_exogenous`; optional fields are `agent_formulation`, `agent_data`, `market_sizes` and `report_agent_surplus`.
 - Product records require market_ids, product_ids, firm_ids, positive prices and shares, positive outside share in each market, and demand_instruments fields for the excluded instruments.
@@ -110,6 +121,8 @@ Contents:
 - The `agent_data` weights integrate the population distribution of attributes and tastes. Observations given a purchase, recorded second choices and the joint distribution of attributes and selected alternatives can instead identify taste heterogeneity via micro moments; their sampling probabilities and denominators determine those moments. Use the direct PyBLP `MicroDataset`, `MicroPart` and `MicroMoment` calls in the [structural execution reference](../../econ-data/references/implementation-structural.md#blp-estimation-and-equilibrium-counterfactuals) for this estimator. Passing attributes through `agent_data` supplies integration nodes and weights to the GMM criterion; the micro moments above carry the identification.
 
 ### A5. Candidate estimation and counterfactuals
+
+- When the changed market admits several rest points, estimate an adjustment or learning rule from the sequence of prices and choices and simulate the market from its initial conditions. Use the simulated adjustment paths and their terminal outcomes to obtain the distribution of counterfactual prices, quantities and profits (Pakes 2021, pp. 402, 413–414).
 
 - Execute the adopted candidates with the same sample, moments, weight matrix, objective scaling and integration nodes across starting values for a given GMM step. Save the weight matrix, objective, projected gradient, reduced Hessian eigenvalues, share inversion convergence, log-share residuals, effective numerical settings and failed attempts. The saved `native_fit` contains the official result and its Hessian and weighting information; JSON summaries give `objective`, `gradient_norm` and `share_max_abs_error`. Calculate the log-share residual using saved fitted and observed shares. The runner raises on numerical errors or failed convergence and on a share error above `1e-8`.
 - Adopt the candidate with the lowest objective among comparable valid solutions: a small projected gradient, a positive semidefinite reduced Hessian within tolerance, and converged share inversion. Repair numerical errors such as near-singular linear systems and retry the calculation before admission. Save each failure with its actual error. Local rank and numerical convergence qualify the fit; A6 addresses statistical weakness of the identifying variation.
@@ -163,11 +176,16 @@ Contents:
 
 ### A6. Minimal robustness and interpretation of the adopted fit
 
+- Compare the IV estimate of the coefficient on the demand-implied markup with one; measure the fraction of price variation accounted for by the pricing equation across products and the contribution of markup variation to within-product price changes over time (Pakes 2021, pp. 401–402).
+
 - Read the covariance of the adopted GMM moments from the A5 fit, which uses the independent sampling or shock units and allows for the specified dependence (for example, common market shocks). `solve.se_type` sets official inference; `W_type` and `W` set the estimation weights. Report the coefficient standard errors and intervals for the economic quantities at issue. For clustering, supply the corresponding `clustering_ids`. When a weight update changes the point estimate, return to A4–A5 and retain the adopted specification and result history.
 - When the supply restriction determines the substantive conclusion, compare demand moments alone with the joint specification. For a GMM objective-difference test, use valid nested moment sets on the same sample, compatible efficient weighting and common objective scaling, and the degrees of freedom of the restrictions tested. State which demand or supply exclusion and common-parameter restrictions the objective difference evaluates (eq. (32), p. 1130).
 - When weak identification of a price coefficient or a taste parameter affects the conclusion, profile the GMM objective by fixing the parameter on an economically relevant grid and optimizing over the remaining parameters; relate the resulting fit and elasticities or policy quantities to the hypothesis. Use a weak-identification-robust inference procedure valid for the adopted target. The guide's objective profiles describe parametric identification; select a confidence-set procedure from its own methodological basis.
 - When the conclusion depends on integration error, fix the adopted parameter values, recover mean utilities with a high-precision integration rule, then compare simulated share errors under the candidate integration rules at those mean utilities. Compare the corresponding elasticity or policy quantity at the same coefficient values. When multiple valid local solutions, alternative numerical precision or equilibrium selection affect the conclusion, compare the relevant alternatives here. Changes to the hypothesis or main estimate lead back to A3–A5.
 - When the estimated taste distribution determines a welfare ranking, compare the distributions that agree with the identifying variation and economically justified restrictions. When the contribution of independent match shocks determines the gain from additional choices, compare a specification in which characteristics govern the utility of those choices with one that draws a shock for every new choice. Evaluate the claim with the alternative's fitted values.
+
+- Inspect the availability and utility of alternatives in the specified sets and verify that assignment masses outside the feasible support are zero; alternative-specific constants and taste dispersion leave the availability restriction unchanged (Crawford et al. 2021, pp. 8–11).
+- Compare set sizes and the distribution of estimated preferences under complete sets, purchase histories and shorter windows using the same population and attributes (Crawford et al. 2021, pp. 25–29).
 
 Sources: [Conlon and Gortmaker (2020)](https://doi.org/10.1111/1756-2171.12352), RAND Journal of Economics, printed pp. 1108–1161 (PDF page 1 corresponds to p. 1108). The following passages identify the guidance above:
 
@@ -270,6 +288,9 @@ With panel output and input data, construct the control function at the input de
 3. For each candidate \(\beta\), form \(\widehat\omega_{it}(\beta)=\widehat\phi_{it}-f(\cdot;\beta)\) and estimate \(\omega_{it}=g(\omega_{i,t-1})+\xi_{it}\). When exit depends on state or productivity, condition on survival probability as well.
 4. Select \(Z_{it}\) using decision timing, such as capital set before the current innovation and suitably lagged variable inputs. Solve \(E[Z_{it}\xi_{it}(\beta)]=0\) by GMM. Align capital accumulation \(K_t=(1-\delta)K_{t-1}+I_{t-1}\) with order timing.
 5. Use multiple starting values, search for other solutions or examine local rank when requested or to correct an observed local error.
+- Compare production estimates from the balanced panel, all observations on operating plants and the model accounting for input choice and exit. Compare the capital and labor coefficients and inspect survival by capital stock and productivity (Pakes 2021, pp. 408–409).
+- Compute plant productivity `a_i` using the estimated production coefficients, and decompose the industry's output-share-weighted productivity as `sum(s_i*a_i) = mean(a_i) + sum(s_i*(a_i-mean(a_i)))`, where the shares sum to one. Compare the plant mean and reallocation term over time (Pakes 2021, pp. 409–410).
+
 Under price taking in the variable-input market, zero adjustment costs and interior cost minimization for variable input \(V\), calculate the markup from output elasticity \(\theta^V\) and input expenditure share in revenue \(\alpha^V=P^VV/(PQ)\).
 
 \[
@@ -281,6 +302,7 @@ Under price taking in the variable-input market, zero adjustment costs and inter
 - Add price or adjustment wedges to the input first-order condition when labor or inputs have adjustment costs, quantity discounts, buyer power or rationing.
 - For multiproduct firms, identify input allocation, common costs and output prices by product.
 - Use product-specific observations or defensible allocations for product input shares.
+- For a multiproduct firm, collect quantities and prices for each product and specify the production possibility frontier `T(q,x,omega)<=0`. Estimate the technology using the demand system `q(p)`, the frontier and the Kuhn–Tucker conditions for maximizing `sum(p_j*q_j(p))-sum(w_i*x_i)` with the frontier and input constraints (Pakes 2021, pp. 410–411).
 
 
 ### Restrictions from observed entry
@@ -348,6 +370,7 @@ b_{ud}\log\Delta\pi_d+(1-b_{ud})\log\Delta\pi_u
 
 - Nash-in-Nash satisfies these conditions for all contracts simultaneously.
 - Specify downstream retail pricing in each case holding other contracts fixed.
+- Specify which other bilateral contracts can be renegotiated after breakdown under the observed contracting institution. When renegotiation occurs, solve the remaining bargaining conditions jointly with downstream pricing at the disagreement outcome and use the resulting profits in the Nash objective (Pakes 2021, pp. 404–406).
 - When retail prices adjust after bargaining, solve the downstream equilibrium both with agreement and with breakdown.
 - Calculate disagreement payoffs from alternative supply, customer loss, inventories and termination costs.
 - [5]
@@ -412,6 +435,14 @@ This response applies on a differentiable interior equilibrium branch with nonsi
 - Proposal counts equal one plus each proposer's original rank of its final partner, summed over proposers.
 - Install `matching==1.4.3` from the selected market requirements; the existing JSON inputs and result fields retain their meanings.
 - The [official implementation](https://github.com/daffidwilde/matching/blob/main/src/matching/games/stable_marriage.py) supplies the solver and stability checks.
+
+### Centralized school allocation
+
+- Estimate preferences from submitted rankings under the actual assignment mechanism, using a model of strategic reports and beliefs about admission probabilities where the mechanism induces them. Apply the allocation rule to the new school capacities and preferences and predict outcomes with an estimated education production function of assignments, facilities and teachers (Pakes 2021, pp. 406–407).
+
+## Provider reimbursement
+
+- Estimate the response of treatment, cost and quality to patient cost sharing and provider reimbursement (fee for service, risk-adjusted capitation and episode-based bundled payments). Solve for the payment rules and allocation minimizing resource costs with the stipulated minimum level of health care as a constraint, using the estimated choices of patients and providers (Pakes 2021, pp. 403–404).
 
 ## Estimated and fixed parameters
 

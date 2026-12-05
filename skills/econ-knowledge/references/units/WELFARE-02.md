@@ -12,3 +12,5 @@
 
 主体別に帰着する便益・資源費用と移転の受取・支払を台帳に記入し、research_welfare.py run（Economics Research Skills (2026), 経済学知識ライブラリ, `skills/econ-data/scripts/research_welfare.py`） で移転の相殺と分配重みを付けた純便益を計算する。
 
+政策 $A$ の受益集団の社会的貨幣重みを $g_A$、政策 $B$ のそれを $g_B$ とおく。純財政費用1ドルを $B$ から $A$ に移す社会価値は $g_A MVPF_A-g_B MVPF_B$ である。各政策の受益者が複数集団にわたる場合、政策 $j$ による集団 $h$ の便益額を $B_{hj}$ として平均社会的重みを $\bar g_j=\sum_h g_h B_{hj}/\sum_h B_{hj}$ と求める。政策の社会的限界価値は $\bar g_j MVPF_j$ となる (Finkelstein and Hendren 2020, pp. 152, 157–158)。
+

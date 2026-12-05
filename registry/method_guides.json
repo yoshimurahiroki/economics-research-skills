@@ -1942,6 +1942,205 @@
       }
     },
     {
+      "id": "korting2023-rd-visual",
+      "citation": {
+        "authors": "Christina Korting, Carl Lieberman, Jordan Matsudaira, Zhuan Pei, and Yi Shen",
+        "year": 2023,
+        "title": "Visual Inference and Graphical Representation in Regression Discontinuity Designs",
+        "journal": "The Quarterly Journal of Economics",
+        "volume": "138(3)",
+        "pages": "1977–2019",
+        "doi": "10.1093/qje/qjad011"
+      },
+      "family": "rd",
+      "applies_when": [
+        {
+          "text": "RD graphs displaying the conditional expectation function around a policy threshold.",
+          "page": "pp. 1978, 1982–1983"
+        },
+        {
+          "text": "Graphs of outcomes, baseline covariates or treatment take-up, including a fuzzy design.",
+          "page": "p. 1983"
+        },
+        {
+          "text": "Evaluation of graphical methods using representative RD data-generating processes and reader classifications.",
+          "page": "pp. 1983–1987"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S1",
+          "decision": "Construct binned scatter plots",
+          "criterion": "Divide the running variable into disjoint bins on each side of the threshold; plot the outcome averages at bin midpoints.",
+          "options": [
+            "bin averages",
+            "separate sides"
+          ],
+          "page": "p. 1978",
+          "required": true
+        },
+        {
+          "id": "S2",
+          "decision": "Choose bin widths",
+          "criterion": "Use the mimicking-variance selector (many small bins) as the starting point for conveying discontinuities; save the bin rule.",
+          "options": [
+            "MV",
+            "IMSE"
+          ],
+          "page": "pp. 1987–1988, 1999–2002, 2013",
+          "required": true
+        },
+        {
+          "id": "S3",
+          "decision": "Choose bin spacing",
+          "criterion": "Use even spacing as the default; use quantile spacing when uneven score density produces sparse bins.",
+          "options": [
+            "evenly spaced",
+            "quantile spaced"
+          ],
+          "page": "pp. 1988, 2000–2001, 2014",
+          "required": true
+        },
+        {
+          "id": "S4",
+          "decision": "Choose fit lines",
+          "criterion": "Start with small-bin scatter plots free of fitted curves; display alternative fits separately for robustness.",
+          "options": [
+            "binned points",
+            "separate alternative fit"
+          ],
+          "page": "pp. 2001–2002, 2013",
+          "required": true
+        },
+        {
+          "id": "S5",
+          "decision": "Choose axes and cutoff marker",
+          "criterion": "Start with ordinary y-axis scaling and a vertical line indicating the policy threshold; adopt reasonable scale and marker choices.",
+          "options": [
+            "default axis scaling",
+            "vertical cutoff line"
+          ],
+          "page": "pp. 1989, 1999–2001",
+          "required": true
+        },
+        {
+          "id": "S6",
+          "decision": "Document robustness of graphical evidence",
+          "criterion": "Save the same observations and compare graphical representations, especially the bin-width and fit-line choices.",
+          "options": [
+            "MV and IMSE",
+            "with and without fit lines"
+          ],
+          "page": "pp. 2000–2002, 2013",
+          "required": true
+        },
+        {
+          "id": "S7",
+          "decision": "Evaluate graph construction empirically",
+          "criterion": "Sample published RD data; calibrate the score distribution, continuous CEF, error distribution and sample size; shift the right intercept by known d and randomize graph parameters to readers.",
+          "options": [
+            "representative DGPs",
+            "graph-generating processes"
+          ],
+          "page": "pp. 1983–1985, 1990–1997",
+          "required": false
+        },
+        {
+          "id": "S8",
+          "decision": "Compare graphical methods under a loss function",
+          "criterion": "Trace classification probabilities across discontinuity levels and choose a construction using the costs of false positives and false negatives.",
+          "options": [
+            "power functions",
+            "decision-theoretic loss"
+          ],
+          "page": "pp. 1984–1987, 1999–2001",
+          "required": false
+        },
+        {
+          "id": "S9",
+          "decision": "Estimate discontinuity magnitude",
+          "criterion": "Use formal local polynomial estimation for the size of the jump; use the graph to convey its shape and existence.",
+          "options": [
+            "local linear",
+            "robust bias correction"
+          ],
+          "page": "pp. 2005–2009",
+          "required": true
+        }
+      ],
+      "diagnostics": [
+        {
+          "id": "D1",
+          "what": "Empty or sparse bins",
+          "criterion": "Inspect observations per bin and score distribution; quantile-spaced bins contain approximately equal counts.",
+          "page": "p. 1988"
+        },
+        {
+          "id": "D2",
+          "what": "Lineup protocol",
+          "criterion": "Place one observed-data graph at random among 19 simulated graphs from the calibrated DGP; ask a reader to locate the graph least like the others.",
+          "page": "pp. 1993–1994"
+        },
+        {
+          "id": "D3",
+          "what": "DGP variance and dependence",
+          "criterion": "Use lineups and alternative simulations with local linear CEFs and heteroskedastic errors to assess calibration; serial correlation changes binned variability.",
+          "page": "pp. 1994, 2014"
+        },
+        {
+          "id": "D4",
+          "what": "Classification performance",
+          "criterion": "Compute the share of readers reporting a jump at each d, on identical DGPs and common realized data for method comparisons.",
+          "page": "pp. 1984–1986, 1999, 2005"
+        },
+        {
+          "id": "D5",
+          "what": "Magnitude accuracy",
+          "criterion": "Compare root mean squared errors of visual and econometric estimates on the same DGPs.",
+          "page": "p. 2009"
+        }
+      ],
+      "inference": [
+        {
+          "id": "I1",
+          "rule": "Use the CCT robust bias correction for local polynomial inference: adjust the center and uncertainty for the estimated smoothing bias.",
+          "page": "p. 2007"
+        },
+        {
+          "id": "I2",
+          "rule": "For honest inference under a bound on CEF curvature, use a worst-case bias allowance as in Armstrong–Kolesár.",
+          "page": "p. 2008"
+        },
+        {
+          "id": "I3",
+          "rule": "Compare visual and econometric classifications on common realizations; joint classification rates quantify their complementarity.",
+          "page": "pp. 2009–2012"
+        },
+        {
+          "id": "I4",
+          "rule": "Estimate visual classification probabilities by averaging over readers and simulated data; average DGP-specific rates across randomly sampled DGPs.",
+          "page": "pp. 1984–1986"
+        }
+      ],
+      "ers": {
+        "runner_methods": [
+          "rdrobust_r",
+          "rdd_sharp",
+          "rdd_fuzzy"
+        ],
+        "option_keys": {
+          "S2": "options.plot.binselect",
+          "S3": "options.plot.binselect",
+          "S9": "options.args"
+        },
+        "triggers": [
+          "rdd_sharp",
+          "rdd_fuzzy",
+          "rdrobust_r"
+        ]
+      }
+    },
+    {
       "id": "keane2024-weak-iv",
       "citation": {
         "authors": "Michael P. Keane and Timothy Neal",
@@ -2252,6 +2451,394 @@
           "rdd_fuzzy",
           "grf_instrumental"
         ]
+      }
+    },
+    {
+      "id": "lee2026-single-iv",
+      "citation": {
+        "authors": "David S. Lee and Jack Porter",
+        "year": 2026,
+        "title": "Correct (and Incorrect) Inference with a Single Instrumental Variable: Practical Takeaways from the Weak Instruments Literature",
+        "journal": "Journal of Economic Perspectives",
+        "volume": "40(3)",
+        "pages": "193–212",
+        "doi": "10.1257/jep.20251464"
+      },
+      "family": "iv",
+      "applies_when": [
+        {
+          "text": "Just-identified linear instrumental variables with one endogenous regressor and a single excluded instrument; the instrument is uncorrelated with the structural disturbance.",
+          "page": "pp. 193–196"
+        },
+        {
+          "text": "Main equation, first-stage equation and reduced-form equation with the same set of control variables; 2SLS estimate equals the reduced-form slope divided by the first-stage slope.",
+          "page": "pp. 195–197"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S1",
+          "decision": "Fit the three equations on a common sample",
+          "criterion": "Estimate the first stage X on Z, the reduced form Y on Z, and the main equation by 2SLS; include the same controls and use a consistent standard error formulation.",
+          "options": [
+            "first stage",
+            "reduced form",
+            "2SLS"
+          ],
+          "page": "pp. 195–197, 201",
+          "required": true
+        },
+        {
+          "id": "S2",
+          "decision": "Compute and preserve five statistics",
+          "criterion": "Retain the 2SLS coefficient and SE, first-stage coefficient and SE, and reduced-form SE; recover the reduced-form coefficient as β̂IVπ̂.",
+          "options": [
+            "five statistics"
+          ],
+          "page": "p. 201",
+          "required": true
+        },
+        {
+          "id": "S3",
+          "decision": "Calculate strength and endogeneity statistics",
+          "criterion": "Calculate F=(π̂/SE(π̂))² and r̂, the correlation between the 2SLS structural residual and the first-stage residual. With Vπ, Vδ and Vβ the three squared SEs, recover C=(Vδ+β̂²Vπ−π̂²Vβ)/(2β̂) when β̂≠0, then r̂=(C−β̂Vπ)/(sqrt(Vπ)|π̂|SE(β̂)). Use directly estimated reduced-form and first-stage covariance where the ratio formula is degenerate.",
+          "options": [
+            "first-stage F",
+            "structural/first-stage residual correlation"
+          ],
+          "page": "pp. 197–201",
+          "required": true
+        },
+        {
+          "id": "S4",
+          "decision": "Adopt a weak-instrument-robust inference procedure",
+          "criterion": "Use Anderson–Rubin (AR) inversion at each observed F and degree of endogeneity. For each candidate β₀ regress Y−β₀X on Z and the controls; invert the AR statistic with the chosen covariance.",
+          "options": [
+            "AR inversion"
+          ],
+          "page": "pp. 200–204, 208, 211",
+          "required": true
+        },
+        {
+          "id": "S5",
+          "decision": "Calculate AR confidence-set endpoints",
+          "criterion": "For the asymptotic 95 percent set, invert (δ̂−π̂β₀)² ≤ 1.96² Var̂(δ̂−π̂β₀). For F>1.96², use the two roots or the multipliers k_l,k_u in p. 202; for F≤1.96² preserve the actual unbounded set from inversion.",
+          "options": [
+            "bounded interval",
+            "unbounded set"
+          ],
+          "page": "pp. 202–204",
+          "required": true
+        },
+        {
+          "id": "S6",
+          "decision": "Apply tF to limited-statistic reanalysis",
+          "criterion": "When a published study provides only the 2SLS coefficient, its SE and first-stage F, obtain the published tF critical value √c(F) at the intended confidence level; compute β̂IV±√c(F)SE(β̂IV).",
+          "options": [
+            "tF critical values"
+          ],
+          "page": "pp. 205–207",
+          "required": true
+        },
+        {
+          "id": "S7",
+          "decision": "Conditional Wald and VtF calculations",
+          "criterion": "When comparing weak-instrument-robust methods, evaluate the Wald statistic against the Conditional Wald or VtF critical value calculated from the five statistics and β₀. Invert the tests numerically, recording the resolution and checking approximation errors.",
+          "options": [
+            "Conditional Wald",
+            "VtF"
+          ],
+          "page": "pp. 206–208",
+          "required": true
+        },
+        {
+          "id": "S8",
+          "decision": "Fix the instrument-selection procedure",
+          "criterion": "Choose the excluded instrument from the economic design and keep the inferential procedure fixed. Retain low-F cases; selecting among candidate instruments for a large realized F truncates the reference distribution.",
+          "options": [
+            "prespecified excluded instrument",
+            "selection-adjusted inference"
+          ],
+          "page": "pp. 208–209",
+          "required": true
+        }
+      ],
+      "diagnostics": [
+        {
+          "id": "D1",
+          "what": "Observed F and r̂ versus population parameters",
+          "criterion": "Record F and r̂ as estimates of instrument strength E[F] and degree of endogeneity ρ. The realized values are random; weak-instrument-robust methods cover the possible population values.",
+          "page": "pp. 197–200"
+        },
+        {
+          "id": "D2",
+          "what": "Consistency of published statistics",
+          "criterion": "Verify δ̂=β̂IVπ̂ and match all three standard error formulations; record the five statistics so that AR can be reconstructed from published aggregate results.",
+          "page": "pp. 201–202"
+        },
+        {
+          "id": "D3",
+          "what": "Confidence-set topology and precision",
+          "criterion": "Determine whether the 95 percent AR set is bounded by checking F>1.96² on the asymptotic scale; retain disjoint rays or the whole real line when obtained. Compare the interval length with 2×1.96×SE(β̂IV) for bounded sets.",
+          "page": "pp. 203–205"
+        }
+      ],
+      "inference": [
+        {
+          "id": "I1",
+          "rule": "Use an inference procedure robust to weak instruments for the just-identified model throughout the realized F range. The ordinary IV t-ratio has a nonnormal weak-IV distribution governed by E[F] and ρ.",
+          "page": "pp. 197–200, 210–211"
+        },
+        {
+          "id": "I2",
+          "rule": "Preserve AR confidence sets in their actual topology. The bounded interval generally has unequal distances from the 2SLS estimate to its endpoints; asymptotic 95 percent boundedness occurs exactly at F>1.96².",
+          "page": "pp. 203–204"
+        },
+        {
+          "id": "I3",
+          "rule": "For tF at 95 percent confidence, use its tabulated critical value: the usual 1.96 multiplier is attained at F≥104.67. Apply the same prespecified tF rule throughout its domain; AR has its own prespecified rule throughout F.",
+          "page": "pp. 206–208"
+        },
+        {
+          "id": "I4",
+          "rule": "Choose AR or tF as a prespecified procedure mapping observed data into a confidence set. The ad-hoc combination of AR at low F and ordinary 1.96 intervals at F≥104.67 has distorted size.",
+          "page": "pp. 208–209"
+        },
+        {
+          "id": "I5",
+          "rule": "Use AR irrespective of the conventional F=10 rule of thumb. The Stock–Yogo 16.38 threshold concerns permitted size distortion, and its associated whole-line/ordinary-interval procedure has a lower coverage level than 95 percent.",
+          "page": "p. 209"
+        },
+        {
+          "id": "I6",
+          "rule": "AR, tF, Conditional Wald, and VtF are robust to weak instruments. Compare precision at the same confidence level; numerical evidence favors CW and VtF in many cases, particularly at small F.",
+          "page": "pp. 207–208, 211"
+        },
+        {
+          "id": "I7",
+          "rule": "For an analysis imposing prior bounds on the degree of endogeneity, derive the implied bounds on the structural coefficient and calculate a weak-instrument-robust confidence set as the benchmark.",
+          "page": "p. 210"
+        }
+      ],
+      "ers": {
+        "runner_methods": [
+          "iv_ar",
+          "iv_ar_robust"
+        ],
+        "option_keys": {
+          "S1": "options.fixed_effects",
+          "S4": "options.args.cl",
+          "S5": "options.args.CI"
+        },
+        "triggers": [
+          "iv_ar",
+          "iv_ar_robust"
+        ]
+      }
+    },
+    {
+      "id": "abadie2023-cluster-inference",
+      "citation": {
+        "authors": "Alberto Abadie, Susan Athey, Guido W. Imbens, and Jeffrey M. Wooldridge",
+        "year": 2023,
+        "title": "When Should You Adjust Standard Errors for Clustering?",
+        "journal": "The Quarterly Journal of Economics",
+        "volume": "138(1)",
+        "pages": "1–35",
+        "doi": "10.1093/qje/qjac038"
+      },
+      "family": "cluster_inference",
+      "applies_when": [
+        {
+          "text": "A finite population partitioned into clusters; binary treatment and two fixed potential outcomes per unit; the population average treatment effect is the parameter of interest.",
+          "page": "pp. 8–11"
+        },
+        {
+          "text": "Two-stage sampling and independent draws of cluster-specific assignment probabilities; conditional on the cluster probability, units are assigned independently.",
+          "page": "pp. 10–11"
+        },
+        {
+          "text": "For least squares, bounded potential outcomes, increasing expected sampled clusters, expected observations per sampled cluster bounded away from zero, and bounded cluster-size ratios; for fixed effects, assignment probabilities bounded away from zero and one and sampled cluster count small relative to sampled observations per cluster.",
+          "page": "pp. 11, 23–24"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S1",
+          "decision": "Specify the population and sampling process",
+          "criterion": "Fix the finite population and cluster membership; obtain the cluster sampling probability q and the unit sampling probability p from the sampling design.",
+          "options": [
+            "finite population",
+            "cluster sampling fraction q",
+            "unit sampling fraction p"
+          ],
+          "page": "pp. 3–5, 8–10",
+          "required": true
+        },
+        {
+          "id": "S2",
+          "decision": "Specify the assignment process",
+          "criterion": "Characterize the distribution of cluster assignment probabilities A by its mean μ and variance σ². Classify random, partially clustered and perfectly clustered assignment by σ²=0, 0<σ²<μ(1−μ), and σ²=μ(1−μ).",
+          "options": [
+            "random assignment",
+            "partially clustered assignment",
+            "clustered assignment"
+          ],
+          "page": "pp. 10–11",
+          "required": true
+        },
+        {
+          "id": "S3",
+          "decision": "Random sampling and random assignment",
+          "criterion": "For a small random sample and unit-level random assignment, use robust standard errors on the difference in means. For a large fraction of the target population with heterogeneous treatment effects use the finite-population correction developed in Abadie et al. (2020).",
+          "options": [
+            "observation-level robust variance",
+            "finite-population adjustment"
+          ],
+          "page": "pp. 31–34",
+          "required": true
+        },
+        {
+          "id": "S4",
+          "decision": "Perfectly clustered assignment",
+          "criterion": "Use cluster standard errors at the level of treatment assignment when treatment is constant within clusters.",
+          "options": [
+            "cluster variance at assignment level"
+          ],
+          "page": "pp. 4–5, 31–33",
+          "required": true
+        },
+        {
+          "id": "S5",
+          "decision": "Clustered sampling",
+          "criterion": "Use the conventional cluster variance when q is close to zero or a sufficiently sparse sample within clusters makes the additional terms negligible. Obtain the fraction of the population clusters represented in the sample.",
+          "options": [
+            "conventional cluster variance",
+            "finite-population correction"
+          ],
+          "page": "pp. 16–17, 32",
+          "required": true
+        },
+        {
+          "id": "S6",
+          "decision": "Partially clustered assignment and large clusters",
+          "criterion": "Use causal cluster variance (CCV) or two-stage cluster bootstrap (TSCB) with a substantial fraction of clusters sampled and sufficient treated and control observations to estimate cluster treatment effects.",
+          "options": [
+            "CCV",
+            "TSCB"
+          ],
+          "page": "pp. 17–18, 32–33",
+          "required": true
+        },
+        {
+          "id": "S7",
+          "decision": "CCV for least squares with all clusters observed",
+          "criterion": "Split the sample randomly; estimate the overall intercept, treatment effect and cluster-specific treatment effects on one part. On the other part, compute adjusted residual scores using equation (13), subtract the split-induced second-moment term and add the within-cluster sampling correction. Substitute the overall treatment effect for a cluster without treatment variation in the relevant part; average the variances across repeated splits.",
+          "options": [
+            "single random split",
+            "average repeated split variances"
+          ],
+          "page": "pp. 18–20",
+          "required": true
+        },
+        {
+          "id": "S8",
+          "decision": "CCV with clustered sampling",
+          "criterion": "Calculate q-hat as the number of sampled clusters divided by the population cluster count. Form q-hat times CCV(1) plus (1−q-hat) times the conventional cluster variance.",
+          "options": [
+            "CCV(1)",
+            "convex combination with conventional cluster variance"
+          ],
+          "page": "pp. 20–21",
+          "required": true
+        },
+        {
+          "id": "S9",
+          "decision": "Two-stage cluster bootstrap",
+          "criterion": "For a sampled fraction q, construct a pseudo-population of clusters (replicate 1/q times when integral) and draw clusters without replacement at rate q. Draw a treatment fraction from the empirical distribution of cluster fractions for each selected cluster. Within that cluster draw the corresponding counts of treated and control units with replacement. Refit OLS or FE and use the standard deviation over B replicates.",
+          "options": [
+            "all clusters observed",
+            "pseudo-population of clusters"
+          ],
+          "page": "pp. 21–22",
+          "required": true
+        },
+        {
+          "id": "S10",
+          "decision": "CCV for fixed effects",
+          "criterion": "Fit the treatment coefficient with cluster fixed effects, or regress within-cluster deviations. Compute robust and cluster variances for that fit. Set λ̂=1−q̂[mean(W̄m(1−W̄m))]²/mean(W̄m²(1−W̄m)²), then use λ̂ times the cluster variance plus (1−λ̂) times the robust variance.",
+          "options": [
+            "FE robust variance",
+            "FE cluster variance",
+            "FE CCV"
+          ],
+          "page": "pp. 23–27",
+          "required": true
+        }
+      ],
+      "diagnostics": [
+        {
+          "id": "D1",
+          "what": "Fractions of units and clusters sampled",
+          "criterion": "Record population and sampled cluster counts, cluster sizes, and the unit and cluster sampling fractions p and q. Obtain information about q from outside the sample.",
+          "page": "pp. 9–13, 21"
+        },
+        {
+          "id": "D2",
+          "what": "Treatment variation within clusters",
+          "criterion": "Tabulate the treated and control counts and treatment fractions by cluster; examine variation in fractions across clusters and the support needed to estimate cluster-specific treatment effects.",
+          "page": "pp. 10–11, 17, 21"
+        },
+        {
+          "id": "D3",
+          "what": "Heterogeneity across clusters",
+          "criterion": "Estimate cluster treatment effects where both treatment states occur. Assess the magnitude of the size-squared weighted dispersion of τm around τ, which governs the excess conventional cluster variance.",
+          "page": "pp. 15–17"
+        },
+        {
+          "id": "D4",
+          "what": "Comparison of variance estimators",
+          "criterion": "For feasible designs calculate robust, cluster, CCV and TSCB standard errors for the same OLS or FE coefficient. For simulated populations compare the estimators with repeated-sampling standard deviations under specified p, q and assignment distributions.",
+          "page": "pp. 7–8, 27–31"
+        }
+      ],
+      "inference": [
+        {
+          "id": "I1",
+          "rule": "For inference on the finite-population ATE, determine the clustering level from the sampling and assignment mechanisms; outcome correlation within clusters by itself supplies no clustering requirement.",
+          "page": "pp. 3–5, 31–34"
+        },
+        {
+          "id": "I2",
+          "rule": "For this design, robust variance can fall below or exceed true variance; the limiting cluster variance exceeds true variance by p q Σm nm²(τm−τ)²/n.",
+          "page": "pp. 12–17"
+        },
+        {
+          "id": "I3",
+          "rule": "Cluster fixed effects retain the need for assignment-based clustering under partially clustered assignment. Use the FE CCV formula or the same TSCB algorithm when the within-cluster design supports it.",
+          "page": "pp. 23–27, 33"
+        },
+        {
+          "id": "I4",
+          "rule": "For a common adoption date, regress the change in average outcomes from pre to post on an intercept and treatment. Apply the sampling and assignment criteria to this regression; under group assignment cluster at that level. Group effects allow group-specific trends under partially clustered assignment.",
+          "page": "pp. 32–33"
+        },
+        {
+          "id": "I5",
+          "rule": "Prefer the correction when the estimated cluster effects are informative; use the simulation evidence to assess precision. TSCB performed well across the five designs; the analytic correction loses precision with fewer observations per cluster.",
+          "page": "pp. 17–18, 28–31"
+        }
+      ],
+      "ers": {
+        "runner_methods": [
+          "fixest_ols"
+        ],
+        "option_keys": {
+          "S3": "options.args.vcov",
+          "S4": "options.args.vcov",
+          "S10": "options.fixed_effects"
+        },
+        "triggers": []
       }
     },
     {
@@ -3697,6 +4284,310 @@
           "generalized_synth",
           "scm_diagnostics"
         ]
+      }
+    },
+    {
+      "id": "jorda2023-local-projection",
+      "citation": {
+        "authors": "Òscar Jordà",
+        "year": 2023,
+        "title": "Local Projections for Applied Economics",
+        "journal": "Annual Review of Economics",
+        "volume": "15",
+        "pages": "607–631",
+        "doi": "10.1146/annurev-economics-082222-065846"
+      },
+      "family": "local_projection",
+      "applies_when": [
+        {
+          "text": "Estimate the dynamic effect of an intervention by comparing conditional means of future outcomes given information at the time of the intervention.",
+          "page": "pp. 608–610"
+        },
+        {
+          "text": "Interventions administered over several periods call for impulse responses and multipliers for the entire treatment plan.",
+          "page": "pp. 611–612, 621–623"
+        },
+        {
+          "text": "Use LPs when identification is achieved by conditioning on predetermined variables, by propensity score weighting, or by instrumental variables.",
+          "page": "pp. 618–619, 622–623"
+        },
+        {
+          "text": "Panel observations with dynamic, heterogeneous, staggered treatments permit horizon-specific regressions with clean controls.",
+          "page": "pp. 626–628"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S1",
+          "decision": "Choose response and horizon",
+          "criterion": "Define the outcome, intervention, size of the shock, baseline information, and h=0,...,H; estimate each response directly by univariate regression.",
+          "options": [
+            "mean response",
+            "LP-IV",
+            "panel LP"
+          ],
+          "page": "pp. 610, 618",
+          "required": true
+        },
+        {
+          "id": "S2",
+          "decision": "Choose dynamic approximation",
+          "criterion": "Use unrestricted horizon regressions for flexible dynamic responses, particularly with persistent data, stratification, and nonlinearities; use a parsimonious VAR where its dynamic restrictions are justified.",
+          "options": [
+            "LP",
+            "VAR"
+          ],
+          "page": "pp. 608–611",
+          "required": true
+        },
+        {
+          "id": "S3",
+          "decision": "Outcome transformations",
+          "criterion": "For log I(1) series use the long difference y(t+h)-y(t-1) for the overall percentage change; use first differences for per-period growth, and include lagged outcome when projecting levels.",
+          "options": [
+            "long difference",
+            "first difference",
+            "levels with lag"
+          ],
+          "page": "pp. 611–612",
+          "required": true
+        },
+        {
+          "id": "S4",
+          "decision": "Treatment persistence and expectations",
+          "criterion": "Define the response to the intervention today together with subsequent interventions induced by the usual plan; in forward-looking settings use the multiplier for the overall treatment plan.",
+          "options": [
+            "treatment plan",
+            "one-off intervention with independently assigned future treatments",
+            "multiplier"
+          ],
+          "page": "pp. 620–623",
+          "required": true
+        },
+        {
+          "id": "S16",
+          "decision": "Independently assigned future interventions",
+          "criterion": "With internal propagation and independently randomized interventions, include the lagged outcome and the future interventions up to horizon h to improve efficiency; a single projection at h=H then estimates the response coefficients from the sequence of intervention regressors.",
+          "options": [
+            "horizon-by-horizon LP",
+            "single LP with future interventions"
+          ],
+          "page": "pp. 620–621",
+          "required": false
+        },
+        {
+          "id": "S5",
+          "decision": "Direct multiplier",
+          "criterion": "Sum outcome and intervention from impact to horizon h. Instrument cumulative intervention by the initial exogenous intervention or an external instrument, including controls.",
+          "options": [
+            "cumulative LP",
+            "LP-IV"
+          ],
+          "page": "pp. 611–612",
+          "required": true
+        },
+        {
+          "id": "S6",
+          "decision": "Regression control",
+          "criterion": "Condition on exogenous and predetermined variables that make assignment exogenous; for Cholesky identification include contemporaneous variables preceding the intervention in the causal order.",
+          "options": [
+            "conditional OLS",
+            "Cholesky",
+            "long-run restrictions",
+            "sign restrictions"
+          ],
+          "page": "pp. 618–619",
+          "required": true
+        },
+        {
+          "id": "S7",
+          "decision": "LP-IV",
+          "criterion": "Partial out controls from the intervention and instruments; establish relevance and lead-lag exogeneity for every response horizon. Estimate the LP using IV, including noninvertible systems.",
+          "options": [
+            "LP-IV",
+            "proxy SVAR under invertibility"
+          ],
+          "page": "p. 619",
+          "required": true
+        },
+        {
+          "id": "S8",
+          "decision": "Endogenous binary assignment",
+          "criterion": "Under selection on observables estimate the propensity score from information prior to assignment and combine inverse propensity weighting with regression adjustment of future outcomes.",
+          "options": [
+            "LP-IPW",
+            "LP-IPWRA"
+          ],
+          "page": "pp. 622–623",
+          "required": true
+        },
+        {
+          "id": "S9",
+          "decision": "Nonlinear dosage",
+          "criterion": "Fit the conditional mean as a function of the intervention, including polynomial terms; evaluate the response at the selected baseline and dose.",
+          "options": [
+            "polynomial LP",
+            "interactions"
+          ],
+          "page": "pp. 615–616",
+          "required": true
+        },
+        {
+          "id": "S10",
+          "decision": "Joint GMM",
+          "criterion": "Stack the outcomes and moment conditions for all horizons on a common sample; obtain the joint covariance of the response vector from GMM.",
+          "options": [
+            "OLS moments",
+            "IV moments",
+            "GMM"
+          ],
+          "page": "pp. 615–616",
+          "required": true
+        },
+        {
+          "id": "S11",
+          "decision": "Smooth response (optional)",
+          "criterion": "Use a basis function or shrinkage to reduce sampling variation of the coefficients; fit the basis using joint GMM or minimum distance.",
+          "options": [
+            "Gaussian basis",
+            "smoothing",
+            "shrinkage"
+          ],
+          "page": "pp. 614–615",
+          "required": false
+        },
+        {
+          "id": "S12",
+          "decision": "Kitagawa decomposition",
+          "criterion": "Interact treatment with centered covariates in each horizon regression. Compute the direct, indirect and composition effects from the group means and slopes. For causal interpretation, establish exogenous variation in the relevant covariates; establish assignment as if random with respect to the stratification.",
+          "options": [
+            "centered interactions",
+            "state-specific response"
+          ],
+          "page": "pp. 623–625",
+          "required": true
+        },
+        {
+          "id": "S13",
+          "decision": "Panel LP",
+          "criterion": "Fit unit and time fixed effects separately for each horizon, including the treatment and predetermined controls.",
+          "options": [
+            "unit FE",
+            "time FE"
+          ],
+          "page": "p. 626",
+          "required": true
+        },
+        {
+          "id": "S14",
+          "decision": "Dynamic panels",
+          "criterion": "Short panels with persistent outcomes and lagged outcomes among controls call for dynamic-panel estimators such as Arellano-Bond and its refinements.",
+          "options": [
+            "difference GMM",
+            "system GMM"
+          ],
+          "page": "p. 626",
+          "required": true
+        },
+        {
+          "id": "S15",
+          "decision": "Clean controls for staggered treatments",
+          "criterion": "Project y(i,t+h)-y(i,t-1) on the treatment onset and horizon-specific calendar-time effects. Use newly treated observations (ΔD(i,t)=1) and clean controls (ΔD(i,t+k)=0 for k=-H,...,h); for absorbing treatment, use units untreated through t+h. An appropriately interacted indicator for unclean controls gives another implementation.",
+          "options": [
+            "clean-control LP-DiD",
+            "interacted unclean-control indicator"
+          ],
+          "page": "pp. 627–628",
+          "required": true
+        }
+      ],
+      "diagnostics": [
+        {
+          "id": "D1",
+          "what": "Dynamic specification",
+          "criterion": "Compare responses across truncation choices and transformations; assess persistence and loss of precision at medium and long horizons.",
+          "page": "pp. 608–609, 611–614"
+        },
+        {
+          "id": "D2",
+          "what": "Multiplier denominator",
+          "criterion": "Retain cumulative outcome and cumulative intervention responses underlying the multiplier.",
+          "page": "pp. 611–612"
+        },
+        {
+          "id": "D3",
+          "what": "Assignment and state balance",
+          "criterion": "Compare covariate means between treated and control observations. Compute (xbar1-xbar0) gamma0,h at each horizon; a balanced sample yields a composition effect close to zero.",
+          "page": "p. 624"
+        },
+        {
+          "id": "D4",
+          "what": "State variation",
+          "criterion": "Calculate direct and indirect contributions evaluated at distinct observed levels of the covariates and state-specific multipliers.",
+          "page": "pp. 624–626"
+        },
+        {
+          "id": "D5",
+          "what": "Clean sample",
+          "criterion": "For every horizon retain eligible newly treated and clean control observations and use the corresponding comparisons.",
+          "page": "pp. 627–628"
+        }
+      ],
+      "inference": [
+        {
+          "id": "I1",
+          "rule": "Use a heteroskedasticity and autocorrelation consistent covariance for overlapping LP errors.",
+          "page": "pp. 612–613, 615"
+        },
+        {
+          "id": "I2",
+          "rule": "Add an extra lag and use heteroskedasticity-robust standard errors when the score is serially uncorrelated.",
+          "page": "pp. 613–615"
+        },
+        {
+          "id": "I3",
+          "rule": "For strictly stationary data, estimate impact residuals and recursively remove the estimated moving-average component from future outcomes using earlier response estimates; use the implied covariance or the score wild bootstrap.",
+          "page": "p. 613"
+        },
+        {
+          "id": "I4",
+          "rule": "Fit the corresponding VAR, generate bootstrap replicates with wild innovations when appropriate, and re-estimate LPs on the simulated samples.",
+          "page": "pp. 613–614"
+        },
+        {
+          "id": "I5",
+          "rule": "Use full response covariance; simulate Gaussian draws to obtain the quantile of the maximum absolute standardized deviation over horizons for sup-t bands.",
+          "page": "pp. 615–617"
+        },
+        {
+          "id": "I6",
+          "rule": "Account for propensity score estimation in weighted LP inference, for example by paired bootstrap.",
+          "page": "p. 623"
+        },
+        {
+          "id": "I7",
+          "rule": "For short T and many units, use time fixed effects and one-way unit/group clustering. Use Driscoll-Kraay for large T with small N; use bootstrap inference when few clusters impair asymptotic approximations.",
+          "page": "p. 627"
+        },
+        {
+          "id": "I8",
+          "rule": "Obtain the multiplier's standard error from the cumulative outcome-on-cumulative-intervention IV regression.",
+          "page": "p. 612"
+        },
+        {
+          "id": "I9",
+          "rule": "Use the joint response covariance to evaluate restrictions on the response path with a Wald statistic; for simultaneous linear restrictions use Scheffé or the sup-t procedure.",
+          "page": "pp. 616–618"
+        }
+      ],
+      "ers": {
+        "runner_methods": [
+          "lp_did"
+        ],
+        "option_keys": {
+          "S15": "options.treatment"
+        },
+        "triggers": []
       }
     },
     {
@@ -5621,6 +6512,710 @@
       "ers": {
         "runner_methods": [],
         "option_keys": {},
+        "triggers": []
+      }
+    },
+    {
+      "id": "card2022-design-based",
+      "citation": {
+        "authors": "David Card",
+        "year": 2022,
+        "title": "Design-Based Research in Empirical Microeconomics",
+        "journal": "American Economic Review",
+        "volume": "112(6)",
+        "pages": "1773–1781",
+        "doi": "10.1257/aer.112.6.1773"
+      },
+      "family": "causal_framework",
+      "applies_when": [
+        {
+          "text": "Empirical causal questions with natural experiments, prospective quasi-experiments, or longitudinal event studies and a credible comparison group.",
+          "page": "pp. 1775–1776, 1778–1779"
+        },
+        {
+          "text": "Empirical studies of an outcome using an outcome equation to establish a treatment contrast, with opportunities to extend the analysis to assignment or behavioral models.",
+          "page": "pp. 1773, 1777–1778"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S1",
+          "decision": "Sources of identification",
+          "criterion": "State the identifying variation and investigate the legitimacy of the comparison through the research design.",
+          "options": [
+            "natural experiment",
+            "quasi-experiment",
+            "randomized trial"
+          ],
+          "page": "pp. 1774–1776",
+          "required": true
+        },
+        {
+          "id": "S2",
+          "decision": "Large economic shocks",
+          "criterion": "Seek institutional changes or other large shocks that yield informative variation relative to the noise in the outcome.",
+          "options": [
+            "large shock",
+            "state-specific policy change"
+          ],
+          "page": "p. 1775",
+          "required": true
+        },
+        {
+          "id": "S3",
+          "decision": "Comparison group",
+          "criterion": "For a common shock such as a recession, construct a comparison group with a closely aligned history of economic conditions; draw on the economic model of the outcome process.",
+          "options": [
+            "parallel trends",
+            "comparison cities",
+            "border design"
+          ],
+          "page": "pp. 1775–1776",
+          "required": true
+        },
+        {
+          "id": "S4",
+          "decision": "Prospective design",
+          "criterion": "For an impending policy change, plan treatment and control groups on the pattern of a classical randomized trial; fix the sampled units and survey questions at the baseline wave.",
+          "options": [
+            "baseline survey",
+            "follow-up survey"
+          ],
+          "page": "p. 1776",
+          "required": true
+        },
+        {
+          "id": "S5",
+          "decision": "Outcome measurements",
+          "criterion": "Measure wages as well as employment when studying a minimum wage change; use available wage microdata or original surveys to obtain the measurements.",
+          "options": [
+            "microdata",
+            "original survey"
+          ],
+          "page": "pp. 1775–1776",
+          "required": true
+        },
+        {
+          "id": "S6",
+          "decision": "Event study of a shock",
+          "criterion": "Compare the outcome paths of exposed workers with coworkers retaining their jobs around a mass layoff, using the history before the event and the subsequent effects.",
+          "options": [
+            "event study",
+            "longitudinal earnings"
+          ],
+          "page": "pp. 1778–1779",
+          "required": true
+        },
+        {
+          "id": "S7",
+          "decision": "Portability of the design",
+          "criterion": "Apply the same basic research design in several settings and compare the estimated effects for evidence of a more general empirical regularity.",
+          "options": [
+            "cross-setting comparison",
+            "replication of design"
+          ],
+          "page": "p. 1777",
+          "required": false
+        },
+        {
+          "id": "S8",
+          "decision": "Extended analysis of treatment assignment",
+          "criterion": "When a richer analysis serves the question, specify how units receive treatment and relate the assignment process to outcomes.",
+          "options": [
+            "assignment model",
+            "extended outcome analysis"
+          ],
+          "page": "p. 1777",
+          "required": false
+        },
+        {
+          "id": "S9",
+          "decision": "Behavioral model for new alternatives",
+          "criterion": "For predictions of demand for other choices, use a discrete-choice model fitted to the evidence from the research design; specify the attributes of the proposed choices.",
+          "options": [
+            "logistic choice model"
+          ],
+          "page": "p. 1778",
+          "required": false
+        },
+        {
+          "id": "S10",
+          "decision": "Data and program archive",
+          "criterion": "Retain data, programs and sample construction so that the empirical estimates can be independently reproduced.",
+          "options": [
+            "archived data",
+            "archived code",
+            "sample construction"
+          ],
+          "page": "p. 1774",
+          "required": true
+        },
+        {
+          "id": "S11",
+          "decision": "Theory predictions",
+          "criterion": "Use credible treatment contrasts to examine basic predictions of the economic theory at stake, such as the employment response to a small minimum wage increase under wage-setting power.",
+          "options": [
+            "economic comparative static",
+            "empirical treatment contrast"
+          ],
+          "page": "pp. 1776, 1778–1779",
+          "required": true
+        }
+      ],
+      "diagnostics": [
+        {
+          "id": "D1",
+          "what": "Experimental benchmark",
+          "criterion": "Where randomized controls exist, compare the estimates constructed with nonexperimental controls to the randomized comparison.",
+          "page": "pp. 1773–1774"
+        },
+        {
+          "id": "D2",
+          "what": "Pretreatment comparisons",
+          "criterion": "Compare pretreatment outcome paths in the proposed treatment and comparison groups, including several years when available, as evidence about the trend restriction.",
+          "page": "pp. 1775–1776, 1779"
+        },
+        {
+          "id": "D3",
+          "what": "Identifying assumptions",
+          "criterion": "Examine the institutional evidence supporting identifying restrictions and the implications of the resulting estimates, including IV and endogenous-selection estimates.",
+          "page": "p. 1774"
+        },
+        {
+          "id": "D4",
+          "what": "Range of observed policies",
+          "criterion": "Compare the magnitude and nature of a proposed intervention with the historical variation used to fit either a design-based or model-based study.",
+          "page": "p. 1777"
+        }
+      ],
+      "inference": [
+        {
+          "id": "I1",
+          "rule": "Interpret the treatment effect against the state experienced by the designated comparison group.",
+          "page": "p. 1777"
+        },
+        {
+          "id": "I2",
+          "rule": "Use the quality of the design and its implementation to establish the credibility of an estimate from a compact outcome model.",
+          "page": "pp. 1777–1778"
+        }
+      ],
+      "ers": {
+        "runner_methods": [
+          "drdid_panel",
+          "staggered_did",
+          "fixes_event_study",
+          "rct_design",
+          "ols_r"
+        ],
+        "option_keys": {},
+        "triggers": []
+      }
+    },
+    {
+      "id": "donaldson2022-sufficient-statistics",
+      "citation": {
+        "authors": "Dave Donaldson",
+        "year": 2022,
+        "title": "Blending Theory and Data: A Space Odyssey",
+        "journal": "Journal of Economic Perspectives",
+        "volume": "36(3)",
+        "pages": "185–210",
+        "doi": "10.1257/jep.36.3.185"
+      },
+      "family": "causal_framework",
+      "applies_when": [
+        {
+          "text": "A policy effect on an unobserved welfare outcome, with observable intermediate outcomes and a source of exogenous variation.",
+          "page": "p. 187"
+        },
+        {
+          "text": "A policy and an outcome that can be measured directly, using randomized assignment or an instrument.",
+          "page": "pp. 189–190"
+        },
+        {
+          "text": "Optimal policy design or the welfare effects of a shock involving general equilibrium and market failures.",
+          "page": "pp. 200–207"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S1",
+          "decision": "Fix the counterfactual",
+          "criterion": "Specify the change in X and the outcome W, and select observable auxiliary outcomes Y that enter the welfare mapping.",
+          "options": [
+            "observable outcomes",
+            "auxiliary outcomes and welfare mapping"
+          ],
+          "page": "pp. 186–188",
+          "required": true
+        },
+        {
+          "id": "S2",
+          "decision": "Select the source of variation",
+          "criterion": "Identify the effects of Z on X and Y using exogenous variation; establish exclusion separately when using Z as an instrument.",
+          "options": [
+            "randomized assignment",
+            "instrumental variable"
+          ],
+          "page": "pp. 188–190",
+          "required": true
+        },
+        {
+          "id": "S3",
+          "decision": "Use direct measurement",
+          "criterion": "With observed W and randomized X, estimate the effect of the intervention on W. For known transformations of Y, use those transformations with the relevant assignment or IV contrasts.",
+          "options": [
+            "randomized policy",
+            "known transformation and IV"
+          ],
+          "page": "pp. 189–191",
+          "required": true
+        },
+        {
+          "id": "S4",
+          "decision": "Build the mapping to welfare",
+          "criterion": "Write W = g(Y,θ); use additional data D to estimate the parameters of the mapping. Use experimental variation to estimate the policy response of Y and use the mapping to value it.",
+          "options": [
+            "surrogate index",
+            "equilibrium mapping"
+          ],
+          "page": "pp. 191–194",
+          "required": true
+        },
+        {
+          "id": "S5",
+          "decision": "Measure real income with an Engel-like curve",
+          "criterion": "Estimate a stable monotone expenditure-share relationship in data where real income can be measured; invert it and use tariff-induced changes in the share to infer changes in real income.",
+          "options": [
+            "Engel-like curve"
+          ],
+          "page": "pp. 192–193",
+          "required": false
+        },
+        {
+          "id": "S6",
+          "decision": "Combine estimated price and quantity responses with general equilibrium",
+          "criterion": "Use import and export price and quantity responses, production and consumption linkages, and tax receipts to value the aggregate income effect of tariffs.",
+          "options": [
+            "general equilibrium"
+          ],
+          "page": "p. 194",
+          "required": false
+        },
+        {
+          "id": "S7",
+          "decision": "Derive the sufficient statistics for the question",
+          "criterion": "Derive the policy-to-welfare mapping for the class of models under study, conditional on available outcomes Y and parameter data D. Identify observable inputs sufficient to evaluate the requested policy.",
+          "options": [
+            "sufficient statistics",
+            "sufficient functions"
+          ],
+          "page": "pp. 194–196, 198–200",
+          "required": true
+        },
+        {
+          "id": "S8",
+          "decision": "Value local policy through land",
+          "criterion": "Within a model of mobile workers and other factors, identical tastes, fixed local land and competitive land markets, measure local welfare through the change in land values.",
+          "options": [
+            "land-value capitalization"
+          ],
+          "page": "pp. 195–196",
+          "required": false
+        },
+        {
+          "id": "S9",
+          "decision": "Use the envelope theorem",
+          "criterion": "Estimate changes in prices and earnings rates induced by X. Apply initial expenditure and earnings shares to the proportional changes for each household.",
+          "options": [
+            "expenditure and earnings shares"
+          ],
+          "page": "pp. 196–198",
+          "required": false
+        },
+        {
+          "id": "S10",
+          "decision": "Use aggregate statistics for gravity trade gains",
+          "criterion": "For the gravity class with a common constant trade elasticity, estimate that elasticity and the domestic expenditure share to compute the welfare effect of autarky.",
+          "options": [
+            "trade elasticity and domestic expenditure share"
+          ],
+          "page": "pp. 198–199",
+          "required": false
+        },
+        {
+          "id": "S11",
+          "decision": "Estimate reduced factor demands",
+          "criterion": "For competitive trade models with geographically immobile factors, recover the demand for factor services from variation in trade costs and use those functions to calculate welfare.",
+          "options": [
+            "reduced factor demand"
+          ],
+          "page": "pp. 199–200",
+          "required": false
+        },
+        {
+          "id": "S12",
+          "decision": "Locate and measure wedges",
+          "criterion": "For optimal taxes and subsidies, measure the gaps between social and private marginal values; use tax records or exogenous variation in private costs and social benefits.",
+          "options": [
+            "tax records",
+            "marginal external damages",
+            "markup"
+          ],
+          "page": "pp. 200–202",
+          "required": false
+        },
+        {
+          "id": "S13",
+          "decision": "Measure the shape of local spillovers",
+          "criterion": "Estimate the elasticity of local productivity with respect to local size using exogenous changes in local activity. Compare the marginal spillover across candidate investment locations.",
+          "options": [
+            "local spillover elasticity"
+          ],
+          "page": "pp. 202–203",
+          "required": false
+        },
+        {
+          "id": "S14",
+          "decision": "Recover distributional motives from income taxation",
+          "criterion": "Under the small-country competitive model and a tax schedule reflecting redistributive objectives, use marginal income tax rates, the income distribution, labor supply elasticities and wage responses across income quantiles to compute the optimal tariff.",
+          "options": [
+            "marginal tax schedule and earnings responses"
+          ],
+          "page": "pp. 203–204",
+          "required": false
+        },
+        {
+          "id": "S15",
+          "decision": "Value productivity shocks in an efficient economy",
+          "criterion": "Estimate direct productivity changes; multiply by the initial Domar weights for first-order welfare and use changes in those weights for the second-order contribution.",
+          "options": [
+            "initial Domar weights",
+            "changes in Domar weights"
+          ],
+          "page": "pp. 204–206",
+          "required": false
+        },
+        {
+          "id": "S16",
+          "decision": "Value reallocations in a distorted economy",
+          "criterion": "Measure pre-existing wedges and the reallocations induced by the shock; include the change in wedges. For a past shock estimate its effect on observable allocations and multiply by the initial wedges.",
+          "options": [
+            "pre-existing wedges and reallocations",
+            "changes in wedges"
+          ],
+          "page": "pp. 206–207",
+          "required": false
+        }
+      ],
+      "diagnostics": [
+        {
+          "id": "D1",
+          "what": "Surrogate validity",
+          "criterion": "In settings with joint observations of X, Y and W, examine the response of the residual W − g(Y,θ) to X and the additional predictions of the model.",
+          "page": "p. 193"
+        },
+        {
+          "id": "D2",
+          "what": "Model-specific parameters",
+          "criterion": "Match θ estimated from other data to the definition of g and the auxiliary outcomes included in the mapping.",
+          "page": "pp. 187–188, 193–194"
+        },
+        {
+          "id": "D3",
+          "what": "Geographic reach of the estimand",
+          "criterion": "Match the geographic comparison induced by Z to the outcome: a relative regional effect and a national aggregate effect require their own evidence.",
+          "page": "pp. 193, 196"
+        },
+        {
+          "id": "D4",
+          "what": "Aggregation of data requirements",
+          "criterion": "Determine whether the inputs enter through known aggregates of micro-level data, or through a reduced function of factor-service flows.",
+          "page": "pp. 198–200"
+        }
+      ],
+      "inference": [
+        {
+          "id": "I1",
+          "rule": "Exogeneity identifies the effects of Z on X and Y; the causal interpretation of X on Y additionally requires the appropriate exclusion and effect restrictions.",
+          "page": "pp. 188–190"
+        },
+        {
+          "id": "I2",
+          "rule": "Identification of W from the auxiliary outcome uses the maintained mapping g and its parameters, in addition to the identified policy response of Y.",
+          "page": "pp. 191–193"
+        },
+        {
+          "id": "I3",
+          "rule": "With an efficient allocation, direct productivity effects weighted by Domar weights give the local welfare effect; with distortions, include the marginal social value of induced reallocations.",
+          "page": "pp. 204–207"
+        }
+      ],
+      "ers": {
+        "runner_methods": [
+          "rct",
+          "iv_gmm"
+        ],
+        "option_keys": {},
+        "triggers": []
+      }
+    },
+    {
+      "id": "heckman2022-causal-policy",
+      "citation": {
+        "authors": "James J. Heckman and Rodrigo Pinto",
+        "year": 2022,
+        "title": "The Econometric Model for Causal Policy Analysis",
+        "journal": "Annual Review of Economics",
+        "volume": "14",
+        "pages": "893–923",
+        "doi": "10.1146/annurev-economics-051520-015456"
+      },
+      "family": "causal_framework",
+      "applies_when": [
+        {
+          "text": "Policy evaluation requiring counterfactual outcomes, the operation of mechanisms, or forecasts under new policies.",
+          "page": "pp. 894–895, 919–920"
+        },
+        {
+          "text": "A choice affected by an external policy vector and an unobserved confounder common to choice and outcome.",
+          "page": "pp. 897–898"
+        },
+        {
+          "text": "Recursive causal models with observed mediators and unobserved confounding; identification through conditional independence in a hypothetical model.",
+          "page": "pp. 913–918"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S1",
+          "decision": "Specify the causal model",
+          "criterion": "Write autonomous structural equations grounded in economic theory. Name the inputs, outcomes, external variables and unobserved confounders; state which inputs the policy manipulates.",
+          "options": [
+            "structural equations",
+            "variable map",
+            "DAG"
+          ],
+          "page": "pp. 895–898",
+          "required": true
+        },
+        {
+          "id": "S2",
+          "decision": "Define the counterfactual",
+          "criterion": "Fix the input of the outcome equation at t, retaining the original choice equation and the distribution of the unobserved inputs. Specify the population and whether treatment effects are averaged over all agents or over the agents choosing treatment.",
+          "options": [
+            "ATE",
+            "TT",
+            "TUT"
+          ],
+          "page": "pp. 895–896, 899–901, 910",
+          "required": true
+        },
+        {
+          "id": "S3",
+          "decision": "Construct the hypothetical model",
+          "criterion": "Introduce an external hypothetical variable T̃ independent of the empirical variables upstream of the manipulation; replace treatment inputs of the children of T with T̃ and condition on T̃=t.",
+          "options": [
+            "fix operator",
+            "hypothetical model"
+          ],
+          "page": "pp. 899–902",
+          "required": false
+        },
+        {
+          "id": "S4",
+          "decision": "Derive the identifying restrictions",
+          "criterion": "Use the local Markov conditions in a recursive model and the structural equations to obtain conditional independence and connect the hypothetical distribution to the empirical distribution; integrate over the relevant covariate distribution.",
+          "options": [
+            "matching condition",
+            "connection rules",
+            "law of iterated expectations"
+          ],
+          "page": "pp. 898–903",
+          "required": true
+        },
+        {
+          "id": "S5",
+          "decision": "Random assignment and full compliance",
+          "criterion": "Use the difference in means for the ATE when treatment is independent of outcome determinants; in the LIV representation full compliance spans P(Z)=0 to P(Z)=1.",
+          "options": [
+            "randomized assignment",
+            "difference in means"
+          ],
+          "page": "pp. 896, 905",
+          "required": false
+        },
+        {
+          "id": "S6",
+          "decision": "Matching on observables",
+          "criterion": "Select pretreatment X with Y(t) independent of T conditional on X, establish common support and average the observed conditional outcome over the target covariate distribution.",
+          "options": [
+            "matching on observables",
+            "unconfoundedness",
+            "overlap"
+          ],
+          "page": "pp. 903–904",
+          "required": false
+        },
+        {
+          "id": "S7",
+          "decision": "Linear instrumental variables",
+          "criterion": "For linear outcome and choice equations with an exogenous excluded Z, use cov(Y,Z)/cov(T,Z), estimated by two-stage least squares.",
+          "options": [
+            "linear IV",
+            "2SLS"
+          ],
+          "page": "pp. 898, 904, 909",
+          "required": false
+        },
+        {
+          "id": "S8",
+          "decision": "Local instrumental variables",
+          "criterion": "For a separable binary choice equation, normalize the latent resistance to U uniform on [0,1], estimate P(Z) and differentiate E(Y|P(Z)) at u; for discrete instruments take the Wald ratio over the corresponding propensity interval.",
+          "options": [
+            "LIV",
+            "MTE",
+            "LATE"
+          ],
+          "page": "pp. 904–905, 910",
+          "required": false
+        },
+        {
+          "id": "S9",
+          "decision": "Policy weights for the marginal treatment effect",
+          "criterion": "Select the weights on MTE implied by the target parameter and the policy-induced treatment margin; integrate only over the propensity support needed for that target.",
+          "options": [
+            "ATE",
+            "TT",
+            "TUT",
+            "LATE",
+            "TSLS"
+          ],
+          "page": "pp. 905, 910–911",
+          "required": false
+        },
+        {
+          "id": "S10",
+          "decision": "Stratification for multiple choices",
+          "criterion": "For discrete Z and multiple T, form the response vector of counterfactual choices over all instrument values. Impose choice restrictions from monotonicity or revealed preference and solve the observed probability restrictions for admissible response-types.",
+          "options": [
+            "response vector",
+            "monotonicity",
+            "revealed preference"
+          ],
+          "page": "pp. 905–906",
+          "required": false
+        },
+        {
+          "id": "S11",
+          "decision": "Matching on proxied unobservables",
+          "criterion": "For Q that balances the unobserved confounder, specify measurements M=f_M(Q,ε_M); use the measurement equations to recover a proxy for Q, for example through a latent factor model.",
+          "options": [
+            "latent variable approach",
+            "factor score"
+          ],
+          "page": "pp. 906–907",
+          "required": false
+        },
+        {
+          "id": "S12",
+          "decision": "Control function with binary choice",
+          "criterion": "Estimate P(Z) first; among T=0 fit the outcome as a function of the propensity and evaluate at 0; among T=1 fit the corresponding function and evaluate at 1. The difference of these endpoint means yields ATE under the stated selection model.",
+          "options": [
+            "control function",
+            "local polynomial"
+          ],
+          "page": "pp. 907–908",
+          "required": false
+        },
+        {
+          "id": "S13",
+          "decision": "Front-door model",
+          "criterion": "When the treatment affects Y through M and a common cause affects T and Y, identify P(M|T=t) and the mediator-outcome conditional distribution adjusted for actual treatment; sum the latter over the empirical treatment distribution and then over the mediator distribution.",
+          "options": [
+            "front-door identification",
+            "hypothetical model"
+          ],
+          "page": "pp. 913–915",
+          "required": false
+        },
+        {
+          "id": "S14",
+          "decision": "Bridging and alternate conditionals",
+          "criterion": "In the hypothetical model seek nested observed sets connecting Y to T and T̃. Derive independence statements with alternating conditionals on T and T̃, expand by iterated expectations and replace each hypothetical conditional with its empirical counterpart.",
+          "options": [
+            "alternate conditionals",
+            "bridging"
+          ],
+          "page": "pp. 915–919",
+          "required": false
+        },
+        {
+          "id": "S15",
+          "decision": "Graphical identification for recursive models",
+          "criterion": "Apply the three do-calculus rules by testing the conditional independence relations in the respective modified graphs. Introduce economic choice restrictions, functional structure or an equilibrium model for the policy problem when those structures determine identification.",
+          "options": [
+            "do-calculus",
+            "structural econometrics"
+          ],
+          "page": "pp. 912–913, 919–920",
+          "required": false
+        }
+      ],
+      "diagnostics": [
+        {
+          "id": "D1",
+          "what": "Adjustment set",
+          "criterion": "Derive the matching condition from the complete structural model; check both the paths opened and the paths blocked by any additional conditioning variable.",
+          "page": "pp. 899, 911"
+        },
+        {
+          "id": "D2",
+          "what": "Instrument and choice restrictions",
+          "criterion": "Establish instrument relevance, exclusion and exogeneity. For a monotone binary choice verify a common ranking of responses to the instrument and the underlying separability in Z and V.",
+          "page": "pp. 904, 909–910"
+        },
+        {
+          "id": "D3",
+          "what": "Propensity support",
+          "criterion": "Check variation of P(Z) in a neighborhood of each u targeted by LIV; for ATE establish full support and for control functions examine support at P=0 and P=1.",
+          "page": "pp. 905, 908"
+        },
+        {
+          "id": "D4",
+          "what": "Response-type restrictions",
+          "criterion": "Compare the number of feasible response-types with the independent restrictions from observed choice probabilities; use economic choice restrictions to reduce the set of admissible types.",
+          "page": "p. 906"
+        },
+        {
+          "id": "D5",
+          "what": "Simplify the identification expression",
+          "criterion": "Check conditional independences among the variables in the empirical and hypothetical models; remove a conditioning variable when the bridging and alternate-conditional sequence remains valid.",
+          "page": "pp. 918–919"
+        }
+      ],
+      "inference": [
+        {
+          "id": "I1",
+          "rule": "Establish the identified causal parameter from the model and the observable distribution before undertaking statistical estimation and testing.",
+          "page": "pp. 895–897, 900–902"
+        }
+      ],
+      "ers": {
+        "runner_methods": [
+          "rct",
+          "iv_ar",
+          "dml_iivm",
+          "dml_irm",
+          "logit",
+          "ols_r"
+        ],
+        "option_keys": {
+          "S5": "options.treatment",
+          "S6": "options.score",
+          "S8": "options.score"
+        },
         "triggers": []
       }
     },
@@ -10185,6 +11780,2765 @@
           "S30": "options.experimental_design",
           "S2": "options.treatment"
         },
+        "triggers": []
+      }
+    },
+    {
+      "id": "kline2023-partial-identification",
+      "citation": {
+        "authors": "Brendan Kline and Elie Tamer",
+        "year": 2023,
+        "title": "Recent Developments in Partial Identification",
+        "journal": "Annual Review of Economics",
+        "volume": "15",
+        "pages": "125–150",
+        "doi": "10.1146/annurev-economics-051520-021124"
+      },
+      "family": "partial_identification",
+      "applies_when": [
+        {
+          "text": "The statistical model implies moment inequality conditions on a parameter or a component of interest.",
+          "page": "pp. 133–135"
+        },
+        {
+          "text": "The data record an interval for the outcome or explanatory variable.",
+          "page": "pp. 132–133, 136–137"
+        },
+        {
+          "text": "Economic theory implies sign, monotonicity, concavity, or supermodularity restrictions.",
+          "page": "pp. 137–139"
+        },
+        {
+          "text": "Observed choices of single or multiple decision makers impose restrictions on the utility functions.",
+          "page": "pp. 139–142"
+        },
+        {
+          "text": "Observed data arise from missing, mismeasured, contaminated, interval or combined data.",
+          "page": "pp. 143–144"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S1",
+          "decision": "Define the parameter and data features",
+          "criterion": "Specify the parameter of interest and the features of the distribution used in identification, such as a conditional distribution or selected expected values.",
+          "options": [
+            "distribution",
+            "conditional distribution",
+            "moments"
+          ],
+          "page": "pp. 128–131",
+          "required": true
+        },
+        {
+          "id": "S2",
+          "decision": "Construct the sharp identified set",
+          "criterion": "Derive the logical implications of maintained assumptions and population data; establish that every candidate in the set can be generated by the model and data.",
+          "options": [
+            "sharp set",
+            "outer set"
+          ],
+          "page": "pp. 129–130",
+          "required": true
+        },
+        {
+          "id": "S3",
+          "decision": "Linear model with perfect collinearity",
+          "criterion": "Solve the normal equations with the Moore–Penrose generalized inverse and retain the null space of E(x'x).",
+          "options": [
+            "generalized inverse",
+            "null space"
+          ],
+          "page": "pp. 131–132",
+          "required": true
+        },
+        {
+          "id": "S4",
+          "decision": "Interval outcome regression",
+          "criterion": "Use the conditional moment inequalities E(yL|x) <= x beta <= E(yU|x).",
+          "options": [
+            "conditional moment inequalities",
+            "linear programming"
+          ],
+          "page": "pp. 132–133, 135–136",
+          "required": true
+        },
+        {
+          "id": "S5",
+          "decision": "Moment inequalities",
+          "criterion": "Collect candidate parameters satisfying E[m(w,theta)] >= 0, including moment equalities as two opposing inequalities.",
+          "options": [
+            "conditional moments",
+            "unconditional moments"
+          ],
+          "page": "p. 134",
+          "required": true
+        },
+        {
+          "id": "S6",
+          "decision": "Conditional moments",
+          "criterion": "Multiply conditional moment inequalities by nonnegative functions of the conditioning variables and integrate.",
+          "options": [
+            "subgroup indicators",
+            "nonnegative shifters"
+          ],
+          "page": "p. 134",
+          "required": true
+        },
+        {
+          "id": "S7",
+          "decision": "Criterion function",
+          "criterion": "Construct Q(theta) as the norm of the componentwise negative part of E[m(w,theta)] and obtain its zero set.",
+          "options": [
+            "criterion function",
+            "moment inequalities"
+          ],
+          "page": "pp. 134–135",
+          "required": true
+        },
+        {
+          "id": "S8",
+          "decision": "Finite support linear programming",
+          "criterion": "Stack conditional outcome bounds over finite support and solve feasibility constraints by linear programming; optimize the quantity of interest on the feasible polyhedron.",
+          "options": [
+            "linear program"
+          ],
+          "page": "pp. 135–136",
+          "required": true
+        },
+        {
+          "id": "S9",
+          "decision": "Random sets",
+          "criterion": "Represent the observed interval as a random set with the outcome as a selection; use Artstein inequalities for the candidate outcome distribution.",
+          "options": [
+            "random sets",
+            "optimal transport"
+          ],
+          "page": "p. 136",
+          "required": true
+        },
+        {
+          "id": "S10",
+          "decision": "Generalized instrumental variables",
+          "criterion": "For f(y,z,epsilon)=0 construct the set of unobservables consistent with each observation and impose the adopted restrictions on the distribution of epsilon given z.",
+          "options": [
+            "independence",
+            "conditional mean restriction"
+          ],
+          "page": "p. 137",
+          "required": true
+        },
+        {
+          "id": "S11",
+          "decision": "Monotone response and selection",
+          "criterion": "Restrict the potential response functions to satisfy the adopted shape restrictions; impose monotonicity on expected response given observed treatment where justified. For a binary treatment with bounded outcomes use the relevant MTR or MTS restrictions.",
+          "options": [
+            "mtr",
+            "mts",
+            "mts_mtr",
+            "concavity",
+            "supermodularity",
+            "smoothness"
+          ],
+          "page": "p. 138",
+          "required": true
+        },
+        {
+          "id": "S12",
+          "decision": "Monotone selection into the observed sample",
+          "criterion": "Impose monotonicity on the function relating treatment to sample selection in the Lee (2009) model.",
+          "options": [
+            "Lee bounds"
+          ],
+          "page": "p. 138",
+          "required": true
+        },
+        {
+          "id": "S13",
+          "decision": "Sign restrictions in SVAR",
+          "criterion": "Restrict the slopes or responses implied by structural shocks and recover the implied set of impulse responses.",
+          "options": [
+            "sign restrictions"
+          ],
+          "page": "pp. 138–139",
+          "required": true
+        },
+        {
+          "id": "S14",
+          "decision": "Revealed preference",
+          "criterion": "For observed choice y invert the choice correspondence; impose utility of the chosen option at least as large as that of each feasible alternative.",
+          "options": [
+            "utility inequalities",
+            "choice probabilities"
+          ],
+          "page": "pp. 139–140",
+          "required": true
+        },
+        {
+          "id": "S15",
+          "decision": "Solution concept in games",
+          "criterion": "Specify the information structure and solution concept; for complete-information pure-strategy Nash equilibrium impose all unilateral deviation inequalities on the observed action profile.",
+          "options": [
+            "pure-strategy Nash",
+            "iterated best response",
+            "level-k rationality"
+          ],
+          "page": "pp. 140–142",
+          "required": true
+        },
+        {
+          "id": "S16",
+          "decision": "Robustness to information structures",
+          "criterion": "Construct the feasible set of valuation distributions or entry-game parameters consistent with the solution restrictions across information structures; solve bounds on welfare counterfactuals.",
+          "options": [
+            "linear programming"
+          ],
+          "page": "p. 142",
+          "required": true
+        },
+        {
+          "id": "S17",
+          "decision": "Network formation",
+          "criterion": "Under pairwise stability, impose weak utility gains for each endpoint of an observed link and a strictly negative gain for at least one endpoint of each absent link.",
+          "options": [
+            "pairwise stability"
+          ],
+          "page": "pp. 142–143",
+          "required": true
+        },
+        {
+          "id": "S18",
+          "decision": "Sensitivity and misspecification",
+          "criterion": "Compute the identified set under specified strengths of assumptions about missing data, exogeneity and exclusion restrictions; assess the change in the empirical target.",
+          "options": [
+            "sensitivity parameters"
+          ],
+          "page": "p. 143",
+          "required": true
+        },
+        {
+          "id": "S19",
+          "decision": "Complete-data distributions",
+          "criterion": "Enumerate or characterize complete-data distributions compatible with observed data and compute the target over those distributions.",
+          "options": [
+            "missing data",
+            "measurement error",
+            "data combination"
+          ],
+          "page": "pp. 143–144",
+          "required": true
+        },
+        {
+          "id": "S20",
+          "decision": "Binary choice with limited support",
+          "criterion": "Use conditional median independence to constrain the sign of x beta by whether the conditional choice probability is at least one-half.",
+          "options": [
+            "semiparametric binary choice"
+          ],
+          "page": "p. 144",
+          "required": true
+        }
+      ],
+      "diagnostics": [
+        {
+          "id": "D1",
+          "what": "Target and support",
+          "criterion": "Examine identification of the specific object of interest and distinguish predictions on the observed support from extrapolation to new values of x.",
+          "page": "pp. 131–132"
+        },
+        {
+          "id": "D2",
+          "what": "Set feasibility",
+          "criterion": "Examine whether all candidate parameters satisfy the complete collection of restrictions and whether the sharpness proof covers all constraints.",
+          "page": "pp. 129–130, 134–135"
+        },
+        {
+          "id": "D3",
+          "what": "Shape-implied qualitative features",
+          "criterion": "Find the extrema of the scalar quantity on the identified set and recover its sign when the extrema give a common sign.",
+          "page": "p. 139"
+        },
+        {
+          "id": "D4",
+          "what": "Equilibrium existence",
+          "criterion": "Check existence of a pure-strategy Nash equilibrium for the model used to rationalize observed action profiles.",
+          "page": "p. 141"
+        },
+        {
+          "id": "D5",
+          "what": "Misspecified restrictions",
+          "criterion": "Examine false precision from incompatible moment restrictions; distinguish restrictions defining the set from sampling variation.",
+          "page": "p. 143"
+        }
+      ],
+      "inference": [
+        {
+          "id": "I1",
+          "rule": "Choose whether statistical inference concerns the identified set, the underlying parameter, or a component of the parameter; use procedures with uniform validity for the chosen target.",
+          "page": "pp. 126–127"
+        },
+        {
+          "id": "I2",
+          "rule": "Check continuity of the set-valued map from estimated moments; sampling error can reverse estimated lower and upper endpoints when population bounds meet.",
+          "page": "p. 134"
+        },
+        {
+          "id": "I3",
+          "rule": "Use finite-sample methods for criterion-function level sets; establish set convergence rather than relying on convergence of the objective alone.",
+          "page": "p. 135"
+        },
+        {
+          "id": "I4",
+          "rule": "When the set is a known mapping from a point-identified finite-dimensional parameter, use draws of that parameter; for an optimal criterion use quasi-posterior simulation for set or component inference.",
+          "page": "pp. 135–136"
+        },
+        {
+          "id": "I5",
+          "rule": "Examine the influence of priors on admissible structural responses under sign restrictions, including their asymptotic influence.",
+          "page": "p. 139"
+        }
+      ],
+      "ers": {
+        "runner_methods": [
+          "manski_bounds",
+          "lee_bounds"
+        ],
+        "option_keys": {
+          "S11": "options.assumption",
+          "S12": "options.monotonicity"
+        },
+        "triggers": [
+          "manski_bounds",
+          "lee_bounds"
+        ]
+      }
+    },
+    {
+      "id": "muralidharan2020-factorial",
+      "citation": {
+        "authors": "Karthik Muralidharan, Mauricio Romero, and Kaspar Wüthrich",
+        "year": 2020,
+        "title": "Factorial Designs, Model Selection, and (Incorrect) Inference in Randomized Experiments",
+        "journal": "NBER Working Paper No. 26562",
+        "volume": "",
+        "pages": "1–72 (September 2020 revision)",
+        "doi": ""
+      },
+      "family": "factorial_experiment",
+      "applies_when": [
+        {
+          "text": "Completed randomized cross-cut designs with independently assigned binary treatments.",
+          "page": "pdf pp. 8–10"
+        },
+        {
+          "text": "Planning new policy experiments whose primary parameters are main effects or treatment interactions.",
+          "page": "pdf pp. 28–35"
+        },
+        {
+          "text": "Exploratory screening, MSE optimization, external validity over subsidiary factors, or conceptual experiments with randomized background attributes.",
+          "page": "pdf pp. 6–7"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S1",
+          "decision": "Specify the estimand before assignment",
+          "criterion": "Define main effects against business-as-usual, effects conditional on other treatments, combined treatment effects and interactions in the pre-analysis plan.",
+          "options": [
+            "business-as-usual effects",
+            "conditional effects",
+            "joint effects",
+            "interaction effects"
+          ],
+          "page": "pdf pp. 8–9",
+          "required": true
+        },
+        {
+          "id": "S2",
+          "decision": "Select the allocation by the primary parameters",
+          "criterion": "For main effects alone, use separate treatment arms sharing one control, with interaction cells empty; for interactions, allocate to the relevant joint treatment cells.",
+          "options": [
+            "common control",
+            "full factorial"
+          ],
+          "page": "pdf pp. 28–32",
+          "required": true
+        },
+        {
+          "id": "S3",
+          "decision": "Allocate the main-effect-only experiment",
+          "criterion": "With two equally important treatments and common residual variance, allocate (2−√2)/2 of N to each treatment and √2−1 to the common control.",
+          "options": [
+            "0.293, 0.293, 0.414"
+          ],
+          "page": "pdf pp. 28–29",
+          "required": false
+        },
+        {
+          "id": "S4",
+          "decision": "Power the experiment for interactions",
+          "criterion": "Choose a meaningful interaction MDE and calculate its sample requirement from the four-cell variance; equal cell sizes maximize precision for the interaction.",
+          "options": [
+            "interaction MDE",
+            "main-effect MDE"
+          ],
+          "page": "pdf pp. 31–33",
+          "required": true
+        },
+        {
+          "id": "S5",
+          "decision": "Fit a fully saturated long model",
+          "criterion": "Estimate and retain every main and interaction coefficient, including higher-order interactions for more factors.",
+          "options": [
+            "long OLS",
+            "all cell means"
+          ],
+          "page": "pdf pp. 9–12",
+          "required": true
+        },
+        {
+          "id": "S6",
+          "decision": "Construct policy-relevant composite effects",
+          "criterion": "From the long-model coefficients compute β1+pβ12 for a prespecified policy-relevant distribution p of the other treatment; use the joint covariance of the coefficients.",
+          "options": [
+            "experimental assignment share",
+            "population share",
+            "policy share"
+          ],
+          "page": "pdf pp. 11–12",
+          "required": true
+        },
+        {
+          "id": "S7",
+          "decision": "Prespecify the short-model estimand",
+          "criterion": "Use a short model for a defined composite treatment effect weighted by assignment probabilities; document the estimand before observing outcomes.",
+          "options": [
+            "composite treatment effect",
+            "experimental distribution"
+          ],
+          "page": "pdf pp. 6–7",
+          "required": false
+        },
+        {
+          "id": "S8",
+          "decision": "Fix specification independently of estimated interaction",
+          "criterion": "Retain the saturated model as the analysis specification; predefine any interaction restriction and its substantive basis in the pre-analysis plan.",
+          "options": [
+            "long regression",
+            "a priori interaction restriction"
+          ],
+          "page": "pdf pp. 20–21",
+          "required": true
+        },
+        {
+          "id": "S9",
+          "decision": "Use appropriate factorial designs for exploration",
+          "criterion": "For screening many promising interventions, MSE-based decisions, variation across subsidiary conditions, or conceptual experiments, specify the intended weighted effect and align shares with the target distribution where feasible.",
+          "options": [
+            "screening",
+            "MSE",
+            "external validity",
+            "conceptual experiment"
+          ],
+          "page": "pdf pp. 6–7",
+          "required": false
+        },
+        {
+          "id": "S10",
+          "decision": "Plan independent evidence for interaction magnitude",
+          "criterion": "Choose likely interaction values or credible bounds from prior knowledge when evaluating power-targeted tests or bounded-bias procedures.",
+          "options": [
+            "Elliott–Müller–Watson",
+            "Armstrong–Kolesár–Kwon"
+          ],
+          "page": "pdf pp. 23–27",
+          "required": false
+        },
+        {
+          "id": "S11",
+          "decision": "Extend to multiple treatments",
+          "criterion": "Use the fully saturated long model for all relevant effects; choose disjoint arms with a common control at design time when main effects are primary.",
+          "options": [
+            "higher-order interactions",
+            "common control"
+          ],
+          "page": "pdf pp. 30–31",
+          "required": true
+        }
+      ],
+      "diagnostics": [
+        {
+          "id": "D1",
+          "what": "Cell allocation and counterfactual",
+          "criterion": "Record each treatment combination and realized cell count; map each contrast to its business-as-usual or other policy counterfactual.",
+          "page": "pdf pp. 8–12"
+        },
+        {
+          "id": "D2",
+          "what": "Short versus long estimates",
+          "criterion": "For existing factorial experiments compare the main-effect estimates from the two specifications in outcome standard-deviation units; calculate the magnitude and sign changes.",
+          "page": "pdf pp. 16–19"
+        },
+        {
+          "id": "D3",
+          "what": "Sensitivity to interaction values",
+          "criterion": "Simulate bias, size and power over a grid of main and interaction effects with the adopted cell allocation.",
+          "page": "pdf pp. 14–15"
+        },
+        {
+          "id": "D4",
+          "what": "Interaction precision",
+          "criterion": "Compute the separate interaction standard error and MDE; evaluate Type-M and Type-S errors under plausible interaction magnitudes.",
+          "page": "pdf pp. 31–34"
+        }
+      ],
+      "inference": [
+        {
+          "id": "I1",
+          "rule": "Base inference about business-as-usual main effects on the fully saturated long regression; construct other effects as linear contrasts of that fit.",
+          "page": "pdf pp. 9–13"
+        },
+        {
+          "id": "I2",
+          "rule": "Use the long-model covariance for all prespecified contrasts; with balanced four cells the assignment-weighted composite can be estimated at the same precision by either specification.",
+          "page": "pdf pp. 11–12"
+        },
+        {
+          "id": "I3",
+          "rule": "For 2×2 designs with a likely interaction value, use the Elliott–Müller–Watson nearly optimal test: approximate the least favorable distribution and target power at the likely nuisance value while controlling size over the nuisance space.",
+          "page": "pdf pp. 23–25"
+        },
+        {
+          "id": "I4",
+          "rule": "Under an externally specified bound |β12|≤C, construct the Armstrong–Kolesár–Kwon affine estimator and folded-normal critical value using the worst-case bias; choose the bias-variance trade-off by minimizing interval length.",
+          "page": "pdf pp. 26–27"
+        },
+        {
+          "id": "I5",
+          "rule": "For post-selection inference use a procedure accounting for selection; the examined Bonferroni correction offers size control and limited power improvements in the running example.",
+          "page": "pdf pp. 63–64"
+        },
+        {
+          "id": "I6",
+          "rule": "With a prespecified interaction range, form identification bounds from adjusted outcomes Y−bT1T2 at the range endpoints and use the Imbens–Manski–Stoye construction.",
+          "page": "pdf pp. 64–66"
+        }
+      ],
+      "ers": {
+        "runner_methods": [
+          "rct_design",
+          "ols_r",
+          "fixest_ols"
+        ],
+        "option_keys": {
+          "S1": "options.experimental_design",
+          "S2": "options.experimental_design",
+          "S3": "options.experimental_design",
+          "S4": "options.operation",
+          "D1": "options.experimental_design"
+        },
+        "triggers": [
+          "rct_design"
+        ]
+      }
+    },
+    {
+      "id": "feigenberg2025-interacted-ovb",
+      "citation": {
+        "authors": "Benjamin Feigenberg, Ben Ost, and Javaeria A. Qureshi",
+        "year": 2025,
+        "title": "Omitted Variable Bias in Interacted Models: A Cautionary Tale",
+        "journal": "The Review of Economics and Statistics",
+        "volume": "107(5)",
+        "pages": "1260–1274",
+        "doi": "10.1162/rest_a_01361"
+      },
+      "family": "interacted_regression",
+      "applies_when": [
+        {
+          "text": "Treatment T is exogenous conditional on a vector of controls X; interest lies in treatment effect heterogeneity according to H.",
+          "page": "pp. 1260, 1262"
+        },
+        {
+          "text": "H is binary or continuous; the split-sample benchmark is directly available when H is binary.",
+          "page": "p. 1262"
+        },
+        {
+          "text": "Standard regressions, block-randomized assignment, DID and RD specifications in which exogeneity relies on the controls.",
+          "page": "pp. 1260–1261, 1263, 1265"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S1",
+          "decision": "Specify treatment, controls and effect modifier",
+          "criterion": "Identify Y, T, the conditioning vector X that makes the treatment as good as randomly assigned, and the covariate H that defines the difference in treatment effects. Retain the main effects of T and H.",
+          "options": [
+            "Y",
+            "T",
+            "X",
+            "H"
+          ],
+          "page": "pp. 1260, 1262–1263",
+          "required": true
+        },
+        {
+          "id": "S2",
+          "decision": "Assess omitted interactions",
+          "criterion": "Consider whether the effect of each element of X on Y varies with H. Apply the same theoretical considerations to including X×H for T×H as to including X for T.",
+          "options": [
+            "heterogeneous control coefficients",
+            "common coefficients with a theoretical justification"
+          ],
+          "page": "pp. 1262, 1273–1274",
+          "required": true
+        },
+        {
+          "id": "S3",
+          "decision": "Naive and fully interacted models",
+          "criterion": "Fit Y=βT+δH+λTH+γX+ε and Y=β̃T+δ̃H+λ̃TH+γ̃X+πXH+ε̃ with intercepts and a common estimation sample. Include interactions for the complete set of controls.",
+          "options": [
+            "naive model",
+            "fully interacted model"
+          ],
+          "page": "pp. 1262–1264, 1266",
+          "required": true
+        },
+        {
+          "id": "S4",
+          "decision": "Split-sample benchmark for binary H",
+          "criterion": "Estimate Y=β₁T+γ₁X+ε₁ for H=1 and Y=β₂T+γ₂X+ε₂ for H=0, with separate intercepts; calculate β₁−β₂. Start from the equivalent fully interacted regression.",
+          "options": [
+            "split-sample regressions",
+            "fully interacted regression"
+          ],
+          "page": "pp. 1262–1263, 1273",
+          "required": true
+        },
+        {
+          "id": "S5",
+          "decision": "Group effects and their difference",
+          "criterion": "For H=0 recover β̃; for H=1 recover β̃+λ̃, and for the difference recover λ̃. If a separate subgroup is the object of interest, make the separate fit the benchmark.",
+          "options": [
+            "H=0 effect",
+            "H=1 effect",
+            "effect difference"
+          ],
+          "page": "pp. 1262–1264",
+          "required": true
+        },
+        {
+          "id": "S6",
+          "decision": "Interactions with fixed effects",
+          "criterion": "Let assignment-cell and other relevant fixed effects vary with H. For categorical H use fixed effects for the cross-classified cells.",
+          "options": [
+            "X×H",
+            "fixed-effect-by-H cells",
+            "separate fits"
+          ],
+          "page": "pp. 1260, 1263–1264, 1273",
+          "required": true
+        },
+        {
+          "id": "S7",
+          "decision": "Continuous H",
+          "criterion": "Include interactions of continuous H with the complete X vector. Assess whether nonlinear interactions of H and the covariates belong in the model.",
+          "options": [
+            "linear X×H",
+            "nonlinear interactions"
+          ],
+          "page": "p. 1262",
+          "required": true
+        },
+        {
+          "id": "S8",
+          "decision": "Two-by-two DID heterogeneity",
+          "criterion": "For T=ever treated×post and modifier H, add H×ever treated and H×post, along with H×T and the baseline main effects.",
+          "options": [
+            "complete two-way interactions",
+            "triple difference"
+          ],
+          "page": "pp. 1260–1261",
+          "required": true
+        },
+        {
+          "id": "S9",
+          "decision": "Nested H or covariates",
+          "criterion": "Check whether the original controls already span their interactions with H (e.g., school fixed effects when H indicates rural or urban schools). Retain the existing control space when it spans X×H.",
+          "options": [
+            "nested H",
+            "additional X×H"
+          ],
+          "page": "p. 1266",
+          "required": true
+        },
+        {
+          "id": "S10",
+          "decision": "Model choice and restrictions",
+          "criterion": "Use the split-sample equivalent as the starting point. Evaluate the bias-efficiency trade-off using context-specific theory, coefficient movement and precision; impose common control coefficients on the subgroups when warranted by theory.",
+          "options": [
+            "fully interacted model",
+            "partially restricted model",
+            "naive model with justified restrictions"
+          ],
+          "page": "pp. 1262–1263, 1267, 1273–1274",
+          "required": true
+        },
+        {
+          "id": "S11",
+          "decision": "Comparable specifications in replication",
+          "criterion": "Replicate the preferred heterogeneity specification and outcome metric; add the X×H controls to the same model. Apply any change in functional form, standard-error construction or estimation sample to both fits.",
+          "options": [
+            "preferred outcome and specification",
+            "matched modification"
+          ],
+          "page": "p. 1266",
+          "required": true
+        },
+        {
+          "id": "S12",
+          "decision": "Instrument relevance after expanding controls",
+          "criterion": "For an IV interaction specification, check instrument relevance again after including X×H; base coefficient comparisons on the resulting identified first stage.",
+          "options": [
+            "first-stage rank and strength",
+            "instrument relevance"
+          ],
+          "page": "p. 1266",
+          "required": true
+        }
+      ],
+      "diagnostics": [
+        {
+          "id": "D1",
+          "what": "Partial correlation of omitted interactions",
+          "criterion": "Residualize T×H and X×H on T, H and X. Examine their residual covariance and the coefficients on X×H in the fully interacted model.",
+          "page": "p. 1262"
+        },
+        {
+          "id": "D2",
+          "what": "Joint restriction on control interactions",
+          "criterion": "Evaluate the joint restriction π=0 in the fully interacted model. Combine it with the association of these interactions with the treatment interaction.",
+          "page": "pp. 1262, 1266"
+        },
+        {
+          "id": "D3",
+          "what": "Estimated bias on common rows",
+          "criterion": "Save the naive and split-sample interaction estimates and their signed difference (naive minus split-sample estimate) on the same rows. Judge the difference in the substantive units of Y, T and H.",
+          "page": "pp. 1261, 1266–1268"
+        },
+        {
+          "id": "D4",
+          "what": "Magnitude relative to split-sample estimate",
+          "criterion": "Calculate 100×(λ̂_naive−λ̂_split)/λ̂_split where the benchmark is nonzero. Compare magnitudes and signs, and also standardize the coefficients and their difference in standard deviation units.",
+          "page": "pp. 1268–1271"
+        },
+        {
+          "id": "D5",
+          "what": "Magnitude relative to estimation noise",
+          "criterion": "Calculate |λ̂_naive−λ̂_split|/SE(λ̂_naive) and SE(λ̂_naive)/SE(λ̂_split). Examine large coefficient movement, including cases with similar or smaller split-sample standard errors.",
+          "page": "pp. 1267–1270, 1272–1273"
+        },
+        {
+          "id": "D6",
+          "what": "Coefficient movement separately from precision",
+          "criterion": "Compare shifts in signs and coefficient estimates under a common reference standard error, then compare with each model’s own standard error.",
+          "page": "pp. 1272–1273"
+        },
+        {
+          "id": "D7",
+          "what": "Multiple estimates per paper",
+          "criterion": "For an evidence review, give each estimate equal weight and also give each paper equal weight by weighting each estimate by the inverse of the number of estimates for its paper. Tabulate within-paper proportions exceeding prescribed magnitudes of estimated bias.",
+          "page": "pp. 1266, 1268–1270"
+        },
+        {
+          "id": "D8",
+          "what": "Simulation calibration for coefficient-change noise",
+          "criterion": "When summarizing many estimates, calibrate a bivariate normal pair of estimators to the observed within-estimate covariance and relative standard errors. Vary the fraction of biased estimands and the assumed bias magnitudes; match the share with |estimated bias| exceeding the naive SE.",
+          "page": "p. 1268"
+        }
+      ],
+      "inference": [
+        {
+          "id": "I1",
+          "rule": "Use the full-model covariance, with the adopted clustering for the joint restriction on X×H coefficients; check the rank of the restriction covariance.",
+          "page": "p. 1266"
+        },
+        {
+          "id": "I2",
+          "rule": "Use seemingly unrelated regression to assess the difference in the estimated T×H effect. Its variance uses the two marginal variances and minus twice the covariance between the estimates. Follow the original dependence structure; establish the joint covariance before evaluating the contrast.",
+          "page": "pp. 1266–1267, 1273"
+        },
+        {
+          "id": "I3",
+          "rule": "Obtain the binary-H group effects and their difference from the fully interacted model and the joint covariance. Consider the change in standard errors due to X×H and the substantive size of the estimate.",
+          "page": "pp. 1262–1263, 1270, 1273"
+        },
+        {
+          "id": "I4",
+          "rule": "Base inclusion of X×H on the theoretical grounds for the control interactions, the magnitude of coefficient movement and the loss or gain in precision; require a justification for restrictions on the subgroup coefficients.",
+          "page": "pp. 1267, 1273–1274"
+        }
+      ],
+      "ers": {
+        "runner_methods": [
+          "ols_r",
+          "fixest_ols",
+          "hdfe",
+          "fixed_effects_julia",
+          "iv_gmm",
+          "gelbach"
+        ],
+        "option_keys": {
+          "S6": "options.fixed_effects",
+          "S11": "options.args",
+          "D3": "options.var_of_interest",
+          "S3": "options.added_regressors"
+        },
+        "triggers": []
+      }
+    },
+    {
+      "id": "imbens2021-decision-uncertainty",
+      "citation": {
+        "authors": "Guido W. Imbens",
+        "year": 2021,
+        "title": "Statistical Significance, p-Values, and the Reporting of Uncertainty",
+        "journal": "Journal of Economic Perspectives",
+        "volume": "35(3)",
+        "pages": "157–174",
+        "doi": "10.1257/jep.35.3.157"
+      },
+      "family": "decision_under_uncertainty",
+      "applies_when": [
+        {
+          "text": "Point estimation of treatment effects for a policy or business decision, with uncertainty regarding the magnitude of the effect.",
+          "page": "pp. 158, 162–165"
+        },
+        {
+          "text": "A substantive economic or scientific question concerns a sharp null hypothesis with substantial prior probability.",
+          "page": "pp. 158, 165–167"
+        },
+        {
+          "text": "Empirical studies with many specification choices, subgroup analyses or incentives for selective publication.",
+          "page": "pp. 168–170"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S1",
+          "decision": "Define the decision problem",
+          "criterion": "Specify the intervention and the old regime, the utility of implementing the policy, its costs and the unknown component of utility (for example the average treatment effect).",
+          "options": [
+            "implement the intervention",
+            "retain the old regime"
+          ],
+          "page": "pp. 163–164",
+          "required": true
+        },
+        {
+          "id": "S2",
+          "decision": "Identify the object of estimation",
+          "criterion": "Define the average outcome under universal exposure to the intervention and under the old regime; in a randomized experiment compare the two randomly assigned subsamples.",
+          "options": [
+            "average treatment effect",
+            "randomized experiment"
+          ],
+          "page": "p. 163",
+          "required": true
+        },
+        {
+          "id": "S3",
+          "decision": "Construct the decision maker's prior distribution",
+          "criterion": "Specify plausible effect sizes, the prior mean and prior dispersion; data from prior experiments can inform an empirical Bayes distribution.",
+          "options": [
+            "prior beliefs",
+            "empirical Bayes"
+          ],
+          "page": "pp. 164–165",
+          "required": true
+        },
+        {
+          "id": "S4",
+          "decision": "Assess the policy's expected utility",
+          "criterion": "Combine the point estimate and its precision with prior beliefs. With linear utility and zero implementation cost, implement when the posterior expected treatment effect is positive; with implementation cost compare the expected benefit with that cost.",
+          "options": [
+            "posterior expected utility",
+            "benefit relative to implementation cost"
+          ],
+          "page": "pp. 164–165",
+          "required": true
+        },
+        {
+          "id": "S5",
+          "decision": "Distinguish the scientific research question",
+          "criterion": "When a sharp theoretical restriction has substantial prior probability, assess the evidence for the theory and the value of further investigation into the mechanism.",
+          "options": [
+            "sharp null hypothesis",
+            "further scientific investigation"
+          ],
+          "page": "pp. 165–166",
+          "required": true
+        },
+        {
+          "id": "S6",
+          "decision": "Construct evidence for competing hypotheses",
+          "criterion": "For an explicitly Bayesian comparison integrate the likelihood under each hypothesis using its parameter prior; specify the prior probabilities of the hypotheses to obtain posterior model probabilities.",
+          "options": [
+            "Bayes factor",
+            "posterior model odds"
+          ],
+          "page": "p. 167",
+          "required": false
+        },
+        {
+          "id": "S7",
+          "decision": "Set a context-specific testing criterion",
+          "criterion": "For a substantive sharp hypothesis assessment, consider sample size, the costs of type I and type II errors, the number of tests and prior beliefs when choosing the internal evidentiary criterion.",
+          "options": [
+            "sample size",
+            "error costs",
+            "number of tests",
+            "prior beliefs"
+          ],
+          "page": "pp. 167–168",
+          "required": true
+        },
+        {
+          "id": "S8",
+          "decision": "Fix the analysis plan",
+          "criterion": "Before data collection and analysis, specify how data will be gathered and analyzed. File the pre-analysis plan for randomized experiments when feasible.",
+          "options": [
+            "pre-analysis plan",
+            "experiment registry"
+          ],
+          "page": "pp. 159, 169–170",
+          "required": true
+        },
+        {
+          "id": "S9",
+          "decision": "Replicate specification and subgroup findings",
+          "criterion": "Use replication studies to investigate the choices made in reaching the original result; assess a subgroup claim in a follow-up study with the subgroup specified in advance.",
+          "options": [
+            "specification replication",
+            "follow-up experiment"
+          ],
+          "page": "pp. 168–169",
+          "required": false
+        }
+      ],
+      "diagnostics": [
+        {
+          "id": "D1",
+          "what": "Plausibility, identification and heterogeneity",
+          "criterion": "Confront estimates with prior beliefs, assess credibility of the identifying comparison and examine evidence of heterogeneity across subgroups.",
+          "page": "pp. 162–164"
+        },
+        {
+          "id": "D2",
+          "what": "External validity and additional uncertainty",
+          "criterion": "Assess differences between the study and target populations and between past and future conditions; calculate bounds for additional identification uncertainty where justified.",
+          "page": "pp. 163–164"
+        },
+        {
+          "id": "D3",
+          "what": "Prior sensitivity of marginal likelihoods",
+          "criterion": "For composite hypotheses specify a parameter distribution within each hypothesis; assess how its dispersion affects the evidence for the models.",
+          "page": "p. 167"
+        },
+        {
+          "id": "D4",
+          "what": "Distribution of published test statistics",
+          "criterion": "For a collection of published studies examine the distribution of p-values near the publication threshold, including a discontinuity with an excess just below the cutoff; consider specification search and publication selection.",
+          "page": "pp. 168–169"
+        }
+      ],
+      "inference": [
+        {
+          "id": "I1",
+          "rule": "Under an approximately normal sampling distribution use the point estimate and standard error to calculate an interval; the 95 percent normal-approximation interval extends 1.96 standard errors in each direction.",
+          "page": "p. 164"
+        },
+        {
+          "id": "I2",
+          "rule": "Use a posterior distribution for the decision problem; regular models admitting the Bernstein–von Mises approximation permit confidence intervals to approximate Bayesian intervals. Weak instruments and unit-root settings call for particular attention to the difference between these distributions.",
+          "page": "p. 164"
+        },
+        {
+          "id": "I3",
+          "rule": "The Bayes factor is the ratio of marginal likelihoods under the two hypotheses. Posterior model odds multiply this ratio by the prior model odds.",
+          "page": "p. 167"
+        },
+        {
+          "id": "I4",
+          "rule": "Account for data-dependent specification choices, including subgroup searches and the garden of forking paths, when assessing evidence from the selected statistical analysis.",
+          "page": "pp. 168–169"
+        }
+      ],
+      "ers": {
+        "runner_methods": [
+          "bayesian_model"
+        ],
+        "option_keys": {
+          "S3": "options.model_file",
+          "S4": "options.var_names",
+          "I2": "options.sampling"
+        },
+        "triggers": []
+      }
+    },
+    {
+      "id": "finkelstein2020-mvpf",
+      "citation": {
+        "authors": "Amy Finkelstein and Nathaniel Hendren",
+        "year": 2020,
+        "title": "Welfare Analysis Meets Causal Inference",
+        "journal": "Journal of Economic Perspectives",
+        "volume": "34(4)",
+        "pages": "146–167",
+        "doi": "10.1257/jep.34.4.146"
+      },
+      "family": "welfare_analysis",
+      "applies_when": [
+        {
+          "text": "Welfare analysis of a change in public expenditures or taxes.",
+          "page": "pp. 146–148, 164"
+        },
+        {
+          "text": "A small cash transfer with privately optimal behavioral responses and effects confined to its recipients.",
+          "page": "pp. 148–150"
+        },
+        {
+          "text": "Large policy changes, behavioral welfare analysis and in-kind transfers.",
+          "page": "pp. 152–155"
+        },
+        {
+          "text": "Policies with external effects and heterogeneous beneficiaries; comparisons of expenditure and revenue-raising policies.",
+          "page": "pp. 151–152, 155–158"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S1",
+          "decision": "Specify the policy change and welfare object",
+          "criterion": "Define the beneficiaries’ willingness to pay (WTP) out of their own income and the net cost to government for the same expenditure or tax change. Compute MVPF = WTP / net cost.",
+          "options": [
+            "marginal change",
+            "finite policy change"
+          ],
+          "page": "pp. 147–148, 152–153",
+          "required": true
+        },
+        {
+          "id": "S2",
+          "decision": "Mechanical cost",
+          "criterion": "Compute the increase in government expenditure holding behavior fixed: a one-dollar increase in cash benefits costs the number of existing recipients in dollars.",
+          "options": [
+            "existing beneficiaries",
+            "fixed tax base"
+          ],
+          "page": "pp. 148–149",
+          "required": true
+        },
+        {
+          "id": "S3",
+          "decision": "Fiscal externality",
+          "criterion": "Measure the effect of behavioral responses on net government outlays. Include marginal and infra-marginal recipients, taxes and enrollment in the program and other public programs. Estimate the net budget impact with causal variation in the policy.",
+          "options": [
+            "net budget effect",
+            "sum of budget channels"
+          ],
+          "page": "pp. 148–150, 164",
+          "required": true
+        },
+        {
+          "id": "S4",
+          "decision": "Cash transfers: inframarginal and marginal recipients",
+          "criterion": "For a small cash transfer under private optimization, value the additional cash to existing recipients dollar for dollar. Use the envelope theorem at the participation margin to value behavioral responses; locate those responses in the fiscal account.",
+          "options": [
+            "existing recipients at baseline",
+            "marginal entrants at indifference"
+          ],
+          "page": "pp. 149–150",
+          "required": true
+        },
+        {
+          "id": "S5",
+          "decision": "Normalize to mechanical cost",
+          "criterion": "Normalize WTP and fiscal effects per dollar of mechanical spending. In the benchmark cash case MVPF = 1/(1+FE), where FE is additional net fiscal cost from behavior per dollar of mechanical spending.",
+          "options": [
+            "total dollars",
+            "per dollar of mechanical cost"
+          ],
+          "page": "p. 150",
+          "required": true
+        },
+        {
+          "id": "S6",
+          "decision": "Large reforms",
+          "criterion": "Estimate the area under the demand curve for the policy change. Value a cash transfer to existing recipients at face value and value entrants net of their private cost of changing behavior. Under a linear response function the triangular approximation values additional transfers to marginal recipients at one half; use an estimated model of behavior to obtain demand when warranted.",
+          "options": [
+            "linear-response triangle",
+            "estimated demand curve",
+            "structural model"
+          ],
+          "page": "pp. 152–153, 162",
+          "required": true
+        },
+        {
+          "id": "S7",
+          "decision": "Behavioral welfare",
+          "criterion": "For behavior with private decision errors, measure the welfare consequences for marginal recipients, using a specified utility function or eliciting valuations after experimentally removing the bias.",
+          "options": [
+            "utility function and calibration",
+            "experimental elicitation after removing bias"
+          ],
+          "page": "p. 153",
+          "required": true
+        },
+        {
+          "id": "S8",
+          "decision": "In-kind transfers",
+          "criterion": "Estimate infra-marginal recipients’ WTP per dollar of in-kind expenditure, W. Under the small-policy, privately optimal benchmark, use W/(1+FE), which accommodates valuations above and below one.",
+          "options": [
+            "market demand",
+            "imputed WTP"
+          ],
+          "page": "pp. 153–154",
+          "required": true
+        },
+        {
+          "id": "S9",
+          "decision": "Elicit willingness to pay",
+          "criterion": "For goods with observed market prices estimate demand among existing recipients. For nonmarket benefits consider hedonic transactions, utility calibration, stated valuations, randomized prices or monetization of measured outcomes.",
+          "options": [
+            "market demand",
+            "hedonic prices or wages",
+            "utility calibration",
+            "stated WTP",
+            "randomized prices",
+            "earnings or health valuation"
+          ],
+          "page": "pp. 154–155",
+          "required": false
+        },
+        {
+          "id": "S10",
+          "decision": "External effects",
+          "criterion": "Include the willingness to pay of all affected people, including indirect beneficiaries. Record budget consequences of their behavioral responses in the fiscal account. Aggregate WTP on the same scale as net government costs.",
+          "options": [
+            "direct recipients",
+            "indirect beneficiaries",
+            "positive and negative external effects"
+          ],
+          "page": "pp. 155–156, 160–161",
+          "required": true
+        },
+        {
+          "id": "S11",
+          "decision": "Policies that pay for themselves",
+          "criterion": "With positive WTP and negative net government cost classify the policy as having infinite MVPF. In this case the sign of WTP suffices to establish a gain to beneficiaries alongside a fiscal gain.",
+          "options": [
+            "finite MVPF",
+            "infinite MVPF convention"
+          ],
+          "page": "pp. 151, 160–161",
+          "required": true
+        },
+        {
+          "id": "S12",
+          "decision": "Compare uses of a common budget",
+          "criterion": "For policies affecting the same group with positive net costs, shift spending from the lower-MVPF policy to the higher-MVPF policy. Match the net cost of incremental expenditure to the revenue or spending reduction that finances it.",
+          "options": [
+            "increase spending on A, reduce spending on B",
+            "finance expenditure with a tax change"
+          ],
+          "page": "pp. 151–152, 156–157",
+          "required": true
+        },
+        {
+          "id": "S13",
+          "decision": "Compare incidence across groups",
+          "criterion": "Measure beneficiaries’ gains and losses per dollar reallocated across policies A and B. For two different groups, a transfer in the budget from B to A yields MVPF_A dollars to A and costs MVPF_B dollars to B. Use incidence-weighted social welfare weights for diverse beneficiaries; alternatively benchmark against a tax-schedule change at the same income level.",
+          "options": [
+            "same-income tax schedule benchmark",
+            "group-specific WTP",
+            "incidence-weighted social welfare weights"
+          ],
+          "page": "pp. 151–152, 157–158",
+          "required": true
+        },
+        {
+          "id": "S14",
+          "decision": "Separate spending from financing",
+          "criterion": "Compute each tax, expenditure reduction or other financing alternative as its own MVPF. Close the budget constraint by forming a budget-neutral pair of policy changes.",
+          "options": [
+            "reduced expenditure elsewhere",
+            "specific tax change",
+            "deficit financing evaluated separately"
+          ],
+          "page": "pp. 156–157",
+          "required": true
+        },
+        {
+          "id": "S15",
+          "decision": "Income taxes and earnings subsidies",
+          "criterion": "For a marginal tax reform value each mechanical dollar at one dollar in the hands of infra-marginal households. Use the elasticity of taxable income and changes in transfer eligibility to measure the fiscal externality. Compare revenue changes net of behavioral responses.",
+          "options": [
+            "top-income tax rate",
+            "earned income tax credit"
+          ],
+          "page": "pp. 158–160",
+          "required": false
+        },
+        {
+          "id": "S16",
+          "decision": "Education and long-run investments",
+          "criterion": "Project causal effects on future earnings into lifetime tax revenue and other net outlays; discount them to the date of initial spending and calculate the net fiscal cost.",
+          "options": [
+            "lifetime tax revenue",
+            "initial cost",
+            "discount rate"
+          ],
+          "page": "pp. 160–161",
+          "required": false
+        },
+        {
+          "id": "S17",
+          "decision": "Import tariffs",
+          "criterion": "Define the home-country or broader population. Estimate tariff pass-through and the elasticity of imports to the tariff; for large reforms integrate demand or solve a trade model with substitution and terms-of-trade effects. Use domestic WTP and net tariff receipts in the home-country MVPF.",
+          "options": [
+            "local tax change",
+            "linear-demand triangle",
+            "trade model with spillovers and terms of trade"
+          ],
+          "page": "pp. 161–163",
+          "required": false
+        },
+        {
+          "id": "S18",
+          "decision": "Procurement subsidies",
+          "criterion": "For a marginal subsidy per enrollee, sum consumer and provider benefits among existing participants. Account for the change in government costs when marginal participants switch from other publicly financed options; retain benefit incidence for distributional comparisons.",
+          "options": [
+            "consumer incidence",
+            "provider incidence",
+            "enrollment response and incremental public cost"
+          ],
+          "page": "pp. 163–164",
+          "required": false
+        }
+      ],
+      "diagnostics": [
+        {
+          "id": "D1",
+          "what": "Budget completeness",
+          "criterion": "Reconcile direct expenditure, added program enrollment, other program eligibility, sales and income taxes and public health spending to the net government budget impact. A measured intermediate response must be converted into a net fiscal flow.",
+          "page": "pp. 148–150"
+        },
+        {
+          "id": "D2",
+          "what": "Benchmark assumptions",
+          "criterion": "Check whether the policy is marginal, recipients respond privately optimally, the transfer is cash, and the affected population is confined to recipients. Apply the corresponding valuation extension when a benchmark condition is absent.",
+          "page": "pp. 148, 152–156"
+        },
+        {
+          "id": "D3",
+          "what": "Sensitivity of large-reform valuation",
+          "criterion": "Distinguish the first and last dollars of the policy and make the assumed response curve explicit when using a triangular approximation.",
+          "page": "pp. 152–153, 162"
+        },
+        {
+          "id": "D4",
+          "what": "WTP and fiscal cost signs",
+          "criterion": "Inspect the signs of WTP and net fiscal cost before computing or interpreting their ratio; a positive-benefit policy that pays for itself needs the sign of WTP to establish the joint gain.",
+          "page": "pp. 151, 160–161"
+        },
+        {
+          "id": "D5",
+          "what": "Time profile of public costs",
+          "criterion": "For upfront investments compare the current expenditure with the present value of future net revenue, documenting the real government interest rate used to discount those flows.",
+          "page": "p. 160"
+        },
+        {
+          "id": "D6",
+          "what": "Distributional incidence",
+          "criterion": "Record the shares of total benefits accruing to each affected group, including firms. When comparing MVPFs calculate the corresponding incidence-weighted average social welfare weights.",
+          "page": "pp. 157–158, 163"
+        }
+      ],
+      "inference": [
+        {
+          "id": "I1",
+          "rule": "For the fiscal externality, use causal estimates of the uncompensated responses to the actual policy change that alter the government’s net budget. Construct the net effect directly or aggregate the budget channels. Estimate WTP separately as required by the benefit side of the welfare calculation.",
+          "page": "pp. 147–150, 157, 164"
+        }
+      ],
+      "ers": {
+        "runner_methods": [],
+        "option_keys": {},
+        "triggers": []
+      }
+    },
+    {
+      "id": "pakes2021-empirical-io",
+      "citation": {
+        "authors": "Ariel Pakes",
+        "year": 2021,
+        "title": "A Helicopter Tour of Some Underlying Issues in Empirical Industrial Organization",
+        "journal": "Annual Review of Economics",
+        "volume": "13",
+        "pages": "397–421",
+        "doi": "10.1146/annurev-economics-082019-023513"
+      },
+      "family": "empirical_io",
+      "applies_when": [
+        {
+          "text": "Competition between a fixed set of products with known cost functions; the current price has no independent effect on future profit opportunities.",
+          "page": "pp. 398–399"
+        },
+        {
+          "text": "Markets with adverse selection, moral hazard, upstream bargaining or centralized allocation.",
+          "page": "pp. 402–407"
+        },
+        {
+          "text": "Establishment productivity, fixed costs of product offerings, and investment or pricing with effects on future profits.",
+          "page": "pp. 408–417"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S1",
+          "decision": "Market primitives",
+          "criterion": "Estimate demand and costs and specify the mechanism that determines market allocations; solve for prices, profits and the distribution of consumer surplus.",
+          "options": [
+            "retail price setting",
+            "quantity competition",
+            "centralized allocation"
+          ],
+          "page": "pp. 399, 406–407",
+          "required": true
+        },
+        {
+          "id": "S2",
+          "decision": "Demand in characteristic space",
+          "criterion": "Let preferences depend on product characteristics and household attributes; integrate household demands over the distribution of consumer attributes.",
+          "options": [
+            "random coefficients",
+            "market shares and household data"
+          ],
+          "page": "pp. 399–400",
+          "required": true
+        },
+        {
+          "id": "S3",
+          "decision": "Unobserved product characteristics",
+          "criterion": "Invert market shares to recover mean utility; instrument price to account for its correlation with unobserved characteristics.",
+          "options": [
+            "contraction mapping",
+            "instrumental variables"
+          ],
+          "page": "p. 400",
+          "required": true
+        },
+        {
+          "id": "S4",
+          "decision": "New products",
+          "criterion": "Predict demand from product characteristics and specified prices; examine the range of observed characteristics for the new product.",
+          "options": [
+            "observed joint support",
+            "new product predictions"
+          ],
+          "page": "pp. 399–400",
+          "required": true
+        },
+        {
+          "id": "S5",
+          "decision": "Retail pricing equation",
+          "criterion": "Compute markups from estimated demand and the ownership and pricing assumptions. Regress price on marginal-cost characteristics, input prices and the computed markup, instrumenting the markup.",
+          "options": [
+            "instrumental variables"
+          ],
+          "page": "p. 401",
+          "required": true
+        },
+        {
+          "id": "S6",
+          "decision": "Counterfactual equilibrium",
+          "criterion": "Solve the price and quantity system conditional on the new products and costs; for several rest points specify an adjustment process or compute feasible equilibrium outcomes.",
+          "options": [
+            "learning model",
+            "enumeration of plausible outcomes"
+          ],
+          "page": "pp. 402, 413–414",
+          "required": true
+        },
+        {
+          "id": "S7",
+          "decision": "Insurance and lending",
+          "criterion": "Allow purchaser characteristics and terms of the contract to determine the cost of supplying the product. Include the change in the cost of the insured pool induced by price when calculating prices.",
+          "options": [
+            "selection on risks",
+            "contract-induced utilization"
+          ],
+          "page": "pp. 402–403",
+          "required": true
+        },
+        {
+          "id": "S8",
+          "decision": "Provider reimbursement",
+          "criterion": "Estimate how copays and provider payment mechanisms affect treatment choices, costs and quality; compare systems at the required level of health care.",
+          "options": [
+            "fee for service",
+            "capitation",
+            "bundled payments"
+          ],
+          "page": "pp. 403–404",
+          "required": true
+        },
+        {
+          "id": "S9",
+          "decision": "Vertical bargaining",
+          "criterion": "Calculate both parties’ gains from agreement relative to breakdown. Specify the adjustments of other contracts and downstream prices following breakdown and solve the bargaining game and retail pricing jointly.",
+          "options": [
+            "Nash bargaining",
+            "alternative supply and contracts"
+          ],
+          "page": "pp. 404–406",
+          "required": true
+        },
+        {
+          "id": "S10",
+          "decision": "Centralized allocation",
+          "criterion": "Estimate utility from submitted rankings under the mechanism, apply the allocation rule and estimate an outcome function of assignments and infrastructure for policy comparisons.",
+          "options": [
+            "truthful preference lists",
+            "strategic reports and beliefs",
+            "deferred acceptance",
+            "production function"
+          ],
+          "page": "pp. 406–407",
+          "required": true
+        },
+        {
+          "id": "S11",
+          "decision": "Production function",
+          "criterion": "Model input and exit choices conditional on productivity; use establishment records for every active year to construct the technology estimates.",
+          "options": [
+            "model of input and exit choices",
+            "full sample of operating plants"
+          ],
+          "page": "pp. 408–409",
+          "required": true
+        },
+        {
+          "id": "S12",
+          "decision": "Measure and decompose industry productivity",
+          "criterion": "Use estimated production coefficients to form productivity; construct the output-share-weighted industry index and split it into mean plant productivity and the allocation component.",
+          "options": [
+            "unweighted plant mean",
+            "output-share allocation component"
+          ],
+          "page": "pp. 409–410",
+          "required": true
+        },
+        {
+          "id": "S13",
+          "decision": "Physical technology and markup",
+          "criterion": "Use physical output elasticity of a variable factor for production-based markups. With multiproduct firms, collect product-level quantities and prices and model the production possibility frontier using input constraints and pricing first-order conditions.",
+          "options": [
+            "physical output",
+            "production possibility frontier",
+            "product-level prices and quantities"
+          ],
+          "page": "pp. 410–411",
+          "required": true
+        },
+        {
+          "id": "S14",
+          "decision": "Product repositioning",
+          "criterion": "Model choice of product characteristics before pricing when products can be repositioned rapidly; solve prices in each feasible product portfolio by backward induction.",
+          "options": [
+            "two stages",
+            "dynamic specification when current choices change future profits"
+          ],
+          "page": "pp. 412–413",
+          "required": true
+        },
+        {
+          "id": "S15",
+          "decision": "Fixed costs",
+          "criterion": "Compute the increment in equilibrium variable profits from introducing an observed product and from adding a feasible unoffered product. Use both sets of conditional expected increments to bound fixed costs.",
+          "options": [
+            "product introduction",
+            "product withdrawal",
+            "conditional fixed-cost bounds"
+          ],
+          "page": "p. 413",
+          "required": true
+        },
+        {
+          "id": "S16",
+          "decision": "Information at the time of choice",
+          "criterion": "Use the information available to management at the decision date; correct selection from disturbances known to agents and use conditional expectation restrictions for measurement or expectational errors.",
+          "options": [
+            "selection correction",
+            "expectational or measurement error moments"
+          ],
+          "page": "p. 414",
+          "required": true
+        },
+        {
+          "id": "S17",
+          "decision": "Dynamic market states",
+          "criterion": "Specify the states that determine controls, payoffs and Markov transitions and the information of each participant.",
+          "options": [
+            "Markov perfection",
+            "asymmetric information",
+            "individual information sets"
+          ],
+          "page": "pp. 415–416",
+          "required": true
+        },
+        {
+          "id": "S18",
+          "decision": "Approximate dynamic equilibrium",
+          "criterion": "Use long-run state distributions in continuation values under oblivious equilibrium or allow each firm to condition decisions on its own information in an experience-based equilibrium.",
+          "options": [
+            "oblivious equilibrium",
+            "experience-based equilibrium",
+            "restricted EBE"
+          ],
+          "page": "pp. 415–416",
+          "required": true
+        },
+        {
+          "id": "S19",
+          "decision": "Experience-based computation",
+          "criterion": "Simulate one transition per iteration and update the discounted values of feasible actions at the current individual states by stochastic averaging; simulate transitions repeatedly from the initial state to obtain equilibrium frequencies.",
+          "options": [
+            "asynchronous learning",
+            "stochastic integration",
+            "transition simulation"
+          ],
+          "page": "pp. 416–417",
+          "required": true
+        },
+        {
+          "id": "S20",
+          "decision": "Empirical information sets",
+          "criterion": "Use the relation between observed controls and available data to determine information sets; design the estimator and numerical algorithm to allow serially correlated unobservables.",
+          "options": [
+            "common information",
+            "firm-specific information",
+            "serial dependence"
+          ],
+          "page": "p. 417",
+          "required": true
+        }
+      ],
+      "diagnostics": [
+        {
+          "id": "D1",
+          "what": "Fit of pricing equation",
+          "criterion": "Compare the coefficient on the instrumented demand-implied markup with one; measure price variance explained across products and variation explained within products over time.",
+          "page": "pp. 401–402"
+        },
+        {
+          "id": "D2",
+          "what": "Bilateral contract and bundle stability",
+          "criterion": "Check the actual party setting each retail price, portfolio pricing incentives, upstream markups and the profitability of unilateral product or bundle withdrawals.",
+          "page": "pp. 404–406"
+        },
+        {
+          "id": "D3",
+          "what": "Reported rankings and assignment",
+          "criterion": "Use rankings beyond first choices to learn about heterogeneous tastes; with strategic reporting, compare stated beliefs and reported rankings with the actual mechanism.",
+          "page": "p. 407"
+        },
+        {
+          "id": "D4",
+          "what": "Selection of plants",
+          "criterion": "Compare the balanced panel with all operating observations and model-based estimates; examine entry and exit, capital and labor coefficients and survival histories.",
+          "page": "pp. 408–409"
+        },
+        {
+          "id": "D5",
+          "what": "Revenue versus quantity",
+          "criterion": "Compare physical and revenue productivity and the availability of disaggregated outputs, prices and input-use data before computing production-based markups.",
+          "page": "pp. 409–411"
+        },
+        {
+          "id": "D6",
+          "what": "Recurrent class and boundary beliefs",
+          "criterion": "Classify recurrent states by whether feasible actions can leave the class. At boundary states relate beliefs about values outside the class to initial beliefs and pre-recurrence history.",
+          "page": "pp. 416–417"
+        },
+        {
+          "id": "D7",
+          "what": "Dynamic algorithm convergence",
+          "criterion": "Use a stochastic convergence check; record the size of the recurrent class and iterations needed for convergence.",
+          "page": "p. 417"
+        }
+      ],
+      "inference": [
+        {
+          "id": "I1",
+          "rule": "For g(theta) >= 0 minimize a metric of negative sample moments; intersect feasible inequalities and project the parameter set. For linear restrictions obtain bounds from the polyhedron.",
+          "page": "p. 414"
+        },
+        {
+          "id": "I2",
+          "rule": "Use simulation-based set inference accounting for changing binding inequalities across samples; calculate bounds with the joint distribution of moments.",
+          "page": "p. 414"
+        }
+      ],
+      "ers": {
+        "runner_methods": [
+          "iv_gmm"
+        ],
+        "option_keys": {},
+        "triggers": []
+      }
+    },
+    {
+      "id": "aradillas-lopez2020-static-games",
+      "citation": {
+        "authors": "Andrés Aradillas-López",
+        "year": 2020,
+        "title": "The Econometrics of Static Games",
+        "journal": "Annual Review of Economics",
+        "volume": "12",
+        "pages": "135–165",
+        "doi": "10.1146/annurev-economics-081919-113720"
+      },
+      "family": "static_games",
+      "applies_when": [
+        {
+          "text": "Observe independent realizations of joint actions and covariates from a static normal-form game.",
+          "page": "pp. 136–137, 141"
+        },
+        {
+          "text": "Study binary, multinomial or ordered action spaces with strategically interdependent payoffs.",
+          "page": "pp. 136, 139, 151"
+        },
+        {
+          "text": "Recover payoff and strategic interaction parameters using equilibrium-region probabilities and restrictions valid across solution selections.",
+          "page": "pp. 140–143"
+        },
+        {
+          "text": "Players form beliefs conditional on public and privately observed information; choice probabilities serve as equilibrium objects.",
+          "page": "pp. 147–150"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S1",
+          "decision": "Specify the normal form",
+          "criterion": "Describe players, action spaces, random payoff functions and beliefs; define strategies and the observed outcome Y.",
+          "options": [
+            "players",
+            "action spaces",
+            "payoff functions",
+            "beliefs",
+            "strategies"
+          ],
+          "page": "pp. 136–138",
+          "required": true
+        },
+        {
+          "id": "S2",
+          "decision": "Information structure",
+          "criterion": "Determine players' private and public information and the conditioning variables in beliefs; specify the conditional joint distribution of payoff shifters.",
+          "options": [
+            "complete information",
+            "private information",
+            "conditional independence",
+            "correlated private information"
+          ],
+          "page": "pp. 138–139, 147, 150",
+          "required": true
+        },
+        {
+          "id": "S3",
+          "decision": "Solution concept and strategy space",
+          "criterion": "Specify Nash best responses with correct beliefs, or rationalizable beliefs under iterated dominance; determine the admissible strategy supports.",
+          "options": [
+            "pure strategies",
+            "mixed strategies",
+            "Nash equilibrium",
+            "iterated dominance"
+          ],
+          "page": "pp. 138–140, 145–147",
+          "required": true
+        },
+        {
+          "id": "S4",
+          "decision": "Payoff and shock specification",
+          "criterion": "Choose payoff functions and the distribution of unobserved payoff shifters according to the structural target; nonparametric shape restrictions can identify qualitative features.",
+          "options": [
+            "parametric payoffs",
+            "nonparametric shape restrictions",
+            "conditional shock distribution"
+          ],
+          "page": "pp. 140, 152–155, 161",
+          "required": true
+        },
+        {
+          "id": "S5",
+          "decision": "Select observable implications",
+          "criterion": "For a unique solution or a specified selection mechanism derive the outcome probabilities. Search for an aggregate T(Y) shared by all coexisting solutions.",
+          "options": [
+            "unique solution",
+            "explicit selection",
+            "selection-invariant aggregate"
+          ],
+          "page": "p. 141",
+          "required": true
+        },
+        {
+          "id": "S6",
+          "decision": "Construct solution regions",
+          "criterion": "For A contained in the action space, collect the latent states R(A) admitting a solution that can realize an outcome in A. Impose Pr(Y∈A|X) ≤ Pr(latent state∈R(A)|X).",
+          "options": [
+            "joint outcome events",
+            "conditional moment inequalities"
+          ],
+          "page": "pp. 141–142",
+          "required": true
+        },
+        {
+          "id": "S7",
+          "decision": "Obtain the sharp characterization",
+          "criterion": "Require the existence of a joint distribution of the latent state and Y conditional on X satisfying the containment inequalities for all latent subsets C.",
+          "options": [
+            "containment inequalities",
+            "core-determining sets",
+            "random set theory",
+            "optimal transportation"
+          ],
+          "page": "p. 142",
+          "required": true
+        },
+        {
+          "id": "S8",
+          "decision": "Choose feasible outer restrictions",
+          "criterion": "Use a prespecified class of outcome sets, latent sets, or computable supersets of solution regions; retain their simultaneous inequalities.",
+          "options": [
+            "singletons",
+            "selected subsets",
+            "superset of solution regions"
+          ],
+          "page": "pp. 142–143, 162",
+          "required": true
+        },
+        {
+          "id": "S9",
+          "decision": "Binary complete-information pure-strategy regions",
+          "criterion": "With a_p=X_p′β_p and strategic-substitute Δ_p≤0, characterize a chosen action by the threshold ε_p=a_p+Δ_p y_-p; compare each profile's conditional frequency with its PSNE region probability.",
+          "options": [
+            "four PSNE regions",
+            "joint shock distribution"
+          ],
+          "page": "pp. 143–145",
+          "required": true
+        },
+        {
+          "id": "S10",
+          "decision": "Binary complete-information mixed-strategy regions",
+          "criterion": "Solve both indifference conditions for σ_1(1)=(a_2−ε_2)/(−Δ_2) and σ_2(1)=(a_1−ε_1)/(−Δ_1). Inside the mixing rectangle take the union of the mixed-support and pure regions for each y.",
+          "options": [
+            "indifference equations",
+            "mixed support",
+            "region union"
+          ],
+          "page": "pp. 143–144",
+          "required": false
+        },
+        {
+          "id": "S11",
+          "decision": "Count probabilities",
+          "criterion": "With strategic substitutes, pure strategies and continuous shocks in the two-player binary model, derive the probabilities of zero, one and two participants by integrating their respective regions.",
+          "options": [
+            "binary entry count likelihood",
+            "joint distribution of shocks"
+          ],
+          "page": "p. 145",
+          "required": false
+        },
+        {
+          "id": "S12",
+          "decision": "Complete-information iterated dominance",
+          "criterion": "Successively remove actions that are strictly dominated or fail to maximize expected payoff for any belief supported on surviving actions. Use survivor regions R^k_ID(y) in the outcome inequalities.",
+          "options": [
+            "first-round dominance",
+            "further rounds",
+            "rationalizable actions"
+          ],
+          "page": "pp. 145–147",
+          "required": false
+        },
+        {
+          "id": "S13",
+          "decision": "Binary incomplete-information equilibrium equations",
+          "criterion": "With independent private shocks conditional on X and beliefs conditioned on X, write Y_p=1{a_p+Δ_p π_-p(X)−ε_p≥0}; solve π_p=G_p,X(a_p+Δ_pπ_-p).",
+          "options": [
+            "conditional best response",
+            "Bayesian Nash equilibrium"
+          ],
+          "page": "p. 147",
+          "required": true
+        },
+        {
+          "id": "S14",
+          "decision": "BNE uniqueness",
+          "criterion": "Compute the Jacobian of the system π−G(π). Regularity at a root requires determinant nonzero; positivity of all principal minors throughout the probability square gives global uniqueness.",
+          "options": [
+            "regular solution",
+            "Gale–Nikaido condition",
+            "rich support of a payoff shifter"
+          ],
+          "page": "p. 148",
+          "required": true
+        },
+        {
+          "id": "S15",
+          "decision": "BNE moment restrictions",
+          "criterion": "For multiple BNE compute feasible extrema of each player's choice probability. For Δ_p≤0 use the greatest and least rival equilibrium probabilities as lower and upper bounds on player p's conditional choice probability.",
+          "options": [
+            "minimum and maximum BNE probabilities",
+            "outcome-region inequalities"
+          ],
+          "page": "pp. 149–150",
+          "required": true
+        },
+        {
+          "id": "S16",
+          "decision": "Single-equilibrium two-step estimation",
+          "criterion": "Under a degenerate selection mechanism estimate E[Y_p|X] nonparametrically; insert the opposing player's estimated conditional choice probability into E[Y_p|X]=G_p,X(a_p+Δ_p E[Y_-p|X]), then estimate payoff parameters.",
+          "options": [
+            "nonparametric first step",
+            "binary response or semiparametric second step"
+          ],
+          "page": "pp. 149–150",
+          "required": false
+        },
+        {
+          "id": "S17",
+          "decision": "Dependent private shocks",
+          "criterion": "For correlated private information parameterize its joint distribution, use a finite-support common source of dependence, or use beliefs conditional on X and own realized action under the specified model.",
+          "options": [
+            "parametric joint distribution",
+            "finite-support common shock",
+            "E[Y_-p|X,Y_p] beliefs"
+          ],
+          "page": "p. 150",
+          "required": false
+        },
+        {
+          "id": "S18",
+          "decision": "Incomplete-information iterated dominance",
+          "criterion": "Initialize the lower and upper belief probabilities at 0 and 1. For strategic substitutes update each lower probability with G_p(a_p+Δ_p upper_-p|X) and each upper probability with G_p(a_p+Δ_p lower_-p|X); form inequalities after k rounds.",
+          "options": [
+            "iterated bounds",
+            "conditional choice-probability inequalities"
+          ],
+          "page": "pp. 150–152",
+          "required": false
+        },
+        {
+          "id": "S19",
+          "decision": "Ordered actions and concavity",
+          "criterion": "Define the ordered action space, its bounds or the interior region of interest. With strict discrete concavity of payoffs, use adjacent actions to describe the support of independent mixed NE.",
+          "options": [
+            "ordered discrete space",
+            "strict concavity",
+            "adjacent support"
+          ],
+          "page": "pp. 151–152",
+          "required": false
+        },
+        {
+          "id": "S20",
+          "decision": "Nonparametric coexisting-equilibrium restrictions",
+          "criterion": "Under concavity and noncrossing payoff functions, rank opponents' action profiles by the known strategic interaction index f_p. Construct observable coexistence indicators I*(Y,y), and use expectations of their extrema for sets C to bound equilibrium outcome probabilities.",
+          "options": [
+            "strategic interaction index",
+            "coexistence indicators",
+            "probability bounds"
+          ],
+          "page": "pp. 152–155",
+          "required": false
+        },
+        {
+          "id": "S21",
+          "decision": "Parametric ordered response regions",
+          "criterion": "Impose strict concavity and increasing differences in own action and scalar latent shifter. Solve adjacent-action indifference thresholds; form a Cartesian product of threshold intervals, taking unions over neighboring opponents' profiles if mixing is allowed.",
+          "options": [
+            "increasing differences",
+            "ordered thresholds",
+            "PSNE region",
+            "mixed-support outer region"
+          ],
+          "page": "pp. 155–157",
+          "required": false
+        },
+        {
+          "id": "S22",
+          "decision": "Partial point identification in ordered games",
+          "criterion": "In the quadratic two-player strategic-substitutes example, fit Pr(Y=(0,0)|X)=G(η−δ−X_1′β,η−δ−X_2′β|ρ) by maximum likelihood; use conditional containment moments for remaining parameters.",
+          "options": [
+            "joint zero-event likelihood",
+            "remaining payoff parameters",
+            "conditional moment inequalities"
+          ],
+          "page": "pp. 157–158",
+          "required": false
+        },
+        {
+          "id": "S23",
+          "decision": "Ordered incomplete-information strategic index",
+          "criterion": "Specify u_p=u_p^a−u_p^b η_p(y_-p,X), with u_p^b nondecreasing in own action. Construct conditional covariance restrictions between the lower-tail choice indicator and the strategic index.",
+          "options": [
+            "known index",
+            "parametric index",
+            "conditional covariance restrictions"
+          ],
+          "page": "pp. 159–161",
+          "required": false
+        },
+        {
+          "id": "S24",
+          "decision": "Policy counterfactual",
+          "criterion": "Carry the payoff parameters and the admissible selection mechanisms into the policy environment. Refine the prediction for the target functional or evaluate the population objective for the policy.",
+          "options": [
+            "counterfactual selection",
+            "target functional",
+            "population objective"
+          ],
+          "page": "pp. 150, 161–162",
+          "required": true
+        }
+      ],
+      "diagnostics": [
+        {
+          "id": "D1",
+          "what": "Selection-invariant outcomes",
+          "criterion": "Verify that each coexisting solution yields the same proposed aggregate T(Y) before applying its likelihood.",
+          "page": "pp. 141, 145, 157–158"
+        },
+        {
+          "id": "D2",
+          "what": "Conditional region inequalities",
+          "criterion": "Compare observed conditional profile frequencies with model-implied feasible outcome probabilities, and retain the constraints jointly.",
+          "page": "pp. 142–144, 149"
+        },
+        {
+          "id": "D3",
+          "what": "BNE regularity and global uniqueness",
+          "criterion": "Evaluate the determinant 1−Δ_1Δ_2 g_1 g_2 at each candidate solution; check positivity for all π∈[0,1]^2 for the stated uniqueness condition.",
+          "page": "p. 148"
+        },
+        {
+          "id": "D4",
+          "what": "Conditional independence and single-equilibrium restrictions",
+          "criterion": "Use the conditional covariance between players' actions or choice indicators and the strategic index to assess the joint restrictions on private information, strategic interaction and selection.",
+          "page": "pp. 150, 160–161"
+        },
+        {
+          "id": "D5",
+          "what": "Ordered payoff shapes",
+          "criterion": "Check strict discrete concavity, noncrossing payoffs where the coexistence bound is used, and increasing differences with the scalar shifter where threshold intervals are used.",
+          "page": "pp. 152–156"
+        },
+        {
+          "id": "D6",
+          "what": "Computational scope",
+          "criterion": "Use necessary conditions for candidate solutions to avoid enumerating all equilibria where their region probabilities suffice; check which collection of inequalities preserves the sharp set.",
+          "page": "pp. 142–143, 162"
+        }
+      ],
+      "inference": [
+        {
+          "id": "I1",
+          "rule": "Use conditional moment inequalities obtained from the maintained solution regions. Invert candidate restrictions jointly and use the corresponding sampling distribution.",
+          "page": "pp. 140–142, 144"
+        },
+        {
+          "id": "I2",
+          "rule": "Estimate the conditional lower and upper equilibrium-probability bounds of Equation 22. Construct intervals for the partially identified probability with the Imbens–Manski or Stoye procedures.",
+          "page": "pp. 154–155"
+        },
+        {
+          "id": "I3",
+          "rule": "For ordered-response games construct T(C,x,θ)=f_X(x)[Pr(R(Y,X|γ)⊆C|X=x)−Pr_θ(ε∈C)], then integrate its positive part and sum over C. Estimate T with a kernel and use a vanishing tolerance b_n in the empirical positive-part criterion; adopt the stated bandwidth and regularity conditions.",
+          "page": "pp. 158–159"
+        },
+        {
+          "id": "I4",
+          "rule": "Stack the first-stage MLE error with the density-weighted moment criterion, scale by √n, and use the regularized covariance. With r point-identified coordinates, the limiting χ² degrees of freedom are r at strict interior points and r+1 at binding points; invert using the χ²_(r+1) quantile under the stated regularity conditions.",
+          "page": "pp. 158–159"
+        },
+        {
+          "id": "I5",
+          "rule": "For a few payoff coordinates or a lower-dimensional policy functional use projection or a procedure directed at the target, maintaining the joint restrictions.",
+          "page": "pp. 161–162"
+        }
+      ],
+      "ers": {
+        "runner_methods": [],
+        "option_keys": {},
+        "triggers": []
+      }
+    },
+    {
+      "id": "crawford2021-choice-sets",
+      "citation": {
+        "authors": "Gregory S. Crawford, Rachel Griffith, and Alessandro Iaria",
+        "year": 2021,
+        "title": "A survey of preference estimation with unobserved choice set heterogeneity",
+        "journal": "Journal of Econometrics",
+        "volume": "222(1)",
+        "pages": "4–43",
+        "doi": "10.1016/j.jeconom.2020.07.024"
+      },
+      "family": "discrete_choice",
+      "applies_when": [
+        {
+          "text": "Discrete choices from heterogeneous choice sets unobserved by the econometrician; individual choice sequences and product characteristics are observed.",
+          "page": "pp. 4–7"
+        },
+        {
+          "text": "Matching to choice sets depends on observed characteristics and expectations of utility shocks; conditional on the match, the shocks follow the adopted choice model.",
+          "page": "pp. 6–7"
+        },
+        {
+          "text": "Market-level shares with unobserved product availability or default-specific consideration.",
+          "page": "pp. 18–19"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S1",
+          "decision": "Specify the target and the matching process",
+          "criterion": "For preferences and the choice-set formation parameters, especially counterfactual re-matching, specify their joint probability and integrate over the sets. For preference estimation from choice histories, condition on sufficient sets.",
+          "options": [
+            "integrating over",
+            "differencing out"
+          ],
+          "page": "pp. 5–6, 10, 17–18",
+          "required": true
+        },
+        {
+          "id": "S2",
+          "decision": "Model the set of possible choice sets",
+          "criterion": "Specify the support of the matching process and its probability mass; allow structurally impossible sets to have zero mass. Identify preferences and matching parameters from auxiliary data, excluded variation, or the asymmetric demand responses described by Abaluck and Adams.",
+          "options": [
+            "explicit matching probabilities",
+            "independent consideration with logistic inclusion",
+            "restricted support"
+          ],
+          "page": "pp. 10–11",
+          "required": true
+        },
+        {
+          "id": "S3",
+          "decision": "Use observed choices to obtain a sufficient set",
+          "criterion": "Construct a correspondence f from observed choice sequences such that the realized sequence belongs to f(Y) and f(Y) lies in the true set of possible sequences. For conditioning on f(Y)=r use cells whose membership corresponds to the conditioning event.",
+          "options": [
+            "sufficient set",
+            "choice sequence"
+          ],
+          "page": "pp. 12–13, 31",
+          "required": true
+        },
+        {
+          "id": "S4",
+          "decision": "Stable choice environments",
+          "criterion": "With stable individual choice sets, use all distinct alternatives purchased during the sequence as the per-period set. For time-invariant individual-alternative effects use permutations preserving purchase counts.",
+          "options": [
+            "Full Purchase History (FPH)",
+            "Choice Permutations (CP)"
+          ],
+          "page": "pp. 20, 38–39",
+          "required": true
+        },
+        {
+          "id": "S5",
+          "decision": "Growing choice environments",
+          "criterion": "Use the accumulated purchase history through the current occasion for weakly expanding choice sets; use the analogous reversed history for shrinking sets. Match the window and availability to the economic environment.",
+          "options": [
+            "Past Purchase History (PPH)",
+            "reversed purchase history",
+            "finite memory"
+          ],
+          "page": "pp. 20–21, 24–27",
+          "required": true
+        },
+        {
+          "id": "S6",
+          "decision": "Common choice environments across consumers",
+          "criterion": "For a consumer type sharing a choice set, pool the alternatives purchased by members of that type; measure product characteristics for the corresponding individuals.",
+          "options": [
+            "Inter-Personal sufficient set"
+          ],
+          "page": "p. 21",
+          "required": true
+        },
+        {
+          "id": "S7",
+          "decision": "Conditional multinomial logit",
+          "criterion": "Estimate the conditional sequence likelihood with the sufficient set as the denominator. Factor it into occasion-specific logits when the set is a Cartesian product; for large permutation sets sample a uniform subset containing the chosen sequence.",
+          "options": [
+            "SSL",
+            "product of occasion-specific logits",
+            "sampled CP SSL"
+          ],
+          "page": "pp. 12–13, 20, 31–33",
+          "required": true
+        },
+        {
+          "id": "S8",
+          "decision": "Individual preferences with long panels",
+          "criterion": "Estimate an ISSL separately for each individual with sufficient variation over choice situations; recover the distribution of individual estimates when both panel dimensions grow.",
+          "options": [
+            "ISSL",
+            "individual maximum likelihood"
+          ],
+          "page": "pp. 13–14, 18",
+          "required": true
+        },
+        {
+          "id": "S9",
+          "decision": "Random coefficients with short panels",
+          "criterion": "Use a finite known grid of preferences and conditional mixing weights for each realization of the sufficient set. Stack observed choice frequencies and grid-specific SSL predictions; estimate weights by least squares on the probability simplex.",
+          "options": [
+            "SSML",
+            "ordinary least squares",
+            "inequality-constrained least squares"
+          ],
+          "page": "pp. 14–16, 18",
+          "required": true
+        },
+        {
+          "id": "S10",
+          "decision": "Semiparametric preference estimation",
+          "criterion": "With linear systematic utility and the rank ordering of choice probabilities implied by Assumption 3, use the common intersection of per-occasion sufficient sets containing at least two alternatives. Maximize the pairwise score over normalized preference coefficients.",
+          "options": [
+            "Pairwise Maximum Score Estimator (PMSE)"
+          ],
+          "page": "pp. 16–18",
+          "required": true
+        },
+        {
+          "id": "S11",
+          "decision": "Restrict integration to feasible supersets",
+          "criterion": "Sum the joint probability of the observed sequence and the candidate choice set over sets containing the sufficient set, retaining their original probability masses.",
+          "options": [
+            "supersets of f(Y)",
+            "importance sampling"
+          ],
+          "page": "pp. 17–18, 29–31",
+          "required": true
+        },
+        {
+          "id": "S12",
+          "decision": "Simulated likelihood with fixed choice-set draws",
+          "criterion": "At an initial matching parameter draw sets via independent uniform draws and inclusion probabilities. Store drawing probabilities g(c); at candidate parameters weight conditional choice probabilities by p(c)/g(c), take the sequence likelihood under the maintained temporal independence and maximize over preference and matching parameters.",
+          "options": [
+            "Goeree importance sampling"
+          ],
+          "page": "pp. 29–31",
+          "required": true
+        },
+        {
+          "id": "S13",
+          "decision": "Aggregate data with default-specific consideration",
+          "criterion": "Model the active fraction and its inside-good choices; specify the resulting outside share. With a common active fraction, use inside-good share ratios to recover slope parameters under exogenous differences in characteristics.",
+          "options": [
+            "integrating over",
+            "inside-good log share ratios"
+          ],
+          "page": "pp. 18–19",
+          "required": true
+        },
+        {
+          "id": "S14",
+          "decision": "Willingness to pay",
+          "criterion": "For linear price and attribute utility, compute the negative ratio of the attribute coefficient to the price coefficient.",
+          "options": [
+            "WTP = -beta_k/alpha"
+          ],
+          "page": "pp. 21–22, 29",
+          "required": true
+        },
+        {
+          "id": "S15",
+          "decision": "Bound predicted probabilities",
+          "criterion": "Specify a known superset Q and an inner sufficient set f. For the probability of choosing j when available, add j to both sets and evaluate logit probabilities at the preference estimates; average the individual bounds for the target population.",
+          "options": [
+            "f union j",
+            "Q union j"
+          ],
+          "page": "pp. 22–23",
+          "required": true
+        },
+        {
+          "id": "S16",
+          "decision": "Bound price responses and surplus",
+          "criterion": "Use logit probability bounds in own- and cross-price elasticities and bound expected maximum utility by the inner and outer log sums. For a common positive marginal utility of money convert log sums to monetary units.",
+          "options": [
+            "price elasticity bounds",
+            "consumer surplus bounds"
+          ],
+          "page": "pp. 22–23",
+          "required": true
+        },
+        {
+          "id": "S17",
+          "decision": "Construct advertising exposure",
+          "criterion": "Match airing durations to household viewing indicators by show or channel and time slot. Sum weekly exposure, accumulate depreciated flows and transform the stock by inverse hyperbolic sine.",
+          "options": [
+            "advertising flows",
+            "advertising stock",
+            "asinh"
+          ],
+          "page": "pp. 26–27, 41–42",
+          "required": false
+        }
+      ],
+      "diagnostics": [
+        {
+          "id": "D1",
+          "what": "Unavailable alternatives and support",
+          "criterion": "Inspect whether assumed sets include unavailable alternatives, whether their utilities are large, and whether the specified distribution assigns positive mass to impossible sets. Alternative-specific constants and random coefficients leave the choice-set problem in place.",
+          "page": "pp. 8–11"
+        },
+        {
+          "id": "D2",
+          "what": "Switching and variation",
+          "criterion": "Count non-singleton sufficient sets, switches and within-set attribute variation; examine the identifying variation for each individual and coefficient.",
+          "page": "pp. 13–14, 27, 39"
+        },
+        {
+          "id": "D3",
+          "what": "Conditional mixing weights and rank",
+          "criterion": "For each r check full column rank of the matrix of choice probabilities on the known grid; the number of sequences times the number of regressor configurations bounds the admissible grid size. Check population coverage before aggregating weights.",
+          "page": "pp. 15–16"
+        },
+        {
+          "id": "D4",
+          "what": "Sufficient-set sizes and parameter distributions",
+          "criterion": "Compare complete, history-based and shorter-window sets by sizes and estimated coefficient distributions; use the same economic population and attributes across specifications.",
+          "page": "pp. 25–29"
+        },
+        {
+          "id": "D5",
+          "what": "Choice-set stability",
+          "criterion": "Compare PPH with FPH under conditional IIA, or compare the same construction on a long sequence and disjoint subsequences; use the nested conditioning sets to construct a specification statistic.",
+          "page": "pp. 23–24, 37–39"
+        },
+        {
+          "id": "D6",
+          "what": "Within-set preference restrictions",
+          "criterion": "With stable sets compare CP and FPH for individual-alternative effects; with a valid set check dispersion of individual ISSL coefficients or degeneracy of SSML weights.",
+          "page": "pp. 24, 38"
+        },
+        {
+          "id": "D7",
+          "what": "Within-nest choice model",
+          "criterion": "Partition alternatives into known nests and construct a separate purchase history within each nest. Estimate within-nest SSL coefficients theta/lambda_n and compare the restrictions implied by a common coefficient vector.",
+          "page": "pp. 39–41"
+        }
+      ],
+      "inference": [
+        {
+          "id": "I1",
+          "rule": "For nested valid sufficient sets, use the covariance difference Var(theta_small)-Var(theta_large) in the Hausman statistic; the larger-set conditional MLE is more efficient given the factorization and identification of the incremental likelihood.",
+          "page": "pp. 24, 36–37"
+        },
+        {
+          "id": "I2",
+          "rule": "Construct the equivalent LR statistic 2[l_small(theta_small)+l_increment(theta_increment)-l_large(theta_large)]; with the stated regularity and identification its reference distribution is chi-square with the number of common parameters.",
+          "page": "pp. 36–38"
+        },
+        {
+          "id": "I3",
+          "rule": "For estimated elasticity endpoints use their joint delta-method covariance J V(theta) J'; apply the Imbens–Manski construction to distinct endpoints and the ordinary point-parameter construction when endpoints coincide.",
+          "page": "pp. 35–36"
+        }
+      ],
+      "ers": {
+        "runner_methods": [],
+        "option_keys": {},
+        "triggers": []
+      }
+    },
+    {
+      "id": "redding2023-urban",
+      "citation": {
+        "authors": "Stephen J. Redding",
+        "year": 2023,
+        "title": "Quantitative Urban Models: From Theory to Data",
+        "journal": "Journal of Economic Perspectives",
+        "volume": "37(2)",
+        "pages": "75–98",
+        "doi": "10.1257/jep.37.2.75"
+      },
+      "family": "spatial_equilibrium",
+      "applies_when": [
+        {
+          "text": "Quantitative analysis of a city with many heterogeneous locations, including productivity, amenities, land area, floor space and transport links.",
+          "page": "pp. 79–81"
+        },
+        {
+          "text": "Estimating production and residential externalities or evaluating transport infrastructure, zoning and other policies in spatial equilibrium.",
+          "page": "pp. 79, 80, 86–87, 92–94"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S1",
+          "decision": "Study the geography of employment and residents",
+          "criterion": "Map land values and population density; construct the net inflow of commuters from employment at workplaces less employment by residence, on common geographic units.",
+          "options": [
+            "land values per area",
+            "residents per area",
+            "net inflows per area"
+          ],
+          "page": "pp. 75–78",
+          "required": true
+        },
+        {
+          "id": "S2",
+          "decision": "Specify the geography and basic economic environment",
+          "criterion": "Divide the city into heterogeneous blocks; use observed land areas and transport links, with mobile workers and a competitive sector producing a homogeneous traded good from labor and commercial floor space.",
+          "options": [
+            "heterogeneous blocks",
+            "competitive production"
+          ],
+          "page": "pp. 80–81",
+          "required": true
+        },
+        {
+          "id": "S3",
+          "decision": "Residence and workplace choice",
+          "criterion": "Treat the residence–workplace pair as the choice, accounting for idiosyncratic preferences, residential amenities, wages, housing costs and commuting costs.",
+          "options": [
+            "joint location choice"
+          ],
+          "page": "pp. 81–82",
+          "required": true
+        },
+        {
+          "id": "S4",
+          "decision": "Commercial and residential use",
+          "criterion": "Allocate floor space by the returns to commercial and residential use; allow zoning to constrain use or sustain a difference between the two rents.",
+          "options": [
+            "commercial",
+            "residential",
+            "mixed use",
+            "zoning wedge"
+          ],
+          "page": "pp. 81–83",
+          "required": true
+        },
+        {
+          "id": "S5",
+          "decision": "Travel costs and gravity",
+          "criterion": "Compute bilateral travel times using the transport network and mode-specific speeds; account for origin and destination attractiveness and accessibility of alternative workplaces in the commuting gravity equation.",
+          "options": [
+            "bilateral travel times",
+            "multilateral resistance"
+          ],
+          "page": "p. 82",
+          "required": true
+        },
+        {
+          "id": "S6",
+          "decision": "Agglomeration and dispersion mechanisms",
+          "criterion": "Allow productivity and amenities to depend on nearby employment and residential density; model the offsetting floor-space cost and commuting-cost forces.",
+          "options": [
+            "production externalities",
+            "residential externalities",
+            "dispersion forces"
+          ],
+          "page": "pp. 82–83, 95",
+          "required": true
+        },
+        {
+          "id": "S7",
+          "decision": "Supply elasticity of floor space",
+          "criterion": "Use competitive construction with fixed land and capital at an exogenous cost for a small city; determine dispersion strength from the land share in construction costs.",
+          "options": [
+            "competitive construction",
+            "elastic capital",
+            "fixed land"
+          ],
+          "page": "p. 83",
+          "required": false
+        },
+        {
+          "id": "S8",
+          "decision": "Close the spatial equilibrium",
+          "criterion": "Impose worker utility maximization and mobility, firm and construction cost minimization and zero profits, separate residential and commercial floor clearing, floor-use arbitrage and workplace clearing with inbound commuting.",
+          "options": [
+            "population mobility",
+            "market clearing",
+            "no-arbitrage"
+          ],
+          "page": "p. 83",
+          "required": true
+        },
+        {
+          "id": "S9",
+          "decision": "Invert the observed equilibrium",
+          "criterion": "For given parameters, recover productivity from factor prices and zero profit, amenities from utility and commuting access, and primitive productivity, amenities and development density from the observed spatial allocation.",
+          "options": [
+            "productivity",
+            "amenities",
+            "development density"
+          ],
+          "page": "pp. 83–84, 89",
+          "required": true
+        },
+        {
+          "id": "S10",
+          "decision": "Identify externality parameters from shocks",
+          "criterion": "Choose an exogenous change in nearby concentrations of workers and residents; use moments making changes in block fundamentals orthogonal to indicators of exposure to the shock, such as distance to the pre-event center, with the institutional mechanism supplying the exclusion.",
+          "options": [
+            "division",
+            "reunification",
+            "exposure to pre-event center"
+          ],
+          "page": "pp. 87–89",
+          "required": true
+        },
+        {
+          "id": "S11",
+          "decision": "Estimate commuting-cost parameters from bilateral flows",
+          "criterion": "Use OD flows and network travel times. For endogenous infrastructure placement, assess a geographic-distance instrument for network travel time and its identifying restriction.",
+          "options": [
+            "bilateral geography IV"
+          ],
+          "page": "p. 92",
+          "required": true
+        },
+        {
+          "id": "S12",
+          "decision": "Recover unobserved historical flows",
+          "criterion": "With travel-cost estimates and a base-year OD matrix, combine earlier property prices and residential employment with the changing transport network to predict workplace employment and commuting for the earlier period.",
+          "options": [
+            "observed baseline OD",
+            "historical property values",
+            "historical employment by residence"
+          ],
+          "page": "pp. 91–92",
+          "required": false
+        },
+        {
+          "id": "S13",
+          "decision": "Choose extensions for the policy at hand",
+          "criterion": "Select the additional mechanisms appropriate to available data and the policy question: nontraded goods, consumption trips, costly trade, differentiated products, zoning, capital accumulation, worker heterogeneity or congestion.",
+          "options": [
+            "nontraded goods",
+            "consumption travel",
+            "trade",
+            "zoning",
+            "dynamic investment",
+            "heterogeneity",
+            "congestion"
+          ],
+          "page": "pp. 86–87",
+          "required": false
+        },
+        {
+          "id": "S14",
+          "decision": "Evaluate transport counterfactuals",
+          "criterion": "Begin at the observed equilibrium and replace the relevant network travel times; hold exogenous fundamentals constant and solve for the new spatial allocation, rents, wages and welfare.",
+          "options": [
+            "network improvement",
+            "network removal"
+          ],
+          "page": "pp. 92–94",
+          "required": true
+        },
+        {
+          "id": "S15",
+          "decision": "Evaluate benefits and costs under mobility and ownership",
+          "criterion": "Choose how readily workers move between city and hinterland and who owns land; value workers' utility and landowner gains, incorporating both agglomeration and complementary construction investment and comparing benefits with infrastructure costs.",
+          "options": [
+            "free migration",
+            "imperfect mobility",
+            "land ownership",
+            "construction costs"
+          ],
+          "page": "pp. 93–94",
+          "required": true
+        },
+        {
+          "id": "S16",
+          "decision": "Rank transport links and networks",
+          "criterion": "For the appropriate least-cost-route model, use the value of initial traffic multiplied by the proportional cost reduction to evaluate a marginal link improvement; use network-flow optimization for jointly choosing links.",
+          "options": [
+            "marginal link improvement",
+            "optimal network flow"
+          ],
+          "page": "p. 94",
+          "required": false
+        },
+        {
+          "id": "S17",
+          "decision": "Match emerging data to urban mechanisms",
+          "criterion": "Use geographically located transactions, firm links, transport records, GPS, home-working or satellite data according to the behavior being measured.",
+          "options": [
+            "GIS",
+            "GPS",
+            "firm-to-firm sales",
+            "commuting data",
+            "remote work"
+          ],
+          "page": "p. 96",
+          "required": false
+        }
+      ],
+      "diagnostics": [
+        {
+          "id": "D1",
+          "what": "Spatial land-use patterns",
+          "criterion": "Compare land values, residential densities and net commuter imports jointly at several spatial scales, preserving counts and densities.",
+          "page": "pp. 76–78"
+        },
+        {
+          "id": "D2",
+          "what": "Equilibrium multiplicity",
+          "criterion": "Assess agglomeration relative to the dispersion from scarce and costly floors and commuting; when agglomeration is strong, allow for different equilibrium allocations.",
+          "page": "pp. 79, 83, 86"
+        },
+        {
+          "id": "D3",
+          "what": "Pre-event exposure and geography",
+          "criterion": "Compare changes by exposure to the lost employment and residential concentrations and compare sections of a boundary with different exposure; check associated shifts of residents and jobs.",
+          "page": "pp. 88–89"
+        },
+        {
+          "id": "D4",
+          "what": "Estimates across natural experiments",
+          "criterion": "Estimate externality parameters separately for division and reunification and from the pooled sample; compare the recovered elasticities and spatial decay with other empirical settings.",
+          "page": "pp. 89–90"
+        },
+        {
+          "id": "D5",
+          "what": "Commuting prediction in independent records",
+          "criterion": "Compare the predicted historical distribution of commuting distances with an independent employer's records of employee addresses.",
+          "page": "p. 93"
+        },
+        {
+          "id": "D6",
+          "what": "Counterfactual mechanism decomposition",
+          "criterion": "Compare benefits across labor-mobility assumptions and calculations incorporating agglomeration and induced investment in buildings and structures.",
+          "page": "pp. 93–94"
+        }
+      ],
+      "inference": [],
+      "ers": {
+        "runner_methods": [
+          "iv_gmm"
+        ],
+        "option_keys": {},
+        "triggers": []
+      }
+    },
+    {
+      "id": "lee2020-sketching",
+      "citation": {
+        "authors": "Sokbae Lee and Serena Ng",
+        "year": 2020,
+        "title": "An Econometric Perspective on Algorithmic Subsampling",
+        "journal": "Annual Review of Economics",
+        "volume": "12",
+        "pages": "45–80",
+        "doi": "10.1146/annurev-economics-022720-114138"
+      },
+      "family": "algorithmic_subsampling",
+      "applies_when": [
+        {
+          "text": "Data sets exceed storage, memory or computation budgets; a linear regression (including a sieve regression) uses a sketch with fewer rows and the same columns.",
+          "page": "pp. 46–48"
+        },
+        {
+          "text": "For the statistical results, take a full-column-rank fixed design X, uncorrelated mean-zero errors with diagonal positive definite covariance, and a sketch drawn independently of the errors.",
+          "page": "p. 63"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S1",
+          "decision": "Define the matrix and the quantity of interest",
+          "criterion": "Construct A=[y,X] and count K regressors after transformations and dummy coding; distinguish approximation of the full-data least squares solution from precision of prediction or of a linear combination c′β.",
+          "options": [
+            "prediction at x₀",
+            "coefficient contrast",
+            "full-data solution"
+          ],
+          "page": "pp. 47–48, 61–65",
+          "required": true
+        },
+        {
+          "id": "S2",
+          "decision": "Choose a sampling scheme",
+          "criterion": "Use uniform sampling without replacement for simple implementation, interpretable rows, and repeated specifications on the same sampled rows; use CountSketch for speed and parallelization, especially with concentrated information.",
+          "options": [
+            "uniform sampling without replacement",
+            "CountSketch",
+            "leverage score sampling",
+            "random projection"
+          ],
+          "page": "pp. 56–61, 63–64, 76",
+          "required": true
+        },
+        {
+          "id": "S3",
+          "decision": "Construct the sketch",
+          "criterion": "For row sampling use the common selection/rescaling matrix on y and X (uniform scale √(n/m)); for CountSketch independently assign each input row to a uniform bucket h(i) and a random sign ±1 and add the signed row to that bucket in a single pass.",
+          "options": [
+            "row selection and rescaling",
+            "signed bucket accumulation"
+          ],
+          "page": "pp. 52, 56–59",
+          "required": true
+        },
+        {
+          "id": "S4",
+          "decision": "Choose an embedding size",
+          "criterion": "Set singular-value distortion εσ and failure probability δσ. For J uniform sketches use m ≥ 6 εσ⁻² nℓmax log(2JK/δσ). For CountSketch use the sufficient bound m ≥ ε⁻² K(K+1)/δ.",
+          "options": [
+            "coherence-based uniform size",
+            "CountSketch bound"
+          ],
+          "page": "pp. 72, 75",
+          "required": true
+        },
+        {
+          "id": "S5",
+          "decision": "Choose a moment-based initial sketch",
+          "criterion": "With the smallest eigenvalue of X′X/n bounded away from zero and r bounded moments, use the order m₁=Ω(K(nK)^(2/r) log K). With the additional bounded exponential moment, use Ω(K log(nK)) as in Proposition 1. For CountSketch a conservative smaller r gives a larger initial sketch.",
+          "options": [
+            "finite-moment rule",
+            "thin-tail rule"
+          ],
+          "page": "pp. 72–73, 75",
+          "required": true
+        },
+        {
+          "id": "S6",
+          "decision": "Choose an inference-conscious sketch size",
+          "criterion": "For a prespecified directional contrast Δ=c′(β₁−β₀), a pilot at m₁ and target size α and power γ, compute m₂=m₁Var(c′β̃)[Φ⁻¹(γ)+Φ⁻¹(1−α)]²/Δ². Alternatively use m₃=n[Φ⁻¹(γ)+Φ⁻¹(1−α)]²/τ₂(∞)² with a prespecified full-data standardized effect. Use the embedding requirement and the precision calculation together.",
+          "options": [
+            "pilot-dependent m₂",
+            "data-oblivious m₃"
+          ],
+          "page": "pp. 73–75",
+          "required": true
+        },
+        {
+          "id": "S7",
+          "decision": "Fit sketched least squares",
+          "criterion": "Minimize ||Ψy−ΨXb||² with the same sketch on the response and complete design; recover β̃ from the sketched least squares system.",
+          "options": [
+            "least squares on sketched data"
+          ],
+          "page": "pp. 61, 63",
+          "required": true
+        },
+        {
+          "id": "S8",
+          "decision": "Combine multiple sketches",
+          "criterion": "When rows fit in memory in batches, form J nonoverlapping uniform subsamples each of size m and average the J coefficient estimates; choose J and m jointly up to mJ≤n.",
+          "options": [
+            "single sketch",
+            "equal average of independent sketches"
+          ],
+          "page": "pp. 69–71",
+          "required": true
+        },
+        {
+          "id": "S9",
+          "decision": "Improve the numerical solution iteratively",
+          "criterion": "For an expensive full-data quadratic term, keep X′y and approximate X′X by the sketched Hessian; iterate with a sketched Hessian and the full-data gradient when the full-data normal equations can be accessed.",
+          "options": [
+            "Hessian sketch",
+            "iterative Hessian sketch"
+          ],
+          "page": "p. 68",
+          "required": false
+        }
+      ],
+      "diagnostics": [
+        {
+          "id": "D1",
+          "what": "Rank and omitted regressors",
+          "criterion": "Check rank across sketches against the intended design, especially sparse indicator columns. Inspect omitted terms and increase m or change sampling scheme when important groups disappear.",
+          "page": "pp. 48–50, 69, 75–76"
+        },
+        {
+          "id": "D2",
+          "what": "Coherence",
+          "criterion": "Inspect the maximum row leverage ℓmax=maxᵢ||Uᵢ||² (diagonal of the hat matrix); concentrated information warrants a larger uniform sketch or a scheme that retains information from influential rows.",
+          "page": "pp. 56–57, 72"
+        },
+        {
+          "id": "D3",
+          "what": "Embedding distortion",
+          "criterion": "When the full design can be examined, check ||(ΨU)′ΨU−I||₂ or the squared singular values of ΨU; assess pairwise column-distance distortion and compute costs across candidate sketches.",
+          "page": "pp. 54–55, 59–61"
+        },
+        {
+          "id": "D4",
+          "what": "Residual and coefficient approximation",
+          "criterion": "With full-design benchmarks available, check near orthogonality of ΨU and the transformed full-data residual and compare residual sum of squares and coefficient errors; inspect the smallest singular value of X.",
+          "page": "pp. 61–62"
+        },
+        {
+          "id": "D5",
+          "what": "Precision and computation",
+          "criterion": "Compare coefficient estimates, standard errors, rank failures and runtime at alternative m and J; use the same regression target.",
+          "page": "pp. 70–76"
+        }
+      ],
+      "inference": [
+        {
+          "id": "I1",
+          "rule": "For uncorrelated mean-zero errors with fixed X and an independent full-rank sketch, compute conditional covariance as B⁻¹X̃′ΨΩΨ′X̃B⁻¹ with B=X̃′X̃. With homoskedasticity and ΨΨ′=(n/m)I this becomes σ²(n/m)B⁻¹.",
+          "page": "pp. 63–64"
+        },
+        {
+          "id": "I2",
+          "rule": "For uniform sampling without replacement under homoskedasticity, use the variance ratio bounds n/[m(1+εσ)] and n/[m(1−εσ)] for a coefficient contrast or mean prediction. Heteroskedasticity requires accounting for the additional error covariance dispersion.",
+          "page": "pp. 65–66"
+        },
+        {
+          "id": "I3",
+          "rule": "For CountSketch the covariance uses ΨΩΨ′; sketch-induced off-diagonal terms require the CS embedding condition. Under homoskedasticity and m/n→0 the leading prediction variance inflation is of order n/m when the distortions are small.",
+          "page": "pp. 66–67"
+        },
+        {
+          "id": "I4",
+          "rule": "For J independent nonoverlapping sketches, estimate the variance of the mean coefficient by Σⱼse(β̃ⱼ)²/[J(J−1)] with the paper’s small-J adjustment (J>1); the population variance is ΣⱼVar(β̃ⱼ)/J². The alternative average of independent t statistics uses their sample standard deviation and J−1 degrees of freedom.",
+          "page": "pp. 69–70"
+        },
+        {
+          "id": "I5",
+          "rule": "For independent homoskedastic uniform sketches satisfying PI-Avg, bound the pooled mean squared error relative to the full-data estimate by n/[mJ(1−εσ)].",
+          "page": "p. 70"
+        },
+        {
+          "id": "I6",
+          "rule": "For Gaussian linear errors, evaluate the power of a prespecified linear restriction with its noncentrality parameter based on the contrast covariance and sketch size; the effective number of rows for a single contrast is approximately m(1−εφ).",
+          "page": "pp. 67–68"
+        }
+      ],
+      "ers": {
+        "runner_methods": [],
+        "option_keys": {},
         "triggers": []
       }
     }

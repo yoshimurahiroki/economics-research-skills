@@ -6,8 +6,12 @@ Method cards for the difference-in-differences, event-study and synthetic-contro
 
 Follow the eight steps of [Baker et al. (2026), §6, pp. 550–551](https://doi.org/10.1257/jel.20251650). Steps 1–4 fix the design before any estimate is computed; the pre-treatment event-study coefficients are estimates as well. Step 5 estimates; Steps 6 and 7 assess sensitivity and heterogeneity; Step 8 changes the design when its assumptions are implausible or refuted.
 
+When a policy change is known in advance, conduct the first wave of a prospective quasi-experimental study before the change: survey the treatment and comparison groups and fix the sample and the survey questions in this wave (Card 2022, p. 1776).
+
 1. **Target and weights (Step 1).** Define the ATT(t) or ATT(g,t), the summary aggregation and the unit weights. Weights are part of the target: weighted and unweighted estimates answer different questions and are reported as different targets (§3.1, p. 504).
 2. **Identification (Step 2).** Take the anticipation window from institutional dates (announcement, enactment, court decision). For group-time long differences set the reference at g−A−1, where g is the first treatment period and A is the adopted number of anticipation periods (Baker et al. 2026, p. 503 and 527–528); for regression event studies choose one unaffected event time or constrain the coefficients over an unaffected pre-event window to average to zero, balancing the suitability of the counterfactual baseline and the precision from more data (Miller 2023, p. 209–211). State the parallel-trends assumption and the comparison group. Choose covariates among the determinants of untreated outcome changes or of treatment assignment, measured before the anticipation window (§5.1.4, p. 533). Report a balance table of baseline levels and of pre-treatment changes with normalized differences, weighted and unweighted (§4.1, pp. 511–513). State the outcome scale; when several scales are reported, state parallel trends for each and apply Roth and Sant’Anna’s (2023b) falsification tests of functional-form invariance (§3.2, pp. 506–507).
+Apply the basic design to other places or countries with comparable institutional variation; compare effects on common outcomes and record the changes in assignment and target population (Card 2022, p. 1777).
+
 3. **Estimator and inference (Steps 3–4).** Fix the estimator, comparison group, base period and the source of randomness with its clustering level before estimation (§6, p. 551).
 4. **One design across data sources.** When several data sources measure the same outcome, apply the same target definition, estimator, comparison group, anticipation window, reference period, covariate set and weighting rule to every source. Record each difference that the data structure forces, such as an unbalanced-panel option for a source published in some unit-years, with its reason.
 5. **Pre-treatment fit and the reference period.** Fix the anticipation window, reference period, covariate set, comparison group, sample and estimator before estimation; where a dip is part of the process bundled with the event, place the counterfactual baseline before the beginning of the dip (Miller 2023, p. 211–212). Retain the initial estimates when evidence of such a process calls for a new design in Step 8; reference-period changes assessing sensitivity belong to Step 6. Conditioning the specification on a pre-trend test can exacerbate bias (Roth 2022, AER: Insights 4(3), p. 305; Baker et al. 2026, §5.1.2, p. 530).
@@ -98,6 +102,8 @@ In stage 4 choose Callaway–Sant’Anna (CS) when the last unaffected period su
 Use the assignment mechanism to select other designs. When adoption timing is random or quasi-random, a design-based estimator can exploit that stronger assignment assumption for efficiency; its inference belongs to stage 6. When past outcomes affect future treatment, consider a history-conditional design under sequential unconfoundedness. For triple differences (DDD), define the outcome as the difference between the target and comparison strata. Parallel trends must hold for that untreated difference; the estimand is the difference in stratum effects. A zero effect in the comparison stratum identifies the target stratum effect. For example, DiDs of 4 and 1 in two strata identify a difference of 3. These are design candidates; use a research-specific implementing method where the corresponding official runner is unavailable.
 
 Sources: Roth et al. (2023), pp. 2221–2222, 2224, 2227–2228, 2240: “We note, however, that DDD can often be cast as a DiD with a transformed outcome.”
+
+For a two-by-two DiD regression with effect modifier H, regress the outcome on D×Post×H, the three main effects and all two-way interactions D×Post, D×H and Post×H; interact the remaining adjustment covariates with H as well (Feigenberg et al. 2025, pp. 1260–1261).
 
 ## Two-period and multiple-treatment designs
 
@@ -327,6 +333,8 @@ Under PT-GT-ALL choose weights on eligible comparison cohorts and pre-treatment 
 
 **Identification.** Given the adopted controls, the mean untreated long difference over each horizon equals that for the eligible comparison units. Clean controls remain unaffected over that horizon and its anticipation window; establish support for each comparison. Save the horizon sample sizes and comparison populations.
 
+For each h, project y_(i,t+h)−y_(i,t−1) on the treatment onset ΔD_it=1 and calendar-time effects, using clean controls whose prior treatment effects have dissipated and for whom ΔD_(i,t+k)=0 throughout k=−H,…,h (for an absorbing treatment, use units untreated through t+h). In a regression on the larger sample, add the unclean-sample indicator and its interactions with the regressors and time effects to recover the projection on the clean sample (Jordà 2023, p. 627–628).
+
 **Run.** `method="lp_did"` → `StatsPAI` `statspai.did.lp_did.lp_did` (git:ddb3b45f2d3fc649ea794aa15f8989bb10f8e543).
 
 **Options.** Required: `entity`, `time`, `treatment`. Optional: `args`, `definitions`. Use the regression-based variance-weighted average of group effects or estimate the clean-control contrasts and form their equally weighted or user-weighted average through a compatible implementation; the present `lp_did` binding uses native weights (Jordà and Taylor 2024, p. 51).
@@ -477,6 +485,8 @@ For a panel LP, fit a separate equation at each horizon with individual and cale
 
 When N and T grow at the same rate (N/T→c, 0<c<∞), correct the incidental-parameter bias by the split-panel jackknife: divide the time dimension in half and compute 2β̂_full,h−(β̂_first,h+β̂_second,h)/2 for each horizon (Jordà and Taylor 2024, p. 11).
 
+With short T and persistent outcomes, consider the Arellano–Bond difference GMM estimator for dynamic panel projections with lagged outcomes among the regressors, or system GMM under its additional moment restrictions (Jordà 2023, p. 626).
+
 For a nonlinear response, specify the conditional mean μ_h(s,x;θ) and evaluate μ_h(s₀+δ,x;θ)−μ_h(s₀,x;θ) at the adopted baseline s₀, dose δ and conditioning set x. Least squares applies to polynomial and interaction models linear in their parameters (Jordà and Taylor 2024, p. 48–49).
 
 ### Identification (A4)
@@ -496,6 +506,10 @@ For nonlinear endogenous terms, impose E[z_t(y_(t+h)−μ_h(s_t,x_t;θ))]=0 on t
 ### Treatment persistence and multipliers (A3–A5)
 
 Choose among the response to an initial shock with subsequent interventions following their usual path, the effect of a one-off intervention fixing subsequent interventions at zero, and the multiplier giving the cumulative outcome response per cumulative unit of intervention. With persistent interventions alone the one-off effect removes subsequent treatments; with internal propagation alone the one-off response is the dynamic outcome response itself, and with feedback the multiplier measures the overall effect per intervention (Jordà and Taylor 2024, p. 12–13).
+
+With forward-looking agents, specify the anticipated treatment plan and the assignment of future interventions in a one-off experiment; for persistent interventions calculate the multiplier for the entire treatment plan (Jordà 2023, p. 621–623).
+
+With internal propagation and independently randomized interventions, regress the outcome at t+H on the lagged outcome and the interventions at t,…,t+H; read the response coefficients at horizons 0,…,H in reverse order of intervention dates (Jordà 2023, p. 620–621).
 
 For the multiplier, define W_t(h)=Σ_(j=0)^h w_(t+j) for w=y,s, and regress Y_t(h) on S_t(h), using the exogenous initial intervention itself or an external instrument z_t. With one instrument the coefficient is cov(Y_t(h),z_t)/cov(S_t(h),z_t) after partialling out controls; with several instruments use 2SLS (Jordà and Taylor 2024, p. 13–15).
 
@@ -518,6 +532,8 @@ With lag augmentation and serially uncorrelated scores, use White heteroskedasti
 For bootstrap inference on a lag-augmented LP, estimate the corresponding VAR (optionally correcting its finite-sample bias), center the LP t-ratio at the estimated VAR response, draw wild bootstrap samples from that VAR and re-estimate the LP coefficients and their White standard errors in every sample. Use the resulting studentized quantiles for percentile-t intervals (Jordà and Taylor 2024, p. 21–22).
 
 For feasible GLS, construct each horizon's moving-average error model from the first projection's residuals and later response coefficients; Bayesian LPs with time-varying parameters or a posterior distribution of the responses provide another estimator and inference procedure (Jordà and Taylor 2024, p. 30).
+
+For strictly stationary data, remove the estimated moving-average component from the dependent variable using the impact residuals and the response estimates at shorter horizons; use the resulting covariance matrix or a wild bootstrap applied to the scores (Jordà 2023, p. 613).
 
 For panel LPs with T→∞ and fixed N or N growing more slowly than T, use Driscoll–Kraay covariance, with lag setting appropriate to the time series (the xtscc default is floor(4(T/100)^(2/9))). For N→∞ with fixed T, cluster by individual to allow serial dependence and consider the wild cluster bootstrap in panels with short time series (Jordà and Taylor 2024, p. 49–50).
 
@@ -555,6 +571,8 @@ When contemporaneous policy and state variables jointly determine one another, s
 
 For a continuous state x, enter s−s₀, x−x₀ and their interaction (s−s₀)(x−x₀) in each projection (sample means provide convenient baselines), with exogenous variation in both variables used for causal decomposition. For dose δs and state deviation δx, the direct effect is β_h δs and the indirect contribution is θ_h δs δx; evaluate the state at each date for the time-varying responses (Jordà and Taylor 2024, p. 44–47).
 
+For a binary intervention s, regress the outcome on s, x−x̄ and s(x−x̄), where x̄ is the overall mean of x; with intercepts μ_jh and slopes γ_jh for the two groups, decompose their mean difference into μ_1h−μ_0h, (x̄₁−x̄)(γ_1h−γ_0h) and the composition effect (x̄₁−x̄₀)γ_0h, using x̄_j for the group means (Jordà 2023, p. 623–624).
+
 ### Diagnostic comparisons (A5–A6)
 
 In a persistent or short series, compare projections in levels and pure long differences and examine their finite-sample bias under persistence calibrated to the series (Jordà and Taylor 2024, p. 9–11).
@@ -570,6 +588,8 @@ After projecting the variables and instruments on the controls, examine correlat
 To assess the modesty of a proposed policy path calculate M=(β_r^c−β̂_r)′Ω_rr⁻¹(β_r^c−β̂_r) against its reference distribution; small distance supports the modest intervention interpretation, and save both original and modified paths and their covariance (Jordà and Taylor 2024, p. 40–41).
 
 For heterogeneous responses save overall and state-specific responses, multipliers and averages over the adopted horizons, together with the direct and indirect components evaluated at the specified state values (Jordà and Taylor 2024, p. 42–47).
+
+Compare the covariate means x̄₁ and x̄₀ of treated and control observations in each horizon sample and calculate the composition effect (x̄₁−x̄₀)γ_0h; random assignment with respect to x implies equality of the population means (Jordà 2023, p. 624).
 
 ## Synthetic control
 

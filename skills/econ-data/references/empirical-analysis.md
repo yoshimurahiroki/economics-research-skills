@@ -77,6 +77,10 @@ Classical regressor measurement error in simple regression attenuates the slope 
 
 Additive outcome measurement error uncorrelated with the regressors preserves the population regression slope and adds residual variation. Group- or treatment-dependent reporting errors can change that slope.
 
+### Measurement errors in predictions from unstructured data
+
+When a classifier extracts a smaller corpus for a subsequent causal estimating equation, systematic classification errors can create selection bias in that sample. Use labeled data to assess systematic prediction errors and the corresponding inclusion rates across space and time (Dell 2025, p. 19; Dell 2025, p. 22).
+
 ## BK-08 and MSU-S10 Value definitions, ranges and centers
 
 Check Y, N and U placement counts and denominators. Compare full-range wage plots with JPY 5 and JPY 20 bin widths. Use quantiles and a zoomed axis for the center while retaining the sample. Show exact frequencies for integer bunching in hours. Count zero income and compare positive incomes on original and log scales. Real income uses 2020 yen. Visit rates are visits per hour. When a 0–1 measure exceeds 1, examine source rows for mixing with percentages, denominator timing and multiple counting in the numerator.
@@ -214,6 +218,8 @@ The March 2024 source row for region 01 is missing. April's previous-month event
 
 A distributed lag estimates revenue responses to current and previous-month activity. Save the sum of the two coefficients and its interval using HAC covariance. Select lags from the economic response horizon. HAC handles dependent errors, while lagged revenue defines a dynamic specification.
 
+For dynamic treatment responses, use the [local projection procedure](../../econ-design/references/causal-models/did.md#local-projections) to choose the horizon specification, identification, covariance and diagnostic comparisons.
+
 In levels regressions, classify each trend as deterministic or stochastic. Use differences or a cointegrating relationship as the economic model requires; HAC estimates covariance under the applicable moment and dependence assumptions.
 
 ## BK-32 Forecasts at the release date
@@ -221,3 +227,117 @@ In levels regressions, classify each trend as deterministic or stochastic. Use d
 Use initial month-end sales and revisions issued two months later to construct the latest vintage available at each forecast origin. Use known calendars for future holidays, and treat future activity indices as separate forecasts or scenarios. Evaluate against revised sales. Train with the vintages released by each origin.
 
 Compare the latest observation and the same month last year with trend specifications, seasonal AR and horizon-specific direct regressions. Use 24-month rolling and full-history expanding windows. Iterated AR uses one-step predictions as inputs for later steps. Direct regressions align training pairs for each horizon h. Compare window lengths within training when structural change is observed. Publish forecast origin and horizon, target month and information date. Save evaluation values and prediction intervals, and record RMSE and its difference from the same-month-last-year forecast over the same months.
+
+For structural change and changes in forecasting performance, use the [forecasting procedures under instability](#forecasting-in-the-presence-of-instabilities) (Rossi 2021, p. 1150–1179).
+
+## Forecasting in the presence of instabilities
+
+### Predictive ability in the presence of instabilities
+
+Examine changes in forecast loss arising from changes in the conditional mean, the variance of predictors or shocks, or model misspecification; classify changes in forecasting performance as smooth and continuous, abrupt, or recurrent (Rossi 2021, p. 1147–1150).
+
+To assess the rationality of a forecast, examine its absolute performance; to choose among models, investigate relative performance against a benchmark. For distributional forecasts evaluate the entire predictive density (Rossi 2021, p. 1150–1151).
+
+Use the historical mean for the equity premium, the random walk for exchange rates and an autoregression where appropriate among the benchmark forecasts (Rossi 2021, p. 1152–1156).
+
+For absolute performance under instability, regress the forecast error on a constant and the forecast within successive windows of size m centered at t from R+m/2 through T−m/2, where R is the end of the first estimation sample and T is the end of the evaluation sample, and compute W(t,m), the F value for the restriction that both coefficients equal zero; use its supremum and the Rossi–Sekhposyan fluctuation rationality critical values. Examine predictability from other variables known at the forecast origin and serial correlation in the errors in the same fashion; plot W(t,m) with its critical value and mark the date of the maximum and periods of departures from rationality (Rossi 2021, p. 1151, 1182).
+
+For small and continuous changes in relative performance, regress the loss differential on a constant within each of the same centered windows of m forecasts; take the supremum of the absolute t ratio F(t,m), computed with HAC covariance and the Giacomini–Rossi fluctuation critical values. Plot the signed statistic with its two critical lines and record which forecast has smaller loss in each period, stating the sign convention (Rossi 2021, p. 1153–1155, 1182).
+
+For large discrete reversals use the one-time reversal test: trim 15 percent at each end of the evaluation sample, regress loss differences on an intercept and an indicator for the subsample after each candidate date, and calculate the F value for the restriction that both coefficients equal zero, using HAC covariance. Compare its maximum to the Giacomini–Rossi critical value and record the maximizing date; apply the same procedure in applications with multiple reversals (Rossi 2021, p. 1153–1156, 1182).
+
+Plot the sequence of squared forecast errors and the local average loss differential against the benchmark to locate pockets of predictability and periods of forecast breakdown (Rossi 2021, p. 1142–1147, 1153–1155).
+
+For in-sample predictive ability apply a Granger causality test; with nonlinear or time-varying coefficients use Rossi’s procedure testing coefficient stability and zero predictive coefficients jointly (βₜ=β=0), and with constant linear coefficients test β=0. For the performance of actual forecasts use the out-of-sample comparisons (Rossi 2021, p. 1156, 1162, 1180).
+
+Choose population predictive ability at true or pseudo-true parameters when investigating which economic model is correct; for a forecaster choosing among estimated models with available data, choose finite-sample predictive ability. Population tests account for parameter estimation error and the appropriate real-time-vintage variance correction; finite-sample tests evaluate the losses at estimated parameters directly, using the variance of those losses (Rossi 2021, p. 1156–1157).
+
+For finite-sample fluctuation and reversal tests establish the regularity conditions for the loss differential; the differential of squared out-of-sample errors must be stationary with respect to unit roots (Rossi 2021, p. 1157).
+
+Calculate the surprise loss as the difference between out-of-sample squared forecast errors and the associated in-sample mean squared residual; apply the Giacomini–Rossi forecast breakdown test of zero surprise loss and record episodes of unusually large degradation (Rossi 2021, p. 1162).
+
+
+### Estimation under structural change
+
+Choose methods by expected out-of-sample squared forecast error, balancing squared bias and estimation variance; consider explicit models of instabilities and methods that exploit additional dimensions of information, alongside models selected by in-sample fit (Rossi 2021, p. 1157–1159).
+
+For a large break with a known date use observations since the break with equal weights in the stable regime; the optimal-weight derivation uses strictly exogenous regressors, independent errors and a one-period-ahead forecast (Rossi 2021, p. 1159–1160).
+
+For a large break whose date must be estimated estimate the last break and consider estimation since that date or intercept correction, adding the latest available h-step forecast error to the h-step forecast. For a series already expressed in differences consider double differencing; a stable post-break estimation sample can reduce the variance of the correction (Rossi 2021, p. 1160).
+
+With few post-break observations or imprecisely estimated break dates weigh the reduction in estimation variance from using observations before the break against the bias they introduce. Choose the optimal window analytically under the one-step independent-error exogenous-regressor conditions, by pseudo-out-of-sample cross-validation near the end of the sample, or by averaging forecasts from different windows (Rossi 2021, p. 1160).
+
+For small continuous changes in coefficients give progressively less weight to older observations, or use weights based on regime similarity for recurrent regimes. Under the one-step exogenous-regressor independent-error conditions use exponentially weighted moving averages; compare flat, exponential, triangular and Epanechnikov kernels and choose the bandwidth by forecast MSFE in cross-validation (Rossi 2021, p. 1160–1161).
+
+For general predictive regressions with weak dependence, lagged dependent variables and multiple-step horizons, select the flat-kernel rolling window by minimizing approximate conditional MSFE for smoothly changing coefficients; combining rolling and recursive parameter estimates is another candidate. Use end-of-sample cross-validation for small instabilities near the end of the sample (Rossi 2021, p. 1161).
+
+For multi-step forecasts under location shifts give particular consideration to direct horizon-specific estimation, which can be more robust to those shifts than iterating a one-step forecast; compare using procedures derived for multi-step forecasts (Rossi 2021, p. 1161).
+
+For an in-sample model fit approach estimate a threshold regression for a transition variable crossing a cutoff, a logistic smooth transition for gradual regime changes, a Markov switching model for random regime changes, or deterministic or stochastic time-varying coefficients. Fit by likelihood or Bayesian methods and evaluate predictive ability out of sample (Rossi 2021, p. 1161–1162).
+
+When past structural breaks provide information about future breaks, estimate a stochastic break process and integrate over the number, timing and size of future breaks in making forecasts (Rossi 2021, p. 1162–1163).
+
+
+### Forecasting with many predictors
+
+As the number of predictors grows, weigh the gains from additional information against estimation variance and the feasibility of estimating the coefficients (a VAR with N variables and p lags has N²p lag coefficients). Choose among aggregation before forecasting, aggregation in estimation, and aggregation of forecasts (Rossi 2021, p. 1163–1164).
+
+To aggregate first, extract a small number of principal components, using Bai–Ng information criteria for the number of factors that approximate the variance of the predictors; orthogonalize predictors where appropriate (Rossi 2021, p. 1164).
+
+To target predictive ability directly, select predictive regressors by repeated tests in small dimensions, controlling the family-wise probability of erroneous discovery, or screen predictors by individual predictive tests before extracting targeted factors; factors extracted for their correlation with the target are another candidate (Rossi 2021, p. 1165–1166).
+
+For supervised factor selection use AIC or BIC when the dataset has a factor structure; generalized cross-validation and Mallows criteria are candidates for general predictor structures and in the presence of breaks (Rossi 2021, p. 1166).
+
+Choose shrinkage to balance squared bias and estimation variance: ridge shrinks continuously, lasso sets some coefficients to zero, and elastic net combines the two penalties. Compare weighted principal components, Landweber and Friedman shrinkage, and partial least squares among candidates evaluated by predictive MSFE (Rossi 2021, p. 1165–1167).
+
+In a large Bayesian VAR use priors to shrink the proliferating parameters; in the Gaussian linear regression with independent errors, Gaussian priors correspond to ridge and Laplace priors to the lasso posterior mode, with a combination of the two penalties corresponding to elastic net (Rossi 2021, p. 1167).
+
+Compare sparse factors for short horizons with traditional unsupervised factors for longer horizons; the use of all predictors can help in the presence of structural change, while sparse forecasting requires coefficients that adapt rapidly (Rossi 2021, p. 1167).
+
+Reestimate the component forecasts at each origin and compare combinations with nonnegative weights summing to one, such as equal weights, trimming, inverse past MSFE, posterior model probabilities, Mallows or cross-validation weights, and probabilities of beating the benchmark. Evaluate combinations of single-predictor forecasts and Bayesian shrinkage among candidates, comparing by target and horizon (Rossi 2021, p. 1168, 1180–1181).
+
+For complete subset regressions average all forecasts with a given number of predictors and choose that number to balance bias and variance; random compression followed by Bayesian model averaging and selection with zero-or-one model weights are alternative candidates (Rossi 2021, p. 1168–1169).
+
+Use surveys of professional forecasters where available for the target and country, combining across forecasters and allowing the survey forecast to enter the model-based combination (Rossi 2021, p. 1169).
+
+For discrete changes in forecast combination weights use latent regime switching; use random-walk weights for smooth variation, forgetting factors for gradual or swift changes, or clusters that select past forecast errors in conditions similar to current conditions (Rossi 2021, p. 1169).
+
+For mixed frequencies compare aggregation at the lowest common frequency with MIDAS for high-frequency regressors, smooth-transition MIDAS for nonlinear changes, Bayesian mixed-frequency regression with stochastic volatility for nowcasting, and joint state-space modeling by Kalman filtering (Rossi 2021, p. 1169–1170).
+
+Combine forecasts across window lengths from an admissible minimum to maximum when window length must be estimated, using equal weights or inverse past MSFE weights (Rossi 2021, p. 1170).
+
+For repeated predictor tests control the probability of at least one false discovery, for example by Bonferroni adjustment; for searches over many models on the same evaluation sample use White’s reality check or Hansen’s superior predictive ability bootstrap against the benchmark, repeating the full search in the bootstrap. Use the Hansen–Lunde–Nason model confidence set to identify the set of best forecasting models (Rossi 2021, p. 1166, 1170–1171).
+
+
+### Evaluation of predictive densities
+
+Display predictive intervals across origins for a fixed horizon, or a fan chart across horizons from a fixed origin; a parametric or survey density describes the entire conditional distribution (Rossi 2021, p. 1171).
+
+For symmetric unimodal densities use central percentile intervals; for asymmetric or multimodal distributions consider best critical regions minimizing length at a given coverage probability, and censored densities where tail probabilities are unavailable (Rossi 2021, p. 1172).
+
+For calibration of the whole density calculate probability integral transforms (PITs), assess their iid uniform distribution and serial correlation, and mark dates of instability; use the Berkowitz likelihood ratio or, for selected moments of interest, Knüppel’s GMM raw-moment tests. Account for parameter estimation error with the Corradi–Swanson expanding-window or Rossi–Sekhposyan fixed-window procedure, and use Rossi–Sekhposyan’s κP test in the presence of instability (Rossi 2021, p. 1172–1173).
+
+To evaluate the relative performance of predictive densities under instability, substitute differences of CRPS, negative log density or quantile scores for differences in squared forecast errors in the fluctuation test for gradual changes or the one-time reversal test for discrete changes, using their respective critical values. Save each density score series, the local statistic and its critical lines, and the dates at which the ranking changes (Rossi 2021, p. 1173–1174, 1181).
+
+
+### Estimation and pooling of predictive densities
+
+For [linear density pooling](../../econ-design/references/causal-models/native.md#frequentist-averaging-and-forecast-combinations) use nonnegative weights summing to one; compare the equal-weight pool, among the best performers for macroeconomic densities, trimmed pools, recursive log-score weights, Bayesian posterior probabilities, copula-based and PIT calibration weights. For misspecified components choose KLIC weights minimizing divergence from the true density; assess the sensitivity of log-score weights to tail events and consider a transformed linear opinion pool to preserve features of the component densities (Rossi 2021, p. 1174–1175, 1181).
+
+When density combination weights vary over time, use multivariate learning from earlier predictive performance, dynamic prediction pools with latent evolving weights, or Markov-switching weights for discrete changes (Rossi 2021, p. 1175).
+
+For density nowcasts with mixed-frequency releases, combine predictive densities from models allowing time-varying forecast error dispersion and model incompleteness, particularly early in the period when observations are scarce; choose weights also for the economic decision at hand, such as portfolio choice (Rossi 2021, p. 1176).
+
+Pool individual survey densities and measure aggregate forecast dispersion from the pooled density, with disagreement measured by dispersion of individual point forecasts; transform fixed-event densities into fixed-horizon densities when constant horizons are needed for policy. Entropy tilting can impose constraints from point forecasts (Rossi 2021, p. 1176).
+
+At each forecast origin estimate the conditional predictive density using information then available; for Gaussian errors use N(βₜ′xₜ, σ²ₜ,h) with horizon-specific time-varying forecast error variance. Compare stochastic volatility VAR and GARCH specifications when changing forecast error variance affects calibration (Rossi 2021, p. 1177, 1181).
+
+For large time-varying VARs control the number of distributional parameters by forecast combinations or Bayesian shrinkage; compare a common volatility factor, triangular covariance with individual random-walk volatilities, time-varying mean and volatility with constant autoregressive coefficients, and forgetting factors (Rossi 2021, p. 1177–1178).
+
+In large time-varying regressions choose predictors at each date by dynamic variable selection, using variational or graphical methods to reduce computation; in small VARs use shrinkage priors and indicators for constant or time-varying coefficients. Compare the Minnesota prior and automatic adaptive variable-selection priors under changing volatility (Rossi 2021, p. 1178).
+
+Construct intervals from a rolling history of errors using historical MSFE when forecast error variance is constant in that window; for changing forecast error variance model multiple-horizon forecast error volatilities, updating as each previous-quarter error becomes available (Rossi 2021, p. 1178).
+
+Estimate quantile autoregressions with coefficients specific to the quantile and lagged predictors, selecting factors or lasso predictors for high-dimensional tails and long horizons. Obtain predictive densities by smoothing across quantiles or modeling tail densities directly (Rossi 2021, p. 1178–1179).
+
+Show the dispersion arising from data revisions with intervals, quantiles or density curves as well as forecast error dispersion; for a Gaussian predictive density record the mean and standard deviation and the 95 percent interval as mean ±1.96 standard deviations (Rossi 2021, p. 1179).

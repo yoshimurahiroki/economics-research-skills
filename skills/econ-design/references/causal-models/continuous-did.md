@@ -1,5 +1,7 @@
 ## Fixed-dose continuous DID
 
+For an event-study regression with effects proportional to the magnitude of the shock, multiply each event-time dummy by that magnitude; when adoption dates are correlated with pre-existing trends, specify event-date-by-calendar-year effects to isolate variation in intensity, and in mover designs use the destination-minus-origin intensity (Miller 2023, p. 222–223).
+
 Use when every unit keeps a fixed dose and adoption is common or staggered. Choose ATT(d) for level effects under parallel trends; ACRT(d) requires strong parallel trends. In stage 4 keep the fixed dose column (constant even before adoption) and the realized treatment path as two columns. A dose column (2, 2, 2) with a separate adoption cohort is eligible for fixed-dose analysis when the other conditions hold; a realized changing dose (0, 2, 1) calls for an explicitly defined path contrast via [did_multiplegt_dyn](did.md#did_multiplegt_dyn). Binary absorbing adoption targets cohort-time ATT via [staggered_did](did.md#staggered_did). Roth et al. (2023), pp. 2223, 2228, describes extensions to multi-valued and continuous treatment; the dedicated source below defines ATT(d) and ACRT(d).
 
 - `continuous_did` calls the authors' `contdid::cont_did()` 0.1.2 through the existing official R execution path.

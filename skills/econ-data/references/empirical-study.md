@@ -20,6 +20,74 @@ For level forecasts, exponentiate the log prediction and multiply by the mean of
 
 Classify using the probability that `placed=1`. With false-positive cost 1 and false-negative cost 3, the calibrated-probability threshold is 0.25. Compare the cost of candidate thresholds in validation and fix the cheapest threshold before final evaluation. With four consultation slots, choose the largest positive expected cost reductions. Compare the majority class, logit, logit balanced within training, 3- and 5-nearest neighbors and classification trees of depth 2 and 4. Use the original event rate for final evaluation and save ROC, calibration, sensitivity, specificity and precision. Recompute precision for the event rate at deployment. For the three wage categories, calculate one-vs-rest sensitivity, specificity and precision and save both class-equal and frequency-weighted measures. Use equal class weights to assess the intake burden of minority classes.
 
+### Prediction from unstructured data
+
+Specify the structured information to be imputed and its unit of observation (e.g., a document, a token, a pair of texts or a region of an image). Use classification for discrete outcomes and regression for continuous values, with an output layer suited to the task (Dell 2025, p. 8).
+
+Use embeddings for open-ended class sets, when new classes are to be added at deployment with the fitted model, or when the number of classes makes estimating a classifier computationally intractable. For a modest number of specified classes, a customized classifier is suited to substantial domain shift from the pretraining corpus or fine-grained definitions; try off-the-shelf generative AI for straightforward tasks close to the pretraining domain and train a classifier when its validation error exceeds the required level (Dell 2025, p. 7).
+
+Use transfer learning: initialize from a pretrained language or vision model and fine-tune on labeled examples from the target domain. Fine-tuning often takes a few hundred to a few thousand examples; training a deep network from scratch requires massive amounts of data and compute (Dell 2025, p. 10).
+
+Learn representations from annotated examples when noisy or complex unstructured data call for contextual and nonlinear combinations of features (Dell 2025, p. 12).
+
+Use transformers for natural language processing: tokens enter in parallel, with attention spanning the sequence (Dell 2025, p. 14; Dell 2025, p. 15). Select a generative decoder with causal attention for autoregressive generation, a bidirectional masked encoder for representations formed from the entire input text, or an encoder-decoder for tasks combining the two (Dell 2025, p. 16).
+
+Self-attention scales quadratically with input length; check whether chunks of text or the first 512 tokens retain the information needed for the task. Consider sparse attention for longer context windows (Dell 2025, p. 15).
+
+With a BERT-like encoder, attach a classifier to the final-layer `<cls>` representation for sequence classification, or to each token representation for token classification. Join two texts with `<sep>` to classify their relationship using `<cls>`; for span extraction, predict start and end positions (Dell 2025, p. 16).
+
+Start vision tasks with a lightweight convolutional neural network (CNN); examine a larger CNN or vision transformer when the small model misses the predictive accuracy sought (Dell 2025, p. 16).
+
+Use supervised learning to extract characteristics defined by labels, and consider continued self-supervised pretraining on the target corpus (e.g., prediction of masked tokens) for substantial domain shift. Use unsupervised clustering of embeddings for exploration of empirical regularities (Dell 2025, p. 18).
+
+#### Ground truth and evaluation samples
+
+Draw a random labeled test sample representative of the unlabeled population; severe class imbalance, such as one positive in ten thousand documents, can necessitate stratification. Save the partition IDs and check the support of the labeled sample across domains and rare classes in the target corpus (Dell 2025, p. 19).
+
+With comparable class sizes, use discriminative active learning to select examples that maximize errors in predicting labeled versus unlabeled membership; under severe imbalance, sampling at the decision boundary improves training and shifts the sample distribution. For representative evaluation or training under imbalance, stratify by embedding distance to class queries, giving every instance a positive sampling probability (keyword selection creates zero-probability strata) and drawing informative negative examples from the strata near queries (Dell 2025, p. 19).
+
+Exploit large existing or web-derived training datasets and tune further using a smaller set of hand-crafted target-domain labels to account for domain shift (Dell 2025, p. 20).
+
+For difficult labeling tasks, have at least two annotators independently label every example and resolve discrepancies by hand; for straightforward tasks have multiple annotators label a subset. Report their congruence, record the resolved discrepancies and publish the annotator instructions (Dell 2025, p. 20).
+
+Choose tasks with a clearly defined ground truth on which humans can agree. Assess whether the labels reflect subjective biases of annotators, whether complex distinctions have sufficient examples, and whether pretrained models introduce systematic bias in predictions (Dell 2025, p. 20).
+
+#### Training classifiers and tuning prompts
+
+Use a cloud server designed for deep learning for training and deployment when first learning the methods; compare the costs of dedicated GPUs for experienced researchers making extensive use of deep learning (Dell 2025, p. 18).
+
+Use binary classification for two classes, multiclass classification for mutually exclusive classes numbering more than two, and multi-label classification for multiple simultaneous positive labels. Attach the classifier to the final layer of the pretrained network and typically allow all parameters to update (Dell 2025, p. 22).
+
+Obtain sufficient labeled training examples from each class, with comparable counts across classes (Dell 2025, p. 23).
+
+For classification, compare multiclass hinge loss, with a margin of 1 between the correct-class score and each incorrect-class score, and cross-entropy loss computed from the one-hot label and softmax scores. Both typically perform comparably (Dell 2025, p. 23).
+
+When performance is unexpectedly poor, check the input format and transformations applied during training and the size of the optimizer's steps: very small learning rates stall updates and very large ones produce oscillating weights. Inspect these updates and example inputs and select the learning rate on validation data (Dell 2025, p. 18).
+
+Calculate the API cost of applying generative AI to the entire corpus before undertaking prompt tuning and model evaluation. Choose a customized classifier at the outset when reproducibility is imperative, when domain shift is substantial, or when fine-grained control is required; under confidential-data restrictions consider local training or an open-source foundation model with its hardware costs (Dell 2025, p. 26).
+
+Tune prompts on validation data and reserve test data for final evaluations; break lengthy instructions into a sequence of simple tasks and prompt the model for each. Record next-token sampling settings and model version, using a supported deterministic setting where required (Dell's GPT implementation used `top_p=0`) (Dell 2025, p. 24).
+
+Compare zero-shot prompts with demonstrations on validation data; use prefix prompts for autoregressive language models (Dell 2025, p. 25).
+
+Train separate binary classifiers where the number of topic definitions makes multiclass annotation difficult; the negative examples for each topic can contain positive examples for the other topics. Binary definitions also keep generative prompts simple (Dell 2025, p. 26).
+
+Start with a small set of labels, analyze errors for the types of text in need of training examples, label more of those examples and retrain as needed. Diverse topics and complex definitions require more examples; topics well represented in the pretraining corpus tend to require fewer (Dell 2025, p. 26).
+
+Compare a distilled language model with a larger language model in predictive performance and computation, selecting hyperparameters and the stopping checkpoint on validation data (Dell's examples use 82M-parameter DistilRoBERTa and 335M-parameter RoBERTa Large, learning rates 1e-6 or 1e-5, and batch size eight). Tabulate test-set F1 for each competing classifier and generative model with numbers of training, validation and test labels, and save the prompts used (Dell 2025, p. 27).
+
+Where generative AI produces very high-quality labels, train a lightweight classifier on these labels to economize on deployment costs. Compare F1 against hand-labeled test data and examine whether training on generated labels magnifies original prediction errors (Dell 2025, p. 28).
+
+#### Evaluation and model comparison
+
+Use F1 for binary classifiers, especially with class imbalance, and save precision = TP/(TP+FP), recall = TP/(TP+FN) and F1 = 2 × precision × recall/(precision+recall), on the scale zero to one. Use class-equal macro F1 for equal performance across classes, or frequency-weighted F1 or micro F1 (from pooled class counts of TP, FP and FN) when performance on frequent classes matters most (Dell 2025, p. 24).
+
+Save softmax outputs as class scores; their concentration depends on the regularization of the neural network. For decisions requiring statistical probabilities, assess calibration on representative labeled data (Dell 2025, p. 23).
+
+Evaluate generative-model classification on a representative test set, counting absent responses and departures from the specified output format as errors. Examine individual errors and assess whether prediction performance meets the research task's requirements before deployment (Dell 2025, p. 25).
+
+Share trained models, code and datasets when data privacy permits; provide model cards, dataset metadata and the applicable ethical framework for release to facilitate reuse and reproduction (Dell 2025, p. 21).
+
 ## Causal targets and comparison groups
 
 For the ATT in the adoption month, compare the change in hourly wages for districts adopting in month 5 with the change in `never-treated` districts observed in both months. To study the ATE across all districts, define the comparison for that population by varying adoption group composition and timing. For continuous treatment that expands loan capacity, compare zero with 10 slots and 10 with 20 slots, and compare untreated outcomes by dose. Map announcement, operation and exposure to the outcome measurement month. Adjust for pretreatment placement prospects when they affect both assignment and wages. A post-training interview is a mediator, and registration determined by training and employment history is a collider. Use pretreatment assignment and the wage outcome for the total effect. Use vacancy counts as a proxy when conditioning on the counts makes assignment exchangeable with potential outcomes.

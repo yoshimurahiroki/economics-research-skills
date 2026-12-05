@@ -38,6 +38,32 @@ June settlement determines eligibility, and observed quantity determines the ana
 
 [Reshaping and matching](../templates/intake/prepare.py) [Preserve observation states when reshaping](data-intake.md#carry-observation-states-through-reshaping)
 
+## Linkage with noisy records
+
+Encode records with a transformer and use cosine similarity search (e.g., FAISS) to retrieve nearest neighbors in the other dataset. Retain rankings, cosine scores and records below the match threshold as nonmatches, select matches for the adopted one-to-one, one-to-many or many-to-many join, and evaluate link accuracy on a hand-linked test set (Dell 2025, p. 36).
+
+For linkage across multiple noisy fields, concatenate field values with the separator token supported by the language model tokenizer; use a multilingual encoder to match records across languages in their original language (Dell 2025, p. 36).
+
+Compare target-trained linkage embeddings with off-the-shelf Sentence Transformer and OpenAI embeddings on the same task. Train contrastively on linked records with random negative pairs when labels consist of linked records alone, and use known hard negative pairs when available (Dell 2025, p. 37).
+
+For scanned records whose image crops have informative visual similarity, consider OCR-free vision embeddings alongside language embeddings. Where names have alternative spellings or OCR errors, combine visual and semantic similarity using aligned image and text encoders (e.g., CLIP) (Dell 2025, p. 37).
+
+For Levenshtein distance on OCR output, learn a homoglyph space contrastively from augmentations of digital fonts and use cosine distances between character representations in this space as character substitution costs (Dell 2025, p. 38).
+
+## Recognition and document layout
+
+Customize a sample-efficient OCR model (e.g., EffOCR) when commercial recognition error exceeds the tolerated error rate, errors in numbers are costly, new characters must enter the vocabulary, or the corpus is vast; use object detection to localize characters or words and contrastive training on augmented digital fonts to recognize the crops. Embed crops and retrieve neighbors in the index of rendered characters or words, adding new symbols to the index as needed after training (Dell 2025, p. 43).
+
+For handwriting recognition, use synthetic handwriting generators as a source of pretraining data, analogous to digital fonts for print (Dell 2025, p. 44).
+
+For object detection, use a regression head for the top-x, top-y, height and width of each box and a classification head for its object category; detect document layout before transcribing structured documents, and localize objects before counting them (Dell 2025, p. 44).
+
+Use an off-the-shelf layout detector when the target resembles its fine-tuning domain; customize the detector (e.g., with Layout Parser) on target labels for historical documents and other settings with substantial domain shift. Use object-level active learning to select objects for labeling with the greatest predictive uncertainty (Dell 2025, p. 44).
+
+Examine the predicted object locations and classes against labeled target documents by layout category (e.g., articles, headlines and table cells), and compare recovery with off-the-shelf models (Dell 2025, p. 44).
+
+Compare sample-efficient OCR by retrieval (e.g., EffOCR) with alternative OCR architectures (e.g., TrOCR, CRNN and SVTR) using identical small training splits; prefer inexpensive parallel recognition for large collections or low-resource languages under severe annotation and deployment constraints. Plot character error rates against training sample shares and measure inference time and cost for the candidate architectures (Dell 2025, p. 48).
+
 ## Aggregation, weights and samples
 
 - Sum sales across months in the target period. For region `01` in months 4–5 of 2024, save the two-month period and observation count. Annualize by multiplying by six in a separate series. Use the stock on the final day of month 5 to answer a question about vehicles operating at month-end. For the average stock, use observations in the period and time weights. Published April 2024 revenue was JPY 2,000.50 across two regions. Revenue in the second month was −JPY 75.25 in one region. For growth and the index, use region `01` alone, which published in both months, and normalize April's JPY 1,200.50 to 100.

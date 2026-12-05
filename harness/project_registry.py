@@ -344,7 +344,7 @@ def guides_for(analysis: dict, guides: list[dict]) -> list[dict]:
     named = set(analysis.get("guides") or [])
     clustered = bool((analysis.get("columns") or {}).get("cluster"))
     return [g for g in guides
-            if g["id"] in named or (method and method in (g.get("ers") or {}).get("runner_methods", []))
+            if g["id"] in named or (method and method in (g.get("ers") or {}).get("triggers", []))
             or (clustered and g.get("family") == "cluster_inference")]
 
 
@@ -446,6 +446,10 @@ def contract_problems(root: Path) -> list[str]:
         elif not (impl.get("runner") and impl.get("method")):
             problems.append(f"analysis {key}: implementation names runner and method, package and function, or registry")
         if a.get("role") != "descriptive":
+            covered = {m for g in guides for m in (g.get("ers") or {}).get("runner_methods", [])}
+            if impl.get("method") in covered and a.get("role") in ("main", "support") and not guides_for(a, guides):
+                problems.append(f"analysis {key}: name in guides the method guide whose procedure selects this design "
+                                "(project_registry.py guide FAMILY prints one; method_guides.py check lists them)")
             problems += _guide_problems(key, a, guides, root)
             if not a.get("basis"):
                 problems.append(f"analysis {key}: basis lists the model, theory or paper (with page) behind it")
@@ -530,7 +534,7 @@ def _fixed_sha(fixed: dict) -> str:
 
 def cmd_guide(root: Path, args) -> int:
     guides = [g for g in load_guides() if args.name in (g["id"], g.get("family"))
-              or args.name in (g.get("ers") or {}).get("runner_methods", [])]
+              or args.name in (g.get("ers") or {}).get("triggers", [])]
     if not guides:
         known = sorted({g.get("family") for g in load_guides()})
         raise RegistryError(f"no method guide for {args.name}; name a runner method, a guide id or a family ({', '.join(known)})")

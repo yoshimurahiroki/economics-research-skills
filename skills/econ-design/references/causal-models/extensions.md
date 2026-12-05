@@ -54,7 +54,7 @@ Use for the StatsPAI-based extensions: DiD and synthetic-control variants, media
 - ASCM also accepts `treated` as a list with a common treatment date.
 - Both require a complete balanced panel.
 - Classic SCM fixes `method="classic"` and passes the predictor list from `spec.regressors`. It forwards native `pre_periods`, `post_periods`, predictor-importance and optimizer settings for the adopted fit. At stage 6 request `args.loo`, `placebo_time`, `placebo_cutoff` or `placebo_units` for consequential diagnostics.
-- Native LOO removes donors with fitted weight at least 0.0005.
+- For leave-one-out analysis, omit each donor with positive weight in turn, using native LOO for weights of 0.0005 or more and separate fits excluding each donor with weight between zero and 0.0005. Compare pre-intervention fit and post-intervention effects and investigate donor-specific shocks when large changes in effects accompany little change in fit (Abadie 2021, p. 415–416).
 - The native fit reports its actual selected donor/time sample.
 - `scm_trajectory` and `scm_gap` consume its saved coordinates.
 
@@ -99,6 +99,14 @@ Sources: [LP-DiD implementation](https://github.com/brycewang-stanford/StatsPAI/
 - The saved influence function uses the retained input order, and the native output records targeting, nuisance ensemble weights and cross-fitting status.
 
 Sources: [mediation](https://github.com/brycewang-stanford/StatsPAI/blob/ddb3b45f2d3fc649ea794aa15f8989bb10f8e543/src/statspai/mediation/mediate.py), [meta-learners and their average score](https://github.com/brycewang-stanford/StatsPAI/blob/ddb3b45f2d3fc649ea794aa15f8989bb10f8e543/src/statspai/metalearners/metalearners.py), and [TMLE](https://github.com/brycewang-stanford/StatsPAI/blob/ddb3b45f2d3fc649ea794aa15f8989bb10f8e543/src/statspai/tmle/tmle.py).
+
+### Graphical identification and surrogates
+
+For a given causal graph construct the intervention graph by deleting arrows into X. Apply the three rules in their simple forms to derive an observable expression for the causal distribution: delete W from P(Y|do(X),Z,W) when Z blocks its paths to Y in the intervention graph, exchange do(X) for observed X when Z blocks the back-door paths from X to Y, and set P(Y|do(X))=P(Y) in the absence of a directed path from X to Y (Imbens 2020, p. 1141–1142).
+
+For front-door identification choose an accurately measured intermediate variable Z through which the entire effect of X on Y passes, with the X–Z back-door paths closed and X blocking the Z–Y back-door paths; substantiate the exclusion restriction, both confounding restrictions and the measurement of Z before adopting this design (Imbens 2020, p. 1143–1145). For discrete variables estimate P(Y=y|do(X=x))=Σ_z Σ_a P(Y=y|Z=z,X=a)P(X=a)P(Z=z|X=x) by fitting the two conditional distributions and averaging over the observed X distribution, on the requisite common support (Imbens 2020, p. 1142–1144).
+
+For surrogates observed in two samples, use the experimental sample containing treatment D, short-term outcomes S and baseline X, and the observational sample containing S, X and primary outcome Y; defend exclusion of direct treatment effects and absence of unobserved D–S and S–Y confounders and examine their testable implications when joint measurements are available (Imbens 2020, p. 1147–1148). Establish comparability of the outcome conditional mean E[Y|S,X] across samples and support of experimental (S,X) in the observational sample; fit that surrogate index in the observational sample and compare its experimental arm means with the adopted assignment weights, using potential-outcome inference with variation from both samples (joint influence functions or resampling and refitting at independent sampling units in each sample); save both sample rosters, fitted index, support, arm contrast and joint standard error (Imbens 2020, p. 1148).
 
 ### Decomposition and duration
 

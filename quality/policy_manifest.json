@@ -115,11 +115,11 @@
     },
     "resource:data-empirical": {
       "path": "skills/econ-data/references/empirical.md",
-      "sha256": "b9622ded8927e88536877bae9693964d2d2330cca4517fa656f5c29cb28e7903"
+      "sha256": "0e10f7345ad964d67f7bf07e2e48fbc13d1bb78ef755d4d2230da949b2cff9d3"
     },
     "resource:data-engine-selection": {
       "path": "skills/econ-data/references/implementation-engines.md",
-      "sha256": "c1bee00015f48424a4a8776deaf0a99e9ace9155bf75b7138f1bcf5ec14e75ce"
+      "sha256": "bbf8a60d988c7c709826df287fe993e61a9bd654d1a3f500fbd82164ad81397b"
     },
     "resource:data-estimate-template": {
       "path": "skills/econ-data/templates/estimate_ladder.py",
@@ -203,7 +203,7 @@
     },
     "resource:design-methods": {
       "path": "skills/econ-design/references/designs.md",
-      "sha256": "2216b41b04e0c41d691ff238ec036d8a2aec97bcdc3bca26bb9c057e267e96cd"
+      "sha256": "05068e28e49afe8cc1347b988ad2dc2c83a5d7ffd9ac497eea5adf6a2ae560e7"
     },
     "resource:design-modeling": {
       "path": "skills/econ-design/references/modeling.md",
@@ -255,7 +255,7 @@
     },
     "resource:empirical-analysis": {
       "path": "skills/econ-data/references/empirical-analysis.md",
-      "sha256": "8c4428084566f135deb438b860f28dee777c0c289bde13c00ad11424fef4dd27"
+      "sha256": "0aa2d92a626a55a9d29f6de5b0cce7bc2a6946dcb0eb482e0a2bda5b4248d2b3"
     },
     "resource:empirical-analysis-display": {
       "path": "skills/econ-data/templates/empirical-analysis-display.json",
@@ -275,11 +275,11 @@
     },
     "resource:empirical-preparation": {
       "path": "skills/econ-data/references/empirical-preparation.md",
-      "sha256": "fd74d16eb92d00b998c69b2f14194694f13fdc9f8b91ab2d8777603d290ed83d"
+      "sha256": "8caf46662aafad396d41d49725315779ac0d70c731a75ade991b7c313dcafbb8"
     },
     "resource:empirical-sources": {
       "path": "skills/econ-data/references/empirical-sources.md",
-      "sha256": "bba8950e22a335301dcc79e69af71ded48f8806e0a7c30d45ac249c5ff7ab44c"
+      "sha256": "bbe44ac238ed878594c52b6b7dce0a2253e43276e1cc477091b06cf3d58ad8db"
     },
     "resource:empirical-spatial-tool": {
       "path": "skills/econ-data/templates/empirical_spatial.py",
@@ -287,7 +287,7 @@
     },
     "resource:empirical-study": {
       "path": "skills/econ-data/references/empirical-study.md",
-      "sha256": "817f8f8273b1c8578dd014a32b8f6873878c4befcf8ab65feebb8390d2e7f675"
+      "sha256": "744a5fd84dbacb258907e5785bcc9d150c91d32bc35d6666cfb588ca20e7c91a"
     },
     "resource:empirical-study-display": {
       "path": "skills/econ-data/templates/empirical-study-display.json",
@@ -427,7 +427,7 @@
     },
     "resource:harness-method-guides": {
       "path": "harness/method_guides.py",
-      "sha256": "9298a0756123ee0bac94e075f120d63a73a28f7cc63e4e5e0c8dde52c0e05a02"
+      "sha256": "84451ba99a16a1ff3f0eb259c10469571780132bd8071e81bd5dcd0115fae936"
     },
     "resource:harness-slop-rule": {
       "path": "harness/slop_rule.py",
@@ -579,11 +579,11 @@
     },
     "resource:models-causal-basic": {
       "path": "skills/econ-design/references/causal-models/basic.md",
-      "sha256": "19b3dc44bf46cb42baef1f2138f4fd657174e7abb2a80e39b937df76ea37e36e"
+      "sha256": "b379c519ab0d9d0065fc9b0dbea639fe30e551dca29df7912b9b5d17044172e1"
     },
     "resource:models-causal-continuous-did": {
       "path": "skills/econ-design/references/causal-models/continuous-did.md",
-      "sha256": "64f379ea5536531957cff943a90d1e1069b4998903570166ada9e5dfba6c14d3"
+      "sha256": "427cd18c8ede92db0f4ad835c456fcba726a816a6da937ad787b33b52457418b"
     },
     "resource:models-causal-contract": {
       "path": "skills/econ-design/references/causal-models/contract.md",
@@ -595,15 +595,15 @@
     },
     "resource:models-causal-did-cards": {
       "path": "skills/econ-design/references/causal-models/did.md",
-      "sha256": "904ea7203164b9c4267e9b1d3874d1e133904d18d5c909e7fd03e5196877f8eb"
+      "sha256": "40ec4ef2df9cc6fb13f8ed588c669c4b332a77d794ff4530866ebe1364ca5c6e"
     },
     "resource:models-causal-extensions": {
       "path": "skills/econ-design/references/causal-models/extensions.md",
-      "sha256": "eb29bdfb2ccddedc3e7c5fa07892088efa88f6b873a4ccd7ec66692471f05a46"
+      "sha256": "8e99e634671f55848d2261175292e983a623ea96dfaade190b607c2623112d5c"
     },
     "resource:models-causal-heterogeneity": {
       "path": "skills/econ-design/references/causal-models/heterogeneity.md",
-      "sha256": "8e0ebf72ccb1ab0f2f1bd94e1a43fa76a158a03c0a20cb2933e4f8b108ece86b"
+      "sha256": "5aee61da7e33ee387430a8359b7e9dedcae2c09d7646c7e8cdf8143a1bc25ccf"
     },
     "resource:models-causal-implementation": {
       "path": "skills/econ-design/references/causal-models/implementation.md",
@@ -611,15 +611,15 @@
     },
     "resource:models-causal-inference": {
       "path": "skills/econ-design/references/causal-models/inference.md",
-      "sha256": "e8977775a01418c8d56c02ffc0abb55e5788e0c4add1cd68647318497f6798a0"
+      "sha256": "96784cfbcec58580162899dbafde0b906fb3ed793dd0b9f1faa0966cb8b74d41"
     },
     "resource:models-causal-ml-cards": {
       "path": "skills/econ-design/references/causal-models/ml-heterogeneity.md",
-      "sha256": "f2abb0782f2bc82a636203a2b09eabc740849b97b8bc34bad95b6460921b27f8"
+      "sha256": "6b83b25e5194a52de8af1952355fb0906efa85d054c55a025e7064dd4b5ca75b"
     },
     "resource:models-causal-native": {
       "path": "skills/econ-design/references/causal-models/native.md",
-      "sha256": "b982ca1da12a7c7d20fc3c8fb5fd7f77872a6f8c2c88a42a2868506348427dce"
+      "sha256": "474a654004e7941c169608480c51bba4bb77bc8975d4129f27eaf72699ff2392"
     },
     "resource:models-causal-networks": {
       "path": "skills/econ-design/references/causal-models/networks.md",
@@ -627,7 +627,7 @@
     },
     "resource:models-causal-outcomes": {
       "path": "skills/econ-design/references/causal-models/outcomes.md",
-      "sha256": "59169053fbb4ab097058015d5d52f8e9aaa04f0712739ffbd29aef651c238937"
+      "sha256": "dc7e9e46111925fd7ae155be8e684a79d582397e575bda4f79a8a5cadfd8f60b"
     },
     "resource:models-causal-outcomes-cards": {
       "path": "skills/econ-design/references/causal-models/outcomes-bounds-sensitivity.md",
@@ -635,7 +635,7 @@
     },
     "resource:models-causal-policy": {
       "path": "skills/econ-design/references/causal-models/policy.md",
-      "sha256": "abb2cfb11e213c5f3aea26e0f8989cfd6962033dee574c3073c8a913e86a238f"
+      "sha256": "ab5cd763adce61e35c3bb778f1477fda1c1b88cae5609a4ad4d62e35f9dc209f"
     },
     "resource:models-causal-r-calls": {
       "path": "skills/econ-design/references/causal-models/r-calls.md",
@@ -643,11 +643,11 @@
     },
     "resource:models-causal-randomization": {
       "path": "skills/econ-design/references/causal-models/randomization.md",
-      "sha256": "afc29e9a3af9e23cb4016ecdff7d336db0023204c80329b4a296492ca041eeaa"
+      "sha256": "d64f6be2761480190093cc01782a95ac091f75f454e683bfffa88cf6eb4e8cea"
     },
     "resource:models-causal-rdiv-cards": {
       "path": "skills/econ-design/references/causal-models/rd-iv-experiments.md",
-      "sha256": "1b55fb309804d1b45978579ecadb9ebde3846297fac8d29a9d38908f7a305b95"
+      "sha256": "f9f1309b261fbab108262c9f1383e323608d13cb7fc9e9ad7d66205ebb9b4fad"
     },
     "resource:models-causal-regression-cards": {
       "path": "skills/econ-design/references/causal-models/regression-engines.md",

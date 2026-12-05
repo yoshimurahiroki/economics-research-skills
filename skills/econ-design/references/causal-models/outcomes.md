@@ -128,3 +128,9 @@ Four estimators for outcomes that need their own model: outcomes observed in a s
 **Interface support.** Use kink cases with unweighted observations and the native bootstrap summary. The runner rejects `notch=true`. Sampling weights, cluster resampling and confidence intervals require another implementation.
 
 **Source.** `bunching` 0.8.6 ([bunchit](https://github.com/cran/bunching/blob/8869c136e3b1d3075a117c4d422efa9cf5c2ef16/R/bunchit.R), [fit](https://github.com/cran/bunching/blob/8869c136e3b1d3075a117c4d422efa9cf5c2ef16/R/fit_bunching.R), [bootstrap](https://github.com/cran/bunching/blob/8869c136e3b1d3075a117c4d422efa9cf5c2ef16/R/do_bootstrap.R)).
+
+For nonlinear contracts draw and save the mapping from total expenditure to out-of-pocket costs for standard contracts and the variants used in the analysis, marking the kinks and corresponding marginal prices (Mahoney 2022, p. 215).
+
+Plot excess mass at the kink by year, marking each year’s kink and the location of bunching; use movement of bunching with the kink as evidence of a response to the incentive (Mahoney 2022, p. 216).
+
+Compare bunching in expenditure before the end of the contract year with bunching at year’s end, retaining the relative magnitudes; use the timing of the response to guide the specification of forward-looking behavior (Mahoney 2022, p. 216).

@@ -228,7 +228,7 @@ class ContractTest(unittest.TestCase):
              "steps": [{"id": "S1", "decision": "Comparison group", "criterion": "c", "page": "p. 1"},
                        {"id": "S2", "decision": "Optional", "page": "p. 2", "required": False}],
              "diagnostics": [{"id": "D1", "what": "Pre-period estimates", "criterion": "c", "page": "p. 3"}],
-             "inference": [], "ers": {"runner_methods": ["staggered_did"]}},
+             "inference": [], "ers": {"triggers": ["staggered_did"], "runner_methods": ["staggered_did", "ols_r"]}},
             {"id": "guide-cluster", "family": "cluster_inference", "steps": [{"id": "S1", "decision": "Level", "page": "p. 4"}]}]}))
         problems = "\n".join(self.write(self.analysis))
         self.assertIn("guide guide-did S1 (p. 1): record the decision for 'Comparison group'", problems)
@@ -239,6 +239,10 @@ class ContractTest(unittest.TestCase):
         self.assertEqual(self.write(dict(self.analysis, guide_steps=steps)), [])
         clustered = dict(self.analysis, guide_steps=steps, columns=dict(self.analysis["columns"], cluster="state"))
         self.assertIn("guide guide-cluster S1", "\n".join(self.write(clustered)))
+        other = dict(self.analysis, id="S1", role="support", implementation={"runner": "r", "method": "ols_r"})
+        self.assertIn("analysis S1: name in guides", "\n".join(self.write(dict(self.analysis, guide_steps=steps), other)))
+        uncovered = dict(other, implementation={"runner": "r", "method": "cost_benefit"})
+        self.assertNotIn("analysis S1: name in guides", "\n".join(self.write(dict(self.analysis, guide_steps=steps), uncovered)))
         rc, out, _ = run(self.root, "guide", "staggered_did")
         self.assertEqual(rc, 0)
         self.assertIn("S1\tComparison group", out)

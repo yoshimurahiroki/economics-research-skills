@@ -126,3 +126,61 @@ Use to learn and evaluate a treatment-assignment rule: policy value on an indepe
 - StatsPAI OPE evaluates declared actions with observed rewards and supplied nuisance arrays.
 
 Sources: policytree 1.2.5 [tree search](https://github.com/grf-labs/policytree/blob/b543f0fa35dcb4cbe97e28d102b20523e2fcedaf/r-package/policytree/R/policy_tree.R), [multi-arm scores](https://github.com/grf-labs/policytree/blob/b543f0fa35dcb4cbe97e28d102b20523e2fcedaf/r-package/policytree/R/multi_arm_causal_forest-scores.R) and [binary scores](https://github.com/grf-labs/policytree/blob/b543f0fa35dcb4cbe97e28d102b20523e2fcedaf/r-package/policytree/R/causal_forest-scores.R); GRF 2.6.1 [causal forest](https://github.com/grf-labs/grf/blob/5bee99b51471f76cb2d63acbc8a9b0ffec408ba0/r-package/grf/R/causal_forest.R) and [multi-arm forest](https://github.com/grf-labs/grf/blob/5bee99b51471f76cb2d63acbc8a9b0ffec408ba0/r-package/grf/R/multi_arm_causal_forest.R); EconML 0.17.0 [DRPolicyTree](https://github.com/py-why/EconML/blob/f0fc2e7d39d20e1a9d9201233fb7945e88cab0cc/econml/policy/_drlearner.py) and [PolicyTree](https://github.com/py-why/EconML/blob/f0fc2e7d39d20e1a9d9201233fb7945e88cab0cc/econml/policy/_forest/_tree.py); StatsPAI 1.43.1 [targeting](https://github.com/brycewang-stanford/StatsPAI/blob/ddb3b45f2d3fc649ea794aa15f8989bb10f8e543/src/statspai/policy_learning/targeting.py) and [OPE](https://github.com/brycewang-stanford/StatsPAI/blob/ddb3b45f2d3fc649ea794aa15f8989bb10f8e543/src/statspai/policy_learning/ope.py); DoubleML 0.11.4 [IRM score and policy entry](https://github.com/DoubleML/doubleml-for-py/blob/96e32c9517812a8b8875dd74956704d7998f6510/doubleml/irm/irm.py) and [binary policy classification](https://github.com/DoubleML/doubleml-for-py/blob/96e32c9517812a8b8875dd74956704d7998f6510/doubleml/utils/policytree.py).
+
+## Combining randomized controlled trials with structural modeling
+
+### Choosing the estimation and holdout samples (A4, E4)
+
+Have a model in mind when deciding whether to use the treatment group or the control group as a holdout sample: determine which parameters can be identified with the data from each group alone. Use both groups when the treatment variation is needed to identify the parameters or when the gains in precision warrant using all the data; parameters governing a direct effect of participation on utility require observations from the treatment group when the treatment changes participation opportunities (Todd and Wolpin 2023, p. 45–46, 53–54).
+
+When the members of the treatment group who are eligible for a program sometimes choose to forgo participation, use their choices to identify the utility cost (stigma) of participation, accounting for errors in classifying eligibility. Hold out the control group for validation when the treatment group identifies the model; use the same stigma parameter in evaluating alternative designs of the program (Todd and Wolpin 2023, p. 53–54).
+
+Where the wage offer function requires a shifter of preferences that leaves wages unchanged, random assignment to a program affecting preferences or the payoff to work provides that variation using both groups. Where the program affects wages through general equilibrium, specify the wage response and obtain identification from other restrictions or variation (Todd and Wolpin 2023, p. 54).
+
+Base estimation on both experimental groups when the researcher is willing to commit to an initial model specification with a fixed initial specification or little data mining. When using a holdout sample, conduct all model development and specification search on the estimation sample before examining the fit to the withheld group (Todd and Wolpin 2023, p. 54, 81).
+
+Choose the size of the holdout sample taking account of the loss of information for estimation and the incentive to modify specifications to obtain particular results; in the numerical example with two equally sized arms and identification from one arm, holding out one entire group (50 percent) minimized the policy maker's expected loss (Todd and Wolpin 2023, p. 55).
+
+For a program with several components, specify how each component enters the decision problem and use the model to assess changes in the components of the program. Where the program alters the parameters of the utility or other behavioral equations directly, use both treatment and control observations to identify the changes in parameters (Todd and Wolpin 2023, p. 60, 68–70).
+
+### Ex ante evaluation by matching (A4–A5, E4–E5)
+
+For nonexperimental comparisons of program participants and nonparticipants, use data from the same sources, individuals residing in the same local labor markets, and a rich set of variables relevant to the participation decision (Todd and Wolpin 2023, p. 47–48).
+
+For the ex ante evaluation of a hypothetical program, use a matching estimator when the program's budget constraint can be written in the form of the existing budget constraint, wage offers are observed, preferences are invariant, and the unobserved preference shifter is statistically independent of observables. Where the program changes the form of the budget constraint, as with benefit reduction rates applying to earnings or endogenous fertility that changes the benefit entitlement, specify a parametric model of the decision problem (Todd and Wolpin 2023, p. 48–52).
+
+For a work decision with income y, wage offer w and household characteristics n, a benefit b(y,n) payable out of work shifts the baseline budget parameters to y+b(y,n) and w−b(y,n); match on these parameters and on the characteristics that directly affect preferences in the absence of the program. Average the matched conditional employment probabilities at the transformed covariates less the observed employment indicators over observations with both original and transformed covariates in the support; record the size of that sample and assess whether there are enough observations for credible matching (Todd and Wolpin 2023, p. 49–50).
+
+### Parametric models of work and wage offers (A4–A5, E4–E5)
+
+When the data on wage offers consist of accepted wages, specify the wage offer function and the joint distribution of the wage and preference shocks. Form the likelihood from the joint probability or density of working and the accepted wage for workers and the probability of the nonwork choice for the remainder; obtain the latter probability from the joint shock distribution; the distributional assumption matters for ex ante prediction (Todd and Wolpin 2023, p. 50–51).
+
+In the normal model with correlated wage and preference shocks, use the accepted wage observations and the work choices to identify the wage function and the scaled utility parameters and their shock covariance under the specified normalizations. A variable that enters utility alone permits wage identification beyond the normality assumption, and at least one variable that enters the wage offer function alone is required to identify the scale of the utility difference governing work (Todd and Wolpin 2023, p. 51).
+
+In an intertemporal model in which current choices alter future opportunities, specify whether the policy change is anticipated or unanticipated in constructing the discounted expected lifetime utility and the sequence of decisions (Todd and Wolpin 2023, p. 52).
+
+### Model fit and forecasting (A5–A6, E5–E6)
+
+Simulate choices and outcomes with the estimated parameters and the estimated distribution of unobservables, and compare the simulated and actual observations in the estimation sample; assess policy forecasts using the response to an altered decision problem in data withheld from estimation (Todd and Wolpin 2023, p. 54–55, 66).
+
+Keep a table of model-predicted and actual choices, outcomes and program impacts for the reserved experimental group. Random assignment gives the groups the same population distribution of unobservables, so discrepancies between the predicted and experimental effects indicate a problem in the model of behavior under the changed conditions; accurate forecasts support its use in evaluating alternative program designs (Todd and Wolpin 2023, p. 45–46).
+
+When the model specification was chosen through iterative data mining, account for the specification search in assessing sampling uncertainty in parameter estimates. For a within-sample Pearson χ² goodness-of-fit statistic, adjust the degrees of freedom for estimation of parameters and account for the bias toward model acceptance induced by data-based specification search (Todd and Wolpin 2023, p. 53–55).
+
+For model selection with an initial specification or set of candidate models fixed in advance, use the Bayesian marginal likelihood or the classical Akaike or Bayesian information criterion, which penalize the complexity of the model (Todd and Wolpin 2023, p. 53).
+
+Report the parameter estimates together with statistics computed from the data to help the reader assess the effects of changing the modeling assumptions; measure transparency by the relative reduction in the decision maker's expected loss from using those statistics relative to using the full data, over a range of alternative assumptions. For counterfactual predictions outside the range of variation in the estimation data, supplement these statistics with holdout predictions (Todd and Wolpin 2023, p. 55–56).
+
+Compare parameter estimates before and after the introduction of the program to assess the proposed invariance of structural parameters; large changes point to misspecification of the invariant model (Todd and Wolpin 2023, p. 62).
+
+Following validation against the experimental program impacts, reestimate or recalibrate the model on the combined treatment and control group data and save the changes in parameter estimates and model fit relative to the initial estimates (Todd and Wolpin 2023, p. 64–65).
+
+For forecasts across regions, assess the similarity of distributions of unobservable factors governing choices and account for differences in local labor markets that influence the response to the program. Compare forecasts of experimental impacts by region, outcome and choice margin, both within the region used for estimation and across regions (Todd and Wolpin 2023, p. 64–67).
+
+With nonexperimental data spanning a reform, estimate on the prereform data and forecast behavior under the new policy; where treatment varies substantially across regions, withhold the region with a substantially different treatment level to assess forecasts outside the range of the estimation data (Todd and Wolpin 2023, p. 66–67).
+
+When estimating the model from nonexperimental moments, reserve experimental moments for validation; in an experiment with several treatment groups, use those groups needed to identify the parameters and reserve an alternative treatment group when feasible. Tabulate simulated and observed choices and treatment effects for the withheld arm or reserved experimental moments (Todd and Wolpin 2023, p. 70–71).
+
+### Equilibrium effects of program intensity (A4–A5, E4–E5)
+
+In a labor market program with displacement of untreated job seekers, the randomized mean difference equals the sum of the gains to the treated and the absolute amount of the losses to the untreated. To evaluate alternative treatment intensities, estimate an equilibrium search model by indirect inference, using experimental and nonexperimental auxiliary moments to identify the extent of congestion in job search and the response of vacancy supply (Todd and Wolpin 2023, p. 80).

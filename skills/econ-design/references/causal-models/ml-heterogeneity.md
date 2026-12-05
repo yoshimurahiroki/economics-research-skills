@@ -11,7 +11,10 @@ Follow the [six stages](../../../econ-data/references/workflow.md#six-stages-of-
 3. **A3.** Reconsider the hypothesis and storyline using those comparisons.
 4. **A4.** Choose the target and identifying conditions, then the orthogonal score, then the nuisance learners and their adoption criteria. Use DML when flexible nuisance estimation serves the selected target; a credible parametric specification can serve as the main estimate. Neyman orthogonality reduces first-order regularization bias; cross-fitting separates nuisance fitting from evaluation to reduce own-observation overfitting bias (Ahrens et al., p. 4: “using Neyman orthogonal scores to alleviate regularization bias and using cross-fitting to alleviate overfitting bias”). Strong identification requires a unique moment solution and a regular, nonsingular Jacobian. The adopted score also needs its model-specific moment, overlap and nuisance-rate conditions. An L2 nuisance error of `o_p(n^−1/4)` is a representative sufficient rate for a quadratic remainder; consult the score-specific product-rate conditions (pp. 9–10, 15–17, 22, 41–42).
    - `regressors` lists pre-treatment covariates and requires at least one covariate. Specify each nuisance function's prediction target, loss (e.g. squared error for conditional means, Brier loss for probabilities), candidate families and selection criterion. Consider linear or logistic benchmarks, regularized regression and tree-based candidates. The runner maps each nuisance name (`ml_l`, `ml_m`, `ml_g`, `ml_r`, `ml_pi`, as required by the score) to `{"type": ..., "params": {...}}`: `linear`, `ridge`, `lasso`, `logistic`, `random_forest_regressor`, `random_forest_classifier`, `hist_gradient_boosting_regressor` or `hist_gradient_boosting_classifier`. `seed` supplies omitted stochastic `random_state` values. Neural networks and XGBoost require a direct research-specific fitting route.
+   - Choose estimators that exploit the structure of the underlying data generating process: sparse regression functions for lasso, compositional or smoothness assumptions for neural networks, honesty and regularity conditions for random forests. Assess the convergence rate for the particular combination of assumptions and tuning (tree depth and subsampling for forests) (Ahrens et al. 2026, p. 15–16, 41).
+   - The true conditional mean minimizes mean squared prediction error over transformations of that mean; use this property to assess empirical calibration of its estimate. Exploit known functional restrictions and economically motivated constraints to reduce the complexity of nuisance estimation (Ahrens et al. 2026, p. 42).
    - Choose folds by independent sampling or assignment units; retain all periods of a fixed-T panel unit and all observations of a cluster together. Within each repetition, fit each nuisance and any learned feature transformation or data-driven hyperparameter choice on the training data, then predict the held-out fold. Fixed constructor `params` specify learner settings; adaptive tuning requires an actual inner training-fold procedure outside the evaluation fold, through a supported learner or direct fitting route. See [Official DoubleML fits](heterogeneity.md#official-doubleml-fits).
+   - Under the special data structures for which a carefully tailored nuisance estimator has a result controlling overfitting bias with full-sample nuisance estimates, use the corresponding research-specific procedure with its stated conditions (Ahrens et al. 2026, p. 21–22).
    - Ahrens et al. (p. 40): “choices like K = 5 or 10 work well in many settings.” Choose 5 or 10 folds as practical candidates, with larger K for small samples when feasible; choose multiple cross-fitting repetitions for main DML estimates (e.g. 5). The native defaults remain `n_folds=5` and `n_rep=1`; the runner requires `n_folds` at least 2 and an explicit seed. Record folds, repetitions and the actual dependence structure.
    - `dml_pliv` and `dml_iivm` take treatment from `endogenous`; the other models use `options.treatment`. The runner requires binary treatment except for PLR, PLIV and APO. Record the eligible comparison support for the adopted score.
 5. **A5.** Run specified candidates and save nuisance predictions, score elements, effective learner settings, actual fold and cluster IDs, repeat-specific estimates and standard errors, and the native aggregate result. Select nuisance learners by the specified prediction loss for each nuisance function. Select the main result against the target and exhibit's adoption criteria and place the exhibits. Retain native estimates, standard errors and intervals returned by the fit.
@@ -43,7 +46,11 @@ GRF cards (`grf*`) take `inference={"type":"official"}`, native arguments throug
 | Rules over several arms, with costs or constraints, and their value | `policy_learning` |
 | Slopes, predictions or contrasts on the outcome scale from a fitted model | `marginaleffects` |
 
-For group-time ATT under staggered adoption, see [DiD](did.md#staggered_did) and the two-period card below. Average structural derivatives for continuous D and fixed-effect partially linear slopes based on within-unit differences have their own scores (Ahrens et al., Table 1, p. 19 and Appendix C, pp. 50–51). Use a separately specified research fitting route for these targets; the registered PLR coefficient and two-period ATT have the contracts below.
+For group-time ATT under staggered adoption, see [DiD](did.md#staggered_did) and the two-period card below. Use a separately specified research fitting route for the following targets; the registered PLR coefficient and two-period ATT have the contracts below.
+
+For the average structural derivative of a continuous treatment, take ℓ₀(d,X)=E[Y|D=d,X] and f₀(d|X) as the conditional density of D given X; target E[∂ℓ₀(d,X)/∂d|_{d=D}]. With α₀(D,X)=−∂log f₀(d|X)/∂d|_{d=D}, use the orthogonal score ∂ℓ(d,X)/∂d|_{d=D}+α(D,X)(Y−ℓ(D,X))−θ (Ahrens et al. 2026, p. 19).
+
+For IV regression with individual fixed effects, difference Y, D and Z within each unit, take B_t=(X_t,X_{t−1}), and establish E[Σ_t ΔZ_t Δε_t]=0, E[Δε_t|B_t]=0 at each t and full column rank of E[Cov(ΔZ_t,ΔD_t|B_t)] for at least some t, with full column rank of the summed Jacobian for the common coefficient. Estimate the three time-specific conditional means given B_t, then sum the corrected scores (ΔZ_t−E[ΔZ_t|B_t])[ΔY_t−E[ΔY_t|B_t]−θ'(ΔD_t−E[ΔD_t|B_t])] over t=1,…,T for each unit; set Z=D for fixed-effects partially linear regression (Ahrens et al. 2026, p. 50–51).
 
 ## Orthogonal scores (DoubleML)
 
@@ -77,7 +84,7 @@ For group-time ATT under staggered adoption, see [DiD](did.md#staggered_did) and
 
 **Estimand.** With g₀(d,X)=E[Y|D=d,X], `ATE`: θ₀ = E[g₀(1,X) − g₀(0,X)]; `ATTE`: θ₀ = E[g₀(1,X) − g₀(0,X)|D=1].
 
-**Identification.** Conditional exchangeability (Y(1),Y(0)) independent of D given X. For ATE, strong overlap requires ε ≤ P(D=1|X) ≤ 1−ε for some ε>0 throughout the target population. ATTE requires positive probability of treatment overall and comparison support with P(D=1|X) bounded away from one on the treated population (Ahrens et al., pp. 12, 48). See the [ATE AIPW moment](heterogeneity.md#official-doubleml-fits).
+**Identification.** ATE requires conditional exchangeability (Y(1),Y(0)) independent of D given X and strong overlap ε ≤ P(D=1|X) ≤ 1−ε for some ε>0 throughout the target population. For ATTE adopt the [ATT-specific conditional independence restriction](heterogeneity.md#covariate-adjustment-and-experimental-benchmarks) (Imbens and Xu 2025, p. 182) and positive probability of treatment overall with P(D=1|X) bounded away from one on the treated support (Ahrens et al., pp. 12, 48). See the [ATE AIPW moment](heterogeneity.md#official-doubleml-fits).
 
 **Run.** `method="dml_irm"` → `DoubleML` `doubleml.DoubleMLIRM` (0.11.4).
 
@@ -102,6 +109,8 @@ For group-time ATT under staggered adoption, see [DiD](did.md#staggered_did) and
 For a contrast of two saved potential-outcome means, use their joint covariance or a joint influence-function or resampling calculation on the same target population.
 
 **Identification.** Outcome regression depends on treatment and observed X under the interactive regression model. Conditional exchangeability and overlap at the selected treatment level.
+
+With known weighting function ω(X), the target is θ₀=E[ω(X)E[Y|D=d,X]]; writing g_d(X)=E[Y|D=d,X], p_d(X)=P(D=d|X), augment the IPW score 1{D=d}Yω(X)/p_d(X)−θ by α(X)(1{D=d}−p_d(X)) with α(X)=−g_d(X)ω(X)/p_d(X). This score also covers E[ω(X)]=0: fit it through a separate research route using its constant coefficient −1 on θ, and use the native weight normalization described in [Official DoubleML fits](heterogeneity.md#official-doubleml-fits) for compatible weights with nonzero mean (Ahrens et al. 2026, p. 48).
 
 **Run.** `method="dml_apo"` → `DoubleML` `doubleml.DoubleMLAPO` (0.11.4). `treatment_level` must be an observed numeric level with at least five observations and another level present.
 
@@ -146,6 +155,10 @@ For a contrast of two saved potential-outcome means, use their joint covariance 
 **Estimand.** Y − D θ₀ = g₀(X) + ζ; Z = m₀(X) + V.
 
 **Identification.** For the given instruments Z, E[Zζ]=E[ζ|X]=0 and E[Cov(Z,D|X)] has full column rank (nonzero for scalar Z,D). E[V|X]=0 by construction. A flexible generated instrument such as E[D|Z,X] requires the stronger conditional mean E[ζ|Z,X]=0 and positive residualized first-stage variance E[Var(E[D|Z,X]|X)]>0. That generated-instrument score is a separate fitting specification (Ahrens et al., pp. 49–50).
+
+For the unconditional linear IV model Y=θ₀D+ε, mean independence E[ε|Z]=0 makes any function g(Z) with E[g(Z)D]≠0 a valid instrument. Under homoskedasticity, choose the optimal instrument η₀(Z)=E[D|Z] and use score (Y−θD)η(Z) through a separate fitting specification (Ahrens et al. 2026, p. 11–12, 19).
+
+For many instruments, DML with a linear first-stage regression corresponds to split-sample IV (SSIV), and with K=n independent-observation folds it is jackknife IV (JIVE). Consider flexible first-stage estimators such as gradient boosted trees when the first-stage functional form or the instruments carrying signal are to be learned from the data; choose among them by cross-fitted prediction performance (Ahrens et al. 2026, p. 24–26).
 
 **Run.** `method="dml_pliv"` → `DoubleML` `doubleml.DoubleMLPLIV` (0.11.4). Requires one endogenous treatment and at least one instrument.
 

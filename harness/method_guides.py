@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Method guides: the procedures and decision criteria of methodological guide papers as checklists.
 
-  method_guides.py build CARD.json ...   write registry/method_guides.json from guide cards
+  method_guides.py build [--triggers T.json] CARD.json ...
+                                         write registry/method_guides.json from guide cards; T.json maps
+                                         guide ids to the runner methods that make the guide mandatory
   method_guides.py check                 validate the registry (pages, ids, families, runner methods and options)
   method_guides.py show NAME             print the checklist for a runner method, guide id or family
 
@@ -22,7 +24,8 @@ FAMILIES = ('did', 'event_study', 'rd', 'iv', 'cluster_inference', 'shift_share'
             'moment_inequalities', 'model_averaging', 'forecasting', 'descriptive_and_model', 'survey_design',
             'rct_and_structural')
 KINDS = {'steps': 'decision', 'diagnostics': 'what', 'inference': 'rule'}
-PAGE = re.compile(r'^(?:pdf )?pp?\. ?[0-9ivxlc]+(?:[–-][0-9ivxlc]+)?(?:, ?(?:pdf )?pp?\. ?[0-9ivxlc]+(?:[–-][0-9ivxlc]+)?)*$')
+_RANGE = r'[0-9ivxlc]+(?:[–-][0-9ivxlc]+)?'
+PAGE = re.compile(rf'^(?:pdf )?pp?\. ?{_RANGE}(?:, ?(?:(?:pdf )?pp?\. ?)?{_RANGE})*$')
 
 
 def runner_vocabulary():
@@ -55,12 +58,12 @@ def problems(guides):
         if not g.get('steps'):
             found.append(f'{gid}: steps lists the guide\'s decisions in order')
         ers = g.get('ers') or {}
-        found += [f'{gid}: runner method {m} is absent from research_causal.py' for m in ers.get('runner_methods', [])
-                  if m not in methods]
+        found += [f'{gid}: runner method {m} is absent from research_causal.py'
+                  for m in [*ers.get('runner_methods', []), *ers.get('triggers', [])] if m not in methods]
         for sid, key in (ers.get('option_keys') or {}).items():
             if sid not in seen:
                 found.append(f'{gid}: option_keys names {sid}, which no item has')
-            if str(key).split('.')[-1] not in keys:
+            if not str(key).startswith('options.args.') and str(key).split('.')[-1] not in keys:
                 found.append(f'{gid} {sid}: option key {key} is absent from research_causal.py')
     return found
 
@@ -75,7 +78,16 @@ def main(argv=None):
         print(__doc__)
         return 2
     if argv[0] == 'build':
-        guides = [json.loads(Path(p).read_text(encoding='utf-8')) for p in argv[1:]]
+        args, triggers = argv[1:], {}
+        if args[:1] == ['--triggers']:
+            triggers, args = json.loads(Path(args[1]).read_text(encoding='utf-8')), args[2:]
+        guides = [json.loads(Path(p).read_text(encoding='utf-8')) for p in args]
+        unknown = set(triggers) - {g.get('id') for g in guides}
+        if unknown:
+            print(f'triggers name guides that no card has: {", ".join(sorted(unknown))}')
+            return 1
+        for g in guides:
+            g.setdefault('ers', {})['triggers'] = triggers.get(g['id'], [])
         if found := problems(guides):
             print('\n'.join(found))
             return 1

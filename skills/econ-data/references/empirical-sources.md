@@ -26,6 +26,50 @@ Use the teaching index to locate the operation that answers the research questio
 | MSU12B and MSU17 | A station on a shared boundary matches multiple districts. Count each district once for a presence measure and recompute catchment area after clipping. Use `IS NOT NULL` in SQL to retain observed zeros. [Spatial analysis and SQL](empirical-study.md#spatial-analysis-partitioning-and-sql) |
 | MSU14B, MSU15A, MSU15B and MSU16 | Split by district and calendar time to predict future months for unseen districts. Use IDs for splitting and publish final predictions from the fitted pipeline. Use class loss for nominal classes, Brier loss for binary probabilities, group average treatment effects for heterogeneity and policy value net of stated costs for allocation. [Prediction](empirical-study.md#prediction-targets-and-splits) [Allocation evaluation](empirical-study.md#causal-targets-and-comparison-groups) |
 
+### Text and image embeddings
+
+#### Method and metric space
+
+Use sparse representations (e.g., TF–IDF) for problems where exact term overlap is highly informative; use dense contextual representations where semantic similarity, synonyms, abbreviations, typos or OCR errors determine performance (Dell 2025, p. 29).
+
+Use a cross-encoder with full cross-attention when the cost of comparing M × N text pairs is feasible and pairwise accuracy is paramount; a bi-encoder forms M + N representations for comparison by vector similarity. For large corpora, retrieve a small number of nearest neighbors with the bi-encoder and apply the cross-encoder to rerank them (Dell 2025, p. 31).
+
+Pool token-level embeddings to represent each text in a bi-encoder, and use contrastive training to improve isotropy and alignment of representations; compare vectors on the unit hypersphere by cosine similarity (Dell 2025, p. 33).
+
+Match the loss to the training data: contrastive loss with a distance margin for positive and negative pairs, cosine loss for a continuous measure of difference, and triplet loss for an anchor paired with a positive and a negative. Use InfoNCE for a positive with several negatives and supervised contrastive loss for several positives and negatives (Dell 2025, p. 33).
+
+Interpret distances in the metric space created by the training loss: threshold contrastive loss contracts within-class distances and gives different-class pairs beyond the margin a loss contribution of zero; use local distances to measure similarity (Dell 2025, p. 34).
+
+Try a symmetric bi-encoder (shared weights) for a parsimonious model with smaller data and computing requirements, for queries paired with their documents as well; asymmetric encoders permit separate weights for the two types of input (Dell 2025, p. 34).
+
+Select hard negatives using prior knowledge or mine similar examples using pretrained embeddings when negative status is known ex ante; have a human verify hard negatives mined from unlabeled data. Random negatives can suffice when large batches fit the computing budget (Dell 2025, p. 34).
+
+Compare off-the-shelf embeddings (e.g., Sentence-BERT and larger embedding models, whose average zero-shot performance can be better) with lightweight embeddings tuned on pairs from the target data when similarity concerns some narrowly defined aspects of the text or image (Dell 2025, p. 34).
+
+Plot distributions of cosine similarity within and across known classes for off-the-shelf and tuned models, with identical vectors having similarity one. Evaluate separation in the target domain and in related domains to assess generalization (Dell 2025, p. 35).
+
+Choose classifiers and embedding models by performance with limited labels, ease of training, and cost of deployment on the available hardware; compare architectures by sample and computational efficiency (Dell 2025, p. 45).
+
+#### Named entities and disambiguation
+
+Define named entities consistently and use token classification; adopt a model pretrained on a benchmark such as CoNLL or WNUT when its entity definitions and texts suit the task, or label the first token B, subsequent entity tokens I and other tokens O for the new entity types. Evaluate generative AI extraction into tables on representative validation and test sets (Dell 2025, p. 30).
+
+In contrastive training for entity coreference, use contexts referring to the same knowledge-base entry as positives; for disambiguation pair contexts with the linked entry. Mine hard negatives from disambiguation pages and family relationships when available, and retain random negatives to preserve performance on easy cases (Dell 2025, p. 39).
+
+Embed entity contexts and retrieve the nearest entry in the knowledge base; classify an entity name whose cosine similarity falls below the adopted threshold as out of the knowledge base (Dell 2025, p. 40).
+
+Choose bi-encoder retrieval when the target has entities outside the 50,000-class vocabulary of LUKE, entities absent from the knowledge base, or a corpus for which autoregressive sequence-to-sequence inference (e.g., GENRE) is costly (Dell 2025, p. 49).
+
+#### Class discovery and corpus exploration
+
+To identify noisy reproductions of a source text, curate groups of same-source articles for training and evaluation; train a bi-encoder with positive pairs from the same source, hard negative pairs with high n-gram overlap from different sources, and random negatives. Cluster the resulting representations with single-linkage, inspect chains of spurious links against the curated groups, and break spurious links with community detection (Dell 2025, p. 40).
+
+Use optimized vector similarity search (e.g., FAISS) for clustering at corpus scale, and compare the retrieval accuracy and measured elapsed time of exact and approximate searches with tuned hyperparameters. For the selected radius in embedding space evaluate gains from cross-encoder reranking among neighbors (Dell 2025, p. 41).
+
+To identify noisy reproductions of images, contrastively train a lightweight CNN or vision transformer on positive pairs of the same image and negatives of different images. Simulate the noise of target images with synthetic augmentations to economize on annotation and add labeled target examples when they improve held-out performance (Dell 2025, p. 41).
+
+For exploratory analysis of discovery of story classes or stylized facts, train on pairs covering the same story and cluster their representations; for a defined measure used in a causal estimating equation, train a classifier on carefully crafted labels. When retrieving semantically similar stories across eras, mask named entities before embedding (Dell 2025, p. 41).
+
 ## Official API references
 
 | Operation | Settings to pass |

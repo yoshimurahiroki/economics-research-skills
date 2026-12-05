@@ -177,3 +177,133 @@ Set `operation="diagnose"` and provide `simulation`:
 - The inspected estimatr declaration resolver routes balanced declarations through its complete-design variance branch; the balanced binding therefore uses native point estimation and actual-design Monte Carlo inference.
 - `experimental_design` records the assignment function, probability function, full-vector draw unit and covariance availability.
 - DeclareDesign receives the adopted alpha explicitly for its power diagnosand.
+
+## Survey design and experiments
+
+### Questionnaire and sampling
+
+Ask about one thing at a time, hold everything else as constant as possible, and make this clear to the respondent (Stantcheva 2023, p. 207).
+
+Choose open-ended and closed-ended questions, the wording, visual design, measurement scales, incentives and question order with reference to the intended analysis; pretest the questions, foster attention and screen for careless answers (Stantcheva 2023, p. 207).
+
+Choose a representative sample for questions about a population's distribution of views or beliefs, a targeted or oversampled group for questions about that group, or sampling for range to secure diversity along the dimensions that matter conceptually (Stantcheva 2023, p. 207).
+
+Choose the recruitment channel according to the respondents it reaches and the control it affords over recruitment: an in-house survey, an existing panel, a marketplace or a convenience sample (Stantcheva 2023, p. 208).
+
+For populations with limited Internet access, consider combining online, phone and in-person interviews or providing Internet access through address-based recruitment; compare answers across survey modes (Stantcheva 2023, p. 208).
+
+Record the target population, sampling frame, intended sample and realized sample, and diagnose errors of coverage, sampling and nonresponse at each stage. In commercial quota samples assess sampling and nonresponse errors jointly as selection bias; compare observable characteristics, such as the tails of income, education, ethnicity, political affiliation and geography, against administrative or representative data and assess whether the survey represents the whole population or its online population (Stantcheva 2023, p. 208–211).
+
+### Recruiting respondents
+
+On the recruitment email and landing page, state the survey length and benefits of participation, use simple language and a welcoming design legible on mobile devices, and set expectations about careful answers where appropriate (Stantcheva 2023, p. 211–212).
+
+Choose how much to disclose about the surveyor and topic to secure legitimacy and engagement while limiting selection on the topic, in accordance with informed consent requirements. In large commercial pools collect background information before disclosing the topic; where full population data permit selection checks, a more informative landing page can encourage participation (Stantcheva 2023, p. 211–212).
+
+Give respondents contact details and explain the storage, use and protection of the data; comply with the institutional review board and applicable data protection requirements and assure respondents of anonymity and confidentiality. Save screenshots of the consent and landing pages and copies of all materials used for independent recruitment (Stantcheva 2023, p. 211–212).
+
+When recruiting independently, personalize invitations as appropriate, arrange the incentives and payment of rewards, and plan and send reminders; when using a panel, establish which of these tasks the company will perform (Stantcheva 2023, p. 213).
+
+Use trusted channels to circulate survey links and use CAPTCHA, open-ended questions or logical tasks to establish that respondents are genuine; inspect the answers for evidence of automation or fraud (Stantcheva 2023, p. 213).
+
+For quota samples, ask screening questions at the outset and end the survey for respondents whose quota cell is full, either through the survey company or in the questionnaire itself (Stantcheva 2023, p. 213).
+
+### Fielding, attrition and selection
+
+Pilot the questions and the content, then conduct a separate soft launch of the entire questionnaire to discover technical problems in the survey flow (Stantcheva 2023, p. 213).
+
+Monitor dropouts by survey point, quotas and emails from respondents, and pause fielding to investigate unusual dropouts or quotas filling too rapidly. Save the technical problems encountered, the first tabulations of answers, answer validity and checks that the answers are being recorded correctly (Stantcheva 2023, p. 213).
+
+When background data are available from administrative or other sources, use them to diagnose differential attrition; otherwise collect socioeconomic and background characteristics early, before disclosure of the topic could induce selective dropout (Stantcheva 2023, p. 214).
+
+Keep the questionnaire short, with quickly loading pages, clear design, well-formulated questions and rewards that appeal to a broad range of people; keep attention checks and personal or complex questions few in number (Stantcheva 2023, p. 214).
+
+Record the number and fraction dropping out after disclosure of the topic, after the socioeconomic questions, after treatment and at other key stages of the survey. Tabulate missing responses to each question, examine the questions with the most missing responses in detail and compare the realized sample with the target population along as many observable dimensions as possible (Stantcheva 2023, p. 214–215).
+
+Ask benchmark questions on attitudes, views or beliefs taken from high-quality surveys representative of the target population, and compare answers to the same questions across surveys. Save raw results alongside the results of the chosen corrections for selection, attrition and item nonresponse (Stantcheva 2023, p. 215).
+
+### Response styles and order effects
+
+Use neutral questions and minimize respondent fatigue and annoyance; allow for differences in response styles across cultures and socioeconomic groups when comparing their answers (Stantcheva 2023, p. 215).
+
+Limit cognitive burden by tailoring the response scale to the question, with well-differentiated options and a genuinely neutral middle option; three-point scales can mechanically generate apparent extreme and middle responding (Stantcheva 2023, p. 216).
+
+Construct an extreme-response index by summing indicators equal to one for answers at either extreme of the scale and zero for other answers, and construct an analogous index for middle responses. Use the indices as controls when the questions cover sufficiently diverse topics; dedicated questions on unrelated topics add to respondent burden (Stantcheva 2023, p. 216).
+
+Model the content and response-style factors jointly: item response theory allows for different informativeness of dichotomized items, and multigroup confirmatory factor analysis or structural equation models assess comparability across groups. Use a monotone structural equation model to correct acquiescence and a latent class factor analysis with multinomial logistic regression on substantive factors and the ERS index for the U-shaped relation between extreme response style and response categories (Stantcheva 2023, p. 216–217).
+
+Keep response lists short; consider a question that initially appears open-ended, with a semantic pause before the options appear, or a forced-choice evaluation of each option in place of a check-all-that-apply list (Stantcheva 2023, p. 217).
+
+Diagnose response-order bias by randomizing nominal response options and reversing the scale for ordinal responses; record the order and compare answers under the different orders separately from the response-style indices, allowing for surprise at an unexpected order even among attentive respondents (Stantcheva 2023, p. 217).
+
+Choose question and block order with priming, carryover, anchoring, evenhandedness, consistency and moderation in mind; randomize order where logical flow permits, keeping positions sufficiently close to separate order from fatigue. To dissociate questions, spread them apart or separate them visually, and check the resulting logic of the survey (Stantcheva 2023, p. 217–218).
+
+### Social desirability, acquiescence and experimenter demand
+
+For sensitive questions, favor responding in private, carefully choose how much to disclose about the surveyor and purpose, assure anonymity on the consent page and reiterate confidentiality before sensitive blocks at most a couple of times where useful; limit the number and choose the position of sensitive questions carefully. At the end ask how the respondent views the surveyor, whether the surveyor is perceived as biased and what the respondent thinks is the purpose and intent of the study (Stantcheva 2023, p. 218–219).
+
+Consider indirect elicitation of sensitive questions to reduce self-image bias; choose the technique according to whether individual responses or the distribution of answers in a group is needed and assess whether respondents understand and trust its protection. For list experiments or randomized response, identify the distribution of answers in the group and characterize individual answers by probabilities (Stantcheva 2023, p. 219).
+
+To reduce acquiescence, use clear direct questions and item-specific alternatives that span the possible views; in bipolar scales give equal numbers of favorable and unfavorable options (Stantcheva 2023, p. 219–220).
+
+When affirmative and reverse-worded items are equally susceptible to acquiescence, balance pro and con items, use negative and double-negative formulations sparingly and intersperse them with affirmative ones. Estimate acquiescence by randomizing a question and its inverse within each group and comparing group mean responses in a common orientation, or adapt the response-style indices and models (Stantcheva 2023, p. 220).
+
+Reduce experimenter demand by assuring anonymity and using neutral, balanced language; offer monetary incentives for truthful revelation on questions with a correct answer and use decisions with real stakes for attitudes and policy views (Stantcheva 2023, p. 220).
+
+In accordance with consent requirements, mask the specific hypothesis by introducing information on different topics or unrelated tasks, by giving a valid explanation for receiving the information, or by arranging a follow-up whose connection with the initial experiment is unobtrusive. Cover different angles in separate blocks and elicit the perceived purpose and respondent feedback after the outcomes (Stantcheva 2023, p. 220–221).
+
+To measure demand effects, introduce explicit signals of the experimenter's wishes, for example by random assignment, and compare self-reported answers with decisions with real stakes; save the feedback and assess the ability of respondents to detect the intent and their willingness to comply (Stantcheva 2023, p. 221).
+
+### Experiments and measurement timing
+
+When the question concerns a causal effect, embed an experiment with a control and one or more treatment groups: information or pedagogical treatments for learning, priming for salience and vignette or conjoint treatments for variation in choice attributes (Stantcheva 2023, p. 221).
+
+In designing the manipulation, establish prior exposure to its content and the background beliefs subjects infer from the treatment; hold other features constant or vary them experimentally to establish information equivalence, and choose a real-world or abstract treatment to suit the intended application and sample. Inspect pretreatment exposures and shifts in background beliefs across arms (Stantcheva 2023, p. 221–222).
+
+For a between-subject experiment choose posttest (outcomes after treatment), prepost (the same elicitations before and after) or quasi-prepost (related measures beforehand); for a within-subject experiment assign treatment order randomly and measure outcomes before treatment in at least one group. Repeated conditions permit estimation controlling for respondent effects and time or order effects and offer power gains at a given sample size; weigh these gains against the sensitivity of the topic, priming, experimenter demand, social desirability, consistency pressure and burden induced by asking twice (Stantcheva 2023, p. 222–224).
+
+Elicit posterior beliefs or knowledge to measure the first-stage effects and, where feasible, elicit priors to measure effects by prior beliefs or the size of the information shock; save these contrasts and the order of conditions. Measure second-stage outcomes after treatment and use pretreatment outcomes or relevant pretreatment covariates to improve precision; when asking twice would induce priming or consistency pressure use similar questions with distinct wording (Stantcheva 2023, p. 222–224).
+
+### Priming treatments
+
+Choose conceptual priming to activate a mental concept and mindset priming to activate a way of thinking; select a construct whose salience varies with context, taking account of accessibility, applicability and initial salience (Stantcheva 2023, p. 224–225).
+
+Use questions, question order, words with different connotations, or illustrations, text, audio and video to make the intended construct salient while keeping information content constant across stimuli. At the end ask whether respondents noticed links between parts of the survey and what they believed the purpose to be, and retain these answers as evidence of awareness (Stantcheva 2023, p. 225–226).
+
+### Information and pedagogical treatments
+
+Use quantitative information when respondents can understand it and precision and uniform interpretation matter; use qualitative information for greater comprehension or a common treatment across different settings, and use narratives or numerical facts illustrated by examples to explain mechanisms (Stantcheva 2023, p. 226–227).
+
+Choose text, pictures, audio, video or interactive exercises suited to the information; disclose the source to establish credibility or vary the source experimentally. Tailor information to the respondent when personal relevance serves the research question and encourages attention (Stantcheva 2023, p. 227).
+
+Keep treatment pages short, clear, visually appealing, neutral and easy to understand; encourage voluntary viewing, match time and content across conditions, and inspect images, video and audio for unintended cues about identity. Save time spent on the treatment page to detect cursory viewing (Stantcheva 2023, p. 227–228).
+
+Adapt first-stage and second-stage elicitation to the information conveyed, eliciting quantities for quantitative information where appropriate and using several measures of key variables (Stantcheva 2023, p. 228).
+
+To measure the effect of learning while holding salience constant, elicit the first-stage variables in both groups before treatment, elicit outcomes after a time interval within the survey or in a follow-up, and consider an active control group (Stantcheva 2023, p. 228).
+
+Check comprehension after elicitation of the outcomes, preferably at the end; ask about the key information at the level of understanding sought, allowing answers in terms of general magnitudes when those suffice (Stantcheva 2023, p. 228).
+
+Choose the control to suit the effect sought: a passive control for the effect of receiving the information, an active control receiving different truthful information on the same topic to account for time, attention and emotions and generate variation even with accurate priors, or a mock control receiving unrelated information genuinely neutral to the topic to equalize survey length. Define the estimated contrast with the corresponding control content (Stantcheva 2023, p. 228).
+
+### Vignettes and conjoint experiments
+
+Choose realistic vignette stories to vary factors with their place in the narrative or conjoint tables and lists to make attributes salient; choose single or paired profiles, using paired profiles for immersion and prediction of actual choices and vignettes where making the variation less conspicuous reduces social desirability bias (Stantcheva 2023, p. 229).
+
+Specify all relevant dimensions, restrict the combinations to plausible profiles and tailor the number of factors and tasks to respondent burden, vignette length and survey length; assess plausibility, omitted attributes and fatigue in the pilot (Stantcheva 2023, p. 229–230).
+
+With many conditions and repeated tasks, construct and inspect sets that supply distinct profiles to each respondent and variation along several dimensions; consider a D-optimal design maximizing statistical power when the full factorial design exceeds available resources or the combinations are constrained (Stantcheva 2023, p. 230).
+
+Randomize attribute order once for each respondent and keep it fixed across their tasks to reduce cognitive burden; a table facilitates this randomization and comparison across tasks (Stantcheva 2023, p. 230).
+
+Favor a within-subject design when repeated tasks permit estimation controlling for respondent fixed effects; in a mixed design administer different sets of vignettes to different groups for both across- and within-subject comparisons (Stantcheva 2023, p. 230).
+
+Select orthogonal attributes in an attribute-driven design or use classes of documented actual profiles; choose a setting close to the real-world decision, using text for simple tasks and pictures, animation or video for immersion. Compare the predictions of the experiment with actual choices where those are available (Stantcheva 2023, p. 230–231).
+
+Use ANOVA or multilevel modeling for vignette experiments and, for conjoints with many attributes, estimate the average marginal component effect (AMCE) from the randomized variation; state the distribution of the remaining attributes over which the effect is averaged (Stantcheva 2023, p. 231).
+
+### Follow-up surveys
+
+For persistence, especially of information or pedagogical treatments, recontact the original sample and elicit outcomes with a single administration of the treatment at the initial survey; priming usually concerns transient salience and factorial treatments concern marginal effects of features (Stantcheva 2023, p. 231).
+
+Offer extra rewards and keep the follow-up short to encourage participation, repeat the original outcome questions verbatim, and keep the link to the original survey unobtrusive within the terms of consent. Record the recontact rate, selection by characteristics and treatment arm, and changes in the treatment effects on identically measured outcomes; apply the selection and attrition corrections when recontact is low (Stantcheva 2023, p. 231–232).

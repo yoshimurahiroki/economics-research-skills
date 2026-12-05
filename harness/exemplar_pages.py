@@ -21,6 +21,9 @@ hands over their text and pages; it measures nothing and summarizes nothing.
                                                     add the row for one section title, paragraph (its first
                                                     sentence) or sentence of the draft, with the exemplar
                                                     units it was written from; the script copies their text
+  exemplar_pages.py beside PATH [--unit UNIT] [--location WORDS]
+                                                    print each draft unit above the exemplar units it was
+                                                    built from, to read them side by side (WRITING step 6)
   exemplar_pages.py check PATH [--document DRAFT]   rows whose exemplar units fail to resolve; with
                                                     --document, every title, paragraph and sentence of DRAFT
                                                     needs the row that carries its text
@@ -504,6 +507,10 @@ def main(argv: list[str] | None = None) -> int:
     tracer.add_argument('--batch', type=Path, help='a TSV of unit, location, draft text, REFs separated by ; and taken')
     tracer.add_argument('--from', dest='refs', action='append', default=[], help='an exemplar unit FILE PART ¶P[.S]')
     tracer.add_argument('--taken', default='', help='what was taken: content, argument, expression, phrasing, words')
+    beside = sub.add_parser('beside')
+    beside.add_argument('path', type=Path)
+    beside.add_argument('--unit', choices=UNITS)
+    beside.add_argument('--location', default='')
     checker = sub.add_parser('check')
     checker.add_argument('path', type=Path)
     checker.add_argument('--document', type=Path, action='append', default=[],
@@ -524,6 +531,14 @@ def main(argv: list[str] | None = None) -> int:
                  for problem in trace(args.path, unit, location or '', draft or '', refs, taken)]
         print('\n'.join(found) if found else f'{args.path}: {len(rows)} rows added')
         return 1 if found else 0
+    if args.command == 'beside':
+        for row in read_rows(args.path):
+            if (args.unit and row['unit'] != args.unit) or args.location.lower() not in row['draft_location'].lower():
+                continue
+            print(f"--- {row['unit']} {row['draft_location']}\nDRAFT     {row['draft_text']}")
+            for ref, text in zip(row['exemplars'].split(';'), row['exemplar_text'].split('‖')):
+                print(f'EXEMPLAR  [{ref.strip()}] {text.strip()}')
+        return 0
     if args.command == 'check':
         found = record_problems(args.path) + coverage_problems(
             args.path, [(str(d), d.read_text(encoding='utf-8')) for d in args.document])

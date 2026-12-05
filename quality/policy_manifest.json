@@ -43,7 +43,7 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "258ab16a4c03a58e916ed40ef97a08e490039732702b84d61142ffe8d13ad312"
+      "sha256": "4965cef4c47ce1d564f24a2bc2e51ada07206a6d935a6823dfb5f90db03d6fa8"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",
@@ -427,7 +427,7 @@
     },
     "resource:harness-exemplar-pages": {
       "path": "harness/exemplar_pages.py",
-      "sha256": "9a1495f515dce6cb50fa60402ace6b36f97ba724d9b1aa2627fb5b1c84ac21a7"
+      "sha256": "9d6fc94de2a34d3c5e80935f869bc8ac69759a01b72c3aa45c6b9edea11a8586"
     },
     "resource:harness-method-guides": {
       "path": "harness/method_guides.py",

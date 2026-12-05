@@ -119,6 +119,12 @@ class ExemplarPagesTest(unittest.TestCase):
             self.assertTrue(row[4].startswith('We study how a court decision'))
             self.assertIn('‖ Fees fell after the cap.', row[4])
             self.assertEqual(exemplar_pages.record_problems(record), [])
+            import contextlib, io
+            printed = io.StringIO()
+            with contextlib.redirect_stdout(printed):
+                exemplar_pages.main(['beside', str(record), '--unit', 'sentence'])
+            self.assertIn('DRAFT     Fees fell.', printed.getvalue())
+            self.assertIn('EXEMPLAR  [note.txt all ¶1.1] Fees fell after the cap.', printed.getvalue())
             record.write_text(record.read_text().replace('We study how a court decision', 'Invented prose names zebras, violins and glaciers'))
             self.assertIn('no text of the units named', exemplar_pages.record_problems(record)[0])
 

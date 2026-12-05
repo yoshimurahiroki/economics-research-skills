@@ -541,16 +541,27 @@ class WorksheetInterpretationTests(unittest.TestCase):
         self.assertEqual([path.read_bytes() for path in check.answer_paths(self.path)], saved)
 
 
-def write_imitation_record(path):
-    rows = ['unit\tdraft_location\texemplars\tcontent\targument\texpression\tphrasing\tvocabulary']
-    rows += [f'{unit}\tbody\ta.pdf p.1; b.pdf p.1\tresult\tresult then reason\twe find\tIn this paper\toutput'
-             for unit in ('section', 'paragraph', 'sentence') for _ in range(60)]
+def write_imitation_record(path, units=()):
+    """An imitation record whose rows trace UNITS (unit, draft text) to two saved text exemplars."""
+    for name in ('a.txt', 'b.txt'):
+        (path.parent / name).write_text('We find that the cap lowered fees. Orders rose.\n')
+    rows = ['unit\tdraft_location\tdraft_text\texemplars\texemplar_text\ttaken']
+    rows += [f'{unit}\tbody\t{text}\ta.txt all ¶1.1; b.txt all ¶1.1\tWe find that the cap lowered fees. ‖ '
+             'We find that the cap lowered fees.\tresult first' for unit, text in units]
     path.write_text('\n'.join(rows) + '\n')
-    for name in ('a.pdf', 'b.pdf'):
-        (path.parent / name).write_bytes(b'%PDF')
 
 
 class FinishTests(unittest.TestCase):
+    def imitate(self, *documents):
+        """Trace every unit of (name, text) documents in the fixture's imitation record."""
+        check.revision_modules()
+        import exemplar_pages
+        for name, text in documents:
+            for unit, texts in exemplar_pages.traced_units(text, Path(name).suffix.lower()).items():
+                for item in texts:
+                    self.assertEqual(exemplar_pages.trace(self.root/'work/imitation.tsv', unit, name, item,
+                                                          ['a.txt all ¶1.1', 'b.txt all ¶1.1']), [])
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
@@ -1109,23 +1120,30 @@ class FinishTests(unittest.TestCase):
         paper = '# Abstract\nThe cap lowered fees by 4 percent.\n'
         self.assertEqual(check.imitation_problems('', self.path, ['A short reply.'], []), [])
         self.assertTrue(check.imitation_problems('', self.path, [paper], []))
-        sheet = 'Exemplar documents read: akey.pdf pp. 1-52; record imitation.tsv\n'
+        sheet = 'Exemplar documents read: c.txt; d.txt; record imitation.tsv\n'
         record = self.path.parent / 'imitation.tsv'
-        rows = ['unit\tdraft_location\texemplars\tcontent\targument\texpression\tphrasing\tvocabulary']
-        rows += [f'{unit}\tAbstract\tc.pdf p.1; d.pdf p.1\tsize\tactor then change\tleads to\twe find\tincrease'
-                 for unit in ('section', 'paragraph', 'sentence')]
-        record.write_text('\n'.join(rows[:2]) + '\n')
-        self.assertTrue(any('no paragraph row' in p for p in check.imitation_problems(sheet, self.path, ['x'], [record])))
-        record.write_text('\n'.join(rows) + '\n')
-        self.assertTrue(any('c.pdf is no saved exemplar' in p for p in check.imitation_problems(sheet, self.path, ['x'], [record])))
-        for name in ('c.pdf', 'd.pdf'):
-            (self.path.parent / name).write_bytes(b'%PDF')
+        for name in ('c.txt', 'd.txt'):
+            (self.path.parent / name).write_text('Fees fell sharply after the cap. Orders rose.\n\nWe use city records.\n')
+        header = 'unit\tdraft_location\tdraft_text\texemplars\texemplar_text\ttaken\n'
+        record.write_text(header + 'sentence\tAbstract s1\tFees fell.\tc.txt all ¶1.1; e.txt all ¶1.1\tx\tx\n')
+        self.assertTrue(any('e.txt is no saved exemplar' in p for p in check.imitation_problems(sheet, self.path, ['x'], [record])))
+        record.write_text(header + 'sentence\tAbstract s1\tFees fell.\tc.txt all ¶1.1; d.txt all ¶1.1\tinvented\tx\n')
+        self.assertTrue(any('exemplar_text differs' in p for p in check.imitation_problems(sheet, self.path, ['x'], [record])))
+        record.write_text(header)
+        import exemplar_pages
+        def add(unit, text, ref='¶1.1'):
+            self.assertEqual(exemplar_pages.trace(record, unit, 'x', text, [f'c.txt all {ref}', f'd.txt all {ref}']), [])
+        add('sentence', 'Fees fell by 3 percent.')
         self.assertEqual(check.imitation_problems(sheet, self.path, ['x'], [record]), [])
-        draft = ('paper.md', '# Abstract\n\nFees fell. Orders rose.\n\n# Data\n\nWe use city records.\n')
+        draft = ('paper.md', '# Abstract\n\nFees fell by 4 percent. Orders rose.\n\n# Data\n\nWe use city records.\n')
         short = check.imitation_problems(sheet, self.path, ['x'], [record], [draft])
-        self.assertTrue(any('1 section rows for the 2 sections of paper.md' in p for p in short), short)
-        self.assertTrue(any('1 sentence rows for the 5 sentences of paper.md' in p for p in short), short)
-        sheet_root = 'Exemplar documents read: a.pdf pp. 1-30; work/imitation.tsv\n'
+        self.assertTrue(any('2 of 2 section units' in p for p in short), short)
+        self.assertTrue(any('2 of 3 sentence units' in p and 'Orders rose.' in p for p in short), short)
+        for unit, text in [('section', 'Abstract'), ('section', 'Data'), ('paragraph', 'Fees fell by 5 percent.'),
+                           ('paragraph', 'We use city records.'), ('sentence', 'Orders rose.'), ('sentence', 'We use city records.')]:
+            add(unit, text)
+        self.assertEqual(check.imitation_problems(sheet, self.path, ['x'], [record], [draft]), [])
+        sheet_root = 'Exemplar documents read: c.txt; work/imitation.tsv\n'
         self.assertEqual(check.imitation_problems(sheet_root, self.path, ['x'], [record]), [])
 
     def test_validation_inspection_and_publication_preserve_pair(self):
@@ -1197,6 +1215,7 @@ class FinishTests(unittest.TestCase):
         self.assertEqual(report.read_text(), original_report)
         self.assertEqual(slides.read_text(), original_slides)
         report.write_text('---\ntitle: Notably, Delve\n---\nThe estimate is 4.2%.\n')
+        self.imitate(('report.qmd', report.read_text()), ('slides.tex', '価格は10円です。\\textbf{おそらく}\n'))
         body = 'The price fell by 4.2%.'
         proc, result = self.cli('finish', self.path, '--session', 's', body=body)
         self.assertEqual(proc.returncode, 0)
@@ -1224,6 +1243,7 @@ class FinishTests(unittest.TestCase):
         self.assertTrue(any('+13 units' in row['text'] and row['reason'] for row in candidates), candidates)
         repaired = original.replace('The crucial estimate', 'The estimate')
         report.write_text(repaired)
+        self.imitate(('analysis.md', repaired))
         finished = check.finish(self.path, 'The mean increased by 3 units.', 's')
         self.assertEqual(finished['status'], 'finished')
         self.assertEqual(report.read_text(), repaired)
@@ -1271,6 +1291,7 @@ class FinishTests(unittest.TestCase):
                              '## 7. Expression\nDeliverable and its path: `work/result.md`\n'))
         answer, receipt = check.answer_paths(self.path)
         old_worksheet = self.path.read_bytes()
+        self.imitate(('result.md', original), ('result.md', 'The price rose by 3 units.'))
         replace = os.replace
 
         def fail_artifact(source, destination):

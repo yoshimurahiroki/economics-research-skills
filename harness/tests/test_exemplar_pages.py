@@ -77,31 +77,38 @@ class ExemplarPagesTest(unittest.TestCase):
 
     def test_every_unit_of_the_draft_needs_its_row(self):
         markdown = '# Abstract\n\nFees fell. Orders rose.\n\n- Restaurants paid less.\n- Couriers earned more.\n\n| a | b |\n'
-        self.assertEqual(exemplar_pages.draft_units(markdown, '.md'), {'section': 1, 'paragraph': 3, 'sentence': 5})
+        units = exemplar_pages.draft_units(markdown, '.md')
+        self.assertEqual({k: len(v) for k, v in units.items()}, {'section': 1, 'paragraph': 3, 'sentence': 4})
         slides = ('\\begin{document}\n\\begin{frame}{雇用は横ばいだった}\n\\begin{itemize}\n\\item 被保険者数は前年と同じ。\n'
                   '\\item 事業所数は増えた。\n\\end{itemize}\n\\end{frame}\n')
-        self.assertEqual(exemplar_pages.draft_units(slides, '.tex'), {'section': 1, 'paragraph': 2, 'sentence': 3})
+        units = exemplar_pages.draft_units(slides, '.tex')
+        self.assertEqual(units['section'], ['雇用は横ばいだった'])
+        self.assertEqual(units['sentence'], ['被保険者数は前年と同じ。', '事業所数は増えた。'])
+        paper = ('\\begin{document}\\title{T}\\begin{abstract}Fees fell by 4\\%.\\end{abstract}\n\n'
+                 '\\section{Data}\nWe use records \\citep{a}.\n\\begin{table}x\\end{table}\n')
+        units = exemplar_pages.draft_units(paper, '.tex')
+        self.assertEqual(units['section'], ['Abstract', 'Data'])
+        self.assertEqual(exemplar_pages.key(units['sentence'][0]), exemplar_pages.key('Fees fell by 5%.'))
 
-    def test_record_starts_with_its_columns(self):
+    def test_trace_copies_the_exemplar_units_and_check_resolves_them(self):
         with tempfile.TemporaryDirectory() as tmp:
             record = Path(tmp) / 'imitation.tsv'
             self.assertEqual(exemplar_pages.main(['record', str(record)]), 0)
             self.assertEqual(record.read_text().split('\n')[0].split('\t'), list(exemplar_pages.RECORD_COLUMNS))
-            self.assertEqual(len(exemplar_pages.record_problems(record)), 3)
-            rows = [['section', 'Introduction', 'akey.pdf p.1-6; soliman.pdf p.1-4', 'problem, setting, data, result',
-                     'problem before setting', 'we study', 'In this paper', 'limited liability'],
-                    ['paragraph', 'Intro ¶3', 'akey.pdf p.2 ¶3; frakes.pdf p.2 ¶4', 'setting', 'rule then timing',
-                     'clarified', 'Our empirical setting uses', 'Supreme Court case'],
-                    ['sentence', 'Abstract s2', 'akey.pdf p.1 ¶1.4', 'size', 'actor then change', 'leads to',
-                     'we find that', 'increase']]
-            record.write_text(record.read_text() + '\n'.join('\t'.join(row) for row in rows) + '\n')
-            self.assertTrue(any('akey.pdf is no saved exemplar' in p for p in exemplar_pages.record_problems(record)))
-            for name in ('akey.pdf', 'soliman.pdf', 'frakes.pdf'):
-                (Path(tmp) / name).write_bytes(b'%PDF')
-            problems = exemplar_pages.record_problems(record)
-            self.assertEqual(len(problems), 1)
-            self.assertIn('two or more exemplar units', problems[0])
-
+            self.assertTrue(any('no saved exemplar' in p for p in exemplar_pages.trace(
+                record, 'sentence', 'Abstract s1', 'Fees fell.', ['akey.pdf abstract ¶1.1', 'akey.pdf abstract ¶1.2'])))
+            paper(Path(tmp) / 'akey.pdf')
+            (Path(tmp) / 'note.txt').write_text('Fees fell after the cap. Orders rose.\n')
+            self.assertIn('has 1 paragraphs', exemplar_pages.trace(
+                record, 'sentence', 'x', 'Fees fell.', ['akey.pdf abstract ¶2', 'note.txt all ¶1'])[0])
+            self.assertEqual(exemplar_pages.trace(record, 'sentence', 'Abstract s1', 'Fees fell.',
+                                                  ['akey.pdf abstract ¶1.1', 'note.txt all ¶1.1'], 'result first'), [])
+            row = record.read_text().splitlines()[1].split('\t')
+            self.assertTrue(row[4].startswith('We study how a court decision'))
+            self.assertIn('‖ Fees fell after the cap.', row[4])
+            self.assertEqual(exemplar_pages.record_problems(record), [])
+            record.write_text(record.read_text().replace('We study how', 'We ask how'))
+            self.assertIn('exemplar_text differs', exemplar_pages.record_problems(record)[0])
 
 if __name__ == '__main__':
     unittest.main()

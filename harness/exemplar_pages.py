@@ -15,10 +15,19 @@ hands over their text and pages; it measures nothing and summarizes nothing.
                                                     sentence within them (¶2.3); --render writes the
                                                     pages as PNG files to read the exhibits as printed
   exemplar_pages.py record PATH                     start an imitation record (TSV) at PATH
-  exemplar_pages.py check PATH [--document DRAFT]   rows missing two saved exemplar units or one of the
-                                                    five columns; with --document, every section,
-                                                    paragraph and sentence of DRAFT needs its row
+  exemplar_pages.py trace PATH UNIT LOCATION DRAFT_TEXT --from REF --from REF [--taken TEXT]
+  exemplar_pages.py trace PATH --batch ROWS.tsv     the same for many units: unit, location, draft text,
+                                                    REFs separated by ';', taken
+                                                    add the row for one section title, paragraph (its first
+                                                    sentence) or sentence of the draft, with the exemplar
+                                                    units it was written from; the script copies their text
+  exemplar_pages.py check PATH [--document DRAFT]   rows whose exemplar units fail to resolve; with
+                                                    --document, every title, paragraph and sentence of DRAFT
+                                                    needs the row that carries its text
 
+REF names one exemplar unit as printed by `open --sentences`: "FILE PART ¶P" or "FILE PART ¶P.S", for example
+"akey.pdf introduction ¶3.2". FILE sits beside the record, in exemplars/ or in data/literatures; a .txt or .md
+exemplar has the single part "all".
 PART is abstract, introduction, conclusion, "figure N" (or 図N), "table N" (or 表N), "section WORDS" (the first
 numbered section whose heading contains WORDS) or "page N" / "pages N-M" (a slide or a report page).
 """
@@ -29,10 +38,9 @@ import re
 import sys
 from pathlib import Path
 
-# One row per section, paragraph or sentence of the draft. `exemplars` names two or more exemplar units
-# separated by ';' (file, page, ¶ or ¶.sentence); the last five columns say what was taken from them.
-RECORD_COLUMNS = ('unit', 'draft_location', 'exemplars', 'content', 'argument', 'expression', 'phrasing',
-                  'vocabulary')
+# One row per section title, paragraph or sentence of the draft: the draft's own text, two or more exemplar
+# units (REF, separated by ';'), their text as copied by `trace`, and what was taken from them.
+RECORD_COLUMNS = ('unit', 'draft_location', 'draft_text', 'exemplars', 'exemplar_text', 'taken')
 UNITS = ('section', 'paragraph', 'sentence')
 BREAK = '\x00'
 HEADING = re.compile(r'^(?:(?:[IVX]{1,5}|\d{1,2})\.?\s+(?:[A-Z][A-Za-z’\'\-,:&() ]{2,80})'
@@ -55,6 +63,12 @@ def caption(kind: str, number: str | None = None) -> re.Pattern:
 def lines(pdf: Path) -> list[tuple[int, str]]:
     """Text lines with their page; a line holding only ABSTRACT_START marks the first line of the abstract
     paragraph when the journal prints it without a heading."""
+    if pdf.suffix.lower() in ('.txt', '.md'):
+        rows = []
+        for block in re.split(r'\n\s*\n', pdf.read_text(encoding='utf-8')):
+            rows.append((1, BREAK))
+            rows.extend((1, line.strip()) for line in block.splitlines() if line.strip())
+        return rows
     import pymupdf
     rows = []
     with pymupdf.open(pdf) as document:
@@ -98,6 +112,8 @@ def span(rows: list[tuple[int, str]], part: str) -> tuple[int, int] | None:
     def until_next(start: int) -> int:
         return next((i for i in marks if i > start), len(rows))
     part = part.strip().lower()
+    if part == 'all':
+        return 0, len(rows)
     if part == 'abstract':
         start = next((i for i, (_, t) in enumerate(rows) if t == ABSTRACT_START), None)
         if start is None:
@@ -205,27 +221,27 @@ def sentences(text: str) -> list[str]:
 TEX_COMMAND = re.compile(r'\\[A-Za-z]+\*?(?:\[[^\]]*\])?')
 
 
-def draft_units(text: str, suffix: str = '.md') -> dict[str, int]:
-    """Sections, paragraphs and sentences of a draft, the units its imitation record covers. A section is a
-    heading, a slide frame or a LaTeX section; a paragraph is a prose block or a list item; a sentence is each
-    sentence of those and each title."""
+def draft_texts(text: str, suffix: str = '.md') -> tuple[list[str], list[str]]:
+    """The titles and prose paragraphs of a draft, the units its imitation record covers. A title is a
+    heading, a slide frame title or a LaTeX section; a paragraph is a prose block or a list item."""
     titles, blocks = [], []
     if suffix in ('.tex', '.qmd') and '\\begin{frame}' in text or suffix == '.tex':
-        body = re.sub(r'(?m)%.*$', '', text.split('\\begin{document}')[-1])
+        body = re.sub(r'(?m)(?<!\\)%.*$', '', text.split('\\begin{document}')[-1])
+        if '\\begin{abstract}' in body:  # title, authors and affiliations precede the abstract
+            body = '\\section{Abstract}\n\n' + body.split('\\begin{abstract}', 1)[1]
         titles = re.findall(r'\\(?:begin\{frame\}(?:\[[^\]]*\])?|(?:sub)*section\*?|frametitle)\{([^{}]*)\}', body)
-        body = re.sub(r'\\begin\{(?:tabular|table|figure|equation|align)\*?\}.*?\\end\{(?:tabular|table|figure|equation|align)\*?\}',
+        body = re.sub(r'\\begin\{(tabular|table|figure|equation|align|keyword|thebibliography)\*?\}.*?\\end\{\1\*?\}',
                       '\n\n', body, flags=re.S)
         body = re.sub(r'\\(?:begin\{frame\}(?:\[[^\]]*\])?|(?:sub)*section\*?|frametitle)\{[^{}]*\}', '\n\n', body)
         body = body.replace('\\item', '\n\n')
-        body = re.sub(r'\\(?:begin|end)\{[^{}]*\}|\\(?:includegraphics|label|ref|cite[pt]?|src|url)(?:\[[^\]]*\])?\{[^{}]*\}', ' ', body)
-        body = TEX_COMMAND.sub(' ', body).replace('{', ' ').replace('}', ' ')
+        body = re.sub(r'\\(?:begin|end)\{[^{}]*\}|\\(?:includegraphics|label|ref|eqref|cite[pt]?|src|url|bibliography'
+                      r'|bibliographystyle|input|kwd)(?:\[[^\]]*\])?\{[^{}]*\}', ' ', body)
         blocks = [' '.join(block.split()) for block in re.split(r'\n\s*\n', body)]
     else:
-        body = re.sub(r'(?s)<!--.*?-->|```.*?```', '', text)
+        body = re.sub(r'(?s)\A---\n.*?\n---\n|<!--.*?-->|```.*?```', '', text)
         for block in re.split(r'\n\s*\n', body):
-            lines = [line.strip() for line in block.splitlines() if line.strip()]
             prose = []
-            for line in lines:
+            for line in (line.strip() for line in block.splitlines() if line.strip()):
                 if line.startswith('#'):
                     titles.append(line.lstrip('#').strip())
                 elif line.startswith('|') or line.startswith('!['):
@@ -235,56 +251,144 @@ def draft_units(text: str, suffix: str = '.md') -> dict[str, int]:
                 else:
                     prose.append(line)
             blocks.append(' '.join(prose))
-    blocks = [block for block in blocks if re.search(r'\w', block)]
-    return {'section': len(titles), 'paragraph': len(blocks),
-            'sentence': len(titles) + sum(len(sentences(block)) for block in blocks)}
+    return [t for t in titles if key(t)], [b for b in blocks if key(b)]
+
+
+def key(text: str) -> str:
+    """The words of a unit with markup, numbers and punctuation removed: a row matches its unit after a
+    number is updated, and decks generated from one structure share their rows."""
+    text = TEX_COMMAND.sub(' ', text.replace('\\%', ' '))
+    return ''.join(ch for ch in text.lower() if ch.isalpha() or CJK.match(ch))
+
+
+def draft_units(text: str, suffix: str = '.md') -> dict[str, list[str]]:
+    titles, blocks = draft_texts(text, suffix)
+    clean = lambda t: ' '.join(TEX_COMMAND.sub(' ', t).replace('{', ' ').replace('}', ' ').split())
+    return {'section': titles, 'paragraph': [clean(b) for b in blocks],
+            'sentence': [s for b in blocks for s in sentences(clean(b)) if key(s)]}
+
+
+def traced_units(text: str, suffix: str = '.md') -> dict[str, list[str]]:
+    """The text each record row carries: titles, the first sentence of each paragraph, and sentences."""
+    units = draft_units(text, suffix)
+    units['paragraph'] = [(sentences(p) or [p])[0] for p in units['paragraph']]
+    return units
+
+
+def read_rows(path: Path) -> list[dict]:
+    rows = []
+    for number, line in enumerate(path.read_text(encoding='utf-8').splitlines()[1:], 2):
+        if line.strip():
+            cells = line.split('\t') + [''] * len(RECORD_COLUMNS)
+            rows.append({'line': number, **dict(zip(RECORD_COLUMNS, (c.strip() for c in cells)))})
+    return rows
 
 
 def coverage_problems(path: Path, documents: list[tuple[str, str]]) -> list[str]:
-    """Each delivered document has a record row for every one of its sections, paragraphs and sentences.
-    Documents built from one structure (one deck per region) share rows, so the largest one sets the count."""
+    """Each title, paragraph and sentence of a delivered document has the row that carries its text (a paragraph
+    is matched by its first sentence)."""
     if not path.is_file() or not documents:
         return []
-    rows = [line.split('\t', 1)[0].strip() for line in path.read_text(encoding='utf-8').splitlines()[1:] if line.strip()]
+    keys = {unit: set() for unit in UNITS}
+    for row in read_rows(path):
+        if row['unit'] in keys:
+            keys[row['unit']].add(key(row['draft_text']))
     found = []
     for name, text in documents:
-        units = draft_units(text, Path(name).suffix.lower())
-        found += [f'{path}: {rows.count(level)} {level} rows for the {units[level]} {level}s of {name}; record each '
-                  f'{level} with the exemplar units it was written beside'
-                  for level in UNITS if rows.count(level) < units[level]]
-    return found[:3] if found else []
+        units = traced_units(text, Path(name).suffix.lower())
+        for level in UNITS:
+            missing = [u for u in units[level] if key(u) not in keys[level]]
+            if missing:
+                found.append(f'{name}: {len(missing)} of {len(units[level])} {level} units have no {level} row carrying '
+                             f'their text, first: "{missing[0][:90]}"; write the unit from exemplar units opened with '
+                             '`open PART FILE... --sentences` and add its row with `trace`')
+    return found
+
+
+def folders(path: Path) -> list[Path]:
+    return [path.parent, path.parent / 'exemplars', *(parent / 'data/literatures' for parent in path.resolve().parents)]
+
+
+REF = re.compile(r'^(\S+)\s+(.+?)\s+¶(\d+)(?:\.(\d+))?$')
+
+
+def resolve(ref: str, places: list[Path], cache: dict | None = None) -> str:
+    """The text of an exemplar unit "FILE PART ¶P[.S]"; ValueError says why it fails."""
+    match = REF.match(ref.strip())
+    if not match:
+        raise ValueError(f'{ref!r}: write FILE PART ¶P or FILE PART ¶P.S as `open --sentences` prints it')
+    name, part, paragraph, sentence = match.groups()
+    file = next((folder / name for folder in places if (folder / name).is_file()), None)
+    if file is None:
+        raise ValueError(f'{name} is no saved exemplar; save it beside the record, in exemplars/ or in data/literatures')
+    cache = {} if cache is None else cache
+    rows = cache.setdefault(file, lines(file))
+    where = span(rows, part)
+    if where is None:
+        raise ValueError(f'{ref}: {name} prints no part {part!r}; `map` lists its parts')
+    found = paragraphs(rows[where[0]:where[1]])
+    if not 1 <= int(paragraph) <= len(found):
+        raise ValueError(f'{ref}: {part} of {name} has {len(found)} paragraphs')
+    text = found[int(paragraph) - 1][1]
+    if sentence is None:
+        return text
+    split = sentences(text)
+    if not 1 <= int(sentence) <= len(split):
+        raise ValueError(f'{ref}: that paragraph has {len(split)} sentences')
+    return split[int(sentence) - 1]
 
 
 def record_problems(path: Path) -> list[str]:
-    """What an imitation record lacks: each row names its unit, location, two or more exemplar units whose
-    files are saved (beside the record, in exemplars/ or in data/literatures) and the five things taken; the
-    record has rows at the section, paragraph and sentence levels."""
+    """Rows whose unit is unknown, whose draft text is empty, or whose exemplar units are fewer than two or
+    fail to resolve to the text copied beside them."""
     if not path.is_file():
         return [f'{path}: no imitation record; start it with exemplar_pages.py record {path}']
-    rows = [line.split('\t') for line in path.read_text(encoding='utf-8').splitlines()[1:] if line.strip()]
-    folders = [path.parent, path.parent / 'exemplars', *(parent / 'data/literatures' for parent in path.resolve().parents)]
-    found, levels = [], set()
-    for number, row in enumerate(rows, 2):
-        row += [''] * (len(RECORD_COLUMNS) - len(row))
-        entry = dict(zip(RECORD_COLUMNS, (cell.strip() for cell in row)))
-        if entry['unit'] not in UNITS:
-            found.append(f'{path}:{number}: unit is one of {", ".join(UNITS)}')
+    header = path.read_text(encoding='utf-8').split('\n', 1)[0].split('\t')
+    if header != list(RECORD_COLUMNS):
+        return [f'{path}: the header is {chr(9).join(RECORD_COLUMNS)}; add rows with exemplar_pages.py trace']
+    found, cache, places = [], {}, folders(path)
+    for row in read_rows(path):
+        where = f"{path}:{row['line']}"
+        if row['unit'] not in UNITS:
+            found.append(f'{where}: unit is one of {", ".join(UNITS)}')
             continue
-        levels.add(entry['unit'])
-        units = [unit.strip() for unit in entry['exemplars'].split(';') if unit.strip()]
-        if len(units) < 2:
-            found.append(f'{path}:{number}: name two or more exemplar units separated by ;')
-        for unit in units:
-            name = unit.split()[0]
-            if not any((folder / name).is_file() for folder in folders):
-                found.append(f'{path}:{number}: {name} is no saved exemplar; save it beside the record, in exemplars/ '
-                             'or in data/literatures')
-        empty = [column for column in RECORD_COLUMNS[1:] if not entry[column]]
-        if empty:
-            found.append(f'{path}:{number}: fill {", ".join(empty)}')
-    found += [f'{path}: no {level} row; record each {level} of the draft with its exemplar units'
-              for level in UNITS if level not in levels]
-    return found
+        if not key(row['draft_text']):
+            found.append(f'{where}: draft_text carries the unit as it stands in the draft')
+        refs = [r.strip() for r in row['exemplars'].split(';') if r.strip()]
+        if len(refs) < 2:
+            found.append(f'{where}: name two or more exemplar units separated by ;')
+        texts = []
+        for ref in refs:
+            try:
+                texts.append(resolve(ref, places, cache))
+            except ValueError as error:
+                found.append(f'{where}: {error}')
+        if len(texts) == len(refs) and key(' ‖ '.join(texts)) != key(row['exemplar_text']):
+            found.append(f'{where}: exemplar_text differs from the units named; add the row with `trace`')
+    return found[:20]
+
+
+def trace(path: Path, unit: str, location: str, draft: str, refs: list[str], taken: str = '') -> list[str]:
+    if unit not in UNITS:
+        return [f'unit is one of {", ".join(UNITS)}']
+    if len(refs) < 2:
+        return ['name two or more exemplar units with --from']
+    texts, found, places = [], [], folders(path)
+    for ref in refs:
+        try:
+            texts.append(resolve(ref, places))
+        except ValueError as error:
+            found.append(str(error))
+    if found:
+        return found
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('\t'.join(RECORD_COLUMNS) + '\n', encoding='utf-8')
+    flat = lambda t: ' '.join(t.replace('\t', ' ').split())
+    row = [unit, flat(location), flat(draft), '; '.join(r.strip() for r in refs), ' ‖ '.join(map(flat, texts)), flat(taken)]
+    with path.open('a', encoding='utf-8') as handle:
+        handle.write('\t'.join(row) + '\n')
+    return []
 
 
 def part_map(pdf: Path) -> list[str]:
@@ -328,10 +432,18 @@ def main(argv: list[str] | None = None) -> int:
     units.add_argument('--paragraphs', action='store_true')
     units.add_argument('--sentences', action='store_true')
     sub.add_parser('record').add_argument('path', type=Path)
+    tracer = sub.add_parser('trace')
+    tracer.add_argument('path', type=Path)
+    tracer.add_argument('unit', nargs='?', choices=UNITS)
+    tracer.add_argument('location', nargs='?')
+    tracer.add_argument('draft', nargs='?')
+    tracer.add_argument('--batch', type=Path, help='a TSV of unit, location, draft text, REFs separated by ; and taken')
+    tracer.add_argument('--from', dest='refs', action='append', default=[], help='an exemplar unit FILE PART ¶P[.S]')
+    tracer.add_argument('--taken', default='', help='what was taken: content, argument, expression, phrasing, words')
     checker = sub.add_parser('check')
     checker.add_argument('path', type=Path)
     checker.add_argument('--document', type=Path, action='append', default=[],
-                         help='a delivered draft whose every section, paragraph and sentence needs a row')
+                         help='a delivered draft whose every title, paragraph and sentence needs its row')
     args = parser.parse_args(argv)
     if args.command == 'record':
         if not args.path.exists():
@@ -339,6 +451,15 @@ def main(argv: list[str] | None = None) -> int:
             args.path.write_text('\t'.join(RECORD_COLUMNS) + '\n', encoding='utf-8')
         print(args.path)
         return 0
+    if args.command == 'trace':
+        rows = ([(args.unit, args.location, args.draft, args.refs, args.taken)] if not args.batch else
+                [(c[0], c[1], c[2], [r for r in c[3].split(';') if r.strip()], c[4])
+                 for c in ((line.split('\t') + [''] * 5) for line in args.batch.read_text(encoding='utf-8').splitlines())
+                 if c[0].strip()])
+        found = [f'{location}: {problem}' for unit, location, draft, refs, taken in rows
+                 for problem in trace(args.path, unit, location or '', draft or '', refs, taken)]
+        print('\n'.join(found) if found else f'{args.path}: {len(rows)} rows added')
+        return 1 if found else 0
     if args.command == 'check':
         found = record_problems(args.path) + coverage_problems(
             args.path, [(str(d), d.read_text(encoding='utf-8')) for d in args.document])
@@ -362,9 +483,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.paragraphs or args.sentences:
             for number, (page, text) in enumerate(paragraphs(selected), 1):
                 if args.paragraphs:
-                    print(f'¶{number} (p. {page}) {text}')
+                    print(f'[{pdf.name} {args.part} ¶{number}] (p. {page}) {text}')
                 else:
-                    print('\n'.join(f'¶{number}.{i} (p. {page}) {sentence}'
+                    print('\n'.join(f'[{pdf.name} {args.part} ¶{number}.{i}] (p. {page}) {sentence}'
                                     for i, sentence in enumerate(sentences(text), 1)))
         else:
             print('\n'.join(text for _, text in selected if text != BREAK))

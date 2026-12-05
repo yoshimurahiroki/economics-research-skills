@@ -41,9 +41,10 @@ POINTER = (
     'Research role. Use AGENTS.md, the stages in runtime/ECONOMIST.md and the task skill. '
     'Reuse settled work and record sources and knowledge IDs in work/<topic>.md per runtime/WORKSHEET.md. '
     'Apply runtime/WRITING.md section 3 from the first message. Before drafting a text a person reads, read its '
-    'exemplar documents through and write each part beside them (WRITING, Imitate exemplar documents), adding a row '
-    'of work/<topic>/imitation.tsv for every section, paragraph and sentence as it is written; '
-    '`harness/exemplar_pages.py check RECORD --document DRAFT` lists the rows still missing; '
+    'exemplar documents through and write each part beside them (WRITING, Imitate exemplar documents): print the '
+    'counterpart units with `harness/exemplar_pages.py open PART FILE... --sentences` in the step that writes a '
+    'paragraph, build each sentence from them, and add each title, paragraph and sentence to '
+    'work/<topic>/imitation.tsv with `exemplar_pages.py trace` as it is written; '
     'use section 5 to finish the selected genre. Finish order: write the worksheet work/<topic>.md, bind it with '
     '`hooks/check.py bind-worksheet work/<topic>.md --session SESSION`, save the reply as work/<topic>-draft.md, run '
     '`hooks/check.py finish work/<topic>.md --session SESSION < work/<topic>-draft.md` and return the saved body it '
@@ -1658,7 +1659,7 @@ def imitation_problems(worksheet_text, worksheet, texts, documents, drafts=()):
     paths = re.findall(r'[^\s`<>(),;]+\.tsv', value)
     if not paths:
         return ['Exemplar documents read: name the documents read through and the imitation record '
-                'work/<topic>/imitation.tsv (harness/exemplar_pages.py record, then check)']
+                'work/<topic>/imitation.tsv (rows added with harness/exemplar_pages.py trace)']
     revision_modules()  # puts harness/ on the import path
     import exemplar_pages
     found = []
@@ -2723,12 +2724,6 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
     originals = finish_artifacts(worksheet, root, answer, edit_target)
     if missing := referee_problems(worksheet_text, worksheet, [body, *originals.values()]):
         raise FinishError(repair('REQUIRED_FIELDS', worksheet, session, missing))
-    documents = [path for path in originals if path.suffix.lower() in {'.md', '.tex', '.qmd'}]
-    drafts = [(str(path), originals[path]) for path in documents]
-    if not drafts and revision_modules().ABSTRACT_BLOCK.search(body):
-        drafts = [('body.md', body)]
-    if missing := imitation_problems(worksheet_text, worksheet, [body, *originals.values()], documents, drafts):
-        raise FinishError(repair('REQUIRED_FIELDS', worksheet, session, missing))
     structures, structure_details = finish_structures(body, answer, receipt, originals, worksheet, session, state)
     genre = outlet_genre(state, 'research')
     explicit = genre if genre != 'freeform' and 'ers-structure' not in body else None
@@ -2775,8 +2770,8 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
     identified = reports[0].get('editorial_review', {}).get('structural_genre', {}).get('genre')
     guidance = revision_modules().structure_genres().review_guidance(identified or explicit)
     if not guidance and filled(sections(worksheet_text).get(SECTIONS[5], []), 'Result against the predictions', 'Magnitude'):
-        guidance = ('State the answer, decisive comparison and economic meaning. Keep the estimated effect, '
-                    'conditions and evidence distinguishing other explanations near the claim they support.')
+        guidance = ('State the answer, decisive comparison and economic meaning as the exemplar documents do; '
+                    'what the text mentions, where and at what length follows them.')
     if guidance:
         inspection['argument_review'] = {'guidance': guidance, 'status': 'author-review',
                                          'scope': 'Machine checks cover applicable registered fields, quantities, structure and saved-body hashes.'}
@@ -2795,6 +2790,13 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
                            'draft_after_deletion': proposal, 'artifact_repairs': suggestions, **inspection})
     if not body.strip():
         raise FinishError(repair('EMPTY_BODY', worksheet, session))
+    # The imitation record traces the text that will be published, after expression repairs.
+    documents = [path for path in originals if path.suffix.lower() in {'.md', '.tex', '.qmd'}]
+    drafts = [(str(path), staged_artifacts.get(path, originals[path])) for path in documents]
+    if not drafts and revision_modules().ABSTRACT_BLOCK.search(body):
+        drafts = [('body.md', body)]
+    if missing := imitation_problems(worksheet_text, worksheet, [body, *originals.values()], documents, drafts):
+        raise FinishError(repair('REQUIRED_FIELDS', worksheet, session, missing))
     if body != original_body:
         finish_calculations(decision, body, worksheet, session)
         finish_revision_evidence(worksheet_text, body, worksheet, session)

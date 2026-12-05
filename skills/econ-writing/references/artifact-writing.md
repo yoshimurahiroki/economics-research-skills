@@ -40,7 +40,7 @@ python3 harness/exemplar_pages.py map DECK1.pdf DECK2.pdf DECK3.pdf
 python3 harness/exemplar_pages.py open "page 4" DECK1.pdf --render work/<topic>/exemplar-pages
 ```
 
-Record each slide with its exemplar deck and page in the imitation record. `genre_structures.py` generates the typesetting scaffold from one `ers-storyline-v1` JSON record. It carries the research question, answer and quantity IDs, identification or driving assumptions, ordered results with quantity and exhibit IDs, mechanism, contribution and economic consequence.
+Add each slide title and line to the imitation record with `exemplar_pages.py trace`, naming the exemplar slides it was built from (`FILE page N ¶P.S`). `genre_structures.py` generates the typesetting scaffold from one `ers-storyline-v1` JSON record. It carries the research question, answer and quantity IDs, identification or driving assumptions, ordered results with quantity and exhibit IDs, mechanism, contribution and economic consequence.
 
 Start from [W1–W2](paper-workflow.md#w1-argument-sheet) and the adopted main-text results in A5 of the [analysis sequence](../../econ-data/references/workflow.md#six-stages-of-data-analysis). Select the minimal robustness for those claims in A6; their inference comes from the A5 package output. When new evidence changes an answer, revise the relevant claims and exhibits before composing. Plan each frame by the question it answers, the role of its answer in the argument, the saved evidence and the reason the next frame follows. Keep the comparisons and conditions that determine the answer together; give auxiliary results a place near the conclusion they qualify. Put detail needed for discussion on backup slides, and keep other runs in the work record.
 

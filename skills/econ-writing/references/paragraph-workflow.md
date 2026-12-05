@@ -30,7 +30,7 @@ Write from the paragraph sheet. Each sentence states part of the proposition, it
 
 ## G4. Delegated paragraphs
 
-A worker who writes a paragraph receives its sheet line, the neighboring paragraphs, the sources and saved results, the fixed definitions ([TEAM](../../../runtime/TEAM.md)) and the exemplar paragraphs of the same function from the documents the writer has read; it writes each sentence beside their sentences and returns its rows of the imitation record. The parent then integrates it under G3.
+A worker who writes a paragraph receives its sheet line, the neighboring paragraphs, the sources and saved results, the fixed definitions ([TEAM](../../../runtime/TEAM.md)) and the exemplar paragraphs of the same function, printed with `exemplar_pages.py open PART FILE... --sentences` into its brief; it builds each sentence from their sentences and adds its rows to the imitation record with `trace`. The parent then integrates it under G3.
 
 ## Command entry points
 

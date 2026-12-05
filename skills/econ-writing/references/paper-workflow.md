@@ -15,9 +15,9 @@ Five rules hold throughout:
 
 Follow [Imitate exemplar documents](../../../runtime/WRITING.md#imitate-exemplar-documents) with papers.
 
-1. Collect five to ten papers from the top general-interest and field journals along three axes: the same policy area, the same institutional or legal mechanism, the same design. A delegate searches and saves the PDFs with their source; the writer does the reading.
-2. Read each paper through before W2. Note in worksheet section 7 the papers and pages read.
-3. In W2–W4 write the paper section by section, paragraph by paragraph and sentence by sentence with the corresponding units of at least three of these papers open (`python3 harness/exemplar_pages.py open PART PDF...`, with `--paragraphs` or `--sentences`; `map` lists their parts; `--render DIR` writes their exhibit pages). At each unit compare the papers and trace content selection, argument structure, expression, phrasing and vocabulary, as [WRITING](../../../runtime/WRITING.md#imitate-exemplar-documents) step 3 sets out.
+1. Collect five to ten papers from the top general-interest and field journals with a question and design of the same kind; their topic may differ. A delegate searches and saves the PDFs with their source; the writer does the reading.
+2. Read each paper through, every section from the abstract to the conclusion, before W2. Note in worksheet section 7 the papers and pages read.
+3. In W2–W4 write the paper section by section, paragraph by paragraph and sentence by sentence with the corresponding units of at least three of these papers open (`python3 harness/exemplar_pages.py open PART PDF...`, with `--paragraphs` or `--sentences`; `map` lists their parts; `--render DIR` writes their exhibit pages). At each unit compare the papers and trace content selection, argument structure, expression, phrasing and vocabulary, as [WRITING](../../../runtime/WRITING.md#imitate-exemplar-documents) step 3 sets out. Print the exemplar units with `open` in the step that writes the paragraph and build each sentence from an exemplar sentence doing the same job.
 4. Record each section, paragraph and sentence with its exemplar units and the five things taken in `work/<topic>/imitation.tsv` (`exemplar_pages.py record`, then `check`).
 5. At W5, read the assembled paper beside the same papers.
 

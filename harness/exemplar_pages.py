@@ -211,6 +211,41 @@ def paragraphs(rows: list[tuple[int, str]]) -> list[tuple[int, str]]:
     return found
 
 
+BULLET = re.compile(r'^[•・◦▪■□●○◆◇–\-—*\d\s]*$')
+
+
+def slide_blocks(rows: list[tuple[int, str]]) -> list[tuple[int, str]]:
+    """The units of a slide or report page: each printed text block, short lines kept, bullet marks and page
+    numbers dropped."""
+    found, current, marked = [], None, True
+    for page, text in rows:
+        if text == BREAK:
+            current = None
+            continue
+        if text in (ABSTRACT_START, ABSTRACT_END):
+            continue
+        if BULLET.match(text):
+            marked = True
+            continue
+        if current is None:
+            # a block after no bullet mark continues an unfinished line of the item above it on the same page
+            if not marked and found and found[-1][0] == page and not SENTENCE_END.search(found[-1][1]):
+                current = found[-1]
+            else:
+                current = [page, '']
+                found.append(current)
+            marked = False
+        if re.match(r'^[•・◦▪■□●○◆◇–—]\s*', text):
+            marked = False
+        current[1] = join(current[1], text.lstrip('•・◦▪■□●○◆◇–—- '))
+    return [(page, text) for page, text in found if text.strip() and not FURNITURE.search(text)]
+
+
+def units_of(rows: list[tuple[int, str]], part: str) -> list[tuple[int, str]]:
+    """Paragraphs of a part; a page part (a slide or a report page) keeps each printed block."""
+    return slide_blocks(rows) if part.strip().lower().startswith('page') else paragraphs(rows)
+
+
 def sentences(text: str) -> list[str]:
     parts, start = [], 0
     for match in re.finditer(r'[.?!]["”’)]?\s+(?=[A-Z“"(])|[。．！？][」』）)]?', text):
@@ -262,7 +297,7 @@ def draft_texts(text: str, suffix: str = '.md') -> tuple[list[str], list[str]]:
 
 def key(text: str) -> str:
     """The words of a unit with markup, numbers and punctuation removed: a row matches its unit after a
-    number is updated, and decks generated from one structure share their rows."""
+    number is updated."""
     text = TEX_COMMAND.sub(' ', text.replace('\\%', ' '))
     return ''.join(ch for ch in text.lower() if ch.isalpha() or CJK.match(ch))
 
@@ -332,7 +367,7 @@ def resolve(ref: str, places: list[Path], cache: dict | None = None) -> str:
     where = span(rows, part)
     if where is None:
         raise ValueError(f'{ref}: {name} prints no part {part!r}; `map` lists its parts')
-    found = paragraphs(rows[where[0]:where[1]])
+    found = units_of(rows[where[0]:where[1]], part)
     if not 1 <= int(paragraph) <= len(found):
         raise ValueError(f'{ref}: {part} of {name} has {len(found)} paragraphs')
     text = found[int(paragraph) - 1][1]
@@ -344,9 +379,27 @@ def resolve(ref: str, places: list[Path], cache: dict | None = None) -> str:
     return split[int(sentence) - 1]
 
 
+def tokens(text: str) -> set[str]:
+    """Words of English text and character pairs of Japanese text."""
+    cjk = ''.join(CJK.findall(text))
+    return {w for w in re.findall(r'[a-z]{3,}', text.lower())} | {cjk[i:i + 2] for i in range(len(cjk) - 1)}
+
+
+def copied(piece: str, files: list[Path], cache: dict) -> bool:
+    """The copied unit's words are the words of one of the files it names (nine in ten or more)."""
+    words = tokens(piece)
+    for file in files:
+        if file not in cache:
+            cache[file] = tokens(' '.join(text for _, text in lines(file)))
+        if words and len(words & cache[file]) >= 0.9 * len(words):
+            return True
+    return False
+
+
 def record_problems(path: Path) -> list[str]:
-    """Rows whose unit is unknown, whose draft text is empty, or whose exemplar units are fewer than two or
-    fail to resolve to the text copied beside them."""
+    """Rows whose unit is unknown, whose draft text is empty, whose exemplar units are fewer than two or name
+    no saved file, or whose copied exemplar text stands in none of those files. The text is matched against
+    the whole file, so a record stays valid when the paragraph splitter changes its numbering."""
     if not path.is_file():
         return [f'{path}: no imitation record; start it with exemplar_pages.py record {path}']
     header = path.read_text(encoding='utf-8').split('\n', 1)[0].split('\t')
@@ -363,14 +416,19 @@ def record_problems(path: Path) -> list[str]:
         refs = [r.strip() for r in row['exemplars'].split(';') if r.strip()]
         if len(refs) < 2:
             found.append(f'{where}: name two or more exemplar units separated by ;')
-        texts = []
+        files = []
         for ref in refs:
-            try:
-                texts.append(resolve(ref, places, cache))
-            except ValueError as error:
-                found.append(f'{where}: {error}')
-        if len(texts) == len(refs) and key(' ‖ '.join(texts)) != key(row['exemplar_text']):
-            found.append(f'{where}: exemplar_text differs from the units named; add the row with `trace`')
+            name = ref.split()[0] if ref.split() else ''
+            file = next((folder / name for folder in places if name and (folder / name).is_file()), None)
+            if file is None:
+                found.append(f'{where}: {name or ref} is no saved exemplar; save it beside the record, in exemplars/ '
+                             'or in data/literatures')
+            else:
+                files.append(file)
+        pieces = [piece for piece in row['exemplar_text'].split('‖') if key(piece)]
+        if files and len(files) == len(refs) and (len(pieces) < len(refs) or any(
+                not copied(piece, files, cache) for piece in pieces)):
+            found.append(f'{where}: exemplar_text is no text of the units named; add the row with `trace`')
     return found[:20]
 
 
@@ -487,7 +545,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f'pp. {pages[0]}–{pages[-1]}')
         selected = rows[where[0]:where[1]]
         if args.paragraphs or args.sentences:
-            for number, (page, text) in enumerate(paragraphs(selected), 1):
+            for number, (page, text) in enumerate(units_of(selected, args.part), 1):
                 if args.paragraphs:
                     print(f'[{pdf.name} {args.part} ¶{number}] (p. {page}) {text}')
                 else:

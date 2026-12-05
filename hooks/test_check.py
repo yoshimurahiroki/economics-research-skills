@@ -1128,7 +1128,7 @@ class FinishTests(unittest.TestCase):
         record.write_text(header + 'sentence\tAbstract s1\tFees fell.\tc.txt all ¶1.1; e.txt all ¶1.1\tx\tx\n')
         self.assertTrue(any('e.txt is no saved exemplar' in p for p in check.imitation_problems(sheet, self.path, ['x'], [record])))
         record.write_text(header + 'sentence\tAbstract s1\tFees fell.\tc.txt all ¶1.1; d.txt all ¶1.1\tinvented\tx\n')
-        self.assertTrue(any('exemplar_text differs' in p for p in check.imitation_problems(sheet, self.path, ['x'], [record])))
+        self.assertTrue(any('no text of the units named' in p for p in check.imitation_problems(sheet, self.path, ['x'], [record])))
         record.write_text(header)
         import exemplar_pages
         def add(unit, text, ref='¶1.1'):

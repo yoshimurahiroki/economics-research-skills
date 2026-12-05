@@ -427,7 +427,7 @@
     },
     "resource:harness-exemplar-pages": {
       "path": "harness/exemplar_pages.py",
-      "sha256": "99a67b2c681098226de3e631a39c2a15762f3e2189443134483bc222f6c3eac8"
+      "sha256": "9a1495f515dce6cb50fa60402ace6b36f97ba724d9b1aa2627fb5b1c84ac21a7"
     },
     "resource:harness-method-guides": {
       "path": "harness/method_guides.py",

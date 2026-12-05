@@ -95,6 +95,13 @@ class ExemplarPagesTest(unittest.TestCase):
         self.assertEqual([t for _, t in exemplar_pages.paragraphs(axis)], ['Deaths rose after the reformulation of the pill in 2010.'])
         self.assertEqual(exemplar_pages.key(units['sentence'][0]), exemplar_pages.key('Fees fell by 5%.'))
 
+    def test_slide_pages_keep_short_lines_and_join_wrapped_items(self):
+        B = exemplar_pages.BREAK
+        rows = [(4, B), (4, '理論的な枠組み'), (4, B), (4, '•'), (4, B), (4, '買い手独占では雇用量を抑えて'),
+                (4, B), (4, '賃金を低く設定する'), (4, B), (4, '–'), (4, B), (4, '効率賃金'), (4, B), (4, '4')]
+        self.assertEqual([t for _, t in exemplar_pages.units_of(rows, 'page 4')],
+                         ['理論的な枠組み', '買い手独占では雇用量を抑えて賃金を低く設定する', '効率賃金'])
+
     def test_trace_copies_the_exemplar_units_and_check_resolves_them(self):
         with tempfile.TemporaryDirectory() as tmp:
             record = Path(tmp) / 'imitation.tsv'
@@ -112,8 +119,8 @@ class ExemplarPagesTest(unittest.TestCase):
             self.assertTrue(row[4].startswith('We study how a court decision'))
             self.assertIn('‖ Fees fell after the cap.', row[4])
             self.assertEqual(exemplar_pages.record_problems(record), [])
-            record.write_text(record.read_text().replace('We study how', 'We ask how'))
-            self.assertIn('exemplar_text differs', exemplar_pages.record_problems(record)[0])
+            record.write_text(record.read_text().replace('We study how a court decision', 'Invented prose names zebras, violins and glaciers'))
+            self.assertIn('no text of the units named', exemplar_pages.record_problems(record)[0])
 
 if __name__ == '__main__':
     unittest.main()

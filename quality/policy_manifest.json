@@ -115,7 +115,7 @@
     },
     "resource:data-empirical": {
       "path": "skills/econ-data/references/empirical.md",
-      "sha256": "a447f52a386182485029f7ea3696aab80c162751f7d84acc4c306de132f2af9f"
+      "sha256": "dd1880a0bc5ec167aabcceabd10ce74d819ce2134c05a142a72eb442de1491a0"
     },
     "resource:data-engine-selection": {
       "path": "skills/econ-data/references/implementation-engines.md",
@@ -239,7 +239,7 @@
     },
     "resource:econ-knowledge": {
       "path": "skills/econ-knowledge/SKILL.md",
-      "sha256": "b4d5839d5d5b3df8ec73e2b8b064b940a17859102eb0c701644b230d04b34a96"
+      "sha256": "48de55168c6a01421dd2ec3bc3cea637ccd59674ad0bd40e08729ef1dd52d7b7"
     },
     "resource:econ-literature": {
       "path": "skills/econ-literature/SKILL.md",
@@ -475,11 +475,11 @@
     },
     "resource:knowledge-guide": {
       "path": "skills/econ-knowledge/references/retrieval.md",
-      "sha256": "970a848c33752fc12a80998f99eb829ee455304c870acd1a1f8b3a231edf1d07"
+      "sha256": "97df371091ded798aeb46960ac2b02aeb044d4ed08d2383c96b1544424453562"
     },
     "resource:knowledge-retrieval": {
       "path": "skills/econ-knowledge/scripts/knowledge.py",
-      "sha256": "efe066d785aa94fc439b53df78f9341160b16ebe28249701678a782862693c42"
+      "sha256": "c4408b6c083917146945d854533d5a2c8f82684e7b7fd7d770556385487a4bf3"
     },
     "resource:knowledge-verify": {
       "path": "skills/econ-knowledge/references/verify.md",

@@ -348,22 +348,55 @@ def guides_for(analysis: dict, guides: list[dict]) -> list[dict]:
             or (clustered and g.get("family") == "cluster_inference")]
 
 
+def _runner_options(method: str) -> set[str] | None:
+    """The options the ERS runner accepts for a method on its shared path; None for a package-native method,
+    whose guide decisions stay on the printed checklist."""
+    sys.path.insert(0, str(ERS_ROOT / "skills/econ-data/scripts"))
+    try:
+        import research_causal
+        required, optional = research_causal.core_option_sets(method)
+        return set(required) | set(optional)
+    except Exception:
+        return None
+    finally:
+        sys.path.remove(str(ERS_ROOT / "skills/econ-data/scripts"))
+
+
 def _guide_problems(key: str, analysis: dict, guides: list[dict], root: Path) -> list[str]:
+    """Each runner option a covering guide decides is set in the spec or recorded under guide_steps, once per option.
+
+    The guide's other steps, diagnostics and inference rules are the checklist `guide` prints for choosing the design;
+    a record of them under guide_steps is checked for its evidence path."""
     found, record = [], analysis.get("guide_steps") or {}
+    spec_path = root / analysis["spec"] if analysis.get("spec") else None
+    try:
+        spec = json.loads(spec_path.read_text(encoding="utf-8")) if spec_path and spec_path.is_file() else {}
+    except ValueError:
+        spec = {}
+    method = (analysis.get("implementation") or {}).get("method")
+    accepted = _runner_options(method) if method else None
+    wanted: dict[str, list[str]] = {}
+    recorded: set[str] = set()
     for guide in guides_for(analysis, guides):
-        steps = record.get(guide["id"]) or {}
-        for kind, item in [(kind, item) for kind in ("steps", "diagnostics", "inference") for item in guide.get(kind, [])]:
-            if item.get("required") is False:
-                continue
+        steps, options = record.get(guide["id"]) or {}, (guide.get("ers") or {}).get("option_keys") or {}
+        for item in [item for kind in ("steps", "diagnostics", "inference") for item in guide.get(kind, [])]:
             answer = steps.get(item["id"])
-            if not isinstance(answer, dict) or not str(answer.get("decision", "")).strip():
-                what = item.get("decision") or item.get("what") or item.get("rule")
-                found.append(f"analysis {key}: guide {guide['id']} {item['id']} ({item.get('page', '')}): record the decision "
-                             f"for '{what}' under guide_steps.{guide['id']}.{item['id']}.decision")
-            elif answer.get("evidence") and not (root / answer["evidence"]).exists():
+            if isinstance(answer, dict) and answer.get("evidence") and not (root / answer["evidence"]).exists():
                 found.append(f"analysis {key}: guide {guide['id']} {item['id']}: evidence {answer['evidence']} is missing")
-            elif kind == "diagnostics" and not answer.get("evidence"):
-                found.append(f"analysis {key}: guide {guide['id']} {item['id']}: name the saved diagnostic in evidence")
+            if item["id"] not in options or item.get("required") is False:
+                continue
+            option = options[item["id"]]
+            parts = option.split(".")
+            if accepted is None or parts[0] != "options" or len(parts) < 2 or parts[1] not in accepted:
+                continue
+            if isinstance(answer, dict) and str(answer.get("decision", "")).strip():
+                recorded.add(option)
+            elif _dig(spec, parts) is None:
+                wanted.setdefault(option, []).append(f"{guide['id']} {item['id']} ({item.get('page', '')})")
+    for option, items in wanted.items():
+        if option not in recorded:
+            found.append(f"analysis {key}: set {option} in the spec, or record the choice under guide_steps.<guide>.<item>.decision; "
+                         f"the guides deciding it: {'; '.join(items)} (project_registry.py guide {method or 'METHOD'} prints them)")
     return found
 
 
@@ -412,30 +445,56 @@ def _json(path: Path, label: str):
         raise RegistryError(f"{label} {path} is not readable JSON ({exc}); point it at the runner's spec or saved result") from exc
 
 
-def runner_results(root: Path, results: Path | None = None, depth: int = 3, limit: int = 5_000_000) -> list[str]:
-    """Saved ERS runner results (a method and provenance.spec_sha256) within `depth` folders of `results`.
+ESTIMATION_CALL = re.compile(
+    r"\b(?:feols|fepois|feglm|lm|glm|lm_robust|felm|ivreg|iv_robust|plm|att_gt|did_imputation|did2s|synthdid_estimate|"
+    r"rdrobust|reghdfe|xtreg|regress|ivreg2|csdid|ols|OLS|WLS|PanelOLS|IV2SLS|IVGMM|Logit|Probit)\s*\(|"
+    r"^\s*(?:reg|regress|xtreg|reghdfe|ivreg2|ivregress|csdid|rdrobust)\s", re.M)
+SCRIPT_SUFFIXES = {".R", ".r", ".py", ".do", ".jl"}
+
+
+def _scan(root: Path, results: Path | None, depth: int, suffixes: set[str]):
+    base = results or root
+    for level in range(depth + 1):
+        for path in sorted(base.glob("/".join(["[!.]*"] * level + ["*"]))):
+            try:
+                if path.suffix not in suffixes or (results is None and path.relative_to(root).parts[0] in ("ers", "work")):
+                    continue
+                if path.is_file() and path.stat().st_size <= 5_000_000:
+                    yield path
+            except OSError:
+                continue
+
+
+def runner_results(root: Path, results: Path | None = None, depth: int = 3) -> list[str]:
+    """Saved estimates a contract must cover, within `depth` folders of `results`: ERS runner results (a method and
+    provenance.spec_sha256) and project scripts that call an estimator.
 
     `results` is the topic folder of the worksheet (work/<topic>/); without one the scan covers the project root
     outside work/, ers/ and hidden folders, so another topic's results leave this one unaffected."""
-    base, found = (results or root), []
-    for level in range(depth + 1):
-        for path in sorted(base.glob("/".join(["[!.]*"] * level + ["*.json"]))):
+    found = []
+    for path in _scan(root, results, depth, {".json"} | SCRIPT_SUFFIXES):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        if path.suffix == ".json":
             try:
-                if (results is None and path.relative_to(root).parts[0] in ("ers", "work")) or path.stat().st_size > limit:
-                    continue
-                data = json.loads(path.read_text(encoding="utf-8"))
-            except (OSError, ValueError):
+                data = json.loads(text)
+            except ValueError:
                 continue
             if isinstance(data, dict) and data.get("method") and (data.get("provenance") or {}).get("spec_sha256"):
                 found.append(str(path.relative_to(root)))
+        elif ESTIMATION_CALL.search(text):
+            found.append(str(path.relative_to(root)))
     return found
 
 
 def contract_problems(root: Path, results: Path | None = None) -> list[str]:
     if not (_reg(root) / "analyses.json").is_file():
         runs = runner_results(root, results)
-        return [f"runner results need an analysis contract: write registry/analyses.json (workflow A4) listing each analysis "
-                f"with its implementation, columns, guide_steps and result ({len(runs)} results, first {runs[0]})"] if runs else []
+        return [f"estimates need an analysis contract: write registry/analyses.json (workflow A4) listing each analysis with its "
+                f"implementation (the ERS runner, or the package function and the reason the runner leaves it uncovered), "
+                f"columns and result ({len(runs)} runner results or estimation scripts, first {runs[0]})"] if runs else []
     contract = load_contract(root)
     analyses = contract.get("analyses", [])
     methods = {m.get("id"): m for m in load_methods(root)}

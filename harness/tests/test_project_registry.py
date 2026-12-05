@@ -226,19 +226,29 @@ class ContractTest(unittest.TestCase):
         self.guides.write_text(json.dumps({"guides": [
             {"id": "guide-did", "family": "did", "citation": {"authors": "A", "year": 2026},
              "steps": [{"id": "S1", "decision": "Comparison group", "criterion": "c", "page": "p. 1"},
-                       {"id": "S2", "decision": "Optional", "page": "p. 2", "required": False}],
+                       {"id": "S2", "decision": "Optional", "page": "p. 2", "required": False},
+                       {"id": "S3", "decision": "Estimator", "page": "p. 5"},
+                       {"id": "S4", "decision": "Read before choosing", "page": "p. 6"}],
              "diagnostics": [{"id": "D1", "what": "Pre-period estimates", "criterion": "c", "page": "p. 3"}],
-             "inference": [], "ers": {"triggers": ["staggered_did"], "runner_methods": ["staggered_did", "ols_r"]}},
-            {"id": "guide-cluster", "family": "cluster_inference", "steps": [{"id": "S1", "decision": "Level", "page": "p. 4"}]}]}))
+             "inference": [], "ers": {"triggers": ["staggered_did"], "runner_methods": ["staggered_did", "ols_r"],
+                                      "option_keys": {"S1": "options.control_group", "S2": "options.xformla",
+                                                      "S3": "options.est_method", "S4": "options.sunab"}}},
+            {"id": "guide-cluster", "family": "cluster_inference", "steps": [{"id": "S1", "decision": "Level", "page": "p. 4"}],
+             "ers": {"option_keys": {"S1": "options.clustervars"}}}]}))
         problems = "\n".join(self.write(self.analysis))
-        self.assertIn("guide guide-did S1 (p. 1): record the decision for 'Comparison group'", problems)
-        self.assertIn("guide guide-did D1", problems)
+        self.assertIn("set options.est_method in the spec", problems)
+        self.assertIn("guide-did S3 (p. 5)", problems)
+        self.assertNotIn("guide-did S1", problems)  # the spec sets control_group
         self.assertNotIn("S2", problems)
+        self.assertNotIn("S4", problems)
+        self.assertNotIn("D1", problems)
         self.assertNotIn("guide-cluster", problems)
-        steps = {"guide-did": {"S1": {"decision": "not-yet-treated"}, "D1": {"decision": "saved", "evidence": "results/describe.json"}}}
+        steps = {"guide-did": {"S3": {"decision": "runner default dr"}}}
         self.assertEqual(self.write(dict(self.analysis, guide_steps=steps)), [])
+        missing = {"guide-did": {"S3": {"decision": "dr"}, "D1": {"decision": "saved", "evidence": "results/none.json"}}}
+        self.assertIn("guide-did D1: evidence results/none.json is missing", "\n".join(self.write(dict(self.analysis, guide_steps=missing))))
         clustered = dict(self.analysis, guide_steps=steps, columns=dict(self.analysis["columns"], cluster="state"))
-        self.assertIn("guide guide-cluster S1", "\n".join(self.write(clustered)))
+        self.assertIn("guide-cluster S1 (p. 4)", "\n".join(self.write(clustered)))
         other = dict(self.analysis, id="S1", role="support", implementation={"runner": "r", "method": "ols_r"})
         self.assertIn("analysis S1: name in guides", "\n".join(self.write(dict(self.analysis, guide_steps=steps), other)))
         uncovered = dict(other, implementation={"runner": "r", "method": "cost_benefit"})

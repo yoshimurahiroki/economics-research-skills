@@ -15,7 +15,7 @@ python3 skills/econ-knowledge/scripts/knowledge.py plan UNIT-ID --read --focus
 python3 skills/econ-knowledge/scripts/knowledge.py read UNIT-ID --focus
 ```
 
-`--focus` reads the named bodies and lists their prerequisites by ID; `plan` names the model contracts of the chosen IDs and lists the contracts of prerequisites by ID. A known ID goes straight to `read`, and the search step is skipped.
+`--focus` reads the named bodies and lists their prerequisites by ID; `plan` names the model contracts of the chosen IDs and lists the contracts of prerequisites by ID. A known ID goes straight to `read`, and the search step is skipped. To add a unit, use the [canonical content procedure](references/retrieval.md#canonical-content-and-distribution).
 
 Record the retrieved unit IDs and the prediction or definition they supply in worksheet step 3, then connect the adopted comparison to the determining knowledge and its economic implication at step 6. Follow the [retrieval procedure](references/retrieval.md) to reuse saved units and their prerequisites, with interpretation knowledge from method contracts.
 

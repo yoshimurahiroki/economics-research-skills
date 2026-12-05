@@ -805,6 +805,144 @@ def generate(base, *, strict=True):
     return files
 
 
+def json_member(text, key, indent, start=0, end=None):
+    """Locate a member's value in the authored, indented catalog."""
+    match = re.compile(r'^' + ' ' * indent + json.dumps(key) + r': *', re.M).search(
+        text, start, len(text) if end is None else end)
+    if match is None:
+        raise ValueError('Restore the catalog member: ' + key)
+    return match.end()
+
+
+def json_array_spans(text, start):
+    decoder = json.JSONDecoder()
+    spans = []
+    position = start + 1
+    while True:
+        while text[position].isspace() or text[position] == ',':
+            position += 1
+        if text[position] == ']':
+            return spans
+        _, end = decoder.raw_decode(text, position)
+        spans.append((position, end))
+        position = end
+
+
+def add_unit(base, args):
+    """Append an authored knowledge unit and its semantic records."""
+    catalog_path = local(base, 'catalog.json')
+    raw = catalog_path.read_bytes().decode('utf-8')
+    catalog = json.loads(raw)
+    units = catalog['units']
+    chapters = catalog['chapters']
+    concepts = {row['id']: row for row in catalog['concepts']}
+    by_id = {row['id']: row for row in units}
+    ident = args.id
+    concept_id = 'C-' + ident
+    chapter = next((row for row in chapters if row['id'] == args.chapter), None)
+    errors = []
+    expected = None
+    if chapter is None:
+        errors.append(f'Unknown chapter {args.chapter}; choose --chapter from '
+                      + ', '.join(str(row['id']) for row in chapters))
+    else:
+        prefix = chapter['units'][0].rsplit('-', 1)[0]
+        number = max(int(item.rsplit('-', 1)[1]) for item in chapter['units']) + 1
+        while f'{prefix}-{number:02d}' in by_id or f'C-{prefix}-{number:02d}' in concepts:
+            number += 1
+        expected = f'{prefix}-{number:02d}'
+        if number > 99:
+            errors.append(f'Chapter {args.chapter} has exhausted {prefix}-NN; select another chapter')
+        elif ident != expected:
+            errors.append(f'Chapter {args.chapter}: use --id {expected} (received {ident})')
+    if ident in by_id or concept_id in concepts:
+        action = f'use --id {expected}' if expected and number <= 99 else 'select a chapter with an available ID'
+        errors.append(f'ID already used: {ident}; {action}')
+    for option in ('title', 'domain', 'subdomain', 'use_when'):
+        value = getattr(args, option)
+        if not value.strip() or value != value.strip() or len(value.splitlines()) != 1:
+            errors.append(f'Supply a nonempty single line for --{option.replace("_", "-")}')
+    for option in ('input', 'output', 'jel', 'related'):
+        values = getattr(args, option)
+        for value, count in Counter(values).items():
+            if not value.strip():
+                errors.append(f'Supply a nonempty --{option} value')
+            if count > 1:
+                errors.append(f'Use --{option} {value} once')
+    for code in dict.fromkeys(args.jel):
+        if code not in catalog['jel']:
+            errors.append(f'Unknown JEL {code}; replace --jel {code} with a code in catalog.json jel')
+    for target in dict.fromkeys(args.related):
+        if target not in by_id or target == ident:
+            errors.append(f'Invalid related ID {target}; replace --related {target} with another existing unit ID')
+    if errors:
+        raise ValueError('\n'.join(errors))
+
+    chapter_concept = f'C-CH-{chapter["id"]:02d}'
+    anchor = ident.lower()
+    locator = {'unit': ident, 'anchor': anchor}
+    unit = {'id': ident, 'title': args.title, 'chapter': chapter['id'], 'domain': args.domain,
+            'subdomain': args.subdomain, 'kind': 'knowledge', 'topic': args.title,
+            'use_when': args.use_when, 'inputs': args.input, 'outputs': args.output,
+            'file': chapter['file'], 'anchor': anchor,
+            'concept_ids': [concept_id, chapter_concept], 'jel_codes': args.jel, 'contract_ids': []}
+    # The CLI has one title; use it for both required labels until a translation is authored.
+    new_concepts = []
+    if chapter_concept not in concepts:
+        first = by_id[chapter['units'][0]]
+        title = chapter['title'].split(' ', 1)[1]
+        new_concepts.append({'id': chapter_concept, 'preferred': {'en': title, 'ja': title},
+                             'aliases': {'en': [], 'ja': [chapter['topic']]}, 'broader': [],
+                             'definition': {'unit': first['id'], 'anchor': first['anchor']},
+                             'jel_codes': first['jel_codes'], 'kind': 'classification'})
+    new_concepts.append({'id': concept_id, 'preferred': {'en': args.title, 'ja': args.title},
+                         'aliases': {'en': [], 'ja': []}, 'broader': [chapter_concept],
+                         'definition': locator, 'jel_codes': args.jel, 'kind': 'concept'})
+    relations = [{'id': f'R-{ident}-{target}', 'source': ident, 'target': target, 'type': 'related',
+                  'conditions': [], 'when': {}, 'use': '関連する知識単位を参照する。',
+                  'evidence': [locator], 'version': catalog['version']} for target in args.related]
+
+    # Insert only the new records, leaving every existing record's bytes and key order intact.
+    edits = []
+    def insert(spans, after, records):
+        start, end = spans[after]
+        indent = raw[raw.rfind('\n', 0, start) + 1:start]
+        addition = ''.join(',\n' + indent + json.dumps(row, ensure_ascii=False, indent=2).replace(
+            '\n', '\n' + indent) for row in records)
+        edits.append((end, end, addition))
+
+    chapter_spans = json_array_spans(raw, json_member(raw, 'chapters', 2))
+    start, end = chapter_spans[chapters.index(chapter)]
+    chapter_ids = json_array_spans(raw, json_member(raw, 'units', 6, start, end))
+    insert(chapter_ids, -1, [ident])
+    unit_spans = json_array_spans(raw, json_member(raw, 'units', 2))
+    last = max(i for i, row in enumerate(units) if row['chapter'] == chapter['id'])
+    insert(unit_spans, last, [unit])
+    insert(json_array_spans(raw, json_member(raw, 'concepts', 2)), -1, new_concepts)
+    if relations:
+        insert(json_array_spans(raw, json_member(raw, 'relations', 2)), -1, relations)
+    counts = {'unit_count': len(units) + 1, 'concept_count': len(concepts) + len(new_concepts),
+              'relation_count': len(catalog['relations']) + len(relations)}
+    for key, count in counts.items():
+        if key in catalog:
+            start = json_member(raw, key, 2)
+            _, end = json.JSONDecoder().raw_decode(raw, start)
+            edits.append((start, end, str(count)))
+    for start, end, replacement in sorted(edits, reverse=True):
+        raw = raw[:start] + replacement + raw[end:]
+
+    chapter_path = local(base, chapter['file'])
+    body = chapter_path.read_bytes().decode('utf-8')
+    if [match.group(2) for match in ANCHOR.finditer(body)] != chapter['units']:
+        raise ValueError(f'Align headings in {chapter["file"]} with catalog.json chapters before add-unit')
+    separator = '\n' * (2 - min(2, len(body) - len(body.rstrip('\n'))))
+    body += f'{separator}<a id="{anchor}"></a>\n\n## {ident}　{args.title}\n\n<!-- 本文を記入する。 -->\n'
+    catalog_path.write_bytes(raw.encode('utf-8'))
+    chapter_path.write_bytes(body.encode('utf-8'))
+    return {'id': ident, 'chapter': chapter['id'], 'file': chapter['file'],
+            'unit_count': counts['unit_count'], 'related': args.related}
+
+
 def build(base, *, strict=True):
     files = generate(base, strict=strict)
     expected = set(files)
@@ -1747,6 +1885,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base', type=Path, default=BASE)
     sub = parser.add_subparsers(dest='action', required=True)
+    add = sub.add_parser('add-unit', help='Append a unit to the authored catalog and chapter')
+    add.add_argument('--chapter', type=int, required=True)
+    for name in ('id', 'title', 'domain', 'subdomain', 'use-when'):
+        add.add_argument('--' + name, required=True)
+    for name in ('input', 'output', 'jel'):
+        add.add_argument('--' + name, action='append', required=True)
+    add.add_argument('--related', action='append', default=[])
     sub.add_parser('build')
     sub.add_parser('check', help='Compare the tracked generated files with the build output')
     sub.add_parser('domains')
@@ -1796,7 +1941,8 @@ def main():
         task = call('show', a.task)
         if a.action != 'acquire':
             cache, external = task_knowledge(task)
-    if a.action == 'build': result = build(a.base)
+    if a.action == 'add-unit': result = add_unit(a.base, a)
+    elif a.action == 'build': result = build(a.base)
     elif a.action == 'check': result = check_generated(a.base)
     elif a.action == 'acquire':
         result = acquire_external(json.loads(a.source.read_text(encoding='utf-8')), task, call)

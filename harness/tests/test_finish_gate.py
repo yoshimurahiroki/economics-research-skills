@@ -97,7 +97,19 @@ class AnalysisContractGate(unittest.TestCase):
             self.assertTrue(any('results/main.json' in m for m in raised.exception.result['missing_fields']))
             rc, out, _ = run_registry(root, 'check')
             self.assertEqual(rc, 1)
-            self.assertIn('runner results need an analysis contract', out)
+            self.assertIn('estimates need an analysis contract', out)
+
+    def test_a_hand_written_estimation_script_needs_the_contract(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'work/p').mkdir(parents=True)
+            (root / 'work/p/plot.R').write_text('library(ggplot2)\nggplot(d, aes(x, y))\n')
+            check.finish_analysis_contract(root, root / 'work/p/t.md', 's')  # no estimator call
+            (root / 'work/p/estimate.R').write_text('library(fixest)\nm <- feols(y ~ x | id, data = d)\n')
+            with self.assertRaises(check.FinishError) as raised:
+                check.finish_analysis_contract(root, root / 'work/p/t.md', 's')
+            self.assertTrue(any('work/p/estimate.R' in m for m in raised.exception.result['missing_fields']))
 
     def test_a_topic_folder_answers_for_its_own_runner_results(self):
         import json, tempfile

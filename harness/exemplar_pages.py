@@ -156,7 +156,7 @@ def span(rows: list[tuple[int, str]], part: str) -> tuple[int, int] | None:
 
 
 FOOTNOTE = re.compile(r'^(?:[*†‡∗§¶\[©]|\d{1,3}[\u2009 ]+[A-Z]|(?:Correspondence|DOI|Received|Accepted)\b)')
-FURNITURE = re.compile(r'Downloaded from|Terms and Conditions|All rights reserved|https?://doi\.org/\S+\s*$')
+FURNITURE = re.compile(r'Downloaded from|Terms and Conditions|All rights reserved|Author Manuscript|https?://doi\.org/\S+\s*$')
 SENTENCE_END = re.compile(r'(?:[.?!:;]["”’)]?|[。．！？][」』）)]?)$')
 CJK = re.compile(r'[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]')
 
@@ -201,6 +201,9 @@ def paragraphs(rows: list[tuple[int, str]]) -> list[tuple[int, str]]:
         text, initial = initial + text, ''
         if FOOTNOTE.match(text) or FURNITURE.search(text) or size(text) < 8 and not SENTENCE_END.search(text):
             continue
+        words = text.split()
+        if len(words) >= 8 and not CJK.search(text) and sum(bool(re.search(r'[a-z]{3}', w)) for w in words) < len(words) / 2:
+            continue  # axis labels and table cells printed as a text block
         if found and not SENTENCE_END.search(found[-1][1]):
             found[-1] = (found[-1][0], join(found[-1][1], text))
         else:
@@ -230,7 +233,10 @@ def draft_texts(text: str, suffix: str = '.md') -> tuple[list[str], list[str]]:
         if '\\begin{abstract}' in body:  # title, authors and affiliations precede the abstract
             body = '\\section{Abstract}\n\n' + body.split('\\begin{abstract}', 1)[1]
         titles = re.findall(r'\\(?:begin\{frame\}(?:\[[^\]]*\])?|(?:sub)*section\*?|frametitle)\{([^{}]*)\}', body)
-        body = re.sub(r'\\begin\{(tabular|table|figure|equation|align|keyword|thebibliography)\*?\}.*?\\end\{\1\*?\}',
+        # a displayed equation continues its paragraph; floats, keywords and the bibliography stand apart
+        body = re.sub(r'[ \t]*\n?\s*(?:\\begin\{(equation|align|gather|multline)\*?\}.*?\\end\{\1\*?\}|\\\[.*?\\\])\s*',
+                      ' ', body, flags=re.S)
+        body = re.sub(r'\\begin\{(tabular|table|figure|keyword|thebibliography)\*?\}.*?\\end\{\1\*?\}',
                       '\n\n', body, flags=re.S)
         body = re.sub(r'\\(?:begin\{frame\}(?:\[[^\]]*\])?|(?:sub)*section\*?|frametitle)\{[^{}]*\}', '\n\n', body)
         body = body.replace('\\item', '\n\n')

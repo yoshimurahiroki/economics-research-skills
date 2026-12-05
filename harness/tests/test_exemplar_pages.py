@@ -88,6 +88,11 @@ class ExemplarPagesTest(unittest.TestCase):
                  '\\section{Data}\nWe use records \\citep{a}.\n\\begin{table}x\\end{table}\n')
         units = exemplar_pages.draft_units(paper, '.tex')
         self.assertEqual(units['section'], ['Abstract', 'Data'])
+        display = '\\section{Model}\nThe cost is\n\\begin{equation}c = a + b\\end{equation}\nwhere a is the fare.\n'
+        self.assertEqual(len(exemplar_pages.draft_units(display, '.tex')['paragraph']), 1)
+        axis = [(1, exemplar_pages.BREAK), (1, '2009m1 2009m3 2009m5 2009m7 2010m1 2010m3 2010m5 2010m7 Panel A.'),
+                (1, exemplar_pages.BREAK), (1, 'Deaths rose after the reformulation of the pill in 2010.')]
+        self.assertEqual([t for _, t in exemplar_pages.paragraphs(axis)], ['Deaths rose after the reformulation of the pill in 2010.'])
         self.assertEqual(exemplar_pages.key(units['sentence'][0]), exemplar_pages.key('Fees fell by 5%.'))
 
     def test_trace_copies_the_exemplar_units_and_check_resolves_them(self):

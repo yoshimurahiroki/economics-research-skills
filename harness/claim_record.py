@@ -1043,7 +1043,7 @@ def writer_prompt(record, ordered):
             'Give each tagged economics or policy claim its own sentence. '
             'Put <!-- c:ID1,ID2 --> after the sentence on the same line, using each prose claim ID once '
             'in display order. Carry the numbers in a sentence as the corresponding sentences of the exemplar '
-            'documents do, and leave the rest to the record’s tables. Keep the cited facts, units, signs and inline notation. '
+            'documents do, and leave the rest to the record’s tables. Keep the inline notation and the unit and sign of each number written. '
             + verdict_instruction +
             'Copy identification, reasons, critical verdicts and display equations exactly with their own '
             'markers. Tables, figures and symbol rows are rendered from the record. '

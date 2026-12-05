@@ -347,7 +347,7 @@
     "research_review": {
       "consulting_report": "Recover the client's decision and deadline, read the comparison of alternatives by actor and period with its evidence, connect the recommendation and economic magnitude to that comparison, and verify the implementation sequence, owners, costs and monitoring metrics. Trace sensitivity ranges and technical appendix references to the decision.",
       "memo": "Find the answer, comparison, scale and evidence that could change the decision in the opening and its supporting passages. Use the policy order when the reader needs a policy choice.",
-      "paper": "Recover the motivation, contribution and main findings from the introduction; follow the dependencies to evidence, decisive interpretation, counterevidence and conclusion. Preserve the reader's required conditions.",
+      "paper": "Recover the motivation, contribution and main findings from the introduction; follow the dependencies to evidence, decisive interpretation, counterevidence and conclusion.",
       "seminar": "Read each body frame's question, answer and supporting exhibit at presentation size. Put the decisive comparison close to its interpretation.",
       "short_talk": "Use the question and answer, decisive comparison, then consequence; retain the adopted result IDs when compressing.",
       "research_meeting": "Distinguish settled economic findings, open questions and requested decisions; give each result the comparison and conditions that determine it.",

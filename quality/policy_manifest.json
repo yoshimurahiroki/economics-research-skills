@@ -43,7 +43,7 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "4965cef4c47ce1d564f24a2bc2e51ada07206a6d935a6823dfb5f90db03d6fa8"
+      "sha256": "9b963291218db3dcd68aae30a5adbbb70358b63b0021fe3a6f55a39894334996"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",
@@ -427,7 +427,7 @@
     },
     "resource:harness-exemplar-pages": {
       "path": "harness/exemplar_pages.py",
-      "sha256": "9d6fc94de2a34d3c5e80935f869bc8ac69759a01b72c3aa45c6b9edea11a8586"
+      "sha256": "500e8a30898f6d03ad3a2b512dc2b8dfa6d3fe8769f11c3edf42dd9e305ba87d"
     },
     "resource:harness-method-guides": {
       "path": "harness/method_guides.py",
@@ -455,7 +455,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "73ab40cb54030abdf279a9eb7928169110b4cddfd52e52102a6fdf7f67f7ea29"
+      "sha256": "75802b1b3be539126a80fb1616bd4aa5b0ec5bb1b4ee6b7621e9dc3fa8eb4069"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",
@@ -755,7 +755,7 @@
     },
     "resource:paper-workflow": {
       "path": "skills/econ-writing/references/paper-workflow.md",
-      "sha256": "942971f4dc5893cb10f6b980eb582967f89694788eb83d2665b3914c5cf34033"
+      "sha256": "99bd29dd0fec8c4388747c48219d193de6a1fa10a5a915c3ed983face142f9ee"
     },
     "resource:paragraph-schema": {
       "path": "harness/paragraph.schema.json",
@@ -763,7 +763,7 @@
     },
     "resource:paragraph-workflow": {
       "path": "skills/econ-writing/references/paragraph-workflow.md",
-      "sha256": "3764c3da399c3abeb9df9e010d8ce118fafdc90accff2dcb8e0a9892574f3dfc"
+      "sha256": "76b5bb21049b4f57ef2234e5564f73704a3923ac7abb49554618f2bcea8f72c6"
     },
     "resource:policy-agents-agentsmd": {
       "path": "references/repository-policy/.agents/AGENTS.md",
@@ -1215,7 +1215,7 @@
     },
     "resource:writing-artifacts": {
       "path": "skills/econ-writing/references/artifact-writing.md",
-      "sha256": "05389e81d4a02ab6aa1e9de18ee8b5a41f44a1fe919afa379e3577dfc13ef05a"
+      "sha256": "a24e0f1bb31a2b60105cbfb38211eac836f2c1a080ffd4f76d6c8a209bb75940"
     },
     "resource:writing-compose": {
       "path": "skills/econ-writing/references/compose.md",

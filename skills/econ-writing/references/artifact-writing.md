@@ -36,8 +36,9 @@ Use `check_applicability(genre, rule_ids, candidate_counts=..., selection=select
 Follow [Imitate exemplar documents](../../../runtime/WRITING.md#imitate-exemplar-documents) with talks. Collect five or more decks that economists gave for a talk of the same kind (a job-market or seminar talk on a paper of the same design, a policy briefing at a central bank or ministry) and go through each one, slide by slide: what the first slides show, when the main result appears, how a result slide pairs its figure with its title and how much text sits on it. Write each slide, and each title, line and spoken sentence on it, with the slides of the same function from at least three decks open, tracing what they put on the slide and leave off, their order, and their expressions, phrasing and vocabulary:
 
 ```sh
-python3 harness/exemplar_pages.py map DECK1.pdf DECK2.pdf DECK3.pdf
-python3 harness/exemplar_pages.py open "page 4" DECK1.pdf --render work/<topic>/exemplar-pages
+python3 harness/exemplar_pages.py read DECK1.pdf DECK2.pdf DECK3.pdf --record work/<topic>/imitation.tsv
+python3 harness/exemplar_pages.py open "page 4" DECK1.pdf --sentences --record work/<topic>/imitation.tsv --render work/<topic>/exemplar-pages
+python3 harness/exemplar_pages.py beside work/<topic>/imitation.tsv
 ```
 
 Add each slide title and line to the imitation record with `exemplar_pages.py trace`, naming the exemplar slides it was built from (`FILE page N ¶P.S`). `genre_structures.py` generates the typesetting scaffold from one `ers-storyline-v1` JSON record. It carries the research question, answer and quantity IDs, identification or driving assumptions, ordered results with quantity and exhibit IDs, mechanism, contribution and economic consequence.

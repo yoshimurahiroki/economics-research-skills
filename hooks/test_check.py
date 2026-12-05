@@ -541,6 +541,16 @@ class WorksheetInterpretationTests(unittest.TestCase):
         self.assertEqual([path.read_bytes() for path in check.answer_paths(self.path)], saved)
 
 
+def read_beside(record):
+    """Log the exemplars as read through and every record row as read beside its exemplar units."""
+    check.revision_modules()
+    import exemplar_pages
+    for name in ('a.txt', 'b.txt', 'c.txt', 'd.txt'):
+        exemplar_pages.log(record, 'read', name, 'pages 1-1')
+    for row in exemplar_pages.read_rows(record):
+        exemplar_pages.log(record, 'beside', digest=exemplar_pages.digest(row))
+
+
 def write_imitation_record(path, units=()):
     """An imitation record whose rows trace UNITS (unit, draft text) to two saved text exemplars."""
     for name in ('a.txt', 'b.txt'):
@@ -549,6 +559,10 @@ def write_imitation_record(path, units=()):
     rows += [f'{unit}\tbody\t{text}\ta.txt all ¶1.1; b.txt all ¶1.1\tWe find that the cap lowered fees. ‖ '
              'We find that the cap lowered fees.\tresult first' for unit, text in units]
     path.write_text('\n'.join(rows) + '\n')
+    for name in ('a.txt', 'b.txt'):
+        check.revision_modules()
+        import exemplar_pages
+        exemplar_pages.log(path, 'open', name, 'all')
 
 
 class FinishTests(unittest.TestCase):
@@ -561,6 +575,7 @@ class FinishTests(unittest.TestCase):
                 for item in texts:
                     self.assertEqual(exemplar_pages.trace(self.root/'work/imitation.tsv', unit, name, item,
                                                           ['a.txt all ¶1.1', 'b.txt all ¶1.1']), [])
+        read_beside(self.root/'work/imitation.tsv')
 
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
@@ -1131,9 +1146,13 @@ class FinishTests(unittest.TestCase):
         self.assertTrue(any('no text of the units named' in p for p in check.imitation_problems(sheet, self.path, ['x'], [record])))
         record.write_text(header)
         import exemplar_pages
+        for name in ('c.txt', 'd.txt'):
+            exemplar_pages.log(record, 'open', name, 'all')
         def add(unit, text, ref='¶1.1'):
             self.assertEqual(exemplar_pages.trace(record, unit, 'x', text, [f'c.txt all {ref}', f'd.txt all {ref}']), [])
         add('sentence', 'Fees fell by 3 percent.')
+        self.assertTrue(any('unread beside' in p for p in check.imitation_problems(sheet, self.path, ['x'], [record])))
+        read_beside(record)
         self.assertEqual(check.imitation_problems(sheet, self.path, ['x'], [record]), [])
         draft = ('paper.md', '# Abstract\n\nFees fell by 4 percent. Orders rose.\n\n# Data\n\nWe use city records.\n')
         short = check.imitation_problems(sheet, self.path, ['x'], [record], [draft])
@@ -1142,6 +1161,7 @@ class FinishTests(unittest.TestCase):
         for unit, text in [('section', 'Abstract'), ('section', 'Data'), ('paragraph', 'Fees fell by 5 percent.'),
                            ('paragraph', 'We use city records.'), ('sentence', 'Orders rose.'), ('sentence', 'We use city records.')]:
             add(unit, text)
+        read_beside(record)
         self.assertEqual(check.imitation_problems(sheet, self.path, ['x'], [record], [draft]), [])
         sheet_root = 'Exemplar documents read: c.txt; work/imitation.tsv\n'
         self.assertEqual(check.imitation_problems(sheet_root, self.path, ['x'], [record]), [])

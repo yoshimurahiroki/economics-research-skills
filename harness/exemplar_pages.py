@@ -8,7 +8,11 @@ hands over their text and pages; it measures nothing and summarizes nothing.
 
   exemplar_pages.py map PDF...                      where each part starts: abstract, introduction,
                                                     numbered sections, figure and table captions, conclusion
-  exemplar_pages.py open PART PDF... [--render DIR] [--paragraphs | --sentences]
+  exemplar_pages.py read FILE... --record PATH [--pages N-M]
+                                                    print a whole exemplar (or a page range) paragraph by
+                                                    paragraph and log it as read; finish needs every page of
+                                                    every exemplar the record names read this way
+  exemplar_pages.py open PART PDF... [--render DIR] [--paragraphs | --sentences] [--record PATH]
                                                     the text of PART in each paper, one after another,
                                                     with the pages it spans; --paragraphs numbers its
                                                     paragraphs (¶1, ¶2 ...), --sentences numbers each
@@ -27,6 +31,11 @@ hands over their text and pages; it measures nothing and summarizes nothing.
   exemplar_pages.py check PATH [--document DRAFT]   rows whose exemplar units fail to resolve; with
                                                     --document, every title, paragraph and sentence of DRAFT
                                                     needs the row that carries its text
+
+With --record, `open` logs the parts it prints in PATH's reading log (PATH-reads.tsv); `trace` takes an exemplar unit
+only from a part printed that way, and `beside` logs the rows it prints: finish needs every current row read beside
+its exemplar units after its last change. Summaries, abstracts, search snippets and a delegate's excerpts are no
+reading and leave no entry.
 
 REF names one exemplar unit as printed by `open --sentences`: "FILE PART ¶P" or "FILE PART ¶P.S", for example
 "akey.pdf introduction ¶3.2". FILE sits beside the record, in exemplars/ or in data/literatures; a .txt or .md
@@ -399,6 +408,59 @@ def copied(piece: str, files: list[Path], cache: dict) -> bool:
     return False
 
 
+def log_path(record: Path) -> Path:
+    return record.with_name(record.stem + '-reads.tsv')
+
+
+def log(record: Path, kind: str, name: str = '', part: str = '', digest: str = '') -> None:
+    with log_path(record).open('a', encoding='utf-8') as handle:
+        handle.write('\t'.join((kind, name, part.strip().lower(), digest)) + '\n')
+
+
+def logged(record: Path) -> list[tuple[str, str, str, str]]:
+    path = log_path(record)
+    if not path.is_file():
+        return []
+    return [tuple((line.split('\t') + [''] * 4)[:4]) for line in path.read_text(encoding='utf-8').splitlines() if line]
+
+
+def digest(row: dict) -> str:
+    import hashlib
+    return hashlib.sha1('\t'.join((row['unit'], row['draft_text'], row['exemplars'])).encode()).hexdigest()[:16]
+
+
+def pages_of(file: Path, cache: dict) -> set[int]:
+    if ('pages', file) not in cache:
+        cache[('pages', file)] = {page for page, _ in lines(file)}
+    return cache[('pages', file)]
+
+
+def read_pages(entries, name: str) -> set[int]:
+    found = set()
+    for kind, logged_name, part, _ in entries:
+        if kind == 'read' and logged_name == name:
+            match = re.fullmatch(r'pages (\d+)-(\d+)', part)
+            found |= set(range(int(match[1]), int(match[2]) + 1)) if match else {-1}
+    return found
+
+
+def reading_problems(path: Path, rows: list[dict], files: dict, cache: dict) -> list[str]:
+    """Every exemplar named is read through, page by page, and every row is read beside its exemplar units."""
+    entries, found = logged(path), []
+    for name, file in sorted(files.items()):
+        read = read_pages(entries, name)
+        if -1 not in read and (missing := sorted(pages_of(file, cache) - read)):
+            found.append(f'{name}: pages {missing[0]}-{missing[-1]} unread ({len(missing)} pages); read the whole '
+                         f'exemplar with `exemplar_pages.py read {name} --record {path}` before writing from it')
+    seen = {d for kind, _, _, d in entries if kind == 'beside'}
+    unread = [row for row in rows if digest(row) not in seen]
+    if unread:
+        found.append(f'{path}: {len(unread)} of {len(rows)} rows unread beside their exemplar units since their last '
+                     f'change, first line {unread[0]["line"]}; read them with `exemplar_pages.py beside {path}` (by '
+                     '--location in parts) and rewrite each unit that departs from its exemplars')
+    return found
+
+
 def record_problems(path: Path) -> list[str]:
     """Rows whose unit is unknown, whose draft text is empty, whose exemplar units are fewer than two or name
     no saved file, or whose copied exemplar text stands in none of those files. The text is matched against
@@ -408,8 +470,9 @@ def record_problems(path: Path) -> list[str]:
     header = path.read_text(encoding='utf-8').split('\n', 1)[0].split('\t')
     if header != list(RECORD_COLUMNS):
         return [f'{path}: the header is {chr(9).join(RECORD_COLUMNS)}; add rows with exemplar_pages.py trace']
-    found, cache, places = [], {}, folders(path)
-    for row in read_rows(path):
+    found, cache, places, named = [], {}, folders(path), {}
+    rows = read_rows(path)
+    for row in rows:
         where = f"{path}:{row['line']}"
         if row['unit'] not in UNITS:
             found.append(f'{where}: unit is one of {", ".join(UNITS)}')
@@ -428,11 +491,12 @@ def record_problems(path: Path) -> list[str]:
                              'or in data/literatures')
             else:
                 files.append(file)
+                named[name] = file
         pieces = [piece for piece in row['exemplar_text'].split('‖') if key(piece)]
         if files and len(files) == len(refs) and (len(pieces) < len(refs) or any(
                 not copied(piece, files, cache) for piece in pieces)):
             found.append(f'{where}: exemplar_text is no text of the units named; add the row with `trace`')
-    return found[:20]
+    return (found + reading_problems(path, [r for r in rows if r['unit'] in UNITS], named, cache))[:20]
 
 
 def trace(path: Path, unit: str, location: str, draft: str, refs: list[str], taken: str = '') -> list[str]:
@@ -441,7 +505,13 @@ def trace(path: Path, unit: str, location: str, draft: str, refs: list[str], tak
     if len(refs) < 2:
         return ['name two or more exemplar units with --from']
     texts, found, places = [], [], folders(path)
+    opened = {(name, part) for kind, name, part, _ in logged(path) if kind == 'open'}
     for ref in refs:
+        match = REF.match(ref.strip())
+        if match and (match[1], match[2].strip().lower()) not in opened:
+            found.append(f'{ref}: print {match[2]} of {match[1]} with `exemplar_pages.py open "{match[2]}" {match[1]} '
+                         f'--sentences --record {path}` and write the unit from its sentences')
+            continue
         try:
             texts.append(resolve(ref, places))
         except ValueError as error:
@@ -498,6 +568,11 @@ def main(argv: list[str] | None = None) -> int:
     units = opener.add_mutually_exclusive_group()
     units.add_argument('--paragraphs', action='store_true')
     units.add_argument('--sentences', action='store_true')
+    opener.add_argument('--record', type=Path, help='log the printed parts in the reading log of this record')
+    reader = sub.add_parser('read')
+    reader.add_argument('pdfs', nargs='+', type=Path)
+    reader.add_argument('--record', type=Path, required=True)
+    reader.add_argument('--pages', help='N-M: a page range of a long document')
     sub.add_parser('record').add_argument('path', type=Path)
     tracer = sub.add_parser('trace')
     tracer.add_argument('path', type=Path)
@@ -538,6 +613,18 @@ def main(argv: list[str] | None = None) -> int:
             print(f"--- {row['unit']} {row['draft_location']}\nDRAFT     {row['draft_text']}")
             for ref, text in zip(row['exemplars'].split(';'), row['exemplar_text'].split('‖')):
                 print(f'EXEMPLAR  [{ref.strip()}] {text.strip()}')
+            log(args.path, 'beside', digest=digest(row))
+        return 0
+    if args.command == 'read':
+        for pdf in args.pdfs:
+            rows = lines(pdf)
+            pages = sorted({page for page, _ in rows})
+            first, last = (map(int, args.pages.split('-')) if args.pages else (pages[0], pages[-1]))
+            selected = [(page, text) for page, text in rows if first <= page <= last]
+            print(f'===== {pdf.name} pp. {first}–{last} of {pages[-1]}')
+            for number, (page, text) in enumerate(paragraphs(selected), 1):
+                print(f'(p. {page}) {text}')
+            log(args.record, 'read', pdf.name, f'pages {first}-{last}')
         return 0
     if args.command == 'check':
         found = record_problems(args.path) + coverage_problems(
@@ -559,6 +646,8 @@ def main(argv: list[str] | None = None) -> int:
         pages = sorted({rows[i][0] for i in range(*where)})
         print(f'pp. {pages[0]}–{pages[-1]}')
         selected = rows[where[0]:where[1]]
+        if args.record and (args.paragraphs or args.sentences):
+            log(args.record, 'open', pdf.name, args.part)
         if args.paragraphs or args.sentences:
             for number, (page, text) in enumerate(units_of(selected, args.part), 1):
                 if args.paragraphs:

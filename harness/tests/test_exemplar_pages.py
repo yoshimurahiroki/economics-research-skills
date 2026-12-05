@@ -103,30 +103,44 @@ class ExemplarPagesTest(unittest.TestCase):
                          ['理論的な枠組み', '買い手独占では雇用量を抑えて賃金を低く設定する', '効率賃金'])
 
     def test_trace_copies_the_exemplar_units_and_check_resolves_them(self):
+        import contextlib, io
+        def run(*argv):
+            printed = io.StringIO()
+            with contextlib.redirect_stdout(printed):
+                exemplar_pages.main([str(a) for a in argv])
+            return printed.getvalue()
         with tempfile.TemporaryDirectory() as tmp:
             record = Path(tmp) / 'imitation.tsv'
-            self.assertEqual(exemplar_pages.main(['record', str(record)]), 0)
+            run('record', record)
             self.assertEqual(record.read_text().split('\n')[0].split('\t'), list(exemplar_pages.RECORD_COLUMNS))
-            self.assertTrue(any('no saved exemplar' in p for p in exemplar_pages.trace(
-                record, 'sentence', 'Abstract s1', 'Fees fell.', ['akey.pdf abstract ¶1.1', 'akey.pdf abstract ¶1.2'])))
-            paper(Path(tmp) / 'akey.pdf')
-            (Path(tmp) / 'note.txt').write_text('Fees fell after the cap. Orders rose.\n')
+            pdf, note = Path(tmp) / 'akey.pdf', Path(tmp) / 'note.txt'
+            paper(pdf)
+            note.write_text('Fees fell after the cap. Orders rose.\n')
+            refs = ['akey.pdf abstract ¶1.1', 'note.txt all ¶1.1']
+            self.assertIn('print abstract of akey.pdf', exemplar_pages.trace(record, 'sentence', 'x', 'Fees fell.', refs)[0])
+            run('open', 'abstract', pdf, '--sentences', '--record', record)
+            run('open', 'all', note, '--sentences', '--record', record)
             self.assertIn('has 1 paragraphs', exemplar_pages.trace(
                 record, 'sentence', 'x', 'Fees fell.', ['akey.pdf abstract ¶2', 'note.txt all ¶1'])[0])
-            self.assertEqual(exemplar_pages.trace(record, 'sentence', 'Abstract s1', 'Fees fell.',
-                                                  ['akey.pdf abstract ¶1.1', 'note.txt all ¶1.1'], 'result first'), [])
+            self.assertEqual(exemplar_pages.trace(record, 'sentence', 'Abstract s1', 'Fees fell.', refs, 'result first'), [])
             row = record.read_text().splitlines()[1].split('\t')
             self.assertTrue(row[4].startswith('We study how a court decision'))
             self.assertIn('‖ Fees fell after the cap.', row[4])
+            problems = exemplar_pages.record_problems(record)
+            self.assertTrue(any('akey.pdf: pages 1-3 unread' in p for p in problems), problems)
+            self.assertTrue(any('1 of 1 rows unread beside' in p for p in problems), problems)
+            self.assertIn('pp. 1–2 of 3', run('read', pdf, '--record', record, '--pages', '1-2'))
+            self.assertTrue(any('akey.pdf: pages 3-3 unread' in p for p in exemplar_pages.record_problems(record)))
+            run('read', pdf, note, '--record', record)
+            printed = run('beside', record, '--unit', 'sentence')
+            self.assertIn('DRAFT     Fees fell.', printed)
+            self.assertIn('EXEMPLAR  [note.txt all ¶1.1] Fees fell after the cap.', printed)
             self.assertEqual(exemplar_pages.record_problems(record), [])
-            import contextlib, io
-            printed = io.StringIO()
-            with contextlib.redirect_stdout(printed):
-                exemplar_pages.main(['beside', str(record), '--unit', 'sentence'])
-            self.assertIn('DRAFT     Fees fell.', printed.getvalue())
-            self.assertIn('EXEMPLAR  [note.txt all ¶1.1] Fees fell after the cap.', printed.getvalue())
+            record.write_text(record.read_text().replace('Fees fell.', 'Fees dropped.'))
+            self.assertTrue(any('rows unread beside' in p for p in exemplar_pages.record_problems(record)))
             record.write_text(record.read_text().replace('We study how a court decision', 'Invented prose names zebras, violins and glaciers'))
             self.assertIn('no text of the units named', exemplar_pages.record_problems(record)[0])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -41,7 +41,10 @@ POINTER = (
     'Research role. Use AGENTS.md, the stages in runtime/ECONOMIST.md and the task skill. '
     'Reuse settled work and record sources and knowledge IDs in work/<topic>.md per runtime/WORKSHEET.md. '
     'Apply runtime/WRITING.md section 3 from the first message, retrieve exemplars at stage 7 '
-    'and use section 5 to finish the selected genre. Complete the worksheet header and return the saved body. '
+    'and use section 5 to finish the selected genre. Finish order: write the worksheet work/<topic>.md, bind it with '
+    '`hooks/check.py bind-worksheet work/<topic>.md --session SESSION`, save the reply as work/<topic>-draft.md, run '
+    '`hooks/check.py finish work/<topic>.md --session SESSION < work/<topic>-draft.md` and return the saved body it '
+    'writes to work/<topic>-answer.md. '
     'Reuse delivered sections with the registry reader in the same session. '
     f'Read a named section, not a whole file: {DOC_SECTION} FILE lists the sections with their sizes.'
 )
@@ -301,7 +304,7 @@ def context_fragments(role, cwd, session, state, event, payload):
     common = (COORDINATOR.replace('CONDUCT_RUN',
               'python3 ' + shlex.quote(str(Path(__file__).resolve().parent / 'conduct.py')) + ' run -- CMD')
               if role == 'coordinator' else (PAPER_READING if paper_reading else POINTER)
-              + ' Use --session ' + shlex.quote(session) + ' for registry reads.')
+              + ' Use --session ' + shlex.quote(session) + ' for registry reads and finish.')
     seen = set(state.get('context_seen', ())) if payload.get('source') not in {'compact', 'clear', 'fork'} else set()
     fragments = [common + '\n' + EXPLORATION,
                  FORMAL_REPORT_FORM if formal_report_request(state, cwd) else CONVERSATION_FORM]
@@ -2085,9 +2088,9 @@ def repair(code, worksheet=None, session='default', missing=None, passages=None,
     messages = {
         'PUBLICATION_FAILED': 'Publication failed and partial writes were restored. Verify the worksheet and all declared '
                               'output paths remain writable and current; rerun the returned repair_command.',
-        'RECEIPT_MISSING': 'The worksheet answer-state JSON receipt is missing, unrecognized or unreadable, or its linked '
-                           'files cannot be read. Restore the registered input files and run the returned finish repair_command '
-                           'to regenerate the worksheet answer and receipt from the current draft.',
+        'RECEIPT_MISSING': 'Finish has not produced an answer for this worksheet, or its receipt or linked files cannot be '
+                           'read. Save the reply at the draft path the repair_command reads after <, run the repair_command '
+                           'and return the saved body it writes.',
         'ANALYSIS_CONTRACT': 'The specs or saved results differ from the analysis contract in registry/analyses.json. '
                              'Rerun the contracted runner method on the contracted spec, or record the user\'s decision '
                              'in the contract, then run check_command and the returned repair_command.',

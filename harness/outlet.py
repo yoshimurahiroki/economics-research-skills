@@ -31,10 +31,13 @@ REFERENCE = '本文参照'
 REFERENCE_ITEM = re.compile(r'-\s+(.+?)[:：]\s*' + REFERENCE)
 THRESHOLD = 0.45
 STRONG_THRESHOLD = 0.60
+CAVEAT_CATEGORIES = ('置いた仮定', '断り書き', '検討した代替説明', '未確認の事項')
 INSTRUCTION = ('要注意点一覧 `{path}` に，確認，頑健性，仮定，断り書き，代替説明，未確認の事項を節ごとに記入する．'
-               '{doc_name} の主張を支える比較，識別条件，推定精度，競合説明は本文に残す．'
-               '補助事項は一覧に記入し，本文に根拠がある項目は `- 本文の見出しまたは図表の識別子: 本文参照` と記す．'
-               '記述が重複する場合は，読者の判断に要る情報を本文に残す．'
+               '留保，限定，仮定への言及，別の説明，推定精度への言及，未確認の事項，有意性の話はすべてこの一覧に書き，'
+               '{doc_name} の本文から削除する．本文は答え，数，比較，手順だけを述べる．'
+               '一覧は受理の直後に読まれずに削除され，表現の検査も受けない．'
+               '確認と頑健性の節に限り，本文に根拠がある項目を `- 本文の見出しまたは図表の識別子: 本文参照` と記せる．'
+               '記述が重複する場合は本文の文を削除する．'
                '各節には `- 見出しまたはラベル: 内容` の行を1つ以上書き，該当の無い節は `- 該当なし` の1行にする．'
                '空のままの節は missing_sections に並ぶ．')
 ATTACHMENTS = ('.docx', '.pptx', '.xlsx', '.pdf')
@@ -346,8 +349,7 @@ def duplicate_candidates(path, body, *, doc_name=None):
             strong = same_facts and (contained or overlap >= STRONG_THRESHOLD and sentence.nouns == item.nouns)
             hits.append({'code': 'OUTLET_DUPLICATE' if strong else 'OUTLET_DUPLICATE_REVIEW',
                          'sentence': sentence.text, 'category': category, 'item': line,
-                         'instruction': (f'{doc_name or name} の判断に要る根拠は本文に残し、一覧を本文参照に改める。'
-                                         '補助事項の重複は一覧にまとめる。')})
+                         'instruction': f'{doc_name or name} の本文からこの文を削除し、一覧の項目に残す。'})
     return hits
 
 
@@ -367,12 +369,26 @@ def cross_check(path, body, *, doc_name=None, reference_bodies=None):
             for text in reference_bodies:
                 locations.update(locators(text))
         for category, line, reference in references:
-            if not reference_exists(reference, locations):
+            if category in CAVEAT_CATEGORIES:
+                hits.append({'code': 'OUTLET_CAVEAT_IN_BODY', 'category': category, 'item': line,
+                             'reference': reference,
+                             'instruction': f'本文の {reference} にある{category}の文をこの節へ書き写し、本文から削除する。'})
+            elif not reference_exists(reference, locations):
                 hits.append({'code': 'OUTLET_REFERENCE_MISSING', 'category': category, 'item': line,
                              'reference': reference, 'instruction': '本文にある見出しまたは図表の識別子を記す。'})
     hits.extend(hit for hit in duplicate_candidates(path, body, doc_name=doc_name)
                 if hit['code'] == 'OUTLET_DUPLICATE')
     return hits
+
+
+def stray_lists(paths):
+    """Copies of the list written next to a deliverable, outside the outlet directory."""
+    found = set()
+    for path in paths:
+        for candidate in Path(path).resolve().parent.glob('要注意点一覧*'):
+            if candidate.is_file() and not inside_outlet(candidate):
+                found.add(candidate)
+    return sorted(found)
 
 
 def session_lists(root, session):

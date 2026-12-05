@@ -151,11 +151,14 @@ class OutletForms(unittest.TestCase):
             '\n## ' + category + '\n\n' + '\n'.join(entries.get(category, [outlet.EMPTY])) + '\n'
             for category in outlet.CATEGORIES), encoding='utf-8')
 
-    def test_reference_keeps_identification_and_precision_in_body(self):
-        self.fill({'置いた仮定': ['- 推定結果: 本文参照'],
+    def test_caveat_sections_hold_content_and_checks_may_reference_body(self):
+        self.fill({'置いた仮定': ['- 推定結果: 本文参照']})
+        hits = outlet.cross_check(self.sheet, '## 推定結果\n\n推定値は+0.1%です。')
+        self.assertEqual(codes(hits), {'OUTLET_CAVEAT_IN_BODY'})
+        self.assertIn('本文から削除', hits[0]['instruction'])
+        self.fill({'確認した事項': ['- 推定結果: 本文参照'],
                    '頑健性の確認': ['- 図1: 本文参照']})
-        body = ('## 推定結果\n\n平行トレンドの下で推定値は+0.1%です。'
-                '95%信頼区間は−1.0%から+1.2%です。\n'
+        body = ('## 推定結果\n\n推定値は+0.1%です。\n'
                 '![図1: 推定区間](result.png)')
         self.assertIsNone(outlet.check(self.sheet))
         self.assertEqual(outlet.cross_check(self.sheet, body), [])
@@ -166,10 +169,10 @@ class OutletForms(unittest.TestCase):
         self.assertEqual(codes(missing), {'OUTLET_REFERENCE_MISSING'})
 
     def test_reference_to_label_and_hidden_heading(self):
-        self.fill({'置いた仮定': ['- fig:estimate: 本文参照']})
+        self.fill({'確認した事項': ['- fig:estimate: 本文参照']})
         body = r'\caption{推定区間}\label{fig:estimate}'
         self.assertEqual(outlet.cross_check(self.sheet, body), [])
-        self.fill({'置いた仮定': ['- 推定結果: 本文参照']})
+        self.fill({'確認した事項': ['- 推定結果: 本文参照']})
         for body in ('<!--\n## 推定結果\n-->', '```markdown\n## 推定結果\n```'):
             with self.subTest(body=body):
                 self.assertEqual(codes(outlet.cross_check(self.sheet, body)), {'OUTLET_REFERENCE_MISSING'})
@@ -181,7 +184,7 @@ class OutletForms(unittest.TestCase):
             with self.subTest(body=body):
                 hits = outlet.cross_check(self.sheet, body)
                 self.assertIn('OUTLET_DUPLICATE', codes(hits))
-                self.assertIn('根拠は本文に残し', hits[0]['instruction'])
+                self.assertIn('本文からこの文を削除', hits[0]['instruction'])
 
     def test_cue_and_shared_topic_are_not_sufficient(self):
         self.fill({'確認した事項': ['- 第2節: 給付申請の記録を確認した。']})
@@ -196,7 +199,7 @@ class OutletForms(unittest.TestCase):
 
     def test_six_sections_and_disposal_preserve_counts(self):
         self.assertEqual(outlet.check(self.sheet)['missing_sections'], list(outlet.CATEGORIES))
-        self.fill({'置いた仮定': ['- 推定結果: 本文参照'],
+        self.fill({'置いた仮定': ['- 第2節: 処置前の平行トレンドを仮定した。'],
                    '確認した事項': ['- 第3節: 原票と集計表の件数が一致した。']})
         self.assertIsNone(outlet.check(self.sheet))
         expected = dict.fromkeys(outlet.CATEGORIES, 0)
@@ -207,8 +210,18 @@ class OutletForms(unittest.TestCase):
         record = json.loads((self.root / outlet.STORE).read_text())
         self.assertEqual(record['test']['1'], expected)
 
+    def test_stray_copy_next_to_deliverable(self):
+        deliverable = self.root / 'work/answer.md'
+        deliverable.parent.mkdir(parents=True)
+        deliverable.write_text('価格は10円です。', encoding='utf-8')
+        self.assertEqual(outlet.stray_lists({deliverable}), [])
+        stray = deliverable.parent / '要注意点一覧.md'
+        stray.write_text('# 要注意点一覧\n', encoding='utf-8')
+        self.assertEqual(outlet.stray_lists({deliverable}), [stray.resolve()])
+        self.assertEqual(outlet.stray_lists({self.sheet}), [])
+
     def test_keep_retains_list_and_counts(self):
-        self.fill({'置いた仮定': ['- 推定結果: 本文参照']})
+        self.fill({'置いた仮定': ['- 第2節: 処置前の平行トレンドを仮定した。']})
         with patch.dict(os.environ, {'ERS_OUTLET': 'keep'}):
             saved = outlet.dispose(self.root, 'test', turn=2)
         self.assertTrue(self.sheet.is_file())

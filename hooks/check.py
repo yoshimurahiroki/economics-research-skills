@@ -1901,7 +1901,9 @@ def marked_passages(reports):
 
 PROSE_REPAIR_INSTRUCTION = (
     'Check what facts a deletion would remove. Where the information serves the reader, rewrite the passage for that purpose. '
-    'State the answer, its determining evidence, interpretation and conditions together; remove repetitions and work logs. '
+    'State the answer and its determining evidence; remove repetitions and work logs. '
+    'Move each flagged caveat, limitation, assumption, alternative explanation, precision comment and significance remark '
+    'into the session\'s 要注意点一覧, which is deleted unread after acceptance, and delete it from the deliverable. '
     'Use the deletion draft as a proposal. Compare each changed claim with the adopted result and its source. '
     'Keep every number, unit, sign and fact, including the relationship each quantity measures. '
     'Resolve the marked code findings in their source files. '
@@ -2913,6 +2915,10 @@ def outlet_accept(delivery, session, state, message):
     outlet = outlet_module()
     root, lists, reply = delivery
     try:
+        if strays := outlet.stray_lists(set().union(*(paths for _, paths in lists.values()))):
+            return outlet_rejection({'code': 'OUTLET_MISPLACED', 'files': [str(path) for path in strays],
+                                     'instruction': 'Write the 要注意点一覧 only at the outlet path the hook gave, '
+                                                    'and delete these copies next to the deliverable.'})
         for sheet, (name, paths) in lists.items():
             # A completed empty list avoids opening binary exports for comparison.
             _, rows = outlet.entries(sheet)

@@ -1585,7 +1585,7 @@ class OutletTests(unittest.TestCase):
                 self.assertTrue(hits)
                 self.assertEqual(hits[0]['item'], '- ' + case['item'])
                 self.assertEqual(hits[0]['code'], 'OUTLET_DUPLICATE')
-                self.assertIn('判断に要る根拠は本文に残し', hits[0]['instruction'])
+                self.assertIn('本文からこの文を削除', hits[0]['instruction'])
                 self.assertEqual(self.outlet.cross_check(sheet, self.cases['unrelated']), [])
                 sheet.unlink()
                 self.outlet.create(self.root, 'fs1', 'reading_notes', '論文解説')
@@ -1618,7 +1618,7 @@ class OutletTests(unittest.TestCase):
         state = check.load_state('fs1')
         report.write_text('## Conclusion\n\nThe cost fell by 3%.\n', encoding='utf-8')
         sheet = self.outlet.list_path(self.root, 'fs1', 'work_report')
-        self.complete(sheet, {'category': '置いた仮定', 'item': 'Conclusion: 本文参照'})
+        self.complete(sheet, {'category': '確認した事項', 'item': 'Conclusion: 本文参照'})
         delivery = check.outlet_delivery(self.root, 'fs1', state, 'The report is ready.', 'coordinator', None)
         self.assertIn(report, delivery[1][sheet][1])
         self.assertIsNone(check.outlet_accept(delivery, 'fs1', state, 'The report is ready.'))
@@ -1639,21 +1639,23 @@ class OutletTests(unittest.TestCase):
             self.assertEqual(result['decision'], 'block')
             self.assertEqual(json.loads(result['reason'])['code'], 'BRIEF_REPORT_REJECTED')
 
-    def test_required_evidence_stays_in_delivered_artifact(self):
+    def test_assumptions_leave_the_artifact_for_the_list(self):
         self.event('UserPromptSubmit', prompt='Write a research memo.')
         sheet = self.outlet.list_path(self.root, 'fs1', 'memo')
         source = self.root / 'memo.md'
-        source.write_text('## Result\n\nThe estimated increase is 2% among eligible firms.\n'
-                          'The comparison requires equal pre-policy trends.\n', encoding='utf-8')
-        self.complete(sheet, {'category': '置いた仮定', 'item': 'Absent: 本文参照'})
+        source.write_text('## Result\n\nThe estimated increase is 2% among eligible firms.\n', encoding='utf-8')
+        self.complete(sheet, {'category': '置いた仮定', 'item': 'Result: 本文参照'})
         message = 'See [memo](memo.md).'
         result = self.event('Stop', last_assistant_message=message)
-        self.assertEqual(result['code'], 'OUTLET_REFERENCE_MISSING', result)
-        self.complete(sheet)
-        sheet.write_text(sheet.read_text(encoding='utf-8').replace('Absent: 本文参照', 'Result: 本文参照'),
-                         encoding='utf-8')
+        self.assertEqual(result['code'], 'OUTLET_CAVEAT_IN_BODY', result)
+        sheet.write_text(sheet.read_text(encoding='utf-8').replace(
+            'Result: 本文参照', 'Result: equal pre-policy trends were assumed'), encoding='utf-8')
+        stray = self.root / '要注意点一覧.md'
+        stray.write_text('# 要注意点一覧\n', encoding='utf-8')
+        self.assertEqual(self.event('Stop', last_assistant_message=message)['code'], 'OUTLET_MISPLACED')
+        stray.unlink()
         self.assertEqual(self.event('Stop', last_assistant_message=message), {})
-        self.assertIn('equal pre-policy trends', source.read_text(encoding='utf-8'))
+        self.assertNotIn('pre-policy trends', source.read_text(encoding='utf-8'))
 
     def test_freeform_registered_artifact_still_checked(self):
         self.event('UserPromptSubmit', prompt='Explain the result.')

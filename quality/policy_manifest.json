@@ -447,7 +447,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "1b275aae9675e662cdc5f0253074ae2f10be0e6b3cacc29c0bbc4e75e267a471"
+      "sha256": "a74da3a12c2d4d8735a6dbe3fc371e44b2a9776ea085b849ecdf5fdf8682c3de"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",
@@ -711,7 +711,7 @@
     },
     "resource:outlet-form": {
       "path": "runtime/OUTLET.md",
-      "sha256": "9aec66ac93155f34a9c12b1eb88c6796c0a13a3c398f8a697a53e047f610ed4c"
+      "sha256": "d71fa3eca73ac0c41023c10b06fe143d91310df137bd1f066be62279499746ca"
     },
     "resource:outlet-promotion": {
       "path": "harness/promotion.py",
@@ -719,7 +719,7 @@
     },
     "resource:outlet-tool": {
       "path": "harness/outlet.py",
-      "sha256": "5b83cd4c99ea52b3795288d90f3a5d27cd16bcf55ad57921ecafd0cdeee48e29"
+      "sha256": "d0d8222b13bf1a1b53e03aebb55960d5ba19874a8f289939497c19ad1ff6fda9"
     },
     "resource:package-license": {
       "path": "LICENSE",

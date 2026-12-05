@@ -58,6 +58,13 @@ class RepairOutput(unittest.TestCase):
         self.assertEqual(check.project_root(Path('/p/work/a/w.md'), {'project': '/q'}), Path('/q'))
 
 
+def run_registry(root, *args):
+    import subprocess
+    done = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / 'project_registry.py'), '--root', str(root), *args],
+                          capture_output=True, text=True)
+    return done.returncode, done.stdout, done.stderr
+
+
 class AnalysisContractGate(unittest.TestCase):
     def test_contract_mismatch_blocks_finish_with_the_check_command(self):
         import json, tempfile
@@ -80,6 +87,7 @@ class AnalysisContractGate(unittest.TestCase):
             root = Path(tmp)
             (root / 'results').mkdir()
             (root / 'results/notes.json').write_text(json.dumps({'method': 'x'}))
+            (root / 'results/gone.json').symlink_to(root / 'missing.json')
             check.finish_analysis_contract(root, root / 'work/t.md', 's')  # no runner provenance: nothing to check
             (root / 'results/main.json').write_text(json.dumps({'method': 'staggered_did',
                                                                  'provenance': {'spec_sha256': 'abc'}}))
@@ -87,6 +95,25 @@ class AnalysisContractGate(unittest.TestCase):
                 check.finish_analysis_contract(root, root / 'work/t.md', 's')
             self.assertEqual(raised.exception.result['code'], 'ANALYSIS_CONTRACT')
             self.assertTrue(any('results/main.json' in m for m in raised.exception.result['missing_fields']))
+            rc, out, _ = run_registry(root, 'check')
+            self.assertEqual(rc, 1)
+            self.assertIn('runner results need an analysis contract', out)
+
+    def test_a_topic_folder_answers_for_its_own_runner_results(self):
+        import json, tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'work/a').mkdir(parents=True)
+            (root / 'work/b').mkdir(parents=True)
+            (root / 'work/b/r.json').write_text(json.dumps({'method': 'staggered_did', 'provenance': {'spec_sha256': 'abc'}}))
+            check.finish_analysis_contract(root, root / 'work/t.md', 's')  # topic b's result leaves a root worksheet alone
+            check.finish_analysis_contract(root, root / 'work/a/t.md', 's')  # and topic a
+            with self.assertRaises(check.FinishError) as raised:
+                check.finish_analysis_contract(root, root / 'work/b/t.md', 's')
+            self.assertIn('--results', raised.exception.result['check_command'])
+            rc, out, _ = run_registry(root, 'check', '--results', str(root / 'work/b'))
+            self.assertEqual(rc, 1)
+            self.assertIn('r.json', out)
 
 
 if __name__ == '__main__':

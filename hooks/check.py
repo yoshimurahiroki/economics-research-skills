@@ -2532,39 +2532,20 @@ def finish_revision_evidence(worksheet_text, body, worksheet, session):
             raise FinishError(repair('REVISION_MISMATCH', worksheet, session, [str(exc)])) from exc
 
 
-def _runner_results(root, depth=3, limit=5_000_000):
-    """Saved ERS runner results (a method and provenance.spec_sha256) up to `depth` folders below the project root."""
-    found = []
-    for level in range(depth + 1):
-        for path in sorted(root.glob('/'.join(['[!.]*'] * level + ['*.json']))):
-            if 'ers' in path.relative_to(root).parts[:1] or path.stat().st_size > limit:
-                continue
-            try:
-                data = json.loads(path.read_text(encoding='utf-8'))
-            except (OSError, ValueError):
-                continue
-            if isinstance(data, dict) and data.get('method') and (data.get('provenance') or {}).get('spec_sha256'):
-                found.append(str(path.relative_to(root)))
-    return found
-
-
 def finish_analysis_contract(root, worksheet, session):
-    """A project that fixed its analyses in registry/analyses.json finishes only when specs and results match them."""
-    if not (Path(root) / 'registry' / 'analyses.json').is_file():
-        if runs := _runner_results(Path(root)):
-            raise FinishError({**repair('ANALYSIS_CONTRACT', worksheet, session, [
-                f'runner results need an analysis contract: write registry/analyses.json (workflow A4) listing each analysis '
-                f'with its implementation, columns, guide_steps and result ({len(runs)} results, first {runs[0]})']),
-                'check_command': f'python3 {Path(__file__).resolve().parents[1] / "harness/project_registry.py"} --root {shlex.quote(str(root))} check'})
-        return
+    """A project with an analysis contract or saved runner results finishes when specs and results match the contract."""
     registry = conduct.load_component('project_registry')
+    folder = Path(worksheet).resolve().parent
+    inside = folder.parts[len(Path(root).resolve().parts):]
+    results = folder if 'work' in inside[:-1] else None
     try:
-        problems = registry.contract_problems(Path(root))
+        problems = registry.contract_problems(Path(root), results)
     except registry.RegistryError as exc:
         problems = [str(exc)]
     if problems:
+        scope = f' --results {shlex.quote(str(results))}' if results else ''
         raise FinishError({**repair('ANALYSIS_CONTRACT', worksheet, session, problems),
-                           'check_command': f'python3 {Path(__file__).resolve().parents[1] / "harness/project_registry.py"} --root {shlex.quote(str(root))} check'})
+                           'check_command': f'python3 {Path(__file__).resolve().parents[1] / "harness/project_registry.py"} --root {shlex.quote(str(root))} check{scope}'})
 
 
 def finish(worksheet, body, session, inspect=False, *, include_body=False, max_words=None, claim_path=None, claim_format=None,

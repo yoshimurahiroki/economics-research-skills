@@ -272,7 +272,7 @@ def cmd_stage(root: Path, args) -> int:
     return 0
 
 
-def check(root: Path) -> list[str]:
+def check(root: Path, results: Path | None = None) -> list[str]:
     problems = []
     methods = load_methods(root)
     ids = [m.get("id") for m in methods]
@@ -301,7 +301,7 @@ def check(root: Path) -> list[str]:
             problems.append(f"variable {name}: table {row['table']} is not in data.tsv")
         if row.get("produced_by") and row["produced_by"] not in known:
             problems.append(f"variable {name}: producer {row['produced_by']} is unregistered")
-    return problems + contract_problems(root)
+    return problems + contract_problems(root, results)
 
 
 # ---------------------------------------------------------------- analysis contract (A4)
@@ -412,7 +412,30 @@ def _json(path: Path, label: str):
         raise RegistryError(f"{label} {path} is not readable JSON ({exc}); point it at the runner's spec or saved result") from exc
 
 
-def contract_problems(root: Path) -> list[str]:
+def runner_results(root: Path, results: Path | None = None, depth: int = 3, limit: int = 5_000_000) -> list[str]:
+    """Saved ERS runner results (a method and provenance.spec_sha256) within `depth` folders of `results`.
+
+    `results` is the topic folder of the worksheet (work/<topic>/); without one the scan covers the project root
+    outside work/, ers/ and hidden folders, so another topic's results leave this one unaffected."""
+    base, found = (results or root), []
+    for level in range(depth + 1):
+        for path in sorted(base.glob("/".join(["[!.]*"] * level + ["*.json"]))):
+            try:
+                if (results is None and path.relative_to(root).parts[0] in ("ers", "work")) or path.stat().st_size > limit:
+                    continue
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if isinstance(data, dict) and data.get("method") and (data.get("provenance") or {}).get("spec_sha256"):
+                found.append(str(path.relative_to(root)))
+    return found
+
+
+def contract_problems(root: Path, results: Path | None = None) -> list[str]:
+    if not (_reg(root) / "analyses.json").is_file():
+        runs = runner_results(root, results)
+        return [f"runner results need an analysis contract: write registry/analyses.json (workflow A4) listing each analysis "
+                f"with its implementation, columns, guide_steps and result ({len(runs)} results, first {runs[0]})"] if runs else []
     contract = load_contract(root)
     analyses = contract.get("analyses", [])
     methods = {m.get("id"): m for m in load_methods(root)}
@@ -579,7 +602,7 @@ def cmd_approve(root: Path, args) -> int:
 
 
 def cmd_check(root: Path, args) -> int:
-    problems = check(root)
+    problems = check(root, Path(args.results).resolve() if args.results else None)
     for p in problems:
         print(p)
     print(json.dumps({"methods": len(load_methods(root)), "problems": len(problems)}))
@@ -634,7 +657,8 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--dry-run", action="store_true")
         else:
             p.add_argument("--stage-id")
-    sub.add_parser("check", help="contract of methods, data, variables and analyses")
+    p = sub.add_parser("check", help="contract of methods, data, variables and analyses")
+    p.add_argument("--results", help="the topic folder (work/<topic>/) whose saved runner results need the contract")
     sub.add_parser("analyses", help="one line per contracted analysis")
     p = sub.add_parser("guide", help="the method guide checklist for a runner method, guide id or family")
     p.add_argument("name")

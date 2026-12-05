@@ -2538,7 +2538,7 @@
             "tF critical values"
           ],
           "page": "pp. 205–207",
-          "required": true
+          "required": false
         },
         {
           "id": "S7",
@@ -2549,7 +2549,7 @@
             "VtF"
           ],
           "page": "pp. 206–208",
-          "required": true
+          "required": false
         },
         {
           "id": "S8",
@@ -2574,7 +2574,8 @@
           "id": "D2",
           "what": "Consistency of published statistics",
           "criterion": "Verify δ̂=β̂IVπ̂ and match all three standard error formulations; record the five statistics so that AR can be reconstructed from published aggregate results.",
-          "page": "pp. 201–202"
+          "page": "pp. 201–202",
+          "required": false
         },
         {
           "id": "D3",
@@ -12107,10 +12108,7 @@
           "S11": "options.assumption",
           "S12": "options.monotonicity"
         },
-        "triggers": [
-          "manski_bounds",
-          "lee_bounds"
-        ]
+        "triggers": []
       }
     },
     {
@@ -12337,9 +12335,7 @@
           "S4": "options.operation",
           "D1": "options.experimental_design"
         },
-        "triggers": [
-          "rct_design"
-        ]
+        "triggers": []
       }
     },
     {

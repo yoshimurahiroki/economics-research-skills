@@ -1617,6 +1617,20 @@ NOT_AUTHORS = {'January', 'February', 'March', 'April', 'May', 'June', 'July', '
                'November', 'December', 'Table', 'Figure', 'Section', 'Appendix', 'Equation', 'Japan', 'Act', 'Census'}
 
 
+def referee_problems(worksheet_text, worksheet, texts):
+    """A paper (a deliverable with an abstract) carries the independent referee report of paper-workflow W5 step 6."""
+    slop = revision_modules()
+    if not any(slop.ABSTRACT_BLOCK.search(text) for text in texts):
+        return []
+    value = label_value(worksheet_text.splitlines(), 'Referee report').strip('`<> ')
+    if value and not re.fullmatch(r'\([^()]*\)', value):
+        path = Path(value) if Path(value).is_absolute() else worksheet.parent / value
+        if path.is_file() and path.stat().st_size:
+            return []
+    return ['Referee report: the path of the saved report by a fresh agent under paper-workflow W5 step 6; '
+            'run every analysis it proposes whose data exist before finishing']
+
+
 def citation_source_problems(body, folders):
     """Each cited paper (Author (Year) or Author and Author Year) has a saved copy whose file name carries the surname."""
     cited = {}
@@ -2669,6 +2683,8 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
     finish_analysis_contract(root, worksheet, session)
     original_body = body
     originals = finish_artifacts(worksheet, root, answer, edit_target)
+    if missing := referee_problems(worksheet_text, worksheet, [body, *originals.values()]):
+        raise FinishError(repair('REQUIRED_FIELDS', worksheet, session, missing))
     structures, structure_details = finish_structures(body, answer, receipt, originals, worksheet, session, state)
     genre = outlet_genre(state, 'research')
     explicit = genre if genre != 'freeform' and 'ers-structure' not in body else None

@@ -1081,6 +1081,15 @@ class FinishTests(unittest.TestCase):
         (folder / 'cohen-dupas-2010.pdf').write_bytes(b'%PDF')
         self.assertEqual(check.citation_source_problems(body, (folder,)), [])
 
+    def test_paper_needs_a_saved_referee_report(self):
+        paper = '# Abstract\nThe cap lowered fees by 4 percent.\n\n# Introduction\nText.'
+        sheet = 'Referee report: referee.md\n'
+        self.assertEqual(check.referee_problems(sheet, self.path, ['A memo without an abstract.']), [])
+        self.assertTrue(check.referee_problems(sheet, self.path, [paper]))
+        (self.path.parent / 'referee.md').write_text('The main design answers the title.')
+        self.assertEqual(check.referee_problems(sheet, self.path, [paper]), [])
+        self.assertTrue(check.referee_problems('Referee report: (path)\n', self.path, [paper]))
+
     def test_validation_inspection_and_publication_preserve_pair(self):
         ordinary = 'The firm retained 40 workers.'
         proc,result=self.cli('finish',self.path,'--session','s',body=ordinary)

@@ -1580,6 +1580,10 @@
     "harness-method-guides": {
       "deployment_path": ".agents/harness/method_guides.py",
       "export_alias": "method_guides.py"
+    },
+    "harness-parameters": {
+      "deployment_path": ".agents/harness/parameters.py",
+      "export_alias": "parameters.py"
     }
   },
   "deployed": {

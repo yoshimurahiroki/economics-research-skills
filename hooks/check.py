@@ -1582,6 +1582,68 @@ def interpretation_references(text, cwd, unresolved=None):
     return tags, files
 
 
+KNOWLEDGE_ID = re.compile(r'[A-Z][A-Z0-9]*-\d{2,}')
+
+
+def literature_source_problems(text, cwd):
+    """A literature source is the copy that was read: a saved file, a registered parameter or a knowledge unit."""
+    problems = []
+    known = None
+    for tag in sorted(set(re.findall(r'\[literature:\s*([^\]]+)\]', text))):
+        names = [name.strip().strip('`<>"').rstrip('.。．') for name in re.split(r'[;；,，]\s*', tag)]
+        if any(KNOWLEDGE_ID.fullmatch(name) for name in names):
+            continue
+        params = [name[6:] for name in names if name.startswith('param:')]
+        if params:
+            if known is None:
+                registry = Path(__file__).resolve().parents[1] / 'harness'
+                sys.path.insert(0, str(registry))
+                import parameters
+                known = {entry['id'] for entry in parameters.load()}
+            if all(name in known for name in params):
+                continue
+        if any(name and (Path(cwd) / name).resolve().is_file() for name in names):
+            continue
+        problems.append(f'[literature: {tag}]: save the source you read (PDF, HTML or text) under the project and tag its '
+                        'path, or cite a registered value as param:ID (harness/parameters.py find); a search snippet, '
+                        'summary or recalled number is no source')
+    return problems
+
+
+CITATION = re.compile(
+    r"(?<![\w-])(?P<name>[A-Z][a-z][A-Za-z'’-]+)(?:\s+et\s+al\.?|\s*(?:,\s*[A-Z][a-z][A-Za-z'’-]+)*,?\s*(?:and|&|と|・)\s*[A-Z][a-z][A-Za-z'’-]+)?"
+    r"(?:\s*[(（]\s*(?P<year>(?:19|20)\d\d)[a-z]?(?:[,，;；][^)）]*)?[)）]|(?<=[a-z])\s+(?P<bare>(?:19|20)\d\d)(?!\d))")
+NOT_AUTHORS = {'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
+               'November', 'December', 'Table', 'Figure', 'Section', 'Appendix', 'Equation', 'Japan', 'Act', 'Census'}
+
+
+def citation_source_problems(body, folders):
+    """Each cited paper (Author (Year) or Author and Author Year) has a saved copy whose file name carries the surname."""
+    cited = {}
+    for match in CITATION.finditer(body):
+        name = match['name']
+        if re.search(r'\b(?:of|for|the)\s+$', body[max(0, match.start() - 5):match.start()]):
+            continue  # an institution (Ministry of Finance), cited as a document
+        if name in NOT_AUTHORS or (match['bare'] and ' and ' not in match.group() and 'と' not in match.group()
+                                   and '&' not in match.group() and 'et al' not in match.group()):
+            continue
+        cited.setdefault(name, match.group().strip())
+    if not cited:
+        return []
+    names = set()
+    for folder in folders:
+        folder = Path(folder)
+        if folder.is_dir():
+            for index, path in enumerate(folder.rglob('*')):
+                if index > 5000:
+                    break
+                if path.is_file() and '.git' not in path.parts:
+                    names.add(path.name.lower())
+    return [f'{cite}: save the paper you read under the project with {name} in its file name '
+            '(for example src/' + name.lower() + '-YEAR.pdf); a search snippet or summary is no source'
+            for name, cite in sorted(cited.items()) if not any(name.lower() in file for file in names)]
+
+
 def quantitative_comparison(text):
     """Recognize recorded quantities, excluding source locators and ordinary calendar dates."""
     text = re.sub(r'\[[^\]\n]+\]', ' ', text)
@@ -1617,6 +1679,7 @@ def interpretation_problems(found, cwd, state=None):
     has_interpretation = bool(against or magnitude or headline or
                               (analysis and execution) or (predictions and execution) or
                               (review and (execution or adopted or any(line.strip().startswith('Result against the predictions:') for line in result))))
+    problems.extend(literature_source_problems('\n'.join(line for section in SECTIONS[:6] for line in found.get(section, [])), cwd))
     if not has_interpretation:
         return problems
     # A failed execution can establish a failure without an estimable effect.  A
@@ -1632,7 +1695,7 @@ def interpretation_problems(found, cwd, state=None):
         unresolved = []
         source_tags, source_files = interpretation_references(earlier, cwd, unresolved)
         result_tags, result_files = interpretation_references(against, cwd, unresolved)
-        # User and literature sources have no filesystem requirement. Local
+        # Literature tags resolve to the saved source (literature_source_problems). Local
         # data/context path tags must resolve, not merely repeat a typo.
         supplied = any(tag in source_tags and (tag == '[user]' or tag.startswith('[literature:'))
                        for tag in result_tags)
@@ -2597,6 +2660,9 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
         if not trace['pass']:
             raise FinishError({**repair('CLAIM_TRACE_REPAIR', worksheet, session), **trace})
         body = body_text(body)
+    # A reading traces its paper through the claim record; other answers save every paper they cite.
+    if not reading and (missing := citation_source_problems(body, (worksheet.parent, Path(root) / 'data/literatures'))):
+        raise FinishError(repair('REQUIRED_FIELDS', worksheet, session, missing))
     # Registered numerical, claim and structure checks precede expression changes.
     finish_calculations(decision, body, worksheet, session)
     finish_revision_evidence(worksheet_text, body, worksheet, session)

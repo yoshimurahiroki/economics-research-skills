@@ -1,0 +1,466 @@
+{
+  "parameters": [
+    {
+      "id": "electricity-demand-price-elasticity-medium-long-run",
+      "quantity": "Medium-long run price elasticity of residential electricity demand with respect to lagged average price (up to four-month lags)",
+      "value": -0.088,
+      "unit": "elasticity",
+      "setting": "US (California), Southern California Edison and San Diego Gas & Electric households near their service-area border, monthly bills 1999-2007",
+      "design": "Spatial discontinuity in nonlinear price schedules at the utility border; household panel in 12-month log differences",
+      "citation": "Ito (2014), American Economic Review 104(2)",
+      "page": "p. 558",
+      "url": "https://home.uchicago.edu/ito/pdf/Ito_Marginal_Average_AER.pdf",
+      "fetched": "2026-12-05",
+      "quote": "I compute counterfactual consumption using the medium-long run price elasticity estimate −0.088.",
+      "tags": [
+        "electricity",
+        "residential electricity",
+        "price elasticity",
+        "nonlinear pricing",
+        "tiered pricing",
+        "energy demand"
+      ]
+    },
+    {
+      "id": "eti-longer-run-range",
+      "quantity": "Elasticity of taxable income with respect to the net-of-tax rate, most reliable longer-run estimates",
+      "value": [
+        0.12,
+        0.4
+      ],
+      "unit": "elasticity",
+      "setting": "US (and other countries in the same range), post-1986 tax reform studies on tax-return data",
+      "design": "Critical survey of panel tax-return studies using tax rate changes (difference-in-differences type)",
+      "citation": "Saez, Slemrod and Giertz (2009), NBER WP 15012 (JEL 50(1), 2012)",
+      "page": "p. 58",
+      "url": "https://www.nber.org/system/files/working_papers/w15012/w15012.pdf",
+      "fetched": "2026-12-05",
+      "quote": "The most reliable longer-run estimates range from 0.12 to 0.4, suggesting that the U.S. marginal top rate is far from the top of the Laffer curve, but greater than one would calculate if the sole behavioral response was labor supply.",
+      "tags": [
+        "taxable income",
+        "ETI",
+        "income tax",
+        "top marginal tax rate",
+        "Laffer curve",
+        "optimal tax"
+      ]
+    },
+    {
+      "id": "fiscal-multiplier-open-economy-relative-us",
+      "quantity": "Open economy relative output multiplier of regional government purchases (relative per-capita output rise per 1 percent of regional output in relative government purchases)",
+      "value": 1.5,
+      "unit": "multiplier",
+      "setting": "US states and regions, 1966-2006 military procurement",
+      "design": "Instrumental variables: regional exposure to aggregate military build-ups, with time fixed effects removing national monetary and tax policy",
+      "citation": "Nakamura and Steinsson (2014), NBER WP 17391 (AER 104(3))",
+      "page": "p. 3",
+      "url": "https://www.nber.org/system/files/working_papers/w17391/w17391.pdf",
+      "fetched": "2026-12-05",
+      "quote": "We estimate the open economy relative multiplier to be roughly 1.5.",
+      "tags": [
+        "fiscal multiplier",
+        "government spending",
+        "regional",
+        "military procurement",
+        "monetary union",
+        "stimulus"
+      ]
+    },
+    {
+      "id": "food-at-home-price-elasticity",
+      "quantity": "Absolute value of own-price elasticity of demand for food at home (mean over 7 studies; the review reports absolute values, the sign is negative)",
+      "value": 0.59,
+      "unit": "elasticity (absolute value)",
+      "setting": "US studies of food and nonalcoholic beverage demand, published 1938-Sept 2007",
+      "design": "Systematic review pooling price elasticity estimates by food category",
+      "citation": "Andreyeva, Long and Brownell (2010), American Journal of Public Health 100(2)",
+      "page": "Results section (PMC HTML copy carries no print page numbers; article is pp. 216-222)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2804646/",
+      "fetched": "2026-12-05",
+      "quote": "Food away from home was most responsive to changes in prices among other categories (0.81) and more elastic than demand for food at home (0.59; however, the latter value is based on 7 studies).",
+      "tags": [
+        "food at home",
+        "grocery",
+        "food",
+        "price elasticity",
+        "demand",
+        "food tax"
+      ]
+    },
+    {
+      "id": "gasoline-short-run-price-elasticity-2001-2006",
+      "quantity": "Short-run price elasticity of gasoline demand, 2001-2006 (range across specifications)",
+      "value": [
+        -0.077,
+        -0.034
+      ],
+      "unit": "elasticity",
+      "setting": "US aggregate monthly data, 2001-2006 (compared with 1975-1980: -0.21 to -0.34)",
+      "design": "Time-series regressions of per-capita gasoline consumption on price and income; late-period price instrumented",
+      "citation": "Hughes, Knittel and Sperling (2006), NBER WP 12530 (Energy Journal 29(1), 2008)",
+      "page": "Abstract (unnumbered page, PDF p. 2)",
+      "url": "https://www.nber.org/papers/w12530.pdf",
+      "fetched": "2026-12-05",
+      "quote": "The short-run price elasticities differ considerably: and range from -0.034 to -0.077 during 2001 to 2006, versus -0.21 to -0.34 for 1975 to 1980.",
+      "tags": [
+        "gasoline",
+        "fuel",
+        "price elasticity",
+        "short-run",
+        "energy",
+        "fuel tax",
+        "carbon tax"
+      ]
+    },
+    {
+      "id": "housing-supply-elasticity-us-metro-weighted",
+      "quantity": "Housing supply elasticity, population-weighted average across US metropolitan areas (unweighted average 2.5)",
+      "value": 1.75,
+      "unit": "elasticity",
+      "setting": "US metropolitan areas, 1970-2000 housing market data, geography and regulation constraints",
+      "design": "Supply elasticities estimated as functions of land availability (satellite terrain and water data) and regulation, with instruments (shift-share, January sun hours, immigrants) for changes in the housing stock",
+      "citation": "Saiz (2010), Quarterly Journal of Economics 125(3) (copy fetched from third-party mirror of the journal PDF)",
+      "page": "p. 1281",
+      "url": "https://www.almendron.com/tribuna/wp-content/uploads/2017/07/the-quarterly-journal-of-economics-2010-saiz-1253-96.pdf",
+      "fetched": "2026-12-05",
+      "quote": "The population-weighted average elasticity of supply is estimated to be 1.75 in metropolitan areas (2.5 unweighted).",
+      "tags": [
+        "housing supply",
+        "elasticity",
+        "land constraints",
+        "zoning",
+        "metropolitan",
+        "house prices"
+      ]
+    },
+    {
+      "id": "labor-demand-own-wage-elasticity-meta",
+      "quantity": "Own-wage elasticity of labor demand, preferred meta-regression estimate (long-run, constant-output, structural form, firm-level administrative data, publication-bias corrected; interval -0.072 to -0.446)",
+      "value": -0.246,
+      "unit": "elasticity",
+      "setting": "105 studies, 942 estimates, 37 countries (IZA DP version; the EER version uses a larger sample)",
+      "design": "Meta-regression analysis",
+      "citation": "Lichter, Peichl and Siegloch (2014), IZA DP 7958 (published as European Economic Review 80, 2015)",
+      "page": "p. 19",
+      "url": "https://epflicht.ulb.uni-bonn.de/download/pdf/137319",
+      "fetched": "2026-12-05",
+      "quote": "Our preferred estimate in terms of specification – the long-run, constant-output elasticity obtained from a structural-form model using administrative panel data at the firm level for the latest mean year of observation, with mean characteristics on all other variables and corrected for publication selection bias – is -0.246, bracketed by the interval [-0.072;-0.446].",
+      "tags": [
+        "labor demand",
+        "wage elasticity",
+        "own-wage elasticity",
+        "meta-regression",
+        "minimum wage",
+        "employment"
+      ]
+    },
+    {
+      "id": "labor-supply-extensive-hicksian-elasticity",
+      "quantity": "Steady-state (Hicksian) extensive-margin labor supply elasticity, synthesis of micro quasi-experimental evidence",
+      "value": 0.25,
+      "unit": "elasticity",
+      "setting": "Quasi-experimental studies from multiple countries (tax and transfer reforms, including the 1994 US EITC expansion) plus a calibrated macro model",
+      "design": "Meta-analysis of quasi-experimental estimates",
+      "citation": "Chetty, Guren, Manoli and Weber (2011), NBER WP 16729, \"Does Indivisible Labor Explain the Difference Between Micro and Macro Elasticities? A Meta-Analysis of Extensive Margin Elasticities\" (separate from their AER P&P 101(3) note on the same question)",
+      "page": "Abstract (unnumbered page, PDF p. 2)",
+      "url": "https://www.nber.org/papers/w16729.pdf",
+      "fetched": "2026-12-05",
+      "quote": "Our synthesis of the micro evidence points to Hicksian elasticities of 0.3 on the intensive and 0.25 on the extensive margin and Frisch elasticities of 0.5 on the intensive and 0.25 on the extensive margin.",
+      "tags": [
+        "labor supply",
+        "extensive margin",
+        "participation",
+        "Hicksian elasticity",
+        "Frisch elasticity",
+        "income tax"
+      ]
+    },
+    {
+      "id": "local-multiplier-manufacturing-nontradable-jobs",
+      "quantity": "Nontradable-sector jobs created per additional manufacturing job in the same city (long-term)",
+      "value": 1.6,
+      "unit": "jobs per job (employment multiplier)",
+      "setting": "US metropolitan areas, 1980-1990 and 1990-2000 long differences",
+      "design": "Instrumental variables with a shift-share (Bartik-type) instrument for tradable-sector employment",
+      "citation": "Moretti (2010), American Economic Review: Papers & Proceedings 100(2)",
+      "page": "p. 1",
+      "url": "https://eml.berkeley.edu/~moretti/multipliers.pdf",
+      "fetched": "2026-12-05",
+      "quote": "I find that for each additional job in manufacturing in a given city, 1.6 jobs are created in the nontradable sector in the same city.",
+      "tags": [
+        "local multiplier",
+        "employment multiplier",
+        "manufacturing",
+        "nontradable",
+        "regional development",
+        "plant opening"
+      ]
+    },
+    {
+      "id": "minimum-wage-employment-elasticity-us",
+      "quantity": "Employment elasticity with respect to the minimum wage, overall employment (sample-averaged minimum wage increase 10.1%; s.e. 0.025)",
+      "value": 0.024,
+      "unit": "elasticity",
+      "setting": "US, 138 state-level minimum wage changes 1979-2016, five-year post-treatment",
+      "design": "Bunching estimator: excess jobs at/above the new minimum minus missing jobs below it",
+      "citation": "Cengiz, Dube, Lindner and Zipperer (2019), NBER WP 25434 (QJE 134(3))",
+      "page": "p. 14",
+      "url": "https://www.nber.org/papers/w25434.pdf",
+      "fetched": "2026-12-05",
+      "quote": "We can also divide the employment change ∆a + ∆b by the sample-averaged minimum wage increase of 10.1% to calculate the employment elasticity with respect to the minimum wage of 0.024 (s.e. 0.025).",
+      "tags": [
+        "minimum wage",
+        "employment",
+        "low-wage jobs",
+        "bunching",
+        "disemployment"
+      ]
+    },
+    {
+      "id": "mpc-japan-special-cash-payment-2020",
+      "quantity": "Marginal propensity to consume out of the 2020 Special Cash Payment (100,000 JPY per person), measured by total account outflow within six weeks (upper bound)",
+      "value": 0.49,
+      "unit": "share of payment",
+      "setting": "Japan, Mizuho Bank personal accounts (2.8 million), 2020",
+      "design": "Difference-in-differences exploiting random variation in municipal payment timing",
+      "citation": "Kubota, Onishi and Toyama (2021), Journal of Economic Behavior & Organization 188, pp. 1-17",
+      "page": "Section 1 (Introduction); the PMC HTML copy carries no print page numbers",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8450669/",
+      "fetched": "2026-12-05",
+      "quote": "The implied MPC is 0.49 within six weeks of receipt among all samples if consumption are to be measured by the total outflow.",
+      "tags": [
+        "Japan",
+        "special cash payment",
+        "tokubetsu teigaku kyufukin",
+        "marginal propensity to consume",
+        "MPC",
+        "COVID-19",
+        "cash transfer",
+        "bank data"
+      ]
+    },
+    {
+      "id": "mpc-us-2008-stimulus-total-spending",
+      "quantity": "Marginal propensity to spend (total spending incl. durables) out of the 2008 economic stimulus payments, three-month period of receipt",
+      "value": [
+        50,
+        90
+      ],
+      "unit": "percent of payment",
+      "setting": "US households, 2008 Economic Stimulus Payments, Consumer Expenditure Survey",
+      "design": "Randomized timing of payment receipt (panel regressions on CEX with special ESP questions)",
+      "citation": "Parker, Souleles, Johnson and McClelland (2011), NBER WP 16684 (published in American Economic Review, 2013)",
+      "page": "Abstract (unnumbered page, PDF p. 2)",
+      "url": "https://www.nber.org/papers/w16684.pdf",
+      "fetched": "2026-12-05",
+      "quote": "Further, there was also a substantial and significant increase in spending on durable goods, in particular vehicles, bringing the average total spending response to about 50-90% of the payments.",
+      "tags": [
+        "marginal propensity to consume",
+        "MPC",
+        "tax rebate",
+        "stimulus payment",
+        "cash transfer",
+        "temporary income",
+        "durables"
+      ]
+    },
+    {
+      "id": "relocation-assistance-first-month-wage-effect",
+      "quantity": "Effect of receiving relocation assistance (moving subsidy) on the first-month wage in the new job relative to non-participants",
+      "value": 25,
+      "unit": "percent",
+      "setting": "Germany, 5% sample of unemployment entries 2001-2008 (IAB administrative data)",
+      "design": "Instrumental variables using the local employment agencies' propensity to grant mobility programs",
+      "citation": "Caliendo, Kuenn and Mahlstedt (2015), IZA DP 9183 (Journal of Public Economics 148, 2017)",
+      "page": "p. 16",
+      "url": "https://docs.iza.org/dp9183.pdf",
+      "fetched": "2026-12-05",
+      "quote": "The results in column (3), which is our preferred specification, suggest that participants earn in the first month of the new job, on average, 25% more than non-participants.",
+      "tags": [
+        "relocation",
+        "moving subsidy",
+        "mobility",
+        "migration",
+        "regional mobility",
+        "unemployed",
+        "job seekers"
+      ]
+    },
+    {
+      "id": "returns-to-schooling-twins-declining-range",
+      "quantity": "Return to a year of schooling (log earnings) from identical-twin estimates, falling from 9 to 16 years of schooling",
+      "value": [
+        0.08,
+        0.12
+      ],
+      "unit": "log points per year of schooling",
+      "setting": "US twins (Ashenfelter and Rouse 1998), as surveyed by Card",
+      "design": "Within-family differences between identical twins, interacted with average schooling (survey of Ashenfelter-Rouse)",
+      "citation": "Card (1999), Handbook of Labor Economics vol. 3, ch. 30",
+      "page": "p. 1854",
+      "url": "https://davidcard.berkeley.edu/papers/causal_educ_earnings.pdf",
+      "fetched": "2026-12-05",
+      "quote": "Ashenfelter and Rouse find that returns to schooling decline with the average level of schooling – from about 0.12 at 9 years of schooling to 0.08 at 16 years of schooling – although the gradient is not precisely measured.",
+      "tags": [
+        "returns to schooling",
+        "education",
+        "earnings",
+        "Mincer",
+        "human capital",
+        "twins",
+        "wage premium"
+      ]
+    },
+    {
+      "id": "social-discount-rate-japan-mlit",
+      "quantity": "Social discount rate applied to all public works in MLIT cost-benefit analysis",
+      "value": 4,
+      "unit": "percent per year",
+      "setting": "Japan, Ministry of Land, Infrastructure, Transport and Tourism, Technical Guideline (common volume), September 2023",
+      "design": "Administrative convention based on the real yield of government bonds at the time of the 2004 guideline (capital opportunity cost approach)",
+      "citation": "国土交通省 (2023), 公共事業評価の費用便益分析に関する技術指針（共通編）令和5年9月",
+      "page": "p. 6",
+      "url": "https://www.nilim.go.jp/lab/peg/img/shishin6.pdf",
+      "fetched": "2026-12-05",
+      "quote": "具体的には、平成 16 年（2004 年）の本技術指針策定時における過去複数年にわたる国債等の実質利回りを参考値として、社会的割引率を 4%と設定している。",
+      "tags": [
+        "discount rate",
+        "social discount rate",
+        "Japan",
+        "public works",
+        "cost-benefit analysis",
+        "MLIT",
+        "社会的割引率",
+        "費用便益分析"
+      ]
+    },
+    {
+      "id": "soft-drinks-price-elasticity",
+      "quantity": "Absolute value of own-price elasticity of demand for soft drinks (mean over 14 estimates; the review reports absolute values, the sign is negative)",
+      "value": 0.79,
+      "unit": "elasticity (absolute value)",
+      "setting": "US studies of food and nonalcoholic beverage demand, published 1938-Sept 2007",
+      "design": "Systematic review pooling price elasticity estimates by food category",
+      "citation": "Andreyeva, Long and Brownell (2010), American Journal of Public Health 100(2)",
+      "page": "Results section and Table 1 (PMC HTML copy carries no print page numbers; article is pp. 216-222)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2804646/",
+      "fetched": "2026-12-05",
+      "quote": "Estimates were relatively less inelastic for soft drinks (0.79), juice (0.76), meats (0.68–0.75), fruit (0.70), and cereals (0.60) and most inelastic for eggs (0.27), sugars and sweets (0.34), cheese (0.44), and fats and oils (0.48).",
+      "tags": [
+        "food",
+        "soft drinks",
+        "sugar-sweetened beverage tax",
+        "price elasticity",
+        "demand",
+        "sugar tax",
+        "nutrition"
+      ]
+    },
+    {
+      "id": "ui-duration-nonemployment-marginal-effect",
+      "quantity": "Median marginal effect of potential UI benefit duration on nonemployment duration (months of nonemployment per month of potential benefit duration)",
+      "value": 0.13,
+      "unit": "months per month",
+      "setting": "European studies (Table 1 Panel A; designs include regression discontinuity and difference-in-differences)",
+      "design": "Review of quasi-experimental studies (RD, DiD) on benefit duration extensions",
+      "citation": "Schmieder and von Wachter (2016), NBER WP 22564 (Annual Review of Economics 8)",
+      "page": "p. 15",
+      "url": "https://www.nber.org/papers/w22564.pdf",
+      "fetched": "2026-12-05",
+      "quote": "The median of the estimated marginal effects is 0.13, implying that for a one-month increase in UI durations, nonemployment durations rise by about 4 days.",
+      "tags": [
+        "unemployment insurance",
+        "benefit duration",
+        "nonemployment duration",
+        "UI extension",
+        "job search",
+        "moral hazard"
+      ]
+    },
+    {
+      "id": "vat-cut-pass-through-france-restaurants",
+      "quantity": "Pass-through of the July 2009 VAT cut to sit-down restaurant meal prices, first month after the reform",
+      "value": 9.7,
+      "unit": "percent of the tax cut",
+      "setting": "France, sit-down restaurants, July 2009 VAT cut from 19.6% to 5.5%",
+      "design": "Difference-in-differences against non-restaurant market services",
+      "citation": "Benzarti and Carloni (2017), NBER WP 23848 (AEJ: Economic Policy 11(1), 2019)",
+      "page": "p. 10 (the sentence begins at the foot of p. 9)",
+      "url": "https://www.nber.org/system/files/working_papers/w23848/w23848.pdf",
+      "fetched": "2026-12-05",
+      "quote": "Prices dropped by around 1.3 percent in the first month after the reform, while the VAT cut amounted to 14.1 percent, implying a pass-through of 9.7 percent.",
+      "tags": [
+        "VAT",
+        "sales tax",
+        "consumption tax",
+        "pass-through",
+        "tax incidence",
+        "restaurants",
+        "price"
+      ]
+    },
+    {
+      "id": "vsl-us-dot-2023",
+      "quantity": "Monetized value of a fatality (KABCO level K, killed) in DOT benefit-cost analysis guidance, the unit value used for a statistical life",
+      "value": 13200000,
+      "unit": "USD 2023 per statistical life",
+      "setting": "US Department of Transportation, benefit-cost analysis guidance for discretionary grants, November 2024",
+      "design": "Agency-recommended unit value (guidance table; not a new estimate)",
+      "citation": "U.S. Department of Transportation (2024), Benefit-Cost Analysis Guidance for Discretionary Grant Programs, Nov 2024",
+      "page": "p. 39, Table A-1",
+      "url": "https://web.archive.org/web/2025/https://www.transportation.gov/sites/dot.gov/files/2024-11/Benefit%20Cost%20Analysis%20Guidance%202025%20Update%20%28Final%29.pdf",
+      "fetched": "2026-12-05",
+      "quote": "K – Killed $13,200,000",
+      "tags": [
+        "value of a statistical life",
+        "VSL",
+        "safety",
+        "fatality",
+        "benefit-cost analysis",
+        "transport",
+        "regulatory impact"
+      ]
+    },
+    {
+      "id": "walmart-entry-retail-jobs-long-run",
+      "quantity": "Net long-run change in county retail employment after Wal-Mart entry (five years; 100 jobs in entry year)",
+      "value": 50,
+      "unit": "jobs per county",
+      "setting": "US counties, 1977-1998 (about 1,750 counties)",
+      "design": "Instrumental variables exploiting the variable lag between store-opening plans and actual openings; county panel",
+      "citation": "Basker (2004), University of Missouri working paper (EconPapers RePEc umc:wpaper:0215, January 2004 draft), later published as Review of Economics and Statistics 87(1), 2005",
+      "page": "Abstract (title page, unnumbered)",
+      "url": "https://drive.google.com/uc?export=download&id=1593-n8v0QFZyQuZuepgL7PTyMgHw1-N_",
+      "fetched": "2026-12-05",
+      "quote": "Half of this gain disappears over the next five years as other retail establishments exit and contract, leaving a long-run statistically significant net gain of 50 jobs.",
+      "tags": [
+        "Wal-Mart",
+        "big box",
+        "chain store entry",
+        "retail employment",
+        "local retail",
+        "county"
+      ]
+    },
+    {
+      "id": "water-demand-price-elasticity-meta",
+      "quantity": "Price elasticity of residential water demand, sample mean across all 314 price elasticity estimates (before the exclusion of two outliers and positive estimates; mostly short-run)",
+      "value": -0.41,
+      "unit": "elasticity",
+      "setting": "64 studies, 1963-2001, mostly US",
+      "design": "Meta-analysis of published and unpublished estimates (meta-regression)",
+      "citation": "Dalhuisen, Florax, de Groot and Nijkamp (2003), Land Economics 79(2)",
+      "page": "p. 295",
+      "url": "https://research.vu.nl/ws/files/1902894/LE%20Dalhuisen.pdf",
+      "fetched": "2026-12-05",
+      "quote": "The distribution of price elasticities has a sample mean of −.41, a median of −.35, and a standard deviation of .86.",
+      "tags": [
+        "water",
+        "residential water demand",
+        "price elasticity",
+        "meta-analysis",
+        "household"
+      ]
+    }
+  ]
+}

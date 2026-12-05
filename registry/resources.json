@@ -2448,6 +2448,10 @@
     "harness-method-guides": {
       "source_path": "harness/method_guides.py",
       "resource_kind": "support"
+    },
+    "harness-parameters": {
+      "source_path": "harness/parameters.py",
+      "resource_kind": "support"
     }
   },
   "sections": {

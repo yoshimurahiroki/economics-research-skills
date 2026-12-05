@@ -1059,6 +1059,28 @@ class FinishTests(unittest.TestCase):
         _, repeated = self.cli('finish', self.path, '--session', 's', body=broken)
         self.assertNotIn('structures', repeated)
 
+    def test_literature_tags_resolve_to_the_source_read(self):
+        source = self.root / 'src/cohen-dupas-2010.pdf'
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_bytes(b'%PDF')
+        self.assertEqual(check.literature_source_problems('[literature: src/cohen-dupas-2010.pdf]', self.root), [])
+        self.assertEqual(check.literature_source_problems('[literature: ECON-11]', self.root), [])
+        problems = check.literature_source_problems('[literature: Cohen and Dupas (2010) QJE]', self.root)
+        self.assertEqual(len(problems), 1)
+        self.assertIn('save the source you read', problems[0])
+        self.assertTrue(check.literature_source_problems('[literature: param:no-such-value]', self.root))
+
+    def test_cited_papers_have_saved_copies(self):
+        body = ('Saez, Slemrod and Giertz (2012) report 0.25. Cohen と Dupas 2010 では参加が減った。'
+                'In December 2025 the Ministry of Finance (2023) revised the rule.')
+        folder = self.root / 'trial'
+        folder.mkdir()
+        missing = check.citation_source_problems(body, (folder,))
+        self.assertEqual([m.split(':')[0] for m in missing], ['Cohen と Dupas 2010', 'Saez, Slemrod and Giertz (2012)'])
+        (folder / 'saez-slemrod-giertz-2012.pdf').write_bytes(b'%PDF')
+        (folder / 'cohen-dupas-2010.pdf').write_bytes(b'%PDF')
+        self.assertEqual(check.citation_source_problems(body, (folder,)), [])
+
     def test_validation_inspection_and_publication_preserve_pair(self):
         ordinary = 'The firm retained 40 workers.'
         proc,result=self.cli('finish',self.path,'--session','s',body=ordinary)

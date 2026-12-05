@@ -19,7 +19,7 @@
     },
     "core": {
       "path": "runtime/ECONOMIST.md",
-      "sha256": "52c2290d7b3a3bd09ac16f290b62346bfac026545ddc305dfc8ef23fc72fbfb8"
+      "sha256": "0187e96c5321f5965ceeb7399a532e647d749b21e1903b035538537be320fdb7"
     },
     "dictionary": {
       "path": "quality/slop_rules.json",
@@ -55,11 +55,11 @@
     },
     "registry_placements": {
       "path": "registry/placements.json",
-      "sha256": "73c45d11c7a30683f540906b1f503b1176fc8065786315aafdc6e11896e726dd"
+      "sha256": "361e9b9e28979767c91d809ebc72d0791c9df18bd1393ac40a59193e2bb409ad"
     },
     "registry_resources": {
       "path": "registry/resources.json",
-      "sha256": "d4988d5293f4f18feb3c87c2999d25a293d8e189ff78e7a73935f33c89a55187"
+      "sha256": "9d55ad6767bb75ccf14a6d7da713df2533def00de03f906744108f1800940555"
     },
     "requirements_check": {
       "path": "harness/requirements_check.py",
@@ -219,7 +219,7 @@
     },
     "resource:docs-ai-commands": {
       "path": "docs/ai/commands.md",
-      "sha256": "4659f12c801479a2e6c9cf3b2abf3efc0d8baba07832354f8f164053e52c81af"
+      "sha256": "9577d35dc83ce629cdb6e84b980ae9dcff1facff224ec5a71faaeb7ae04cf934"
     },
     "resource:docs-ai-delegation": {
       "path": "docs/ai/delegation.md",
@@ -429,6 +429,10 @@
       "path": "harness/method_guides.py",
       "sha256": "c47685ff3b3b5b8ff5f85213c9a79ba585d1634c5391d928893fed75dca52227"
     },
+    "resource:harness-parameters": {
+      "path": "harness/parameters.py",
+      "sha256": "b61d614c77bea05984db092deb08f494c6c1f0b49ee46e0a916d76ab504779a9"
+    },
     "resource:harness-slop-rule": {
       "path": "harness/slop_rule.py",
       "sha256": "1c1607c7b6ac58b7989aa7f0857f57b6d00d694a0ca682d4bdcf9e28711d9ef8"
@@ -447,7 +451,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "b753f1b1707f47cbfb01719bcd08b5788ba4153bf945a3b2a6221f6a1d255379"
+      "sha256": "852f5302ac49814fa8c595092d2d7491a189163fa7840279f7455e8c63cd6791"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",
@@ -1203,7 +1207,7 @@
     },
     "resource:worksheet": {
       "path": "runtime/WORKSHEET.md",
-      "sha256": "f563ba173d9086208904a93c812f285a8e3101792af5f8a79de8e1277a2a60ca"
+      "sha256": "08d06f91a9b376c599a207497da46cdf7727c86268a6e16fb2dec33690d69151"
     },
     "resource:writing-artifacts": {
       "path": "skills/econ-writing/references/artifact-writing.md",

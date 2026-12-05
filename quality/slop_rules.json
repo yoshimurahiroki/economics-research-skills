@@ -5426,6 +5426,27 @@
       "action": "flag",
       "pattern": "\\b(?:would|could)[ \\t]+make[ \\t]+it[ \\t]+possible[ \\t]+to\\b|(?<!we )(?<!I )(?<!they )\\b(?:could|would)[ \\t]+(?:be[ \\t]+used[ \\t]+to[ \\t]+)?(?:measure|identify|trace|test|estimate)[ \\t]+(?:the|a|an|this|these|its|their|industry|establishment|firm|municipal|local)\\b|\\bprovides?[ \\t]+(?:a|an)[ \\t]+candidate(?:[ \\t]+[\\w-]+){0,3}?[ \\t]+(?:shifter|instrument|design|comparison|source[ \\t]+of[ \\t]+variation)\\b|\\bthe[ \\t]+proposed[ \\t]+(?:comparison|design|analysis|estimation|test|strategy)\\b|\\b(?:a|the)[ \\t]+causal[ \\t]+estimate[ \\t]+of[^.!?\\n]{0,120}?\\brequires\\b|\\b(?:is|are|remains?)[ \\t]+left[ \\t]+(?:for|to)[ \\t]+(?:future|further|later)[ \\t]+(?:work|research|analysis)\\b|\\bfuture[ \\t]+(?:work|research)[ \\t]+(?:could|should|can|will|may)\\b",
       "advice": "Run the design on the data in hand and report its estimate. A design whose data the project lacks goes to the worksheet as a collection task and leaves the text."
+    },
+    {
+      "id": "ja-hypothetical-numbers",
+      "language": "ja",
+      "action": "flag",
+      "pattern": "仮想(?:的な|の)?(?:例|数値|ケース|試算)|仮設(?:例|数値)|架空の(?:例|数値|数字)|説明用の(?:数値|数字|仮の値)|仮の(?:数値|数字)",
+      "advice": "文献の推定値か手元のデータで計算し、名指しの選択肢ごとに符号つきの1つの数で述べる。"
+    },
+    {
+      "id": "ja-sympathy-opener",
+      "language": "ja",
+      "action": "flag",
+      "pattern": "(?:大変|ご苦労|ご心配|お困り|心細い)(?:だ|な)?(?:こと)?(?:と|だと|かと)(?:思います|存じます|お察しします|拝察します)|お気持ち(?:は|が|、)?(?:よく)?(?:分かります|わかります|お察しします)|(?<![一-龯])お察しします",
+      "advice": "共感の前置きを削除し、最初の文で依頼者が最初に決めることを述べる。"
+    },
+    {
+      "id": "en-hypothetical-numbers",
+      "language": "en",
+      "action": "flag",
+      "pattern": "\\b(?:hypothetical|illustrative|made-up|invented)[ \\t]+(?:numbers|figures|values|calculations?|costs|amounts)\\b|\\bfor[ \\t]+illustration[ \\t]+only\\b",
+      "advice": "Compute each option's number from a literature estimate or the data in hand and state one signed number per named option."
     }
   ],
   "version": "3.0",

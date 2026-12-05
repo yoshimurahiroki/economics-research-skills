@@ -23,7 +23,7 @@
     },
     "dictionary": {
       "path": "quality/slop_rules.json",
-      "sha256": "f4947ab09f48600d2b4eb05390c7ee4e259fad4c51b72a0fa0f2edd72a473a14"
+      "sha256": "6f2251a4fa01fd8846230c23197fe9340754080df0a1755ff4c80dfe2dde849f"
     },
     "local_checks": {
       "path": "harness/local_checks.py",

@@ -739,6 +739,120 @@
       "pass": [
         "en-own-analysis-deferral"
       ]
+    },
+    {
+      "text": "表の数値は予算審査用の仮想例です。",
+      "fire": [
+        "ja-hypothetical-numbers"
+      ]
+    },
+    {
+      "text": "架空の数値で計算すると次のとおりです。",
+      "fire": [
+        "ja-hypothetical-numbers"
+      ]
+    },
+    {
+      "text": "仮の数値を置いて比較する。",
+      "fire": [
+        "ja-hypothetical-numbers"
+      ]
+    },
+    {
+      "text": "給付で増えた居住者は3年後に20人である。",
+      "pass": [
+        "ja-hypothetical-numbers"
+      ]
+    },
+    {
+      "text": "反実仮想の居住者数を比較群から推定する。",
+      "pass": [
+        "ja-hypothetical-numbers"
+      ]
+    },
+    {
+      "text": "仮想通貨の取引額は2億円である。",
+      "pass": [
+        "ja-hypothetical-numbers"
+      ]
+    },
+    {
+      "text": "3店舗を経営しながら、売上の減少と人手不足の両方に対応するのは大変だと思います。",
+      "fire": [
+        "ja-sympathy-opener"
+      ]
+    },
+    {
+      "text": "お気持ちはよく分かります。",
+      "fire": [
+        "ja-sympathy-opener"
+      ]
+    },
+    {
+      "text": "ご心配なことと存じます。",
+      "fire": [
+        "ja-sympathy-opener"
+      ]
+    },
+    {
+      "text": "まず3店舗のうち、どの店でいくら利益が減っているのかを調べましょう。",
+      "pass": [
+        "ja-sympathy-opener"
+      ]
+    },
+    {
+      "text": "作業は大変な量になる。",
+      "pass": [
+        "ja-sympathy-opener"
+      ]
+    },
+    {
+      "text": "資金繰りの見通しを週ごとに並べます。",
+      "pass": [
+        "ja-sympathy-opener"
+      ]
+    },
+    {
+      "text": "The table uses hypothetical numbers for budget review.",
+      "fire": [
+        "en-hypothetical-numbers"
+      ]
+    },
+    {
+      "text": "Consider illustrative figures with 100 recipients.",
+      "fire": [
+        "en-hypothetical-numbers"
+      ]
+    },
+    {
+      "text": "These values are for illustration only.",
+      "fire": [
+        "en-hypothetical-numbers"
+      ]
+    },
+    {
+      "text": "The grant raised residence after three years by 20 people.",
+      "pass": [
+        "en-hypothetical-numbers"
+      ]
+    },
+    {
+      "text": "The hypothetical monopolist test defines the market.",
+      "pass": [
+        "en-hypothetical-numbers"
+      ]
+    },
+    {
+      "text": "We compare each county with its own pre-period.",
+      "pass": [
+        "en-hypothetical-numbers"
+      ]
+    },
+    {
+      "text": "Section 3 introduces an illustrative example in which a single juror must be selected.",
+      "pass": [
+        "en-hypothetical-numbers"
+      ]
     }
   ]
 }

@@ -43,7 +43,7 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "d769eeb447670a84c857ebaafd79c97cb7ce94f5ab175f24f314791d73e8b165"
+      "sha256": "c0a744f57717a9e623b6e36722a973f5bc145818cbc8b10b5cc11a918812a8c9"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",
@@ -427,7 +427,7 @@
     },
     "resource:harness-exemplar-pages": {
       "path": "harness/exemplar_pages.py",
-      "sha256": "4df28d7fa87db413a4c36bc2a92986e62ccade53cc76a96592be4821fefd4e18"
+      "sha256": "a73395c73c3d5b1130a1273c932191880d742fdcc1718b209340165e20acd23f"
     },
     "resource:harness-method-guides": {
       "path": "harness/method_guides.py",
@@ -455,7 +455,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "7f6c8f7db2bf8883b664d0c070b2a0c161393d107a28d9738c4a32ed77f1f62c"
+      "sha256": "6b7d2f36841a8a5b2efa765b3d024f3789de334bb5d3c242041abc378afad2ec"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",

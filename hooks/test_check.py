@@ -544,7 +544,7 @@ class WorksheetInterpretationTests(unittest.TestCase):
 def write_imitation_record(path):
     rows = ['unit\tdraft_location\texemplars\tcontent\targument\texpression\tphrasing\tvocabulary']
     rows += [f'{unit}\tbody\ta.pdf p.1; b.pdf p.1\tresult\tresult then reason\twe find\tIn this paper\toutput'
-             for unit in ('section', 'paragraph', 'sentence')]
+             for unit in ('section', 'paragraph', 'sentence') for _ in range(60)]
     path.write_text('\n'.join(rows) + '\n')
     for name in ('a.pdf', 'b.pdf'):
         (path.parent / name).write_bytes(b'%PDF')
@@ -1075,6 +1075,8 @@ class FinishTests(unittest.TestCase):
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_bytes(b'%PDF')
         self.assertEqual(check.literature_source_problems('[literature: src/cohen-dupas-2010.pdf]', self.root), [])
+        self.assertEqual(check.literature_source_problems('[literature: src/cohen-dupas-2010.pdf p. 9-10, 表2]',
+                                                          self.root), [])
         self.assertEqual(check.literature_source_problems('[literature: ECON-11]', self.root), [])
         problems = check.literature_source_problems('[literature: Cohen and Dupas (2010) QJE]', self.root)
         self.assertEqual(len(problems), 1)
@@ -1117,6 +1119,12 @@ class FinishTests(unittest.TestCase):
         for name in ('c.pdf', 'd.pdf'):
             (self.path.parent / name).write_bytes(b'%PDF')
         self.assertEqual(check.imitation_problems(sheet, self.path, ['x'], [record]), [])
+        draft = ('paper.md', '# Abstract\n\nFees fell. Orders rose.\n\n# Data\n\nWe use city records.\n')
+        short = check.imitation_problems(sheet, self.path, ['x'], [record], [draft])
+        self.assertTrue(any('1 section rows for the 2 sections of paper.md' in p for p in short), short)
+        self.assertTrue(any('1 sentence rows for the 5 sentences of paper.md' in p for p in short), short)
+        sheet_root = 'Exemplar documents read: a.pdf pp. 1-30; work/imitation.tsv\n'
+        self.assertEqual(check.imitation_problems(sheet_root, self.path, ['x'], [record]), [])
 
     def test_validation_inspection_and_publication_preserve_pair(self):
         ordinary = 'The firm retained 40 workers.'

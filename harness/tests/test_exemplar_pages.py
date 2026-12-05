@@ -75,6 +75,13 @@ class ExemplarPagesTest(unittest.TestCase):
         self.assertEqual(rows[slice(*exemplar_pages.span(rows, '表1'))][0][1], '表1 県別の最低賃金と雇用')
         self.assertIn('審議会', ' '.join(t for _, t in rows[slice(*exemplar_pages.span(rows, 'section 制度'))]))
 
+    def test_every_unit_of_the_draft_needs_its_row(self):
+        markdown = '# Abstract\n\nFees fell. Orders rose.\n\n- Restaurants paid less.\n- Couriers earned more.\n\n| a | b |\n'
+        self.assertEqual(exemplar_pages.draft_units(markdown, '.md'), {'section': 1, 'paragraph': 3, 'sentence': 5})
+        slides = ('\\begin{document}\n\\begin{frame}{雇用は横ばいだった}\n\\begin{itemize}\n\\item 被保険者数は前年と同じ。\n'
+                  '\\item 事業所数は増えた。\n\\end{itemize}\n\\end{frame}\n')
+        self.assertEqual(exemplar_pages.draft_units(slides, '.tex'), {'section': 1, 'paragraph': 2, 'sentence': 3})
+
     def test_record_starts_with_its_columns(self):
         with tempfile.TemporaryDirectory() as tmp:
             record = Path(tmp) / 'imitation.tsv'

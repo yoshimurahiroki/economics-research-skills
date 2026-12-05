@@ -1606,7 +1606,9 @@ def literature_source_problems(text, cwd):
                 known = {entry['id'] for entry in parameters.load()}
             if all(name in known for name in params):
                 continue
-        if any(name and (Path(cwd) / name).resolve().is_file() for name in names):
+        # A path can carry its locator: [literature: work/x/sources/report.pdf p. 9-10, 表2].
+        if any(name and any((Path(cwd) / candidate).resolve().is_file() for candidate in {name, name.split()[0]})
+               for name in names):
             continue
         problems.append(f'[literature: {tag}]: save the source you read (PDF, HTML or text) under the project and tag its '
                         'path, or cite a registered value as param:ID (harness/parameters.py find); a search snippet, '
@@ -1635,7 +1637,7 @@ def referee_problems(worksheet_text, worksheet, texts):
             'run every analysis it proposes whose data exist before finishing']
 
 
-def imitation_problems(worksheet_text, worksheet, texts, documents):
+def imitation_problems(worksheet_text, worksheet, texts, documents, drafts=()):
     """A delivered document (an artifact file, or a body with an abstract) names a complete imitation record:
     each section, paragraph and sentence written beside two or more exemplar units (WRITING, Imitate
     exemplar documents)."""
@@ -1651,10 +1653,11 @@ def imitation_problems(worksheet_text, worksheet, texts, documents):
     import exemplar_pages
     found = []
     for path in paths:
+        # A relative path reads from the worksheet's folder or from any folder above it (the project root).
         record = Path(path) if Path(path).is_absolute() else next(
-            (candidate for candidate in (worksheet.parent / path, worksheet.parent.parent / path) if candidate.is_file()),
+            (folder / path for folder in (worksheet.parent, *worksheet.parent.parents) if (folder / path).is_file()),
             worksheet.parent / path)
-        found += exemplar_pages.record_problems(record)
+        found += exemplar_pages.record_problems(record) + exemplar_pages.coverage_problems(record, list(drafts))
     return found
 
 
@@ -2713,7 +2716,10 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
     if missing := referee_problems(worksheet_text, worksheet, [body, *originals.values()]):
         raise FinishError(repair('REQUIRED_FIELDS', worksheet, session, missing))
     documents = [path for path in originals if path.suffix.lower() in {'.md', '.tex', '.qmd'}]
-    if missing := imitation_problems(worksheet_text, worksheet, [body, *originals.values()], documents):
+    drafts = [(str(path), originals[path]) for path in documents]
+    if not drafts and revision_modules().ABSTRACT_BLOCK.search(body):
+        drafts = [('body.md', body)]
+    if missing := imitation_problems(worksheet_text, worksheet, [body, *originals.values()], documents, drafts):
         raise FinishError(repair('REQUIRED_FIELDS', worksheet, session, missing))
     structures, structure_details = finish_structures(body, answer, receipt, originals, worksheet, session, state)
     genre = outlet_genre(state, 'research')

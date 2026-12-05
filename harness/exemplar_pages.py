@@ -15,9 +15,9 @@ hands over their text and pages; it measures nothing and summarizes nothing.
                                                     sentence within them (¶2.3); --render writes the
                                                     pages as PNG files to read the exhibits as printed
   exemplar_pages.py record PATH                     start an imitation record (TSV) at PATH
-  exemplar_pages.py check PATH                      rows missing two exemplar units or one of the five
-                                                    columns, and levels (section, paragraph, sentence)
-                                                    without a row
+  exemplar_pages.py check PATH [--document DRAFT]   rows missing two saved exemplar units or one of the
+                                                    five columns; with --document, every section,
+                                                    paragraph and sentence of DRAFT needs its row
 
 PART is abstract, introduction, conclusion, "figure N" (or 図N), "table N" (or 表N), "section WORDS" (the first
 numbered section whose heading contains WORDS) or "page N" / "pages N-M" (a slide or a report page).
@@ -202,6 +202,59 @@ def sentences(text: str) -> list[str]:
     return parts + ([text[start:].strip()] if text[start:].strip() else [])
 
 
+TEX_COMMAND = re.compile(r'\\[A-Za-z]+\*?(?:\[[^\]]*\])?')
+
+
+def draft_units(text: str, suffix: str = '.md') -> dict[str, int]:
+    """Sections, paragraphs and sentences of a draft, the units its imitation record covers. A section is a
+    heading, a slide frame or a LaTeX section; a paragraph is a prose block or a list item; a sentence is each
+    sentence of those and each title."""
+    titles, blocks = [], []
+    if suffix in ('.tex', '.qmd') and '\\begin{frame}' in text or suffix == '.tex':
+        body = re.sub(r'(?m)%.*$', '', text.split('\\begin{document}')[-1])
+        titles = re.findall(r'\\(?:begin\{frame\}(?:\[[^\]]*\])?|(?:sub)*section\*?|frametitle)\{([^{}]*)\}', body)
+        body = re.sub(r'\\begin\{(?:tabular|table|figure|equation|align)\*?\}.*?\\end\{(?:tabular|table|figure|equation|align)\*?\}',
+                      '\n\n', body, flags=re.S)
+        body = re.sub(r'\\(?:begin\{frame\}(?:\[[^\]]*\])?|(?:sub)*section\*?|frametitle)\{[^{}]*\}', '\n\n', body)
+        body = body.replace('\\item', '\n\n')
+        body = re.sub(r'\\(?:begin|end)\{[^{}]*\}|\\(?:includegraphics|label|ref|cite[pt]?|src|url)(?:\[[^\]]*\])?\{[^{}]*\}', ' ', body)
+        body = TEX_COMMAND.sub(' ', body).replace('{', ' ').replace('}', ' ')
+        blocks = [' '.join(block.split()) for block in re.split(r'\n\s*\n', body)]
+    else:
+        body = re.sub(r'(?s)<!--.*?-->|```.*?```', '', text)
+        for block in re.split(r'\n\s*\n', body):
+            lines = [line.strip() for line in block.splitlines() if line.strip()]
+            prose = []
+            for line in lines:
+                if line.startswith('#'):
+                    titles.append(line.lstrip('#').strip())
+                elif line.startswith('|') or line.startswith('!['):
+                    continue
+                elif re.match(r'^(?:[-*+]|\d+[.)])\s', line):
+                    blocks.append(re.sub(r'^(?:[-*+]|\d+[.)])\s+', '', line))
+                else:
+                    prose.append(line)
+            blocks.append(' '.join(prose))
+    blocks = [block for block in blocks if re.search(r'\w', block)]
+    return {'section': len(titles), 'paragraph': len(blocks),
+            'sentence': len(titles) + sum(len(sentences(block)) for block in blocks)}
+
+
+def coverage_problems(path: Path, documents: list[tuple[str, str]]) -> list[str]:
+    """Each delivered document has a record row for every one of its sections, paragraphs and sentences.
+    Documents built from one structure (one deck per region) share rows, so the largest one sets the count."""
+    if not path.is_file() or not documents:
+        return []
+    rows = [line.split('\t', 1)[0].strip() for line in path.read_text(encoding='utf-8').splitlines()[1:] if line.strip()]
+    found = []
+    for name, text in documents:
+        units = draft_units(text, Path(name).suffix.lower())
+        found += [f'{path}: {rows.count(level)} {level} rows for the {units[level]} {level}s of {name}; record each '
+                  f'{level} with the exemplar units it was written beside'
+                  for level in UNITS if rows.count(level) < units[level]]
+    return found[:3] if found else []
+
+
 def record_problems(path: Path) -> list[str]:
     """What an imitation record lacks: each row names its unit, location, two or more exemplar units whose
     files are saved (beside the record, in exemplars/ or in data/literatures) and the five things taken; the
@@ -275,7 +328,10 @@ def main(argv: list[str] | None = None) -> int:
     units.add_argument('--paragraphs', action='store_true')
     units.add_argument('--sentences', action='store_true')
     sub.add_parser('record').add_argument('path', type=Path)
-    sub.add_parser('check').add_argument('path', type=Path)
+    checker = sub.add_parser('check')
+    checker.add_argument('path', type=Path)
+    checker.add_argument('--document', type=Path, action='append', default=[],
+                         help='a delivered draft whose every section, paragraph and sentence needs a row')
     args = parser.parse_args(argv)
     if args.command == 'record':
         if not args.path.exists():
@@ -284,7 +340,8 @@ def main(argv: list[str] | None = None) -> int:
         print(args.path)
         return 0
     if args.command == 'check':
-        found = record_problems(args.path)
+        found = record_problems(args.path) + coverage_problems(
+            args.path, [(str(d), d.read_text(encoding='utf-8')) for d in args.document])
         print('\n'.join(found) if found else f'{args.path}: complete')
         return 1 if found else 0
     status = 0

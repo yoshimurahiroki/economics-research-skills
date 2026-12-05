@@ -1102,6 +1102,8 @@ class FinishTests(unittest.TestCase):
         (self.path.parent / 'referee.md').write_text('The main design answers the title.')
         self.assertEqual(check.referee_problems(sheet, self.path, [paper]), [])
         self.assertTrue(check.referee_problems('Referee report: (path)\n', self.path, [paper]))
+        rooted = f'Referee report: {self.path.parent.name}/referee.md\n'
+        self.assertEqual(check.referee_problems(rooted, self.path, [paper]), [])
 
     def test_documents_need_a_complete_imitation_record(self):
         paper = '# Abstract\nThe cap lowered fees by 4 percent.\n'
@@ -1486,6 +1488,7 @@ class FinishTests(unittest.TestCase):
                     result=self.event('Stop',last_assistant_message='changed' if selected=='FINAL_BODY_MISMATCH' else 'Adopt A.')
                     self.assertEqual(result.get('decision'), 'block' if index<3 else None)
                     self.assertEqual(result['code'],selected if index<3 else 'RETRY_LIMIT')
+                    if index==3: self.assertEqual(result['blocked_by'],selected)
                 self.path.write_text(original)
                 check.finish(self.path,'Adopt A.','s')
                 self.assertEqual(self.event('Stop',last_assistant_message='Adopt A.'),{})

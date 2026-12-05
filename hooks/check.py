@@ -41,7 +41,9 @@ POINTER = (
     'Research role. Use AGENTS.md, the stages in runtime/ECONOMIST.md and the task skill. '
     'Reuse settled work and record sources and knowledge IDs in work/<topic>.md per runtime/WORKSHEET.md. '
     'Apply runtime/WRITING.md section 3 from the first message. Before drafting a text a person reads, read its '
-    'exemplar documents through and write each part beside them (WRITING, Imitate exemplar documents); '
+    'exemplar documents through and write each part beside them (WRITING, Imitate exemplar documents), adding a row '
+    'of work/<topic>/imitation.tsv for every section, paragraph and sentence as it is written; '
+    '`harness/exemplar_pages.py check RECORD --document DRAFT` lists the rows still missing; '
     'use section 5 to finish the selected genre. Finish order: write the worksheet work/<topic>.md, bind it with '
     '`hooks/check.py bind-worksheet work/<topic>.md --session SESSION`, save the reply as work/<topic>-draft.md, run '
     '`hooks/check.py finish work/<topic>.md --session SESSION < work/<topic>-draft.md` and return the saved body it '
@@ -1623,6 +1625,14 @@ NOT_AUTHORS = {'January', 'February', 'March', 'April', 'May', 'June', 'July', '
                'November', 'December', 'Table', 'Figure', 'Section', 'Appendix', 'Equation', 'Japan', 'Act', 'Census'}
 
 
+def worksheet_path(worksheet, value):
+    """A path named in the worksheet: absolute, or relative to the worksheet folder or any folder above it."""
+    if Path(value).is_absolute():
+        return Path(value)
+    return next((folder / value for folder in (worksheet.parent, *worksheet.parent.parents) if (folder / value).is_file()),
+                worksheet.parent / value)
+
+
 def referee_problems(worksheet_text, worksheet, texts):
     """A paper (a deliverable with an abstract) carries the independent referee report of paper-workflow W5 step 6."""
     slop = revision_modules()
@@ -1630,7 +1640,7 @@ def referee_problems(worksheet_text, worksheet, texts):
         return []
     value = label_value(worksheet_text.splitlines(), 'Referee report').strip('`<> ')
     if value and not re.fullmatch(r'\([^()]*\)', value):
-        path = Path(value) if Path(value).is_absolute() else worksheet.parent / value
+        path = worksheet_path(worksheet, value)
         if path.is_file() and path.stat().st_size:
             return []
     return ['Referee report: the path of the saved report by a fresh agent under paper-workflow W5 step 6; '
@@ -1654,9 +1664,7 @@ def imitation_problems(worksheet_text, worksheet, texts, documents, drafts=()):
     found = []
     for path in paths:
         # A relative path reads from the worksheet's folder or from any folder above it (the project root).
-        record = Path(path) if Path(path).is_absolute() else next(
-            (folder / path for folder in (worksheet.parent, *worksheet.parent.parents) if (folder / path).is_file()),
-            worksheet.parent / path)
+        record = worksheet_path(worksheet, path)
         found += exemplar_pages.record_problems(record) + exemplar_pages.coverage_problems(record, list(drafts))
     return found
 
@@ -2909,10 +2917,11 @@ def stop_failure(state, session, result):
     counts = state.setdefault('reason_counts', {})
     counts[result['code']] = counts.get(result['code'], 0) + 1
     if state['blocks'] > MAX_STOP_BLOCKS:
-        result.update(status='incomplete', code='RETRY_LIMIT', transition='incomplete',
-                      message='The Stop retry limit was reached. Complete the requested worksheet/draft repairs shown in '
-                              'missing_fields and marked_passages, then regenerate the answer with repair_command before '
-                              'reporting completion.')
+        blocked = result.get('code')
+        result.update(status='incomplete', code='RETRY_LIMIT', transition='incomplete', blocked_by=blocked,
+                      message=f'The Stop retry limit was reached while {blocked} blocked the reply. Run hooks/check.py '
+                              'finish on the worksheet and draft: its repair lists the open fields and passages. Complete '
+                              'them and return the body finish writes before reporting completion.')
         state['completion'] = 'incomplete'
         save_state(session, state)
         return {'systemMessage': json.dumps(result), **result}

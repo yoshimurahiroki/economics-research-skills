@@ -4,7 +4,7 @@ Profile ID: default-micro. Languages: English and Japanese.
 
 ## Principles
 
-[WRITING](../../runtime/WRITING.md) governs expression and the [genre registry](../../registry/genre_structures.json) supplies structural defaults.
+[WRITING](../../runtime/WRITING.md) governs expression; structure comes from exemplar documents of the same kind.
 
 ## Select the passage function
 

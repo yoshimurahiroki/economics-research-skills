@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Measure how native Japanese economists compose sentences and record the rates that the rhythm checks cite.
+"""Measure sentence rates in Japanese economists' documents for mining regulated-expression rules (slopmine).
+
+No draft is compared with these rates; drafts are written beside their exemplar documents.
 
 `build` reads the Japanese sentences of the exemplar library, keeps the documents written in である style and
 writes quality/native_baseline.json. `show` prints the saved rates. The library stays outside the repository, so

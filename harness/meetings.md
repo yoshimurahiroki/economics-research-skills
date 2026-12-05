@@ -43,7 +43,7 @@ Before creating the bundle, add the agenda, hypotheses, discussion and meeting c
 }
 ```
 
-Use lists for revised claims, open issues and changes in work. Use an empty list for a field with zero items. Describe the outcome expected at the next meeting in `target_state`. Confirmation saves all five fields in the ledger and carries each active action's owner, date and deliverable. Set `agenda` and `hypotheses` to labelled Markdown in the order shown by the [meeting models](../skills/econ-writing/references/models/README.md). Use `discussion` for the evidence considered and the choice it informs.
+Use lists for revised claims, open issues and changes in work. Use an empty list for a field with zero items. Describe the outcome expected at the next meeting in `target_state`. Confirmation saves all five fields in the ledger and carries each active action's owner, date and deliverable. Set `agenda` and `hypotheses` to labelled Markdown in the order the exemplar meeting documents use; the [scaffolds](../skills/econ-writing/references/models/README.md) carry the field labels. Use `discussion` for the evidence considered and the choice it informs.
 
 Choose `--kind` from the templates below and use a new destination directory. The CLI and marimo use the shared genre registry and presentation templates.
 

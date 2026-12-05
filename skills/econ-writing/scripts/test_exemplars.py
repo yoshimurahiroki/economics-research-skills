@@ -205,8 +205,6 @@ class ExemplarLibraryTests(unittest.TestCase):
         self.assertEqual(records[1]['previous_id'], records[0]['id'])
         self.assertEqual(records[1]['next_id'], records[2]['id'])
         self.assertTrue(records[1]['opening'].lower().startswith('however'))
-        style = self.cli('style', '--lang', 'en', '--genre', 'paper', '--ngram', '2')
-        self.assertIn('ngram', style.lower())
         self.assertIn('We examine policy changes', self.cli('outline', '--lang', 'en', '--doc', paper_id))
 
     def test_transitions_stay_within_paragraphs_and_support_position(self):

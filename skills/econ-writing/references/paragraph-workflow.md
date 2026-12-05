@@ -19,7 +19,7 @@ Rules:
 
 ## G2. Compose
 
-Select the paragraph move and the Japanese wording under [WRITING](../../../runtime/WRITING.md#the-exemplar-library).
+Take the paragraph move from the exemplar documents open beside the draft and look up Japanese wording under [WRITING](../../../runtime/WRITING.md#imitate-exemplar-documents).
 Write from the paragraph sheet. Each sentence states part of the proposition, its evidence or the link to the next paragraph.
 
 ## G3. Integrate
@@ -30,7 +30,7 @@ Write from the paragraph sheet. Each sentence states part of the proposition, it
 
 ## G4. Delegated paragraphs
 
-A worker who writes a paragraph receives its sheet line, the neighboring paragraphs, the sources and saved results, and the fixed definitions ([TEAM](../../../runtime/TEAM.md)). The parent then integrates it under G3.
+A worker who writes a paragraph receives its sheet line, the neighboring paragraphs, the sources and saved results, the fixed definitions ([TEAM](../../../runtime/TEAM.md)) and the exemplar paragraphs of the same function from the documents the writer has read; it writes each sentence beside their sentences and returns its rows of the imitation record. The parent then integrates it under G3.
 
 ## Command entry points
 
@@ -79,7 +79,7 @@ For an existing Python caller, use `ParagraphRun.load(path, resume=False).compos
 
 ## G1a. Versioned writing requirements (W1)
 
-Use the current brief for short responses. For a long paper, policy report, referee response, or a requested versioned revision, extend that brief before the architecture callback. Continue to use the selected genre in the existing genre registry. Save the writing requirements with the blueprint; the ParagraphRun remains the owner of the contracts and their history.
+Use the current brief for short responses. For a long paper, policy report, referee response, or a requested versioned revision, extend that brief before the architecture callback. Continue to write beside the exemplar documents selected for the genre. Save the writing requirements with the blueprint; the ParagraphRun remains the owner of the contracts and their history.
 
 Each reader axis records its value and its provenance. Mark inferred audience values as inferred and user instructions as explicit. For example:
 

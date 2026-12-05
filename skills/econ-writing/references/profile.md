@@ -17,7 +17,7 @@ The profile supplies notation and expression conventions; the template supplies 
 
 ### Extraction from supplied exemplars
 
-Use originals supplied by the user and authorized for template extraction. Compare several exemplars of the same purpose. Record their source IDs, the recurring headings, each heading's economic function, typical length, optional sections and applicable checks. For example, a section headed “Evidence from the eligibility threshold” serves the identification function; “Effect on take-up” can serve the results function. The researcher confirms the function mapping and any rules before adopting them. Retain every required economic argument even when an exemplar omits its section.
+Use originals supplied by the user and authorized for template extraction. Compare several exemplars of the same purpose. Record their source IDs, the recurring headings, each heading's economic function, optional sections and applicable checks. For example, a section headed “Evidence from the eligibility threshold” serves the identification function; “Effect on take-up” can serve the results function. The researcher confirms the function mapping and any rules before adopting them. Retain every required economic argument even when an exemplar omits its section.
 
 ```python
 from genre_structures import extract_template

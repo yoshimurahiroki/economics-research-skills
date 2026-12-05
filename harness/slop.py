@@ -2018,50 +2018,22 @@ def ja_rhythm(source, *, list_exempt=None, slide_lists=False, thin_source=None, 
                          + koto_de_aru(source, list_exempt=list_exempt) + label_topics(source, list_exempt=list_exempt)
                          + opening_share(source, list_exempt=list_exempt))
         if not slide_lists:
+            # Rates measured from a corpus (native_style_metrics) describe the corpus; they locate nothing in a
+            # draft, which is read beside its exemplar documents instead.
             consultations.extend(bullet_rhythm(source, exempt=list_exempt))
-            try:
-                selected = structure_genres().identify_genre(genre, manuscript=source)['genre']
-            except (ValueError, json.JSONDecodeError):
-                selected = None
-            metrics = native_metrics if native_metrics is not None else native_style_metrics(
-                source, genre=selected, list_exempt=list_exempt)
-            consultations.extend(native_style_findings(metrics, ending=True) + native_style_findings(metrics, ending=False))
         found.extend(dict(hit, action='review') for hit in consultations)
     advice = dictionary()['japanese_prose']['advice']
     return [dict(hit, advice=advice[hit['rule']]) if hit['rule'] in advice else hit for hit in found]
 
 
+# A deliverable with an abstract is a paper: finish asks for its referee report (paper-workflow W5 step 6).
 ABSTRACT_BLOCK = re.compile(
     r'(?ms)^abstract:[ \t]*[|>]?[-+]?[ \t]*\n(?P<yaml>(?:[ \t]+[^\n]*\n?)+)'
     r'|\\begin\{abstract\}(?P<tex>.*?)\\end\{abstract\}'
     r'|^#{1,3}[ \t]+(?:Abstract|要旨|概要)[ \t]*\n(?P<md>.*?)(?=^#|\Z)')
-ABSTRACT_NUMBER = re.compile(r'(?<![\w.])[−–-]?\d+(?:[.,]\d+)*(?![\w])')
-ABSTRACT_YEAR = re.compile(r'^(?:1[89]|20)\d\d$')
-# Fifty abstracts of the economics papers in data/literatures carry a median of 0, a 75th percentile of 2
-# and a 90th percentile of 6 numbers besides years (2026-12-05): an abstract states one answer.
-ABSTRACT_MAX_NUMBERS = 3
-
-
-def abstract_numbers(source):
-    """Rows for an abstract that carries more numbers than the measured top-journal range."""
-    match = ABSTRACT_BLOCK.search(source)
-    if not match:
-        return []
-    group = next(name for name in ('yaml', 'tex', 'md') if match.group(name) is not None)
-    start = match.start(group)
-    numbers = [m for m in ABSTRACT_NUMBER.finditer(match.group(group))
-               if not ABSTRACT_YEAR.match(m.group().lstrip('−–-'))]
-    if len(numbers) <= ABSTRACT_MAX_NUMBERS:
-        return []
-    first = numbers[ABSTRACT_MAX_NUMBERS]
-    return [{'rule': 'abstract-number-count', 'line': line_number(source, start + first.start()),
-             'text': first.group(), 'start': start + first.start(), 'end': start + first.end(),
-             'advice': f'The abstract carries {len(numbers)} numbers besides years; keep the one answer and at most '
-                       f'{ABSTRACT_MAX_NUMBERS} numbers, and move the rest to the introduction and results.'}]
 
 
 def delivery_rhythm(source, path, *, genre=None, include_review=False, native_metrics=None):
-    original = source
     slide_lists = bool(SLIDE_SOURCE.search(source))
     thin_source = None
     if Path(path).suffix.lower() == '.tex':
@@ -2080,8 +2052,7 @@ def delivery_rhythm(source, path, *, genre=None, include_review=False, native_me
             spans.append((start, end))
         thin_source = mask_spans(source, thin_spans)
         source = mask_spans(source, spans)
-    abstract = abstract_numbers(original)
-    return abstract + ([dict(hit, advice=hit.get('advice', CALQUE_ADVICE if hit['rule'] == 'ja-read-calque'
+    return ([dict(hit, advice=hit.get('advice', CALQUE_ADVICE if hit['rule'] == 'ja-read-calque'
                                      else 'runtime/WRITING.md#3-expression-rules'))
             for hit in ja_rhythm(source, slide_lists=slide_lists, thin_source=thin_source, genre=genre,
                                  include_review=include_review, native_metrics=native_metrics)] if JA_CHAR.search(source) else [])

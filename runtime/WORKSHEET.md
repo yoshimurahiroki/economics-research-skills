@@ -82,5 +82,5 @@ Actions (owner, date):
 ## 7. Expression
 
 Deliverable and its path: (record each artifact path, using backticks for paths with spaces)
-Exemplars used (structure, Japanese expression): (record source IDs, locators and borrowed wording for each paragraph)
+Exemplar documents read: (documents read through, with pages, and the path of the imitation record work/<topic>/imitation.tsv)
 Status at close:

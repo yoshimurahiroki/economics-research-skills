@@ -541,6 +541,13 @@ class WorksheetInterpretationTests(unittest.TestCase):
         self.assertEqual([path.read_bytes() for path in check.answer_paths(self.path)], saved)
 
 
+def write_imitation_record(path):
+    rows = ['unit\tdraft_location\texemplars\tcontent\targument\texpression\tphrasing\tvocabulary']
+    rows += [f'{unit}\tbody\ta.pdf p.1; b.pdf p.1\tresult\tresult then reason\twe find\tIn this paper\toutput'
+             for unit in ('section', 'paragraph', 'sentence')]
+    path.write_text('\n'.join(rows) + '\n')
+
+
 class FinishTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
@@ -552,7 +559,9 @@ class FinishTests(unittest.TestCase):
         (self.root/'work').mkdir()
         self.path = self.root/'work/topic.md'
         self.path.write_text('# Topic\nStatus: closed\nCurrent step: 7\nNext action: none\n' +
-            ''.join('## '+name+'\n'+ ('Decision: adopt A [user]\nSpecification changes: 0\n' if name.startswith('6.') else 'Saved calculation MC-TEST-01 [user]\n') for name in check.SECTIONS))
+            ''.join('## '+name+'\n'+ ('Decision: adopt A [user]\nSpecification changes: 0\n' if name.startswith('6.') else 'Saved calculation MC-TEST-01 [user]\n') for name in check.SECTIONS)
+            + 'Exemplar documents read: a.pdf pp. 1-30; b.pdf pp. 1-25; imitation.tsv\n')
+        write_imitation_record(self.root/'work/imitation.tsv')
         self.event('UserPromptSubmit', prompt='question A')
 
     def event(self, name, **kwargs):
@@ -1089,6 +1098,20 @@ class FinishTests(unittest.TestCase):
         (self.path.parent / 'referee.md').write_text('The main design answers the title.')
         self.assertEqual(check.referee_problems(sheet, self.path, [paper]), [])
         self.assertTrue(check.referee_problems('Referee report: (path)\n', self.path, [paper]))
+
+    def test_documents_need_a_complete_imitation_record(self):
+        paper = '# Abstract\nThe cap lowered fees by 4 percent.\n'
+        self.assertEqual(check.imitation_problems('', self.path, ['A short reply.'], []), [])
+        self.assertTrue(check.imitation_problems('', self.path, [paper], []))
+        sheet = 'Exemplar documents read: akey.pdf pp. 1-52; record imitation.tsv\n'
+        record = self.path.parent / 'imitation.tsv'
+        rows = ['unit\tdraft_location\texemplars\tcontent\targument\texpression\tphrasing\tvocabulary']
+        rows += [f'{unit}\tAbstract\ta.pdf p.1; b.pdf p.1\tsize\tactor then change\tleads to\twe find\tincrease'
+                 for unit in ('section', 'paragraph', 'sentence')]
+        record.write_text('\n'.join(rows[:2]) + '\n')
+        self.assertTrue(any('no paragraph row' in p for p in check.imitation_problems(sheet, self.path, ['x'], [record])))
+        record.write_text('\n'.join(rows) + '\n')
+        self.assertEqual(check.imitation_problems(sheet, self.path, ['x'], [record]), [])
 
     def test_validation_inspection_and_publication_preserve_pair(self):
         ordinary = 'The firm retained 40 workers.'

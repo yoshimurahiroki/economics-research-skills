@@ -182,7 +182,7 @@ class WritingGenresTests(unittest.TestCase):
         policy = g.resolve_template(request="Write a policy memo.", research_type="empirical")
         self.assertEqual(policy["entry"]["default_order"][0], "decision_requested")
 
-    def test_slide_density_is_advice_and_method_label_needs_message(self):
+    def test_slide_text_is_not_counted_and_method_label_is_a_note(self):
         st = adopted_story()
         body = g.skeleton("short_talk", "empirical", "en", st, "quarto")
         report = g.inspect_structure(body, draft=True)
@@ -191,10 +191,11 @@ class WritingGenresTests(unittest.TestCase):
             ["- The response is larger among small firms."] * 12))
         report = g.inspect_structure(dense, draft=True)
         self.assertTrue(report["pass"], report["errors"])
-        self.assertTrue(any(row.get("outside_pooled_range") and row.get("advisory")
-                            for row in report["information"]))
+        self.assertFalse(any(row.get("code") == "density" for row in report["information"]))
         bad = re.sub(r"(?m)^# Comparison: .*", "# Comparison", body)
-        self.assertIn("frame_title_form", {row["code"] for row in g.inspect_structure(bad, draft=True)["errors"]})
+        report = g.inspect_structure(bad, draft=True)
+        self.assertTrue(report["pass"], report["errors"])
+        self.assertIn("frame_title_form", {row["code"] for row in report["information"]})
 
     def test_genre_inference_and_independent_axes(self):
         inferred = g.resolve_template(request="Revise this policy memo about payroll taxes.")
@@ -448,8 +449,10 @@ The tax raises the marginal cost of labor.
                 body = g.skeleton(genre, research_type, "en", story(), output_format)
                 report = g.inspect_structure(body, draft=True)
                 self.assertTrue(report["pass"], report["errors"])
-                invalid = erase_slot(body, expected[-1])
-                self.assertFalse(g.inspect_structure(invalid, draft=True)["pass"])
+                invalid = g.inspect_structure(erase_slot(body, expected[-1]), draft=True)
+                # The missing slot is a note; a deck frame left without its storyline binding still fails.
+                self.assertFalse({e["code"] for e in invalid["errors"]} & g.FORM_CODES, invalid["errors"])
+                self.assertIn("missing_slots", {row["code"] for row in invalid["information"]})
 
     def test_economic_new_genre_structures(self):
         cases = {
@@ -499,7 +502,8 @@ The tax raises the marginal cost of labor.
                 report = g.inspect_structure(body, draft=True)
                 self.assertTrue(report["pass"], report["errors"])
                 bad = g.inspect_structure(erase_slot(body, required[0]), draft=True)
-                self.assertFalse(bad["pass"])
+                self.assertTrue(bad["pass"], bad["errors"])
+                self.assertIn("missing_slots", {row["code"] for row in bad["information"]})
 
     def test_client_report_structure_and_required_slots(self):
         required = ["decision_requested", "recommendation", "comparison", "evidence", "implementation"]
@@ -536,9 +540,10 @@ The tax raises the marginal cost of labor.
                 for slot in required:
                     with self.subTest(missing=slot):
                         bad = g.inspect_structure(erase_slot(body, slot))
-                        self.assertFalse(bad["pass"])
+                        # A missing slot is a note; a headline quantity left without its place stays an error.
+                        self.assertFalse({e["code"] for e in bad["errors"]} & g.FORM_CODES, bad["errors"])
                         self.assertTrue(any(e["code"] == "missing_slots" and slot in e["slots"]
-                                            for e in bad["errors"]), bad["errors"])
+                                            for e in bad["information"]), bad["information"])
                 checks = g.compose_checklist("consulting_report", "empirical", language)
                 self.assertTrue(any(c["check_id"] == "genre:consulting_report:client_decision" and c["required"] for c in checks))
 

@@ -22,6 +22,6 @@ A leading `{#econ}` selects research. Explicit hook roles take priority. Other c
    For a manual start, select the task in the [operation index](docs/ai/compiled_ai_skills.md). The [command index](docs/ai/commands.md) lists every script; `harness/doc_section.py FILE` lists a document's sections and prints the one named.
    Consult the skill's references for the current stage and reuse their source bodies.
 2. Follow the seven stages in [ECONOMIST](runtime/ECONOMIST.md) for every research answer. Reuse settled content and record compact results in `work/<topic>.md`. [TEAM](runtime/TEAM.md) governs delegation and resumption.
-3. Apply [WRITING](runtime/WRITING.md) from the first visible message. Retrieve exemplars at stage 7 and use the applicable profile.
+3. Apply [WRITING](runtime/WRITING.md) from the first visible message. Read the exemplar documents through before drafting and write each section, paragraph and sentence beside them; the profile supplies typesetting.
 
 Write reports and replies in Japanese under [REPORT 表記](runtime/REPORT.md#表記); a deliverable follows the language its request names. User and platform instructions take precedence. Claims rest on actual sources and results.

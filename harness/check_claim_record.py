@@ -103,7 +103,6 @@ def reading():
         (good.replace('c:effect,mechanism', 'c:effect,effect'), 'duplicate_marker'),
         (separate.replace(lines['choice'] + '\n' + lines['service'], fixture['combined'] + ' <!-- c:choice,service -->'),
          'combined_topics'),
-        (separate.replace(record['slots']['results'][0]['text'], fixture['too_many']), 'too_many_numbers'),
         (separate.replace(record['slots']['results'][0]['text'], fixture['unrelated']), 'low_overlap'),
     ))
 

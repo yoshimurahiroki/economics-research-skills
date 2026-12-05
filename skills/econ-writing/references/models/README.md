@@ -1,6 +1,8 @@
-# Models for slides and prose
+# Typesetting scaffolds for slides and prose
 
-Consult the model in the target language and format. The presentation, paper and policy models use Deshpande and Mueller-Smith (2022, *QJE*). The [quantity record](quantities.json) holds the bilingual storylines, source quantities, formulas, display bindings and twenty-four generated model templates. Edit those templates and the storyline’s `frame_messages`, then regenerate the model sources and traces.
+These files are ERS-generated scaffolds: they show the typesetting, markers and quantity bindings of each format. They are no model of how to write. Structure, exhibits and wording come from published documents of the same kind, read through and kept open while writing ([Imitate exemplar documents](../../../../runtime/WRITING.md#imitate-exemplar-documents)).
+
+Use the scaffold in the target language and format. The presentation, paper and policy models use Deshpande and Mueller-Smith (2022, *QJE*). The [quantity record](quantities.json) holds the bilingual storylines, source quantities, formulas, display bindings and twenty-four generated model templates. Edit those templates and the storyline’s `frame_messages`, then regenerate the model sources and traces.
 
 ```sh
 pixi run --locked python harness/research_artifacts.py scalars --root . --spec skills/econ-writing/references/models/quantities.json --models
@@ -10,13 +12,13 @@ Choose the [English](../../../../profiles/top-five-en/PROFILE.md) or [Japanese](
 
 Build a TeX deck with `make build-slides SLIDES=path` and a Quarto Beamer deck with `make slides-pdf QMD=path`. Give `.tex` and `.qmd` sources unique basenames because Quarto writes and deletes `<base>.tex`.
 
-## What the models fix
+## What the scaffolds fix
 
-The [genre registry](../../../../registry/genre_structures.json) supplies structural defaults, optional roles, projections and density ranges. A model's `ers-structure` and slot markers tie its paragraphs to the storyline in the quantity record. Wording follows [WRITING](../../../../runtime/WRITING.md) and the profile.
+The [genre registry](../../../../registry/genre_structures.json) supplies slot names and bindings. A model's `ers-structure` and slot markers tie its paragraphs to the storyline in the quantity record. Wording follows [WRITING](../../../../runtime/WRITING.md) and the profile.
 
-Each body frame has one primary message. Body titles use the registry's `label_message` form, the role label followed by a colon and the storyline message. Set `title_kind` in a frame message to `question`, `figure_comparison` (with a registered exhibit) or `result` when the title itself conveys that message. A reading frame can cover related roles from the same reading group under one message. Parallel versions share the role sequence and the placement of headline quantities, and every numeral in a generated model is a bound quantity.
+Each body frame carries one message bound to the storyline. The scaffold's default title joins a role label and the message; the title the reader sees follows the exemplar decks. Set `title_kind` in a frame message to `question`, `figure_comparison` (with a registered exhibit) or `result` when the title itself conveys that message. A reading frame can cover related roles from the same reading group under one message. Parallel versions share the role sequence and the placement of headline quantities, and every numeral in a generated model is a bound quantity.
 
-The prose models answer one question per paragraph in the order question, answer, deciding comparison, mechanism, implication. Each result sits next to its reason. A research meeting keeps the registry's required roles and drops optional roles whose content falls outside what the meeting needs.
+The prose scaffolds mark where bound quantities sit; the order and wording of the paragraphs come from the exemplar documents.
 
 ## Variations by use
 
@@ -38,6 +40,6 @@ The prose models answer one question per paragraph in the order question, answer
 | Figures and tables from saved results | | [figure-table examples](figure-tables/figure-table-examples.md) | paper and slide exhibits from the same coordinates |
 | Research publication | [employment project](research-publication/workflow.md) | | Quarto paper, dated seminar, Marp, Touying and TeX |
 
-Theory and econometrics notes and decks use the questions in the registry’s claim layouts, each opened by a one-sentence research question. The econometrics model redraws the proportions in Sigstad’s Table 2.
+Theory and econometrics notes and decks carry the claim layouts' bindings. The econometrics model redraws the proportions in Sigstad’s Table 2.
 
 Japanese punctuation follows academic-ja: 「，．」 in papers, notes, memos and meeting material; 「、」 on slides; 「、。」 in public columns. Build a paper model with `make build-paper PAPER=path`.

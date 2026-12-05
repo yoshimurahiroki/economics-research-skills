@@ -3,6 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 import re
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -90,7 +91,7 @@ class DisplayUnitsTests(unittest.TestCase):
         self.assertEqual(memo.count("Fund the training program."), 1)
         missing = memo.replace('"supporting_slots":["decision_requested"]', '"supporting_slots":[]')
         self.assertNotEqual(memo, missing)
-        self.assertIn("missing_slots", {row["code"] for row in g.inspect_structure(missing, draft=True)["errors"]})
+        self.assertIn("missing_slots", {row["code"] for row in g.inspect_structure(missing, draft=True)["information"]})
         unknown = memo.replace('"supporting_slots":["decision_requested"]', '"supporting_slots":["unknown_role"]')
         self.assertFalse(g.inspect_structure(unknown, draft=True)["pass"])
 
@@ -164,7 +165,18 @@ class DisplayUnitsTests(unittest.TestCase):
         unit.remove("model")
         unit.insert(unit.index("econ") + 1, "model")
         draft = marked_text(record)
-        self.assertIn("<!-- c:ID1,ID2 -->", c.writer_prompt(record, c.validate(record)))
+        with self.assertRaisesRegex(ValueError, "exemplar_documents"):
+            c.writer_prompt(record, c.validate(record))
+        with tempfile.TemporaryDirectory() as tmp:
+            record["exemplar_documents"] = []
+            for name in ("survey.txt", "discussion.txt"):
+                (Path(tmp) / name).write_text("The paper asks whether subsidies raise training.", encoding="utf-8")
+                record["exemplar_documents"].append(str(Path(tmp) / name))
+            prompt = c.writer_prompt(record, c.validate(record))
+        self.assertIn("<!-- c:ID1,ID2 -->", prompt)
+        self.assertIn("EXEMPLAR DOCUMENTS", prompt)
+        self.assertIn("subsidies raise training", prompt)
+        del record["exemplar_documents"]
         old = ("A subsidy reduces the private cost of training. <!-- c:econ -->\n"
                "Training increases worker productivity. <!-- c:model -->")
         combined = "A subsidy reduces the private cost of training, and training increases worker productivity."

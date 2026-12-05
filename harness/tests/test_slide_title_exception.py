@@ -58,6 +58,12 @@ def codes(source):
     return {item["code"] for item in g.inspect_structure(source, draft=True)["errors"]}
 
 
+def notes(source):
+    """Form findings: reported for reading beside the exemplar decks, never blocking."""
+    report = g.inspect_structure(source, draft=True)
+    return {item["code"] for item in report["information"]} - {item["code"] for item in report["errors"]}
+
+
 class SlideTitleExceptionTests(unittest.TestCase):
     def setUp(self):
         self.form = g.title_form(g.genre_entry("seminar", "empirical"))
@@ -142,24 +148,24 @@ class SlideTitleExceptionTests(unittest.TestCase):
                         [{key: val for key, val in row.items() if key != "title_kind"} for row in markers],
                     )
 
-                    # Removing the declared title function restores the labeled-title check.
+                    # Removing the declared title function restores the labeled-title note.
                     missing_kind = after.replace(',"title_kind":"question"', "", 1)
                     self.assertNotEqual(after, missing_kind)
-                    self.assertIn("frame_title_form", codes(missing_kind))
+                    self.assertIn("frame_title_form", notes(missing_kind))
                     invalid_kind = after.replace('"title_kind":"result"', '"title_kind":"unrestricted"', 1)
-                    self.assertIn("frame_title_form", codes(invalid_kind))
+                    self.assertIn("frame_title_form", notes(invalid_kind))
                     missing_exhibit = after.replace('"exhibit_ids":["earnings-figure"],"quantities"',
                                                     '"exhibit_ids":[],"quantities"', 1)
                     self.assertNotEqual(after, missing_exhibit)
-                    self.assertIn("frame_title_form", codes(missing_exhibit))
+                    self.assertIn("frame_title_form", notes(missing_exhibit))
 
-                    # The same role and quantity checks still fail after removing labels.
+                    # The quantity check still fails after removing labels; slot order is a note.
                     invalid_quantity = after.replace('"id":"attendance-effect","role":"main"',
                                                      '"id":"attendance-effect","role":"summary"', 1)
                     self.assertNotEqual(after, invalid_quantity)
                     self.assertIn("quantity_main_placement", codes(invalid_quantity))
                     invalid_dependency = after.replace('"slot":"identification"', '"slot":"data"', 1)
-                    self.assertIn("slot_dependency", codes(invalid_dependency))
+                    self.assertIn("slot_dependency", notes(invalid_dependency))
 
     def test_model_projection_uses_title_function(self):
         for lang in ("en", "ja"):

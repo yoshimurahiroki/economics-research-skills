@@ -40,8 +40,9 @@ FORMAL_REPORT_FORM = (
 POINTER = (
     'Research role. Use AGENTS.md, the stages in runtime/ECONOMIST.md and the task skill. '
     'Reuse settled work and record sources and knowledge IDs in work/<topic>.md per runtime/WORKSHEET.md. '
-    'Apply runtime/WRITING.md section 3 from the first message, retrieve exemplars at stage 7 '
-    'and use section 5 to finish the selected genre. Finish order: write the worksheet work/<topic>.md, bind it with '
+    'Apply runtime/WRITING.md section 3 from the first message. Before drafting a text a person reads, read its '
+    'exemplar documents through and write each part beside them (WRITING, Imitate exemplar documents); '
+    'use section 5 to finish the selected genre. Finish order: write the worksheet work/<topic>.md, bind it with '
     '`hooks/check.py bind-worksheet work/<topic>.md --session SESSION`, save the reply as work/<topic>-draft.md, run '
     '`hooks/check.py finish work/<topic>.md --session SESSION < work/<topic>-draft.md` and return the saved body it '
     'writes to work/<topic>-answer.md. '
@@ -1545,9 +1546,9 @@ def finish_evidence_problems(found, text):
     if filled(model, 'Candidate models and fit to the case') and not (knowledge or filled(model, 'G7')):
         problems.append(f'{SECTIONS[2]}: record Knowledge units for the adopted model')
     expression = found.get(SECTIONS[6], [])
-    exemplar_label = 'Exemplars used (structure, Japanese expression)'
+    exemplar_label = 'Exemplar documents read'
     if any(line.strip().startswith(exemplar_label) for line in expression) and not filled(expression, exemplar_label):
-        problems.append(f'{SECTIONS[6]}: record the exemplar IDs and expressions used')
+        problems.append(f'{SECTIONS[6]}: record the exemplar documents read, their pages and the imitation record')
     return problems
 
 
@@ -1632,6 +1633,29 @@ def referee_problems(worksheet_text, worksheet, texts):
             return []
     return ['Referee report: the path of the saved report by a fresh agent under paper-workflow W5 step 6; '
             'run every analysis it proposes whose data exist before finishing']
+
+
+def imitation_problems(worksheet_text, worksheet, texts, documents):
+    """A delivered document (an artifact file, or a body with an abstract) names a complete imitation record:
+    each section, paragraph and sentence written beside two or more exemplar units (WRITING, Imitate
+    exemplar documents)."""
+    slop = revision_modules()
+    if not documents and not any(slop.ABSTRACT_BLOCK.search(text) for text in texts):
+        return []
+    value = label_text(worksheet_text.splitlines(), 'Exemplar documents read', set())
+    paths = re.findall(r'[^\s`<>(),;]+\.tsv', value)
+    if not paths:
+        return ['Exemplar documents read: name the documents read through and the imitation record '
+                'work/<topic>/imitation.tsv (harness/exemplar_pages.py record, then check)']
+    revision_modules()  # puts harness/ on the import path
+    import exemplar_pages
+    found = []
+    for path in paths:
+        record = Path(path) if Path(path).is_absolute() else next(
+            (candidate for candidate in (worksheet.parent / path, worksheet.parent.parent / path) if candidate.is_file()),
+            worksheet.parent / path)
+        found += exemplar_pages.record_problems(record)
+    return found
 
 
 def citation_source_problems(body, folders):
@@ -2687,6 +2711,9 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
     original_body = body
     originals = finish_artifacts(worksheet, root, answer, edit_target)
     if missing := referee_problems(worksheet_text, worksheet, [body, *originals.values()]):
+        raise FinishError(repair('REQUIRED_FIELDS', worksheet, session, missing))
+    documents = [path for path in originals if path.suffix.lower() in {'.md', '.tex', '.qmd'}]
+    if missing := imitation_problems(worksheet_text, worksheet, [body, *originals.values()], documents):
         raise FinishError(repair('REQUIRED_FIELDS', worksheet, session, missing))
     structures, structure_details = finish_structures(body, answer, receipt, originals, worksheet, session, state)
     genre = outlet_genre(state, 'research')

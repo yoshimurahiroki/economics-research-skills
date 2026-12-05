@@ -1584,6 +1584,10 @@
     "harness-parameters": {
       "deployment_path": ".agents/harness/parameters.py",
       "export_alias": "parameters.py"
+    },
+    "harness-exemplar-pages": {
+      "deployment_path": ".agents/harness/exemplar_pages.py",
+      "export_alias": "exemplar_pages.py"
     }
   },
   "deployed": {

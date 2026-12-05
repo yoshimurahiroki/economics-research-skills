@@ -12,8 +12,6 @@ The library lives outside the repository (``$ERS_EXEMPLARS`` or the user data di
                                    bounded source paragraphs by document hash, with page and unit IDs
   outline --lang en [--function F] [--query WORDS] [--doc DOC_ID]
                                    first sentence of every paragraph in one section: the argument moves
-  style --lang ja|en [--genre G] [--ngram N]
-                                   openings, endings, lengths, transitions and frequent n-grams
   sentences --lang ja|en [--doc ID]
                                    original sentences (JSON), or editable source prose (Markdown)
   borrow --lang ja|en --level phrase|sentence|paragraph --query WORDS [--query WORDS...]
@@ -1366,40 +1364,6 @@ def cmd_layout(args, db):
     print(json.dumps({'doc': args.doc, 'pages': pages}, ensure_ascii=False, indent=2))
 
 
-def cmd_style(args, db):
-    position = args.position
-    args.position = None
-    rows = style_sentences(matching_sentences(args, db))
-    args.position = position
-    for row in rows[:3]:
-        print(f"expression [{row['id']}]: {row['text']}")
-    pairs = sentence_transitions(rows, args)
-    if position is not None:
-        rows = [row for row in rows if row['position'] == position]
-    lengths = [row['length'] for row in rows]
-    if not lengths:
-        raise SystemExit('no matching sentences. Run exemplars.py list and select a registered --doc '
-                         'and matching --lang; for style choose --query, --function, --genre, --kind and '
-                         '--position values with recorded sentences or omit those optional filters.')
-    opening, ending = Counter(row['opening'] for row in rows), Counter(row['ending'] for row in rows)
-    comma = Counter('、。' if '、' in row['text'] else '，．' if '，' in row['text'] else '-' for row in rows)
-    q = statistics.quantiles(lengths, n=4) if len(lengths) > 3 else [min(lengths), statistics.median(lengths), max(lengths)]
-    passages = len({(row['doc'], row['unit_seq']) for row in rows})
-    print(f'--- {args.lang} style of {passages} passages, {len(lengths)} sentences')
-    print('punctuation: ' + ', '.join(f'{k} {v}' for k, v in comma.most_common()))
-    print(f'sentence length (characters): quartiles {q[0]:.0f} / {q[1]:.0f} / {q[2]:.0f}; '
-          f'short (<30) {sum(x < 30 for x in lengths) / len(lengths):.0%}, long (>70) {sum(x > 70 for x in lengths) / len(lengths):.0%}')
-    print('openings: ' + '、'.join(f'{k}({v})' for k, v in opening.most_common(args.top)))
-    print('endings: ' + '、'.join(f'{k}({v})' for k, v in ending.most_common(args.top)))
-    ngrams = Counter()
-    for row in rows:
-        tokens = row['tokens']
-        ngrams.update(tuple(tokens[i:i + args.ngram]) for i in range(len(tokens) - args.ngram + 1))
-    print('tokenizers: ' + ', '.join(sorted({row['tokenizer'] for row in rows})))
-    print(f'{args.ngram}-grams (ngram): ' + ', '.join(' '.join(gram) + f'({n})' for gram, n in ngrams.most_common(args.top)))
-    print_transitions(pairs, args.top)
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--library', help='library file (default: $ERS_EXEMPLARS or the user data directory)')
@@ -1425,7 +1389,7 @@ def main(argv=None):
     target.add_argument('--unit', type=int, help='Exact zero-based unit number from a passage ID')
     passages.add_argument('--limit', type=int, default=2, help='Maximum passages per query')
     passages.add_argument('--max-chars', type=int, default=2400, help='Maximum passage text per query')
-    for name in ('find', 'outline', 'style', 'sentences', 'transitions', 'borrow'):
+    for name in ('find', 'outline', 'sentences', 'transitions', 'borrow'):
         p = sub.add_parser(name)
         p.add_argument('--lang', choices=('ja', 'en'), required=True)
         p.add_argument('--function', choices=tuple(FUNCTIONS))
@@ -1445,8 +1409,6 @@ def main(argv=None):
             p.add_argument('--level', choices=('phrase', 'sentence', 'paragraph'), default='phrase')
             p.add_argument('--relation', nargs=3, metavar=('FIRST', 'SECOND', 'THIRD'),
                            help='Supply terms in their order in the source. Use --limit 2 for two originals.')
-        if name == 'style':
-            p.add_argument('--ngram', type=int, default=2)
         if name == 'transitions':
             p.add_argument('--previous-ending')
     args = parser.parse_args(argv)
@@ -1470,7 +1432,7 @@ def main(argv=None):
     db = connect(path)
     try:
         {'add': cmd_add, 'list': cmd_list, 'remove': cmd_remove, 'find': cmd_find, 'passages': cmd_passages,
-         'outline': cmd_outline, 'style': cmd_style, 'sentences': cmd_sentences,
+         'outline': cmd_outline, 'sentences': cmd_sentences,
          'transitions': cmd_transitions, 'borrow': cmd_borrow, 'layout': cmd_layout}[args.command](args, db)
     except (ValueError, RuntimeError, OSError) as exc:
         raise SystemExit(str(exc)) from exc

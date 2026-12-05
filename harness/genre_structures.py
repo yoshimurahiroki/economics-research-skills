@@ -410,8 +410,7 @@ def extract_template(documents, *, template_id, version, genre, research_type="g
                     labels[slot] = heading
         lengths.append(len(document["text"]))
         refs.append(document["source_ref"])
-    if not set(base["required_slots"]) <= set(order):
-        raise ValueError("Examples do not establish all mandatory argument slots")
+    # A published exemplar that orders or names its parts differently from the base genre is still an exemplar.
     required = list(base["required_slots"])
     optional = [s for s in order if s not in required]
     # Preserve base slots absent in examples as available optional sections.
@@ -1346,27 +1345,6 @@ def layout_findings(layout, actual, name, errors, information):
             errors.append({"code": "slot_order", "component": name, "actual": actual, "default": default_order})
 
 
-def slide_density(row, content, language):
-    role = registry()["roles"].get(row.get("slot"), {})
-    function = role.get("function", "unclassified")
-    bounds = registry()["density"]
-    content = MARKER.sub("", content)
-    content = re.sub(r"(?s)<!--.*?-->|\\begin\{frame\}[^\n]*|\\frametitle\{[^}]*\}", "", content)
-    bullets = len(re.findall(r"(?m)^\s*(?:[-*+]\s|\d+[.)]\s|\\item\b)", content))
-    text = re.sub(r"\\[A-Za-z]+\b|!?\[[^\]]*\]\([^)]*\)|\{[#.][^}]*\}", "", content)
-    words = len(re.findall(r"[A-Za-z0-9]+(?:[’'.-][A-Za-z0-9]+)*", text))
-    japanese = len(re.findall(r"[\u3040-\u30ff\u3400-\u9fff]", text))
-    result = {"code": "density", "function": function, "bullets": bullets, "english_words": words,
-              "advisory": bounds["use"],
-              "pooled_p10_p90": {"bullets": bounds["bullets"], "words": bounds["words"]},
-              "function_quartiles": bounds["function_quartiles"].get(function)}
-    if language == "ja":
-        result["japanese_characters"] = japanese
-    result["outside_pooled_range"] = (not bounds["bullets"][0] <= bullets <= bounds["bullets"][1]
-                                      or language == "en" and not bounds["words"][0] <= words <= bounds["words"][1])
-    return result
-
-
 def meeting_main_content(content, tex):
     content = re.sub(r"(?s)<!--.*?-->", "", visible_source(content))
     if not tex:
@@ -1955,7 +1933,6 @@ def unmarked_review(body, source, selection, output_format):
         for index, (title, start, end, content) in enumerate(blocks, 1):
             outline.append({"title": title, "primary_message_id": None,
                             "start": start, "end": end})
-            information.append({"frame": index, **slide_density({}, content, language)})
     else:
         first_sentence = module("skills/econ-writing/scripts/exemplars.py").first_sentence
         outline = [first_sentence(paragraph, language) for paragraph in prose_paragraphs(source, tex)]
@@ -2224,7 +2201,6 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
                     (slot in result_slots or row.get("result_usage") in ("evidence", "appendix")
                      or roles.get(slot, {}).get("message_role") == "estimate")):
                 result_frames.append((index, title, content, displayed_rows[-1]))
-        information.append({"frame": index, **slide_density(row, content, language)})
     if not deck:
         occupied = set()
         numbered = list(re.finditer(r"(?m)^## (\d+)\.\s+", source)) if "reading_groups" in entry else []
@@ -2345,6 +2321,12 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
                 errors.extend(result_frame_findings(frame, title, content, row, sources, gallery or {},
                                                     tex=tex, draft=draft))
     body_hash = hashlib.sha256(body.encode()).hexdigest()
+    # Fit to the registry's slots, orders, titles and labels is form, not quality: it is reported for the
+    # writer to read beside the exemplar documents and never blocks. Bindings to results, quantities and
+    # exhibits stay errors.
+    form = [error for error in errors if error.get("code") in FORM_CODES or str(error.get("code", "")).startswith("meeting_")]
+    errors = [error for error in errors if error not in form]
+    information.extend(dict(error, severity="information") for error in form)
     result = {"genre": genre, "research_type": research_type, "language": language, "body_sha256": body_hash,
               "errors": errors, "information": information, "orphan_exhibits": orphans, "unassigned_frames": unassigned,
               "pass": not (errors or orphans or unassigned)}
@@ -2358,6 +2340,13 @@ def inspect_structure(body, *, trace=None, root=None, gallery=None, reproduction
             root, displayed_rows, gallery=gallery, reproduction=reproduction or metadata.get("reproduction"))
     return result
 
+
+
+FORM_CODES = frozenset({
+    "missing_slots", "slot_dependency", "slot_order", "unknown_slot", "unbound_slot", "template_heading",
+    "unknown_move", "unknown_message_role", "reading_group_order", "reading_group_slot", "frame_title_form",
+    "frame_title_width", "result_layout", "density",
+})
 
 
 CHECK_DEPENDENCIES = {"body", "sources", "design", "metadata", "rules"}

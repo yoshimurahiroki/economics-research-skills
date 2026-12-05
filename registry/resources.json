@@ -2452,6 +2452,10 @@
     "harness-parameters": {
       "source_path": "harness/parameters.py",
       "resource_kind": "support"
+    },
+    "harness-exemplar-pages": {
+      "source_path": "harness/exemplar_pages.py",
+      "resource_kind": "support"
     }
   },
   "sections": {
@@ -2483,16 +2487,16 @@
         "whole_resource": true
       },
       "select-the-economic-argument": {
-        "heading": "1. Borrow the argument from English originals"
+        "heading": "Imitate exemplar documents"
       },
       "connect-the-explanation": {
-        "heading": "The exemplar library"
+        "heading": "1. Look up wording"
       },
       "select-the-profile": {
         "heading": "4. Form"
       },
       "revise-for-the-requested-language": {
-        "heading": "2. Borrow Japanese wording while composing and revising"
+        "heading": "2. Japanese wording while composing and revising"
       },
       "finish-the-passage": {
         "heading": "5. Finish"

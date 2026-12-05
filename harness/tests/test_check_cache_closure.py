@@ -203,10 +203,10 @@ class ClosureTests(unittest.TestCase):
 class AcademicStepTests(unittest.TestCase):
     """The generated academic:* stages over the real tree."""
     ROOT = Path(__file__).resolve().parents[2]
-    # Imported by test_number_density.py only; test_workspace_archive.py never reaches it.
+    # Reached by test_academic_benchmark.py only; test_workspace_archive.py never reaches it.
     # The path is assembled so that this file's own closure does not name the module.
-    MODULE = 'number_density'
-    ONE = (f'academic:{MODULE}', f'harness/{MODULE}.py')
+    MODULE = 'native' + '_baseline'
+    ONE = ('academic:academic_benchmark', f'harness/{MODULE}.py')
     OTHER = 'academic:workspace_archive'
 
     def test_generated_names_cover_every_test_module(self):

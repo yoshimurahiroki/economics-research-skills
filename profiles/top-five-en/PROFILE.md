@@ -4,7 +4,7 @@ Profile family: top-five-en. Language: English.
 
 ## Use
 
-Form conventions for English research documents and slides. [WRITING](../../runtime/WRITING.md) governs expression, exemplars and completion. Use the [genre registry](../../registry/genre_structures.json) for structural defaults shared by both languages.
+Form conventions for English research documents and slides. [WRITING](../../runtime/WRITING.md) governs expression, exemplars and completion. Structure comes from the exemplar documents open while writing.
 
 ## 1. Characters and notation
 
@@ -44,5 +44,5 @@ Form conventions for English research documents and slides. [WRITING](../../runt
 ## 8. Genres
 
 - [Papers](../../skills/econ-writing/references/paper-workflow.md), [talks and materials](../../skills/econ-writing/references/artifact-writing.md), [proposals and pre-analysis plans](../../skills/econ-writing/references/proposals.md).
-- Choose an English model by use and research type from the [model index](../../skills/econ-writing/references/models/README.md).
-- Use the registry defaults for reading materials, policy memos, meetings and public columns. Write public columns in everyday language.
+- Write each genre beside published documents of the same kind ([Imitate exemplar documents](../../runtime/WRITING.md#imitate-exemplar-documents)); the [scaffolds](../../skills/econ-writing/references/models/README.md) supply typesetting.
+- Write public columns in everyday language.

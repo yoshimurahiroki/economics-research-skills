@@ -880,8 +880,6 @@ def validate_exhibit(claim, slot, language, policy, layout, *, empirical=False):
             raise ValueError(f'{key}: use plain figure explanation sentences')
         check_reading_section(key, text)
         check_framework_text(key, slot, 'figure', text, language, policy, empirical=empirical)
-        if len(prose_numbers(text)) > 2:
-            raise ValueError(f'{key}: prose carries at most two numbers')
     return figure['explanation'], set()
 
 
@@ -992,17 +990,13 @@ def check_verdict(ordered, language, main_slot, rendered=None, status=None, reco
 
 def writer_prompt(record, ordered):
     genre, language = record['genre'], record['language']
-    config = configuration()
-    name = config['genres'][genre] + config['exemplar_suffix'][record['research_type']] + '-' + language
-    if (genre, record['research_type'], language) == ('reading_notes', 'empirical', 'ja'):
-        name = 'reading-exemplar-empirical-ja'
-    suffix = '.md' if genre == 'reading_notes' else '.tex'
-    exemplar = genres.asset('skills/econ-writing/references/models/' + name + suffix,
-                            'MODEL_' + name.upper().replace('-', '_') + suffix)
-    style = name + suffix + '\n' + text_file(exemplar)
-    if (genre, record['research_type'], language) == ('reading_deck', 'empirical', 'ja'):
-        outline = genres.asset('skills/econ-writing/references/models/reading-ja.md', 'MODEL_READING_JA.md')
-        style += '\n\nSLIDE PROSE EXEMPLAR\nreading-ja.md\n' + text_file(outline)
+    # The writer imitates published explanations of papers that the main writer has read and saved (survey
+    # articles, journal discussions, lecture notes in the reading's language); ERS-written models are no exemplar.
+    documents = record.get('exemplar_documents') or []
+    if len(documents) < 2:
+        raise ValueError('Name two or more exemplar_documents: saved text files of published explanations of papers '
+                         'in the reading language, read through before the record is written')
+    style = '\n\n'.join(f'{path}\n{Path(path).read_text(encoding="utf-8")}' for path in documents)
     slots = defaultdict(list)
     for slot, claim in ordered:
         slots[slot].append(claim)
@@ -1054,17 +1048,18 @@ def writer_prompt(record, ordered):
             'State effects directly and preserve the authors’ interpretation when the record attributes it to them. '
             'Give each tagged economics or policy claim its own sentence. '
             'Put <!-- c:ID1,ID2 --> after the sentence on the same line, using each prose claim ID once '
-            'in display order. Keep at most two numbers per sentence or item and three per paragraph in sections 3 and 4. '
-            'Use the record’s tables '
-            'for the other quantities. Keep the cited facts, units, signs and inline notation. '
+            'in display order. Carry the numbers in a sentence as the corresponding sentences of the exemplar '
+            'documents do, and leave the rest to the record’s tables. Keep the cited facts, units, signs and inline notation. '
             + verdict_instruction +
             'Copy identification, reasons, critical verdicts and display equations exactly with their own '
             'markers. Tables, figures and symbol rows are rendered from the record. '
-            'Return only marked sentences and equations. Use the corresponding exemplar sections for style. '
+            'Return only marked sentences and equations. Write each paragraph and sentence beside the corresponding '
+            'paragraphs and sentences of the exemplar documents: take their choice of content, order of argument, '
+            'expressions, phrasing and vocabulary. '
             + display_prompt(record, ordered) + list_instruction
             + language_instruction + '\n\nFRAMEWORK\n' + '\n'.join(questions)
             + '\n\nCLAIM RECORD\n' + json.dumps(packet, ensure_ascii=False, indent=2)
-            + '\n\nSTYLE EXEMPLAR\n' + style)
+            + '\n\nEXEMPLAR DOCUMENTS\n' + style)
     return (
         'Write the reading from the claim record below. Write complete plain-text sentences within each display unit. '
         'Append a space and <!-- c:ID --> or <!-- c:ID1,ID2 --> to each sentence on the same line. '
@@ -1072,11 +1067,13 @@ def writer_prompt(record, ordered):
         'closing delimiter. Copy definitions, identification claims and verdicts with an overturns field verbatim. '
         'Keep the claim’s economic names, scope, '
         'direction, relationships and every numeric occurrence. Retain the direct claim even where the example '
-        'uses a qualification or attribution. Treat the exemplar only as a sample of style. '
+        'uses a qualification or attribution. Write each paragraph and sentence beside the corresponding paragraphs '
+        'and sentences of the exemplar documents: their choice of content, order of argument, expressions, phrasing '
+        'and vocabulary. '
         'Use the supplied economic propositions to compose the passage, rather than filling independent prose fields. '
         'Return only the marked sentences and equations. ' + display_prompt(record, ordered) + list_instruction + language_instruction + '\n\n'
         'CLAIM RECORD\n' + json.dumps(packet, ensure_ascii=False, indent=2)
-        + '\n\nSTYLE EXEMPLAR\n' + style)
+        + '\n\nEXEMPLAR DOCUMENTS\n' + style)
 
 
 def render(record, genre, language, command=None):
@@ -1366,10 +1363,6 @@ DRAFT_ERROR_REASONS = {
         'Restore the recorded author attribution in the marked DRAFT sentence from the corresponding '
         'RECORD claim text.'
     ),
-    'too_many_numbers': (
-        'In the marked DRAFT sentence, use at most two prose numeric occurrences; preserve other recorded '
-        'numbers in the registered table where applicable.'
-    ),
     'number_mismatch': (
         'Use only recorded numeric occurrences in the DRAFT sentence, preserving signs and units; for the '
         'non-framework schema reproduce every occurrence in the marked claims.'
@@ -1437,8 +1430,6 @@ def framework_sentence_error(keys, text, complete, claims, language, table_numbe
     if not attribution_preserved(rows, text):
         return 'attribution_mismatch'
     counts = Counter(numbers(text))
-    if len(prose_numbers(text)) > 2:
-        return 'too_many_numbers'
     recorded = Counter(number for row in rows for number in row['numbers'])
     if counts - recorded:
         return 'number_mismatch'
@@ -1654,17 +1645,7 @@ def prose_number_problems(body):
                     lines.append(line)
         if section in (3, 4):
             for prose in filter(None, [*units, ' '.join(lines).strip()]):
-                if len(prose_numbers(prose)) > 3:
-                    flags.append({'rule': 'reading-paragraph-numbers', 'text': prose,
-                                  'reason': ('In the indicated section 3 or 4 prose paragraph, keep at most three '
-                                             'prose numeric occurrences; present other estimates in the '
-                                             'corresponding recorded exhibit.')})
                 for text, _ in prose_claims(prose):
-                    if len(prose_numbers(text)) > 2:
-                        flags.append({'rule': 'reading-sentence-numbers', 'text': text,
-                                      'reason': ('In the indicated section 3 or 4 prose sentence, keep at most two '
-                                                 'prose numeric occurrences; place additional recorded numbers '
-                                                 'in the appropriate table or separate sentence.')})
                     if any(pattern.search(text) for pattern in precision):
                         flags.append({'rule': 'reading-prose-precision', 'text': text})
     return flags
@@ -1743,8 +1724,6 @@ def check(record, draft, output_format=None):
                                 'overturns to an existing main claim ID before marking its critique sentence in DRAFT.'
                             )
                         check_content(key, slot, claim['type'], text, policy, empirical=research_type == 'empirical')
-                        if slot in record.get('slot_rendering', {}) and len(prose_numbers(text)) > 2:
-                            raise ValueError('Use at most two numbers per list item')
                 except ValueError as exc:
                     rejected.append({'code': 'claim_content', 'id': ','.join(keys), 'text': text, 'reason': str(exc)})
                     used.update(keys)

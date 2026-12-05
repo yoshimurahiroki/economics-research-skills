@@ -403,50 +403,6 @@
       }
     }
   },
-  "density": {
-    "baseline": "S8 §1.2, 14,847 body slides from 352 English decks; P10–P90 is pooled.",
-    "use": "Advisory comparison with the observed corpus; read the actual frame at presentation size, including the 28pt body, legend and notes. The importance and readability of a comparison determine the amount of text.",
-    "bullets": [0, 10],
-    "words": [7, 107],
-    "function_quartiles": {
-      "introduction": {
-        "bullets": [0, 3, 6],
-        "words": [36, 59, 83]
-      },
-      "background": {
-        "bullets": [0, 1, 4],
-        "words": [24, 52, 76]
-      },
-      "data": {
-        "bullets": [0, 2, 6],
-        "words": [26, 52, 80]
-      },
-      "model": {
-        "bullets": [0, 0, 4],
-        "words": [24, 49, 76]
-      },
-      "method": {
-        "bullets": [0, 2, 5],
-        "words": [21, 51, 82]
-      },
-      "results": {
-        "bullets": [0, 2, 6],
-        "words": [22, 48, 75]
-      },
-      "mechanism": {
-        "bullets": [0, 3, 6],
-        "words": [25, 58, 82]
-      },
-      "robustness": {
-        "bullets": [0, 3, 8],
-        "words": [23, 55, 84]
-      },
-      "conclusion": {
-        "bullets": [0, 2, 6],
-        "words": [21, 56, 85]
-      }
-    }
-  },
   "components": {
     "introduction_moves": {
       "required_slots": ["intro_motivation", "intro_method", "intro_findings", "contribution"],

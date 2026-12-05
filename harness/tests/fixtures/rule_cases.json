@@ -4,109 +4,127 @@
       "text": "原稿の正本は第3版である。",
       "fire": [
         "ja-ai-vocabulary-seihon"
-      ]
+      ],
+      "pass": []
     },
     {
       "text": "参考文献の正本を共有フォルダに置いた。",
       "fire": [
         "ja-ai-vocabulary-seihon"
-      ]
+      ],
+      "pass": []
     },
     {
       "text": "推定の正本として表5を使う。",
       "fire": [
         "ja-ai-vocabulary-seihon"
-      ]
+      ],
+      "pass": []
     },
     {
       "text": "各件に回帰のテストを足した。",
       "fire": [
         "ja-no-split-compound"
-      ]
+      ],
+      "pass": []
     },
     {
       "text": "処理は正常の終了で止まった。",
       "fire": [
         "ja-no-split-compound"
-      ]
+      ],
+      "pass": []
     },
     {
       "text": "完全なケースの標本で推定した。",
       "fire": [
         "ja-no-split-compound"
-      ]
+      ],
+      "pass": []
     },
     {
       "text": "変更のたびにテストを回した。",
       "fire": [
         "ja-vague-run-verb"
-      ]
+      ],
+      "pass": []
     },
     {
       "text": "新しい分析は票を足して委任の系列に流す。",
       "fire": [
         "ja-vague-run-verb"
-      ]
+      ],
+      "pass": []
     },
     {
       "text": "推定のコードを回して表を作った。",
       "fire": [
         "ja-vague-run-verb"
-      ]
+      ],
+      "pass": []
     },
     {
       "text": "The reform moved household spending in the treated regions.",
       "fire": [
         "en-vague-move-outcome"
-      ]
+      ],
+      "pass": []
     },
     {
       "text": "The subsidy moves outcomes in rural districts.",
       "fire": [
         "en-vague-move-outcome"
-      ]
+      ],
+      "pass": []
     },
     {
       "text": "The one thing that changes is the eligibility threshold.",
       "fire": [
         "en-one-thing-that"
-      ]
+      ],
+      "pass": []
     },
     {
       "text": "Two magnitudes govern that number.",
       "fire": [
         "en-numeral-teaser"
-      ]
+      ],
+      "pass": []
     },
     {
       "text": "Two families of thresholds enter.",
       "fire": [
         "en-numeral-teaser"
-      ]
+      ],
+      "pass": []
     },
     {
       "text": "Two further conditions complete the design.",
       "fire": [
         "en-numeral-teaser"
-      ]
+      ],
+      "pass": []
     },
     {
       "text": "Section 7 turns to the firms themselves.",
       "fire": [
         "en-section-signpost"
-      ]
+      ],
+      "pass": []
     },
     {
       "text": "The text leads with the restriction that matches the pre-reform path.",
       "fire": [
         "en-text-meta"
-      ]
+      ],
+      "pass": []
     },
     {
       "text": "We lead with the relative-magnitude restriction.",
       "fire": [
         "en-text-meta"
-      ]
+      ],
+      "pass": []
     },
     {
       "text": "判決の正本を裁判所から取り寄せた。",
@@ -119,7 +137,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "回帰テストを足した。",
@@ -132,7 +151,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "資金を設備投資に回した。",
@@ -145,7 +165,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "家計は所得の一部を貯蓄に回す。",
@@ -158,7 +179,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "完全な標本で推定した。",
@@ -171,7 +193,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "処理は正常に終了した。",
@@ -184,7 +207,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "川の水を農地に流す権利が争点になった。",
@@ -197,7 +221,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "実績は推定を上回る。",
@@ -210,7 +235,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "得票を上回る。",
@@ -223,7 +249,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "検査を2回した。",
@@ -236,7 +263,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "時系列に沿って資金が流れる。",
@@ -249,7 +277,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "分析を3回した。",
@@ -262,7 +291,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "推定を下回った。",
@@ -275,7 +305,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "票が他党に流れた。",
@@ -288,7 +319,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "The reform moved lending toward smaller firms.",
@@ -301,7 +333,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "Employment moved down by 3.1 percent.",
@@ -314,7 +347,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "Workers move to cities with higher wages.",
@@ -327,7 +361,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "Firms move production abroad when tariffs rise.",
@@ -340,7 +375,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "Dropping these controls can move the estimates in magnitude and sign.",
@@ -353,7 +389,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "Their post-move behavior is unobserved.",
@@ -366,7 +403,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "Two of the four estimates fall within 1 percent of each other.",
@@ -379,7 +417,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "Two features of the reform matter for firms that export most because their exposure is largest.",
@@ -392,7 +431,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "Section 9 estimates a 3 percent decline among large exporters.",
@@ -405,7 +445,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "Section 2 describes the law, and Section 3 the model.",
@@ -418,7 +459,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "The paper studies how credit limits change household decisions.",
@@ -431,7 +473,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "Two papers estimate this elasticity.",
@@ -444,7 +487,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "Section 6 studies the long-run legacy of the diaspora on racial inequity.",
@@ -457,7 +501,8 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
-      ]
+      ],
+      "fire": []
     },
     {
       "text": "We begin with descriptive evidence of the differential impact of the new zoning code.",
@@ -470,6 +515,151 @@
         "ja-ai-vocabulary-seihon",
         "ja-no-split-compound",
         "ja-vague-run-verb"
+      ],
+      "fire": []
+    },
+    {
+      "text": "State-specific shocks coinciding with adoption would produce the same employment differences.",
+      "fire": [
+        "en-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "Differences in underlying state labor demand remain a competing explanation for the estimated decline.",
+      "fire": [
+        "en-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "Regional demand shocks could also explain the price increase.",
+      "fire": [
+        "en-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "We cannot rule out that local demand drove the result.",
+      "fire": [
+        "en-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "The two mechanisms are observationally equivalent in these data.",
+      "fire": [
+        "en-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "The data cannot distinguish between the two channels.",
+      "fire": [
+        "en-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "The decline is also consistent with a fall in local demand.",
+      "fire": [
+        "en-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "This yields the same estimate as the doubly robust estimator.",
+      "pass": [
+        "en-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "Table 2 reports the alternative specification with county trends.",
+      "pass": [
+        "en-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "The comparison removes level differences between cohorts by taking within-county changes.",
+      "pass": [
+        "en-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "The estimated reduction is 2.0 percent in the year of the increase and 5.0 percent one year later.",
+      "pass": [
+        "en-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "We distinguish the two channels by comparing counties near the state border.",
+      "pass": [
+        "en-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "The planner is indifferent which of observationally equivalent units get treatment.",
+      "pass": [
+        "en-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "Northに固有の工事需要が同時期に大きく変化した場合にも類似の価格差が生じる。",
+      "fire": [
+        "ja-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "景気の変動による別の説明も成り立つ。",
+      "fire": [
+        "ja-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "二つの説明は観測上同値である。",
+      "fire": [
+        "ja-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "この結果は需要の変化とも整合する。",
+      "fire": [
+        "ja-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "二つの経路はこのデータでは区別できない。",
+      "fire": [
+        "ja-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "地域固有のショックの影響は排除できない。",
+      "fire": [
+        "ja-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "カルテル期間に価格差は8.6上昇した。",
+      "pass": [
+        "ja-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "同じ方法で非カルテル8地域を推定した。",
+      "pass": [
+        "ja-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "需要の変化を説明変数に含めた。",
+      "pass": [
+        "ja-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "二つの経路を国境に近い郡の比較で区別した。",
+      "pass": [
+        "ja-unidentified-alternative"
+      ]
+    },
+    {
+      "text": "地域ごとの恒常的な価格水準の差は開始前の平均で調整した。",
+      "pass": [
+        "ja-unidentified-alternative"
       ]
     }
   ]

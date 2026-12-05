@@ -109,7 +109,7 @@ class AnalysisContractGate(unittest.TestCase):
             (root / 'work/p/estimate.R').write_text('library(fixest)\nm <- feols(y ~ x | id, data = d)\n')
             with self.assertRaises(check.FinishError) as raised:
                 check.finish_analysis_contract(root, root / 'work/p/t.md', 's')
-            self.assertTrue(any('work/p/estimate.R' in m for m in raised.exception.result['missing_fields']))
+            self.assertTrue(any('first estimate.R' in m for m in raised.exception.result['missing_fields']))
 
     def test_a_topic_folder_answers_for_its_own_runner_results(self):
         import json, tempfile
@@ -122,8 +122,13 @@ class AnalysisContractGate(unittest.TestCase):
             check.finish_analysis_contract(root, root / 'work/a/t.md', 's')  # and topic a
             with self.assertRaises(check.FinishError) as raised:
                 check.finish_analysis_contract(root, root / 'work/b/t.md', 's')
-            self.assertIn('--results', raised.exception.result['check_command'])
-            rc, out, _ = run_registry(root, 'check', '--results', str(root / 'work/b'))
+            self.assertIn(str(root / 'work/b'), raised.exception.result['check_command'])
+            self.assertTrue(any(str(root / 'work/b/registry/analyses.json') in m for m in raised.exception.result['missing_fields']))
+            (root / 'registry').mkdir()
+            (root / 'registry/analyses.json').write_text(json.dumps({'analyses': []}))  # a root contract answers for root results only
+            with self.assertRaises(check.FinishError):
+                check.finish_analysis_contract(root, root / 'work/b/t.md', 's')
+            rc, out, _ = run_registry(root / 'work/b', 'check')
             self.assertEqual(rc, 1)
             self.assertIn('r.json', out)
 

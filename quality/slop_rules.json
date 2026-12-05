@@ -310,27 +310,22 @@
       "kind": "hedge",
       "language": "ja",
       "action": "flag",
-      "delivery_only": true,
       "pattern": "しうる|こともある",
-      "advice": "「〜しうる」「〜こともある」は動詞で言い切るか，理論が予測する関係を述べる。",
-      "delivery_action": "review"
+      "advice": "「〜しうる」「〜こともある」は動詞で言い切るか，理論が予測する関係を述べる。"
     },
     {
       "id": "ja-affirmative-status",
       "kind": "disclaimer",
       "language": "ja",
       "action": "flag",
-      "delivery_only": true,
       "pattern": "(?:収監|服役|受刑)歴(?:が)?(?:ゼロ|0)(?!\\d)",
-      "advice": "「〜のない X」は状態を肯定文で述べる。例は「初めて収監された被告人」。",
-      "delivery_action": "review"
+      "advice": "「〜のない X」は状態を肯定文で述べる。例は「初めて収監された被告人」。"
     },
     {
       "id": "ja-reading-inference-phrasing",
       "kind": "significance",
       "language": "ja",
       "action": "flag",
-      "delivery_only": true,
       "pattern": "ゼロをまたぐ|ゼロと整合|帰無仮説|棄却|標準誤差(?:より|と)(?:小さい|同程度|大きい)|信頼区間(?:の下限|の上限)?(?:は|が)?(?:ほぼ)?(?:ゼロ|0)|下限はほぼ",
       "advice": "推定値と大きさを本文に書き，区間の値は図表に置く．0との位置関係・p値・有意性は本文に書かない",
       "delivery_action": "flag"
@@ -340,7 +335,6 @@
       "kind": "significance",
       "language": "en",
       "action": "flag",
-      "delivery_only": true,
       "pattern": "\\b(?:(?:cross(?:es|ed)?|span(?:s|ned)?) zero|consistent with zero|null hypothes(?:is|es)|reject(?:s|ed|ing)?(?: the null)?|(?:smaller|larger|greater|bigger) than (?:its |the )?standard errors?|(?:comparable to|the same size as) (?:its |the )?standard errors?|(?:lower|upper) (?:confidence )?(?:limit|bound)(?: is)? (?:near(?:ly)? |about )?(?:zero|0))\\b",
       "advice": "State the estimate and its magnitude in the text; put interval values in the exhibit. Leave zero containment, p-values and significance out of the text.",
       "delivery_action": "flag"
@@ -350,30 +344,24 @@
       "kind": "hedge",
       "language": "ja",
       "action": "flag",
-      "delivery_only": true,
       "pattern": "として読む|と読める|と読み取れる|みなせる",
-      "advice": "効果を直接述べる。例は「配属は武力行使率を高める」。変動の理由は，論文が示す事実を識別欄に書く。",
-      "delivery_action": "review"
+      "advice": "効果を直接述べる。例は「配属は武力行使率を高める」。変動の理由は，論文が示す事実を識別欄に書く。"
     },
     {
       "id": "en-reading-as-claim",
       "kind": "hedge",
       "language": "en",
       "action": "flag",
-      "delivery_only": true,
       "pattern": "\\b(?:(?:can|could|may|might) be (?:read|interpreted|viewed|regarded|seen|taken|considered) as|to read (?:this|these|the (?:result|estimate|effect)s?) as)\\b",
-      "advice": "State the effect directly. State the paper’s factual reason for the variation in identification.",
-      "delivery_action": "review"
+      "advice": "State the effect directly. State the paper’s factual reason for the variation in identification."
     },
     {
       "id": "ja-reading-imprecision",
       "kind": "significance",
       "language": "ja",
       "action": "flag",
-      "delivery_only": true,
       "pattern": "ゼロ(?:付近|周辺|に(?:近い|近づ(?:く|き|いて)|収束))|ばらつき(?:がも?|も)大きい|推定のばらつき|明瞭な(?:変化|効果)が見られ|ほぼ(?:変わらな|同じ|ゼロ)|ほとんど(?:変わ|差が)|ほぼ差がな",
-      "advice": "推定値と標準誤差を表に示し，文では点推定値の方向を述べる。図では描いた量を述べ，その変化が問いにどう答えるかを示す。",
-      "delivery_action": "review"
+      "advice": "推定値と標準誤差を表に示し，文では点推定値の方向を述べる。図では描いた量を述べ，その変化が問いにどう答えるかを示す。"
     },
     {
       "id": "ja-conversation-caveat",
@@ -418,17 +406,14 @@
       "kind": "significance",
       "language": "en",
       "action": "flag",
-      "delivery_only": true,
       "pattern": "\\b(?:(?:near|around|close to|in the vicinity of) (?:zero|0)|(?:estimates?|coefficients?) (?:are|were|remain(?:ed)?) (?:highly )?(?:imprecise|variable)|(?:estimates?|coefficients?) (?:vary|varied|fluctuate[sd]?) (?:widely|substantially)|(?:substantial|large|wide) (?:dispersion|variation) (?:in|across) (?:the )?(?:estimates?|coefficients?)|(?:dispersion|variation) (?:in|across) (?:the )?estimates? (?:is|was) large|no (?:clear|discernible|apparent) (?:change|effect)|(?:clear|discernible) (?:change|effect) (?:is|was) not (?:seen|observed|apparent))\\b",
-      "advice": "Give the size and direction against the comparison baseline. Name what the figure plots and how its pattern answers the question.",
-      "delivery_action": "review"
+      "advice": "Give the size and direction against the comparison baseline. Name what the figure plots and how its pattern answers the question."
     },
     {
       "id": "ja-variable-move-calque",
       "kind": "calque",
       "language": "ja",
       "action": "flag",
-      "delivery_only": true,
       "pattern": "(?:変数|数量?|金額|数値|価格|物価|賃金|所得|費用|処置|結果|帰結|確率|比率|率|スコア|指数|係数|推定(?:値|量|結果|係数)?|需要|供給|雇用|売上|利益|利潤|生産|投資|成長)(?:を|が)(?:どれほど|どれだけ|大きく|小さく|直接|相対的に|わずかに|左右に|上下に)?動か(?:す|し|さ|せ|そ)",
       "advice": "値や推定については「変える」または「変わる」を使う。"
     },
@@ -437,10 +422,8 @@
       "kind": "limitation",
       "language": "ja",
       "action": "flag",
-      "delivery_only": true,
       "pattern": "反映された部分|に限られる|の範囲で|に限った|一部に過ぎない",
-      "note": "数量が示す結果を述べる。",
-      "delivery_action": "review"
+      "note": "数量が示す結果を述べる。"
     },
     {
       "action": "flag",
@@ -448,8 +431,7 @@
       "kind": "hedge",
       "language": "en",
       "note": "State the supported finding directly; retain saved standard errors, intervals or p values.",
-      "pattern": "\\b(?:probably|perhaps|possibly|potentially|might|may[ \\t]+be|it seems|arguably)\\b",
-      "delivery_action": "review"
+      "pattern": "\\b(?:probably|perhaps|possibly|potentially|might|may[ \\t]+be|it seems|arguably)\\b"
     },
     {
       "action": "flag",
@@ -459,8 +441,7 @@
       "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
       "pattern": "\\b(?:may(?![ \\t]+(?:be\\b|\\d))|suggests?[ \\t]+that)\\b",
       "category": "tentativeness",
-      "delivery_action": "review",
-      "advice": "根拠が決める確度を保持する。機構との整合と機構の識別を区別する。"
+      "advice": "確度の語を削除し、推定値と大きさを述べる。識別した機構だけを書く。"
     },
     {
       "action": "flag",
@@ -468,8 +449,7 @@
       "kind": "hedge",
       "language": "ja",
       "note": "State the supported finding directly; retain saved standard errors, intervals or p values.",
-      "pattern": "と思われ|と推察|と推測|と解され|と見られ|とみられ",
-      "delivery_action": "review"
+      "pattern": "と思われ|と推察|と推測|と解され|と見られ|とみられ"
     },
     {
       "action": "flag",
@@ -480,8 +460,7 @@
       "pattern": "かもしれ(?:ない|ません|ず)|かも知れ(?:ない|ません)|可能性(?:も(?:ある|あります)?|がある|はある|(?=[をがは]))|考えられ(?:る|ます|ない)|思われ(?:る|ます)|だろう|でしょう|推測(?:する|される)|なり得る|し得る|望ましい|と整合(?:する|的(?:である)?)",
       "category": "tentativeness",
       "ported_from": "G1-ja-tentativeness-forms",
-      "delivery_action": "review",
-      "advice": "根拠が決める確度を保持する。機構との整合と機構の識別を区別する。"
+      "advice": "確度の語を削除し、推定値と大きさを述べる。識別した機構だけを書く。"
     },
     {
       "action": "flag",
@@ -492,7 +471,6 @@
       "pattern": "(?<![a-z0-9_])(rather than|instead of|instead(?=[ \\t]*,)|as opposed to|but rather|not(?=[ \\t]+[^.!?\\n;]{1,55}?[ \\t]*,?[ \\t]+but\\b)|(?<=,)[ \\t]+not(?=[ \\t]+[a-z]))(?![a-z0-9_])",
       "category": "corrective_contrast",
       "ported_from": "G1-en-corrective_contrast-forms",
-      "delivery_action": "review",
       "advice": "選択肢の差や反証を説明する対比は残し、同義の言い換えだけを削る。"
     },
     {
@@ -504,8 +482,7 @@
       "pattern": "異な(?:る|った|り|ります|らない|って|れば)|違(?:う|い(?:がある|を|が|は)|った|います|って)|区別(?:する|し(?:た|て|ます)?|される|できる)?|別(?:物|扱い|で(?:ある|す)|だ|々(?:に|の)|個|の(?:推定対象|政策手段))|同(?:一|じ)ではない|一致しない|切り分け(?:る|て|た)|二つに分けて考え(?:る|ます)",
       "category": "distinction",
       "ported_from": "G1-ja-distinction-forms",
-      "delivery_action": "review",
-      "advice": "比較する母集団・量・方法を特定する。異なる対象や推定量はその差を保持する。"
+      "advice": "否定・対比の述語を使わず、比べた母集団・量・方法と差の数を肯定文で述べる。"
     },
     {
       "action": "flag",
@@ -513,8 +490,7 @@
       "kind": "deferral",
       "language": "en",
       "note": "State the adopted comparison, exact specification and economic consequence directly. Keep the actual sufficient restriction in its scientific role and omit prerequisite announcements or added-premise plans.",
-      "pattern": "\\b(?:admittedly|in my opinion|would recommend|consider doing|you could try)\\b|\\bit depends(?=[ \\t]*(?:[.!?]|$))",
-      "delivery_action": "review"
+      "pattern": "\\b(?:admittedly|in my opinion|would recommend|consider doing|you could try)\\b|\\bit depends(?=[ \\t]*(?:[.!?]|$))"
     },
     {
       "action": "flag",
@@ -525,8 +501,7 @@
       "pattern": "(?<![a-z0-9_])(?:(?:assume|presume|posit|stipulate|hypothesi[sz]e)(?=[ \\t]+[a-z0-9])|suppose|assuming|given[ \\t]+that|let[ \\t]+[a-z][\\w-]{0,24}[ \\t]+(?:be|denote|equal|represent)|(?:under|on)[ \\t]+(?:the[ \\t]+)?(?:[a-z-]+[ \\t]+){0,3}assumptions?|assume[ds](?=[,. \\t]|$)|(?:illustrative|shared|identifying|maintained|scenario)[ \\t]+assumptions?|if(?=[ \\t]+[a-z]))(?![a-z0-9_])",
       "category": "assumption",
       "ported_from": "G1-en-assumption-forms",
-      "delivery_action": "review",
-      "advice": "識別条件・モデルの仮定・実現可能集合は該当する主張とともに保持する。"
+      "advice": "自明な仮定・条件への言及は削除する。その下で得た結果を数・対象・期間で述べる。"
     },
     {
       "action": "flag",
@@ -534,8 +509,7 @@
       "kind": "deferral",
       "language": "ja",
       "note": "State the adopted comparison, exact specification and economic consequence directly. Keep the actual sufficient restriction in its scientific role and omit prerequisite announcements or added-premise plans.",
-      "pattern": "個人的には|断定(?:する)?(?:の)?(?:は|を)?(?:避け|控え)|断言でき(?:ない|ません)|(?:意味|示唆)するものでは(?:ない|ありません)",
-      "delivery_action": "review"
+      "pattern": "個人的には|断定(?:する)?(?:の)?(?:は|を)?(?:避け|控え)|断言でき(?:ない|ません)|(?:意味|示唆)するものでは(?:ない|ありません)"
     },
     {
       "action": "flag",
@@ -546,8 +520,7 @@
       "pattern": "(?:分|わ|判)から(?:ない|なかった|ず)|不明(?:である|です|な|だ)?|未知|判然としない|定か(?:でない|ではない)|明らか(?:でない|ではない|になっていない)|不確か|(?:確認|判断|識別|特定|判別|確定|断定|把握)(?:が|は|を)?(?:でき(?:ない|ません|なかった)|不能|は困難|が難しい)|知られていない|見極められない",
       "category": "unknown",
       "ported_from": "G1-ja-unknown-forms",
-      "delivery_action": "review",
-      "advice": "何が観測または識別されるかを述べる。欠測や識別不能の事実を保持する。"
+      "advice": "観測し識別した事実だけを述べる。識別できない事柄を述べる文は削除する。"
     },
     {
       "action": "flag",
@@ -599,7 +572,6 @@
       "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
       "pattern": "\\b(?:as an addendum|as a postscript|as a side note)\\b",
       "category": "supplementation",
-      "delivery_action": "review",
       "advice": "追加する根拠に必要な接続語か確認する。同内容の再掲は削る。"
     },
     {
@@ -641,14 +613,13 @@
     {
       "action": "flag",
       "id": "ja-affirmative-predicate",
-      "advice": "否定が反証・比較・観測範囲に必要かを確かめ、必要な事実を保持する。",
+      "advice": "否定で述べず、成り立つ事実・数・条件を肯定文で述べる。",
       "kind": "disclaimer",
       "language": "ja",
       "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
       "pattern": "(?:では|じゃ)(?:ない|ありません|なかった)|(?:ない|なかった|なく|なければ)|ません(?:でした)?|まい|せず|(?<=[ぁ-ゖ])ず|対象外|(?<=[一-鿿])なし|不足(?:する|した)?|無効|不成立",
       "category": "negation",
-      "ported_from": "G1-ja-negation-forms",
-      "delivery_action": "review"
+      "ported_from": "G1-ja-negation-forms"
     },
     {
       "action": "flag",
@@ -659,17 +630,15 @@
       "pattern": "(?<![a-z0-9_])(?:not(?![ \\t]+only\\b)|never|neither|nor|no(?![ \\t]*\\.[ \\t]*\\d|\\d)|without|(?:ca|wo|do|does|did|is|are|was|were|has|have|had|could|should|would|must|need)n['’]t|exclude[sd]?|fails?[ \\t]+to|lacks?|lacking|insufficient|inadequate)(?![a-z0-9_])",
       "category": "negation",
       "ported_from": "G1-en-negation-forms",
-      "delivery_action": "review",
-      "advice": "否定が反証・比較・観測範囲に必要かを確かめ、必要な事実を保持する。"
+      "advice": "否定で述べず、成り立つ事実・数・条件を肯定文で述べる。"
     },
     {
-      "action": "review",
+      "action": "flag",
       "id": "ja-prerequisite-deferral",
       "kind": "deferral",
       "language": "ja",
       "note": "Consult the passage in deliverables; preserve scientific meaning and actual operations.",
-      "pattern": "左右(?:する|し|され)|(?:鍵|かぎ|カギ)を握|(?:答え|結論|判断|推奨|識別|因果解釈|解釈|評価|採否|可否|成否|妥当性)[^。．！？\\n]{0,35}(?:次第|依存|規定され|決まる|決まり|決定づけ|変わる|変わり)|(?:仮定|前提|条件|制約)[^。．！？\\n]{0,24}(?:追加|付加|上乗せ|加え|補う|補っ|増や|導入)|(?:追加|付加|上乗せ|導入|加え)[^。．！？\\n]{0,18}(?:仮定|前提|条件|制約)|必要|不可欠|必須|要する|要し|要る|要り|欠かせ|要求され|求められ",
-      "delivery_action": "review"
+      "pattern": "左右(?:する|し|され)|(?:鍵|かぎ|カギ)を握|(?:答え|結論|判断|推奨|識別|因果解釈|解釈|評価|採否|可否|成否|妥当性)[^。．！？\\n]{0,35}(?:次第|依存|規定され|決まる|決まり|決定づけ|変わる|変わり)|(?:仮定|前提|条件|制約)[^。．！？\\n]{0,24}(?:追加|付加|上乗せ|加え|補う|補っ|増や|導入)|(?:追加|付加|上乗せ|導入|加え)[^。．！？\\n]{0,18}(?:仮定|前提|条件|制約)|必要|不可欠|必須|要する|要し|要る|要り|欠かせ|要求され|求められ"
     },
     {
       "action": "review",
@@ -677,8 +646,7 @@
       "kind": "deferral",
       "language": "en",
       "note": "Consult the passage in deliverables; preserve scientific meaning and actual operations.",
-      "pattern": "\\b(?:requires?|required|needs?|needed|necessary|essential|indispensable|prerequisites?|necessitat(?:e|es|ed))\\b|\\b(?:add(?:s|ed|ing)?|additional|extra|further)\\b[^.!?\\n]{0,40}\\b(?:assumptions?|premises?|conditions?|restrictions?)\\b|\\b(?:answer|conclusion|identification|interpretation|recommendation|verdict)\\b[^.!?\\n]{0,40}\\b(?:depends?|hinges?|is determined|are determined)\\b",
-      "delivery_action": "review"
+      "pattern": "\\b(?:requires?|required|needs?|needed|necessary|essential|indispensable|prerequisites?|necessitat(?:e|es|ed))\\b|\\b(?:add(?:s|ed|ing)?|additional|extra|further)\\b[^.!?\\n]{0,40}\\b(?:assumptions?|premises?|conditions?|restrictions?)\\b|\\b(?:answer|conclusion|identification|interpretation|recommendation|verdict)\\b[^.!?\\n]{0,40}\\b(?:depends?|hinges?|is determined|are determined)\\b"
     },
     {
       "action": "flag",
@@ -686,8 +654,7 @@
       "kind": "redundancy",
       "language": "ja",
       "note": "Give the actual saved value or requested comparison. Keep routine reporting and computation arrangements in the worksheet.",
-      "pattern": "(?:信頼区間|区間|標準誤差|p\\s*値|推定値)[^。．！？\\n]{0,55}(?:(?:報告|併記|提示|計算|算出)し|示し|添え|付け)(?:ます|ましょう)(?=[。．！？\\n]|$)|(?:信頼区間|区間|標準誤差|p\\s*値|推定値)[^。．！？\\n]{0,55}(?:(?:報告|併記|提示|計算|算出)する|示す|添える|付ける)予定",
-      "delivery_action": "review"
+      "pattern": "(?:信頼区間|区間|標準誤差|p\\s*値|推定値)[^。．！？\\n]{0,55}(?:(?:報告|併記|提示|計算|算出)し|示し|添え|付け)(?:ます|ましょう)(?=[。．！？\\n]|$)|(?:信頼区間|区間|標準誤差|p\\s*値|推定値)[^。．！？\\n]{0,55}(?:(?:報告|併記|提示|計算|算出)する|示す|添える|付ける)予定"
     },
     {
       "action": "review",
@@ -703,8 +670,7 @@
       "kind": "redundancy",
       "language": "en",
       "note": "Give the actual saved value or requested comparison. Keep routine reporting and computation arrangements in the worksheet.",
-      "pattern": "\\b(?:will|shall|should|must)\\s+(?:report|present|show|provide|compute|calculate|include|add)\\b[^.!?\\n]{0,60}\\b(?:confidence intervals?|standard errors?|p[- ]values?|estimates?)\\b|\\b(?:confidence intervals?|standard errors?|p[- ]values?|estimates?)\\b[^.!?\\n]{0,60}\\b(?:will be|shall be|should be|must be|are to be) (?:reported|presented|shown|provided|computed|calculated|included|added)\\b",
-      "delivery_action": "review"
+      "pattern": "\\b(?:will|shall|should|must)\\s+(?:report|present|show|provide|compute|calculate|include|add)\\b[^.!?\\n]{0,60}\\b(?:confidence intervals?|standard errors?|p[- ]values?|estimates?)\\b|\\b(?:confidence intervals?|standard errors?|p[- ]values?|estimates?)\\b[^.!?\\n]{0,60}\\b(?:will be|shall be|should be|must be|are to be) (?:reported|presented|shown|provided|computed|calculated|included|added)\\b"
     },
     {
       "action": "review",
@@ -781,12 +747,11 @@
     {
       "action": "review",
       "id": "ja-separate-classification",
-      "advice": "根拠・数量・対象・帰属・条件を保持し、読者の判断に要る関係を具体的に述べる。",
+      "advice": "「別」「分けて」の区分の語を使わず、対象と関係を具体的に述べる。",
       "kind": "disclaimer",
       "language": "ja",
       "note": "Consult the passage in deliverables; preserve scientific meaning and actual operations.",
-      "pattern": "別の|別と|別物|別個|別枠|別々|別途|別扱|別建て|(?<![一-龯ァ-ヺ])別に|切り分け|切分け|区分け|(?:切り|切)離(?:す|し|さ)|独立(?:した|の)(?:対象|問題|論点|推定対象|扱い)",
-      "delivery_action": "review"
+      "pattern": "別の|別と|別物|別個|別枠|別々|別途|別扱|別建て|(?<![一-龯ァ-ヺ])別に|切り分け|切分け|区分け|(?:切り|切)離(?:す|し|さ)|独立(?:した|の)(?:対象|問題|論点|推定対象|扱い)"
     },
     {
       "action": "review",
@@ -794,8 +759,7 @@
       "kind": "disclaimer",
       "language": "en",
       "note": "Consult the passage in deliverables; preserve scientific meaning and actual operations.",
-      "pattern": "\\b(?:different|distinct|separat(?:e|es|ed|ing|ely|ion)|another|other|stand[- ]alone)\\b",
-      "delivery_action": "review"
+      "pattern": "\\b(?:different|distinct|separat(?:e|es|ed|ing|ely|ion)|another|other|stand[- ]alone)\\b"
     },
     {
       "action": "flag",
@@ -929,7 +893,7 @@
       "pattern": "(?:推定|識別)[^。．！？\\n]{0,20}担(?:う|い|っ|わ|え|お)"
     },
     {
-      "action": "review",
+      "action": "flag",
       "id": "ja-identification-dispute",
       "kind": "deferral",
       "language": "ja",
@@ -942,8 +906,7 @@
       "kind": "filler",
       "language": "ja",
       "note": "Consult the passage in deliverables; preserve scientific meaning and actual operations.",
-      "pattern": "置(?:く|き|か|け|こ|い)",
-      "delivery_action": "review"
+      "pattern": "置(?:く|き|か|け|こ|い)"
     },
     {
       "action": "review",
@@ -951,8 +914,7 @@
       "kind": "filler",
       "language": "ja",
       "note": "Consult the passage in deliverables; preserve scientific meaning and actual operations.",
-      "pattern": "入(?:る|り|ら|れ|ろ|っ)",
-      "delivery_action": "review"
+      "pattern": "入(?:る|り|ら|れ|ろ|っ)"
     },
     {
       "action": "review",
@@ -970,8 +932,7 @@
       "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
       "pattern": "(?:明記|明示|記載|明言)(?:する|しておく|し(?:た|て|ます)?|される|すべき)?|盛り込(?:む|んだ|んで)|組み入れ(?:る|て|た)|取り入れ(?:る|て|た)|[をに]入れ(?:る|て|た|ます)|含(?:む|め(?:る|て|た|ます|ない|ません|られる)|ま(?:ない|れる|れた))|[旨点結果]に触れ(?:る|て|た)|書き添え(?:る|て|た)|付け加え(?:る|て|た)",
       "category": "propositional_inclusion",
-      "ported_from": "G1-ja-propositional_inclusion-forms",
-      "delivery_action": "review"
+      "ported_from": "G1-ja-propositional_inclusion-forms"
     },
     {
       "action": "review",
@@ -995,8 +956,7 @@
       "kind": "deferral",
       "language": "ja",
       "note": "State the adopted comparison, exact specification and economic consequence directly. Keep the actual sufficient restriction in its scientific role and omit prerequisite announcements or added-premise plans.",
-      "pattern": "今後の(?:課題|検討|研究)|さらなる検討|別途検討|(?:次回|後日)[、，]?(?:改めて)?(?:検討|分析|推定|確認|計算|判断|回答)(?:する|します)|読者に(?:委ね|任せ)|断定(?:は)?でき(?:ない|ません)|とは限(?:らない|りません)|示唆にとどま",
-      "delivery_action": "review"
+      "pattern": "今後の(?:課題|検討|研究)|さらなる検討|別途検討|(?:次回|後日)[、，]?(?:改めて)?(?:検討|分析|推定|確認|計算|判断|回答)(?:する|します)|読者に(?:委ね|任せ)|断定(?:は)?でき(?:ない|ません)|とは限(?:らない|りません)|示唆にとどま"
     },
     {
       "action": "flag",
@@ -1006,8 +966,7 @@
       "note": "Keep ordinary grammar and technical usage. Review the passage in context when requested.",
       "pattern": "限定的|限界が(?:ある|あります)|適用範囲が限られ(?:る|た)",
       "category": "limitation",
-      "delivery_action": "review",
-      "advice": "標本・期間・対象を定める限定は保持し、不要な免責と区別する。"
+      "advice": "限定・免責の語を削除する。標本・期間・対象は名前と数で定める。"
     },
     {
       "action": "flag",
@@ -1015,8 +974,7 @@
       "kind": "deferral",
       "language": "en",
       "note": "State the adopted comparison, exact specification and economic consequence directly. Keep the actual sufficient restriction in its scientific role and omit prerequisite announcements or added-premise plans.",
-      "pattern": "\\b(?:further research|future work|beyond the scope|should be noted|with caution|tentatively|to some extent|in some cases|more or less(?![ \\t]+than\\b)|seemingly|(?:it|this) appears? to|left to the reader|the reader can (?:check|verify) for themselves)\\b",
-      "delivery_action": "review"
+      "pattern": "\\b(?:further research|future work|beyond the scope|should be noted|with caution|tentatively|to some extent|in some cases|more or less(?![ \\t]+than\\b)|seemingly|(?:it|this) appears? to|left to the reader|the reader can (?:check|verify) for themselves)\\b"
     },
     {
       "action": "flag",
@@ -1027,8 +985,7 @@
       "pattern": "(?<![a-z0-9_])(?:tentative(?:ly)?|preliminar(?:y|ily)|provisional(?:ly)?|interim[ \\t]+(?:results?|estimates?|conclusions?|findings?|figures?)|at[ \\t]+(?:this|the present)[ \\t]+(?:stage|point|time)|for[ \\t]+(?:the[ \\t]+time[ \\t]+being|now)|as[ \\t]+things[ \\t]+stand|subject[ \\t]+to[ \\t]+revision|pending[ \\t]+final[ \\t]+(?:review|approval|results?))(?![a-z0-9_])",
       "category": "provisional",
       "ported_from": "p4-en-provisional",
-      "delivery_action": "review",
-      "advice": "資料の公表時点・推定値の状態を保持し、内容のない保留と区別する。"
+      "advice": "保留・先送りの語を削除し、いま確定している数と日付を述べる。"
     },
     {
       "action": "flag",
@@ -1052,11 +1009,10 @@
       "kind": "deferral",
       "language": "any",
       "note": "Select the case the question names, compute the signed magnitude from a known parameter (cost share times the wage increase for price; an employment elasticity for jobs), and state it as one number or range with its sign.",
-      "pattern": "\\bcould go either way\\b|どちらが強いか(?:は)?(?:不明|分からな|わからな)",
-      "delivery_action": "review"
+      "pattern": "\\bcould go either way\\b|どちらが強いか(?:は)?(?:不明|分からな|わからな)"
     },
     {
-      "action": "review",
+      "action": "flag",
       "id": "unresolved-direction-review",
       "kind": "deferral",
       "language": "any",
@@ -1101,8 +1057,7 @@
       "kind": "ai-vocabulary",
       "language": "en",
       "note": "State the underlying claim or action directly.",
-      "pattern": "\\bin conclusion\\b",
-      "delivery_action": "review"
+      "pattern": "\\bin conclusion\\b"
     },
     {
       "action": "flag",
@@ -1110,8 +1065,7 @@
       "kind": "ai-vocabulary",
       "language": "en",
       "note": "State the underlying claim or action directly.",
-      "pattern": "\\boverall[ \\t]*,",
-      "delivery_action": "review"
+      "pattern": "\\boverall[ \\t]*,"
     },
     {
       "action": "flag",
@@ -1119,8 +1073,7 @@
       "kind": "ai-vocabulary",
       "language": "en",
       "note": "State the underlying claim or action directly.",
-      "pattern": "\\bnotably\\b",
-      "delivery_action": "review"
+      "pattern": "\\bnotably\\b"
     },
     {
       "action": "flag",
@@ -1168,8 +1121,7 @@
       "kind": "ai-vocabulary",
       "language": "en",
       "note": "State the underlying claim or action directly.",
-      "pattern": "\\bin summary\\b",
-      "delivery_action": "review"
+      "pattern": "\\bin summary\\b"
     },
     {
       "action": "flag",
@@ -1177,8 +1129,7 @@
       "kind": "hedge",
       "language": "ja",
       "note": "主張とその対象を具体的に述べる。",
-      "pattern": "可能性があ|と考えられ|かもしれな|おそらく|一般に|必ずしも|あくまで|一概に|場合によ|ケースによ|(?:考え(?:る|られる)|思う|みなす|見なす|推測する|判断する)(?:だけの)?(?:理由|根拠)(?:が|は|も)?\\s*(?:ある|あり|あった|あろう|有る)",
-      "delivery_action": "review"
+      "pattern": "可能性があ|と考えられ|かもしれな|おそらく|一般に|必ずしも|あくまで|一概に|場合によ|ケースによ|(?:考え(?:る|られる)|思う|みなす|見なす|推測する|判断する)(?:だけの)?(?:理由|根拠)(?:が|は|も)?\\s*(?:ある|あり|あった|あろう|有る)"
     },
     {
       "action": "flag",
@@ -1197,9 +1148,8 @@
       "note": "主張とその対象を具体的に述べる。",
       "pattern": "と言えるでしょう",
       "academic_context": "hedge",
-      "advice": "根拠が決める確度を保持する。機構との整合と機構の識別を区別する。",
-      "category": "tentativeness",
-      "delivery_action": "review"
+      "advice": "確度の語を削除し、推定値と大きさを述べる。識別した機構だけを書く。",
+      "category": "tentativeness"
     },
     {
       "action": "flag",
@@ -1218,7 +1168,7 @@
       "pattern": "総じて|いずれにせよ"
     },
     {
-      "action": "review",
+      "action": "flag",
       "id": "ja-general-transition-review",
       "kind": "filler",
       "language": "ja",
@@ -1231,8 +1181,7 @@
       "kind": "hedge",
       "language": "ja",
       "note": "理論が予測する符号とその機序を述べる。",
-      "pattern": "(?:増え|減り|上がり|下がり|高まり|低下し|生じ|変わり|起こり|起き)(?:うる|得る)(?=[。．、，！？）)\\s]|$)",
-      "delivery_action": "review"
+      "pattern": "(?:増え|減り|上がり|下がり|高まり|低下し|生じ|変わり|起こり|起き)(?:うる|得る)(?=[。．、，！？）)\\s]|$)"
     },
     {
       "action": "flag",
@@ -1243,7 +1192,7 @@
       "pattern": "(?:という)?共通の枠組みで説明できる"
     },
     {
-      "action": "review",
+      "action": "flag",
       "id": "ja-vague-mechanism-frame-review",
       "kind": "filler",
       "language": "ja",
@@ -1251,7 +1200,7 @@
       "pattern": "この組み合わせによって(?=[、，])|との組み合わせから導(?:く|いた|いている)"
     },
     {
-      "action": "review",
+      "action": "flag",
       "id": "ja-vague-evaluation-stake",
       "kind": "filler",
       "language": "ja",
@@ -1264,8 +1213,7 @@
       "kind": "deferral",
       "language": "ja",
       "note": "推定対象の集団を述べ，集団間の差は推定値で示す。",
-      "pattern": "(?:他の|異なる)[^。．！？\\n]{0,45}(?:集団|地域|制度|時期)では(?:反応|効果|結果)も変わる(?=[。．！？]|$)",
-      "delivery_action": "review"
+      "pattern": "(?:他の|異なる)[^。．！？\\n]{0,45}(?:集団|地域|制度|時期)では(?:反応|効果|結果)も変わる(?=[。．！？]|$)"
     },
     {
       "action": "flag",
@@ -1276,7 +1224,7 @@
       "pattern": "について見ていきましょう"
     },
     {
-      "action": "review",
+      "action": "flag",
       "id": "ja-preview-review",
       "kind": "filler",
       "language": "ja",
@@ -1306,8 +1254,7 @@
       "kind": "filler",
       "language": "en",
       "note": "Drop the opening transition before a complete clause.",
-      "pattern": "(?m)(?:(?<=^)|(?<=[.!?] ))(?:in conclusion|in summary|notably)[ \\t]*,[ \\t]*(?=(?-i:[A-Z])|(?:a|an|the|this|that|these|those|we|you|it|they|he|she|there)\\b)",
-      "delivery_action": "review"
+      "pattern": "(?m)(?:(?<=^)|(?<=[.!?] ))(?:in conclusion|in summary|notably)[ \\t]*,[ \\t]*(?=(?-i:[A-Z])|(?:a|an|the|this|that|these|those|we|you|it|they|he|she|there)\\b)"
     },
     {
       "action": "delete",
@@ -1396,8 +1343,7 @@
       "kind": "hedge",
       "language": "ja",
       "note": "数値と結論をそのまま言い切る。",
-      "pattern": "が目安|目安とな|と見積もれ|と見込まれ|とは言え(?:る|ます)|ではないか|傾向が(?:ある|あります|見られ)",
-      "delivery_action": "review"
+      "pattern": "が目安|目安とな|と見積もれ|と見込まれ|とは言え(?:る|ます)|ではないか|傾向が(?:ある|あります|見られ)"
     },
     {
       "action": "replace",
@@ -1406,8 +1352,7 @@
       "language": "ja",
       "note": "「が目安です」を言い切りにする。",
       "pattern": "が目安です",
-      "replacement": "です",
-      "delivery_action": "review"
+      "replacement": "です"
     },
     {
       "action": "flag",
@@ -1421,13 +1366,12 @@
       "category": "ai_slop"
     },
     {
-      "action": "review",
+      "action": "flag",
       "id": "ja-concession-review",
       "kind": "concession",
       "language": "ja",
       "note": "Consult the passage in deliverables; preserve scientific meaning and actual operations.",
-      "pattern": "一方[、，,]|一方で",
-      "delivery_action": "review"
+      "pattern": "一方[、，,]|一方で"
     },
     {
       "action": "flag",
@@ -1456,8 +1400,7 @@
         "interchangeable"
       ],
       "note": "7 AI sentences in 5/28 AI documents; 7 human sentences in 6/817 human documents; 5 AI topics; precision 0.979; slopmine",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-en-05b9ef2adf",
@@ -1471,8 +1414,7 @@
         "raise"
       ],
       "note": "3 AI sentences in 3/28 AI documents; 0 human sentences in 0/817 human documents; 3 AI topics; precision 1.000; slopmine; human pair placements 0/3.54 expected",
-      "category": "impossibility",
-      "delivery_action": "review"
+      "category": "impossibility"
     },
     {
       "id": "gen-en-07cd4748d0",
@@ -1501,8 +1443,7 @@
         "@a"
       ],
       "note": "15 AI sentences in 10/28 AI documents; 19 human sentences in 13/817 human documents; 9 AI topics; precision 0.973; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-en-1b0a5139ed",
@@ -1516,8 +1457,7 @@
         "alone"
       ],
       "note": "6 AI sentences in 5/28 AI documents; 0 human sentences in 0/817 human documents; 5 AI topics; precision 1.000; slopmine; human pair placements 0/1.19 expected",
-      "category": "limitation",
-      "delivery_action": "review"
+      "category": "limitation"
     },
     {
       "id": "gen-en-1b431e2e0d",
@@ -1536,8 +1476,7 @@
         ]
       ],
       "note": "17 AI sentences in 6/28 AI documents; 30 human sentences in 27/817 human documents; 5 AI topics; precision 0.963; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-en-2096977e38",
@@ -1556,8 +1495,7 @@
         ]
       ],
       "note": "3 AI sentences in 3/28 AI documents; 2 human sentences in 2/817 human documents; 3 AI topics; precision 0.986; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-en-23b5a03991",
@@ -1572,8 +1510,7 @@
         "in"
       ],
       "note": "5 AI sentences in 3/28 AI documents; 13 human sentences in 12/817 human documents; 3 AI topics; precision 0.947; slopmine",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-en-2601db38f3",
@@ -1587,8 +1524,7 @@
         "distinguish"
       ],
       "note": "11 AI sentences in 3/28 AI documents; 2 human sentences in 2/817 human documents; 3 AI topics; precision 0.996; slopmine; human pair placements 2/14.00 expected",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-en-29cad23770",
@@ -1602,8 +1538,7 @@
         "assumptions"
       ],
       "note": "4 AI sentences in 3/28 AI documents; 0 human sentences in 0/817 human documents; 3 AI topics; precision 1.000; slopmine",
-      "category": "assumption",
-      "delivery_action": "review"
+      "category": "assumption"
     },
     {
       "id": "gen-en-2b711260b6",
@@ -1622,8 +1557,7 @@
         ]
       ],
       "note": "7 AI sentences in 4/28 AI documents; 16 human sentences in 14/817 human documents; 4 AI topics; precision 0.953; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-en-33a9932306",
@@ -1642,8 +1576,7 @@
         ]
       ],
       "note": "5 AI sentences in 5/28 AI documents; 40 human sentences in 36/817 human documents; 5 AI topics; precision 0.852; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-en-3bb2178261",
@@ -1657,8 +1590,7 @@
         "differ"
       ],
       "note": "3 AI sentences in 3/28 AI documents; 2 human sentences in 2/817 human documents; 3 AI topics; precision 0.986; slopmine; human pair placements 2/6.22 expected",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-en-3c591b5bd3",
@@ -1672,8 +1604,7 @@
         "alone"
       ],
       "note": "4 AI sentences in 3/28 AI documents; 0 human sentences in 0/817 human documents; 3 AI topics; precision 1.000; slopmine; human pair placements 0/1.21 expected",
-      "category": "limitation",
-      "delivery_action": "review"
+      "category": "limitation"
     },
     {
       "id": "gen-en-3c6b423d2d",
@@ -1692,8 +1623,7 @@
         ]
       ],
       "note": "9 AI sentences in 5/28 AI documents; 50 human sentences in 48/817 human documents; 4 AI topics; precision 0.892; slopmine",
-      "category": "corrective_contrast",
-      "delivery_action": "review"
+      "category": "corrective_contrast"
     },
     {
       "id": "gen-en-4170454514",
@@ -1707,8 +1637,7 @@
         "across"
       ],
       "note": "61 AI sentences in 3/28 AI documents; 64 human sentences in 48/817 human documents; 3 AI topics; precision 0.978; slopmine",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-en-4ad68d5b33",
@@ -1722,8 +1651,7 @@
         "population"
       ],
       "note": "5 AI sentences in 3/28 AI documents; 1 human sentences in 1/817 human documents; 3 AI topics; precision 0.996; slopmine; human pair placements 1/9.89 expected",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-en-4c09883b22",
@@ -1741,8 +1669,7 @@
         ]
       ],
       "note": "13 AI sentences in 9/28 AI documents; 52 human sentences in 42/817 human documents; 5 AI topics; precision 0.920; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-en-4db723cc5f",
@@ -1756,8 +1683,7 @@
         "a"
       ],
       "note": "6 AI sentences in 4/28 AI documents; 12 human sentences in 12/817 human documents; 4 AI topics; precision 0.958; slopmine",
-      "category": "assumption",
-      "delivery_action": "review"
+      "category": "assumption"
     },
     {
       "id": "gen-en-4df8c76e07",
@@ -1775,8 +1701,7 @@
         ]
       ],
       "note": "11 AI sentences in 8/28 AI documents; 40 human sentences in 35/817 human documents; 6 AI topics; precision 0.927; slopmine",
-      "category": "limitation",
-      "delivery_action": "review"
+      "category": "limitation"
     },
     {
       "id": "gen-en-50e047e9c1",
@@ -1808,8 +1733,7 @@
         ]
       ],
       "note": "8 AI sentences in 5/28 AI documents; 3 human sentences in 3/817 human documents; 4 AI topics; precision 0.992; slopmine",
-      "category": "limitation",
-      "delivery_action": "review"
+      "category": "limitation"
     },
     {
       "id": "gen-en-5534b567f0",
@@ -1824,8 +1748,7 @@
         "@a"
       ],
       "note": "13 AI sentences in 8/28 AI documents; 1 human sentences in 1/817 human documents; 7 AI topics; precision 0.998; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-en-5681ccac42",
@@ -1839,8 +1762,7 @@
         "differ"
       ],
       "note": "6 AI sentences in 3/28 AI documents; 1 human sentences in 1/817 human documents; 3 AI topics; precision 0.996; slopmine; human pair placements 1/2.09 expected",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-en-5758de756a",
@@ -1855,8 +1777,7 @@
         "not"
       ],
       "note": "5 AI sentences in 4/28 AI documents; 7 human sentences in 7/817 human documents; 4 AI topics; precision 0.971; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-en-578a667127",
@@ -1870,8 +1791,7 @@
         "distinguish"
       ],
       "note": "9 AI sentences in 3/28 AI documents; 2 human sentences in 2/817 human documents; 3 AI topics; precision 0.995; slopmine; human pair placements 3/6.07 expected",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-en-62fb86b453",
@@ -1885,8 +1805,7 @@
         "capture"
       ],
       "note": "5 AI sentences in 3/28 AI documents; 1 human sentences in 1/817 human documents; 3 AI topics; precision 0.996; slopmine",
-      "category": "impossibility",
-      "delivery_action": "review"
+      "category": "impossibility"
     },
     {
       "id": "gen-en-6d96c1d78a",
@@ -1905,8 +1824,7 @@
         ]
       ],
       "note": "27 AI sentences in 11/28 AI documents; 51 human sentences in 44/817 human documents; 10 AI topics; precision 0.961; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-en-6eb2f60892",
@@ -1920,8 +1838,7 @@
         "the"
       ],
       "note": "31 AI sentences in 5/28 AI documents; 28 human sentences in 24/817 human documents; 4 AI topics; precision 0.981; slopmine",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-en-718aaeff39",
@@ -1940,8 +1857,7 @@
         ]
       ],
       "note": "9 AI sentences in 6/28 AI documents; 70 human sentences in 64/817 human documents; 6 AI topics; precision 0.856; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-en-76583c708a",
@@ -1956,8 +1872,7 @@
         "@n"
       ],
       "note": "4 AI sentences in 4/28 AI documents; 2 human sentences in 2/817 human documents; 4 AI topics; precision 0.989; slopmine",
-      "category": "assumption",
-      "delivery_action": "review"
+      "category": "assumption"
     },
     {
       "id": "gen-en-8204090977",
@@ -1977,8 +1892,7 @@
         ]
       ],
       "note": "7 AI sentences in 5/28 AI documents; 27 human sentences in 25/817 human documents; 4 AI topics; precision 0.923; slopmine",
-      "category": "corrective_contrast",
-      "delivery_action": "review"
+      "category": "corrective_contrast"
     },
     {
       "id": "gen-en-83fa99dadb",
@@ -1998,8 +1912,7 @@
         ]
       ],
       "note": "17 AI sentences in 8/28 AI documents; 8 human sentences in 8/817 human documents; 8 AI topics; precision 0.990; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-en-9610d50ee9",
@@ -2018,8 +1931,7 @@
         ]
       ],
       "note": "14 AI sentences in 6/28 AI documents; 41 human sentences in 36/817 human documents; 6 AI topics; precision 0.940; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-en-98758db9a3",
@@ -2034,8 +1946,7 @@
         "respond"
       ],
       "note": "4 AI sentences in 3/28 AI documents; 2 human sentences in 2/817 human documents; 3 AI topics; precision 0.989; slopmine",
-      "category": "tentativeness",
-      "delivery_action": "review"
+      "category": "tentativeness"
     },
     {
       "id": "gen-en-98b0080682",
@@ -2049,8 +1960,7 @@
         "a"
       ],
       "note": "9 AI sentences in 4/28 AI documents; 0 human sentences in 0/817 human documents; 4 AI topics; precision 1.000; slopmine",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-en-9da4d7e84a",
@@ -2065,8 +1975,7 @@
         "not"
       ],
       "note": "10 AI sentences in 5/28 AI documents; 15 human sentences in 15/817 human documents; 5 AI topics; precision 0.968; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-en-9fac8ad832",
@@ -2081,8 +1990,7 @@
         "@a"
       ],
       "note": "5 AI sentences in 3/28 AI documents; 16 human sentences in 15/817 human documents; 3 AI topics; precision 0.935; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-en-a290e8be0d",
@@ -2097,8 +2005,7 @@
         "cannot"
       ],
       "note": "6 AI sentences in 3/28 AI documents; 7 human sentences in 7/817 human documents; 3 AI topics; precision 0.975; slopmine",
-      "category": "impossibility",
-      "delivery_action": "review"
+      "category": "impossibility"
     },
     {
       "id": "gen-en-a6243b52f9",
@@ -2113,8 +2020,7 @@
         "not"
       ],
       "note": "11 AI sentences in 4/28 AI documents; 6 human sentences in 4/817 human documents; 3 AI topics; precision 0.988; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-en-ad4d4bfb41",
@@ -2128,8 +2034,7 @@
         "distinguish"
       ],
       "note": "20 AI sentences in 4/28 AI documents; 2 human sentences in 2/817 human documents; 4 AI topics; precision 0.998; slopmine",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-en-ae7dabac04",
@@ -2148,8 +2053,7 @@
         ]
       ],
       "note": "5 AI sentences in 3/28 AI documents; 21 human sentences in 19/817 human documents; 3 AI topics; precision 0.916; slopmine",
-      "category": "tentativeness",
-      "delivery_action": "review"
+      "category": "tentativeness"
     },
     {
       "id": "gen-en-b75726a3c0",
@@ -2168,8 +2072,7 @@
         ]
       ],
       "note": "16 AI sentences in 4/28 AI documents; 36 human sentences in 30/817 human documents; 4 AI topics; precision 0.953; slopmine",
-      "category": "tentativeness",
-      "delivery_action": "review"
+      "category": "tentativeness"
     },
     {
       "id": "gen-en-b8ebff8960",
@@ -2183,8 +2086,7 @@
         "simply"
       ],
       "note": "4 AI sentences in 4/28 AI documents; 9 human sentences in 7/817 human documents; 4 AI topics; precision 0.953; slopmine",
-      "category": "impossibility",
-      "delivery_action": "review"
+      "category": "impossibility"
     },
     {
       "id": "gen-en-cadc8cb7e3",
@@ -2203,8 +2105,7 @@
         ]
       ],
       "note": "10 AI sentences in 4/28 AI documents; 51 human sentences in 44/817 human documents; 4 AI topics; precision 0.900; slopmine",
-      "category": "tentativeness",
-      "delivery_action": "review"
+      "category": "tentativeness"
     },
     {
       "id": "gen-en-cb21c0fe61",
@@ -2218,8 +2119,7 @@
         "denote"
       ],
       "note": "3 AI sentences in 3/28 AI documents; 0 human sentences in 0/817 human documents; 3 AI topics; precision 1.000; slopmine",
-      "category": "assumption",
-      "delivery_action": "review"
+      "category": "assumption"
     },
     {
       "id": "gen-en-d3fd04a20c",
@@ -2252,8 +2152,7 @@
         ]
       ],
       "note": "15 AI sentences in 9/28 AI documents; 15 human sentences in 12/817 human documents; 8 AI topics; precision 0.979; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-en-e0006c4bef",
@@ -2267,8 +2166,7 @@
         "capacity"
       ],
       "note": "3 AI sentences in 3/28 AI documents; 1 human sentences in 1/817 human documents; 3 AI topics; precision 0.993; slopmine; human pair placements 1/3.02 expected",
-      "category": "impossibility",
-      "delivery_action": "review"
+      "category": "impossibility"
     },
     {
       "id": "gen-en-e1fc7cfcd1",
@@ -2282,8 +2180,7 @@
         "assumption"
       ],
       "note": "3 AI sentences in 3/28 AI documents; 0 human sentences in 0/817 human documents; 3 AI topics; precision 1.000; slopmine; human pair placements 0/1.04 expected",
-      "category": "assumption",
-      "delivery_action": "review"
+      "category": "assumption"
     },
     {
       "id": "gen-en-e8a8aed57e",
@@ -2297,8 +2194,7 @@
         "differently"
       ],
       "note": "7 AI sentences in 3/28 AI documents; 30 human sentences in 24/817 human documents; 3 AI topics; precision 0.915; slopmine",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-en-eb9f06739f",
@@ -2317,8 +2213,7 @@
         ]
       ],
       "note": "12 AI sentences in 4/28 AI documents; 23 human sentences in 20/817 human documents; 4 AI topics; precision 0.960; slopmine",
-      "category": "tentativeness",
-      "delivery_action": "review"
+      "category": "tentativeness"
     },
     {
       "id": "gen-en-f6087d9546",
@@ -2333,8 +2228,7 @@
         "whether"
       ],
       "note": "12 AI sentences in 3/28 AI documents; 18 human sentences in 17/817 human documents; 3 AI topics; precision 0.968; slopmine",
-      "category": "reservation",
-      "delivery_action": "review"
+      "category": "reservation"
     },
     {
       "id": "gen-ja-002602af25",
@@ -2355,8 +2249,7 @@
         ]
       ],
       "note": "21 AI sentences in 5/21 AI documents; 1 human sentences in 1/151 human documents; 4 AI topics; precision 0.995; slopmine",
-      "category": "limitation",
-      "delivery_action": "review"
+      "category": "limitation"
     },
     {
       "id": "gen-ja-03ac62ec14",
@@ -2376,8 +2269,7 @@
         ]
       ],
       "note": "34 AI sentences in 6/21 AI documents; 13 human sentences in 10/151 human documents; 5 AI topics; precision 0.959; slopmine",
-      "category": "limitation",
-      "delivery_action": "review"
+      "category": "limitation"
     },
     {
       "id": "gen-ja-079e65a2dd",
@@ -2397,8 +2289,7 @@
         ]
       ],
       "note": "25 AI sentences in 6/21 AI documents; 12 human sentences in 11/151 human documents; 5 AI topics; precision 0.949; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-0f05dbefee",
@@ -2418,8 +2309,7 @@
         ]
       ],
       "note": "10 AI sentences in 5/21 AI documents; 7 human sentences in 6/151 human documents; 5 AI topics; precision 0.927; slopmine",
-      "category": "limitation",
-      "delivery_action": "review"
+      "category": "limitation"
     },
     {
       "id": "gen-ja-10c05f5eb2",
@@ -2439,8 +2329,7 @@
         ]
       ],
       "note": "8 AI sentences in 3/21 AI documents; 1 human sentences in 1/151 human documents; 3 AI topics; precision 0.986; slopmine",
-      "category": "limitation",
-      "delivery_action": "review"
+      "category": "limitation"
     },
     {
       "id": "gen-ja-1388b1f1ff",
@@ -2454,8 +2343,7 @@
         "が"
       ],
       "note": "12 AI sentences in 5/21 AI documents; 11 human sentences in 9/151 human documents; 5 AI topics; precision 0.907; slopmine",
-      "category": "tentativeness",
-      "delivery_action": "review"
+      "category": "tentativeness"
     },
     {
       "id": "gen-ja-177476c623",
@@ -2475,8 +2363,7 @@
         ]
       ],
       "note": "31 AI sentences in 10/21 AI documents; 12 human sentences in 10/151 human documents; 7 AI topics; precision 0.958; slopmine",
-      "category": "corrective_contrast",
-      "delivery_action": "review"
+      "category": "corrective_contrast"
     },
     {
       "id": "gen-ja-1b5d9e7043",
@@ -2492,8 +2379,7 @@
         "こと"
       ],
       "note": "7 AI sentences in 3/21 AI documents; 0 human sentences in 0/151 human documents; 3 AI topics; precision 1.000; slopmine",
-      "category": "assumption",
-      "delivery_action": "review"
+      "category": "assumption"
     },
     {
       "id": "gen-ja-1d91a05120",
@@ -2513,8 +2399,7 @@
         ]
       ],
       "note": "15 AI sentences in 7/21 AI documents; 10 human sentences in 8/151 human documents; 7 AI topics; precision 0.931; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-1f6d058d37",
@@ -2528,8 +2413,7 @@
         "ない"
       ],
       "note": "6 AI sentences in 6/21 AI documents; 1 human sentences in 1/151 human documents; 5 AI topics; precision 0.982; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-20f28caec9",
@@ -2548,8 +2432,7 @@
         ]
       ],
       "note": "17 AI sentences in 8/21 AI documents; 21 human sentences in 10/151 human documents; 7 AI topics; precision 0.879; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-22e8e7f8c6",
@@ -2568,8 +2451,7 @@
         ]
       ],
       "note": "9 AI sentences in 3/21 AI documents; 7 human sentences in 7/151 human documents; 3 AI topics; precision 0.920; slopmine",
-      "category": "corrective_contrast",
-      "delivery_action": "review"
+      "category": "corrective_contrast"
     },
     {
       "id": "gen-ja-2357ab26ea",
@@ -2589,8 +2471,7 @@
         ]
       ],
       "note": "28 AI sentences in 4/21 AI documents; 6 human sentences in 5/151 human documents; 4 AI topics; precision 0.977; slopmine",
-      "category": "impossibility",
-      "delivery_action": "review"
+      "category": "impossibility"
     },
     {
       "id": "gen-ja-23775b95c2",
@@ -2606,8 +2487,7 @@
         "ない"
       ],
       "note": "6 AI sentences in 6/21 AI documents; 2 human sentences in 2/151 human documents; 6 AI topics; precision 0.964; slopmine",
-      "category": "impossibility",
-      "delivery_action": "review"
+      "category": "impossibility"
     },
     {
       "id": "gen-ja-2478cd84df",
@@ -2627,8 +2507,7 @@
         ]
       ],
       "note": "11 AI sentences in 8/21 AI documents; 7 human sentences in 5/151 human documents; 7 AI topics; precision 0.934; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-251163d91e",
@@ -2649,8 +2528,7 @@
         ]
       ],
       "note": "9 AI sentences in 7/21 AI documents; 5 human sentences in 5/151 human documents; 6 AI topics; precision 0.941; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-26ba0243a4",
@@ -2669,8 +2547,7 @@
         ]
       ],
       "note": "26 AI sentences in 11/21 AI documents; 5 human sentences in 5/151 human documents; 9 AI topics; precision 0.979; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-281db7df03",
@@ -2683,8 +2560,7 @@
         "異なれ"
       ],
       "note": "11 AI sentences in 4/21 AI documents; 4 human sentences in 3/151 human documents; 4 AI topics; precision 0.961; slopmine",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-ja-290d253ecd",
@@ -2704,8 +2580,7 @@
         ]
       ],
       "note": "13 AI sentences in 8/21 AI documents; 5 human sentences in 5/151 human documents; 7 AI topics; precision 0.959; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-2999d0ee7f",
@@ -2724,8 +2599,7 @@
         ]
       ],
       "note": "14 AI sentences in 4/21 AI documents; 18 human sentences in 11/151 human documents; 4 AI topics; precision 0.874; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-2a6b5c8da5",
@@ -2741,8 +2615,7 @@
         "ない"
       ],
       "note": "11 AI sentences in 6/21 AI documents; 2 human sentences in 2/151 human documents; 5 AI topics; precision 0.980; slopmine",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-ja-2cf21f2fb6",
@@ -2757,8 +2630,7 @@
         "ない"
       ],
       "note": "9 AI sentences in 3/21 AI documents; 14 human sentences in 8/151 human documents; 3 AI topics; precision 0.852; slopmine",
-      "category": "unknown",
-      "delivery_action": "review"
+      "category": "unknown"
     },
     {
       "id": "gen-ja-2efaca3bc4",
@@ -2778,8 +2650,7 @@
         ]
       ],
       "note": "13 AI sentences in 6/21 AI documents; 3 human sentences in 3/151 human documents; 6 AI topics; precision 0.975; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-3073bddc16",
@@ -2793,8 +2664,7 @@
         "の"
       ],
       "note": "9 AI sentences in 6/21 AI documents; 0 human sentences in 0/151 human documents; 5 AI topics; precision 1.000; slopmine",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-ja-312ad3a204",
@@ -2814,8 +2684,7 @@
         ]
       ],
       "note": "12 AI sentences in 6/21 AI documents; 14 human sentences in 9/151 human documents; 6 AI topics; precision 0.885; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-313f147988",
@@ -2835,8 +2704,7 @@
         ]
       ],
       "note": "9 AI sentences in 4/21 AI documents; 4 human sentences in 4/151 human documents; 4 AI topics; precision 0.953; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-31616d796a",
@@ -2851,8 +2719,7 @@
         "うる"
       ],
       "note": "21 AI sentences in 4/21 AI documents; 2 human sentences in 2/151 human documents; 4 AI topics; precision 0.989; slopmine",
-      "category": "tentativeness",
-      "delivery_action": "review"
+      "category": "tentativeness"
     },
     {
       "id": "gen-ja-3217130443",
@@ -2873,8 +2740,7 @@
         ]
       ],
       "note": "19 AI sentences in 8/21 AI documents; 15 human sentences in 13/151 human documents; 7 AI topics; precision 0.919; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-3756166f4f",
@@ -2894,8 +2760,7 @@
         ]
       ],
       "note": "11 AI sentences in 6/21 AI documents; 12 human sentences in 9/151 human documents; 6 AI topics; precision 0.891; slopmine",
-      "category": "concession",
-      "delivery_action": "review"
+      "category": "concession"
     },
     {
       "id": "gen-ja-3aef383801",
@@ -2914,8 +2779,7 @@
         ]
       ],
       "note": "15 AI sentences in 5/21 AI documents; 20 human sentences in 12/151 human documents; 5 AI topics; precision 0.870; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-3c67a79c01",
@@ -2934,8 +2798,7 @@
         ]
       ],
       "note": "10 AI sentences in 5/21 AI documents; 6 human sentences in 3/151 human documents; 5 AI topics; precision 0.937; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-3e1f5ed8cf",
@@ -2954,8 +2817,7 @@
         ]
       ],
       "note": "14 AI sentences in 7/21 AI documents; 13 human sentences in 10/151 human documents; 7 AI topics; precision 0.906; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-491d4ef4f3",
@@ -2975,8 +2837,7 @@
         ]
       ],
       "note": "52 AI sentences in 12/21 AI documents; 20 human sentences in 13/151 human documents; 11 AI topics; precision 0.959; slopmine",
-      "category": "impossibility",
-      "delivery_action": "review"
+      "category": "impossibility"
     },
     {
       "id": "gen-ja-4a08ccbb50",
@@ -2990,8 +2851,7 @@
         "に"
       ],
       "note": "9 AI sentences in 7/21 AI documents; 9 human sentences in 4/151 human documents; 7 AI topics; precision 0.899; slopmine",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-ja-4ee72dddb2",
@@ -3006,8 +2866,7 @@
         "も"
       ],
       "note": "10 AI sentences in 4/21 AI documents; 14 human sentences in 13/151 human documents; 3 AI topics; precision 0.865; slopmine",
-      "category": "tentativeness",
-      "delivery_action": "review"
+      "category": "tentativeness"
     },
     {
       "id": "gen-ja-51ef489738",
@@ -3026,8 +2885,7 @@
         ]
       ],
       "note": "23 AI sentences in 10/21 AI documents; 14 human sentences in 11/151 human documents; 9 AI topics; precision 0.936; slopmine",
-      "category": "limitation",
-      "delivery_action": "review"
+      "category": "limitation"
     },
     {
       "id": "gen-ja-532606b436",
@@ -3056,8 +2914,7 @@
         "よう"
       ],
       "note": "12 AI sentences in 7/21 AI documents; 8 human sentences in 7/151 human documents; 7 AI topics; precision 0.931; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-58e843e1e3",
@@ -3072,8 +2929,7 @@
         "異なる"
       ],
       "note": "12 AI sentences in 4/21 AI documents; 14 human sentences in 11/151 human documents; 4 AI topics; precision 0.885; slopmine",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-ja-5a4a4cb274",
@@ -3092,8 +2948,7 @@
         ]
       ],
       "note": "9 AI sentences in 6/21 AI documents; 1 human sentences in 1/151 human documents; 5 AI topics; precision 0.988; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-5f005f8422",
@@ -3107,8 +2962,7 @@
         "する"
       ],
       "note": "78 AI sentences in 9/21 AI documents; 3 human sentences in 3/151 human documents; 9 AI topics; precision 0.996; slopmine",
-      "category": "propositional_inclusion",
-      "delivery_action": "review"
+      "category": "propositional_inclusion"
     },
     {
       "id": "gen-ja-625a01bad5",
@@ -3127,8 +2981,7 @@
         ]
       ],
       "note": "10 AI sentences in 5/21 AI documents; 8 human sentences in 6/151 human documents; 4 AI topics; precision 0.918; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-6690393e2f",
@@ -3147,8 +3000,7 @@
         ]
       ],
       "note": "16 AI sentences in 6/21 AI documents; 15 human sentences in 14/151 human documents; 6 AI topics; precision 0.905; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-687ad9031d",
@@ -3164,8 +3016,7 @@
         "いけ"
       ],
       "note": "6 AI sentences in 5/21 AI documents; 0 human sentences in 0/151 human documents; 4 AI topics; precision 1.000; slopmine",
-      "category": "impossibility",
-      "delivery_action": "review"
+      "category": "impossibility"
     },
     {
       "id": "gen-ja-6984d60acf",
@@ -3182,8 +3033,7 @@
         "ない"
       ],
       "note": "11 AI sentences in 7/21 AI documents; 15 human sentences in 13/151 human documents; 7 AI topics; precision 0.868; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-6c0ce0e546",
@@ -3204,8 +3054,7 @@
         ]
       ],
       "note": "12 AI sentences in 6/21 AI documents; 10 human sentences in 10/151 human documents; 5 AI topics; precision 0.915; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-6c7438482a",
@@ -3224,8 +3073,7 @@
         ]
       ],
       "note": "12 AI sentences in 7/21 AI documents; 6 human sentences in 5/151 human documents; 6 AI topics; precision 0.947; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-6d01aa9000",
@@ -3246,8 +3094,7 @@
         ]
       ],
       "note": "20 AI sentences in 9/21 AI documents; 8 human sentences in 5/151 human documents; 8 AI topics; precision 0.957; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-6d1da6bdbc",
@@ -3266,8 +3113,7 @@
         ]
       ],
       "note": "13 AI sentences in 4/21 AI documents; 26 human sentences in 8/151 human documents; 4 AI topics; precision 0.817; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-6ea965387f",
@@ -3282,8 +3128,7 @@
         "ば"
       ],
       "note": "7 AI sentences in 5/21 AI documents; 3 human sentences in 3/151 human documents; 4 AI topics; precision 0.954; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-6eecc1c225",
@@ -3298,8 +3143,7 @@
         "示す"
       ],
       "note": "9 AI sentences in 4/21 AI documents; 11 human sentences in 7/151 human documents; 4 AI topics; precision 0.880; slopmine",
-      "category": "tentativeness",
-      "delivery_action": "review"
+      "category": "tentativeness"
     },
     {
       "id": "gen-ja-74ff0ef5d0",
@@ -3320,8 +3164,7 @@
         ]
       ],
       "note": "10 AI sentences in 7/21 AI documents; 11 human sentences in 6/151 human documents; 6 AI topics; precision 0.890; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-81e46e1a3b",
@@ -3340,8 +3183,7 @@
         ]
       ],
       "note": "9 AI sentences in 4/21 AI documents; 2 human sentences in 2/151 human documents; 4 AI topics; precision 0.976; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-8242ab3f1b",
@@ -3356,8 +3198,7 @@
         "た"
       ],
       "note": "10 AI sentences in 4/21 AI documents; 20 human sentences in 13/151 human documents; 4 AI topics; precision 0.817; slopmine",
-      "category": "limitation",
-      "delivery_action": "review"
+      "category": "limitation"
     },
     {
       "id": "gen-ja-833e76eced",
@@ -3371,8 +3212,7 @@
         "ない"
       ],
       "note": "8 AI sentences in 4/21 AI documents; 11 human sentences in 8/151 human documents; 3 AI topics; precision 0.867; slopmine",
-      "category": "impossibility",
-      "delivery_action": "review"
+      "category": "impossibility"
     },
     {
       "id": "gen-ja-8994c365c8",
@@ -3402,8 +3242,7 @@
         "異なる"
       ],
       "note": "6 AI sentences in 3/21 AI documents; 1 human sentences in 1/151 human documents; 3 AI topics; precision 0.982; slopmine",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-ja-8c1064e6a1",
@@ -3417,8 +3256,7 @@
         "し"
       ],
       "note": "47 AI sentences in 7/21 AI documents; 11 human sentences in 10/151 human documents; 7 AI topics; precision 0.974; slopmine",
-      "category": "propositional_inclusion",
-      "delivery_action": "review"
+      "category": "propositional_inclusion"
     },
     {
       "id": "gen-ja-8fa91d2f70",
@@ -3437,8 +3275,7 @@
         ]
       ],
       "note": "30 AI sentences in 3/21 AI documents; 10 human sentences in 6/151 human documents; 3 AI topics; precision 0.964; slopmine",
-      "category": "limitation",
-      "delivery_action": "review"
+      "category": "limitation"
     },
     {
       "id": "gen-ja-96855fff05",
@@ -3453,8 +3290,7 @@
         "ない"
       ],
       "note": "26 AI sentences in 8/21 AI documents; 18 human sentences in 10/151 human documents; 8 AI topics; precision 0.928; slopmine",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-ja-986bf1b04c",
@@ -3474,8 +3310,7 @@
         ]
       ],
       "note": "23 AI sentences in 4/21 AI documents; 4 human sentences in 3/151 human documents; 4 AI topics; precision 0.981; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-9ab4b5111c",
@@ -3496,8 +3331,7 @@
         ]
       ],
       "note": "49 AI sentences in 7/21 AI documents; 16 human sentences in 13/151 human documents; 5 AI topics; precision 0.965; slopmine",
-      "category": "corrective_contrast",
-      "delivery_action": "review"
+      "category": "corrective_contrast"
     },
     {
       "id": "gen-ja-a37edaa962",
@@ -3516,8 +3350,7 @@
         ]
       ],
       "note": "28 AI sentences in 10/21 AI documents; 7 human sentences in 7/151 human documents; 9 AI topics; precision 0.973; slopmine",
-      "category": "limitation",
-      "delivery_action": "review"
+      "category": "limitation"
     },
     {
       "id": "gen-ja-a9f1569367",
@@ -3537,8 +3370,7 @@
         ]
       ],
       "note": "23 AI sentences in 13/21 AI documents; 14 human sentences in 11/151 human documents; 7 AI topics; precision 0.936; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-aaaa42d8ed",
@@ -3558,8 +3390,7 @@
         ]
       ],
       "note": "10 AI sentences in 6/21 AI documents; 7 human sentences in 7/151 human documents; 4 AI topics; precision 0.927; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-abd848fe9c",
@@ -3580,8 +3411,7 @@
         ]
       ],
       "note": "10 AI sentences in 6/21 AI documents; 0 human sentences in 0/151 human documents; 5 AI topics; precision 1.000; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-ac78a04f6f",
@@ -3597,8 +3427,7 @@
         "も"
       ],
       "note": "7 AI sentences in 5/21 AI documents; 0 human sentences in 0/151 human documents; 4 AI topics; precision 1.000; slopmine",
-      "category": "concession",
-      "delivery_action": "review"
+      "category": "concession"
     },
     {
       "id": "gen-ja-b18b0d8650",
@@ -3614,8 +3443,7 @@
         "で"
       ],
       "note": "10 AI sentences in 4/21 AI documents; 3 human sentences in 3/151 human documents; 4 AI topics; precision 0.968; slopmine",
-      "category": "limitation",
-      "delivery_action": "review"
+      "category": "limitation"
     },
     {
       "id": "gen-ja-b1f70ed736",
@@ -3634,8 +3462,7 @@
         ]
       ],
       "note": "18 AI sentences in 7/21 AI documents; 10 human sentences in 9/151 human documents; 7 AI topics; precision 0.941; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-b2654e7bcd",
@@ -3654,8 +3481,7 @@
         ]
       ],
       "note": "25 AI sentences in 11/21 AI documents; 17 human sentences in 13/151 human documents; 10 AI topics; precision 0.929; slopmine",
-      "category": "limitation",
-      "delivery_action": "review"
+      "category": "limitation"
     },
     {
       "id": "gen-ja-b282158637",
@@ -3670,8 +3496,7 @@
         "か"
       ],
       "note": "10 AI sentences in 7/21 AI documents; 18 human sentences in 13/151 human documents; 5 AI topics; precision 0.832; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-b3c76ea7f7",
@@ -3701,8 +3526,7 @@
         "を"
       ],
       "note": "10 AI sentences in 3/21 AI documents; 17 human sentences in 14/151 human documents; 3 AI topics; precision 0.840; slopmine",
-      "category": "tentativeness",
-      "delivery_action": "review"
+      "category": "tentativeness"
     },
     {
       "id": "gen-ja-b5b0d54f3a",
@@ -3718,8 +3542,7 @@
         "は"
       ],
       "note": "10 AI sentences in 5/21 AI documents; 8 human sentences in 8/151 human documents; 5 AI topics; precision 0.918; slopmine",
-      "category": "limitation",
-      "delivery_action": "review"
+      "category": "limitation"
     },
     {
       "id": "gen-ja-baca8478f8",
@@ -3750,8 +3573,7 @@
         "なら"
       ],
       "note": "11 AI sentences in 7/21 AI documents; 4 human sentences in 3/151 human documents; 7 AI topics; precision 0.961; slopmine",
-      "category": "impossibility",
-      "delivery_action": "review"
+      "category": "impossibility"
     },
     {
       "id": "gen-ja-c40d783f62",
@@ -3766,8 +3588,7 @@
         "も"
       ],
       "note": "8 AI sentences in 5/21 AI documents; 5 human sentences in 5/151 human documents; 5 AI topics; precision 0.935; slopmine",
-      "category": "concession",
-      "delivery_action": "review"
+      "category": "concession"
     },
     {
       "id": "gen-ja-ca0c89ef3b",
@@ -3787,8 +3608,7 @@
         ]
       ],
       "note": "14 AI sentences in 8/21 AI documents; 8 human sentences in 6/151 human documents; 6 AI topics; precision 0.940; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-ca759773fa",
@@ -3807,8 +3627,7 @@
         ]
       ],
       "note": "12 AI sentences in 6/21 AI documents; 17 human sentences in 13/151 human documents; 5 AI topics; precision 0.863; slopmine",
-      "category": "limitation",
-      "delivery_action": "review"
+      "category": "limitation"
     },
     {
       "id": "gen-ja-cb0db014eb",
@@ -3827,8 +3646,7 @@
         ]
       ],
       "note": "9 AI sentences in 3/21 AI documents; 5 human sentences in 4/151 human documents; 3 AI topics; precision 0.941; slopmine",
-      "category": "limitation",
-      "delivery_action": "review"
+      "category": "limitation"
     },
     {
       "id": "gen-ja-cc01a0d5a6",
@@ -3842,8 +3660,7 @@
         "ない"
       ],
       "note": "8 AI sentences in 5/21 AI documents; 4 human sentences in 4/151 human documents; 5 AI topics; precision 0.947; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-d0f81439b1",
@@ -3863,8 +3680,7 @@
         ]
       ],
       "note": "17 AI sentences in 7/21 AI documents; 6 human sentences in 5/151 human documents; 6 AI topics; precision 0.962; slopmine",
-      "category": "limitation",
-      "delivery_action": "review"
+      "category": "limitation"
     },
     {
       "id": "gen-ja-d39a282ab1",
@@ -3883,8 +3699,7 @@
         ]
       ],
       "note": "11 AI sentences in 7/21 AI documents; 1 human sentences in 1/151 human documents; 6 AI topics; precision 0.990; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-d41445a66a",
@@ -3900,8 +3715,7 @@
         "が"
       ],
       "note": "8 AI sentences in 6/21 AI documents; 8 human sentences in 7/151 human documents; 5 AI topics; precision 0.899; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-dbdd040a55",
@@ -3917,8 +3731,7 @@
         "ある"
       ],
       "note": "7 AI sentences in 4/21 AI documents; 9 human sentences in 8/151 human documents; 3 AI topics; precision 0.874; slopmine",
-      "category": "tentativeness",
-      "delivery_action": "review"
+      "category": "tentativeness"
     },
     {
       "id": "gen-ja-dce85f0ba2",
@@ -3954,8 +3767,7 @@
         "ない"
       ],
       "note": "12 AI sentences in 9/21 AI documents; 2 human sentences in 2/151 human documents; 7 AI topics; precision 0.982; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-dd91c48f4d",
@@ -3974,8 +3786,7 @@
         ]
       ],
       "note": "8 AI sentences in 5/21 AI documents; 1 human sentences in 1/151 human documents; 4 AI topics; precision 0.986; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-e4ce714164",
@@ -3995,8 +3806,7 @@
         ]
       ],
       "note": "12 AI sentences in 3/21 AI documents; 5 human sentences in 5/151 human documents; 3 AI topics; precision 0.955; slopmine",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-ja-e54315917e",
@@ -4011,8 +3821,7 @@
         "に"
       ],
       "note": "12 AI sentences in 3/21 AI documents; 2 human sentences in 2/151 human documents; 3 AI topics; precision 0.982; slopmine",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-ja-e656d001a2",
@@ -4032,8 +3841,7 @@
         ]
       ],
       "note": "17 AI sentences in 7/21 AI documents; 12 human sentences in 8/151 human documents; 7 AI topics; precision 0.927; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-ed6a53bb90",
@@ -4053,8 +3861,7 @@
         ]
       ],
       "note": "14 AI sentences in 10/21 AI documents; 5 human sentences in 5/151 human documents; 8 AI topics; precision 0.962; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-f15859257b",
@@ -4069,8 +3876,7 @@
         "うる"
       ],
       "note": "11 AI sentences in 4/21 AI documents; 13 human sentences in 12/151 human documents; 4 AI topics; precision 0.883; slopmine",
-      "category": "tentativeness",
-      "delivery_action": "review"
+      "category": "tentativeness"
     },
     {
       "id": "gen-ja-f4b3de3c84",
@@ -4089,8 +3895,7 @@
         ]
       ],
       "note": "10 AI sentences in 5/21 AI documents; 8 human sentences in 8/151 human documents; 4 AI topics; precision 0.918; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-f720f4d10b",
@@ -4110,8 +3915,7 @@
         ]
       ],
       "note": "11 AI sentences in 6/21 AI documents; 13 human sentences in 9/151 human documents; 6 AI topics; precision 0.883; slopmine",
-      "category": "concession",
-      "delivery_action": "review"
+      "category": "concession"
     },
     {
       "id": "gen-ja-f77b9daac3",
@@ -4130,8 +3934,7 @@
         ]
       ],
       "note": "10 AI sentences in 6/21 AI documents; 8 human sentences in 7/151 human documents; 5 AI topics; precision 0.918; slopmine",
-      "category": "negation",
-      "delivery_action": "review"
+      "category": "negation"
     },
     {
       "id": "gen-ja-f84ce73a36",
@@ -4145,8 +3948,7 @@
         "する"
       ],
       "note": "7 AI sentences in 5/21 AI documents; 3 human sentences in 2/151 human documents; 5 AI topics; precision 0.954; slopmine",
-      "category": "propositional_inclusion",
-      "delivery_action": "review"
+      "category": "propositional_inclusion"
     },
     {
       "id": "gen-ja-fabbf66a6e",
@@ -4167,8 +3969,7 @@
         ]
       ],
       "note": "11 AI sentences in 4/21 AI documents; 14 human sentences in 11/151 human documents; 4 AI topics; precision 0.875; slopmine",
-      "category": "corrective_contrast",
-      "delivery_action": "review"
+      "category": "corrective_contrast"
     },
     {
       "id": "gen-ja-fd0e337b5f",
@@ -4183,8 +3984,7 @@
         "て"
       ],
       "note": "35 AI sentences in 3/21 AI documents; 12 human sentences in 10/151 human documents; 3 AI topics; precision 0.963; slopmine",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "gen-ja-fdb5a93e23",
@@ -4198,8 +3998,7 @@
         "うる"
       ],
       "note": "21 AI sentences in 3/21 AI documents; 9 human sentences in 7/151 human documents; 3 AI topics; precision 0.954; slopmine",
-      "category": "distinction",
-      "delivery_action": "review"
+      "category": "distinction"
     },
     {
       "id": "G1-ja-assumption-forms",
@@ -4207,8 +4006,7 @@
       "action": "flag",
       "category": "assumption",
       "pattern": "仮に|(?:仮定|想定|仮説|前提)(?:する|して|した|します|すれば|を(?:置く|おく|追加する|追加します)|にして|とする|とし|のもと|の下)|(?<=を)前提(?:に|として)|(?<=[^\\W_])と(?:置(?:く|き|いた)|お(?:く|き|いた)|みなす|見なす|仮定する|想定する|設定する|すれば|する(?=[。．、，\\n]|$)|した(?:場合|とき))|もし|ならば|を所与と(?:する|して)|(?:仮定|前提)を追加(?:する|し(?:ます|た))",
-      "delivery_action": "review",
-      "advice": "識別条件・モデルの仮定・実現可能集合は該当する主張とともに保持する。"
+      "advice": "自明な仮定・条件への言及は削除する。その下で得た結果を数・対象・期間で述べる。"
     },
     {
       "id": "ASMP-JA-RX-presume",
@@ -4216,8 +4014,7 @@
       "action": "flag",
       "category": "assumption",
       "pattern": "((?:と|ことを)(?:予め|あらかじめ)?(?:想定|仮定|見込)(?:んで|んだ|む|して|した|する))(?=[^。！？\\n]{0,48}[。！？\\n]|$)",
-      "delivery_action": "review",
-      "advice": "識別条件・モデルの仮定・実現可能集合は該当する主張とともに保持する。"
+      "advice": "自明な仮定・条件への言及は削除する。その下で得た結果を数・対象・期間で述べる。"
     },
     {
       "id": "G1-en-incompletion-forms",
@@ -4241,7 +4038,6 @@
       "action": "flag",
       "category": "corrective_contrast",
       "pattern": "(?:で|の)はなく|のでなく|の代わりに|のかわりに|に代えて|ではなしに|というよりも?|だけでなく|のみならず",
-      "delivery_action": "review",
       "advice": "選択肢の差や反証を説明する対比は残し、同義の言い換えだけを削る。"
     },
     {
@@ -4250,8 +4046,7 @@
       "action": "flag",
       "category": "distinction",
       "pattern": "(?<![a-z0-9_])(?:differ(?:s|ed|ing)?|different[ \\t]+from|distinct(?:ion)?[ \\t]+from|distinguish(?:es|ed|ing)?|separat(?:e|es|ed|ing)[ \\t]+(?:from|the)|not the same as|non[- ]identical|(?:a|the)[ \\t]+distinction[ \\t]+(?:between|from))(?![a-z0-9_])",
-      "delivery_action": "review",
-      "advice": "比較する母集団・量・方法を特定する。異なる対象や推定量はその差を保持する。"
+      "advice": "否定・対比の述語を使わず、比べた母集団・量・方法と差の数を肯定文で述べる。"
     },
     {
       "id": "G1-en-propositional_inclusion-forms",
@@ -4259,7 +4054,6 @@
       "action": "flag",
       "category": "propositional_inclusion",
       "pattern": "(?<![a-z0-9_])(?:includ(?:e[sd]?|ing)|incorporat(?:e[sd]?|ing)|insert(?:s|ed|ing)?|(?:state|say|specify)[ \\t]+(?:it[ \\t]+)?explicitly|make[ \\t]+(?:it[ \\t]+)?explicit|note[ \\t]+that|mention(?:s|ed|ing)?|spell[ \\t]+out|set[ \\t]+out[ \\t]+that)(?![a-z0-9_])",
-      "delivery_action": "review",
       "advice": "State the content itself in place of saying that the text includes or states it."
     },
     {
@@ -4284,8 +4078,7 @@
       "action": "flag",
       "category": "unknown",
       "pattern": "(?<![a-z0-9_])(?:unknown|unclear|uncertain(?:ty)?|indeterminate|unconfirmed|undetermined|not[ \\t]+(?:yet[ \\t]+)?(?:known|clear|certain|established)|(?:cannot|can[ \\t]+not|could[ \\t]+not)[ \\t]+(?:formally[ \\t]+)?(?:be[ \\t]+)?(?:determin(?:e|ed)|confirm(?:ed)?|establish(?:ed)?|identif(?:y|ied)|verif(?:y|ied)|tell)|remains[ \\t]+to[ \\t]+be[ \\t]+seen|does[ \\t]+not[ \\t]+reveal)(?![a-z0-9_])",
-      "delivery_action": "review",
-      "advice": "何が観測または識別されるかを述べる。欠測や識別不能の事実を保持する。"
+      "advice": "観測し識別した事実だけを述べる。識別できない事柄を述べる文は削除する。"
     },
     {
       "id": "G1-en-significance-forms",
@@ -4349,8 +4142,7 @@
       "action": "flag",
       "category": "reservation",
       "pattern": "(?<![a-z0-9_])(?:subject[ \\t]+to(?![ \\t]+(?:[`$]|(?:the[ \\t]+)?(?:returned[ \\t]+[\\x60$]|E_\\w+\\b|budget|left censoring|capacity|integer|(?:same[ \\t]+)?equilibrium|(?:(?:those|the)[ \\t]+)?same[ \\t]+best-response|best-response|linear|resource|feasibility|incentive|participation|balance|market-clearing)\\b))|provided that|unless(?: otherwise)?|with(?: the| one) caveat|conditional[ \\t]+on(?![ \\t]+(?:[`$]|(?-i:[A-Z][A-Z0-9_]*)\\b|(?:many[ \\t]+|pre-treatment[ \\t]+)?covariates\\b|controls\\b|training fit\\b|treatment status\\b|prices\\b|participation\\b|initial nonownership\\b|(?:the[ \\t]+)?(?:stated|supplied) technology path\\b|city residence\\b|exposure and control variables\\b|(?:the[ \\t]+)?(?:exogenous regressors|actor[’\\x27]?s?[ \\t]+information|action|observed initial state|(?:each[ \\t]+)?mileage state)\\b|cluster\\b|the[ \\t]+(?:full set of added controls|residuals|observed history)\\b))|depending on whether)(?![a-z0-9_])",
-      "delivery_action": "review",
-      "advice": "主張を成立させる条件は本文に残す。不要な留保を見直す。"
+      "advice": "留保の語を削除し、主張を数・対象・期間で述べる。"
     },
     {
       "id": "G1-ja-reservation-forms",
@@ -4358,8 +4150,7 @@
       "action": "flag",
       "category": "reservation",
       "pattern": "ただし|但し|留保(?:する|がある)|条件付き|を条件と(?:する|し)|に限り|例外を認める場合がある",
-      "delivery_action": "review",
-      "advice": "主張を成立させる条件は本文に残す。不要な留保を見直す。"
+      "advice": "留保の語を削除し、主張を数・対象・期間で述べる。"
     },
     {
       "id": "G1-en-concession-forms",
@@ -4367,8 +4158,7 @@
       "action": "flag",
       "category": "concession",
       "pattern": "(?<![a-z0-9_])(?:although|even though|admittedly|despite|nevertheless|nonetheless|however(?=[ \\t]*,)|on the other hand)(?![a-z0-9_])",
-      "delivery_action": "review",
-      "advice": "接続語の前後にある比較や反証を保持する。"
+      "advice": "譲歩の接続語を削除し、主張を一文で述べる。"
     },
     {
       "id": "G1-ja-concession-forms",
@@ -4376,8 +4166,7 @@
       "action": "flag",
       "category": "concession",
       "pattern": "しかし(?:ながら)?|だが|とはいえ|にもかかわらず|ものの|それでも|ながらも|たしかに|確かに",
-      "delivery_action": "review",
-      "advice": "接続語の前後にある比較や反証を保持する。"
+      "advice": "譲歩の接続語を削除し、主張を一文で述べる。"
     },
     {
       "id": "G1-en-limitation-forms",
@@ -4385,8 +4174,7 @@
       "action": "flag",
       "category": "limitation",
       "pattern": "(?<![a-z0-9_])(?:only|merely|solely|exclusively|limited[ \\t]+to|restricted[ \\t]+to|just[ \\t]+(?:one|the|[0-9]+)|by[ \\t]+itself|on[ \\t]+its[ \\t]+own)(?![a-z0-9_])|(?<!\\w)(?:(?:one|a|the)[ \\t]+limitation[ \\t]+is|limitations?[ \\t]+of[ \\t]+(?:this|the)[ \\t]+(?:study|analysis|data|design))(?!\\w)|(?m:^[ \\t]*(?:#{1,6}[ \\t]+)?limitations?[ \\t]*:?[ \\t]*$)",
-      "delivery_action": "review",
-      "advice": "標本・期間・対象を定める限定は保持し、不要な免責と区別する。"
+      "advice": "限定・免責の語を削除する。標本・期間・対象は名前と数で定める。"
     },
     {
       "id": "G1-ja-limitation-forms",
@@ -4394,8 +4182,7 @@
       "action": "flag",
       "category": "limitation",
       "pattern": "単に|に限(?:る|り|って|られる)|に限定(?:する|した|して|されて)|のみ|だけ(?!でなく)|に過ぎない|にすぎない|にとどま(?:る|り|った)|限定的|可能な範囲で|の範囲では",
-      "delivery_action": "review",
-      "advice": "標本・期間・対象を定める限定は保持し、不要な免責と区別する。"
+      "advice": "限定・免責の語を削除する。標本・期間・対象は名前と数で定める。"
     },
     {
       "id": "G1-en-caution-forms",
@@ -4451,8 +4238,7 @@
       "action": "flag",
       "category": "tentativeness",
       "pattern": "(?<![a-z0-9_])(?:may(?![ \\t]+[0-9])|might|possibly|plausibly|appear(?:s|ed)?[ \\t]+to|seem(?:s|ed)?[ \\t]+to|could[ \\t]+(?:be|have|plausibly|suggest|increase|reduce|reflect|point)|(?:suggests?|suggesting)[ \\t]+that|consistent[ \\t]+with(?![ \\t]+the[ \\t]+(?:declared common direction|recorded firm and action|specified medium and template requirements)\\b))(?![a-z0-9_])",
-      "delivery_action": "review",
-      "advice": "根拠が決める確度を保持する。機構との整合と機構の識別を区別する。"
+      "advice": "確度の語を削除し、推定値と大きさを述べる。識別した機構だけを書く。"
     },
     {
       "id": "G1-en-verbosity-forms",
@@ -4492,7 +4278,6 @@
       "action": "flag",
       "category": "supplementation",
       "pattern": "(?<![a-z0-9_])(?:furthermore|moreover|in addition(?![ \\t]+to)|as a side note|as an aside|incidentally|by way of a supplement)(?![a-z0-9_])",
-      "delivery_action": "review",
       "advice": "追加する根拠に必要な接続語か確認する。同内容の再掲は削る。"
     },
     {
@@ -4501,7 +4286,6 @@
       "action": "flag",
       "category": "supplementation",
       "pattern": "補足すると|付け加えると|ちなみに|なお(?=[、，,])|さらに(?=[、，,])|また(?=[、，,])|加えて(?=[、，,])|念のため付言すると|付言すると|追記しておくと|余談(?:ながら|ですが)",
-      "delivery_action": "review",
       "advice": "追加する根拠に必要な接続語か確認する。同内容の再掲は削る。"
     },
     {
@@ -4558,7 +4342,6 @@
       "action": "flag",
       "category": "caveat_notice",
       "pattern": "(?<![a-z0-9_])(?:a[ \\t]+caveat[ \\t]+up[ \\t]+front|caveats?|for[ \\t]+(?:reference|illustration|demonstration|illustrative purposes)[ \\t]+only|only[ \\t]+for[ \\t]+illustration|please[ \\t]+(?:bear[ \\t]+in[ \\t]+mind|note|keep in mind)|with[ \\t]+apologies|a[ \\t]+word[ \\t]+of[ \\t]+caution|note[ \\t]+that|should[ \\t]+be[ \\t]+noted|(?:this|that)[ \\t]+does[ \\t]+not[ \\t]+(?:imply|mean)|(?:this|we)[ \\t]+(?:paper[ \\t]+)?(?:does|do)[ \\t]+not[ \\t]+(?:cover|address))(?![a-z0-9_])",
-      "delivery_action": "review",
       "advice": "結論や判断を変える条件は対応する根拠とともに示す。"
     },
     {
@@ -4567,7 +4350,6 @@
       "action": "flag",
       "category": "caveat_notice",
       "pattern": "あらかじめ(?:お)?断り(?:します|しておく)|断り書き|お断り(?:します|いたします)|参考までに|参考にとど(?:め(?:て|る|た)|ま(?:る|り|った))|ご了承(?:願います|ください)?|あくまで(?:も)?|留意(?:されたい|してください|願います|が必要)?|念のため|なお(?=[、，,])|ただし|但し|(?:この|その|の)範囲では|本稿では扱(?:わない|いません)|参考情報(?:です|にすぎない)",
-      "delivery_action": "review",
       "advice": "結論や判断を変える条件は対応する根拠とともに示す。"
     },
     {
@@ -4612,7 +4394,6 @@
       "pattern": "(?:furthermore|moreover|in addition|incidentally|as an aside)[ \\t]*,[ \\t]+(?=[a-z])",
       "sentence_start": true,
       "capitalize": true,
-      "delivery_action": "review",
       "advice": "追加する根拠に必要な接続語か確認する。同内容の再掲は削る。"
     },
     {
@@ -4631,7 +4412,6 @@
       "category": "supplementation",
       "pattern": "(?:なお|また|さらに|ちなみに|加えて|補足すると|付け加えると)[、，,][ \\t]*(?=[^\\s、，,。．！？])",
       "sentence_start": true,
-      "delivery_action": "review",
       "advice": "追加する根拠に必要な接続語か確認する。同内容の再掲は削る。"
     },
     {
@@ -4664,8 +4444,7 @@
       "action": "flag",
       "category": "impossibility",
       "pattern": "(?:でき|出来)(?:ない|ません|なかった|ず)|できかね(?:る|ます)|不可能|実行不能|実現不能|不能|困難|難し(?:い|く|かった)|しかね(?:る|ます)|(?:し|なり)?得(?:ない|ません|なかった)|えない|わけには(?:い|行)か(?:ない|なかった|ず)|無理(?:である|だ|です)?|手立てがない|できる余地がない",
-      "delivery_action": "review",
-      "advice": "理論上の実現可能性やデータからの識別可否を保持する。"
+      "advice": "できない事柄を述べる文は削除し、行った比較と結果を述べる。"
     },
     {
       "id": "p4-en-impossibility",
@@ -4673,8 +4452,7 @@
       "action": "flag",
       "category": "impossibility",
       "pattern": "(?<![a-z0-9_])(?:cannot|can['’]t|can[ \\t]+not|couldn['’]t|could[ \\t]+not|impossib(?:le|ility)|infeasib(?:le|ility)|unfeasible|unattainable|unachievable|unable[ \\t]+to|not[ \\t]+(?:possible|feasible|achievable|doable)|(?:beyond|outside)[ \\t]+(?:the[ \\t]+)?scope|out[ \\t]+of[ \\t]+scope|there[ \\t]+is[ \\t]+no[ \\t]+way[ \\t]+to|too[ \\t]+difficult[ \\t]+to|(?:difficult|hard)[ \\t]+to|not[ \\t]+in[ \\t]+a[ \\t]+position[ \\t]+to)(?![a-z0-9_])",
-      "delivery_action": "review",
-      "advice": "理論上の実現可能性やデータからの識別可否を保持する。"
+      "advice": "できない事柄を述べる文は削除し、行った比較と結果を述べる。"
     },
     {
       "id": "p4-ja-provisional",
@@ -4682,8 +4460,7 @@
       "action": "flag",
       "category": "provisional",
       "pattern": "暫定(?:的(?:に|な)?|案|値|版|措置)?|仮(?:決定|集計|結論|置き)|現時点では|今のところ|当面(?:の|は)|取り急ぎ|速報値|未確定(?:の|である)?",
-      "delivery_action": "review",
-      "advice": "資料の公表時点・推定値の状態を保持し、内容のない保留と区別する。"
+      "advice": "保留・先送りの語を削除し、いま確定している数と日付を述べる。"
     },
     {
       "id": "p4-ja-assumption-review",
@@ -4691,8 +4468,7 @@
       "action": "flag",
       "category": "assumption",
       "pattern": "仮に|もし|とすれば|とした場合|としたとき|仮定(?:する|して|した)|想定(?:する|して|した|の下)",
-      "delivery_action": "review",
-      "advice": "識別条件・モデルの仮定・実現可能集合は該当する主張とともに保持する。"
+      "advice": "自明な仮定・条件への言及は削除する。その下で得た結果を数・対象・期間で述べる。"
     },
     {
       "id": "p4b-ja-conditional-assumption",
@@ -4700,8 +4476,7 @@
       "action": "flag",
       "category": "assumption",
       "pattern": "なら(?!ば|[ \\t]*(?:な(?:い|く|か[っろ]|けれ|さ)|ず|ぬ|ん|では|びに))|と(?:すると|したら)|[ただ]場合(?:には?|は)|であれば|と(?:仮定|想定)すると|を(?:前提(?:に|と)|仮定|想定)すると",
-      "delivery_action": "review",
-      "advice": "識別条件・モデルの仮定・実現可能集合は該当する主張とともに保持する。"
+      "advice": "自明な仮定・条件への言及は削除する。その下で得た結果を数・対象・期間で述べる。"
     },
     {
       "id": "p4b-en-conditional-assumption",
@@ -4709,8 +4484,7 @@
       "action": "flag",
       "category": "assumption",
       "pattern": "\\b(?:provided[ \\t]+that|in[ \\t]+case(?![ \\t]+(?:stud(?:y|ies)|[0-9]+)\\b)|as[ \\t]+long[ \\t]+as)\\b",
-      "delivery_action": "review",
-      "advice": "識別条件・モデルの仮定・実現可能集合は該当する主張とともに保持する。"
+      "advice": "自明な仮定・条件への言及は削除する。その下で得た結果を数・対象・期間で述べる。"
     },
     {
       "id": "p4-ja-distinction-review",
@@ -4718,8 +4492,7 @@
       "action": "flag",
       "category": "distinction",
       "pattern": "別々(?:に|の)|別扱い|別個|別枠|別建て|切り分け(?:る|た|て)?|区分け(?:する|して)|独立した(?:対象|問題|論点|推定対象|扱い)",
-      "delivery_action": "review",
-      "advice": "比較する母集団・量・方法を特定する。異なる対象や推定量はその差を保持する。"
+      "advice": "否定・対比の述語を使わず、比べた母集団・量・方法と差の数を肯定文で述べる。"
     },
     {
       "id": "p4-en-distinction-review",
@@ -4727,8 +4500,7 @@
       "action": "flag",
       "category": "distinction",
       "pattern": "\\b(?:different[ \\t]+(?:from|in kind)|stand[- ]alone[ \\t]+(?:category|issue|case)|separate[ \\t]+(?:category|estimand|issue))\\b",
-      "delivery_action": "review",
-      "advice": "比較する母集団・量・方法を特定する。異なる対象や推定量はその差を保持する。"
+      "advice": "否定・対比の述語を使わず、比べた母集団・量・方法と差の数を肯定文で述べる。"
     },
     {
       "id": "p4-en-tentativeness-review",
@@ -4736,8 +4508,7 @@
       "action": "flag",
       "category": "tentativeness",
       "pattern": "\\b(?:perhaps|probably|potentially|arguably|seemingly|it depends|could go either way|suggest(?:s|ing)? that)\\b",
-      "delivery_action": "review",
-      "advice": "根拠が決める確度を保持する。機構との整合と機構の識別を区別する。"
+      "advice": "確度の語を削除し、推定値と大きさを述べる。識別した機構だけを書く。"
     },
     {
       "id": "g2-ja-greeting",
@@ -4944,9 +4715,7 @@
       "id": "ja-estimate-reservation",
       "language": "ja",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "(?:ここで示した|上記の|この)差は[^。．！？\\n]{0,32}点推定値の差(?:である|です)|単なる点推定値",
       "note": "State the estimated comparison."
     },
@@ -4954,9 +4723,7 @@
       "id": "en-estimate-reservation",
       "language": "en",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "\\b(?:the|these|those) (?:differences?|gaps?) (?:shown here |above )?(?:is|are) (?:just |merely |simply )?(?:a )?differences? (?:in|between) (?:the )?point estimates?\\b",
       "note": "State the estimated comparison."
     },
@@ -4964,9 +4731,7 @@
       "id": "ja-money-reservation",
       "language": "ja",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "(?:費用便益の)?試算(?:に過ぎない|にすぎない|である|です)|(?:あくまで|単なる)試算",
       "note": "State the calculation and its inputs."
     },
@@ -4974,9 +4739,7 @@
       "id": "en-money-reservation",
       "language": "en",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "\\b(?:this|that|the) (?:amount|figure|dollar value|calculation) (?:is|was) (?:just |merely |simply )?(?:an?|only an?) (?:illustrative (?:estimate|calculation)|(?:back-of-the-envelope|hypothetical|stylized) (?:estimate|calculation)|(?:cost-benefit )?simulation)\\b",
       "note": "State the calculation and its inputs."
     },
@@ -4984,9 +4747,7 @@
       "id": "ja-data-boundary-reservation",
       "language": "ja",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "(?:データ|標本|資料|観測)の(?:対象|範囲)(?:の)?外(?:にある|である|です|に当たる)|(?:データ|観測)の範囲を超える",
       "note": "Name the observed population."
     },
@@ -4994,9 +4755,7 @@
       "id": "en-data-boundary-reservation",
       "language": "en",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "\\b(?:outside|beyond|out of) (?:the )?(?:scope|coverage|range|bounds) of (?:the |our |these )?(?:data|sample|records)\\b",
       "note": "Name the observed population."
     },
@@ -5004,9 +4763,7 @@
       "id": "ja-distanced-argument",
       "language": "ja",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "(?:著者|筆者)(?:ら)?[はが][^。．！？\\n]{0,130}?(?P<hit>と(?:論じ|主張し|述べ)(?:る|ている|た|ます))",
       "note": "State the supported mechanism.",
       "group": "hit",
@@ -5016,9 +4773,7 @@
       "id": "en-distanced-argument",
       "language": "en",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "\\b(?:the )?authors? (?:argues?|argued|contends?|contended|maintains?|maintained) that\\b",
       "note": "State the supported mechanism."
     },
@@ -5026,9 +4781,7 @@
       "id": "ja-distanced-report",
       "language": "ja",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "(?:著者|筆者)(?:ら)?[はが][^。．！？\\n]{0,130}?(?P<hit>(?:報告|報じ|指摘)(?:している|した|する|ている|る|します))",
       "note": "State the result.",
       "group": "hit",
@@ -5038,9 +4791,7 @@
       "id": "en-distanced-report",
       "language": "en",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "\\b(?:the )?authors? (?:reports?|reported|notes?|noted|finds?|found|states?|stated) that\\b",
       "note": "State the result."
     },
@@ -5048,9 +4799,7 @@
       "id": "ja-conditional-choice",
       "language": "ja",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "(?:どの|どちらの)[^。．！？\\n]{1,24}?(?:にするか|を(?:使う|採る|選ぶ)か)は[^。．！？\\n]{1,80}?(?P<hit>で変わ(?:る|ります)|次第(?:である|です)|に(?:依存する|よって決まる))",
       "note": "State the selected action and decisive comparison.",
       "group": "hit",
@@ -5060,9 +4809,7 @@
       "id": "en-conditional-choice",
       "language": "en",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "\\b(?:which|whether to use) [^.!?\\n]{1,70}?(?:depends? on|will vary with|is contingent on)\\b",
       "note": "State the selected action and decisive comparison."
     },
@@ -5070,9 +4817,7 @@
       "id": "ja-preemptive-explanation",
       "language": "ja",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "(?:が|は)(?P<hit>[^。．！？\\n]{0,20}?(?:二つ|両方|同じ|重複)[^。．！？\\n]{0,24}?(?:列|欄|行|表)[^。．！？\\n]{0,20}?(?:出る|載る|現れる|並ぶ|示される)のは)[^。．！？\\n]{1,110}?(?:から|ため)(?:である|です|だ)",
       "note": "State the two quantities with their denominators.",
       "group": "hit",
@@ -5082,9 +4827,7 @@
       "id": "en-preemptive-explanation",
       "language": "en",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "\\b(?:appears?|shows? up) in (?:both|two) (?:columns?|rows?) (?:is that|is because|because)\\b",
       "note": "State the two quantities with their denominators."
     },
@@ -5092,9 +4835,7 @@
       "id": "ja-simultaneous-concession",
       "language": "ja",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "同時に[、，,]",
       "note": "State the consequence directly."
     },
@@ -5102,9 +4843,7 @@
       "id": "en-simultaneous-concession",
       "language": "en",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "\\b(?:at the same time|simultaneously)[ \\t]*,",
       "note": "State the consequence directly."
     },
@@ -5112,9 +4851,7 @@
       "id": "ja-reading-method-calque",
       "language": "ja",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "読み方",
       "note": "Name the result displayed in the table or figure."
     },
@@ -5122,9 +4859,7 @@
       "id": "en-reading-method-calque",
       "language": "en",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "\\b(?:how to read|(?:a|the) reading of) (?:the )?(?:figures?|tables?|charts?|graphs?|results?)\\b",
       "note": "Name the result displayed in the table or figure."
     },
@@ -5132,9 +4867,7 @@
       "id": "ja-vertical-reading-calque",
       "language": "ja",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "縦(?:に|方向に)読(?:む|ん|み)",
       "note": "State which quantities the rows compare."
     },
@@ -5142,9 +4875,7 @@
       "id": "en-vertical-reading-calque",
       "language": "en",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "\\b(?:read(?:ing)?|look(?:ing)?) (?:down|vertically (?:across|along|through)) (?:the )?(?:rows?|table|column)\\b|\\bread(?:ing)? vertically\\b",
       "note": "State which quantities the rows compare."
     },
@@ -5152,9 +4883,7 @@
       "id": "ja-infer-reading-calque",
       "language": "ja",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "と読(?:める|めます|めた|み取れる)",
       "note": "State the inference."
     },
@@ -5162,9 +4891,7 @@
       "id": "en-infer-reading-calque",
       "language": "en",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "\\b(?:can|could|may) be read as\\b|\\bone can read (?:this|that) as\\b",
       "note": "State the inference."
     },
@@ -5172,9 +4899,7 @@
       "id": "ja-takeaway-calque",
       "language": "ja",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "持ち帰(?:る|り|った|って|れ)",
       "note": "State the implication."
     },
@@ -5182,9 +4907,7 @@
       "id": "en-takeaway-calque",
       "language": "en",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "\\b(?:takeaways?|(?:what|lessons?) to take away)\\b",
       "note": "State the implication."
     },
@@ -5192,9 +4915,7 @@
       "id": "en-placement-predicate",
       "language": "en",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "\\b(?:put(?:ting|s)?|plac(?:e[sd]?|ing)|set(?:s|ting)?) (?:an? |the )?(?:assumptions?|premises?)\\b",
       "note": "State the economic mechanism directly."
     },
@@ -5202,9 +4923,7 @@
       "id": "en-entry-predicate",
       "language": "en",
       "kind": "deliverable",
-      "action": "review",
-      "delivery_action": "review",
-      "delivery_only": true,
+      "action": "flag",
       "pattern": "\\b(?:explicitly |specifically )?(?:includ(?:e[sd]?|ing)|add(?:s|ed|ing)?|put(?:s|ting)?|enter(?:s|ed|ing)?) (?:the (?:fact|point|statement) that|(?:a|an|the) (?:statement|annotation|note|clause) (?:in|into))\\b",
       "note": "State the proposition itself."
     },
@@ -5212,7 +4931,7 @@
       "id": "excess_bold",
       "kind": "structural",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "pattern": "(?!)",
       "genres": [
         "paper",
@@ -5220,34 +4939,34 @@
       ],
       "min_body_chars": 300,
       "max_per_1000": 3,
-      "advice": "強調する推定値・概念を選ぶ。定義、有意性印、数値を維持し、強調が本文の主張を明確にするか判断する。"
+      "advice": "強調を外し、推定値と主張を本文の文で述べる。"
     },
     {
       "id": "excess_list",
       "kind": "structural",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "pattern": "(?!)",
       "genres": [
         "paper",
         "memo"
       ],
       "max_line_share": 0.25,
-      "advice": "列挙が答える問いと重要度を照合する。主要な比較に説明量を配り、識別仮定、変数定義、査読番号、業務上の項目は残す。"
+      "advice": "箇条書きを段落の文に直し、問いに答える主要な比較だけを書く。"
     },
     {
       "id": "bold_not_rendered",
       "kind": "structural",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "pattern": "(?!)",
-      "advice": "表示されない強調境界を確認する。数値、数式、引用、表の有意性印と定義を維持できる場合だけ修正する。"
+      "advice": "表示されない強調記号を削除する。"
     },
     {
       "id": "emoji_prohibited",
       "kind": "structural",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "pattern": "(?!)",
       "genres": [
         "paper",
@@ -5260,7 +4979,7 @@
       "id": "dash_decoration",
       "kind": "structural",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "pattern": "(?!)",
       "genres": [
         "paper",
@@ -5281,7 +5000,7 @@
       "id": "dash_insertion",
       "kind": "structural",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "pattern": "(?!)",
       "genres": [
         "paper",
@@ -5296,13 +5015,13 @@
         "referee_correspondence",
         "research_update"
       ],
-      "advice": "挿入事項と本文の関係を、仮定、標本の限定、例示などの役割を保って記述する。"
+      "advice": "挿入のダッシュをやめ、その内容を独立した文で述べる。"
     },
     {
       "id": "dash_list_ending",
       "kind": "structural",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "pattern": "(?!)",
       "genres": [
         "paper",
@@ -5323,7 +5042,7 @@
       "id": "heading_colon",
       "kind": "structural",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "pattern": "(?!)",
       "genres": [
         "paper",
@@ -5344,7 +5063,7 @@
       "id": "short_summary_heading",
       "kind": "structural",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "pattern": "(?!)",
       "genres": [
         "paper",
@@ -5365,7 +5084,7 @@
       "id": "redundant_bracket",
       "kind": "structural",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "pattern": "(?!)",
       "genres": [
         "paper",
@@ -5386,7 +5105,7 @@
       "id": "trailing_colon",
       "kind": "structural",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "pattern": "(?!)",
       "genres": [
         "paper",
@@ -5407,7 +5126,7 @@
       "id": "bold_label_list",
       "kind": "structural",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "pattern": "(?!)",
       "genres": [
         "paper",
@@ -5428,7 +5147,7 @@
       "id": "ja-long-sentence",
       "kind": "structural",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "pattern": "(?!)",
       "threshold": 90,
       "advice": "長い文の論理条件、識別仮定、数量と結論を保ったまま分割できるか判断する。意味を変える分割は行わない。"
@@ -5436,7 +5155,7 @@
     {
       "id": "ja-academic-ornament",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "category": "ornamentation",
       "kind": "vocabulary",
       "academic_context": "lexical",
@@ -5447,7 +5166,7 @@
     {
       "id": "ja-academic-metaphor-verb",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "category": "stock_metaphor",
       "kind": "calque",
       "academic_context": "lexical",
@@ -5458,18 +5177,18 @@
     {
       "id": "ja-academic-premise-collapse",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "category": "stock_metaphor",
       "kind": "calque",
       "academic_context": "lexical",
       "pattern": "(?:前提|基盤|根拠|仮定|識別条件|識別の条件|土台|足元)(?:が|は|を)[^。．！？\\n、，]{0,10}?(?:崩(?:れる|れた|れ|す|した)|壊(?:れる|れた|す)|揺ら(?:ぐ|いだ)|破綻(?:する|した)|倒(?:れる|れた))",
-      "advice": "観測結果と照合し、成立しなくなった仮定（平行トレンド、排除制約、SUTVA、均衡一意性等）と条件を特定する。原稿から仮定を同定できなければ原文を保ち、書き手に確認する。",
+      "advice": "成立しなくなった仮定（平行トレンド、排除制約、SUTVA、均衡一意性等）と、そう判断した観測結果を述べる。比喩だけの文は削除する。",
       "review_exempt": "(?:工場|建物|道路|橋|住宅|堤防|生産施設)(?:の|を支える)基盤(?:が|は|を)[^。．！？\\n、，]{0,8}?(?:崩(?:れる|れた|れ|す|した)|壊(?:れる|れた|す))"
     },
     {
       "id": "ja-academic-translated-term",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "category": "ai_slop",
       "kind": "calque",
       "academic_context": "lexical",
@@ -5479,7 +5198,7 @@
     {
       "id": "ja-academic-conversation-filler",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "category": "ai_slop",
       "kind": "ai-vocabulary",
       "academic_context": "conversation",
@@ -5489,17 +5208,17 @@
     {
       "id": "ja-academic-exaggerated-ending",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "category": "ornamentation",
       "kind": "vocabulary",
       "academic_context": "exaggeration",
       "pattern": "(?:と(?:いって|言って|云って)も)?過言(?:では|じゃ)(?:ない|ありません|なかろう)|(?:と(?:いって|言って)も)?(?:言い過ぎ|言いすぎ|いいすぎ)(?:では|じゃ)(?:ない|ありません)",
-      "advice": "最大・最小、新規性、政策効果等の比較対象、効果量、出典が評価を支えるか確かめる。裏付けが不明なら強い結論も反対の結論も作らず、事実の確認を求める。"
+      "advice": "比較対象・効果量・出典で評価を述べる。裏付けの数を示せない評価語は削除する。"
     },
     {
       "id": "ja-academic-calque-subject",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "category": "ai_slop",
       "kind": "calque",
       "academic_context": "lexical",
@@ -5510,7 +5229,7 @@
     {
       "id": "ja-academic-calque-place",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "category": "stock_metaphor",
       "kind": "calque",
       "academic_context": "lexical",
@@ -5522,18 +5241,18 @@
     {
       "id": "ja-academic-calque-phrase",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "category": "ai_slop",
       "kind": "calque",
       "academic_context": "lexical",
       "pattern": "足すもの(?:が|は|も)(?:ない|ありません|なかった)|価値を足(?:す|した|して)|失効が効(?:く|いた|いて)|(?:制度|法令|法律|税制|規制|施策|契約|政策)(?:は|が)[^。．！？\\n、，]{0,18}?(?:日|月|年|週|以降|翌日|翌月|翌年|次回)から効(?:く|いた|いて|きます)|(?:案|提案|選択肢|議題|条件)(?:は|が|も|を)[^。．！？\\n、，]{0,12}?テーブル(?:の上)?に(?:ある|置(?:く|い(?:た|て))|載(?:る|って|せる)|乗って)|(?:ここで|そこで|このとき|この場合)[、，]?[ \\t]*効(?:く|いてくる)の(?:が|は)|違いを作(?:る|った)|決定を作(?:る|った)|(?:データ|観測値|推定値|統計|標本)(?:を)[^。．！？\\n、，]{0,10}?(?<!差し)(?<![間割])引(?:く|いた|いて|きます)|(?:データ|数値|指標|観測結果)に駆動され(?:る|た)|(?:結果|成果|売上|利潤|成長|価値)を配達(?:する|した)|(?:価格|需要|雇用|賃金|投資|所得)に(?:大きく|強く)?響(?:く|いた|いて)|ステップを取(?:る|った)",
-      "advice": "想定した英語と日本語の対象を確認する。施策の発効、検討中の選択肢、結果変数の限界効果、付加価値と足し算を区別し、確度や限定は維持する。",
+      "advice": "想定した英語と日本語の対象を確認し、施策の発効、検討中の選択肢、結果変数の限界効果、付加価値と足し算を区別して書く。",
       "review_exempt": "(?:データ|観測値|統計|標本)を(?:無作為に|乱数で|分布から)引(?:く|いた|いて|きます)|(?:金額|価値)を足(?:す|した|して)(?=[^。．！？\\n、，]{0,10}(?:合計|総額|和))"
     },
     {
       "id": "ja-academic-calque-kanji",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "category": "ai_slop",
       "kind": "calque",
       "academic_context": "lexical",
@@ -5543,7 +5262,7 @@
     {
       "id": "ja-academic-calque-term",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "category": "ai_slop",
       "kind": "calque",
       "academic_context": "lexical",
@@ -5554,7 +5273,7 @@
     {
       "id": "ja-academic-metaphor-heading",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "category": "stock_metaphor",
       "kind": "calque",
       "academic_context": "heading",
@@ -5565,17 +5284,17 @@
     {
       "id": "ja-academic-thin-evaluation",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "category": "ornamentation",
       "kind": "vocabulary",
       "academic_context": "evaluation",
       "pattern": "(?:優位性(?:は|が|も)(?:非常に|とても|極めて)?優れ(?:ている|ています|た)|利点(?:は|が|も)(?:非常に|とても)?魅力的|(?:利便性|効率性|信頼性|有効性|妥当性|精度|正確性|安定性|競争力|透明性|生産性|品質|性能)(?:は|が|も)(?:非常に|とても|極めて|著しく|高く)?(?:優れ(?:ている|ています)|高い|高く|良い|よい|抜群))",
-      "advice": "何を比較してどう優れるのか、費用、厚生、推定差、精度の定義等を原資料で確認する。既知の比較順位・効果量や評価の確度は変えない。"
+      "advice": "何を比較してどう優れるのかを、費用、厚生、推定差、精度の数で述べる。"
     },
     {
       "id": "ja-academic-katakana",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "category": "business_jargon",
       "kind": "vocabulary",
       "academic_context": "impact",
@@ -5586,7 +5305,7 @@
     {
       "id": "ja-academic-renyo-noun",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "category": "ai_slop",
       "kind": "vocabulary",
       "academic_context": "lexical",
@@ -5596,7 +5315,7 @@
     {
       "id": "ja-academic-ai-phrase",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "category": "ai_slop",
       "kind": "ai-vocabulary",
       "academic_context": "ai_phrase",
@@ -5606,7 +5325,7 @@
     {
       "id": "ja-academic-margin-calque",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "category": "ai_slop",
       "kind": "calque",
       "academic_context": "lexical",
@@ -5616,7 +5335,7 @@
     {
       "id": "ja-academic-argument-metaphor",
       "language": "ja",
-      "action": "review",
+      "action": "flag",
       "category": "stock_metaphor",
       "kind": "calque",
       "academic_context": "lexical",
@@ -5686,6 +5405,20 @@
       "category": "meta_verb",
       "pattern": "\\b(?:[Tt]he\\s+text|[Tt]his\\s+section)\\s+(?:leads|opens)\\s+with\\b|\\b[Ww]e\\s+lead\\s+with\\b",
       "advice": "State the content itself: 'Under the relative-magnitude restriction, the set is [−0.04, 0.01].'"
+    },
+    {
+      "id": "en-unidentified-alternative",
+      "language": "en",
+      "action": "flag",
+      "pattern": "\\b(?:would|could|might|may|can)[ \\t]+(?:also[ \\t]+)?(?:produce|generate|yield)[ \\t]+(?:the[ \\t]+)?(?:same|similar|identical)[ \\t]+(?:\\w+[ \\t]+){0,2}?(?:differences?|patterns?|estimates?|results?|changes?|effects?|declines?|increases?)\\b|\\b(?:would|could|might|may|can)[ \\t]+also[ \\t]+(?:explain|account[ \\t]+for)\\b|\\bremain(?:s|ed)?[ \\t]+(?:a|an)[ \\t]+(?:competing|alternative|rival|plausible)[ \\t]+(?:explanation|interpretation|account)\\b|\\b(?:competing|alternative|rival)[ \\t]+(?:explanations?|interpretations?)[ \\t]+(?:remain|exist|are[ \\t]+possible|cannot)\\b|\\bcannot[ \\t]+(?:be[ \\t]+)?rul(?:e|ed)[ \\t]+out\\b|\\b(?:explanations|mechanisms|channels|hypotheses|interpretations|stories)[ \\t]+(?:are|remain)[ \\t]+observationally[ \\t]+equivalent\\b|\\bobservationally[ \\t]+equivalent[ \\t]+(?:explanations|mechanisms|channels|hypotheses|interpretations|stories)\\b|\\bcannot[ \\t]+(?:be[ \\t]+)?(?:distinguish|separat|disentangl)(?:e|ed)?[ \\t]+(?:between|from|the[ \\t]+(?:two|channels|mechanisms|explanations))\\b|\\b(?:is|are)[ \\t]+also[ \\t]+consistent[ \\t]+with\\b",
+      "advice": "Keep the text and the conclusion to comparisons the data separate and their results. Delete each sentence that names an explanation the analysis leaves unidentified."
+    },
+    {
+      "id": "ja-unidentified-alternative",
+      "language": "ja",
+      "action": "flag",
+      "pattern": "(?:(?<=場合に)|(?<=ときに))も(?:同様|同じ|類似|同程度)の(?:[^。．\\n]{0,12})?(?:差|変化|結果|上昇|低下|効果|パターン)が(?:生じ|生まれ|現れ|得られ|観察され)|(?:(?<=別の)|(?<=他の)|(?<=競合する)|(?<=対立する))(?:説明|解釈)(?:も|が)(?:成り立|可能|あり得|残)|観測(?:上)?同値|とも整合(?:する|的|し)|(?:区別|識別|判別|分離)(?:でき|し得)(?:ない|ず)|排除でき(?:ない|ず)|否定でき(?:ない|ず)",
+      "advice": "本文と結論には，データで区別した比較とその結果だけを書く．分析で識別していない別の説明を述べる文は削除する．"
     }
   ],
   "version": "3.0",

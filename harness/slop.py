@@ -611,12 +611,6 @@ ACADEMIC_HEADINGS = re.compile(
     r'^[ \t]*\\(?:sub)*section\*?(?:\[[^\]\n]*\])?\{(?P<tex>[^{}\n]+)\}[ \t]*$')
 ACADEMIC_PLAIN_TEX_HEADING = re.compile(
     r'\\(?:sub)*section\*?(?:\[[^\]\n]*\])?\{(?P<title>[^{}$\\\x60「」『』<>\n]+)\}')
-ACADEMIC_CLASSIFICATION = re.compile(
-    r'(?:に該当する|に当たる|にあたる|に分類される|の一種である|に属する|'
-    r'(?:区分|分類|制度|契約|財|モデル|推定量|推定対象|均衡|仮説|事例)(?:である|だ))\s*$')
-ACADEMIC_UNCERTAIN = re.compile(
-    r'(?:可能性がある|(?:不確実|仮説段階|推測|予測)(?:である|だ)|'
-    r'と考えられる|と推測される|だろう|かもしれない)\s*$')
 ACADEMIC_CLAUSE_BREAK = re.compile(r'[、，,][ \t]*(?:しかし|だが|一方|ところが|他方|それでも|'
                                    r'また|なお|その一方で)|(?:[たるい]が|ものの|けれども?|けど)[、，,]|[；;]')
 ACADEMIC_POLITE = re.compile(
@@ -763,13 +757,8 @@ class AcademicLexicalContext:
                 reason = self.heading_reason(*span)
             else:
                 reason = self.heading_reason(start, end)
-            if reason == 'required or standard section heading':
-                return reason
-            if reason != 'not a section heading' and self.genre_info()['genre'] in (
-                    'paper', 'memo', 'reading_notes', 'proposal', 'institution_note', 'consulting_report',
-                    'referee_report', 'referee_correspondence', 'research_update'):
-                return 'research section title; review its actual evidence and conditions'
-            return None
+            # A caveat heading is regulated in every genre; only a heading the request requires stays.
+            return reason if reason == 'required or standard section heading' else None
         left, right, sentence = self.sentence(start, end)
         before, after = self.visible[left:start], self.visible[end:right]
         hit = self.source[start:end]
@@ -794,13 +783,6 @@ class AcademicLexicalContext:
                     if left <= a and b <= right and re.fullmatch(r'\$[^$\n]+\$', self.source[a:b])]
             if RESULT_NUMBER.search(measured) or any(RESULT_NUMBER.search(value) for value in math):
                 return 'measured result or test statistic in the same sentence'
-        elif selector == 'hedge':
-            if (ACADEMIC_CLASSIFICATION.search(claim_before.rstrip(' \t、，')) or
-                    re.search(r'(?:法令|法|制度|規則|分類)(?:上|の)[^。．！？]{1,80}'
-                              r'(?:契約|制度|区分|分類|財|所得|事業|労働者|雇用|対象)\s*$', claim_before)):
-                return 'classification rather than empty conclusion'
-            if ACADEMIC_UNCERTAIN.search(claim_before):
-                return 'expressed uncertainty, not a lexical defect'
         elif selector == 'exaggeration':
             if re.match(r'[ \t]*(?:とは|とも|という|と(?:は)?思|と(?:は)?言|と(?:は)?述べ|かどうか)', after):
                 return 'mention or qualification of the conclusion'

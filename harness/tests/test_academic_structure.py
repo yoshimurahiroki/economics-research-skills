@@ -82,7 +82,7 @@ class AcademicStructureTests(unittest.TestCase):
         self.assertEqual(structural, RULES)
         for row in rows:
             if row['id'] in RULES:
-                self.assertEqual(row['action'], 'review')
+                self.assertEqual(row['action'], 'flag')
                 self.assertTrue(row['advice'])
 
     def test_excess_bold_visible_density_strict_thresholds(self):

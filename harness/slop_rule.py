@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Add or check prose rules in quality/slop_rules.json with their must-fire and must-pass sentences.
 
-  add SPEC.json [--max-native N] [--dry-run]
+  add SPEC.json [--dry-run]
       SPEC = {"rule": {id, language, action, category, pattern, advice, ...},
               "fire": [sentences the rule must flag], "pass": [sentences it must leave alone]}.
       Writes the rule and its sentences only when the pattern compiles, the id is new, every fire
-      sentence is flagged by this rule, no pass sentence is, and the rule flags at most N sentences
-      (default 20) of the native exemplar library in its language. Prints a JSON summary.
+      sentence is flagged by this rule and no pass sentence is. A harmful form is regulated whether or not
+      human documents use it: the summary reports the native library sentences the rule flags for review
+      of the examples, and the count never blocks the rule. Prints a JSON summary.
   native ID [--show K]   count (and show K of) the native library sentences a saved rule flags
   check                  rules file in canonical form; every recorded sentence fires or passes as recorded
   format                 rewrite quality/slop_rules.json in canonical form (json indent 2, UTF-8)
@@ -97,8 +98,6 @@ def add(spec_path, max_native, dry_run):
     cases = [{'text': t, 'fire': [rule['id']]} for t in fire] + [{'text': t, 'pass': [rule['id']]} for t in keep]
     errors = problems_for(candidate, cases)
     count, sample = native_hits(rule, show=5)
-    if count is not None and count > max_native:
-        errors.append(f'flags {count} native sentences (limit {max_native}); narrow the pattern')
     summary = {'rule': rule['id'], 'fire': len(fire), 'pass': len(keep), 'native_hits': count, 'native_sample': sample}
     if errors:
         return {'status': 'rejected', 'errors': errors, **summary}
@@ -129,7 +128,6 @@ def main(argv=None):
     sub = parser.add_subparsers(dest='command', required=True)
     p_add = sub.add_parser('add')
     p_add.add_argument('spec')
-    p_add.add_argument('--max-native', type=int, default=20)
     p_add.add_argument('--dry-run', action='store_true')
     p_native = sub.add_parser('native')
     p_native.add_argument('id')
@@ -138,7 +136,7 @@ def main(argv=None):
     sub.add_parser('format')
     args = parser.parse_args(argv)
     if args.command == 'add':
-        result = add(args.spec, args.max_native, args.dry_run)
+        result = add(args.spec, None, args.dry_run)
         print(json.dumps(result, ensure_ascii=False, indent=1))
         return 0 if result['status'] != 'rejected' else 1
     if args.command == 'native':

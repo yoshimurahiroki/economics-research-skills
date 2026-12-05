@@ -258,13 +258,13 @@ class AcademicLexicalContextTests(unittest.TestCase):
                 found = slop.review_report(hidden, 'draft.tex', self.project, policy=policy, genre='paper')
                 self.assertFalse(found['candidates'])
 
-    def test_L027_tentative_conclusion_preserves_uncertainty(self):
+    def test_L027_tentative_conclusion_blocks_in_every_context(self):
         self.require('L027', '補助金は雇用を増やすと言えるでしょう。')
-        self.permit('L027', '法令上の要件を満たすのでこの契約は雇用契約と言えるでしょう。',
-                    genre='institution_note')
+        self.require('L027', '法令上の要件を満たすのでこの契約は雇用契約と言えるでしょう。',
+                     genre='institution_note')
         self.permit('L027', '推定値0.12の95％信頼区間は−0.05から0.29である。')
         uncertain = '補助金は雇用を増やす可能性があると言えるでしょう。'
-        self.permit('L027', uncertain)
+        self.require('L027', uncertain)
         policy = self.policy_for(FEATURE_RULES['L027'] + ('ja-r3-hedges',))
         self.assertIn('ja-r3-hedges', {r['id'] for r, _ in slop.prose_matches(uncertain, policy)})
         self.assertEqual(slop.delete_flagged(uncertain, policy), (uncertain, []))

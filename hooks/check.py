@@ -2493,7 +2493,9 @@ def targeted_introduction_body(draft):
 
 
 def closing_problems(header):
-    return [key for key, value in CLOSED_WORKSHEET.items() if label_value(header, key) != value]
+    """A closed worksheet's header lines, each named with the exact line it takes."""
+    return [f'{key}: the header line reads exactly "{key}: {value}" when the worksheet is closed (it reads '
+            f'"{key}: {label_value(header, key)}")' for key, value in CLOSED_WORKSHEET.items() if label_value(header, key) != value]
 
 
 def finish_calculations(decision, body, worksheet, session):
@@ -2537,15 +2539,15 @@ def finish_analysis_contract(root, worksheet, session):
     registry = conduct.load_component('project_registry')
     folder = Path(worksheet).resolve().parent
     inside = folder.parts[len(Path(root).resolve().parts):]
-    results = folder if 'work' in inside[:-1] else None
+    # a worksheet in a topic folder (work/<topic>/) keeps its own contract in <topic>/registry/analyses.json
+    project = folder if 'work' in inside[:-1] else Path(root)
     try:
-        problems = registry.contract_problems(Path(root), results)
+        problems = registry.contract_problems(project)
     except registry.RegistryError as exc:
         problems = [str(exc)]
     if problems:
-        scope = f' --results {shlex.quote(str(results))}' if results else ''
         raise FinishError({**repair('ANALYSIS_CONTRACT', worksheet, session, problems),
-                           'check_command': f'python3 {Path(__file__).resolve().parents[1] / "harness/project_registry.py"} --root {shlex.quote(str(root))} check{scope}'})
+                           'check_command': f'python3 {Path(__file__).resolve().parents[1] / "harness/project_registry.py"} --root {shlex.quote(str(project))} check'})
 
 
 def finish(worksheet, body, session, inspect=False, *, include_body=False, max_words=None, claim_path=None, claim_format=None,

@@ -320,16 +320,14 @@ class HookTests(unittest.TestCase):
         rejected = (
             '成否の鍵を握ります。', '今後の課題です。', '後日改めて検討します。', '読者に委ねます。',
             '信頼区間を報告します。', '標準誤差と区間を併記します。',
-            'We will report confidence intervals.', 'The details are left to the reader.', 'This is future work.')
+            'We will report confidence intervals.', 'The details are left to the reader.', 'This is future work.',
+            '因果解釈を左右する。', '結果を左右します。', '結論は追加資料に依存します。',
+            '追加の制約を導入します。', '識別には条件が必要です。', '追加情報が必須です。', '対応を要します。',
+            '情報が求められます。', 'The conclusion depends on the premise.')
         for text in rejected:
             with self.subTest(text=text):
                 self.assertTrue(self.writing_signals(text))
-        advisory = (
-            '因果解釈を左右する。', '結果を左右します。',
-            '結論は追加資料に依存します。',
-            '追加の制約を導入します。', '識別には条件が必要です。',
-            '追加情報が必須です。', '対応を要します。', '情報が求められます。',
-            'This interpretation requires additional assumptions.', 'The conclusion depends on the premise.')
+        advisory = ('This interpretation requires additional assumptions.', '企業は従業員40人を維持した。')
         for text in advisory:
             with self.subTest(text=text):
                 self.assertEqual(self.writing_signals(text), [])
@@ -343,11 +341,11 @@ class HookTests(unittest.TestCase):
                 self.assertEqual(self.writing_signals(text), [])
 
     def test_hedges_flag_and_ordinary_predicates_stay_advisory(self):
-        for text in ('答えを左右します。', '提案するには、追加の根拠が必要です。'):
+        for text in ('企業は従業員40人を維持した。',):
             with self.subTest(text=text):
                 self.assertEqual(self.writing_signals(text), [])
                 self.assertEqual({hit['action'] for hit in self.writing_signals(text, inspect=True)}, {'review'})
-        for text in ('かもしれない', 'と考えられる', '可能性がある', 'おそらく', '一般に', '必ずしも',
+        for text in ('答えを左右します。', '提案するには、追加の根拠が必要です。', 'かもしれない', 'と考えられる', '可能性がある', 'おそらく', '一般に', '必ずしも',
                      '念のため', 'あくまで', '注意が必要', '留意', '一概に', '場合によって', 'ケースによる',
                      'probably', 'perhaps', 'might', 'may be', 'it seems', 'arguably',
                      'it is worth noting', 'it is important to note',
@@ -1062,18 +1060,18 @@ class FinishTests(unittest.TestCase):
         self.assertNotIn('structures', repeated)
 
     def test_validation_inspection_and_publication_preserve_pair(self):
-        ordinary = 'The reported result depends on rainfall.'
+        ordinary = 'The firm retained 40 workers.'
         proc,result=self.cli('finish',self.path,'--session','s',body=ordinary)
         self.assertEqual(proc.returncode,0)
         self.assertNotIn('review',result)
         proc,result=self.cli('finish',self.path,'--session','s','--inspect',body=ordinary)
         self.assertEqual(proc.returncode,0)
-        self.assertEqual({hit['rule'] for hit in result['review']},{'unresolved-direction-review'})
-        qualification = 'Perhaps the result lacks precision.'
-        proc,result=self.cli('finish',self.path,'--session','s','--inspect',body=qualification)
-        self.assertEqual(proc.returncode,0)
-        self.assertTrue({'en-uncertainty', 'en-affirmative-predicate'} <= {hit['rule'] for hit in result['review']})
-        self.assertEqual(check.answer_paths(self.path)[0].read_text(), qualification)
+        self.assertEqual({hit['rule'] for hit in result['review']},{'en-retention-expression'})
+        self.assertEqual(check.answer_paths(self.path)[0].read_text(), ordinary)
+        for qualification in ('Perhaps the result lacks precision.', 'The reported result depends on rainfall.'):
+            proc,result=self.cli('finish',self.path,'--session','q','--inspect',body=qualification)
+            self.assertNotEqual(proc.returncode,0)
+            self.assertIn(result['code'],('PROSE_REPAIR','PROSE_REPAIR_INCOMPLETE'))
         check.finish(self.path,'Adopt A.','s')
         original=self.path.read_text()
         pair=self.pair()
@@ -1119,7 +1117,7 @@ class FinishTests(unittest.TestCase):
         self.assertFalse(check.answer_paths(self.path)[0].exists())
         self.assertEqual(report.read_text(), original_report)
         self.assertEqual(slides.read_text(), original_slides)
-        self.assertEqual({row['file'] for row in result['artifact_repairs']}, {str(slides)})
+        self.assertEqual({row['file'] for row in result['artifact_repairs']}, {str(report), str(slides)})
         self.assertTrue(any(item.get('deletion_candidates') for item in result['advisories']))
 
         proc, result = self.cli('finish', self.path, '--session', 's', body=draft)

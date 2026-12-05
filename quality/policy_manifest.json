@@ -23,7 +23,7 @@
     },
     "dictionary": {
       "path": "quality/slop_rules.json",
-      "sha256": "8b6ffb11ef9aa0f87cae672d6430e5423d69701108c4c0f28d53ba724d378b27"
+      "sha256": "2671d895b4358c6d22012f0ef7933a553e06cd73932d98d2b86b2de32b9fa2bb"
     },
     "local_checks": {
       "path": "harness/local_checks.py",
@@ -191,7 +191,7 @@
     },
     "resource:data-workflow": {
       "path": "skills/econ-data/references/workflow.md",
-      "sha256": "0d31bcfdc9e1c6c2a44d4ef279e564775bd4f38cec08c581dea503f2ad1ae5ce"
+      "sha256": "72f14ee87571f66164096e421f55f92030077854b1b9a33a3feec7fd60221453"
     },
     "resource:default-micro": {
       "path": "profiles/default-micro/PROFILE.md",
@@ -431,7 +431,7 @@
     },
     "resource:harness-slop-rule": {
       "path": "harness/slop_rule.py",
-      "sha256": "37a2cbffbdc990c035311dfb04f6a3144429993b76cb38c282d282b2791e318f"
+      "sha256": "1c1607c7b6ac58b7989aa7f0857f57b6d00d694a0ca682d4bdcf9e28711d9ef8"
     },
     "resource:hook-client": {
       "path": "harness/client.py",
@@ -447,7 +447,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "848af3d6ac2b983d9234a290502db410dfdc652f5600ee87b291840d57834ba1"
+      "sha256": "1b275aae9675e662cdc5f0253074ae2f10be0e6b3cacc29c0bbc4e75e267a471"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",
@@ -1151,7 +1151,7 @@
     },
     "resource:slop-tool": {
       "path": "harness/slop.py",
-      "sha256": "bdcd617bb221c0139ca8f9f28d73f9d3fc3af2dde3e6eb56ab68c72dfd44abde"
+      "sha256": "869f5cf9787bc0a893442d317109f6290f82e3465e650181555f484a04934095"
     },
     "resource:source-discovery": {
       "path": "skills/econ-literature/references/source-discovery.md",
@@ -1375,7 +1375,7 @@
     },
     "resource:writing-revise": {
       "path": "skills/econ-writing/references/revise.md",
-      "sha256": "ad821136a111de954df637e4d8c6bea7ad85a7f4b332650983f16ebc969262d7"
+      "sha256": "611be3afffbef9ac6e6497dd40670a7f566c0e2b1155577918c01e88d96bea31"
     },
     "resource:writing-translate": {
       "path": "skills/econ-writing/references/translate.md",

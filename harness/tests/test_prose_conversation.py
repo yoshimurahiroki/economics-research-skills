@@ -84,14 +84,14 @@ class ConversationProse(unittest.TestCase):
                        f'『{criterion}』'):
             with self.subTest(quoted=quoted):
                 self.assertNotIn(rule, rules(f'基準は{quoted}である。'))
-                self.assertNotIn((rule, 'review'), candidates(f'基準は{quoted}である。'))
-                self.assertIn((rule, 'review'), candidates(f'基準は{quoted}であり、処置群だけを集計する。'))
-        self.assertIn((rule, 'review'), candidates(f'基準は{criterion}である。'))
-        self.assertNotIn(('G1-en-limitation-forms', 'review'), candidates('The criterion is “whether only objective deviation sufficed.”'))
-        self.assertIn(('G1-en-limitation-forms', 'review'), candidates('The criterion is “whether only objective deviation sufficed”; use only the treated group.'))
+                self.assertNotIn((rule, 'flag'), candidates(f'基準は{quoted}である。'))
+                self.assertIn((rule, 'flag'), candidates(f'基準は{quoted}であり、処置群だけを集計する。'))
+        self.assertIn((rule, 'flag'), candidates(f'基準は{criterion}である。'))
+        self.assertNotIn(('G1-en-limitation-forms', 'flag'), candidates('The criterion is “whether only objective deviation sufficed.”'))
+        self.assertIn(('G1-en-limitation-forms', 'flag'), candidates('The criterion is “whether only objective deviation sufficed”; use only the treated group.'))
 
 
-    def test_scientific_scope_is_consultation(self):
+    def test_hedges_and_unidentified_mechanisms_block(self):
         examples = [
             ('処置前に賃金差が拡大した地域では、平行トレンドを満たさない。', 'ja-affirmative-predicate'),
             ('この差は低所得世帯の流動性制約と整合する。', 'ja-uncertainty-review'),
@@ -101,9 +101,8 @@ class ConversationProse(unittest.TestCase):
         ]
         for source, rid in examples:
             with self.subTest(source=source):
-                self.assertIn((rid, 'review'), candidates(source))
-                self.assertNotIn(rid, rules(source))
-                self.assertEqual(slop.delete_flagged(source, slop.delivery_policy()), (source, []))
+                self.assertIn((rid, 'flag'), candidates(source))
+                self.assertIn(rid, rules(source))
         # An explicit, content-free disclaimer still calls for a repair.
         self.assertIn('ja-r3-disclaimers', rules('念のため断っておく。'))
         # Zero containment, p-values, tests and significance never appear in body
@@ -114,8 +113,9 @@ class ConversationProse(unittest.TestCase):
             with self.subTest(source=source):
                 self.assertIn(rid, rules(source))
                 self.assertIn((rid, 'flag'), candidates(source))
-        # A conditional comparison still conveys scientific scope.
-        self.assertEqual(rules('観測対象は取引が成立した企業に限る。'), set())
+        # The observed population is named affirmatively; a limiting predicate is a reservation.
+        self.assertIn('G1-ja-limitation-forms', rules('観測対象は取引が成立した企業に限る。'))
+        self.assertEqual(rules('観測対象は取引が成立した企業である。'), set())
 
     def test_repair_preserves_scientific_units(self):
         examples = [
@@ -159,13 +159,13 @@ class ConversationProse(unittest.TestCase):
 
     def test_contextual_calques_preserve_literal_terms(self):
         rid = 'ja-academic-margin-calque'
-        self.assertIn((rid, 'review'), candidates('雇用の変化は二つの余白で起きた。'))
+        self.assertIn((rid, 'flag'), candidates('雇用の変化は二つの余白で起きた。'))
         for source in ('図の余白は20mmである。', '就業率と就業者の労働時間を比較する。',
                        '労働供給の外延的調整と内包的調整を区別する。'):
-            self.assertNotIn((rid, 'review'), candidates(source))
+            self.assertNotIn(rid, {r for r, _ in candidates(source)})
         rid = 'ja-academic-argument-metaphor'
-        self.assertIn((rid, 'review'), candidates('主張の背骨を作る。'))
-        self.assertNotIn((rid, 'review'), candidates('方程式の解の枝を求める。'))
+        self.assertIn((rid, 'flag'), candidates('主張の背骨を作る。'))
+        self.assertNotIn(rid, {r for r, _ in candidates('方程式の解の枝を求める。')})
 
     def test_meaning_and_form_are_distinct(self):
         # The two answers fit different requests, independent of keyword counts.

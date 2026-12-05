@@ -492,7 +492,7 @@ def runner_results(root: Path, results: Path | None = None, depth: int = 3) -> l
 def contract_problems(root: Path, results: Path | None = None) -> list[str]:
     if not (_reg(root) / "analyses.json").is_file():
         runs = runner_results(root, results)
-        return [f"estimates need an analysis contract: write registry/analyses.json (workflow A4) listing each analysis with its "
+        return [f"estimates need an analysis contract: write {_reg(root) / 'analyses.json'} (workflow A4) listing each analysis with its "
                 f"implementation (the ERS runner, or the package function and the reason the runner leaves it uncovered), "
                 f"columns and result ({len(runs)} runner results or estimation scripts, first {runs[0]})"] if runs else []
     contract = load_contract(root)

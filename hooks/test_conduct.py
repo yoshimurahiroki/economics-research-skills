@@ -190,7 +190,7 @@ def main():
     assert not conduct.lint_report(routine, root)
     qualified = routine.replace(observation,
         '推定値は2円です。標本の選択が無作為という仮定の下で、母集団の平均差を表します。')
-    assert not conduct.lint_report(qualified, root), conduct.lint_report(qualified, root)
+    assert 'G1-ja-assumption-forms' in {item.get('rule') for item in conduct.lint_report(qualified, root)}
 
     for opener in ('解説を直すつもりでした。', '意図をお伝えします。', '申し訳ありません。', 'すみません。'):
         text = report(head, good, conclusion=opener)
@@ -287,13 +287,7 @@ def main():
     probes = json.loads((HERE.parent / 'harness/tests/regulated_probes.json').read_text(encoding='utf-8'))
     for case in probes['delivery_pairs']:
         findings = slop.prose_problems(case['fail'])
-        if case['rule'] == 'ja-reading-imprecision':
-            assert not findings, (case, findings)
-            review = slop.review_report(case['fail'], 'memo.md', slop.resolve(root), genre='memo')
-            assert any(hit['rule_id'] == case['rule'] and hit['action'] == 'review'
-                       for hit in review['candidates']), (case, review['candidates'])
-        else:
-            assert any(hit['rule'] == case['rule'] and hit.get('advice') for hit in findings), (case, findings)
+        assert any(hit['rule'] == case['rule'] and hit.get('advice') for hit in findings), (case, findings)
         assert not (findings := slop.prose_problems(case['pass'])), (case, findings)
     print(f"FW8 delivery probes: {len(probes['delivery_pairs'])} diagnosed and repaired examples accepted")
     assert 'ja-read-calque' in codes(conduct.prose_problems('市場が織り込む前提を読む。'))

@@ -191,6 +191,12 @@ class ContractTest(unittest.TestCase):
         self.assertIn("result was produced by twfe", problems)
         self.assertIn("weights none differ", problems)
 
+    def test_weights_bound_through_runner_columns_count(self):
+        (self.root / "result.json").write_text(json.dumps({
+            "method": "staggered_did", "provenance": {"spec_sha256": self.spec_sha()},
+            "options": {"entity": "unit", "time": "year", "columns": {"weights": "pop"}}}))
+        self.assertNotIn("weights", "\n".join(self.write(self.analysis)))
+
     def test_result_from_another_spec_version_is_named(self):
         self.result("0" * 64)
         self.assertIn("another version", "\n".join(self.write(self.analysis)))

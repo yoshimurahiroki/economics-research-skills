@@ -48,8 +48,8 @@ CONTRACT_FIELDS = ("id", "role", "status", "claim", "estimand", "population", "u
 SPEC_COLUMNS = {"outcome": (("outcome",), ("specification", "outcome")),
                 "entity": (("options", "entity"),), "time": (("options", "time"),),
                 "cohort": (("options", "cohort"),),
-                "weights": (("options", "weightsname"), ("options", "weights")),
-                "cluster": (("options", "clustervars"), ("options", "cluster"))}
+                "weights": (("options", "weightsname"), ("options", "weights"), ("options", "columns", "weights")),
+                "cluster": (("options", "clustervars"), ("options", "cluster"), ("options", "columns", "cluster"))}
 
 
 class RegistryError(Exception):

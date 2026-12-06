@@ -1,5 +1,19 @@
 # Revise economics prose
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-writing/references/revise.md SECTION` (its number or title).
+
+- Revise
+- Meaning comparison
+- Evidence and review record
+- Genre-specific preservation
+  - Correspondence and honorifics
+- Explicit integrated finish review and replay (R19–R20)
+  - Run the review
+  - Use the report and adjudicate
+  - Iterate and verify
+<!-- END GENERATED CONTENTS -->
+
 ## Revise
 
 Use this procedure to revise supplied prose: natural Japanese, concise wording and spoken explanations. A revision preserves the adopted research content. A request to develop a new argument, change the estimand or convert a document to another structure goes to the matching research, composition or conversion operation.

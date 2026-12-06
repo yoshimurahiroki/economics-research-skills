@@ -151,11 +151,11 @@ def scan_prose(prose, policy=None):
     return matches
 
 
-def scan_file(path):
+def scan_file(path, source=None):
     policy = lexicon_policy()
     cache = {}
     findings = []
-    source = (ROOT / path).read_text(encoding='utf-8')
+    source = (ROOT / path).read_text(encoding='utf-8') if source is None else source
     for location, prose in prose_sources(path, source):
         if prose not in cache:
             cache[prose] = scan_prose(prose, policy)
@@ -166,14 +166,38 @@ def scan_file(path):
     return path.as_posix(), findings
 
 
+def check_base():
+    """The commit a check compares against: ERS_CHECK_BASE, or HEAD. A check run on a mirror that commits the
+    working tree first (work/ers-audit/local-check.sh) sets it to the source HEAD, so the change stays visible."""
+    return os.environ.get('ERS_CHECK_BASE') or 'HEAD'
+
+
 def changed_paths():
-    """Paths changed relative to HEAD (staged or not) plus untracked files."""
+    """Paths changed relative to the check base (staged or not) plus untracked files."""
     names = set()
-    for args in (('diff', '--name-only', '--relative', '--no-renames', '-z', 'HEAD', '--'),
+    for args in (('diff', '--name-only', '--relative', '--no-renames', '-z', check_base(), '--'),
                  ('ls-files', '--others', '--exclude-standard', '-z')):
         out = subprocess.check_output(['git', *args], cwd=ROOT).decode()
         names.update(name for name in out.split('\0') if name)
     return {Path(name) for name in names}
+
+
+def introduced(path, hits):
+    """The hits a change adds to PATH: a (rule, expression) counted more often than in the check base.
+    Moving or editing a line leaves the expressions it already carried uncounted; a new one is counted."""
+    try:
+        base = subprocess.run(['git', 'show', f'{check_base()}:{path}'], cwd=ROOT, capture_output=True, check=True).stdout
+        previous = Counter((hit['rule'], hit['text']) for hit in scan_file(Path(path), base.decode('utf-8'))[1])
+    except (subprocess.CalledProcessError, UnicodeDecodeError, ValueError, SyntaxError):
+        previous = Counter()
+    added = []
+    for hit in hits:
+        key = (hit['rule'], hit['text'])
+        if previous[key]:
+            previous[key] -= 1
+        else:
+            added.append(hit)
+    return added
 
 
 def inventory(only=None):
@@ -563,7 +587,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--hits', action='store_true', help='List the rule, expression and location for each flag')
     mode.add_argument('--check', action='store_true',
-                      help='Fail on any flag in files changed relative to HEAD and untracked prose files')
+                      help='Fail on flags a change adds to files changed relative to ERS_CHECK_BASE (default HEAD) and to untracked prose files')
     mode.add_argument('--all', action='store_true', help='Fail on any flag across the full regulated set')
     mode.add_argument('--check-calques', action='store_true', help='Enforce a ceiling of zero Japanese calques per file')
     mode.add_argument('--compare-deliverables', nargs=2, type=Path, metavar=('OLD', 'NEW'))
@@ -588,6 +612,8 @@ def main():
         return 0
 
     findings = dict(inventory(changed_paths() if args.check else None))
+    if args.check:
+        findings = {path: introduced(path, hits) for path, hits in findings.items()}
     counts = {path: len(hits) for path, hits in findings.items()}
     if not (args.check or args.all):
         print(json.dumps(findings if args.hits else counts, ensure_ascii=False, indent=2))

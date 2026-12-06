@@ -1,5 +1,21 @@
 # Data preparation, descriptive statistics and figures
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-data/references/data-preparation.md SECTION` (its number or title).
+
+- P0. Mandatory rules
+- P1. Inventory and audit of received files
+- P2. Types and codes
+- P3. Keys and tidy tables
+- P4. Requested quality audit
+- P4a. Mandatory missingness audit before estimation
+- P5. Joins, appends and aggregation
+- P6. Analysis variables
+- P7. Descriptive tables
+- P8. Figures
+- P9. Requested pipeline audit
+<!-- END GENERATED CONTENTS -->
+
 Run the transformations needed for the requested estimate, table or figure. Complete the [missingness audit](#p4a-mandatory-missingness-audit-before-estimation) before estimation. Use the [empirical procedure](empirical.md) for estimation. P1 inventories and runs the general audit template on explicit request, and P4 and P9 supply the checks for that audit.
 
 Use [empirical data preparation](empirical-preparation.md) for measurement, typed intake, linkage, sample accounting and tail decisions.
@@ -108,7 +124,7 @@ The first rule yields both warnings, the second yields the reference-period warn
 
 ## P5. Joins, appends and aggregation
 
-1. Declare each table's unit, key and join relationship (`one_to_one`, `many_to_one` or `one_to_many`). Use the `assemble` joins in `research_data.py` or the project's saved implementation.
+1. Declare each table's unit, key and join relationship (`one_to_one`, `many_to_one` or `one_to_many`). Use the `assemble` joins in `skills/econ-data/scripts/research_data.py` or the project's saved implementation.
 2. Use a left join from the population table by default. An inner join that drops units follows the adopted sample rule. Settle shared columns by their definitions.
 3. Append columns with common definitions, units, currencies and questionnaire versions. Add a `source_file` or `wave` column.
 4. Sum flows over the period, take stocks at the stated date and average rates and prices with the adopted weights. Preserve missing totals when every component is missing.
@@ -135,7 +151,7 @@ Variable selection follows the question. Keep identifiers, time, design variable
 
 ## P7. Descriptive tables
 
-Produce the requested tables through `research_data.py describe` ([descriptive quantities](implementation-descriptive.md)) or the project's saved code. State each table's population, period, unit and N.
+Produce the requested tables through `skills/econ-data/scripts/research_data.py describe` ([descriptive quantities](implementation-descriptive.md)) or the project's saved code. State each table's population, period, unit and N.
 
 | Table | Content |
 | --- | --- |

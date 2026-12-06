@@ -1,5 +1,23 @@
 # Project integration
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py docs/ai/integration.md SECTION` (its number or title).
+
+- Current research and reading path
+- Select complete rule bodies
+- Economics knowledge source and retrieval
+- Supplied document defaults
+- Writing and visual source policy
+- Common core
+- Standalone Project snapshots
+- Layout and generated index
+- Project additions and profiles
+- Execution and handoff
+- Distribution contract
+- Plugin publication
+- State migration
+<!-- END GENERATED CONTENTS -->
+
 `econ-project-mini` owns shared research instructions, tools and the authored economics library. Consult this document for requested distribution, synchronization, configuration, installation or state migration. The active runtime and selected specialist own ordinary research.
 
 ## Current research and reading path

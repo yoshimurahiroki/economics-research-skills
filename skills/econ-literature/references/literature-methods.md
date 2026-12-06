@@ -1,5 +1,21 @@
 # Literature procedure
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-literature/references/literature-methods.md SECTION` (its number or title).
+
+- L1. Source question
+- L2. Search
+- L3. Read
+- L4. Judge
+- L5. Purpose-specific rules
+- L6. Hand-off
+- Evidence contract for landscape and monitor
+- Initial map and successive rounds
+- Search events and round comparison
+- Resolve a seed and follow its relations
+- Official media monitoring
+<!-- END GENERATED CONTENTS -->
+
 Literature work serves a step of the [economist's procedure](../../../runtime/ECONOMIST.md): the closest existing answer for the question (step 2), the models and prior estimates for the mechanism (step 3), the designs and calls for the method (step 4), or a citation and an institutional fact. Complete L1–L6 and fill each block in the worksheet; pair each worksheet claim with the passage that supports it. L1–L6 cover a single source question. `landscape` and `monitor` work adds the [landscape and monitor procedures](#landscape-and-monitor-procedures) after L6.
 
 Three rules hold throughout:
@@ -29,7 +45,7 @@ What would settle it: the passage, table, equation, code or record
 
 ## L2. Search
 
-Reuse known determining passages first. Retrieve the original source needed for the pending economic claim; expand the search when it can materially strengthen that claim. In every mode, run independent searches concurrently under [TEAM](../../../runtime/TEAM.md) and start dependent searches as soon as their inputs and a slot are available. The commands also serve the routes selected for `landscape` and `monitor`. A known DOI, OpenAlex ID or title resolves through `literature_search.py lookup` ([resolve a seed](#resolve-a-seed-and-follow-its-relations)).
+Reuse known determining passages first. Retrieve the original source needed for the pending economic claim; expand the search when it can materially strengthen that claim. In every mode, run independent searches concurrently under [TEAM](../../../runtime/TEAM.md) and start dependent searches as soon as their inputs and a slot are available. The commands also serve the routes selected for `landscape` and `monitor`. A known DOI, OpenAlex ID or title resolves through `skills/econ-literature/scripts/literature_search.py lookup` ([resolve a seed](#resolve-a-seed-and-follow-its-relations)).
 
 ```sh
 python3 skills/econ-literature/scripts/literature_search.py search --query "minimum wage employment" \
@@ -97,7 +113,7 @@ Rules:
 
 **Interviews.** Ask the actor with direct knowledge for concrete episodes, alternatives, constraints and sequences before testing an explanation; probe cases where the prediction failed; corroborate factual claims with records.
 
-**Data discovery.** Match a statistical series by definition, unit, geography, period and release (`research_sources.py indicators`, `series`) and provide source, observation unit, measures, period and keys to the [data procedure](../../econ-data/references/workflow.md). Corpus traversal and verified passages use the [source discovery](source-discovery.md) tools.
+**Data discovery.** Match a statistical series by definition, unit, geography, period and release (`skills/econ-literature/scripts/research_sources.py indicators`, `series`) and provide source, observation unit, measures, period and keys to the [data procedure](../../econ-data/references/workflow.md). Corpus traversal and verified passages use the [source discovery](source-discovery.md) tools.
 
 ## L6. Hand-off
 
@@ -198,7 +214,7 @@ Stop after synchronization when the evidence settles the issues, when the decisi
 
 ## Search events and round comparison
 
-Keep `search_events.jsonl` in the research output directory; `landscape.py` owns its validation, append and projection. The existing ranked table is a view of selected, merged bibliographic candidates; the ledger records the full search history. Save each provider response under `raw/` and reference its SHA-256 in the event. Keep the raw response for failed and empty queries as well. Retain every hit within the actual provider response: hits outside the display limit, repeated editions, unrelated results and those with missing metadata. The request's retrieval bounds (source, date, result cap) still delimit the responses that were actually obtained.
+Keep `search_events.jsonl` in the research output directory; `skills/econ-literature/scripts/landscape.py` owns its validation, append and projection. The existing ranked table is a view of selected, merged bibliographic candidates; the ledger records the full search history. Save each provider response under `raw/` and reference its SHA-256 in the event. Keep the raw response for failed and empty queries as well. Retain every hit within the actual provider response: hits outside the display limit, repeated editions, unrelated results and those with missing metadata. The request's retrieval bounds (source, date, result cap) still delimit the responses that were actually obtained.
 
 Give all index calls, retrievers and the parent's manual search the same event fields:
 
@@ -307,7 +323,7 @@ Use a watchlist to follow publications and institutional revisions for an existi
 
 1. Select official field journals, discussion-paper and working-paper series, central bank publications, statistical releases and relevant researchers' publication pages by their ability to change the answer to an issue. For a known field missing a map, establish the initial map using its principal publishers and institutions; for an unfamiliar field, run round 0 before selecting the monitoring sources.
 2. Identify the official URL and the map node(s) behind each proposed subscription. Retain the existing issue IDs, field, language and series. Obtain approval for the sources; write the approved public source pages to the approval file. An `author_id` must reference the map's `researcher_id` field.
-3. Register the approved sources through `literature_watch.py`. Verify direct RSS/Atom feeds or the alternate feed metadata advertised by the official page. Fetch and parse the feed to verify its format. Retain the page and feed discovery evidence and acquisition receipts using the existing [public acquisition procedure](source-discovery.md). Registration requires evidence of the official publisher's actual feed address. Evaluate redirects and relative URLs from the retrieved official page. An optional `feed_url` selects a feed actually advertised by that page. When omitted, try the advertised feeds in document order and register the first verified feed; retain the discovered alternatives. To monitor another feed, approve a distinct series.
+3. Register the approved sources through `skills/econ-literature/scripts/literature_watch.py`. Verify direct RSS/Atom feeds or the alternate feed metadata advertised by the official page. Fetch and parse the feed to verify its format. Retain the page and feed discovery evidence and acquisition receipts using the existing [public acquisition procedure](source-discovery.md). Registration requires evidence of the official publisher's actual feed address. Evaluate redirects and relative URLs from the retrieved official page. An optional `feed_url` selects a feed actually advertised by that page. When omitted, try the advertised feeds in document order and register the first verified feed; retain the discovered alternatives. To monitor another feed, approve a distinct series.
 
 Example approval file `watch-approved.json` uses synthetic URLs and node IDs; use the actual projected nodes and approved official pages:
 

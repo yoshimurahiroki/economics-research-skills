@@ -1,3 +1,18 @@
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-design/references/causal-models/native.md SECTION` (its number or title).
+
+- Bayesian project-model execution
+- Julia fixed effects and IV
+- Model averaging
+  - Choice of procedure and model space
+  - Prior distributions
+  - Model-space computation
+  - Bayesian inference and prediction
+  - Extensions of Bayesian model averaging
+  - Frequentist averaging and forecast combinations
+  - Software and sensitivity of model weights
+<!-- END GENERATED CONTENTS -->
+
 ## Bayesian project-model execution
 
 Use for Bayesian project models (PyMC, CausalPy, Stan engines) and Julia fixed effects and IV.

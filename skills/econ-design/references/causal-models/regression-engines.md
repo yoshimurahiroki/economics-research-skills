@@ -1,5 +1,27 @@
 # Regression foundations and other engines
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-design/references/causal-models/regression-engines.md SECTION` (its number or title).
+
+- Which method
+- Linear and generalized linear models
+  - `gls`
+  - `logit`
+  - `poisson`
+  - `negative_binomial_r`
+  - `ols_r`
+- Fixed-effects regressions
+  - `fixest_ols`
+  - `fixest_ppml`
+  - `hdfe`
+  - `fixed_effects_julia`
+- Panels
+  - `panel_fe`
+  - `dynamic_panel`
+- Bayesian project models
+  - `bayesian_model`
+<!-- END GENERATED CONTENTS -->
+
 Method cards for the regression methods that other designs build on (GLS, logit, Poisson, negative binomial, OLS and fixed-effects regressions in R, Python and Julia, static and dynamic panels) and the Bayesian project-model engine, run by `python3 skills/econ-data/scripts/research_causal.py run SPEC.json --output RESULT.json`. The shared specification fields are in [specification and result](contract.md#specification-and-result); runner details are in [basic](basic.md), [R calls](r-calls.md) and [native](native.md). Python GLM-type methods take `inference={"type":"robust"}` (HC1) or `{"type":"cluster","cluster":...}`; R methods take `inference={"type":"official"}` and native arguments through `options.args`. Each card gives when to use the method, its comparison with related methods, the estimand, the identifying conditions, the runner call and options (checked against the code), the native arguments that change the result and how they are set, the results, the checks before reporting, documented pitfalls and sources.
 
 These methods estimate model parameters; derive any causal interpretation from the design chosen in [design methods](../designs.md).

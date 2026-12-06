@@ -1,5 +1,24 @@
 # Difference-in-differences and synthetic control
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-design/references/causal-models/did.md SECTION` (its number or title).
+
+- Design fixed before estimation
+- Analysis sequence
+- Regression event-study specifications
+- Response to pre-treatment trends
+- Which method
+- Two-period and multiple-treatment designs
+- Staggered adoption
+- Switching and continuous treatments
+- Distributional effects
+- Local projections
+- Synthetic control
+- Extensions of synthetic controls
+- Inference
+- Sensitivity to parallel trends
+<!-- END GENERATED CONTENTS -->
+
 Method cards for the difference-in-differences, event-study and synthetic-control methods run by `python3 skills/econ-data/scripts/research_causal.py run SPEC.json --output RESULT.json`. The shared specification fields are in [specification and result](contract.md#specification-and-result); R methods take `inference={"type":"official"}` and supply native arguments through `options.args`. Each card gives when to use the method, its comparison with related methods, the estimand, the identifying conditions, the runner call and options (checked against the code), the native arguments that change the result, the outputs, the checks before reporting, documented pitfalls and sources.
 
 ## Design fixed before estimation

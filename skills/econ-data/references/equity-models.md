@@ -1,5 +1,23 @@
 # Structural models, estimation and decisions for equity valuation
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-data/references/equity-models.md SECTION` (its number or title).
+
+- Model scope
+- 1. Define the valuation target, units and identification
+- 2. Differentiated demand and price competition
+- 3. Homogeneous goods, capacity and supply curves
+- 4. Identify costs from productivity and markups
+- 5. Entry, investment and duration of competitive advantage
+- 6. Customer switching, search and acquisition investment
+- 7. Vertical contracts and platforms
+- 8. Derive sustainable FCF from quantities
+- 9. Cash, financing constraints, interest rates and valuation methods
+- 10. Reverse DCF and optimal investor choice
+- 11. Translate investor disclosures and news into economic inputs
+- 12. Sequence of calculations
+<!-- END GENERATED CONTENTS -->
+
 Use for the valuation models behind `equity`: demand and competition, cash-flow dynamics, discount rates, reverse valuation and after-tax decisions.
 
 Contents:
@@ -110,7 +128,7 @@ The evidence that changes the decision is price elasticity, actual switching, ri
 
 ## 3. Homogeneous goods, capacity and supply curves
 
-In `equity.py fit`, `model: cournot` estimates the inverse demand by 2SLS and solves the capacity-constrained quantity equilibrium described in [market-models.md](../../econ-design/references/market-models.md#differentiated-demand-and-supply) (the shared solver; supply schedules and residual demand are in its auction section). [3,6]
+In `skills/econ-data/scripts/equity.py fit`, `model: cournot` estimates the inverse demand by 2SLS and solves the capacity-constrained quantity equilibrium described in [market-models.md](../../econ-design/references/market-models.md#differentiated-demand-and-supply) (the shared solver; supply schedules and residual demand are in its auction section). [3,6]
 
 - Solve the one-dimensional total-quantity equation with SciPy's `brentq` and verify every firm's capacity-constrained best response.
 - In `observations`, use unique `market_ids` by market-period, `price`, `quantity`, demand `controls` and supply `instruments` that shift output.
@@ -160,7 +178,7 @@ Observed entry counts bound the fixed cost relative to variable profit ([market-
 - Derive future market shares from next states under investment and competitors' actions and calculate business value.
 - [3,7]
 
-`equity.py dynamic` implements a finite-state Markov game with independent Type I extreme-value private action shocks of mean zero and known scale \(\sigma_i\). Let \(v_i(s,a_i)\) be the choice-specific value averaged over rivals' policies. Then
+`skills/econ-data/scripts/equity.py dynamic` implements a finite-state Markov game with independent Type I extreme-value private action shocks of mean zero and known scale \(\sigma_i\). Let \(v_i(s,a_i)\) be the choice-specific value averaged over rivals' policies. Then
 
 \[
 P_i(a_i\mid s)=
@@ -483,7 +501,7 @@ F(\theta)=P^{fair}(\theta)-P^{market}
 \]
 
 
-- `equity.py reverse` changes one input at a JSON Pointer and uses `value` to recompute operating results, financial results and share value.
+- `skills/econ-data/scripts/equity.py reverse` changes one input at a JSON Pointer and uses `value` to recompute operating results, financial results and share value.
 - Supply `{base, target_price?, parameter}`. Use the valuation input or saved result for `base`. The target is `current_price` when omitted.
 - In `parameter`, provide `path` to the existing input, `economic_quantity` describing the quantity, `lower`, `upper` and `kind`.
 - For a `continuous` parameter, run `brentq` using a sign change over the specified interval.

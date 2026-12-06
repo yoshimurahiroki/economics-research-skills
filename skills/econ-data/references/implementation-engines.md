@@ -1,5 +1,18 @@
 # Select the official implementation
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-data/references/implementation-engines.md SECTION` (its number or title).
+
+- Estimator, engine and algorithm selection
+- Regression and causal implementation candidates
+- Market model implementation candidates
+- Dynamic and numerical implementation candidates
+- Bayesian project implementations
+- Marketing and customer implementations
+- Forecast and inventory implementations
+- Operations and domain implementations
+<!-- END GENERATED CONTENTS -->
+
 Use at step D5 / E4 (A4) to associate the official package call with the adopted estimand. Fit and save the specification in A5 with the package's own inference; in A6, select the minimal diagnostics and sensitivity analyses that bear on the conclusion.
 
 Contents:
@@ -17,7 +30,7 @@ Contents:
 
 For the empirical examples, use the [official API index](empirical-sources.md#official-api-references) to associate joins, splines, prediction recipes, spatial geometry, covariance and contrasts with their package calls.
 
-`research_design.py select` uses Python for general code, SQL in DuckDB for data wrangling, and R for analysis. A registered Julia or Python implementation takes precedence when it better serves the adopted estimand and inference. The execution plan gives the selected languages, data engine and native call for each operation.
+`skills/econ-design/scripts/research_design.py select` uses Python for general code, SQL in DuckDB for data wrangling, and R for analysis. A registered Julia or Python implementation takes precedence when it better serves the adopted estimand and inference. The execution plan gives the selected languages, data engine and native call for each operation.
 
 1. Supply the adopted target, identification, outcome scale, sample, weights and inference from [estimand to method](../../econ-design/references/designs.md#choose-the-estimand-and-method). Use the tables below when the selector needs a required capability from the native engine.
 2. Use the returned entry point, call and dependencies. Register the selected [runtime/API contract](../../../harness/research.md#capture-the-selected-python-r-or-julia-environment) to the runner.
@@ -94,7 +107,7 @@ In A6, a placebo comparison uses the same donor selection, weight-fitting specif
 
 | Required object | Native implementations | Choices that must match the actual call |
 | --- | --- | --- |
-| Cost-benefit and distributional analysis | Python [`research_welfare.py run`](implementation-calls.md#cost-benefit-accounts) | Common price year, discount rates with references, incidence by actor, public expenditure and receipts, distributional weights. |
+| Cost-benefit and distributional analysis | Python [`skills/econ-data/scripts/research_welfare.py run`](implementation-calls.md#cost-benefit-accounts) | Common price year, discount rates with references, incidence by actor, public expenditure and receipts, distributional weights. |
 | Infinite-horizon Rust replacement costs | `ruspy.estimation.criterion_function.get_criterion_function` and its NFXP/MPEC functions | State discretization, replacement timing, maintenance costs, shock scale, discount and observed transitions; returned `(func_dict, transition_results)`; MPEC `[EV, cost_parameters]`, negative partial likelihood minimization, derivatives and original `EV_new-EV` constraints. |
 | Finite-horizon discrete choice or simulated moments | `respy` solution, likelihood and `get_moment_errors_func` | Terminal choices, state space, wages/payoffs, initial conditions, simulated histories, fixed draws, ordered moments and weighting matrix. Minimize SMM `value` for general `W`; the returned `root_contributions` gives a squared-residual representation for nonnegative diagonal `W`. |
 | Discrete/continuous lifecycle policies | `pylcm`'s declared solver family or `dcegm`'s backward induction | GridSearch uses `Regime`; EGM/DCEGM/NBEGM use `ConsumptionSavingsRegime` and `LiquidMargin`; NEGM/NNBEGM add `NestedConsumptionSavingsRegime` and `OuterContinuousMargin`. Preserve grids, constraints, quadrature and interpolation. |

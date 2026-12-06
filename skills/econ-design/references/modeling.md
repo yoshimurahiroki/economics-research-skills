@@ -8,7 +8,7 @@ State the objective, feasible choices, information and timing. Identify the choi
 
 ## Step 2. Candidate models
 
-Retrieve the established result for that interaction with `knowledge.py search`, then `knowledge.py plan UNIT-ID --read --focus`. Inspect its objects, hypotheses and conclusion. Reuse the returned body and consult a prerequisite when the derivation uses it. Choose candidates by their explanation of the actors' choices and the observed or predicted outcomes. For empirical mechanism questions, select an economically consequential rival that accounts for the same central observation.
+Retrieve the established result for that interaction with `skills/econ-knowledge/scripts/knowledge.py search`, then `skills/econ-knowledge/scripts/knowledge.py plan UNIT-ID --read --focus`. Inspect its objects, hypotheses and conclusion. Reuse the returned body and consult a prerequisite when the derivation uses it. Choose candidates by their explanation of the actors' choices and the observed or predicted outcomes. For empirical mechanism questions, select an economically consequential rival that accounts for the same central observation.
 
 ## Step 3. Fit to the case and order the ladder
 

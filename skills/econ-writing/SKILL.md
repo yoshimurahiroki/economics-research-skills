@@ -1,6 +1,6 @@
 ---
 name: econ-writing
-description: Compose, revise, translate, explain or format economics answers, papers, slides and proposals; create writing profiles when requested.
+description: Composes, revises, translates, explains and formats economics papers, slides, memos, replies, referee reports and proposals beside exemplar documents, and creates writing profiles on request. Use when the deliverable is a text a person reads, such as a paper or section, a deck, a policy memo, a translation or a revision (論文, スライド, 資料, メモ, 書き直し).
 ---
 
 # Economics writing

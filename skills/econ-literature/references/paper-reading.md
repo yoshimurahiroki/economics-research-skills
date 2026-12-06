@@ -1,8 +1,16 @@
 # Paper-reading sheet
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-literature/references/paper-reading.md SECTION` (its number or title).
+
+- Evidence extracts and source locations
+- Audience-specific explanation and teaching material
+- Search appendix and handoff
+<!-- END GENERATED CONTENTS -->
+
 Fill this sheet for each paper read for a task. Read the introduction, the conclusion and the section structure first, then follow each part to the section, equation, table, figure or proof that establishes it; use the abstract for orientation. Then complete the checklist for the paper's method: [empirical](read-empirical.md), [theory](read-theory.md) or [structural](read-structural.md), combining them when the paper uses several.
 
-For a paper in the exemplar library, get the hash-based `DOC_ID` from `python3 skills/econ-writing/scripts/exemplars.py list`. `exemplars.py passages --doc DOC_ID --query 'outcome label' --query 'identification term'` returns bounded paragraph units with saved unit IDs, and `--unit N` rereads one; use them to find where a result sits. A paragraph unit cuts at its boundary and can drop a condition that continues across a page. Take a quotation, a number or a condition from the full page and its original location instead: `research_sources.py passage` and `quote-candidates` under [evidence extracts and source locations](#evidence-extracts-and-source-locations), or `exemplars.py layout DOC_ID --page N` for the page as printed.
+For a paper in the exemplar library, get the hash-based `DOC_ID` from `python3 skills/econ-writing/scripts/exemplars.py list`. `skills/econ-writing/scripts/exemplars.py passages --doc DOC_ID --query 'outcome label' --query 'identification term'` returns bounded paragraph units with saved unit IDs, and `--unit N` rereads one; use them to find where a result sits. A paragraph unit cuts at its boundary and can drop a condition that continues across a page. Take a quotation, a number or a condition from the full page and its original location instead: `skills/econ-literature/scripts/research_sources.py passage` and `quote-candidates` under [evidence extracts and source locations](#evidence-extracts-and-source-locations), or `skills/econ-writing/scripts/exemplars.py layout DOC_ID --page N` for the page as printed.
 
 ```
 Paper:                 author (year), title, venue, edition / version, DOI

@@ -1,5 +1,19 @@
 # Decision proposals and pre-analysis plans
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-writing/references/proposals.md SECTION` (its number or title).
+
+- A. Decision proposal
+  - A1. Fill the worksheet first
+  - A2. Order of the document
+  - A3. Expression
+- B. Pre-analysis plan
+  - B1. Fill the worksheet first
+  - B2. Order of the document
+  - B3. Values the user sets
+- C. Research updates and correspondence
+<!-- END GENERATED CONTENTS -->
+
 Two deliverables that commit someone to an action before the outcome is known: a decision proposal for a firm, and a pre-analysis plan for an estimate. Both are written from the worksheet `work/<topic>.md` after its sections 1 to 6 are filled; the headings below give the default order of the argument, and each part names the worksheet lines it draws on. Use [W1](paper-workflow.md#w1-argument-sheet) to settle the decision maker's question, the adopted answer or planned test, the decisive comparison and its economic importance. Expression follows [WRITING](../../../runtime/WRITING.md). Use the user's Japanese exemplars for Japanese wording and headings.
 
 ## A. Decision proposal

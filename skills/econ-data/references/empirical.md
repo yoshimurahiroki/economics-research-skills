@@ -1,5 +1,18 @@
 # Empirical analysis, step by step
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-data/references/empirical.md SECTION` (its number or title).
+
+- Step E1. Estimand
+- Step E2. Data audit
+- Step E3. Raw facts
+- Step E4. Design and method: decision rules
+- Step E5. Specification ladder
+- Step E6b. Specification changes after the first result
+- Step E6. Diagnostics
+- Step E7. Interpretation
+<!-- END GENERATED CONTENTS -->
+
 Follow the [six stages of data analysis](workflow.md#six-stages-of-data-analysis): E1 sets the question and reads the data documentation (A1), E2–E3 establish the descriptive comparisons and the grounded hypotheses and storyline (A2–A3), E4 specifies the analyses and the package inference option (A4), E5 and E6b estimate with runners or packages, run the revision loop and adopt by exhibit (A5), and E6 selects the minimal robustness checks after the loop stops (A6). E7 derives the economic interpretation of the saved result. For a fixed estimate, reproduction or diagnostic, cite the adopted records and start at the requested operation. A review of saved evidence follows [review R2–R3](../../econ-review/references/review.md).
 
 ## Step E1. Estimand
@@ -61,7 +74,7 @@ For a survey, compare raw and corrected results and answers to benchmark questio
 
 ## Step E4. Design and method: decision rules
 
-Select the design and method by the procedure of the methodological guide that covers it. `python3 ERS/harness/project_registry.py --root PROJECT guide METHOD` (or a guide id or family such as `did`, `rd`, `iv`, `survey_design`) prints the guide's ordered decisions, diagnostics and inference rules with the page that states each. Set each runner option a guide decides (control group, base period, anticipation, estimation method, aggregation, clustering) explicitly in the spec; the analysis contract reads them from the spec, and `guide_steps.<guide>.<item>.decision` records a choice the spec leaves to the runner default. `project_registry.py check` and the research finish gate list each such option still unset, with the guide items and pages that decide it.
+Select the design and method by the procedure of the methodological guide that covers it. `python3 ERS/harness/project_registry.py --root PROJECT guide METHOD` (or a guide id or family such as `did`, `rd`, `iv`, `survey_design`) prints the guide's ordered decisions, diagnostics and inference rules with the page that states each. Set each runner option a guide decides (control group, base period, anticipation, estimation method, aggregation, clustering) explicitly in the spec; the analysis contract reads them from the spec, and `guide_steps.<guide>.<item>.decision` records a choice the spec leaves to the runner default. `harness/project_registry.py check` and the research finish gate list each such option still unset, with the guide items and pages that decide it.
 
 Fill the [storyline and exhibits table](../../project-work/templates/storyline-exhibits.md) before running candidates. For each exhibit fix its question, claim, primary specification, input data, placement reason and observations that would change the storyline. Record the alternative specifications and what each comparison establishes. Choose a primary outcome for each family of related hypotheses here; choose the inference procedure as an option of the package call (the package's standard error type, clustering level or resampling method), its applicability-based branches and the statistics to save before running candidates. Record the assignment, sampling and common-shock structure, independently drawn units, candidate clustering units, measures, weights, fixed effects and sample before running candidates.
 

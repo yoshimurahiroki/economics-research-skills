@@ -1,5 +1,18 @@
 # Expression review
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py quality/prose_rules.md SECTION` (its number or title).
+
+- Running the checker
+- Read-only manuscript review
+- Research-specific terminology
+- 規制表現の判定基準
+  - 推論の言及
+  - 数量・状態・方法の名称
+- 日本語の論証・語用・文法・表記の確認候補
+- Academic benchmark (explicit operation)
+<!-- END GENERATED CONTENTS -->
+
 ## Running the checker
 
 [WRITING](../runtime/WRITING.md) governs expression. The [R3/R5 dictionary](slop_rules.json) holds English, Japanese and code rules. Add a pattern and its reason here through the dictionary when the loop finds a recurring expression or mistake. The checker loads the dictionary itself: repair each hit from its rule ID and source coordinates, and read the dictionary entry by rule ID when adding or changing a rule.

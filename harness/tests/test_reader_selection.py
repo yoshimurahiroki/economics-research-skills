@@ -131,7 +131,8 @@ class ReaderSelection(unittest.TestCase):
         for prompt, genre in (('データ確認票を作成', 'data_verification_sheet'), ('実証論文を書いて', 'paper'),
                               ('policy brief を書いて', 'memo'), ('回帰を回して', 'freeform')):
             self.assertEqual(reader.output_genre(ROOT, 'source', prompt=prompt)['genre'], genre)
-        original = (ROOT / 'skills/econ-writing/references/artifact-writing.md').read_text().rstrip()
+        # The stage delivers the file without its generated contents list, which serves direct reads.
+        original = reader.GENERATED_CONTENTS.sub('', (ROOT / 'skills/econ-writing/references/artifact-writing.md').read_text()).rstrip()
         self.assertIn('# Resource: writing-artifacts\n\n' + original, self.read('writing-artifacts.all')['text'])
 
     def test_literature_search_reads_landscape_only_under_its_condition(self):

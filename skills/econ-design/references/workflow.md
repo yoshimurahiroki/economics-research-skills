@@ -120,7 +120,7 @@ Rules:
 - **DiD covariate changes:** compare normalized differences in changes of strictly exogenous covariates between treated and comparison units. Use differential changes in treatment-affected variables as evidence about outcomes or mechanisms; covariates used for adjustment must satisfy the identifying restrictions. ([Baker et al. (2026), Section 4.1](https://doi.org/10.1257/jel.20251650))
 - Weights state whose average they produce.
 - When predictive learners choose nuisance controls, the identifying adjustment set stays in the model.
-- The construction record travels with the data into estimates and writing (`research_design.py variables`).
+- The construction record travels with the data into estimates and writing (`skills/econ-design/scripts/research_design.py variables`).
 
 ## D7. Feasibility
 

@@ -1,5 +1,15 @@
 # District-month prediction, causal design, catchments and publication
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-data/references/empirical-study.md SECTION` (its number or title).
+
+- Prediction targets and splits
+  - Prediction from unstructured data
+- Causal targets and comparison groups
+- Spatial analysis, partitioning and SQL
+- Use saved results in tables, figures and manuscripts
+<!-- END GENERATED CONTENTS -->
+
 The research DAG's `district-study` generates prediction, causal design, spatial and SQL results from a synthetic employment panel. Each calculation uses district-month IDs. Tables, figures and the manuscript use the saved results.
 
 ```sh
@@ -120,7 +130,7 @@ Use geocoded retail and firm-to-firm transactions for consumption travel and pro
 
 Select five columns for months 0–7 and save each period partition's Parquet file, hash, row IDs, count and sum. Combine counts, sums and centered sums of squares to calculate the mean and variance. Compute quantiles and calendar lags after aggregating partitions to district-month. Read partitions in name order and record even empty partitions with their schema and a zero count. Use named random streams per partition to preserve draws under changes of processing order. Reuse the DAG generation when resuming. Prototype SQL on the first two fixed months and use the same expression for all months 0–7. Project columns and select period partitions for cloud inputs.
 
-Select observations with capacity at least 20 into the right-hand Parquet and left-join by district-month ID. Month 3 predates delivery of the capacity ledger. Retain every district-month and the zero denominator. Run SQL with `sql_frame` in `research_data.py` and save the version, hash, join counts and query. `COUNT(*)` counts all district-months. `COUNT(a.score)` counts district-months with observed capacity. Use that count to calculate the proportion with capacity at least 34, and yield NULL when the denominator is zero. Save preparation and execution/retrieval times in separate timing files. The connection context closes the connection after retrieval.
+Select observations with capacity at least 20 into the right-hand Parquet and left-join by district-month ID. Month 3 predates delivery of the capacity ledger. Retain every district-month and the zero denominator. Run SQL with `sql_frame` in `skills/econ-data/scripts/research_data.py` and save the version, hash, join counts and query. `COUNT(*)` counts all district-months. `COUNT(a.score)` counts district-months with observed capacity. Use that count to calculate the proportion with capacity at least 34, and yield NULL when the denominator is zero. Save preparation and execution/retrieval times in separate timing files. The connection context closes the connection after retrieval.
 
 ## Use saved results in tables, figures and manuscripts
 

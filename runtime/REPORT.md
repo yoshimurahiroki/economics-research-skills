@@ -73,7 +73,7 @@ State what was saved and where; the hook checks the claims.
 
 - A commit the report says it made names a commit that exists. A push cites the receipt from `git ls-remote origin refs/heads/BRANCH` and names `origin/BRANCH`; the hook compares the remote ref with the local tip. A merge into main follows the user's instruction and the branch contains the tip.
 - Record a file delivery in the original request with a line starting `delivery-authority: ` followed by JSON with `path` (absolute real path), `source` (repository path), `kind`, `extension`, `visibility`, `destination`, `repository` (absolute repository path), and `branch`. Put the artifact fields and `sha256` on a line starting `delivery: ` in the report. The hook compares the file with the Git blob and checks the source and destination visibility. Use `markdown` with `.md` for a Markdown file.
-- For a counted operation, record `completion-condition: ` in the original request with JSON fields `count`, `command`, `cwd`, and `paths` (absolute output paths). Run the command with `conduct.py run --output PATH -- CMD`, repeating `--output` for each output. Cite the receipt. While operations remain, state the count as `残り361件` or `remaining 361 items`; 478 audits requested and 117 done gives 361.
+- For a counted operation, record `completion-condition: ` in the original request with JSON fields `count`, `command`, `cwd`, and `paths` (absolute output paths). Run the command with `hooks/conduct.py run --output PATH -- CMD`, repeating `--output` for each output. Cite the receipt. While operations remain, state the count as `残り361件` or `remaining 361 items`; 478 audits requested and 117 done gives 361.
 
 ## Decisions
 

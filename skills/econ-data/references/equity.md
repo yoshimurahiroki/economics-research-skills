@@ -1,5 +1,22 @@
 # Long-run equity valuation
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-data/references/equity.md SECTION` (its number or title).
+
+- Purpose and entry points
+- Workflow from inputs to investment decisions
+- Define the firm, market and valuation date
+- Free data and MCP
+- Derive sustainable FCF from accounts
+- Select and estimate an IO model
+- Interest rates and industry valuation
+- Share price and investment returns
+- Reproducible company examples using public data
+- Update valuation with new information
+- Scope of trading supply and demand
+- Implementations and primary sources
+<!-- END GENERATED CONTENTS -->
+
 Use for equity valuation (mode `equity`): data acquisition from filings and markets, cash flows, competition fits, valuation and the investment decision.
 
 Contents:
@@ -121,7 +138,7 @@ Select filings by issuer, fiscal period, form and publication time. Use the late
 - For EDINET, follow `nextOffset` for the requested filing dates and use the selected `docID` and availability flags to retrieve its original. For SEC submissions, use `filedBefore` with the valuation date, follow `nextOffset`, and consult `olderFiles` for earlier periods.
 - For requested TDnet disclosures, search by security code and date, follow `nextPage`, and pass the selected official PDF or XBRL URL to `read_public_source`.
 - Load stored copies with `read_saved_document`.
-- Use `document_bytes` for up to 65,536 bytes per call and follow `nextOffset` to the end. Pass the response array to `equity_sources.py assemble` and check byte count and SHA-256 while reconstructing the original.
+- Use `document_bytes` for up to 65,536 bytes per call and follow `nextOffset` to the end. Pass the response array to `skills/econ-data/scripts/equity_sources.py assemble` and check byte count and SHA-256 while reconstructing the original.
 - Pass `YYYYMM` or a date for Bank of Japan series and retrieve the relevant dates across all pages of the monthly API.
 - Use `list_valuations` and `load_valuation` for the previous `input` and result. After calculating, pass `input`, `result`, `sources`, `drivers` and the previous `parentId` to `save_valuation`.
 
@@ -139,14 +156,14 @@ python equity_sources.py estat --action data --stats-data-id STATISTICAL_TABLE_I
 
 Use the existing normalization commands.
 
-- Use `equity_sources.py sec` to turn SEC companyfacts into records preserving concepts, units, periods and filing vintages.
-- `equity_sources.py edinet` uses `edinet-tools` for EDINET ZIPs. Specify `--source csv` for CSV, `--source instance` for an instance ZIP or `--source xbrl` for inline XBRL. Pass the filing record to `--metadata`. Extract financial and segment data, keeping numeric contexts, consolidation scope and periods.
-- For SEC or EDINET XBRL instances, `equity_sources.py xbrl instance.xml --url ORIGINAL_URL --metadata filing.json` calls the existing `read_instance` in `edinet-tools`. SEC is the default. Use `--source EDINET` for EDINET. Preserve custom taxonomies, segment dimensions, periods, units and filing vintages in common records for `select`. Use `primaryDocumentUrl` and `filingIndexUrl` from `sec_company` submissions and `sec_filing(cik, accession, document?, offset, limit)` to list and retrieve original instances.
-- `equity_sources.py sec-filing --cik CIK --accession ACCESSION --as-of VALUATION_DATE --directory DESTINATION --output sec-filing.json` can retrieve, save and normalize SEC originals. Identify the app and contact through `SEC_USER_AGENT` or `--user-agent`. When MCP `sec_filing` returns `status: python_acquisition_required` and a command array, run the command in the current Python environment and retain the same source for the original and normalized result.
+- Use `skills/econ-data/scripts/equity_sources.py sec` to turn SEC companyfacts into records preserving concepts, units, periods and filing vintages.
+- `skills/econ-data/scripts/equity_sources.py edinet` uses `edinet-tools` for EDINET ZIPs. Specify `--source csv` for CSV, `--source instance` for an instance ZIP or `--source xbrl` for inline XBRL. Pass the filing record to `--metadata`. Extract financial and segment data, keeping numeric contexts, consolidation scope and periods.
+- For SEC or EDINET XBRL instances, `skills/econ-data/scripts/equity_sources.py xbrl instance.xml --url ORIGINAL_URL --metadata filing.json` calls the existing `read_instance` in `edinet-tools`. SEC is the default. Use `--source EDINET` for EDINET. Preserve custom taxonomies, segment dimensions, periods, units and filing vintages in common records for `select`. Use `primaryDocumentUrl` and `filingIndexUrl` from `sec_company` submissions and `sec_filing(cik, accession, document?, offset, limit)` to list and retrieve original instances.
+- `skills/econ-data/scripts/equity_sources.py sec-filing --cik CIK --accession ACCESSION --as-of VALUATION_DATE --directory DESTINATION --output sec-filing.json` can retrieve, save and normalize SEC originals. Identify the app and contact through `SEC_USER_AGENT` or `--user-agent`. When MCP `sec_filing` returns `status: python_acquisition_required` and a command array, run the command in the current Python environment and retain the same source for the original and normalized result.
 - For SEC, pass the requested accession when it is given. Use `--form` and `--as-of` when the latest filing of that form at the valuation date covers the requested fiscal period. To select an earlier period or an amended filing, pass its accession from the submissions list. Ask for the period or filing when the selection still has zero or multiple candidates.
-- `equity_sources.py extract` uses trafilatura and pypdf to retrieve text, pages and links from HTML and PDF.
-- `equity_sources.py feed` uses feedparser for RSS or Atom and preserves publication time, title and original URL.
-- Use `equity_sources.py select` to select concept, currency, period and dimensions. Map selected values to their accounting roles.
+- `skills/econ-data/scripts/equity_sources.py extract` uses trafilatura and pypdf to retrieve text, pages and links from HTML and PDF.
+- `skills/econ-data/scripts/equity_sources.py feed` uses feedparser for RSS or Atom and preserves publication time, title and original URL.
+- Use `skills/econ-data/scripts/equity_sources.py select` to select concept, currency, period and dimensions. Map selected values to their accounting roles.
 
 Consult each bundled subcommand's `--help` for arguments. Verify external API units and scales against primary sources, record each normalized value with its original source and make conversions required by the valuation formula.
 
@@ -324,7 +341,7 @@ JSON
 
 ## Reproducible company examples using public data
 
-- These two scripts are standalone reproductions of one carrier's demand estimate and valuation at a fixed date. Each valuation of another company runs directly on the shared `equity.py` and `equity_io.py` engines with its own inputs.
+- These two scripts are standalone reproductions of one carrier's demand estimate and valuation at a fixed date. Each valuation of another company runs directly on the shared `skills/econ-data/scripts/equity.py` and `equity_io.py` engines with its own inputs.
 - The [demand estimation script](../scripts/equity_airline_case.py) and [company valuation script](../scripts/equity_company_case.py) retrieve BTS airline tickets, EIA fuel prices, Southwest statutory filings and original earnings releases, Treasury yields and published cost-of-capital data. They run estimation through investor decisions.
 - Acquisition uses open, credential-free connections.
 - Install `requirements-equity.txt` and specify the user's work directory.

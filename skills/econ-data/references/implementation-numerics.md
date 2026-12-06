@@ -1,5 +1,19 @@
 # Numerical calculation and computational resources
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-data/references/implementation-numerics.md SECTION` (its number or title).
+
+- Computation
+- Backend and algorithm changes
+- Exact row compression
+- Algorithmic subsampling for least squares
+- Resampling multiplicities
+- Parallel tasks and random streams
+- Measured performance and memory
+- Numerical methods
+- Power calculation inputs
+<!-- END GENERATED CONTENTS -->
+
 Use for numerical work: solvers, convergence on the original equations, derivatives, quadrature and simulation, and their tolerances.
 
 Contents:
@@ -138,7 +152,7 @@ Example: log(exp(a) + exp(b)) = h + log1p(exp(l − h)), where h = max(a, b) and
 
 ## Power calculation inputs
 
-- For the existing `research.py power SPEC --output RESULT` interface, the specification names `design` (`individual` or `cluster`), integer treatment/control assignment-unit counts `n_treatment` and `n_control`, positive `outcome_sd`, the outcome-unit `effect` and `unit`, `alpha`, `target_power` and integer `seed`.
+- For the existing `skills/econ-data/scripts/research.py power SPEC --output RESULT` interface, the specification names `design` (`individual` or `cluster`), integer treatment/control assignment-unit counts `n_treatment` and `n_control`, positive `outcome_sd`, the outcome-unit `effect` and `unit`, `alpha`, `target_power` and integer `seed`.
 - Cluster designs also specify `cluster_size` and `icc`; the assignment unit is the cluster, and its mean variance is sigma-squared times `icc + (1-icc)/cluster_size`.
 - The pooled two-sided `t_statistic` uses `n_treatment+n_control-2` degrees of freedom.
 - Analytic power uses the noncentral t distribution, and MDE inverts that same test.

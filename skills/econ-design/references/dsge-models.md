@@ -1,5 +1,13 @@
 # Stochastic RBC, one-asset HANK and native Dolo models
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-design/references/dsge-models.md SECTION` (its number or title).
+
+- Stochastic RBC model and estimation
+- One-asset HANK equilibrium and transitions
+- Dolo YAML and time iteration
+<!-- END GENERATED CONTENTS -->
+
 Use for stochastic DSGE models: the RBC model and its estimation, HANK and Dolo models with policy solution and residual checks.
 
 The `model` field takes `stochastic_rbc`, `hank_one_asset` or `dolo_yaml`; any other or missing value stops the run with an error naming these three.
@@ -130,7 +138,7 @@ The deterministic steady state is `k*=[α/(1/β−1+δ)]^[1/(1−α)]`, `y*=k*^�
 
 ## Dolo YAML and time iteration
 
-- Set `model="dolo_yaml"` to execute the supplied native YAML through the same `research_dsge.py run` command.
+- Set `model="dolo_yaml"` to execute the supplied native YAML through the same `skills/econ-data/scripts/research_dsge.py run` command.
 - The existing `model="stochastic_rbc", options.algorithm="dolo_time_iteration"` dispatch reaches the same Dolo implementation; the supplied YAML defines its actual model and the result retains that definition.
 - A contract selecting the fixed-labor log-utility RBC must match those restrictions.
 - The official [RBC IID YAML](https://github.com/EconForge/dolo.py/blob/33f873eef42d9644b5a0705a63fb3a34de5c2825/examples/models/rbc_iid.yaml) instead specifies endogenous labor, consumption curvature five and nonnegative investment.

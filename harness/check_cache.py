@@ -268,7 +268,8 @@ class Inputs:
         """Files changed relative to HEAD (staged or not) plus untracked files."""
         names = set()
         try:
-            for args in (('diff', '--name-only', '--relative', '--no-renames', '-z', 'HEAD', '--'),
+            base = os.environ.get('ERS_CHECK_BASE') or 'HEAD'
+            for args in (('diff', '--name-only', '--relative', '--no-renames', '-z', base, '--'),
                          ('ls-files', '--others', '--exclude-standard', '-z')):
                 out = subprocess.check_output(['git', *args], cwd=self.root, stderr=subprocess.DEVNULL).decode()
                 names.update(name for name in out.split('\0') if name)

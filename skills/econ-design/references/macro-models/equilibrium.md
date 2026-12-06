@@ -55,7 +55,7 @@
 
 - Run `python skills/econ-data/scripts/research_macro_extended.py run SPEC.json --output RESULT.json`.
 - `requirements-macro.txt` specifies NumPy, SciPy, statsmodels 0.14.6, Sequence-Jacobian 1.0.0 and HARK 0.17.2 (`econ-ark`).
-- The existing `research_macro.py` separately solves an infinite-lived representative household over a finite horizon with a fixed terminal capital condition.
+- The existing `skills/econ-data/scripts/research_macro.py` separately solves an infinite-lived representative household over a finite horizon with a fixed terminal capital condition.
 
 ## Stationary Aiyagari equilibrium
 

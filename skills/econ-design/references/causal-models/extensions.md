@@ -1,3 +1,14 @@
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-design/references/causal-models/extensions.md SECTION` (its number or title).
+
+- Official causal extensions
+  - Causal extension contract
+  - DID and synthetic controls
+  - Mediation and heterogeneous treatment effects
+  - Graphical identification and surrogates
+  - Decomposition and duration
+<!-- END GENERATED CONTENTS -->
+
 ## Official causal extensions
 
 Use for the StatsPAI-based extensions: DiD and synthetic-control variants, mediation, heterogeneous effects, decomposition and duration. Each row gives the required options and the saved quantity.

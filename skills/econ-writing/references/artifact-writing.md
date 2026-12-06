@@ -1,5 +1,22 @@
 # Slides, materials and rendering
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-writing/references/artifact-writing.md SECTION` (its number or title).
+
+- S0. Choose the genre and its template
+- S1. Talk plan
+- S2. Compose slides
+- S3. Type sizes and templates
+- S4. Results-based materials
+- S5. Other documents
+  - Academic documents and research correspondence
+  - Client report
+  - Replication README
+- S6. Render and read
+  - Figures at publication size
+  - Render from the adopted result or a dated release
+<!-- END GENERATED CONTENTS -->
+
 Talks, meeting materials, research sites and the rendering of every artifact. The content comes from the worksheet and saved results; text follows [WRITING](../../../runtime/WRITING.md). Work through the steps in order and record the output paths in section 7 of the worksheet.
 
 ## S0. Choose the genre and its template
@@ -41,7 +58,7 @@ python3 harness/exemplar_pages.py open "page 4" DECK1.pdf --sentences --record w
 python3 harness/exemplar_pages.py beside work/<topic>/imitation.tsv
 ```
 
-Add each slide title and line to the imitation record with `exemplar_pages.py trace`, naming the exemplar slides it was built from (`FILE page N ¶P.S`). `genre_structures.py` generates the typesetting scaffold from one `ers-storyline-v1` JSON record. It carries the research question, answer and quantity IDs, identification or driving assumptions, ordered results with quantity and exhibit IDs, mechanism, contribution and economic consequence.
+Add each slide title and line to the imitation record with `harness/exemplar_pages.py trace`, naming the exemplar slides it was built from (`FILE page N ¶P.S`). `harness/genre_structures.py` generates the typesetting scaffold from one `ers-storyline-v1` JSON record. It carries the research question, answer and quantity IDs, identification or driving assumptions, ordered results with quantity and exhibit IDs, mechanism, contribution and economic consequence.
 
 Start from [W1–W2](paper-workflow.md#w1-argument-sheet) and the adopted main-text results in A5 of the [analysis sequence](../../econ-data/references/workflow.md#six-stages-of-data-analysis). Select the minimal robustness for those claims in A6; their inference comes from the A5 package output. When new evidence changes an answer, revise the relevant claims and exhibits before composing. Plan each frame by the question it answers, the role of its answer in the argument, the saved evidence and the reason the next frame follows. Keep the comparisons and conditions that determine the answer together; give auxiliary results a place near the conclusion they qualify. Put detail needed for discussion on backup slides, and keep other runs in the work record.
 
@@ -60,7 +77,7 @@ Use the same storyline and slot IDs in both languages. Read the titles in sequen
    For a generated deck, set `title_kind` to `question`, `figure_comparison` or `result` in the localized `frame_messages[genre][primary_message_id]` object alongside `en` and `ja`. A figure comparison requires a bound exhibit ID. When editing a marked source, retain that kind in the `ers-slot` marker. The selection changes the title and keeps the slot, message ID, exhibit and quantity bindings and dependencies. Read the title against the slide's evidence to confirm that the question, comparison or finding is concrete.
 2. **Japanese wording** follows the Japanese passages selected under WRITING section 2. Use a single line when the reader needs one relation, and bullets for parallel facts or comparisons. Use the slide profile and S3 type sizes. Judge readability and content at presentation size beside the exemplar slides of the same function. Remove auxiliary content or divide the comparison at the same type size. Use Markdown bullets in Quarto and editable meeting bodies. Use the native `itemize` environment when editing the generated Beamer source.
 3. Give the exhibit the area it needs to show the decisive comparison. Put the shortest useful interpretation next to it: the relevant series or panel, magnitude in economic units, and the condition or mechanism that determines the finding. For an exhibit used on several frames, give each re-display a different comparison and corresponding title. Record the interpretation a display supports in `metadata.public_claims` when the display carries one.
-4. **Layout from the exemplar slides.** For each slide type (title, claim with figure, claim with table, equation, summary), render the slides of the same function from the S1 decks (`exemplar_pages.py open "page N" DECK.pdf --render DIR`) and trace their arrangement: reading order, figure and text proximity, emphasis, whitespace and legibility. Record the deck and page per slide in the imitation record.
+4. **Layout from the exemplar slides.** For each slide type (title, claim with figure, claim with table, equation, summary), render the slides of the same function from the S1 decks (`harness/exemplar_pages.py open "page N" DECK.pdf --render DIR`) and trace their arrangement: reading order, figure and text proximity, emphasis, whitespace and legibility. Record the deck and page per slide in the imitation record.
    **Meeting-bundle layouts**: `stack` for a claim with a wide table; `figure-left` for a figure beside its interpretation; `figures` for comparable panels on common scales. Population, period and units sit beside the exhibit. Dense content is split across slides at the same type size.
 5. **Theory and econometrics talks** select the research type in the registry. Meeting bundles place saved displays by their Gallery IDs.
 
@@ -72,7 +89,7 @@ Use the same storyline and slot IDs in both languages. Read the titles in sequen
 | Title / heading | 40 / 32 pt | 40 / 32 pt | 34 px / 25 px |
 | Body, bullets, tables, captions | 28 pt (37.33 px); line height 1.45 | 28 pt | 18 px, line height 1.8 |
 
-Page numbers sit at the lower right of every slide. Templates: paper `tex/paper/ecta_template.tex` (econsocart), Beamer `tex/slides/main.tex` (metropolis, Waseda colors, Harano Aji fonts), Quarto `tex/paper/quarto_template.qmd` and `tex/slides/quarto_template.qmd`, meeting `tex/slides/meeting_template.qmd`. Fill used slots from the worksheet under WRITING and remove unused sections and frames. Complete every retained slot before rendering. `scripts/build_latex.py` (under the ERS root) handles LuaLaTeX, citations and keeps the previous PDF when a build fails. Revise the `.tex` source with the source checks (`genre_structures.py lint`, `manuscript_check.py`) and build the PDF once with `build_latex.py` when the reader needs it; a hand-written build script or repeated compiles to inspect pages repeat the same check at higher cost.
+Page numbers sit at the lower right of every slide. Templates: paper `tex/paper/ecta_template.tex` (econsocart), Beamer `tex/slides/main.tex` (metropolis, Waseda colors, Harano Aji fonts), Quarto `tex/paper/quarto_template.qmd` and `tex/slides/quarto_template.qmd`, meeting `tex/slides/meeting_template.qmd`. Fill used slots from the worksheet under WRITING and remove unused sections and frames. Complete every retained slot before rendering. `scripts/build_latex.py` (under the ERS root) handles LuaLaTeX, citations and keeps the previous PDF when a build fails. Revise the `.tex` source with the source checks (`harness/genre_structures.py lint`, `skills/econ-writing/scripts/manuscript_check.py`) and build the PDF once with `scripts/build_latex.py` when the reader needs it; a hand-written build script or repeated compiles to inspect pages repeat the same check at higher cost.
 
 ## S4. Results-based materials
 
@@ -118,7 +135,7 @@ For `public_column`, first state whether the case is an observed event or a hypo
 
 ### Client report
 
-Select `consulting_report` for a completed economic consulting report for a client decision maker, with the research type determined by the analysis. Collect and read through published reports of the same kind (economic consulting reports, central bank and ministry analyses, research institute reports on a comparable decision) and write each part beside them under [Imitate exemplar documents](../../../runtime/WRITING.md#imitate-exemplar-documents). Generate the Markdown scaffold with `genre_structures.py skeleton --genre consulting_report --research-type general --language ja --storyline FILE --format markdown`. Select the other applicable research type when the analysis supplies its method. The scaffold carries these slots; their order and form follow the exemplar reports:
+Select `consulting_report` for a completed economic consulting report for a client decision maker, with the research type determined by the analysis. Collect and read through published reports of the same kind (economic consulting reports, central bank and ministry analyses, research institute reports on a comparable decision) and write each part beside them under [Imitate exemplar documents](../../../runtime/WRITING.md#imitate-exemplar-documents). Generate the Markdown scaffold with `harness/genre_structures.py skeleton --genre consulting_report --research-type general --language ja --storyline FILE --format markdown`. Select the other applicable research type when the analysis supplies its method. The scaffold carries these slots; their order and form follow the exemplar reports:
 
 | Slot | Content |
 | --- | --- |
@@ -128,7 +145,7 @@ Select `consulting_report` for a completed economic consulting report for a clie
 | `evidence` | Adopted evidence supporting the comparisons, with source and result references. |
 | `implementation` | Responsible actors, sequence, costs and monitoring metrics. |
 
-Add `summary` (executive summary) at the front, `sensitivity` after the evidence, and `method` and `appendix` (technical appendix) at the end when the reader needs them. The sensitivity section gives assumption ranges that move the conclusion's quantity. The technical appendix links calculations, definitions and additional exhibits to the evidence used in the body. Use `--include` for each optional slot and preserve the generated bindings. `genre_structures.py lint FILE` checks the bindings and numbers of the marked source; read the report beside the exemplar reports before delivery. Render the inspected source to Word when the client requests DOCX.
+Add `summary` (executive summary) at the front, `sensitivity` after the evidence, and `method` and `appendix` (technical appendix) at the end when the reader needs them. The sensitivity section gives assumption ranges that move the conclusion's quantity. The technical appendix links calculations, definitions and additional exhibits to the evidence used in the body. Use `--include` for each optional slot and preserve the generated bindings. `harness/genre_structures.py lint FILE` checks the bindings and numbers of the marked source; read the report beside the exemplar reports before delivery. Render the inspected source to Word when the client requests DOCX.
 
 ### Replication README
 
@@ -158,7 +175,7 @@ Repair at the producer (text, layout or result), rebuild, and inspect the affect
 
 ### Figures at publication size
 
-Choose a format from the comparison in the saved result and its `kind` and `coordinate_type`. Take the title, axes and notes from the corresponding exhibits of the exemplar papers (`exemplar_pages.py open "figure N" PDF... --render DIR`); the [worked exhibits](models/figure-tables/figure-table-examples.md) show the plotting code.
+Choose a format from the comparison in the saved result and its `kind` and `coordinate_type`. Take the title, axes and notes from the corresponding exhibits of the exemplar papers (`harness/exemplar_pages.py open "figure N" PDF... --render DIR`); the [worked exhibits](models/figure-tables/figure-table-examples.md) show the plotting code.
 
 | Saved comparison | Worked exhibit |
 |---|---|

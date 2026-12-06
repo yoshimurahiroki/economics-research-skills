@@ -1,5 +1,14 @@
 # Explain economics prose
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-writing/references/explain.md SECTION` (its number or title).
+
+- Explain
+  - Paper readings
+  - Framework readings
+  - Version 1 records and publication
+<!-- END GENERATED CONTENTS -->
+
 ## Explain
 
 1. Read a paper through [paper reading](../../econ-literature/references/paper-reading.md); recover its question, mechanism, comparison and results with population and units. For a theory, institution or method use the corresponding economic work in [ECONOMIST](../../../runtime/ECONOMIST.md).

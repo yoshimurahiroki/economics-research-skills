@@ -1,5 +1,16 @@
 # Develop hypotheses and comparisons through descriptive exploration
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-data/references/exploration.md SECTION` (its number or title).
+
+- First comparison
+- From observations to the next operation
+  - When an observation needs a source
+  - When to iterate
+- Store-month example
+- Worked examples
+<!-- END GENERATED CONTENTS -->
+
 Start with competing predictions when given a question, the meaning and distribution of rows when given data, and candidate explanations for specific values when given a saved exhibit. Carry through the specified population, comparison, variables and research constraints. Use A1–A3 of the [six stages of data analysis](workflow.md#six-stages-of-data-analysis). At intake (A1), record the question, the documentation read and the data facts, and consult the [literature inventory and closest precedent](../../project-work/references/exploration.md#available-literature-and-closest-precedent). For each question, plan an initial round of up to five calculations and branch on their outcomes. Rival predictions steer the A2 comparison plan; the hypotheses and storyline are fixed in A3 from the observations. For data, start with one table or figure and then cover the comparisons that the question requires.
 
 ## First comparison

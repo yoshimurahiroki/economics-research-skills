@@ -1,6 +1,6 @@
 # Numerical methods for structural research
 
-Use for finite economic models solved by `research_numerics.py run` (equilibria, Shapley and core, clearing, multitask incentives, queues, decision rights) and their model contracts.
+Use for finite economic models solved by `skills/econ-data/scripts/research_numerics.py run` (equilibria, Shapley and core, clearing, multitask incentives, queues, decision rights) and their model contracts.
 
 Contents:
 
@@ -32,7 +32,7 @@ Contents:
 | `finite_policy_sir`, `MC-sir-finite-policy` / HEALTH-08 | `initial`: susceptible, infected and recovered persons; `beta`, `gamma`: daily transmission and recovery rates; `schedule`: increasing `(end day, contact reduction)` pairs | `infection_cost=1`, `control_cost=0`, `terminal_cost=0`, `rtol=1e-9`, `atol=1e-11`, `max_step=null` for the solver's unbounded maximum step | Calls `finite_policy_sir` to integrate the specified contact path. Saves the full SIR and cumulative-infection path, infection/control/terminal losses, their sum, population conservation and infection-flow residuals. The finite horizon and terminal valuation define the policy comparison. |
 | `queue_capacity`, `MC-queue-capacity` / MATH-09 | `arrival_rate`, `service_rate`: events per declared time unit, with `0 <= arrival_rate < service_rate` | None | Compute stationary M/M/1 utilization, mean system time `W`, mean queue time `Wq`, mean system occupancy `L` and mean queue occupancy `Lq`. Use a single server, independent Poisson arrivals, exponential service and first-come-first-served order. |
 | `decision_rights`, `MC-decision-rights` / CONTRACT-08 | `B`, `b`, `kP`, `kA`: positive values and quadratic cost coefficients; `alpha`, `beta`: alignment in `[0,1]`; `holder`: `principal` or `agent` | None | Calls the existing active-set equilibrium calculation for simultaneous information efforts. `kP*kA > B*b*max(alpha,beta)` gives contracting best responses and a unique equilibrium. Saves efforts, both net payoffs and the original best-response residual. |
-- Use `research_causal.py select` with `design="structural"` and the model's `model_contract_id` or `structural_model`.
+- Use `skills/econ-data/scripts/research_causal.py select` with `design="structural"` and the model's `model_contract_id` or `structural_model`.
 - Put the complete three-field run object in `adopted_specification`.
 - The supported `target.kind` values are `equilibrium` or `welfare` for correlated equilibrium, `allocation` for Shapley/core, `equilibrium` for clearing, and `policy_value` for multitask incentives.
 - `numerical.solution_method` selects respectively `linear_program`, `exact_enumeration`, `greatest_fixed_point` or `kkt`; `numerical.operation="solve"` is the calculation.

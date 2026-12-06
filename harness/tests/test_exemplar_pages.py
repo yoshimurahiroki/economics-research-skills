@@ -47,6 +47,17 @@ class ExemplarPagesTest(unittest.TestCase):
             self.assertNotIn('circuits', text('pages 1-1'))
             parts = exemplar_pages.part_map(pdf)
             self.assertIn('p. 2\tFigure 1. Treatment and control states', parts)
+            # A heading as `map` prints it names its section; a malformed part lists the forms.
+            heading = next(line.split('\t')[1] for line in parts if 'Background' in line)
+            self.assertIn('circuits', text(heading))
+            with self.assertRaisesRegex(ValueError, 'PART is abstract'):
+                exemplar_pages.span(rows, 'figure one')
+            record = Path(tmp) / 'work' / 'memo-imitation.tsv'
+            record.parent.mkdir()
+            self.assertIn('copy it to', exemplar_pages.unsaved(record, pdf))
+            (record.parent / 'exemplars').mkdir()
+            (record.parent / 'exemplars' / 'akey.pdf').write_bytes(pdf.read_bytes())
+            self.assertEqual(exemplar_pages.unsaved(record, pdf), '')
             pages = exemplar_pages.render(pdf, [2], Path(tmp) / 'pages')
             self.assertTrue(pages[0].is_file())
 
@@ -74,6 +85,19 @@ class ExemplarPagesTest(unittest.TestCase):
                          ['本稿は最低賃金の引き上げが雇用に与えた影響を調べる。', '賃金の分布は上に移った。'])
         self.assertEqual(rows[slice(*exemplar_pages.span(rows, '表1'))][0][1], '表1 県別の最低賃金と雇用')
         self.assertIn('審議会', ' '.join(t for _, t in rows[slice(*exemplar_pages.span(rows, 'section 制度'))]))
+
+    def test_prune_drops_rows_of_cut_units(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            draft, record = Path(tmp) / 'memo.md', Path(tmp) / 'memo-imitation.tsv'
+            draft.write_text('# Outlook\n\nFees fell. Orders rose.\n', encoding='utf-8')
+            head = '\t'.join(exemplar_pages.RECORD_COLUMNS)
+            rows = [('section', 'memo.md section 1', 'Outlook'), ('sentence', 'memo.md sentence 1', 'Fees fell.'),
+                    ('sentence', 'memo.md sentence 2', 'Costs rose.'), ('sentence', 'memo.md sentence 3', 'Orders rose.')]
+            record.write_text('\n'.join([head, *('\t'.join((*row, 'a ¶1; b ¶1', 'x‖y', '')) for row in rows)]) + '\n',
+                              encoding='utf-8')
+            self.assertEqual(exemplar_pages.main(['prune', str(record), '--document', str(draft)]), 0)
+            kept = [row['draft_text'] for row in exemplar_pages.read_rows(record)]
+            self.assertEqual(kept, ['Outlook', 'Fees fell.', 'Orders rose.'])
 
     def test_every_unit_of_the_draft_needs_its_row(self):
         markdown = '# Abstract\n\nFees fell. Orders rose.\n\n- Restaurants paid less.\n- Couriers earned more.\n\n| a | b |\n'

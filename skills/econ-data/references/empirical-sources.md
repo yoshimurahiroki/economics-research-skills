@@ -1,5 +1,18 @@
 # Empirical analysis teaching index and official APIs
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-data/references/empirical-sources.md SECTION` (its number or title).
+
+- Choose an implementation from the teaching materials
+- Adapt exercises to research specifications
+  - Text and image embeddings
+- Official API references
+- Pinned source index
+  - BK chapter locators
+  - OT subsection and exhibit locators
+  - MSU pinned file locators
+<!-- END GENERATED CONTENTS -->
+
 ## Choose an implementation from the teaching materials
 
 Use the teaching index to locate the operation that answers the research question. Save the printed page, section or versioned file path in the research record. Before running the ERS specification, confirm the arguments and return values against the official documentation for the installed version.

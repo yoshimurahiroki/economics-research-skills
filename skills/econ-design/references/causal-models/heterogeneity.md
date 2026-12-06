@@ -1,3 +1,19 @@
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-design/references/causal-models/heterogeneity.md SECTION` (its number or title).
+
+- Covariate adjustment and experimental benchmarks
+  - A4. Design and overlap
+  - A5. Comparative estimates
+  - Placebo and benchmark comparisons
+- Official DoubleML fits
+  - A4. Target, orthogonal score and learner specification
+  - A5. Fit, save and adopt estimates
+  - A6. Minimal robustness
+- Interacted regression specifications
+- DiD heterogeneity by pretreatment partition
+- GRF heterogeneous treatment effects
+<!-- END GENERATED CONTENTS -->
+
 ## Covariate adjustment and experimental benchmarks
 
 ### A4. Design and overlap
@@ -151,7 +167,7 @@ In regression event studies, interact event-time dummies with effect covariates,
 
 ## GRF heterogeneous treatment effects
 
-- `research_design.py select` associates `design="heterogeneous_effect"` with the adopted target.
+- `skills/econ-design/scripts/research_design.py select` associates `design="heterogeneous_effect"` with the adopted target.
 - `cate`, `conditional_iv_effect` and `multi_arm_cate` select conditional output; `ate`, `att`, `aclate` and `multi_arm_ate` select their population aggregate.
 - `survival_effect` also associates `target.quantity` to `conditional` or `average`.
 - The proposal records target-implied option changes before adoption.

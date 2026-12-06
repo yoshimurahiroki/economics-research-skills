@@ -1,6 +1,19 @@
 # Paper procedure
 
-From a filled worksheet and saved results to a paper, a section or a revision. Work through the steps in order; each ends with a block in section 7 of the worksheet `work/<topic>.md`. Text follows [WRITING](../../../runtime/WRITING.md). The paper is written beside published papers under [W0](#w0-exemplar-papers): the writer reads them through and writes each part with their corresponding parts open. The expression database (`exemplars.py`) answers phrase lookups only.
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-writing/references/paper-workflow.md SECTION` (its number or title).
+
+- W0. Exemplar papers
+- W1. Argument sheet
+- W2. Section plan
+- W3. Compose section by section
+- W4. Exhibits
+- W5. Integrate and revise
+- W6. Submission and referee response
+- W7. Render and report
+<!-- END GENERATED CONTENTS -->
+
+From a filled worksheet and saved results to a paper, a section or a revision. Work through the steps in order; each ends with a block in section 7 of the worksheet `work/<topic>.md`. Text follows [WRITING](../../../runtime/WRITING.md). The paper is written beside published papers under [W0](#w0-exemplar-papers): the writer reads them through and writes each part with their corresponding parts open. The expression database (`skills/econ-writing/scripts/exemplars.py`) answers phrase lookups only.
 
 Five rules hold throughout:
 
@@ -16,10 +29,10 @@ Five rules hold throughout:
 Follow [Imitate exemplar documents](../../../runtime/WRITING.md#imitate-exemplar-documents) with papers.
 
 1. Collect five to ten papers from the top general-interest and field journals with a question and design of the same kind; their topic may differ. A delegate searches and saves the PDFs with their source; the writer does the reading.
-2. Print and read each paper through with `exemplar_pages.py read FILE --record work/<topic>/imitation.tsv` before W2, every page from the abstract to the conclusion. Note in worksheet section 7 the papers and pages read.
+2. Print and read each paper through with `harness/exemplar_pages.py read FILE --record work/<topic>/imitation.tsv` before W2, every page from the abstract to the conclusion. Note in worksheet section 7 the papers and pages read.
 3. In W2–W4 write the paper section by section, paragraph by paragraph and sentence by sentence with the corresponding units of at least three of these papers open (`python3 harness/exemplar_pages.py open PART PDF...`, with `--paragraphs` or `--sentences`; `map` lists their parts; `--render DIR` writes their exhibit pages). At each unit compare the papers and trace content selection, argument structure, expression, phrasing and vocabulary, as [WRITING](../../../runtime/WRITING.md#imitate-exemplar-documents) step 3 sets out. Print the exemplar units with `open` in the step that writes the paragraph and build each sentence from an exemplar sentence doing the same job.
-4. Add each title, paragraph and sentence to `work/<topic>/imitation.tsv` with `exemplar_pages.py trace` as it is written, naming the exemplar units it was built from.
-5. At W5, read every row with `exemplar_pages.py beside`, rewrite each unit that departs from its exemplars, then read the assembled paper beside the same papers.
+4. Add each title, paragraph and sentence to `work/<topic>/imitation.tsv` with `harness/exemplar_pages.py trace` as it is written, naming the exemplar units it was built from.
+5. At W5, read every row with `harness/exemplar_pages.py beside`, rewrite each unit that departs from its exemplars, then read the assembled paper beside the same papers.
 
 ## W1. Argument sheet
 
@@ -89,7 +102,7 @@ Write each section from its plan lines and the checklist below.
 When the author has registered approved editing examples in the exemplar
 library of the private project, retrieve their forms for the current section's
 language, research field and genre before writing. Supply `--field FIELD
---genre GENRE` to `exemplars.py find` or `borrow`; add
+--genre GENRE` to `skills/econ-writing/scripts/exemplars.py find` or `borrow`; add
 `--author-id AUTHOR` to select the current researcher in a library used
 by several authors. Use the generalized form
 and its reason and exclusions; recover all facts, names, magnitudes and
@@ -97,11 +110,11 @@ interpretations from the current worksheet and saved results.
 
 **Title.** Name the economic object and the relationship the paper establishes. A setting, population or design belongs in the title when it defines the claim.
 
-Write every part below section by section, paragraph by paragraph and sentence by sentence with the corresponding units of the W0 papers open (`exemplar_pages.py open PART ... --paragraphs` or `--sentences`). The checklists name the content a part must carry; which content to select, how to order and argue it, and the expressions, phrasing and vocabulary come from the papers open beside it.
+Write every part below section by section, paragraph by paragraph and sentence by sentence with the corresponding units of the W0 papers open (`harness/exemplar_pages.py open PART ... --paragraphs` or `--sentences`). The checklists name the content a part must carry; which content to select, how to order and argue it, and the expressions, phrasing and vocabulary come from the papers open beside it.
 
 Once the content and order of a part are settled, write it paragraph by paragraph through fresh agents. Put each paragraph's job and atomic facts in a plan file (format in `harness/paragraph_packets.py`), then for each paragraph in order:
 
-1. `paragraph_packets.py select PLAN ID` prints the exemplars' counterpart sentences; a new agent reads that packet alone and picks, for each sentence, the exemplar sentences it follows and the facts it carries.
+1. `harness/paragraph_packets.py select PLAN ID` prints the exemplars' counterpart sentences; a new agent reads that packet alone and picks, for each sentence, the exemplar sentences it follows and the facts it carries.
 2. `write PLAN ID` packs the chosen sentences, facts and previous paragraph; a second new agent writes the paragraph sentence by sentence.
 3. `ingest PLAN ID` scans the sentences and enters them in the imitation record; a hit returns to step 2 with the hits in the packet.
 4. `review PLAN ID` puts each draft sentence beside its exemplar sentences; a third new agent writes, for every sentence, the clause order of exemplars and draft and a verdict, and `accept PLAN ID` takes the paragraph only when every verdict reads `same`. Departures return to step 2.
@@ -149,7 +162,7 @@ For theory, interpret the decisive inequality, equilibrium comparison and bounda
 
 ## W4. Exhibits
 
-Rebuild Figure 1 and the main table after the W0 papers' Figure 1 and main tables with the project's data. Render their pages (`exemplar_pages.py open "figure 1" PDF... --render DIR`, likewise `"table 1"`) and trace the kind of figure (the raw outcome series, a map of treated and comparison units), the axes, the number of columns, the rows shown and the length of the notes. A main table puts one coefficient row across outcome or specification columns with the outcome mean and the number of observations, as the papers do. Package output from the runner goes to the appendix.
+Rebuild Figure 1 and the main table after the W0 papers' Figure 1 and main tables with the project's data. Render their pages (`harness/exemplar_pages.py open "figure 1" PDF... --render DIR`, likewise `"table 1"`) and trace the kind of figure (the raw outcome series, a map of treated and comparison units), the axes, the number of columns, the rows shown and the length of the notes. A main table puts one coefficient row across outcome or specification columns with the outcome mean and the number of observations, as the papers do. Package output from the runner goes to the appendix.
 
 Use the storyline and exhibits table to record the claim, question, primary specification, data, placement and adoption reason for each figure or table. Name the preceding claim's question and the next proposition the exhibit establishes in the same placement reason. Draw each exhibit's numbers from one saved result file and give its result ID. Present result tables and figures in English in the paper's format. Select figures under [data preparation P8](../../econ-data/references/data-preparation.md#p8-figures) and apply the outlet’s table settings for orientation, column count and placement.
 

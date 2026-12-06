@@ -1,3 +1,25 @@
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-design/references/causal-models/randomization.md SECTION` (its number or title).
+
+- RCT design, assignment and diagnosis
+  - Covariate-balanced assignment
+  - Assignment probabilities and the estimator
+  - Randomization inference
+  - Power, MDE, adherence and attrition
+  - Saved results and official sources
+- Survey design and experiments
+  - Questionnaire and sampling
+  - Recruiting respondents
+  - Fielding, attrition and selection
+  - Response styles and order effects
+  - Social desirability, acquiescence and experimenter demand
+  - Experiments and measurement timing
+  - Priming treatments
+  - Information and pedagogical treatments
+  - Vignettes and conjoint experiments
+  - Follow-up surveys
+<!-- END GENERATED CONTENTS -->
+
 ## RCT design, assignment and diagnosis
 
 Use the [experiment method card](rd-iv-experiments.md#rct_design) to choose the outcome population, assignment unit and target.
@@ -172,7 +194,7 @@ Set `operation="diagnose"` and provide `simulation`:
 - Its row gives the effect scale, expected assignment ITT, mean simulated finite-population ITT, attained power and preceding grid value.
 - `attained=false` means the target is above every attained power on the supplied grid.
 - This criterion and the complete effect grid remain attached to the result.
-- The existing `research.py power` interface retains its pooled two-arm `t_statistic`, noncentral-t power and continuous MDE inversion.
+- The existing `skills/econ-data/scripts/research.py power` interface retains its pooled two-arm `t_statistic`, noncentral-t power and continuous MDE inversion.
 
 For the interaction contrast choose its own minimum detectable effect; its variance under independent errors of common variance sigma squared is sigma squared times the sum of the four reciprocal cell counts. Equal allocation minimizes this variance; compare the required sample size with the main-effect calculation (Muralidharan et al. 2020, PDF pp. 31–33).
 

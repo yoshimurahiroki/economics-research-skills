@@ -1,5 +1,20 @@
 # Source, sample and data correspondence
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-data/references/implementation-data.md SECTION` (its number or title).
+
+- Source to analysis
+  - 1. Establish the received source and revision
+  - 2. Establish schema, measurement and grain
+  - 3. Construct the shared sample and account for exclusions
+  - 4. Prepare the estimation input
+  - 5. Hand off the analysis and its dependencies
+  - Example: overlapping reasons and sequential attrition
+- Acquisition
+- Data contracts and joins
+  - Example: reshape values with their observation status
+<!-- END GENERATED CONTENTS -->
+
 Use when building data: acquisition and versions, schema, measurement and grain, the shared sample with exclusion accounting, joins, time alignment and reshaping.
 
 Contents:

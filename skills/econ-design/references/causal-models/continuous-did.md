@@ -47,7 +47,7 @@ Use when every unit keeps a fixed dose and adoption is common or staggered. Choo
 - A `never-treated` group is present.
 - Dose is zero for `never-treated` entities and positive and constant for treated entities in every pre- and post-treatment period.
 - The runner rejects incompatible observations and checks native row identities against the entire input sample.
-- Existing `research_data.py` treatment-history and analysis-sample construction owns explicitly adopted transformations.
+- Existing `skills/econ-data/scripts/research_data.py` treatment-history and analysis-sample construction owns explicitly adopted transformations.
 
 - The adopted execution uses `contdid` 0.1.2 and `ptetools` 1.0.1, `xformula=~1`, `control_group="notyettreated"`, `base_period="varying"`, `anticipation=0`, `bstrap=true`, `boot_type="multiplier"` and independent panel entities.
 - `clustervars` accepts the name of that entity column.

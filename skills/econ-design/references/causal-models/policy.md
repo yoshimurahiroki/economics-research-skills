@@ -1,3 +1,18 @@
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-design/references/causal-models/policy.md SECTION` (its number or title).
+
+- Multi-arm policy learning and evaluation
+  - Independent holdout population value
+  - Exact batch budget and capacity
+  - Saved policy result and official comparison
+- Combining randomized controlled trials with structural modeling
+  - Choosing the estimation and holdout samples (A4, E4)
+  - Ex ante evaluation by matching (A4–A5, E4–E5)
+  - Parametric models of work and wage offers (A4–A5, E4–E5)
+  - Model fit and forecasting (A5–A6, E5–E6)
+  - Equilibrium effects of program intensity (A4–A5, E4–E5)
+<!-- END GENERATED CONTENTS -->
+
 ## Multi-arm policy learning and evaluation
 
 Use to learn and evaluate a treatment-assignment rule: policy value on an independent holdout, budgets and capacities.

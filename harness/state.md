@@ -1,5 +1,33 @@
 # State, consumed dependencies and resumption
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py harness/state.md SECTION` (its number or title).
+
+- State and version contract
+- Governing context
+- Retain and retrieve adopted definitions
+- Project work
+- GitHub Issues and Projects
+- Explicit GitHub updates
+- Resumption and migration
+- Local state helper
+- Find saved work
+- Local assessment stages
+- State writer ownership
+- Scoped check coverage and requested deletion
+- Adopted specification boundary
+- Observed execution usage
+- Read retained research logs
+- Paragraph state binding
+- Compatibility interfaces
+- Interface: Project work
+- Interface: GitHub Issues and Projects
+- Interface: Explicit GitHub updates
+- Interface: Observed execution usage
+- Interface: Read retained research logs
+- Project allocation interface
+<!-- END GENERATED CONTENTS -->
+
 Use this interface for durable state, saved-result reuse or resumption under [ECONOMIST](../runtime/ECONOMIST.md). [TEAM](../runtime/TEAM.md#resumption) owns recovery of the governing task, and [EXECUTION](../runtime/ECONOMIST.md#5-execution) owns operation completion.
 
 ## State and version contract

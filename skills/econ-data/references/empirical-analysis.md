@@ -1,5 +1,33 @@
 # Build empirical results and figures from variable specifications
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-data/references/empirical-analysis.md SECTION` (its number or title).
+
+- BK-13 Proxies and indices
+- BK-14 Variable roles and common samples
+- BK-15 and MSU-S14 Logs, standardization and base-period indices
+- BK-16 Zero, negative and boundary values
+- BK-17 Ratios and scale
+- BK-18 Quadratics
+- BK-19 and MSU-S17 Piecewise linear models and splines
+- BK-20, OT-17, MSU-S09 Categories and conditional expressions
+- BK-21 and OT-18 Interactions
+- BK-22 Measurement and influence
+- BK-08 and MSU-S10 Value definitions, ranges and centers
+- BK-09 and OT-19 Descriptive tables
+- MSU-S11, BK-10, OT-20 Denominators and composition
+- BK-11 and MSU-S15 Scatter plots, bins and local regression
+- MSU-S16 Within-group relationships and residualization
+- MSU-S12, OT-21, BK-12, MSU-S18, OT-22 Chart types and output
+- BK-23 and OT-25 Use diagnostics to select a transformation
+- OT-24 and BK-25 Outcome scales and probabilities
+- BK-24, OT-23, OT-26 Inference units and intervals
+- OT-27 and OT-28 Average prediction contrasts and specification contrasts
+- BK-26 Timing and dynamics
+- BK-32 Forecasts at the release date
+- Forecasting in the presence of instabilities
+<!-- END GENERATED CONTENTS -->
+
 The synthetic regional job placement data contain 95 observations from eight districts in 2024. Each row represents a district and calendar month. Record the adopted specification in the variable dictionary and identify comparison points and sample IDs. Follow the [six stages](workflow.md#six-stages-of-data-analysis): describe the observed sample in A2; choose the estimand, sample and comparison in A4; estimate candidates and adopt exhibits in A5. Take the covariance and intervals from each package fit under the inference option chosen in A4. In A6 select the diagnostics that change the interpretation of the adopted comparisons. The worked profile combines computations from these stages in one run; use the operation for the current research stage. The run below also uses the received P10a regional monthly panel.
 
 ```sh

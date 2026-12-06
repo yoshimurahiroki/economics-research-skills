@@ -1,5 +1,13 @@
 # 定式化に使う原資料と操作
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-design/references/formulation-sources.md SECTION` (its number or title).
+
+- 補助索引
+  - 利用手順
+  - 例：認定基準を満たす費用
+<!-- END GENERATED CONTENTS -->
+
 現在のゲートと問題に対応する行を選び、原文の関連箇所から操作に必要な事実や定理を取り出す。S01とS02、S27とS30、S31とS32、およびS51とS54はFが本文を確認した資料である。S26の事例とモデルはS27にも掲載されており、そのほかの行はFが候補とした資料と用途を示す。ゲート、採点と件数はERSの運用規則である。
 
 | ID | 資料 | 利用ゲート | 読む条件 | 操作 | 原典で照合する論点 | 成果 |

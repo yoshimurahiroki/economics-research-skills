@@ -21,6 +21,8 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
+# Paths printed for the agent name the ERS tree it works in (ERS_SOURCE_ROOT when hooks run from a copy).
+SOURCE = Path(os.environ.get('ERS_SOURCE_ROOT') or HERE.parent).resolve()
 MAX_RETURNS = 2
 
 REPORT = {'ja': ['結論', '分かったこと', '実施', '保存', '残り', '判断を求める事項'],
@@ -1254,7 +1256,7 @@ def brief_stop(message, cwd, state, *, repository=None, runs=None):
     if counts.get(code, 0) >= MAX_BRIEF_RETURNS:
         return None
     counts[code] = counts.get(code, 0) + 1
-    reason = {'status': 'blocked', 'code': code, 'report': str(path), 'form': str(HERE.parent / 'runtime/REPORT.md'),
+    reason = {'status': 'blocked', 'code': code, 'report': str(path), 'form': str(SOURCE / 'runtime/REPORT.md'),
               'instruction': ('Complete the requested operations and check their acceptance conditions. '
                               'Write or revise the named report using runtime/REPORT.md. Answer the original '
                               'question with its decisive evidence in the opening paragraph, and retain necessary '
@@ -1318,9 +1320,9 @@ def stop(message, cwd, state):
         instruction += (' Put the central finding and decisive evidence in the opening paragraph, and cite the '
                         'receipts and paths behind each claim.')
     reason = {'status': 'blocked', 'code': 'REPORT_REJECTED' if formal else 'REPLY_REJECTED',
-              'form': str(HERE.parent / ('runtime/REPORT.md' if formal else 'runtime/WRITING.md')),
+              'form': str(SOURCE / ('runtime/REPORT.md' if formal else 'runtime/WRITING.md')),
               'instruction': instruction,
-              'run_command': 'python3 ' + shlex.quote(str(HERE / 'conduct.py')) + ' run -- CMD',
+              'run_command': 'python3 ' + shlex.quote(str(SOURCE / 'hooks' / 'conduct.py')) + ' run -- CMD',
               'problems': blocking[:30]}
     return {'decision': 'block', 'reason': json.dumps(reason, ensure_ascii=False)}
 

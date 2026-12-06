@@ -1,5 +1,32 @@
 # Design methods
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-design/references/designs.md SECTION` (its number or title).
+
+- Select the needed section
+- Model construction
+- Find the identifying variation
+- Choose the estimand and method
+- Outcome scale and conditional mean
+- Design elements
+- Economic variable adoption
+- Difference-in-differences and event studies
+- Orthogonal scores and heterogeneous effects
+- Structural estimation and counterfactuals
+- Random assignment and interventions
+- Regression discontinuity
+- Instrumental variables and assignment leniency
+- Shift-share designs
+- Networks and spillovers
+- Synthetic controls and panel counterfactuals
+- Inference and interpretation
+- Specify what the model predicts under observed conditions and interventions
+- Construct restrictions and set-valued predictions
+- Select the economic object
+- Reuse or calculate the requested quantities
+- Deliver the selected result
+<!-- END GENERATED CONTENTS -->
+
 ECONOMIST Requested work selects execution and delivery. This reference supplies adopted comparisons, mathematical conditions and available methods. A new data analysis follows the [six stages](../../econ-data/references/workflow.md#six-stages-of-data-analysis): A1 question and qualitative check of the data; A2 descriptive comparisons; A3 economically grounded hypotheses; A4 identify the analysis, specify candidate methods and choose the package inference option; A5 estimate with runners or packages, revise in a loop and adopt the results and exhibits; A6 select the minimal robustness and sensitivity analyses that can change the conclusion, together with explicitly requested analyses. At A4 record the source of identifying variation and dependence. At A5 take the precision measures from the package output. A6 reuses them for the adopted result; evidence that changes the identification or conclusion returns the work to A3–A5 with the earlier results preserved. A fixed calculation or diagnostic follows the requested work.
 
 The reference for steps 3 and 4 of the [economist's procedure](../../../runtime/ECONOMIST.md). Consult the section carrying the requested result. A review uses its determining theorem to strengthen the submitted economic claim; implementation and variable-construction sections serve requested execution. Record technical derivation compactly in the worksheet. Select public content by the economic judgment it changes, under ECONOMIST Economic priority.
@@ -108,7 +135,7 @@ For a scientific question about a sharp restriction implied by economic theory w
 
 Use A1–A3 to establish the question, descriptive evidence and grounded hypotheses before selecting a method at A4. An IV target depends on the treatment margin and effect weights, a DID target depends on treatment histories, and an RD target depends on the assignment rule and support. A change to any of these objects changes the admissible estimators.
 
-Tooling: `research_design.py select` chooses among implementations from a contract (`research_causal.py select` calls it). The adopted analysis is `adopted_specification`; `design_contract` keeps population, comparison, units, weights and inference; `design="auto"` extracts `conditions.assignment_mechanism` ([selection contract](causal-models/implementation.md#select-the-implementing-function)). Candidates listed under `eligibility.excluded_by` (mismatched target, history or dependence) are out before cost and precision are compared. Dynamic selection extracts state and action domains, timing, transitions and constraints; an ambiguous `individual_dynamic_choice` is bound to the adopted `structural_model` or `model_contract_id`.
+Tooling: `skills/econ-design/scripts/research_design.py select` chooses among implementations from a contract (`skills/econ-data/scripts/research_causal.py select` calls it). The adopted analysis is `adopted_specification`; `design_contract` keeps population, comparison, units, weights and inference; `design="auto"` extracts `conditions.assignment_mechanism` ([selection contract](causal-models/implementation.md#select-the-implementing-function)). Candidates listed under `eligibility.excluded_by` (mismatched target, history or dependence) are out before cost and precision are compared. Dynamic selection extracts state and action domains, timing, transitions and constraints; an ambiguous `individual_dynamic_choice` is bound to the adopted `structural_model` or `model_contract_id`.
 
 ## Outcome scale and conditional mean
 

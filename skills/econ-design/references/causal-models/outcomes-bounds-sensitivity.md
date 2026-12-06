@@ -1,5 +1,18 @@
 # Outcome models, decompositions, bounds, spillovers and sensitivity
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-design/references/causal-models/outcomes-bounds-sensitivity.md SECTION` (its number or title).
+
+- Which method
+- Selection, censoring and duration
+- Decompositions
+- Bunching
+- Distributional effects
+- Partial identification
+- Networks and space
+- Sensitivity, mediation and specification curves
+<!-- END GENERATED CONTENTS -->
+
 Method cards for selection, censoring, duration, decomposition, bunching, distributional, partial-identification, network and spatial, sensitivity, mediation and specification-curve methods run by `python3 skills/econ-data/scripts/research_causal.py run SPEC.json --output RESULT.json`. The shared specification fields are in [specification and result](contract.md#specification-and-result); runner details are in [outcomes](outcomes.md), [basic](basic.md), [extensions](extensions.md), [contrasts](contrasts.md), [networks](networks.md) and [inference](inference.md). R methods take `inference={"type":"official"}` and native arguments through `options.args`; sensitivity methods accept a saved result in `data` with `input="saved_result"`. Each card gives when to use the method, its comparison with related methods, the estimand, the identifying conditions, the runner call and options (checked against the code), the native arguments that change the result and how they are set, the results, the checks before reporting, documented pitfalls and sources.
 
 ## Which method

@@ -1,5 +1,25 @@
 # Generate artifacts from saved research results
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-writing/references/result-artifacts.md SECTION` (its number or title).
+
+- Research memos and paper exhibits
+- Artifact scope
+- Save displays at analysis or registration
+- Publish figures from saved coordinates
+- Publish a dashboard from saved results
+- Browse compare and edit saved results
+- Source basis for reuse and provenance
+- Default LaTeX family
+- Adopt an artifact specification
+- Claims, coverage and requested re-review
+- Interface: Save displays at analysis or registration
+- Interface: Browse compare and edit saved results
+- Interface: Default LaTeX family
+- Interface: Adopt an artifact specification
+- Interface: Claims, coverage and requested re-review
+<!-- END GENERATED CONTENTS -->
+
 Use to turn saved results into tables, figures, numerical text and slides: registration, display specifications, inference blocks, model-based displays and claim coverage.
 
 Contents:
@@ -186,7 +206,7 @@ Completion is the projected draft and its `ers-scalar-trace-v1` record: source i
 - Save coefficient and event-study estimates together with their already computed endpoints.
 - The renderer selects and draws those cells.
 
-- `research_data.py describe` produces Table 1 (mean, SD, median, requested quantiles and usable counts), group balance, sample flow, trends and saved distribution coordinates through the [descriptive-result interface](../../econ-data/references/research-data.md#saved-descriptive-results).
+- `skills/econ-data/scripts/research_data.py describe` produces Table 1 (mean, SD, median, requested quantiles and usable counts), group balance, sample flow, trends and saved distribution coordinates through the [descriptive-result interface](../../econ-data/references/research-data.md#saved-descriptive-results).
 - Distribution metadata names `distribution_type`: `histogram`, `density`, `ecdf` or `box`.
 - Histograms save bin edges and counts; density and ECDF plots save coordinates; box plots save `ymin`, `lower`, `middle`, `upper`, `ymax` and outlier counts.
 - Rendering loads those quantities as saved.
@@ -386,7 +406,7 @@ Use [the dashboard reference](../../econ-data/references/dashboard.md) to select
 
 ## Browse compare and edit saved results
 
-- `research_evidence.py gallery` and `research_artifacts.py gallery` expose the same commands.
+- `harness/research_evidence.py gallery` and `harness/research_artifacts.py gallery` expose the same commands.
 - `show ID` outputs one selected display and its `revision` for an edit; `preview ID --output PATH` renders saved rows to HTML.
 - `render --item ID` saves a PNG generation from the selected item's rows; for a paper export, select `--format svg`, `--format pdf` or `--format tex` as needed.
 - `list` supports `--kind`, `--status` and seven definition filters: `--result-id`, `--sample`, `--comparison`, `--outcome`, `--specification`, `--period` and `--adoption`.
@@ -582,7 +602,7 @@ Consult the [interface](result-artifacts.md#interface-adopt-an-artifact-specific
 
 ## Claims, coverage and requested re-review
 
-- The same `research_evidence.py review CONTRACT --root PROJECT --output PACKET` selects registered claims and their original source passages.
+- The same `harness/research_evidence.py review CONTRACT --root PROJECT --output PACKET` selects registered claims and their original source passages.
 - An anchor accepts an optional evidential `role` such as population, identification, assumption, result or counterevidence.
 - A claim's `bindings` list refers to the existing `numbers`, `models` or `mappings` IDs; the packet draws its result values, producing inputs and code spans from that list.
 - `bind` checks their existing units, identities, formatted values, original equations and residuals.

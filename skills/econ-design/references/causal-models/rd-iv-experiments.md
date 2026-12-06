@@ -1,5 +1,38 @@
 # Regression discontinuity, instrumental variables, experiments and inference
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-design/references/causal-models/rd-iv-experiments.md SECTION` (its number or title).
+
+- Analysis sequence
+- Which method
+- Regression discontinuity
+  - `rdd_sharp`
+  - `rdd_fuzzy`
+  - `rdd_localrand`
+  - `rdrobust_r`
+  - `rddensity`
+  - `rdpower`
+  - Further RD designs and estimation methods
+- Instrumental variables
+  - Instrument strength and point estimation
+  - Assignment leniency
+  - `iv_gmm`
+  - `iv_ar`
+  - `iv_ar_robust`
+- Experiments
+  - `rct`
+  - `rct_design`
+- Shift-share designs
+  - `shift_share`
+  - `shift_share_inference`
+- Inference: clusters, space and multiple outcomes
+  - `wild_cluster_bootstrap`
+  - `club_sandwich`
+  - `spatial_conley`
+  - `romano_wolf`
+  - `holm`
+<!-- END GENERATED CONTENTS -->
+
 Method cards for the regression-discontinuity, instrumental-variable, experimental, shift-share and inference methods run by `python3 skills/econ-data/scripts/research_causal.py run SPEC.json --output RESULT.json`. The shared specification fields are in [specification and result](contract.md#specification-and-result); R methods take `inference={"type":"official"}` and supply native arguments through `options.args`. Methods that adjust a saved result take its JSON in `data`. Each card gives when to use the method, its comparison with related methods, the estimand, the identifying conditions, the runner call and options (checked against the code), the native arguments that change the result, the results, the checks before reporting, documented pitfalls and sources.
 
 ## Analysis sequence

@@ -1,5 +1,16 @@
 # Economic problem formulation
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-design/references/formulation.md SECTION` (its number or title).
+
+- G0–G1 · Situation and stakes
+- G2–G6 · Question
+- G7–G9 · Model
+- G10–G11 · Estimand and identification
+- Sources and cases
+- Rubric examples
+<!-- END GENERATED CONTENTS -->
+
 Use the full route for a phenomenon-to-question request. An explicitly short request can use one to five questions and two mechanisms. Keep the full internal route when the user asks to see selected parts of the packet. Save each G record on its worksheet line as a JSON object. The [worked worksheet](../examples/formulation-worksheet.md) shows the format. The gate validator reports the first dependent record to repair. The registry offers `formulation_situation`, `formulation_question` and `formulation_sources` at contract, and `formulation_model` and `formulation_evidence` at compose. Append the current condition to the reader command.
 
 ## G0–G1 · Situation and stakes
@@ -69,7 +80,7 @@ Adopt the highest ranked candidate that passes all six hard criteria, has P, D a
 
 See [rubric examples](#rubric-examples) for G7–G9.
 
-**G7.** Use the [first-pass routes](formulation-models.md), then retrieve its locator with `knowledge.py plan MC-form-M01` and consult the selected unit with `knowledge.py read FORM-01`. Substitute the chosen number in both commands. Compare the institution's first effect, the closest decision and how readily each mechanism supplies discriminating predictions. Choose the simplest model that generates Y under the case's conditions. Preserve the one to three determining variables, information, heterogeneity and dates that identify the rival mechanism. Add endogenous prices, dynamics, network interactions or market aggregation when they change the answer. Draw on [modeling](modeling.md) and [verify](../../econ-knowledge/references/verify.md) for the requested derivation.
+**G7.** Use the [first-pass routes](formulation-models.md), then retrieve its locator with `skills/econ-knowledge/scripts/knowledge.py plan MC-form-M01` and consult the selected unit with `skills/econ-knowledge/scripts/knowledge.py read FORM-01`. Substitute the chosen number in both commands. Compare the institution's first effect, the closest decision and how readily each mechanism supplies discriminating predictions. Choose the simplest model that generates Y under the case's conditions. Preserve the one to three determining variables, information, heterogeneity and dates that identify the rival mechanism. Add endogenous prices, dynamics, network interactions or market aggregation when they change the answer. Draw on [modeling](modeling.md) and [verify](../../econ-knowledge/references/verify.md) for the requested derivation.
 
 Write a decision rule first. Give actors, feasible choices, payoffs, constraints, information, timing, shocks, solution, aggregation and outcomes. State baseline, conditions and quantities held fixed. List the symbols used by each expression and give each symbol's meaning, unit, role, sign or domain, and observable counterpart. For continuous decisions compare interior candidates and feasible boundaries and give curvature. For a threshold, state the crossing condition. Provide sufficient conditions for claimed uniqueness. For a game, state information and moves before solving. Confirm that the implication follows from the rule and that the sign follows from the equation.
 

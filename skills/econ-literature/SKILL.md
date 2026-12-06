@@ -1,6 +1,6 @@
 ---
 name: econ-literature
-description: Find literature, assess novelty, check citations against the cited text or institutional dates against the applicable rule, and update a requested research source index. Connect structural IO identification and estimation papers to their executable implementations.
+description: Finds and screens economics literature, assesses novelty, checks citations against the cited text and institutional dates against the applicable rule, updates a research source index, and connects structural IO papers to their executable implementations. Use when users want prior studies, related work, a literature review or a citation check (先行研究, 文献).
 ---
 
 # Economic literature

@@ -10,6 +10,7 @@ import os
 import re
 import sys
 import time
+from datetime import datetime
 from collections import Counter
 from decimal import Decimal, InvalidOperation
 from textwrap import shorten
@@ -27,7 +28,11 @@ COORDINATOR = (
     'and irreversible actions. Use CONDUCT_RUN for cited runs. Commit only when the user or the role authorizes it. '
     'Use runtime/HANDOFF.md for authorized handoffs.'
 )
-DOC_SECTION = 'python3 ' + str(Path(__file__).resolve().parents[1] / 'harness/doc_section.py')
+# A launcher may run the hooks from a local copy of the ERS tree; the commands and paths printed for the agent
+# name the tree it works in, given as ERS_SOURCE_ROOT.
+ERS_ROOT = Path(os.environ.get('ERS_SOURCE_ROOT') or Path(__file__).resolve().parents[1]).resolve()
+CHECK_SCRIPT = ERS_ROOT / 'hooks' / 'check.py'
+DOC_SECTION = 'python3 ' + str(ERS_ROOT / 'harness/doc_section.py')
 CONVERSATION_FORM = (
     f'Use runtime/WRITING.md section 4 ({DOC_SECTION} runtime/WRITING.md 4) for the reply: '
     'answer the question first, explain the evidence and '
@@ -38,22 +43,27 @@ FORMAL_REPORT_FORM = (
     'retain the six sections, execution receipts and saved state in that report. A separate reply can be concise.'
 )
 POINTER = (
-    'Research role. Use AGENTS.md, the stages in runtime/ECONOMIST.md and the task skill. '
-    'Reuse settled work and record sources and knowledge IDs in work/<topic>.md per runtime/WORKSHEET.md. '
-    'Apply runtime/WRITING.md section 3 from the first message. Before drafting a text a person reads, read its '
-    'exemplar documents through and write each part beside them (WRITING, Imitate exemplar documents): print each '
-    'exemplar whole with `harness/exemplar_pages.py read FILE --record work/<topic>/imitation.tsv`, print the '
-    'counterpart units with `open PART FILE... --sentences --record ...` in the step that writes a paragraph, build '
-    'each sentence from them, add each title, paragraph and sentence with `trace` as it is written, and read every '
-    'row with `beside` before finish; '
-    'use section 5 to finish the selected genre. Finish order: write the worksheet work/<topic>.md, naming each '
-    'delivered file (a paper, deck or report) on its section 7 line `Deliverable and its path` so finish checks it, bind it with '
-    '`hooks/check.py bind-worksheet work/<topic>.md --session SESSION`, save the reply as work/<topic>-draft.md, run '
-    '`hooks/check.py finish work/<topic>.md --session SESSION < work/<topic>-draft.md` and return the saved body it '
-    'writes to work/<topic>-answer.md. '
-    'Reuse delivered sections with the registry reader in the same session. '
-    f'Read a named section, not a whole file: {DOC_SECTION} FILE lists the sections with their sizes.'
-)
+    'Research role. Commands and paths harness/, hooks/, runtime/, skills/ are under the ERS root ERS_ROOT; '
+    'work/ is under the project root.\n'
+    'Steps:\n'
+    '1. Read the operation rules with the Start command. Read a named section of an ERS file with '
+    '`harness/doc_section.py FILE SECTION`; `harness/doc_section.py FILE` lists the sections with their sizes.\n'
+    '2. Keep the worksheet at work/<topic>.md and every other file of the task in work/<topic>/. '
+    '`hooks/check.py bind-worksheet work/<topic>.md --create --session SESSION` writes it from runtime/WORKSHEET.md '
+    'and binds it. Record sources and knowledge IDs in it as you go and reuse settled work.\n'
+    '3. Work through the stages in runtime/ECONOMIST.md with the task skill. Apply runtime/WRITING.md section 3 '
+    'from the first message.\n'
+    '4. Before drafting a text a person reads, read its exemplar documents through and write each part beside them '
+    '(WRITING, Imitate exemplar documents): `harness/exemplar_pages.py read FILE --record work/<topic>/imitation.tsv` '
+    'prints an exemplar whole; `open PART FILE... --sentences --record ...` prints the counterpart units in the step '
+    'that writes a paragraph; build each sentence from them; `trace` adds each title, paragraph and sentence as it '
+    'is written; `beside` reads every row before finish. Use WRITING section 5 to finish the selected genre.\n'
+    '5. Name each delivered file (a paper, deck or report) on the section 7 line `Deliverable and its path`, so '
+    'finish checks it.\n'
+    '6. Save the reply as work/<topic>-draft.md, run `hooks/check.py finish work/<topic>.md --session SESSION < '
+    'work/<topic>-draft.md`, repair what it lists, and return the body it writes to work/<topic>-answer.md.\n'
+    'Commands: docs/ai/commands.md lists every ERS script with its purpose; run one with --help for its arguments.'
+).replace('ERS_ROOT', str(ERS_ROOT))
 PAPER_READING = (
     'Use the paper-reading procedure in skills/econ-writing/references/explain.md. '
     'Save the claim record, marked draft and requested reading. Publish with '
@@ -104,7 +114,7 @@ def entry_candidates(prompt):
 
 def index_command(*, current=None):
     """Start command for a research request that matches no operation: read the operation index."""
-    root = Path(__file__).resolve().parent.parent
+    root = ERS_ROOT
     layout = ['--layout', 'installed'] if root.name == '.agents' else []
     registry = route_registry()
     argv = ['python3', str(root / 'scripts/route_registry.py'), *layout, 'index']
@@ -124,7 +134,7 @@ def candidate_context(candidates, session, current):
 
 
 def route_command(route, session, *, stage='entry', restore=False, current=None):
-    root = Path(__file__).resolve().parent.parent
+    root = ERS_ROOT
     layout = ['--layout', 'installed'] if root.name == '.agents' else []
     selector, *options = route
     argv = ['python3', str(root / 'scripts/route_registry.py'), *layout, 'read', selector, '--session', session]
@@ -182,7 +192,7 @@ def writing_record():
         if path.is_file():
             record = re.search(r'^\*\*All-stage record\.\*\* (.+)$', path.read_text(encoding='utf-8'), re.M)
             if record:
-                return record.group(1)
+                return record.group(1).replace('](../', '](')
     return ''
 
 
@@ -308,9 +318,9 @@ def context_fragments(role, cwd, session, state, event, payload):
                                  start=event == 'UserPromptSubmit' and not state.get('pause'))
     paper_reading = 'paper_reading' in state.get('entry_route', ())
     common = (COORDINATOR.replace('CONDUCT_RUN',
-              'python3 ' + shlex.quote(str(Path(__file__).resolve().parent / 'conduct.py')) + ' run -- CMD')
-              if role == 'coordinator' else (PAPER_READING if paper_reading else POINTER)
-              + ' Use --session ' + shlex.quote(session) + ' for registry reads and finish.')
+              'python3 ' + shlex.quote(str(ERS_ROOT / 'hooks' / 'conduct.py')) + ' run -- CMD')
+              if role == 'coordinator' else (PAPER_READING + ' Use --session ' + shlex.quote(session) + ' for registry reads and finish.'
+                                             if paper_reading else POINTER.replace('SESSION', shlex.quote(session))))
     seen = set(state.get('context_seen', ())) if payload.get('source') not in {'compact', 'clear', 'fork'} else set()
     fragments = [common + '\n' + EXPLORATION,
                  FORMAL_REPORT_FORM if formal_report_request(state, cwd) else CONVERSATION_FORM]
@@ -325,15 +335,18 @@ def context_fragments(role, cwd, session, state, event, payload):
         if route[-1].startswith(('publish-', 'finish-')):
             fragments.append(f'Finish with `{route[-1]}`.')
         elif route[0] == 'econ-writing:explain' and role == 'research' and not paper_reading:
-            fragments.append(f'Finish with `{Path(__file__).resolve()} finish --claim-record` and the marked writer draft.')
+            fragments.append(f'Finish with `{CHECK_SCRIPT} finish --claim-record` and the marked writer draft.')
     elif event == 'UserPromptSubmit' and role == 'research' and not paper_reading and state.get('entry_candidates'):
         fragments.append(candidate_context(state['entry_candidates'], session, state.get('client')))
+    fragments.sort(key=lambda part: not part.startswith('Start with `'))
     new = [part for part in fragments if sha(part) not in seen]
     state['context_seen'] = sorted(seen | {sha(part) for part in fragments})
     lines = new or [role.capitalize() + ' role.']
+    if event in ('SessionStart', 'UserPromptSubmit'):
+        lines.insert(0, 'Today: ' + datetime.now().astimezone().strftime('%Y-%m-%d (UTC%z)') + '.')
     label = role.capitalize() + ' role.'
     if event == 'UserPromptSubmit' and new and not any(part.startswith(label) for part in new):
-        lines.insert(0, label)
+        lines.insert(1, label)
     if outlet_line:
         lines.append(outlet_line)
     if event == 'UserPromptSubmit' and state.get('problem_setting'):
@@ -383,9 +396,11 @@ def sequential_requested(prompt):
     return any(conduct.asked(sentence, SEQUENTIAL_ASK) for sentence in conduct.request_sentences(prompt))
 
 
+CODE_FILE = r'[\w./-]+\.(?:py|sh|R|js|ts|json|toml|ya?ml|cfg|ini)\b'
 EDITING_ASK = re.compile(
-    r'実装|改修|リファクタ|コミット|ビルド|(?:コード|ファイル|スクリプト|設定|リポジトリ|フック)(?:を|の).*'
-    r'(?:編集|修正|直す|直し|変更|作成|削除|移動|更新|整え)'
+    r'実装|改修|リファクタ|コミット|ビルド|バグ|不具合|デバッグ'
+    r'|(?:コード|ファイル|スクリプト|設定|リポジトリ|フック|テスト|関数|モジュール|README|hooks?|harness|' + CODE_FILE + r')'
+    r'\s*(?:を|の|に).*(?:編集|修正|直す|直し|変更|作成|削除|移動|更新|整え|書き換え|書き直|改良|改善|追加)'
     r'|\b(?:commit|refactor|build)\b|\b(?:fix|edit|update|create|implement|move|delete|rename)\b'
     r'.*\b(?:code|scripts?|files?|repository|hooks?|harness|plugins?|templates?|profile|manifest|registry)\b', re.I)
 
@@ -1903,6 +1918,37 @@ def scan_reading_outputs(cwd, state):
     return paths
 
 
+def written_worksheets(cwd, state):
+    """Worksheets written since the task started: this turn's edit targets and the Markdown files at the top
+    of work/ and of each folder directly under it. Stop binds the only one to a session that has none."""
+    since = state.get('start', 0.0)
+    candidates = [Path(name) for name in state.get('turn_writes', ())]
+    work = Path(cwd).resolve() / 'work'
+    try:
+        entries = list(os.scandir(work))
+    except OSError:
+        entries = []
+    for entry in entries:
+        if entry.is_file() and entry.name.endswith('.md'):
+            candidates.append(Path(entry.path))
+        elif entry.is_dir() and entry.stat().st_mtime >= since:
+            try:
+                candidates += [Path(child.path) for child in os.scandir(entry.path)
+                               if child.is_file() and child.name.endswith('.md')]
+            except OSError:
+                pass
+    found = []
+    for path in dict.fromkeys(path.resolve() for path in candidates):
+        try:
+            if path.suffix == '.md' and path.stat().st_mtime >= since and not path.stem.endswith(('-draft', '-answer')):
+                text = path.read_text(encoding='utf-8', errors='replace')
+                if all(f'## {section}' in text for section in (SECTIONS[0], SECTIONS[-1])):
+                    found.append(path)
+        except OSError:
+            continue
+    return sorted(found)
+
+
 def reading_stop(cwd, state, outlets=()):
     paths = reading_outputs(cwd, state) | {path for path in outlets if path.suffix.lower() in {'.md', '.tex', '.qmd'}}
     if not paths:
@@ -2086,7 +2132,7 @@ def registered_finish(worksheet, session):
 
 def register_finish(args, format_name=None):
     worksheet = Path(args.worksheet).resolve()
-    argv = ['python3', str(Path(__file__).resolve()), args.command, str(worksheet), '--session', args.session]
+    argv = ['python3', str(CHECK_SCRIPT), args.command, str(worksheet), '--session', args.session]
     stdin = ''
     if format_name:
         argv.insert(4, str(args.draft.resolve()))
@@ -2117,15 +2163,20 @@ def register_finish(args, format_name=None):
 
 def repair(code, worksheet=None, session='default', missing=None, passages=None, inspect=False):
     selected = str(worksheet) if worksheet else 'work/TOPIC.md'
-    command = ('python3 ' + shlex.quote(str(Path(__file__).resolve())) + ' finish ' + shlex.quote(selected) + ' --session ' +
+    command = ('python3 ' + shlex.quote(str(CHECK_SCRIPT)) + ' finish ' + shlex.quote(selected) + ' --session ' +
                shlex.quote(session) + (' --inspect' if inspect else '') + ' < ' + shlex.quote(str(Path(selected).with_name(Path(selected).stem + '-draft.md'))))
     registered = registered_finish(worksheet, session)
     command = registered.get('command', command)
     if code == 'BINDING_REQUIRED':
-        command = 'python3 ' + shlex.quote(str(Path(__file__).resolve())) + ' bind-worksheet ' + shlex.quote(selected) + ' --session ' + shlex.quote(session)
+        command = ('python3 ' + shlex.quote(str(CHECK_SCRIPT)) + ' bind-worksheet '
+                   + (shlex.quote(selected) if worksheet else 'work/TOPIC.md --create') + ' --session ' + shlex.quote(session))
     if code == 'FINAL_BODY_MISMATCH' and worksheet:
         command = 'cat ' + shlex.quote(str(answer_paths(Path(worksheet))[0]))
     messages = {
+        'BINDING_REQUIRED': 'No worksheet is bound to this session. Replace TOPIC with the task name and run the '
+                            'repair_command: it creates work/TOPIC.md from runtime/WORKSHEET.md when the file is missing '
+                            'and binds it. Fill sections 1-7, save the reply as work/TOPIC-draft.md and run finish. When '
+                            'missing_fields lists several worksheets written in this task, bind the one for this request.',
         'PUBLICATION_FAILED': 'Publication failed and partial writes were restored. Verify the worksheet and all declared '
                               'output paths remain writable and current; rerun the returned repair_command.',
         'RECEIPT_MISSING': 'Finish has not produced an answer for this worksheet, or its receipt or linked files cannot be '
@@ -2161,7 +2212,8 @@ SPILL_CHARS = 6000
 def spill_passages(result, limit=SPILL_CHARS):
     """Keep a long repair list readable: hosts cut tool output, so a list past LIMIT characters goes to
     WORKSHEET-repair.jsonl (one marked passage per line) and the reply keeps the counts, the first passages,
-    the file and the command that pages it."""
+    the file and the command that pages it. Editorial advisories past LIMIT go to WORKSHEET-advisories.json
+    and the reply keeps their file and count."""
     passages = result.get('marked_passages') or []
     worksheet = result.get('worksheet')
     if not worksheet or len(json.dumps(result, ensure_ascii=False)) <= limit:
@@ -2169,9 +2221,17 @@ def spill_passages(result, limit=SPILL_CHARS):
     path = Path(worksheet).with_name(Path(worksheet).stem + '-repair.jsonl')
     path.write_text(''.join(json.dumps(item, ensure_ascii=False) + '\n' for item in passages), encoding='utf-8')
     counts = Counter(str(item.get('file', '')) for item in passages if isinstance(item, dict))
-    return {**result, 'marked_passages': passages[:5], 'marked_passage_count': len(passages),
-            'marked_passages_by_file': dict(counts), 'marked_passages_file': str(path),
-            'read_command': f'sed -n 1,40p {shlex.quote(str(path))}'}
+    result = {**result, 'marked_passages': passages[:5], 'marked_passage_count': len(passages),
+              'marked_passages_by_file': dict(counts), 'marked_passages_file': str(path),
+              'read_command': f'sed -n 1,40p {shlex.quote(str(path))}'}
+    advisories = result.get('advisories')
+    if advisories and len(json.dumps(advisories, ensure_ascii=False)) > limit // 2:
+        kept = Path(worksheet).with_name(Path(worksheet).stem + '-advisories.json')
+        kept.write_text(json.dumps(advisories, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+        result['advisories'] = {'count': sum(len(entry.get('deletion_candidates', [])) + len(entry.get('candidates', []))
+                                             + len(entry.get('review', [])) for entry in advisories if isinstance(entry, dict)),
+                                'file': str(kept), 'note': 'editorial candidates; the block is decided by marked_passages'}
+    return result
 
 
 class FinishError(ValueError):
@@ -2670,7 +2730,7 @@ def finish_analysis_contract(root, worksheet, session):
         problems = [str(exc)]
     if problems:
         raise FinishError({**repair('ANALYSIS_CONTRACT', worksheet, session, problems),
-                           'check_command': f'python3 {Path(__file__).resolve().parents[1] / "harness/project_registry.py"} --root {shlex.quote(str(project))} check'})
+                           'check_command': f'python3 {ERS_ROOT / "harness/project_registry.py"} --root {shlex.quote(str(project))} check'})
 
 
 def finish(worksheet, body, session, inspect=False, *, include_body=False, max_words=None, claim_path=None, claim_format=None,
@@ -3294,7 +3354,13 @@ def handle_event(event, payload, revision):
                                            else 'REQUIRED_FIELDS', path, session, problems))}}
     if event == 'Stop' and role == 'research':
         message = body_text(str(payload.get('last_assistant_message') or ''))
+        unbound = [] if state.get('worksheet') else written_worksheets(cwd, state)
+        if len(unbound) == 1:
+            state['worksheet'] = str(unbound[0])
+            save_state(session, state)
         path, problems = worksheet_problems(cwd, 0, 7, state.get('worksheet'), state=state)
+        if problems == ['BINDING_REQUIRED'] and len(unbound) > 1:
+            problems = ['BINDING_REQUIRED'] + [f'worksheet written in this task: {item}' for item in unbound]
         if state.get('pause'):
             return {}
         if path and path.is_file():

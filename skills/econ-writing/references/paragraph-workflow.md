@@ -1,5 +1,20 @@
 # Paragraph procedure
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-writing/references/paragraph-workflow.md SECTION` (its number or title).
+
+- G1. Paragraph sheet
+- G2. Compose
+- G3. Integrate
+- G4. Delegated paragraphs
+- Command entry points
+- G1a. Versioned writing requirements (W1)
+- G5. Explicit manuscript identity and submission metadata
+- G2a. Versioned sentence composition and import (W2)
+- G2b. Sentence function and required passages
+- G3a. Diagnose the detailed manuscript before proposing repairs
+<!-- END GENERATED CONTENTS -->
+
 This file covers one paragraph, a section, or a long argument whose paragraphs depend on each other. The paper's content comes from the worksheet and the [paper procedure](paper-workflow.md). This file governs how each paragraph is built and connected. The text follows [WRITING](../../../runtime/WRITING.md).
 
 ## G1. Paragraph sheet
@@ -30,7 +45,7 @@ Write from the paragraph sheet. Each sentence states part of the proposition, it
 
 ## G4. Delegated paragraphs
 
-A worker who writes a paragraph receives its sheet line, the neighboring paragraphs, the sources and saved results, the fixed definitions ([TEAM](../../../runtime/TEAM.md)) and the exemplar paragraphs of the same function, printed with `exemplar_pages.py open PART FILE... --sentences --record RECORD` in its own session; it builds each sentence from their sentences and adds its rows to the imitation record with `trace`. The parent then integrates it under G3.
+A worker who writes a paragraph receives its sheet line, the neighboring paragraphs, the sources and saved results, the fixed definitions ([TEAM](../../../runtime/TEAM.md)) and the exemplar paragraphs of the same function, printed with `harness/exemplar_pages.py open PART FILE... --sentences --record RECORD` in its own session; it builds each sentence from their sentences and adds its rows to the imitation record with `trace`. The parent then integrates it under G3.
 
 ## Command entry points
 

@@ -1,5 +1,21 @@
 # Exploration procedure
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/project-work/references/exploration.md SECTION` (its number or title).
+
+- 0. Classification
+- 1. Purpose and decision
+- 2. Issue tree
+- 3. Candidate approaches
+- 4. Priorities
+- 5. First step
+- 6. Execution and updates
+- 7. Stopping criteria
+- 8. Handoff to a routine
+- Record validation
+- Problem-setting answer
+<!-- END GENERATED CONTENTS -->
+
 Exploration updates which questions to investigate and in what order, using each result. Its sources are the [P13 formulation and review routes](../../econ-design/references/formulation.md).
 
 ## 0. Classification

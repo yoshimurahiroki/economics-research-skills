@@ -1,6 +1,6 @@
 ---
 name: econ-design
-description: Develop an economics question or model, design identification and inference, or select a research method or design for structural IO, dynamic choice, equilibrium counterfactuals, welfare or the specified economic question.
+description: Develops economics questions, models, identification, inference and research designs for reduced-form and structural IO, dynamic choice, equilibrium counterfactuals and welfare. Use when users ask what to estimate or how to identify an effect, choose among designs such as DiD, IV, RD or a structural model, or ask for the sign and size of an effect in a stated model.
 ---
 
 # Economic design

@@ -1,5 +1,42 @@
 # Executing an adopted research pipeline
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py harness/research.md SECTION` (its number or title).
+
+- Run an adopted pipeline
+- Run independent numerical stages concurrently
+- Acquire the selected literature and data
+- Estimate a linear specification
+- Choose and execute the next research operation
+- Compare specifications on a frozen protocol
+- Recover interrupted attempts
+- Retain and reuse an observed procedure
+- Bind claims equations and saved results
+- Estimate orthogonal scores
+- Solve the adopted finite horizon model
+- Capture the selected Python, R or Julia environment
+- Select a named execution profile
+- Detect changed results behind manual prose
+- Run the exploration and publication profiles
+- Package and reproduce a completed research result
+- Select the specialized model
+- Discover sources and continue an adopted experiment
+- Generate articles slides and a reproduction package
+- Native lifecycle and child returns
+- Formulation interface
+- Interpretation interface
+- Interface: Run an adopted pipeline
+- Interface: Acquire the selected literature and data
+- Interface: Estimate a linear specification
+- Interface: Choose and execute the next research operation
+- Interface: Recover interrupted attempts
+- Interface: Retain and reuse an observed procedure
+- Interface: Bind claims equations and saved results
+- Interface: Solve the adopted finite horizon model
+- Interface: Capture the selected Python, R or Julia environment
+- Interface: Package and reproduce a completed research result
+<!-- END GENERATED CONTENTS -->
+
 [ECONOMIST](../runtime/ECONOMIST.md) owns authority, preserved scientific inputs and completion; [EXECUTION](../runtime/ECONOMIST.md#5-execution) owns operation and failure handling.
 
 ## Run an adopted pipeline

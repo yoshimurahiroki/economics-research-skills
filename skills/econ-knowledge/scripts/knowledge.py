@@ -1895,8 +1895,8 @@ def main():
     sub.add_parser('build')
     sub.add_parser('check', help='Compare the tracked generated files with the build output')
     sub.add_parser('domains')
-    s = sub.add_parser('search'); s.add_argument('--domain'); s.add_argument('--query', required=True, action='append', help='Repeat to rank each question separately'); s.add_argument('--limit', type=int, default=8); s.add_argument('--metadata-only', action='store_true', help='Search the compact metadata and concept indexes without reading bodies')
-    r = sub.add_parser('read'); r.add_argument('ids', nargs='+')
+    s = sub.add_parser('search'); s.add_argument('words', nargs='*', help='The question, as an alternative to one --query'); s.add_argument('--domain'); s.add_argument('--query', action='append', default=[], help='Repeat to rank each question separately'); s.add_argument('--limit', type=int, default=8); s.add_argument('--metadata-only', action='store_true', help='Search the compact metadata and concept indexes without reading bodies')
+    r = sub.add_parser('read'); r.add_argument('ids', nargs='*'); r.add_argument('--id', dest='more_ids', action='append', default=[], help='A unit ID, the same as a positional ID')
     r.add_argument('--restore', action='store_true', help='Output saved full bodies without updating task outputs')
     r.add_argument('--focus', action='store_true', help='Output only the named bodies; prerequisites are listed by ID')
     r.add_argument('--as-sources', action='store_true', help='Output the original bodies in argument.source_catalog form')
@@ -1926,7 +1926,14 @@ def main():
         command.add_argument('--root', type=Path, default=Path.cwd())
         command.add_argument('--store', default='.agents/state/team.json')
     a = parser.parse_args()
+    if a.action == 'search':
+        a.query += [' '.join(a.words)] if a.words else []
+        if not a.query:
+            parser.error('search needs a question: knowledge.py search "WORDS" or --query "WORDS" (repeatable)')
     if a.action == 'read':
+        a.ids += a.more_ids
+        if not a.ids:
+            parser.error('read needs unit IDs: knowledge.py read ID [ID ...] (search prints them)')
         if a.offset < 0 or (a.limit is not None and a.limit < 1) or (a.offset and a.limit is None):
             raise ValueError('Use a nonnegative offset and a positive page limit')
         if a.limit is not None and a.as_sources:

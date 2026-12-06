@@ -1,6 +1,19 @@
 # Executable market models
 
-Use for market models run by `research_markets.py`: demand, conduct, entry and the baseline and scenario specification of a counterfactual.
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-design/references/market-models.md SECTION` (its number or title).
+
+- Differentiated demand and supply
+- Auction models
+- Search, bargaining and platforms
+- Cost, entry, switching and vertical-contract identification
+- Matching
+- Provider reimbursement
+- Estimated and fixed parameters
+- Estimating auction value distributions
+<!-- END GENERATED CONTENTS -->
+
+Use for market models run by `skills/econ-data/scripts/research_markets.py`: demand, conduct, entry and the baseline and scenario specification of a counterfactual.
 
 Contents:
 

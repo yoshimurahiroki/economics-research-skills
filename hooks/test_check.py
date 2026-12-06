@@ -1383,6 +1383,49 @@ class FinishTests(unittest.TestCase):
         self.assertEqual({hit['rule'] for hit in report['fixed']}, {'py-todo-placeholder', 'py-unreachable-pass'})
         self.assertEqual([(hit['rule'], hit['line']) for hit in report['flagged']], [('py-undefined-name', 2)])
 
+    def test_hooks_run_from_a_copy_print_commands_under_the_source_tree(self):
+        source = self.root / 'ers-source'
+        with patch.dict(os.environ, {'ERS_SOURCE_ROOT': str(source)}):
+            copy_spec = importlib.util.spec_from_file_location('economics_check_copy', Path(__file__).with_name('check.py'))
+            copy = importlib.util.module_from_spec(copy_spec)
+            copy_spec.loader.exec_module(copy)
+            self.assertEqual(copy.CHECK_SCRIPT, source.resolve() / 'hooks' / 'check.py')
+            self.assertIn(str(source.resolve() / 'hooks' / 'check.py'), copy.repair('BINDING_REQUIRED')['repair_command'])
+            self.assertIn(str(source.resolve() / 'scripts' / 'route_registry.py'),
+                          copy.route_command(['econ-writing:compose'], 's1'))
+            self.assertIn(str(source.resolve()), copy.POINTER)
+
+    def test_long_repair_reply_moves_passages_and_advisories_to_files(self):
+        worksheet = self.root / 'work' / 'memo.md'
+        worksheet.parent.mkdir(parents=True, exist_ok=True)
+        passages = [{'file': 'a.md', 'rule_id': 'r', 'text': 'x' * 40} for _ in range(3)]
+        advisories = [{'file': 'a.md', 'deletion_candidates': [{'text': 'y' * 400} for _ in range(30)]}]
+        result = check.spill_passages({'status': 'blocked', 'code': 'PROSE_REPAIR', 'worksheet': str(worksheet),
+                                       'marked_passages': passages, 'advisories': advisories})
+        self.assertLess(len(json.dumps(result)), check.SPILL_CHARS)
+        self.assertEqual(result['marked_passages'], passages)
+        self.assertEqual(result['advisories']['count'], 30)
+        self.assertEqual(json.loads(Path(result['advisories']['file']).read_text()), advisories)
+        short = {'status': 'blocked', 'worksheet': str(worksheet), 'marked_passages': passages, 'advisories': [{'file': 'a.md'}]}
+        self.assertEqual(check.spill_passages(short), short)
+
+    def test_stop_binds_the_only_worksheet_written_in_the_task(self):
+        self.event('UserPromptSubmit', prompt='question C')
+        blocked = self.event('Stop')
+        self.assertEqual(blocked['code'], 'BINDING_REQUIRED')
+        self.assertIn('work/TOPIC.md --create --session s', blocked['repair_command'])
+        written = self.root / 'work/task-c.md'
+        written.write_text(self.path.read_text())
+        self.event('Stop')
+        self.assertEqual(check.load_state('s')['worksheet'], str(written.resolve()))
+        self.event('UserPromptSubmit', prompt='question D')
+        for name in ('task-d.md', 'task-e/task-e.md'):
+            (self.root / 'work' / name).parent.mkdir(exist_ok=True)
+            (self.root / 'work' / name).write_text(self.path.read_text())
+        blocked = self.event('Stop')
+        self.assertEqual(blocked['code'], 'BINDING_REQUIRED')
+        self.assertEqual(len([item for item in blocked['missing_fields'] if 'written in this task' in item]), 2)
+
     def test_binding_task_switch_and_timestamp(self):
         os.utime(self.path,(1,1))
         original=self.path.read_bytes(),self.path.stat().st_mtime_ns
@@ -1474,12 +1517,15 @@ class FinishTests(unittest.TestCase):
                 self.assertFalse(check.sequential_requested(prompt), prompt)
 
     def test_editing_request_ignores_negated_and_quoted_operations(self):
-        for prompt in ('Fix the code in the repository.', 'ファイルを編集してください。', 'Commit the change.'):
+        for prompt in ('Fix the code in the repository.', 'ファイルを編集してください。', 'Commit the change.',
+                       'harness の slop.py のバグを直して', 'slop.py を修正して', 'このスクリプトを書き換えて',
+                       'READMEを更新して', 'テストを追加して', 'ERSのhookを改良して'):
             with self.subTest(prompt=prompt):
                 self.assertTrue(check.editing_requested(prompt), prompt)
         for prompt in ('Do not commit; explain the estimate.', 'コミットしないで、結果を説明してください。',
                        'ファイルを編集しないで、集計の意味を説明してください。',
-                       'Explain what "fix the code" means here.'):
+                       'Explain what "fix the code" means here.', '最低賃金の引上げが雇用に与えた影響を推定して',
+                       'この論文の序論を書き直して', 'slop.py の規則の意味を説明して'):
             with self.subTest(prompt=prompt):
                 self.assertFalse(check.editing_requested(prompt), prompt)
         self.assertNotIn('Commit finished changes', check.COORDINATOR)

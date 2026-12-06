@@ -1,5 +1,21 @@
 # Reproducible execution
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-data/references/reproducible-workflow.md SECTION` (its number or title).
+
+- Locate the requested result
+- Paths, versions and retained data
+- Entry point and dependencies
+- Promote an exploration and retain a presentation
+- Carry analysis results into tables, figures and prose
+- Complete outputs and failure propagation
+- Reproduce the requested path
+- Hand off a masked manuscript for independent replication
+- Record the command and restore its environment
+- Reduce a reproduction error to its first divergent stage
+- Deliver the reproduced result
+<!-- END GENERATED CONTENTS -->
+
 Use [ECONOMIST](../../../runtime/ECONOMIST.md) for required consultation, reasoning, execution, integrated review and verification. Use the [execution procedure](workflow.md) for files and delivery, [state](../../../harness/state.md) for persistent version-linked reuse and restart, and the applicable [publication](../../../harness/publication.md) section for a requested publication operation.
 
 Use the existing contracts for [complete output replacement](../../../runtime/ECONOMIST.md#5-execution), [multi-file publication](../../../harness/publication.md#complete-generation-boundary), and [Git staging, moves and scoped commits](../../../harness/publication.md#working-files-git-and-delivery).
@@ -25,7 +41,7 @@ Track source code, adopted specifications, data definitions, environment locks, 
 
 Use the [empirical restart table](empirical-workflows.md#resume-from-the-first-changed-step) to assign changes in source vintages, shape, folds, inference or plot settings to their producing stages.
 
-- The [local research runner](../../../harness/research.md) implements this lifecycle through `state.py`: declare the adopted stages, actual files and named consumed outputs in one analysis manifest, then execute commands or numerical templates.
+- The [local research runner](../../../harness/research.md) implements this lifecycle through `harness/state.py`: declare the adopted stages, actual files and named consumed outputs in one analysis manifest, then execute commands or numerical templates.
 - Connect rendering placeholders to the exact saved statistic and unit.
 
 Use the runner and environment rules of the [execution procedure](workflow.md). Trace the numeric chain input → transformation → estimate → exhibit, attaching the adopted sample and estimator definitions at the stages that establish them.
@@ -200,7 +216,7 @@ Trace count differences through population, period, keys, exclusions and fitted 
 
 ## Record the command and restore its environment
 
-Record the entry directory, exact argv, path bases, input version, adopted environment, output path and exit code. Shell commands quote paths with spaces. A DAG stage uses one string per argument. Its cwd is the pending generation, `{root}` selects the project directory for source inputs, `{dep:STAGE:NAME}` selects a completed dependency, and `{out:NAME}` selects the destination inside the new generation. Analysis specification references resolve from their specification and `research_data.py` references from its `--root`. Use `research:execution` for the recorded `cwd`, `argv`, `returncode` and bounded output. Keep a producer's exit code before a downstream shell pipe, or use Bash `pipefail` and record `PIPESTATUS` for a pipeline. Sources H §§16.1–16.3. E `docs/workflow/bash_commands.md:11–85,117–145,304–340`, revision `6b3ea9b`.
+Record the entry directory, exact argv, path bases, input version, adopted environment, output path and exit code. Shell commands quote paths with spaces. A DAG stage uses one string per argument. Its cwd is the pending generation, `{root}` selects the project directory for source inputs, `{dep:STAGE:NAME}` selects a completed dependency, and `{out:NAME}` selects the destination inside the new generation. Analysis specification references resolve from their specification and `skills/econ-data/scripts/research_data.py` references from its `--root`. Use `research:execution` for the recorded `cwd`, `argv`, `returncode` and bounded output. Keep a producer's exit code before a downstream shell pipe, or use Bash `pipefail` and record `PIPESTATUS` for a pipeline. Sources H §§16.1–16.3. E `docs/workflow/bash_commands.md:11–85,117–145,304–340`, revision `6b3ea9b`.
 
 For a project wrapper, give `scripts/replicate.sh` a shebang matching its interpreter and record its executable bit with `chmod u+x scripts/replicate.sh`. Git's executable mode for that file is `100755`; use `git add --chmod=+x scripts/replicate.sh` to stage the mode explicitly. Name and document the settings in the project command and its startup file. For example `config/replication.env` sets `export OMP_NUM_THREADS=1` and a clean Bash run loads it with `source "config/replication.env"`. For interactive Bash record the environment setup in `.bashrc`, with a login startup file sourcing it where the project uses that setup. Set the deterministic value in the stage's `env` and supply authorized host settings by variable name in `inherit_env`. The runner records inherited values as hashes. Keep tokens in their approved storage and out of logs. E `docs/workflow/bash_commands.md:53–65,117–129` and `exercise/bash-commands/report/answers.md:9–55`, revision `6b3ea9b`.
 

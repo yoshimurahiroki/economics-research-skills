@@ -1,5 +1,16 @@
 # Edit research meeting materials from saved results
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py harness/meetings.md SECTION` (its number or title).
+
+- Create a bundle
+- Edit prose and structure
+- Edit in the GitHub browser
+- Create an independent Google Slides edition
+- Dependencies and saved content
+- Official specifications and templates
+<!-- END GENERATED CONTENTS -->
+
 Select research artifacts in the local marimo interface and build materials from the previous decisions, tasks and GitHub progress. A material bundle consists of `meeting.json`, `content.md` and the selected `assets/`. Supported outputs are HTML slides, Markdown, PDF through the existing Beamer templates, and native Google Slides.
 
 1. **Selected result → bundle.** Register the [public claims and numerical uncertainty](../skills/econ-writing/references/result-artifacts.md#save-displays-at-analysis-or-registration) at Gallery, then select its resolved `public_text` and saved rows. Keep conditions, diagnostics and producer identities in the bundle's metadata and internal record. Public claims state quantities and actual outcomes under [WRITING](../runtime/WRITING.md); conditions, failures and sample accounting stay in that metadata.

@@ -1,3 +1,13 @@
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-design/references/macro-models/spatial.md SECTION` (its number or title).
+
+- Closed-city commuting and floor-space equilibrium
+  - Model and inversion
+  - Saved counterfactuals and welfare
+- Open-city commuting with free migration
+- City and hinterland with imperfect mobility
+<!-- END GENERATED CONTENTS -->
+
 ## Closed-city commuting and floor-space equilibrium
 
 - Set `model="qse_commuting"` for `MC-qse-commuting` in the same macro runner.

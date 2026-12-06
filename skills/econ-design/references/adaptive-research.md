@@ -8,13 +8,13 @@
 
 ## Propose source comparisons
 
-- `research_design.py assess` and `propose` accept `corpus: {path, sha256, proposition_ids}` from the existing literature record.
+- `skills/econ-design/scripts/research_design.py assess` and `propose` accept `corpus: {path, sha256, proposition_ids}` from the existing literature record.
 - Use qualified `document:proposition` IDs to select the actual model, identifying restrictions or result.
 - The shared source reader checks the current raw source, page, span and proposition hashes and constructs their comparison inputs from the existing knowledge store.
 - The output returns the selected source knowledge and its versions.
 - A matching passage establishes provenance; the design owner must still explain why the restriction identifies the requested parameter in the proposed population.
 
-- `research_design.py propose INPUT --root PROJECT --output RESULT` also accepts the source collector's `design_sources` and `design_propositions` directly.
+- `skills/econ-design/scripts/research_design.py propose INPUT --root PROJECT --output RESULT` also accepts the source collector's `design_sources` and `design_propositions` directly.
 - Each `design_sources` entry supplies a UTF-8 text `path` and its SHA-256.
 - Each proposition has an `id` and a `dimensions` object with `mechanism`, `estimand`, `identifying_variation`, `measurement` and `population`.
 - Each dimension contains `claim` and an `evidence` object with `source_id`, zero-based Unicode `start`, exclusive `end`, and exact `quote`.

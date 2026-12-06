@@ -1,3 +1,12 @@
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-design/references/dynamic-models/games.md SECTION` (its number or title).
+
+- Continuous-time entry and exit
+- Discrete-time entry game and policy deviations
+- Sequential estimation under game equilibrium
+- Capacity and product choice game
+<!-- END GENERATED CONTENTS -->
+
 ## Continuous-time entry and exit
 
 - Two firms observe both activity indicators.
@@ -23,7 +32,7 @@ With `T_i s` toggling firm `i`, let `d_i(s)=V_i(T_i s)-V_i(s)-K_i(s)` and `p_i(s
 - The output reports the likelihood score, local choice information and response rank.
 - The scenario solves the fitted game again after changing entry cost; its change in summed initial-state values is a private-value comparison, with the firms' normalized taste shocks valued as private payoffs.
 
-These routines implement the stated models. The general finite-state game NFXP and MPEC interface is owned by `equity.py dynamic` and `equity_io.py`.
+These routines implement the stated models. The general finite-state game NFXP and MPEC interface is owned by `skills/econ-data/scripts/equity.py dynamic` and `equity_io.py`.
 
 ## Discrete-time entry game and policy deviations
 

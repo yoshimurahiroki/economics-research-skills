@@ -1,5 +1,18 @@
 # Structural estimation and equilibrium execution
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-data/references/implementation-structural.md SECTION` (its number or title).
+
+- Shape-constrained demand in Julia
+- Structural model execution
+- Dolo stochastic equilibrium execution
+- Dynamic policy and value outputs
+- BLP estimation and equilibrium counterfactuals
+- Finite-state dynamic game estimation
+  - Experience-based dynamic games
+- CCP and simulation estimators
+<!-- END GENERATED CONTENTS -->
+
 Use when executing structural estimation: demand and supply systems, dynamic estimators, equilibrium solution and counterfactual re-solution.
 
 Contents:
@@ -25,7 +38,7 @@ Contents:
 ## Structural model execution
 
 - Execute structural work against the adopted [model and identification specification](../../econ-design/references/designs.md#structural-estimation-and-counterfactuals).
-- Use the existing `equity.py fit` and `dynamic` entry points when their demand, quantity-competition or finite-state game implements the requested research model; use their computed market outcomes directly for a research task.
+- Use the existing `skills/econ-data/scripts/equity.py fit` and `dynamic` entry points when their demand, quantity-competition or finite-state game implements the requested research model; use their computed market outcomes directly for a research task.
 - Invoke another selected specialist engine through the [existing analysis stage](../../../harness/research.md#capture-the-selected-python-r-or-julia-environment) with its model, sample, runtime, program, dependencies and declared result files.
 - A4 derives the likelihood from the observation map. For a differentiable bijection y = g(e;θ), the continuous density is f_Y(y;θ) = f_E(g⁻¹(y;θ);θ)|det D_y g⁻¹(y;θ)|. For a finite set of regular inverse branches sum their density contributions. For a regular differentiable map reducing dimension, integrate the transformed joint latent density over the remaining coordinates with the relevant change-of-variables Jacobian, summing the contributions of its regular charts; for example Y=E1+E2 has density f_Y(y)=∫f_E1,E2(e,y−e)de. Discrete outcomes use the probability mass of the corresponding region. Censoring places the tail probability at the recording boundary. A5 implements that mapping and checks support and normalization.
 - For control-function production estimation, A4 sets y_t = x_t′β + ω_t + ε_t and ω_t = E[ω_t|I_{t−1}] + ξ_t under the adopted state law. Determine which inputs or lags are orthogonal to ξ_t from decision timing, and which input proxies permit a monotone inversion given observed states. At A5, recover a first-stage composite from the output equation and proxy. When the proxy and input demand share the same state dependence, defer their coefficients to the second stage. Recover candidate productivity from the composite less input contributions, and identify coefficients with E[z_t ξ_t(β)] = 0 for the valid predetermined inputs or other instruments. When survival at t depends on the productivity innovation, model Pr(survive_t|I_{t−1}) and replace the productivity prediction by the appropriate conditional expectation given survival (for example, a function of past productivity and predicted survival, with a single-state threshold restriction). Carry first- and second-stage sample membership, exit history, survival equation, latent productivity, parameters and moment residuals into one saved result. Use the adopted specialist implementation for the proxy, innovation and selection equations; the market and dynamic runners cover other estimators.

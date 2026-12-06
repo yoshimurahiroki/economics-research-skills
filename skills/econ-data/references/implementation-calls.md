@@ -1,5 +1,21 @@
 # Official causal calls and saved results
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-data/references/implementation-calls.md SECTION` (its number or title).
+
+- Shared tables and language handoff
+- Fit results and execution handoff
+- Native regression calls and results
+- Causal selection and execution handoff
+- Official R calls and inference bindings
+- DID nuisance specifications
+- Staggered DID fits and display
+- Official DoubleML score fitting
+- Julia fixed effects and IV execution
+- Official project scripts
+- Cost-benefit accounts
+<!-- END GENERATED CONTENTS -->
+
 Use when writing the specification for a runner call: native regression calls, causal selection hand-off, DID nuisance specifications, DoubleML scores, official R calls, Julia, and how fit results are saved.
 
 Contents:
@@ -54,7 +70,7 @@ Contents:
 
 ## Causal selection and execution handoff
 
-- The existing `research_causal.py select` command accepts `--stage entry|contract|compose|review|finalize`.
+- The existing `skills/econ-data/scripts/research_causal.py select` command accepts `--stage entry|contract|compose|review|finalize`.
 - Selection attaches `method_selection.stage_knowledge`: the selected method/model's complete current-stage units, exact contracts and true prerequisites from the canonical knowledge reader.
 - `entry` and `finalize` defer technical bodies.
 - Supply the existing `--task`, `--root` and `--store` to reuse matching task-bound bodies; use `--restore` after actual context loss.
@@ -76,7 +92,7 @@ Contents:
 - The runner checks the installed exported function or selected S3 method against `formals`, rejects names absent from the installed implementation, records the actual interface and package version, and saves the official numerical result with a native serialized fit.
 - Subsequent `wild_cluster_bootstrap`, `club_sandwich` and `honest_did` operations consume saved results.
 - `honest_did` additionally requires `target` and `aggregation_population` and binds the pre and post terms to the saved event times (see its [card](../../econ-design/references/causal-models/did.md#honest_did)).
-- `research_dsge.py` selects its model through `model`, which takes `stochastic_rbc`, `hank_one_asset` or `dolo_yaml`; any other or missing value stops with exit code 2 ([DSGE models](../../econ-design/references/dsge-models.md)).
+- `skills/econ-data/scripts/research_dsge.py` selects its model through `model`, which takes `stochastic_rbc`, `hank_one_asset` or `dolo_yaml`; any other or missing value stops with exit code 2 ([DSGE models](../../econ-design/references/dsge-models.md)).
 - Preserve the original coefficient, model and sample when adding a requested inference calculation to a saved fit.
 
 - Restore the selected R dependencies and any pinned author-source revisions from [the existing requirements file](../scripts/requirements-causal-r.json).
@@ -86,7 +102,7 @@ Contents:
 - Its official `LIBR_POLARS_BUILD=false` installation uses the release's checksummed prebuilt Rust library.
 - Register the selected engine in the same R runtime as the wrapper.
 
-- `research_design.py select` associates the structured inference contract with the native call: DID cluster columns, `alp`, `cband` and `bstrap` reach both `did::att_gt` and `did::aggte`; the robust IV cluster reaches `ivDiag::AR_test(cl=...)`.
+- `skills/econ-design/scripts/research_design.py select` associates the structured inference contract with the native call: DID cluster columns, `alp`, `cband` and `bstrap` reach both `did::att_gt` and `did::aggte`; the robust IV cluster reaches `ivDiag::AR_test(cl=...)`.
 - A simultaneous DID family enables the multiplier bootstrap.
 - A request for analytical clustering can retain did 2.5.1's analytical cluster covariance.
 - Use `inference.cluster` or `inference.clusters` for column bindings and retain the economic unit in `inference_unit`.
@@ -144,7 +160,7 @@ Contents:
 - `run` constructs the official class with the adopted treatment/instrument roles, nuisance learners, independent-unit folds and supported clustering, then saves official coefficients, SEs, `p_value` and confidence intervals (`ci_low`, `ci_high`) in the common result. These statistics go to the exhibits and the saved result, while the text states estimates and magnitudes.
 - Actual folds, score components, nuisance predictions, weight definitions and repeated-split estimates remain attached to their sample IDs.
 - The same selector and causal runner execute PLR (`partialling out` or `IV-type`) and two-period panel DID (`observational` or `experimental`).
-- Existing `research.py estimate` inputs retain their supported interface and call that same fitting function, carrying their original KFold or StratifiedKFold identities and learner defaults into its explicit sample-splitting input.
+- Existing `skills/econ-data/scripts/research.py estimate` inputs retain their supported interface and call that same fitting function, carrying their original KFold or StratifiedKFold identities and learner defaults into its explicit sample-splitting input.
 - Their saved results also retain the official score components and nuisance predictions.
 - The versioned IIVM normalization restriction and official correction are recorded in the causal contract; an unsupported setting is rejected before fitting.
 

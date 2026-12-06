@@ -1,5 +1,20 @@
 # Public data acquisition and research tables
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-data/references/research-data.md SECTION` (its number or title).
+
+- Official series by provider
+- Data scope
+- Acquisition and catalogues
+- Paged and coded sources
+- Data used in existing research
+- Document tables
+- Joining, panels and geographic data
+- Shared tables across SQL, Python, R and Julia
+- Constructed variables and analysis samples
+- Saved descriptive results
+<!-- END GENERATED CONTENTS -->
+
 Use for data acquisition and construction through the assembly specification: sources, constructed variables, analysis samples, shared tables across SQL, Python, R and Julia.
 
 Contents:
@@ -35,8 +50,8 @@ Each dataset keeps its original responses, definition, vintage date and terms of
 ## Data scope
 
 - `skills/econ-data/scripts/research_data.py` retrieves specified official observations, preserves the original response bytes and response hashes, and builds research tables from hashed source snapshots.
-- It uses the existing `research_sources.py` connector for HTTP retrieval and World Bank definitions.
-- The researcher chooses the observation unit, period, variables, data conditions and join keys before acquisition; `research_design.py assess` evaluates a declared question, period, population, grain, required fields, missingness, variation and linkage against the actual records and cited source spans.
+- It uses the existing `skills/econ-literature/scripts/research_sources.py` connector for HTTP retrieval and World Bank definitions.
+- The researcher chooses the observation unit, period, variables, data conditions and join keys before acquisition; `skills/econ-design/scripts/research_design.py assess` evaluates a declared question, period, population, grain, required fields, missingness, variation and linkage against the actual records and cited source spans.
 
 - Each command writes a new output generation.
 - Its output directory can contain pre-created empty subdirectories; existing files and symlinks stop execution before any output is written.
@@ -69,7 +84,7 @@ When Census requires a user key for ACS observations, set `CENSUS_API_KEY` in th
 - `catalog SPEC.json --output NEW_DIRECTORY` searches bounded official metadata: IMF DataMapper indicators with `{"provider":"imf","query":"real GDP growth","limit":5}` or Census ACS variables with `{"provider":"census","year":"latest","query":"total population","limit":5}`.
 - An integer Census `year` searches that pinned release; omitting it selects the latest published ACS five-year detailed tables.
 - Terms, query, selected release, complete returned source bytes, SHA-256 and the matched official metadata are retained.
-- World Bank indicator search uses `research_sources.py indicators`, and Eurostat dataset and dimension metadata are returned by a filtered acquisition.
+- World Bank indicator search uses `skills/econ-literature/scripts/research_sources.py indicators`, and Eurostat dataset and dimension metadata are returned by a filtered acquisition.
 
 ## Paged and coded sources
 
@@ -267,7 +282,7 @@ Official interfaces: [Arrow pandas conversion](https://arrow.apache.org/docs/pyt
 - Keep the original document and inspected passage in the existing source catalog or acquired knowledge output.
 - Register that original and the selected `definitions[COLUMN]` value through the decision's [existing references](../../../harness/state.md#retain-and-retrieve-adopted-definitions).
 - `assemble` carries the full definition into `data-record.json`; estimation, Gallery and Writing reuse it.
-- Record the adoption rationale, alternatives and switching authority in `task_context.adopted_decisions`, and retrieve them with `state.py context`.
+- Record the adoption rationale, alternatives and switching authority in `task_context.adopted_decisions`, and retrieve them with `harness/state.py context`.
 - A document update first changes the referenced source judgment; the adopted specification and its calculation change through their existing authority and dependency paths.
 
 Every operation below uses `op` plus the listed fields. `input` and `output` name columns. Arithmetic operands can also be finite numeric constants. Use the registered operators and literal operands to define calculations.
@@ -367,7 +382,7 @@ Every operation below uses `op` plus the listed fields. `input` and `output` nam
 - `require_common:true` requires the official fitted ID set to equal the constructed set; other requested fits retain their additional exclusions through that same result contract.
 
 - Assembly writes each declared input to `NEW_DIRECTORY/analyses/ID.json` after saving the final `data-record.json`.
-- Run a `research` input with `research.py estimate` or a `causal` input with `research_causal.py run`.
+- Run a `research` input with `skills/econ-data/scripts/research.py estimate` or a `causal` input with `skills/econ-data/scripts/research_causal.py run`.
 - Each input contains the generated table path and `data_record:{path,sha256}`.
 - The consumer verifies both the record and table hashes, the adopted analysis fields and shared row identity before calling the existing official estimator.
 - Its result saves `variables` and `data_construction`, with construction sample flow and the correspondence with the official fitted sample.

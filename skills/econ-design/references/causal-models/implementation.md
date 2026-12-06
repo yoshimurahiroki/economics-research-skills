@@ -1,6 +1,6 @@
 ## Select the implementing function
 
-Use to select the implementing function from a design file or structural model contract; run `research_causal.py select` and adopt its execution specification.
+Use to select the implementing function from a design file or structural model contract; run `skills/econ-data/scripts/research_causal.py select` and adopt its execution specification.
 
 - Run `python skills/econ-data/scripts/research_causal.py select DESIGN.json --output SELECTION.json`.
 - Supply `question`, `estimand`, `identification`, `design`, `outcome_scale`, `data_structure`, `treatment_pattern` and `dependence`; each is a nonempty string.
@@ -14,7 +14,7 @@ Use to select the implementing function from a design file or structural model c
 - A conflicting declared model or target is rejected.
 - Contracts with a missing selector binding return `implementation_required`, with `theory_only` or `implementation_only` identifying the existing content.
 - For bound growth, market, dynamic and finite numerical models, a matching `adopted_specification` is projected into the selected owner's public run schema; missing fields remain explicit.
-- The [finite numerical contracts](../numerical-models.md#finite-economic-model-execution) connect correlated equilibrium, Shapley/core allocation, interbank clearing and multitask incentives to `research_numerics.py run`, with the existing function signatures determining required input names.
+- The [finite numerical contracts](../numerical-models.md#finite-economic-model-execution) connect correlated equilibrium, Shapley/core allocation, interbank clearing and multitask incentives to `skills/econ-data/scripts/research_numerics.py run`, with the existing function signatures determining required input names.
 - The replacement runner records its actual NFXP, CCP, finite-horizon and scenario components, plus SMM when the adopted options request it.
 
 - `MC-aiyagari-stationary` selects the existing macro runner's finite-grid stationary equilibrium, with `numerical.solution_method="policy_iteration_brentq"` and target `equilibrium` or `welfare`.
@@ -26,7 +26,7 @@ Use to select the implementing function from a design file or structural model c
 - `dolo_yaml` accepts another explicitly declared native model under that model's own contract.
 - External Dolo entries target equilibrium solution, retain calibration and save final-policy original residuals alongside the solver's returned diagnostics.
 
-- `MC-hark-consumption-saving` selects `research_macro_extended.py run` with `model="consumption_saving"`.
+- `MC-hark-consumption-saving` selects `skills/econ-data/scripts/research_macro_extended.py run` with `model="consumption_saving"`.
 - `conditions.income_process` or the adopted `income_process` selects `perfect_foresight` or `idiosyncratic_shocks`.
 - The execution specification preserves `consumer_options`, `evaluation`, `calibration_source` and optional `scenario`/`simulation`.
 - The selector records the finite-lifecycle proposal `consumer_options.cycles=1` and, for idiosyncratic shocks, `vFuncBool=true`; the adopted object remains unchanged.
@@ -35,7 +35,7 @@ Use to select the implementing function from a design file or structural model c
 - The existing runner calls the official consumer's `solve`, evaluates age-specific `cFunc` and `vFunc`, and saves requested histories and scenario contrasts.
 - Targets are individual policy value and welfare at exogenous prices; the existing equilibrium owner performs market clearing.
 
-- `MC-qse-open-city` selects `research_macro_extended.py run` with `model="qse_open_city"`, `operation="counterfactual"`, a hash-bound `saved_solution` and `scenario`.
+- `MC-qse-open-city` selects `skills/econ-data/scripts/research_macro_extended.py run` with `model="qse_open_city"`, `operation="counterfactual"`, a hash-bound `saved_solution` and `scenario`.
 - Its structural identity is `conditions.economic_object="open_city_commuting"`.
 - The saved closed-city baseline supplies the urban primitives, calibrated parameters and expected utility; population adjusts until scenario expected utility equals that baseline value.
 - The selector retains the common traded good, mixed floor use, fixed floor endowment and external floor owners.
@@ -55,7 +55,7 @@ Use to select the implementing function from a design file or structural model c
 - Conditional means use `outcome_scale="level"` or `"proportional_nonnegative"`.
 - DID uses `treatment_pattern="two_period"`, `"absorbing_staggered"`, `"fixed_dose_common"`, `"fixed_dose_staggered"`, `"multiple_two_period"`, `"reversals"`, `"changing_dose"` or `"treatment_histories"`; two-period data use `data_structure="panel"` or `"repeated_cross_section"`.
 - Orthogonal-score selection takes `score="plr"`, `"did"`, `"irm"`, `"pliv"` or `"iivm"` through this causal runner.
-- The existing `research.py estimate` interface remains available to its previously adopted specifications.
+- The existing `skills/econ-data/scripts/research.py estimate` interface remains available to its previously adopted specifications.
 - Structural selection takes `structural_model` and returns its existing market, dynamic, macro or numerical owner.
 
 - The selector accepts each named inference/causal extension as `design`, and returns its exact execution specification and selected package closure.

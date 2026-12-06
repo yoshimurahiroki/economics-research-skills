@@ -29,6 +29,8 @@ hands over their text and pages; it measures nothing and summarizes nothing.
   exemplar_pages.py beside PATH [--unit UNIT] [--location WORDS]
                                                     print each draft unit above the exemplar units it was
                                                     built from, to read them side by side (WRITING step 6)
+  exemplar_pages.py prune PATH --document DRAFT     drop the rows whose draft text is no longer in DRAFT (after
+                                                    a unit was cut or rewritten), so finish asks no stale row read
   exemplar_pages.py check PATH [--document DRAFT]   rows whose exemplar units fail to resolve; with
                                                     --document, every title, paragraph and sentence of DRAFT
                                                     needs the row that carries its text
@@ -42,7 +44,8 @@ REF names one exemplar unit as printed by `open --sentences`: "FILE PART ¶P" or
 "akey.pdf introduction ¶3.2". FILE sits beside the record, in exemplars/ or in data/literatures; a .txt or .md
 exemplar has the single part "all".
 PART is abstract, introduction, conclusion, "figure N" (or 図N), "table N" (or 表N), "section WORDS" (the first
-numbered section whose heading contains WORDS) or "page N" / "pages N-M" (a slide or a report page).
+numbered section whose heading contains WORDS), "page N" / "pages N-M" (a slide or a report page), or a heading
+as `map` prints it.
 """
 from __future__ import annotations
 
@@ -165,7 +168,15 @@ def span(rows: list[tuple[int, str]], part: str) -> tuple[int, int] | None:
         page = rows[start][0]
         end = next((i for i in range(start, len(rows)) if rows[i][0] != page), len(rows))
         return start, end
-    raise ValueError(f'unknown part {part!r}')
+    if part.startswith(('figure', 'table', 'page')) or not marks:
+        raise ValueError(f'unknown part {part!r}; {PART_FORMS}')
+    # A heading as `map` prints it names its section.
+    start = next((i for i in marks if part in rows[i][1].lower()), None)
+    return None if start is None else (start, until_next(start))
+
+
+PART_FORMS = ('PART is abstract, introduction, conclusion, "figure N" (図N), "table N" (表N), "section WORDS", '
+              '"page N", "pages N-M", or a heading as `map` prints it')
 
 
 FOOTNOTE = re.compile(r'^(?:[*†‡∗§¶\[©]|\d{1,3}[\u2009 ]+[A-Z]|(?:Correspondence|DOI|Received|Accepted)\b)')
@@ -364,6 +375,14 @@ def folders(path: Path) -> list[Path]:
     return [path.parent, path.parent / 'exemplars', *(parent / 'data/literatures' for parent in path.resolve().parents)]
 
 
+def unsaved(record: Path, file: Path) -> str:
+    """The note for an exemplar that `trace` and finish will not find from RECORD."""
+    if any((folder / file.name).is_file() for folder in folders(record)):
+        return ''
+    return (f'note: {file.name} is outside the folders `trace` reads; copy it to {record.parent / "exemplars"}/ '
+            'before tracing units from it')
+
+
 REF = re.compile(r'^(\S+)\s+(.+?)\s+¶(\d+)(?:\.(\d+))?$')
 
 
@@ -459,7 +478,8 @@ def reading_problems(path: Path, rows: list[dict], files: dict, cache: dict) -> 
     if unread:
         found.append(f'{path}: {len(unread)} of {len(rows)} rows unread beside their exemplar units since their last '
                      f'change, first line {unread[0]["line"]}; read them with `exemplar_pages.py beside {path}` (by '
-                     '--location in parts) and rewrite each unit that departs from its exemplars')
+                     '--location in parts) and rewrite each unit that departs from its exemplars; rows of cut or rewritten units '
+                     f'go with `exemplar_pages.py prune {path} --document DRAFT`')
     return found
 
 
@@ -590,6 +610,10 @@ def main(argv: list[str] | None = None) -> int:
     beside.add_argument('path', type=Path)
     beside.add_argument('--unit', choices=UNITS)
     beside.add_argument('--location', default='')
+    pruner = sub.add_parser('prune')
+    pruner.add_argument('path', type=Path)
+    pruner.add_argument('--document', type=Path, action='append', required=True,
+                        help='a draft whose titles, paragraphs and sentences the kept rows carry')
     checker = sub.add_parser('check')
     checker.add_argument('path', type=Path)
     checker.add_argument('--document', type=Path, action='append', default=[],
@@ -629,6 +653,19 @@ def main(argv: list[str] | None = None) -> int:
             for number, (page, text) in enumerate(paragraphs(selected), 1):
                 print(f'(p. {page}) {text}')
             log(args.record, 'read', pdf.name, f'pages {first}-{last}')
+            if note := unsaved(args.record, pdf):
+                print(note)
+        return 0
+    if args.command == 'prune':
+        present = {unit: set() for unit in UNITS}
+        for document in args.document:
+            for level, units in traced_units(document.read_text(encoding='utf-8'), document.suffix.lower()).items():
+                present[level] |= {key(unit) for unit in units}
+        record = args.path.read_text(encoding='utf-8').splitlines()
+        rows = read_rows(args.path)
+        kept = [row for row in rows if key(row['draft_text']) in present.get(row['unit'], set())]
+        args.path.write_text('\n'.join([record[0], *(record[row['line'] - 1] for row in kept)]) + '\n', encoding='utf-8')
+        print(f'{args.path}: {len(kept)} rows kept, {len(rows) - len(kept)} dropped')
         return 0
     if args.command == 'check':
         found = record_problems(args.path) + coverage_problems(
@@ -642,7 +679,11 @@ def main(argv: list[str] | None = None) -> int:
             print('\n'.join(part_map(pdf)))
             continue
         rows = lines(pdf)
-        where = span(rows, args.part)
+        try:
+            where = span(rows, args.part)
+        except ValueError as error:
+            print(error)
+            return 2
         if where is None:
             print(f'{args.part}: not found; `map` lists the parts this file prints')
             status = 1
@@ -652,6 +693,8 @@ def main(argv: list[str] | None = None) -> int:
         selected = rows[where[0]:where[1]]
         if args.record and (args.paragraphs or args.sentences):
             log(args.record, 'open', pdf.name, args.part)
+            if note := unsaved(args.record, pdf):
+                print(note)
         if args.paragraphs or args.sentences:
             for number, (page, text) in enumerate(units_of(selected, args.part), 1):
                 if args.paragraphs:

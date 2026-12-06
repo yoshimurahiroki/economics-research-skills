@@ -1,5 +1,19 @@
 # Execution procedure
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-data/references/workflow.md SECTION` (its number or title).
+
+- Six stages of data analysis
+- X1. Kind of execution
+- X2. Source to variables
+- X3. Shared tables and the analysis sample
+- X4. Estimation and solution
+- X5. Power and simulation
+- X6. Changing an existing calculation
+- X7. Specification search
+- Adapted working principles
+<!-- END GENERATED CONTENTS -->
+
 The six stages below govern data analysis under the [economist's procedure](../../../runtime/ECONOMIST.md). For a fixed calculation, estimate, reproduction or diagnostic, cite the adopted records and resume at the stage the request needs. Use X1–X7 for execution and record the operations in section 5 of the worksheet `work/<topic>.md`.
 
 Three rules hold throughout:
@@ -32,7 +46,7 @@ Fix each analysis as a contract in `registry/analyses.json` before A5: its claim
 
 ### A5. Standard estimation and the revision loop
 
-Estimate with the ERS runner or the official package call that covers the specification (`did`, `fixest`, `HonestDiD`, `rdrobust`, `linearmodels`, `pyfixest` and the like), using X1–X7. `python3 ERS/skills/econ-data/scripts/research_causal.py example METHOD` prints the runner's specification skeleton for a method; fill it and run `research_causal.py run SPEC.json --output RESULT.json`, so the result carries the provenance the analysis contract checks. Take standard errors, confidence intervals and clustering from the package's own options as chosen in A4. Writing an estimator, variance, bootstrap or clustering procedure by hand is prohibited where a runner or package covers it. A project implementation is allowed for a step that runners and packages leave uncovered, and the record states that reason; data construction and case-specific models stay allowed. Record every run with the inputs, specification, result file and adoption decision by exhibit; retain failures and the covariance or intervals the package returns. Use estimation criteria such as convergence and held-out prediction error where they define the specified estimator.
+Estimate with the ERS runner or the official package call that covers the specification (`did`, `fixest`, `HonestDiD`, `rdrobust`, `linearmodels`, `pyfixest` and the like), using X1–X7. `python3 ERS/skills/econ-data/scripts/research_causal.py example METHOD` prints the runner's specification skeleton for a method; fill it and run `skills/econ-data/scripts/research_causal.py run SPEC.json --output RESULT.json`, so the result carries the provenance the analysis contract checks. Take standard errors, confidence intervals and clustering from the package's own options as chosen in A4. Writing an estimator, variance, bootstrap or clustering procedure by hand is prohibited where a runner or package covers it. A project implementation is allowed for a step that runners and packages leave uncovered, and the record states that reason; data construction and case-specific models stay allowed. Record every run with the inputs, specification, result file and adoption decision by exhibit; retain failures and the covariance or intervals the package returns. Use estimation criteria such as convergence and held-out prediction error where they define the specified estimator.
 
 After each round, read the results. When they raise a question the descriptives can answer, return to A2 for the additional descriptives, then update the hypotheses (A3) and the specification (A4) and re-estimate. Record each round: what changed and why. The loop stops when a round leaves the hypotheses and the specification unchanged; record the stopping round. A result that meets the recorded condition for changing the storyline reopens A3 and A4 in the same way. Preserve the earlier storyline, specifications and results in the work record. Select the analysis that answers each exhibit's question using the A4 criteria, and identify the current adopted or rejected analyses; when adoption changes, update the claims, exhibits and their dependent references. Arrange the adopted exhibits in the order of the claims they establish; use one saved result file per exhibit. Present result tables and figures in English in the paper's format.
 
@@ -49,9 +63,9 @@ Pick the first row that matches.
 | Work | Procedure | Entry |
 | --- | --- | --- |
 | Reduced-form estimation (DiD, RD, IV, RCT, panel) | [empirical procedure](empirical.md) | `templates/estimate_ladder.py`, `scripts/research_causal.py run` |
-| Structural estimation and counterfactuals | X4 below and [structural implementation](implementation-structural.md) | `scripts/research_markets.py`, `research_dynamic.py`, `equity.py fit` |
+| Structural estimation and counterfactuals | X4 below and [structural implementation](implementation-structural.md) | `scripts/research_markets.py`, `skills/econ-data/scripts/research_dynamic.py`, `skills/econ-data/scripts/equity.py fit` |
 | Model simulation from primitives | [modeling step by step](../../econ-design/references/modeling.md) | `econ-design/templates/simulate_model.py` |
-| Macro and DSGE calculation | X4 below | `scripts/research_macro.py`, `research_macro_extended.py`, `research_dsge.py` |
+| Macro and DSGE calculation | X4 below | `scripts/research_macro.py`, `skills/econ-data/scripts/research_macro_extended.py`, `skills/econ-data/scripts/research_dsge.py` |
 | Data cleaning, construction and joins | [data preparation](data-preparation.md) P1–P6, then X3 | `templates/data_audit.py`, `scripts/research_data.py assemble` |
 | Descriptive statistics and figures | [data preparation](data-preparation.md) P7–P8 | `scripts/research_data.py describe` |
 | Power, minimum detectable effect, estimator simulation | X5 | `scripts/research.py power` |
@@ -72,7 +86,7 @@ Fill one line per variable before writing any cleaning code; cleaning itself fol
             timing, treatment of missing / suppressed / censored values
 ```
 
-Keep these lines in the project's `registry/variables.tsv`; `project_registry.py check` ties each variable to its table in `registry/data.tsv` and to the registered method that produces it.
+Keep these lines in the project's `registry/variables.tsv`; `harness/project_registry.py check` ties each variable to its table in `registry/data.tsv` and to the registered method that produces it.
 
 Rules:
 
@@ -113,7 +127,7 @@ Seed:                   <seed>
 
 ## X5. Power and simulation
 
-Match the data-generating process, assignment, dependence and test to the estimand. `research.py power` covers the two-arm Gaussian individual and cluster designs; other designs simulate their own data-generating process with the adopted estimator. Record the minimum detectable effect against the decision threshold.
+Match the data-generating process, assignment, dependence and test to the estimand. `skills/econ-data/scripts/research.py power` covers the two-arm Gaussian individual and cluster designs; other designs simulate their own data-generating process with the adopted estimator. Record the minimum detectable effect against the decision threshold.
 
 To evaluate RD graphical methods, sample representative empirical RD designs and calibrate each score distribution, continuous conditional-mean function, error distribution and sample size; add a known intercept shift on the right and randomly assign graph-generating processes to readers (Korting et al. 2023, pp. 1983–1985, 1990–1997).
 

@@ -16,6 +16,10 @@ PUBLIC_CODEX_ROLES = ('lead', 'implementer', 'retriever', 'specialist', 'reviewe
 READING_STAGES = ('entry', 'contract', 'compose', 'review', 'finalize')
 
 
+# Claude Code saves a tool output past 30,000 characters to a file and shows its first 2 KB; a page of
+# 24,000 body characters plus the reader's headers and next command stays under that limit.
+PAGE_LIMIT = 24000
+
 def outlet_resource(path):
     return '/.agents/outlet/' in Path(path).as_posix()
 
@@ -545,6 +549,10 @@ def resource_index(routes, resource_id):
     return '\n'.join(lines) + '\n'
 
 
+SKILL_FRONTMATTER = re.compile(r'\A---\n(?:name|description):.*?\n---\n+', re.S)
+GENERATED_CONTENTS = re.compile(r'<!-- BEGIN GENERATED CONTENTS -->.*?<!-- END GENERATED CONTENTS -->\n*', re.S)
+
+
 def extract_sections(text, selection, resource):
     if selection.get('whole_resource'):
         return text
@@ -564,7 +572,7 @@ def extract_sections(text, selection, resource):
 
 
 def read_selected(routes, root, selector, *, layout='source', mode=None, conditions=(),
-                  user_profile=None, project_profile=None, offset=0, limit=48000, stage=None,
+                  user_profile=None, project_profile=None, offset=0, limit=PAGE_LIMIT, stage=None,
                   seen=(), compact=False, restore=False, kernel_delivered=False, expected_hash=None,
                   language=None, genre=None, outlet_line=None):
     """Deliver exact selected bodies; pagination never marks them as loaded.
@@ -642,7 +650,8 @@ def read_selected(routes, root, selector, *, layout='source', mode=None, conditi
     for row in sources:
         rid = row['resource_id']
         scope = row['selection']
-        body = bodies[rid]
+        # The contents list serves an agent that opens the file itself; a stage delivers the sections.
+        body = GENERATED_CONTENTS.sub('', bodies[rid])
         if rid in ('report-form', 'handoff-form'):
             body = re.sub(r'(?m)^``要注意点一覧 `OUTLET_PATH`[^\n]*``(?:\n\n|$)', '', body)
         fragments = []
@@ -661,6 +670,9 @@ def read_selected(routes, root, selector, *, layout='source', mode=None, conditi
             fragments = [(rid, extract_sections(body, scope, rid))]
         if language:
             fragments = [(key, drop_other_language(text, language)) for key, text in fragments]
+        if row['path'].endswith('SKILL.md'):
+            # name and description select the skill for the host; the agent reading a stage is already in it.
+            fragments = [(key, SKILL_FRONTMATTER.sub('', text, count=1)) for key, text in fragments]
         unread = []
         for key, body in fragments:
             digest = hashlib.sha256(('# Resource: ' + rid + '\n\n' + body.rstrip() + '\n').encode('utf-8')).hexdigest()
@@ -1530,7 +1542,7 @@ def parse_cli_args(argv=None):
             selected.add_argument('--genre', help='Requested genre ID from registry/genre_structures.json')
             selected.add_argument('--language', choices=('ja', 'en'), help='Requested output language')
             selected.add_argument('--manuscript-language', choices=('ja', 'en'), help='Language of the supplied manuscript')
-            selected.add_argument('--limit', type=int, default=48000, help='Maximum body characters per page')
+            selected.add_argument('--limit', type=int, default=PAGE_LIMIT, help=f'Maximum body characters per page (default {PAGE_LIMIT})')
             selected.add_argument('--format', choices=('text', 'compact', 'json'), default='text', help='text prints the bodies; compact and json print the delivery record')
             selected.add_argument('--seen', action='append', default=[], help='Hash of a complete body still present in this intact context')
             selected.add_argument('--session', help='Reuse and record full deliveries in the current hook session')

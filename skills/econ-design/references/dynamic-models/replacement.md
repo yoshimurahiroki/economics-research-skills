@@ -1,3 +1,11 @@
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-design/references/dynamic-models/replacement.md SECTION` (its number or title).
+
+- Replacement
+- Persistent latent replacement type
+- Simulated moments for the replacement model
+<!-- END GENERATED CONTENTS -->
+
 ## Replacement
 
 - An agent observes mileage state `s = 0,...,S-1` and independent unit-scale type-I extreme-value action shocks, then chooses maintenance `a=0` or replacement `a=1`.

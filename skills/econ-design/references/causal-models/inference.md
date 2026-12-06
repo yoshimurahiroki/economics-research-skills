@@ -1,3 +1,30 @@
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-design/references/causal-models/inference.md SECTION` (its number or title).
+
+- Cluster-robust inference
+  - Analysis sequence
+  - Choose the inference unit (A4–A5)
+  - Finite-population inference for a binary treatment (A4–A5)
+  - Information in the fitted sample (A5)
+  - CV1, CV3, WCR and CR2 (A4–A5)
+  - Few treated or control clusters (A4–A5)
+  - Crossed clusters, fixed effects and other models (A4–A5)
+- Weak identification and assignment leniency
+  - Weak-IV inference (A4–A5)
+  - Estimated assignment leniency and many instruments (A4–A5)
+- Shift-share, sensitivity and simultaneous inference
+  - Inference extension contract
+  - Shift-share inference
+  - Sensitivity from saved OLS quantities
+  - Declared families and spatial covariance
+- Models defined by moment inequalities
+  - Derive the moment functions
+  - Statistics and critical values
+  - Inversion and numerical computation
+  - Misspecification and diagnostics
+- Factorial experiments
+<!-- END GENERATED CONTENTS -->
+
 ## Cluster-robust inference
 
 ### Analysis sequence
@@ -148,7 +175,7 @@ In A4–A5 use the following methods for adopted shift-share estimates, sensitiv
 
 ### Inference extension contract
 
-- The common `research_causal.py run` schema executes the methods below through official StatsPAI **1.43.1**, [revision ddb3b45f2d3fc649ea794aa15f8989bb10f8e543](https://github.com/brycewang-stanford/StatsPAI/tree/ddb3b45f2d3fc649ea794aa15f8989bb10f8e543), and `statsmodels.stats.multitest.multipletests`.
+- The common `skills/econ-data/scripts/research_causal.py run` schema executes the methods below through official StatsPAI **1.43.1**, [revision ddb3b45f2d3fc649ea794aa15f8989bb10f8e543](https://github.com/brycewang-stanford/StatsPAI/tree/ddb3b45f2d3fc649ea794aa15f8989bb10f8e543), and `statsmodels.stats.multitest.multipletests`.
 - Use `inference={"type":"official","confidence_level":0.95}`; `alpha` supplies the equivalent test size.
 - The existing table reader accepts CSV, Parquet and Arrow IPC with explicit columns and string IDs.
 - Saved-result inputs accept JSON and gzip JSON.
@@ -203,7 +230,7 @@ Sources: [`ssaggregate`, `shift_share_se` and diagnostic extraction](https://git
 
 In A6 select the sensitivity parameter and calculation that address the confounding mechanism of the adopted estimate.
 
-- The existing `research.py estimate` OLS result saves `diagnostics.ols_sensitivity`: the native coefficient, classical covariance-derived SE, residual degrees of freedom, R-squared, sample IDs, outcome variance and treatment residual variance.
+- The existing `skills/econ-data/scripts/research.py estimate` OLS result saves `diagnostics.ols_sensitivity`: the native coefficient, classical covariance-derived SE, residual degrees of freedom, R-squared, sample IDs, outcome variance and treatment residual variance.
 - The result's adopted HC1 or clustered covariance remains attached to its original estimates.
 - These additional classical OLS quantities supply the linear omitted-variable-bias calculation.
 

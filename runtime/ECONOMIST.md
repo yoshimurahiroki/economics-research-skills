@@ -1,5 +1,29 @@
 # The economist's procedure
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py runtime/ECONOMIST.md SECTION` (its number or title).
+
+- Common core
+- Economic priority
+- Requested work
+- Anti-defensive conduct and minimal checking
+- R1 depth on explicit request
+- Resume routine work from adopted records
+- Data analysis sequence
+- 1. Situation and stakes
+- 2. Question
+- 3. Mechanism and predictions
+- 4. Estimand and identification
+- 5. Execution
+- 4–5. Analytical solution
+- 6. Interpretation
+- 7. Expression
+- Sources and literature
+- Selecting an action
+- Choosing what to do next
+- Authority
+<!-- END GENERATED CONTENTS -->
+
 Research agents follow [AGENTS](../references/repository-policy/AGENTS.md) and [TEAM](TEAM.md). Work through all seven stages and save compact [worksheet](WORKSHEET.md) entries in `work/<topic>.md`. Preserve its headings, source tags, Status, Current step and Next action. Consult and reuse the current skill and applicable references through the stage reader.
 
 ## Common core
@@ -92,7 +116,7 @@ Solve the case's model analytically through [modeling](../skills/econ-design/ref
 
 For data analysis, complete A6 after the A5 loop stops: select the minimal robustness checks that could change the direction or magnitude of the claims, plus those the user requests. Save the measures of precision from the A5 package output with their adopted results. Reconsider claims whose interpretation changes. For empirical results use [E7](../skills/econ-data/references/empirical.md#step-e7-interpretation) with the adopted results.
 
-A model-based direction question gets a signed answer with a magnitude for the case the question names. When the premises leave the sign open, adopt standard parameter values for that case (cost share, pass-through, elasticity, multiplier): `python3 harness/parameters.py find WORDS` lists sourced values with page and quote; a value the registry lacks comes from a fetched paper and enters it by `parameters.py add`. Cite the source and compute the net effect for that setting; an invented or illustrative number never stands in for a sourced one. For data analysis report the adopted estimate and the direction and magnitude established by its inference; where the direction varies across the confidence or identification set, preserve that range and its conditions.
+A model-based direction question gets a signed answer with a magnitude for the case the question names. When the premises leave the sign open, adopt standard parameter values for that case (cost share, pass-through, elasticity, multiplier): `python3 harness/parameters.py find WORDS` lists sourced values with page and quote; a value the registry lacks comes from a fetched paper and enters it by `harness/parameters.py add`. Cite the source and compute the net effect for that setting; an invented or illustrative number never stands in for a sourced one. For data analysis report the adopted estimate and the direction and magnitude established by its inference; where the direction varies across the confidence or identification set, preserve that range and its conditions.
 
 Answer the original question using the saved result. Before drafting, derive the following in the existing section 6 fields as the question requires:
 

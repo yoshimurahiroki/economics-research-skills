@@ -1,6 +1,6 @@
 ---
 name: econ-knowledge
-description: Retrieve local economics knowledge and host-provided domain sources with their required prerequisites. Retain external source bodies and versions in existing task outputs and connect them to research decisions and arguments.
+description: Retrieves local economics knowledge (definitions, equations, model conditions and worked examples) with its prerequisites, keeps external source bodies and versions with the task outputs, and checks the sign of an effect in a stated model. Use when a step needs a textbook definition, theorem, standard result or parameter value, or when another skill's step calls for knowledge units.
 ---
 
 # Economics knowledge

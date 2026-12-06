@@ -1,5 +1,37 @@
 # Machine learning, heterogeneous effects and policy
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-design/references/causal-models/ml-heterogeneity.md SECTION` (its number or title).
+
+- DoubleML analysis sequence
+- Which method
+- Orthogonal scores (DoubleML)
+  - `dml_plr`
+  - `dml_irm`
+  - `dml_apo`
+  - `dml_iivm`
+  - `dml_pliv`
+  - `dml_did`
+  - `dml_qte`
+  - `dml_pq`
+  - `dml_cvar`
+  - `dml_ssm`
+- Generalized random forests
+  - `grf`
+  - `grf_instrumental`
+  - `grf_multi_arm`
+  - `grf_survival`
+  - `causal_forest`
+- Meta-learners and targeted estimation
+  - `metalearner`
+  - `tmle`
+- Treatment rules
+  - `policy_tree`
+  - `policy_learning`
+- Post-estimation quantities
+  - `marginaleffects`
+<!-- END GENERATED CONTENTS -->
+
 Method cards for orthogonal-score (DoubleML), generalized-random-forest, meta-learner, TMLE, policy-learning and post-estimation methods run by `python3 skills/econ-data/scripts/research_causal.py run SPEC.json --output RESULT.json`. The shared specification fields are in [specification and result](contract.md#specification-and-result); runner details are in [heterogeneity](heterogeneity.md), [policy](policy.md) and [extensions](extensions.md). Each card gives when to use the method, its comparison with related methods, the estimand, the identifying conditions, the runner call and options (checked against the code), the native arguments that change the result and how they are set, the results, the checks before reporting, documented pitfalls and sources.
 
 ## DoubleML analysis sequence

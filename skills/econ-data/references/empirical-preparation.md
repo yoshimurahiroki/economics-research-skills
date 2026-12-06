@@ -1,5 +1,17 @@
 # Empirical questions and data construction
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-data/references/empirical-preparation.md SECTION` (its number or title).
+
+- Research population and measurement
+- Acquisition and intake
+- Types, keys and joins
+- Linkage with noisy records
+- Recognition and document layout
+- Aggregation, weights and samples
+- Missing and extreme values
+<!-- END GENERATED CONTENTS -->
+
 Start with the adopted research specification and available inputs. To change colors, start from saved coordinates. To change denominators or periods, start from the calculation that implements the definition. To revise a lookup table, start from the join that consumes it. Record vintages in the DAG's `inputs` and `depends` and reuse saved values from the same generation. [Research DAG](../templates/research-project.json) [Intake and codebooks](data-intake.md)
 
 ## Research population and measurement

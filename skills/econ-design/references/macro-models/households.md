@@ -1,3 +1,12 @@
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-design/references/macro-models/households.md SECTION` (its number or title).
+
+- Household consumption and savings
+- Lifecycle regimes, native solutions and forward histories
+  - Declare the adopted model
+  - Published retirement model
+<!-- END GENERATED CONTENTS -->
+
 ## Household consumption and savings
 
 - Set `model="consumption_saving"` and run `python skills/econ-data/scripts/research_macro_extended.py run SPEC.json --output RESULT.json`.
@@ -33,7 +42,7 @@
 
 ## Lifecycle regimes, native solutions and forward histories
 
-- Set `model="lifecycle_choice"` and run the same `research_macro_extended.py run SPEC.json --output RESULT.json` command.
+- Set `model="lifecycle_choice"` and run the same `skills/econ-data/scripts/research_macro_extended.py run SPEC.json --output RESULT.json` command.
 - `lifecycle_run` constructs the declared official `lcm.Model`, calls its selected regime solvers, saves the complete native solution, and supplies that solution to forward simulation.
 - The [pylcm source revision `0fb55673b0be4eb52d270b2585047faa38c4e930`](https://github.com/OpenSourceEconomics/pylcm/tree/0fb55673b0be4eb52d270b2585047faa38c4e930) installs as `0.0.2.dev261+g0fb55673b`; the executed solution and solver API versions are both 3.
 - Restore `requirements-lifecycle.txt` in Python 3.14.

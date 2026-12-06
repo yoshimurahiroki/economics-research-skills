@@ -1,5 +1,19 @@
 # Review procedure
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py skills/econ-review/references/review.md SECTION` (its number or title).
+
+- R1. Target
+- R2. Rebuild the economist's chain
+- R3. Checks by kind of claim
+  - Exploration criteria
+- R4. Findings
+  - Versioned sentence review
+- R5. Versions, independence and decisions
+  - Independent, blinded and comparative assessment
+- R6. Delivery
+<!-- END GENERATED CONTENTS -->
+
 Review follows ECONOMIST [Economic priority](../../../runtime/ECONOMIST.md#economic-priority) and Requested work for the premises, the conclusion and the order of findings and further work. This procedure adds the claim-by-claim check, the finding record and the delivery of a review. Preserve the user's question, fixed specifications and actual evidence; reuse saved work in the existing worksheet.
 
 ## R1. Target

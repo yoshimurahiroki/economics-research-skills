@@ -1,6 +1,6 @@
 ---
 name: project-work
-description: Clarify economics project requirements, write prompts, complete contributions and manage delivery. Create, revise or install ERS content; initialize research projects.
+description: Clarifies economics project requirements, writes executable prompts, delivers assigned contributions, runs client consultations, and manages resources, delivery and handover; creates, revises or installs ERS content and initializes research projects. Use when the user brings a vague concern or a client request, asks for a prompt or brief, assigns a project task, or asks to set up a project or change ERS content.
 ---
 
 # Project work

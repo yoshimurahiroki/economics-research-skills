@@ -1,5 +1,23 @@
 # Writing
 
+<!-- BEGIN GENERATED CONTENTS -->
+Contents. Print one section with `python3 harness/doc_section.py runtime/WRITING.md SECTION` (its number or title).
+
+- Common core
+- Imitate exemplar documents
+- 1. Look up wording
+- 2. Japanese wording while composing and revising
+- 3. Expression rules
+- 4. Form
+- 5. Finish
+- Two-page policy briefs with signed results
+- Short replies with a decision and a signed effect
+- Labeled quantities in short replies
+- Referee reports with labeled quantities
+- Estimates with sample and period on each row
+- Three-paragraph Japanese empirical policy introductions
+<!-- END GENERATED CONTENTS -->
+
 Writing expresses the adopted economic result from worksheet stages 1–6. Apply section 3 from the first visible message. Research judgment belongs to ECONOMIST and the task skill. This file governs the selection and order of established claims and evidence, exemplars and expression.
 
 ## Common core
@@ -20,7 +38,7 @@ Every text a person reads is written by imitating published documents of the sam
 Whether a matter is written, where and at what length is decided by the exemplars. What their unit of the same job leaves unmentioned stays out of the draft, true or not. What they mention sits at their position with about their length. Being true, being part of the method or being available is no reason to write anything; ERS sets no rule that keeps a passage for being a fact.
 
 1. **Collect.** Choose five to ten exemplars of the same kind for a reader of the same kind: for a paper, top-journal papers with a question and design of the same kind. Their topic may differ: what a part shows, in what order and in which sentences carries across topics. Japanese slides imitate council and study-group materials (審議会・研究会の資料), RIETI and Bank of Japan decks; a Japanese report imitates white papers (白書) and institute reports. A delegate (Codex or a subagent) may search and save candidates in `data/literatures` or `work/<topic>/exemplars` with their source; it never reads them for the writer.
-2. **Read them through.** The writer prints and reads each exemplar in full with `exemplar_pages.py read FILE --record RECORD` (`--pages N-M` for a long one), every page from the abstract to the conclusion; summaries, abstracts, search snippets and excerpts are no reading. Read how it moves from problem to setting, data, result and channel; its first figure and main table; how a results paragraph carries an estimate to its economic size; what a slide shows and what the speaker says. Name them in worksheet section 7.
+2. **Read them through.** The writer prints and reads each exemplar in full with `harness/exemplar_pages.py read FILE --record RECORD` (`--pages N-M` for a long one), every page from the abstract to the conclusion; summaries, abstracts, search snippets and excerpts are no reading. Read how it moves from problem to setting, data, result and channel; its first figure and main table; how a results paragraph carries an estimate to its economic size; what a slide shows and what the speaker says. Name them in worksheet section 7.
 3. **Write section by section, paragraph by paragraph and sentence by sentence beside the counterparts.** Open the corresponding unit of at least three exemplars at each level and compare them before writing that unit:
    - **Section** (abstract, introduction, setting, data, design, each results section, conclusion; a slide; a memo's opening): which content the exemplars select for it and which they leave out, and the order in which they show it. `python3 harness/exemplar_pages.py open PART PDF...` prints the part of each document with its pages; `map PDF...` lists the parts each document prints.
    - **Paragraph**: for each paragraph of the draft, the exemplar paragraphs that do the same job (`open PART PDF... --paragraphs` numbers them ¶1, ¶2 ...): what the paragraph claims, the evidence it gives and the order of its moves from claim to reason to consequence.
@@ -32,7 +50,7 @@ Whether a matter is written, where and at what length is decided by the exemplar
 
 ## 1. Look up wording
 
-`exemplars.py` retrieves single phrases, sentences and paragraph outlines from the expression database. Use it to look up how economists say a specific relation once the part is being written beside its exemplar documents; it never replaces opening the documents themselves. `borrow --lang en --level paragraph --query "<adopted finding or mechanism>"` returns a paragraph that states a similar relation; `outline --lang en --doc DOC_ID` returns the sequence of a document's paragraph claims.
+`skills/econ-writing/scripts/exemplars.py` retrieves single phrases, sentences and paragraph outlines from the expression database. Use it to look up how economists say a specific relation once the part is being written beside its exemplar documents; it never replaces opening the documents themselves. `borrow --lang en --level paragraph --query "<adopted finding or mechanism>"` returns a paragraph that states a similar relation; `outline --lang en --doc DOC_ID` returns the sequence of a document's paragraph claims.
 
 ## 2. Japanese wording while composing and revising
 
@@ -75,7 +93,7 @@ Run retrieval sequentially. Papers use 「，．」, conversational answers 「�
    Use bullets for genuinely parallel facts, comparison outcomes or steps when they make reading easier; two items can make a useful comparison. Give each item a comparable grammatical form and state the shared claim or question. Keep linked propositions in connected prose. A short answer, definition, figure reference, display title or formula introduction can be complete in one short sentence. For consecutive short sentences, examine how each proposition advances the preceding one. A long sentence can be necessary to state a result and its condition together. Follow the slide profile for display bullets.
 4. Apply the [regulated-expression definitions](../quality/prose_rules.md#規制表現の判定基準). Remove redundant phrases and sentences whose content is already given or irrelevant to the claim; for a useful passage, state the supported fact and its function directly. For example, delete the unused-method notice `回帰は使わない` and its paraphrase `推定量は回帰の外に置く` when the adopted estimator already identifies the method. When comparing estimands, state the actual quantities and comparison. A declaration of a qualification calls for removal. Report the minimal relevant inferential and robustness results from the analysis's final stage. Precision goes where the exemplars put it. For a paper reading, state the estimate, its unit and its size against the relevant baseline. Use 「著者は…と解釈する」 when attributing a mechanism to the authors. Give the paper's factual reason for the variation in the identification slot. For a figure, state what it plots and answer the question with the direction and size of the pattern.
 
-   Render the delivered reading with `claim_record.py render RECORD GENRE LANGUAGE --output FILE`, keeping claim marks in the accompanying `*-marked.md` draft.
+   Render the delivered reading with `harness/claim_record.py render RECORD GENRE LANGUAGE --output FILE`, keeping claim marks in the accompanying `*-marked.md` draft.
 
 | 指摘する表現 | 言い換え |
 | --- | --- |

@@ -573,7 +573,7 @@ class FinishTests(unittest.TestCase):
         for name, text in documents:
             for unit, texts in exemplar_pages.traced_units(text, Path(name).suffix.lower()).items():
                 for item in texts:
-                    self.assertEqual(exemplar_pages.trace(self.root/'work/imitation.tsv', unit, name, item,
+                    self.assertEqual(exemplar_pages.trace(self.root/'work/imitation.tsv', unit, f'{name}: {item}', item,
                                                           ['a.txt all ¶1.1', 'b.txt all ¶1.1']), [])
         read_beside(self.root/'work/imitation.tsv')
 
@@ -1149,7 +1149,7 @@ class FinishTests(unittest.TestCase):
         for name in ('c.txt', 'd.txt'):
             exemplar_pages.log(record, 'open', name, 'all')
         def add(unit, text, ref='¶1.1'):
-            self.assertEqual(exemplar_pages.trace(record, unit, 'x', text, [f'c.txt all {ref}', f'd.txt all {ref}']), [])
+            self.assertEqual(exemplar_pages.trace(record, unit, text, text, [f'c.txt all {ref}', f'd.txt all {ref}']), [])
         add('sentence', 'Fees fell by 3 percent.')
         self.assertTrue(any('unread beside' in p for p in check.imitation_problems(sheet, self.path, ['x'], [record])))
         read_beside(record)

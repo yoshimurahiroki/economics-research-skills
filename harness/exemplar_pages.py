@@ -25,6 +25,7 @@ hands over their text and pages; it measures nothing and summarizes nothing.
                                                     add the row for one section title, paragraph (its first
                                                     sentence) or sentence of the draft, with the exemplar
                                                     units it was written from; the script copies their text
+                                                    and replaces an earlier row of the same unit and location
   exemplar_pages.py beside PATH [--unit UNIT] [--location WORDS]
                                                     print each draft unit above the exemplar units it was
                                                     built from, to read them side by side (WRITING step 6)
@@ -286,6 +287,7 @@ def draft_texts(text: str, suffix: str = '.md') -> tuple[list[str], list[str]]:
         body = re.sub(r'\\begin\{(tabular|table|figure|keyword|thebibliography)\*?\}.*?\\end\{\1\*?\}',
                       '\n\n', body, flags=re.S)
         body = re.sub(r'\\(?:begin\{frame\}(?:\[[^\]]*\])?|(?:sub)*section\*?|frametitle)\{[^{}]*\}', '\n\n', body)
+        body = re.sub(r'\\begin\{frame\}(?:\[[^\]]*\])?', '\n\n', body)
         body = body.replace('\\item', '\n\n')
         body = re.sub(r'\\(?:begin|end)\{[^{}]*\}|\\(?:includegraphics|label|ref|eqref|cite[pt]?|src|url|bibliography'
                       r'|bibliographystyle|input|kwd)(?:\[[^\]]*\])?\{[^{}]*\}', ' ', body)
@@ -523,8 +525,10 @@ def trace(path: Path, unit: str, location: str, draft: str, refs: list[str], tak
         path.write_text('\t'.join(RECORD_COLUMNS) + '\n', encoding='utf-8')
     flat = lambda t: ' '.join(t.replace('\t', ' ').split())
     row = [unit, flat(location), flat(draft), '; '.join(r.strip() for r in refs), ' ‖ '.join(map(flat, texts)), flat(taken)]
-    with path.open('a', encoding='utf-8') as handle:
-        handle.write('\t'.join(row) + '\n')
+    # a unit traced again at the same location replaces its earlier row
+    kept = [line for line in path.read_text(encoding='utf-8').splitlines()
+            if line.split('\t')[:2] != [unit, flat(location)]]
+    path.write_text('\n'.join(kept + ['\t'.join(row)]) + '\n', encoding='utf-8')
     return []
 
 

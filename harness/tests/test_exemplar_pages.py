@@ -83,6 +83,8 @@ class ExemplarPagesTest(unittest.TestCase):
                   '\\item 事業所数は増えた。\n\\end{itemize}\n\\end{frame}\n')
         units = exemplar_pages.draft_units(slides, '.tex')
         self.assertEqual(units['section'], ['雇用は横ばいだった'])
+        plain = exemplar_pages.draft_units('\\begin{frame}[plain,b]\n\\frametitle{結論}\n便数で払う。\n\\end{frame}\n', '.tex')
+        self.assertEqual(plain['paragraph'], ['便数で払う。'])
         self.assertEqual(units['sentence'], ['被保険者数は前年と同じ。', '事業所数は増えた。'])
         paper = ('\\begin{document}\\title{T}\\begin{abstract}Fees fell by 4\\%.\\end{abstract}\n\n'
                  '\\section{Data}\nWe use records \\citep{a}.\n\\begin{table}x\\end{table}\n')
@@ -136,7 +138,8 @@ class ExemplarPagesTest(unittest.TestCase):
             self.assertIn('DRAFT     Fees fell.', printed)
             self.assertIn('EXEMPLAR  [note.txt all ¶1.1] Fees fell after the cap.', printed)
             self.assertEqual(exemplar_pages.record_problems(record), [])
-            record.write_text(record.read_text().replace('Fees fell.', 'Fees dropped.'))
+            self.assertEqual(exemplar_pages.trace(record, 'sentence', 'Abstract s1', 'Fees dropped.', refs), [])
+            self.assertEqual(len(exemplar_pages.read_rows(record)), 1)
             self.assertTrue(any('rows unread beside' in p for p in exemplar_pages.record_problems(record)))
             record.write_text(record.read_text().replace('We study how a court decision', 'Invented prose names zebras, violins and glaciers'))
             self.assertIn('no text of the units named', exemplar_pages.record_problems(record)[0])

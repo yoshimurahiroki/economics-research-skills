@@ -168,7 +168,7 @@ def scan_file(path, source=None):
 
 def check_base():
     """The commit a check compares against: ERS_CHECK_BASE, or HEAD. A check run on a mirror that commits the
-    working tree first (work/ers-audit/local-check.sh) sets it to the source HEAD, so the change stays visible."""
+    working tree first sets it to the source HEAD, so the change stays visible."""
     return os.environ.get('ERS_CHECK_BASE') or 'HEAD'
 
 

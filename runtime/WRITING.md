@@ -182,7 +182,7 @@ python3 hooks/check.py publish-brief work/TOPIC.md work/TOPIC-draft.json --sessi
 }
 ```
 
-Lead with the action in `decision`. Give the results that determine the choice and copy each measure name, signed change and unit from the adopted evidence. Each result carries its own `reason`, the cause of that change. A top-level `reason` serves results that share one cause. Use `implementation` for concrete steps and how to measure the outcomes. Supply `--max-words` when the request sets a cap. The command saves both Markdown page sections and prints the complete brief. Output that body verbatim for a Markdown brief, the default format. When the user specifies a rendered format, use the same body as the source for rendering.
+Lead with the action in `decision`. Give the results that determine the choice and copy each measure name, signed change and unit from the adopted evidence. Each result carries its own `reason`, the cause of that change. A top-level `reason` serves results that share one cause. Use `implementation` for concrete steps and how to measure the outcomes. Supply `--max-words` when the request sets a cap. The command saves both Markdown page sections and prints the complete brief. Output that body verbatim for a Markdown brief, the default format. When the user specifies a rendered format, use the same body as the source for rendering. Save each file named under Deliverable and its path before the command runs: the command checks those files, and Stop returns a file written or changed afterwards to the command.
 
 The top-level `reason` and `implementation` fields accept a lead sentence and Markdown bullets for parallel findings and steps.
 

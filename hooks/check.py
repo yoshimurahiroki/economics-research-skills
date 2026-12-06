@@ -1610,8 +1610,12 @@ def interpretation_references(text, cwd, unresolved=None):
 KNOWLEDGE_ID = re.compile(r'[A-Z][A-Z0-9]*-\d{2,}')
 
 
-def literature_source_problems(text, cwd):
-    """A literature source is the copy that was read: a saved file, a registered parameter or a knowledge unit."""
+def literature_source_problems(text, cwd, worksheet=None):
+    """A literature source is the copy that was read: a saved file, a registered parameter or a knowledge unit.
+    A path resolves from the project root, or from the worksheet folder or any folder above it."""
+    folders = [Path(cwd)]
+    if worksheet is not None:
+        folders.extend((Path(worksheet).resolve().parent, *Path(worksheet).resolve().parent.parents))
     problems = []
     known = None
     for tag in sorted(set(re.findall(r'\[literature:\s*([^\]]+)\]', text))):
@@ -1628,11 +1632,11 @@ def literature_source_problems(text, cwd):
             if all(name in known for name in params):
                 continue
         # A path can carry its locator: [literature: work/x/sources/report.pdf p. 9-10, 表2].
-        if any(name and any((Path(cwd) / candidate).resolve().is_file() for candidate in {name, name.split()[0]})
+        if any(name and any((folder / candidate).is_file() for folder in folders for candidate in {name, name.split()[0]})
                for name in names):
             continue
-        problems.append(f'[literature: {tag}]: save the source you read (PDF, HTML or text) under the project and tag its '
-                        'path, or cite a registered value as param:ID (harness/parameters.py find); a search snippet, '
+        problems.append(f'[literature: {tag}]: no saved file at this path from the project root ({cwd}) or the worksheet '
+                        'folder; save the source you read (PDF, HTML or text) under the project and tag its path, or cite a registered value as param:ID (harness/parameters.py find); a search snippet, '
                         'summary or recalled number is no source')
     return problems
 
@@ -1725,7 +1729,7 @@ def quantitative_comparison(text):
     return bool(re.search(r'(?<![\w-])[-+−]?\d+(?:\.\d+)?(?!\w)', text))
 
 
-def interpretation_problems(found, cwd, state=None):
+def interpretation_problems(found, cwd, state=None, worksheet=None):
     """Check explicit interpretation records, rather than judging the economics by prose patterns."""
     state = state or {}
     result = found.get(SECTIONS[5], [])
@@ -1752,7 +1756,8 @@ def interpretation_problems(found, cwd, state=None):
     has_interpretation = bool(against or magnitude or headline or
                               (analysis and execution) or (predictions and execution) or
                               (review and (execution or adopted or any(line.strip().startswith('Result against the predictions:') for line in result))))
-    problems.extend(literature_source_problems('\n'.join(line for section in SECTIONS[:6] for line in found.get(section, [])), cwd))
+    problems.extend(literature_source_problems('\n'.join(line for section in SECTIONS[:6] for line in found.get(section, [])), cwd,
+                                               worksheet))
     if not has_interpretation:
         return problems
     # A failed execution can establish a failure without an estimable effect.  A
@@ -1822,7 +1827,7 @@ def worksheet_problems(cwd, start, upto, selected=None, *, state=None):
                         for section in SECTIONS[3:] if not section_content(found.get(section, [])))
         problems.extend(finish_evidence_problems(found, text))
     if upto >= 6:
-        problems.extend(interpretation_problems(found, cwd, state))
+        problems.extend(interpretation_problems(found, cwd, state, path))
     if upto >= 7:
         header = worksheet_header(text)
         status = label_value(header, 'Status').lower()
@@ -2098,7 +2103,7 @@ def answer_paths(worksheet):
 
 def decision_body(worksheet, *, cwd=None, state=None):
     found = sections(worksheet.read_text(encoding='utf-8'))
-    if problems := interpretation_problems(found, cwd or project_root(worksheet, state), state):
+    if problems := interpretation_problems(found, cwd or project_root(worksheet, state), state, worksheet):
         raise ValueError('; '.join(problems))
     return decision_projection(found)
 
@@ -2191,6 +2196,9 @@ def repair(code, worksheet=None, session='default', missing=None, passages=None,
         'STALE_ANSWER': 'The answer file or its hash, or a registered structure artifact, differs from the finish receipt. '
                         'Run the returned finish repair_command to regenerate the answer from the matching draft and current '
                         'validated manuscript and worksheet.',
+        'STALE_ARTIFACT': 'A deliverable named under "Deliverable and its path" was written or changed after finish, so '
+                          'finish has not checked it. Run the returned repair_command so finish checks and records the '
+                          'deliverable as it stands, and return the saved body.',
         'STALE_REVISION_REVIEW': 'The linked revision_review sidecar is stale or failing. Run finish with --revise-check '
                                  'REQUEST.json on the current registered inputs, and regenerate the receipt through the '
                                  'returned repair_command.',
@@ -2225,14 +2233,20 @@ def spill_passages(result, limit=SPILL_CHARS):
     result = {**result, 'marked_passages': passages[:5], 'marked_passage_count': len(passages),
               'marked_passages_by_file': dict(counts), 'marked_passages_file': str(path),
               'read_command': f'sed -n 1,40p {shlex.quote(str(path))}'}
-    advisories = result.get('advisories')
-    if advisories and len(json.dumps(advisories, ensure_ascii=False)) > limit // 2:
-        kept = Path(worksheet).with_name(Path(worksheet).stem + '-advisories.json')
-        kept.write_text(json.dumps(advisories, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-        result['advisories'] = {'count': sum(len(entry.get('deletion_candidates', [])) + len(entry.get('candidates', []))
-                                             + len(entry.get('review', [])) for entry in advisories if isinstance(entry, dict)),
-                                'file': str(kept), 'note': 'editorial candidates; the block is decided by marked_passages'}
+    result['advisories'] = spill_advisories(result.get('advisories'), worksheet, limit // 2,
+                                            'editorial candidates; the block is decided by marked_passages')
     return result
+
+
+def spill_advisories(advisories, worksheet, limit, note):
+    """Editorial advisories past LIMIT characters go to WORKSHEET-advisories.json; the reply keeps their file and count."""
+    if not advisories or not worksheet or len(json.dumps(advisories, ensure_ascii=False)) <= limit:
+        return advisories
+    kept = Path(worksheet).with_name(Path(worksheet).stem + '-advisories.json')
+    kept.write_text(json.dumps(advisories, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    return {'count': sum(len(entry.get('deletion_candidates', [])) + len(entry.get('candidates', []))
+                         + len(entry.get('review', [])) for entry in advisories if isinstance(entry, dict)),
+            'file': str(kept), 'note': note}
 
 
 class FinishError(ValueError):
@@ -2899,6 +2913,8 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
         record['claim_trace'] = trace['trace']
     if structures:
         record['structures'] = structures
+    # The deliverables finish checked; one written or changed after finish has not passed its checks.
+    record['artifacts'] = {str(path): sha(text) for path, text in staged_artifacts.items()}
     if edit_target:
         record.setdefault('structures', []).append({'path': str(edit_target), 'body_sha256': sha(body)})
     closing = worksheet_text
@@ -2984,6 +3000,15 @@ def answer_problem(worksheet):
             path = Path(structure['path'])
             if not path.is_file() or structure['body_sha256'] != sha(body_text(path.read_bytes().decode('utf-8'))):
                 return 'STALE_ANSWER'
+        if 'artifacts' in state:
+            recorded = state['artifacts']
+            known = set(recorded) | {structure['path'] for structure in state.get('structures', [])}
+            current = worksheet_artifacts(worksheet, project_root(worksheet), revision_modules().ARTIFACTS,
+                                          excluded={Path(worksheet).resolve(), answer.resolve()})
+            for path in current:
+                if str(path) not in known or (str(path) in recorded
+                                              and recorded[str(path)] != sha(path.read_bytes().decode('utf-8'))):
+                    return 'STALE_ARTIFACT'
     except (OSError, KeyError, ValueError, TypeError):
         return 'RECEIPT_MISSING'
     return None
@@ -3546,6 +3571,10 @@ if __name__ == '__main__':
                 # Keep the published body verbatim on stdout and return
                 # editorial candidates to the writer on a separate stream.
                 advisory = {key: result[key] for key in ('advisories', 'argument_review') if result.get(key)}
+                if 'advisories' in advisory:
+                    advisory['advisories'] = spill_advisories(
+                        advisory['advisories'], getattr(args, 'worksheet', None), SPILL_CHARS // 2,
+                        'editorial candidates for the published body; the body above is accepted')
                 if advisory:
                     print(json.dumps(advisory, ensure_ascii=False), file=sys.stderr)
         else:

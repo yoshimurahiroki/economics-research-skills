@@ -1132,6 +1132,17 @@ class FinishTests(unittest.TestCase):
         self.assertIn('save the source you read', problems[0])
         self.assertTrue(check.literature_source_problems('[literature: param:no-such-value]', self.root))
 
+    def test_literature_tags_resolve_from_the_worksheet_folder(self):
+        worksheet = self.root / 'work/topic/topic.md'
+        (worksheet.parent / 'lit').mkdir(parents=True, exist_ok=True)
+        worksheet.write_text('# Topic\n', encoding='utf-8')
+        (worksheet.parent / 'lit/report.pdf').write_bytes(b'%PDF')
+        tag = '[literature: lit/report.pdf p. 3]'
+        self.assertEqual(check.literature_source_problems(tag, self.root, worksheet), [])
+        problems = check.literature_source_problems(tag, self.root)
+        self.assertEqual(len(problems), 1)
+        self.assertIn(str(self.root), problems[0])
+
     def test_cited_papers_have_saved_copies(self):
         body = ('Saez, Slemrod and Giertz (2012) report 0.25. Cohen と Dupas 2010 では参加が減った。'
                 'In December 2025 the Ministry of Finance (2023) revised the rule.')
@@ -1356,6 +1367,19 @@ class FinishTests(unittest.TestCase):
         self.assertEqual(finished['status'], 'finished')
         self.assertEqual(report.read_text(), 'The price rose by 3 units.\n')
         self.assertEqual(check.answer_problem(self.path), None)
+        report.write_text('The price rose by 4 units.\n')
+        self.assertEqual(check.answer_problem(self.path), 'STALE_ARTIFACT')
+
+    def test_deliverable_written_after_finish_is_stale(self):
+        report = self.root / 'work/late.md'
+        self.path.write_text(self.path.read_text().replace('## 7. Expression\n',
+                             '## 7. Expression\nDeliverable and its path: `work/late.md`\n'))
+        finished = check.finish(self.path, 'The price rose by 3 units.', 's')
+        self.assertEqual(finished['status'], 'finished')
+        self.assertEqual(check.answer_problem(self.path), None)
+        report.write_text('The price rose by 3 units.\n')
+        self.assertEqual(check.answer_problem(self.path), 'STALE_ARTIFACT')
+        self.assertIn('after finish', check.repair('STALE_ARTIFACT', self.path, 's')['message'])
 
     def test_protected_spans_and_read_only_count(self):
         document = self.root / 'work/protected.md'
@@ -1419,6 +1443,17 @@ class FinishTests(unittest.TestCase):
         self.assertEqual(json.loads(Path(result['advisories']['file']).read_text()), advisories)
         short = {'status': 'blocked', 'worksheet': str(worksheet), 'marked_passages': passages, 'advisories': [{'file': 'a.md'}]}
         self.assertEqual(check.spill_passages(short), short)
+
+    def test_published_brief_moves_long_advisories_to_a_file(self):
+        worksheet = self.root / 'work' / 'brief.md'
+        worksheet.parent.mkdir(parents=True, exist_ok=True)
+        advisories = [{'file': 'b.md', 'candidates': [{'advice': 'z' * 400} for _ in range(40)]}]
+        kept = check.spill_advisories(advisories, str(worksheet), check.SPILL_CHARS // 2, 'note')
+        self.assertEqual(kept['count'], 40)
+        self.assertLess(len(json.dumps(kept)), check.SPILL_CHARS // 2)
+        self.assertEqual(json.loads(Path(kept['file']).read_text()), advisories)
+        self.assertEqual(check.spill_advisories([{'file': 'b.md'}], str(worksheet), check.SPILL_CHARS // 2, 'note'),
+                         [{'file': 'b.md'}])
 
     def test_stop_binds_the_only_worksheet_written_in_the_task(self):
         self.event('UserPromptSubmit', prompt='question C')

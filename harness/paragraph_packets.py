@@ -20,7 +20,7 @@ packets, checks what comes back and records it.
   paragraph_packets.py write PLAN ID      packet for the writer         -> packets/ID-write.md
   paragraph_packets.py ingest PLAN ID     check the written paragraph, scan its expressions, trace its rows
   paragraph_packets.py review PLAN ID     packet for the reviewer       -> packets/ID-review.md
-  paragraph_packets.py accept PLAN ID     read the review; on "ok" log the rows as read beside their exemplars
+  paragraph_packets.py accept PLAN ID     read the review; when every verdict reads "same", log the rows as read beside their exemplars
   paragraph_packets.py assemble PLAN      the accepted paragraphs in plan order
 
 PLAN is work/<topic>/plan.json:
@@ -28,7 +28,9 @@ PLAN is work/<topic>/plan.json:
    "exemplars": ["akey.pdf", "soliman.pdf", "frakes.pdf"],
    "paragraphs": [{"id": "abstract", "section": "Abstract", "part": "abstract",
                    "job": "problem, variation, finding with its size, implication",
-                   "facts": {"F1": "one claim with its number and source", "F2": "..."}}]}
+                   "facts": {"F1": "one claim with its number and source", "F2": "..."},
+                   "answer": ["F1"]}]}
+"answer" names the fact that gives the one signed number for the named case; its number stays in the text.
 Each fact carries one claim. `part` is the exemplar part that does the paragraph's job (abstract,
 introduction, "section WORDS", conclusion, "page N" for a slide); the selector sees that part of every
 exemplar. A fact the selector leaves unplaced goes back to the parent, who drops it or moves it to the
@@ -47,7 +49,9 @@ import exemplar_pages  # noqa: E402
 
 FIXED = ('Fixed principles: the model\'s default sentences are slop; every sentence is built from its exemplar '
          'sentences. No hedge, caveat, limitation, concession or deferral; no significance, p-value or talk of an '
-         'interval containing zero; no rival explanations left open. State each fact directly.')
+         'interval containing zero; no rival explanations left open. State each fact directly. Where an exemplar '
+         'sentence carries a hedge word (may, might, suggesting, likely), keep its structure and put a direct verb '
+         'in that place (implies, shows, so that).')
 
 
 def load(plan_path: Path) -> dict:
@@ -137,6 +141,10 @@ Reply with the path only.'''
     return path
 
 
+def label(item: dict, key: str) -> str:
+    return f'ANSWER {key}' if key in item.get('answer', []) else f'FACT {key}'
+
+
 def selection(plan: dict, ident: str) -> dict:
     out_dir = folder(plan)
     chosen = json.loads((out_dir / f'{ident}-select.json').read_text(encoding='utf-8'))
@@ -174,17 +182,23 @@ def build_write(plan: dict, ident: str) -> Path:
     for sentence in chosen['sentences']:
         lines = [f'SENTENCE {sentence["n"]} ({sentence.get("job", "")})']
         lines += [f'  EXEMPLAR: {exemplar_pages.resolve(ref, places)}' for ref in sentence['from']]
-        lines += [f'  FACT {key}: {item["facts"][key]}' for key in sentence.get('facts', [])]
+        lines += [f'  {label(item, key)}: {item["facts"][key]}' for key in sentence.get('facts', [])]
         blocks.append('\n'.join(lines))
-    hits = out_dir / f'{ident}-hits.txt'
-    repair = (f'\nThe last version had these expressions to rewrite, each from its exemplar sentences:\n'
-              f'{hits.read_text(encoding="utf-8")}\n') if hits.is_file() else ''
+    notes = [(out_dir / f'{ident}-{kind}.txt') for kind in ('departures', 'hits')]
+    notes = [path.read_text(encoding='utf-8').strip() for path in notes if path.is_file()]
+    last = out_dir / f'{ident}-text.txt'
+    repair = (f'\nThe last version, to rewrite from the exemplar sentences:\n{last.read_text(encoding="utf-8").strip()}\n'
+              f'Each point below names where it departs from its exemplars or the facts; fix every one:\n'
+              + '\n'.join(notes) + '\n') if notes and last.is_file() else ''
     before = previous_text(plan, ident)
     target = out_dir / f'{ident}-text.txt'
     body = f'''You write one paragraph, sentence by sentence. Build each sentence from the exemplar sentences listed under
 it: keep their structure, the order of their clauses, their connectives and their kind of words, and put the facts
 listed for it in place of their content. State each fact in the form its exemplar sentences use (a change as they
-state a change, a size as they state a size). Carry no fact, number, interval or qualifier beyond those listed.
+state a change, a size as they state a size). Carry no fact, number, interval or qualifier beyond those listed,
+and of a listed fact only the parts its exemplar sentences carry: a number, interval, share or sample count that
+none of them carries is left out. An ANSWER fact keeps its number with its unit and
+condition, in the form the exemplars give a result; a point below that asks to drop it is void.
 Language: {plan.get("language", "en")}. Voice: {plan.get("voice", "I")}. {FIXED}
 {('The previous paragraph, for continuity: ' + before) if before else ''}
 {repair}
@@ -223,7 +237,8 @@ def ingest(plan: dict, ident: str) -> list[str]:
     if hits:
         (out_dir / f'{ident}-hits.txt').write_text('\n'.join(hits) + '\n', encoding='utf-8')
         return [f'{ident}: regulated expressions; rebuild the write packet (it lists them) and run it in a new agent'] + hits
-    (out_dir / f'{ident}-hits.txt').unlink(missing_ok=True)
+    for stale in ('hits.txt', 'review.txt', 'accepted'):
+        (out_dir / f'{ident}-{stale}').unlink(missing_ok=True)
     item = paragraph(plan, ident)
     for name, part in {(ref.split()[0], item['part']) for s in chosen['sentences'] for ref in s['from']}:
         exemplar_pages.log(record, 'open', name, part)
@@ -244,37 +259,63 @@ def rows_of(plan: dict, ident: str) -> list[dict]:
 
 def build_review(plan: dict, ident: str) -> Path:
     out_dir = folder(plan)
-    lines = []
+    item, lines = paragraph(plan, ident), []
+    planned = {f'{ident} s{s["n"]}': s.get('facts', []) for s in selection(plan, ident)['sentences']}
     for row in rows_of(plan, ident):
         if row['unit'] != 'sentence':
             continue
         lines.append(f'--- {row["draft_location"]}\nDRAFT     {row["draft_text"]}')
         lines += [f'EXEMPLAR  {text.strip()}' for text in row['exemplar_text'].split('‖')]
+        lines += [f'{label(item, key).split()[0]:<10}{item["facts"][key]}' for key in planned.get(row['draft_location'], [])]
     target = out_dir / f'{ident}-review.txt'
     body = f'''Read each DRAFT sentence above its EXEMPLAR sentences, one by one. The draft sentence was meant to be built
 from them: the same job, the same kind and amount of content, the same order of clauses, the same kind of
-expression, phrasing and words, with new facts in place of theirs.
+expression, phrasing and words, with new facts in place of theirs. A FACT line gives content; its wording is no
+model, and a draft that keeps the FACT's wording where the exemplars state such content in another form (a size
+word for a count, a result clause for a description) departs, and so does a number, interval, share or sample
+count that none of the exemplar sentences carries; leaving such a part out drops no fact. An ANSWER line keeps
+its number with its unit and condition, in the form the exemplars give a result; dropping any of them changes
+a fact, and a verdict never asks for it. The draft carries each
+FACT with its meaning: no fact dropped, reversed or turned from conditional into unconditional, and nothing added.
+{FIXED} A direct verb standing where an exemplar has a hedge word is no departure; never ask for a hedge.
 
 {chr(10).join(lines)}
 
-Save to {target} one line per sentence that departs from its exemplars: its location, what departs and how
-the exemplar sentences do it. If every sentence follows its exemplars, save the single line: ok
+Save to {target} two lines per sentence, in order:
+LOCATION form: the exemplars' clause order and the words that carry each clause, then the draft's, clause by clause
+LOCATION verdict: same | what departs and how the exemplar sentences do it, or which fact changed and how
 Reply with the path only.'''
     path = out_dir / f'{ident}-review.md'
     path.write_text(body + '\n', encoding='utf-8')
     return path
 
 
+def verdicts(plan: dict, ident: str) -> tuple[list[str], list[str]]:
+    text = (folder(plan) / f'{ident}-review.txt').read_text(encoding='utf-8')
+    found = {}
+    for line in text.splitlines():
+        head, sep, rest = line.partition(' verdict:')
+        if sep:
+            found[head.strip()] = rest.strip()
+    places = [row['draft_location'] for row in rows_of(plan, ident) if row['unit'] == 'sentence']
+    missing = [f'{place}: no verdict line' for place in places if place not in found]
+    departs = [f'{place}: {found[place]}' for place in places
+               if place in found and found[place].lower().rstrip('.') != 'same']
+    return missing, departs
+
+
 def accept(plan: dict, ident: str) -> list[str]:
     out_dir, record = folder(plan), Path(plan['record'])
-    verdict = (out_dir / f'{ident}-review.txt').read_text(encoding='utf-8').strip()
-    if verdict.lower() != 'ok':
-        (out_dir / f'{ident}-hits.txt').write_text(verdict + '\n', encoding='utf-8')
+    missing, departs = verdicts(plan, ident)
+    if missing:
+        return [f'{ident}: the review is incomplete; run the review packet again in a new agent'] + missing
+    if departs:
+        (out_dir / f'{ident}-departures.txt').write_text('\n'.join(departs) + '\n', encoding='utf-8')
         return [f'{ident}: the review names departures; rebuild the write packet (it lists them), run it in a new agent, '
-                'then ingest and review again'] + verdict.splitlines()
+                'then ingest and review again'] + departs
     for row in rows_of(plan, ident):
         exemplar_pages.log(record, 'beside', digest=exemplar_pages.digest(row))
-    (out_dir / f'{ident}-hits.txt').unlink(missing_ok=True)
+    (out_dir / f'{ident}-departures.txt').unlink(missing_ok=True)
     (out_dir / f'{ident}-accepted').write_text('ok\n', encoding='utf-8')
     return []
 

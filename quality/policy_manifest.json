@@ -435,7 +435,7 @@
     },
     "resource:harness-paragraph-packets": {
       "path": "harness/paragraph_packets.py",
-      "sha256": "8f7f85bf5079812159d041c1e0f25121a6dd9d2e37d9c58a863adc486b61136d"
+      "sha256": "45dc748cea1a7670b4312ee5ed32d2028d6b809c3f8d7aec2a1774634e6125e4"
     },
     "resource:harness-parameters": {
       "path": "harness/parameters.py",
@@ -759,7 +759,7 @@
     },
     "resource:paper-workflow": {
       "path": "skills/econ-writing/references/paper-workflow.md",
-      "sha256": "2427522c887738ce8f9e18c3176b188e0b5ab28eb4b13e5463c09b7489f15625"
+      "sha256": "58934c838e64c3c74a423f9c54c600d0f9011445c9fc878bbc29791eb175112a"
     },
     "resource:paragraph-schema": {
       "path": "harness/paragraph.schema.json",

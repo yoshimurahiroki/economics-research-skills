@@ -21,7 +21,8 @@ class ParagraphPacketsTest(unittest.TestCase):
             'record': str(root / 'imitation.tsv'), 'language': 'en', 'voice': 'I', 'exemplars': ['a.txt', 'b.txt'],
             'paragraphs': [{'id': 'abstract', 'section': 'Abstract', 'part': 'all', 'job': 'problem, then design',
                             'facts': {'F1': 'Surrenders rose by a quarter between 2016 and 2025.',
-                                      'F2': 'The design compares prefectures by stop loss.'}}]}))
+                                      'F2': 'The design compares prefectures by stop loss.'},
+                            'answer': ['F1']}]}))
         self.plan = packets.load(self.plan_path)
         self.out = root / 'packets'
 
@@ -37,6 +38,7 @@ class ParagraphPacketsTest(unittest.TestCase):
         write = packets.build_write(self.plan, 'abstract').read_text()
         self.assertIn('EXEMPLAR: Deaths nearly quadrupled between 1999 and 2010.', write)
         self.assertIn('FACT F2: The design compares prefectures by stop loss.', write)
+        self.assertIn('ANSWER F1: Surrenders rose', write)
         (self.out / 'abstract-text.txt').write_text('Surrenders rose by a quarter between 2016 and 2025.\n')
         self.assertIn('1 sentences written for 2 planned', packets.ingest(self.plan, 'abstract')[0])
         (self.out / 'abstract-text.txt').write_text(
@@ -46,10 +48,18 @@ class ParagraphPacketsTest(unittest.TestCase):
         self.assertEqual([row['unit'] for row in exemplar_pages.read_rows(record)], ['paragraph', 'sentence', 'sentence'])
         review = packets.build_review(self.plan, 'abstract').read_text()
         self.assertIn('DRAFT     I compare prefectures by their loss of stops.', review)
-        (self.out / 'abstract-review.txt').write_text('abstract s2: the exemplar names the design first\n')
-        self.assertTrue(packets.accept(self.plan, 'abstract'))
-        self.assertIn('the exemplar names the design first', packets.build_write(self.plan, 'abstract').read_text())
+        self.assertIn('FACT      The design compares prefectures by stop loss.', review)
+        self.assertIn('ANSWER    Surrenders rose', review)
+        self.assertIn('never ask for a hedge', review)
         (self.out / 'abstract-review.txt').write_text('ok\n')
+        self.assertIn('abstract s1: no verdict line', packets.accept(self.plan, 'abstract'))
+        (self.out / 'abstract-review.txt').write_text(
+            'abstract s1 verdict: same\nabstract s2 verdict: the exemplar names the design first\n')
+        self.assertTrue(packets.accept(self.plan, 'abstract'))
+        rewrite = packets.build_write(self.plan, 'abstract').read_text()
+        self.assertIn('the exemplar names the design first', rewrite)
+        self.assertIn('I compare prefectures by their loss of stops.', rewrite)
+        (self.out / 'abstract-review.txt').write_text('abstract s1 verdict: same\nabstract s2 verdict: same.\n')
         self.assertEqual(packets.accept(self.plan, 'abstract'), [])
         exemplar_pages.log(record, 'read', 'a.txt', 'pages 1-1')
         exemplar_pages.log(record, 'read', 'b.txt', 'pages 1-1')

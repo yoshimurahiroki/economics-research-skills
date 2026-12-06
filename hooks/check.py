@@ -1557,7 +1557,8 @@ def finish_evidence_problems(found, text):
         problems.append(f'{SECTIONS[0]}: cite the sources used')
     model = found.get(SECTIONS[2], [])
     knowledge = label_value(model, 'Knowledge units')
-    cited = set(re.findall(r'\[knowledge:\s*([^\]\s]+)\s*\]', text))
+    # The template's tag legend writes [knowledge: ID]; that placeholder cites no unit.
+    cited = set(re.findall(r'\[knowledge:\s*([^\]\s]+)\s*\]', text)) - {'ID'}
     # Knowledge IDs keep their dots (models-causal.marginal-effects); a dot inside an ID joins it.
     recorded = set(re.findall(r'[A-Za-z0-9][A-Za-z0-9_-]*(?:\.[A-Za-z0-9][A-Za-z0-9_-]*)*', knowledge))
     if missing := sorted(cited - recorded):
@@ -2471,7 +2472,7 @@ def draft_quantity(row, *, signed=False):
     if not DRAFT_QUANTITY.fullmatch(value):
         raise ValueError(f'Give {label} a numeric quantity.')
     if (signed or 'comparison' in row or row.get('kind') in ('difference', 'change', 'effect')) and value[0] not in '+−-':
-        raise ValueError(f'Give {label} an explicitly signed quantity.')
+        raise ValueError(f'Give {label} an explicitly signed quantity, such as +0 for no change or −25 for a fall.')
     comparison_quantities(row, value, unit)
     return label, value, unit
 
@@ -2570,6 +2571,11 @@ def referee_body(draft):
                         f'Editorial decision — {decision}', implication))
 
 
+BRIEF_HEADINGS = ('## Page 1 | Decision', '## Page 2 | Implementation')
+BRIEF_HEADINGS_JA = ('## 1. 結論', '## 2. 対応')
+BRIEF_MARK = re.compile(r'^## (?:Page [12] \||[12]\. (?:結論|対応)$)', re.M)
+
+
 def brief_body(draft):
     decision, = draft_fields(draft, 'decision')
     results = '\n'.join(result_blocks(draft, signed=True, bullets=True))
@@ -2580,8 +2586,10 @@ def brief_body(draft):
     implementation = draft.get('implementation')
     if not isinstance(implementation, str) or not implementation.strip():
         raise ValueError('Supply implementation as nonempty Markdown text.')
-    return '\n\n'.join(part for part in ('## Page 1 | Decision', decision, results, reason.strip(), '---',
-                                         '## Page 2 | Implementation', implementation.strip()) if part)
+    # A Japanese brief takes the headings of Japanese policy memos (1. 結論, 2. 対応).
+    first, second = (BRIEF_HEADINGS_JA if re.search(r'[\u3040-\u30ff\u3400-\u9fff]', decision) else BRIEF_HEADINGS)
+    return '\n\n'.join(part for part in (first, decision, results, reason.strip(), '---',
+                                         second, implementation.strip()) if part)
 
 
 def decision_reply_body(draft):
@@ -2808,10 +2816,13 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
     if any(report.get('deletion') for report in reports):
         save_state(session, state)
     if max_words is not None:
-        words = sum(any(char.isalnum() for char in token) for token in body.split())
+        # Japanese runs no spaces between words: each kana or kanji counts as one, as a Japanese length limit does.
+        cjk = re.compile(r'[\u3040-\u30ff\u3400-\u9fff]')
+        words = sum(any(char.isalnum() for char in cjk.sub('', token)) for token in body.split()) + len(cjk.findall(body))
         if words > max_words:
-            raise ValueError(f'The brief has {words} words. Shorten it to {max_words} words or fewer.')
-    if claim_path is None and state.get('prompt') and genre == 'freeform' and not explicit and not re.search(r'ers-structure|^## Page [12] \|', body, re.M):
+            raise ValueError(f'The brief has {words} words (a Japanese character counts as one). '
+                             f'Shorten it to {max_words} words or fewer.')
+    if claim_path is None and state.get('prompt') and genre == 'freeform' and not explicit and not ('ers-structure' in body or BRIEF_MARK.search(body)):
         slop = conduct.load_component('slop')
         reports[0]['flagged'].extend(slop.reply_structure(body, state['prompt']))
     passages = marked_passages(reports)
@@ -3441,7 +3452,7 @@ if __name__ == '__main__':
         if name in render_draft:
             child.add_argument('draft', type=Path)
         if name == 'publish-brief':
-            child.add_argument('--max-words', type=int)
+            child.add_argument('--max-words', type=int, help='length limit in words; a Japanese character counts as one')
         child.add_argument('--session', required=True)
         if name != 'bind-worksheet':
             child.add_argument('--inspect', action='store_true')

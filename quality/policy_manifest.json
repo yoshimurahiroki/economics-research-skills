@@ -459,7 +459,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "7cc9dd3030d8dd0751da4bf6a7f10e5a99c7af81fba6b77bd02921cfef528f45"
+      "sha256": "e19cad3b2102eb53c4ab7da656c5ef50920949f237195a69fe7a7ffadf3ad826"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",
@@ -1163,7 +1163,7 @@
     },
     "resource:slop-tool": {
       "path": "harness/slop.py",
-      "sha256": "9afda222058510fede5d66e7a40290106b515beca1c4ff28c39bccb4d2bdf2f9"
+      "sha256": "fe2025380a93e5f36eb675ee9f1a0cfa4f1343b00e054ddbfccc2431de405774"
     },
     "resource:source-discovery": {
       "path": "skills/econ-literature/references/source-discovery.md",

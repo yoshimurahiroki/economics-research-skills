@@ -328,7 +328,8 @@ def english_tagger():
     try:
         return nltk.PerceptronTagger()
     except LookupError as exc:
-        raise LookupError(f'{exc}\nRun make lexicon-deps from the repository root to install the English POS model.') from exc
+        raise LookupError(f'{exc}\nSet NLTK_DATA to the folder that holds the English POS model (a project may keep it '
+                          'in .cache/nltk_data), or run make lexicon-deps from the repository root to install it.') from exc
 
 
 def english_lemma(word, tag):
@@ -1708,7 +1709,7 @@ def bullet_has_claim(text, *, allow_measure=True):
 def bullet_rhythm(source, *, exempt=None):
     """Check Japanese prose lists and compare the final form of their items."""
     found = []
-    policy_brief = source.startswith('## Page 1 | Decision\n')
+    policy_brief = source.startswith(('## Page 1 | Decision\n', '## 1. 結論\n'))
     for lead, items in bullet_lists(source):
         if not any(lang_of(text) == 'ja' for _, text in items) or (exempt and exempt(items[0][0])):
             continue

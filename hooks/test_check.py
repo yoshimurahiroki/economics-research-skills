@@ -863,6 +863,17 @@ class FinishTests(unittest.TestCase):
                 self.assertIn('publish-referee', result['repair_command'])
                 self.assertEqual(self.pair(), saved)
 
+    def test_japanese_brief_takes_japanese_page_headings(self):
+        body = check.brief_body({
+            'decision': '週末の便を最も混む路線に回す。',
+            'results': [{'label': '週末の運行便数', 'quantity': '+800', 'unit': '便'}],
+            'reason': '増便は現行の時刻表より1便あたりの費用を下げる。',
+            'implementation': '混む時間帯にバスを足す。'})
+        self.assertTrue(body.startswith('## 1. 結論\n\n週末の便を'))
+        self.assertIn('---\n\n## 2. 対応\n\n混む時間帯', body)
+        self.assertTrue(check.BRIEF_MARK.search(body))
+        self.assertTrue(check.BRIEF_MARK.search('## Page 2 | Implementation'))
+
     def test_publish_brief_returns_both_pages_and_the_decisive_results(self):
         draft = self.root / 'work/topic-draft.json'
         data = {

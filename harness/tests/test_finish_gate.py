@@ -26,6 +26,13 @@ class FinishEvidence(unittest.TestCase):
     def test_dotted_knowledge_id_recorded_whole_passes(self):
         self.assertEqual(self.problems(worksheet(f'[knowledge: {DOTTED}]')), [])
 
+    def test_template_tag_legend_cites_no_unit(self):
+        # bind-worksheet --create copies runtime/WORKSHEET.md, whose tag legend writes [knowledge: ID].
+        legend = 'Use compact entries and source tags: [user], [knowledge: ID], [data: path].\n'
+        self.assertEqual(self.problems(legend + worksheet(f'[knowledge: {DOTTED}]')), [])
+        template = (ROOT / 'runtime/WORKSHEET.md').read_text(encoding='utf-8')
+        self.assertEqual(self.problems(template + worksheet(f'[knowledge: {DOTTED}]')), [])
+
     def test_unrecorded_or_suffix_differing_id_is_returned_whole(self):
         for recorded in ('[knowledge: models-causal.other-unit]', f'[knowledge: {DOTTED}-x]'):
             with self.subTest(recorded=recorded):

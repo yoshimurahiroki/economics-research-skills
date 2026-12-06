@@ -459,7 +459,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "256f6849e58a00da95c6d47d4649af6a0728c0c0fb2403c74d0220102f349eb2"
+      "sha256": "d0550dda3fddaa31e640039b9826f3cfdab8d5ae054983a6c437793d59ad8b2e"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",

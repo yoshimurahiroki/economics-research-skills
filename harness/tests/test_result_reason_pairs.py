@@ -173,6 +173,7 @@ class ResultReasonPairs(unittest.TestCase):
 
                 for field, value, error in [
                     ('quantity', '800', 'explicitly signed quantity'),
+                    ('quantity', '±0', 'such as +0, −25'),
                     ('quantity', '+801', 'quantity disagrees'),
                     ('result_id', 'R-99', 'select a result recorded'),
                     ('period', '2026', 'disagrees with section 6: period'),

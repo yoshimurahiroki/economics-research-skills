@@ -13,7 +13,8 @@ rollouts (~/.codex/sessions/.../rollout-*.jsonl) and counts each tool result onc
 Counts: ERS commands (script and subcommand, for scripts the ERS tree holds), gate codes (one per code
 per tool result), argument errors, tracebacks, outputs the host cut or saved for being too large, whole
 reads of ERS documents, missing commands and missing files. Tracebacks and oversized outputs of calls
-that neither ran an ERS command nor read an ERS document are counted apart (*_outside_ers).
+that neither ran an ERS command nor read an ERS document are counted apart (*_outside_ers), and so is a
+traceback whose frames lie outside the ERS source files (an inline script in the same call).
 """
 from __future__ import annotations
 
@@ -28,7 +29,9 @@ ERS_ROOT = Path(__file__).resolve().parents[1]
 ERS_COMMAND = re.compile(r'(?<![\w.-])((?:harness|hooks|scripts|skills/[\w-]+/scripts)/[\w-]+\.py)(?:\s+([a-z][\w-]*))?')
 GATE_CODE = re.compile(r'"code":\s*"([A-Z][A-Z_]+)"')
 USAGE_ERROR = re.compile(r'usage: (\S+)[^\n]*\n(?:[^\n]*\n){0,6}?[^\n]*?: error: ([^\n]+)')
-EXCEPTION = re.compile(r'^(\w+(?:Error|Exception)\b[^\n]*)', re.M)
+EXCEPTION = re.compile(r'^(?:\w+\.)*(\w+(?:Error|Exception)\b[^\n]*)', re.M)
+FRAME = re.compile(r'File "([^"]+)", line \d+')
+SOURCE_AREAS = ('hooks', 'harness', 'skills', 'scripts')
 OVERSIZED = re.compile(r'Output too large|output truncated|\[\.\.\. *\d+ (?:lines|chars|bytes) truncated', re.I)
 NOT_FOUND = re.compile(r"[^\n]*(?:command not found|No such file or directory|can't open file)[^\n]*")
 ERS_DOCUMENT = re.compile(r'(?:^|/)(?:AGENTS\.md|runtime/[\w-]+\.md|skills/[\w-]+/(?:SKILL\.md|references/[\w/.-]+\.md)|docs/ai/[\w-]+\.md)$')
@@ -101,6 +104,16 @@ def first_prompt(lines) -> str:
     return ''
 
 
+def ers_frame(path: str) -> bool:
+    """A traceback frame in an ERS source file (any copy of the tree), as opposed to an inline script,
+    the trial's own file or the Python environment."""
+    parts = Path(path).parts
+    if path.startswith('<') or '.pixi' in parts or 'site-packages' in parts:
+        return False
+    return any(part in SOURCE_AREAS and (ERS_ROOT / Path(*parts[index:])).is_file()
+               for index, part in enumerate(parts))
+
+
 def summarize(path: Path) -> dict:
     lines = []
     for raw in path.read_text(encoding='utf-8', errors='replace').splitlines():
@@ -133,7 +146,10 @@ def summarize(path: Path) -> dict:
             count('usage_errors', f'{program}: {message[:160]}', short)
         if 'Traceback (most recent call last)' in result:
             raised = EXCEPTION.findall(result)
-            count('tracebacks' + outside, (raised[-1] if raised else 'Traceback')[:160], short)
+            # The frames say whose code raised: a call that ran an ERS command can also run its own script.
+            frames = FRAME.findall(result)
+            where = outside if not frames or outside else ('' if any(map(ers_frame, frames)) else '_outside_ers')
+            count('tracebacks' + where, (raised[-1] if raised else 'Traceback')[:160], short)
         if OVERSIZED.search(result):
             count('oversized_outputs' + outside, short.split(';')[0][:120], short)
         for target in reads:

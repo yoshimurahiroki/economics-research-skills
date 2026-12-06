@@ -2484,7 +2484,8 @@ def comparison_quantities(row, quantity, unit):
 def draft_quantity(row, *, signed=False):
     label, value, unit = draft_fields(row, 'label', 'quantity', 'unit')
     if not DRAFT_QUANTITY.fullmatch(value):
-        raise ValueError(f'Give {label} a numeric quantity.')
+        raise ValueError(f'Give {label} a numeric quantity, such as +0, −25 or −2.4 to −3.8; a word, ± or % '
+                         'goes in label or unit.')
     if (signed or 'comparison' in row or row.get('kind') in ('difference', 'change', 'effect')) and value[0] not in '+−-':
         raise ValueError(f'Give {label} an explicitly signed quantity, such as +0 for no change or −25 for a fall.')
     comparison_quantities(row, value, unit)

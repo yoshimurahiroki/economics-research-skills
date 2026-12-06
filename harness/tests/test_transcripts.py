@@ -67,6 +67,24 @@ class TranscriptTest(unittest.TestCase):
         self.assertEqual(summary['ers_commands'], {'harness/delegate.py gate': 1})
         self.assertEqual(summary['tracebacks'], {"KeyError: 'S1'": 1})
 
+    def test_traceback_frames_decide_whose_code_raised(self):
+        inline = 'Traceback (most recent call last):\n  File "<stdin>", line 5, in rep\nAssertionError: x'
+        stdlib = ('Traceback (most recent call last):\n  File "<string>", line 3, in <module>\n'
+                  '  File "/w/ers/.pixi/envs/default/lib/python3.12/json/decoder.py", line 341, in decode\n'
+                  'json.decoder.JSONDecodeError: Extra data')
+        ers = ('Traceback (most recent call last):\n  File "/home/u/ers-copy/harness/exemplar_pages.py", line 9, in span\n'
+               "ValueError: unknown part 'x'")
+        lines = [{'type': 'user', 'message': {'content': [{'type': 'text', 'text': 'Run.'}]}},
+                 {'type': 'assistant', 'message': {'content': [
+                     {'type': 'tool_use', 'id': f'u{n}', 'name': 'Bash',
+                      'input': {'command': 'python3 hooks/check.py finish work/a.md; python3 - <<EOF'}} for n in range(3)]}},
+                 {'type': 'user', 'message': {'content': [
+                     {'type': 'tool_result', 'tool_use_id': f'u{n}', 'content': text}
+                     for n, text in enumerate((inline, stdlib, ers))]}}]
+        summary = transcripts.summarize(write(lines))
+        self.assertEqual(summary['tracebacks_outside_ers'], {'AssertionError: x': 1, 'JSONDecodeError: Extra data': 1})
+        self.assertEqual(summary['tracebacks'], {"ValueError: unknown part 'x'": 1})
+
     def test_render_lists_examples(self):
         text = transcripts.render(transcripts.summarize(write(CLAUDE)), 1)
         self.assertIn('gate_codes (1):', text)

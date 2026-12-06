@@ -1374,6 +1374,30 @@ class FinishTests(unittest.TestCase):
         # an edit made before the task started is the user's own and waits for the next finish
         self.assertEqual(check.artifact_problem(self.path, {'start': time.time() + 3600}), None)
 
+    def test_clean_deliverables_present_at_finish_pass_stop(self):
+        self.event('UserPromptSubmit', prompt='question clean')
+        text = 'The price rose by 3 units.\n'
+        (self.root / 'work/clean.md').write_text(text)
+        (self.root / 'work/calc.py').write_text('print(3)\n')
+        self.path.write_text(self.path.read_text().replace('## 7. Expression\n',
+                             '## 7. Expression\nDeliverable and its path: `work/clean.md`, `work/calc.py`\n'))
+        self.imitate(('clean.md', text))
+        finished = check.finish(self.path, 'The price rose by 3 units.', 's')
+        self.assertEqual(finished['status'], 'finished')
+        record = json.loads(check.answer_paths(self.path)[1].read_text())
+        self.assertEqual(list(record['artifacts']), [str((self.root / 'work/clean.md').resolve())])
+        self.assertEqual(Path(record['artifact_root']), self.root.resolve())
+        self.assertIsNone(check.artifact_problem(self.path, check.load_state('s')))
+        body = check.answer_paths(self.path)[0].read_text()
+        first = self.event('Stop', last_assistant_message=body)
+        self.assertEqual(first['code'], 'OUTLET_INCOMPLETE')  # the gate after the deliverable check
+        sheet = Path(json.loads(first['reason'])['lists'][0]['list'])
+        sheet.write_text(sheet.read_text(encoding='utf-8').replace('- 節番号: ', '- 該当なし'), encoding='utf-8')
+        self.assertEqual(self.event('Stop', last_assistant_message=body), {})
+        # code is no prose deliverable for finish, so a later change to it leaves Stop as it was
+        (self.root / 'work/calc.py').write_text('print(4)\n')
+        self.assertIsNone(check.artifact_problem(self.path, {'start': 0.0}))
+
     def test_deliverable_written_after_finish_is_stale(self):
         report = self.root / 'work/late.md'
         self.path.write_text(self.path.read_text().replace('## 7. Expression\n',

@@ -2809,6 +2809,7 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
     finish_analysis_contract(root, worksheet, session)
     original_body = body
     originals = finish_artifacts(worksheet, root, answer, edit_target)
+    artifact_root = root  # the folder the deliverable paths resolved from; a revision review reassigns root below
     if missing := referee_problems(worksheet_text, worksheet, [body, *originals.values()]):
         raise FinishError(repair('REQUIRED_FIELDS', worksheet, session, missing))
     structures, structure_details = finish_structures(body, answer, receipt, originals, worksheet, session, state)
@@ -2916,7 +2917,7 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
         record['structures'] = structures
     # The deliverables finish checked; one written or changed after finish has not passed its checks.
     record['artifacts'] = {str(path): sha(text) for path, text in staged_artifacts.items()}
-    record['artifact_root'] = str(root)
+    record['artifact_root'] = str(artifact_root)
     if edit_target:
         record.setdefault('structures', []).append({'path': str(edit_target), 'body_sha256': sha(body)})
     closing = worksheet_text

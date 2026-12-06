@@ -2263,35 +2263,86 @@ class FinishError(ValueError):
 # A Markdown table (a row above its rule), an image, or a TeX table, tabular, figure or included graphic.
 EXHIBIT = re.compile(r'^[ \t]*\|.*\|[ \t]*\n[ \t]*\|?[ \t]*:?-{3,}|!\[[^\]]*\]\([^)]+\)'
                      r'|\\begin\{(?:table|tabular|figure)\*?\}|\\includegraphics', re.M)
-# A width such as {0.91\linewidth}, a layout or font setting, an exponent, the base of a rate (per 1,000, 1,000人あたり)
-# and the number of a label (Section 5.2, version 2.0, 表3.1) are no quantity.
-NO_QUANTITY_AFTER = re.compile(r'\s*\\(?:line|text|column|paper)(?:width|height)\b|\s*(?:あたり|当たり)')
+# A width such as {0.91\linewidth}, a layout, float or font setting, an exponent, the level of an interval
+# (95 percent confidence), the base of a rate (per 1,000, 1,000人あたり), a legal section (§1306.04) and the
+# number of a label (Section 5.2, version 2.0, 表3.1) are no quantity.
+NO_QUANTITY_AFTER = re.compile(
+    r'\s*\\(?:line|text|column|paper)(?:width|height)\b|\s*(?:あたり|当たり)'
+    r'|\s*(?:(?:simultaneous|pointwise|uniform|joint)\s+)?(?:confidence\b|credible\b|intervals?\b|bands?\b)'
+    r'|\s*(?:信頼|信用)区間')
 NO_QUANTITY_BEFORE = re.compile(
     r'(?:\b(?:Sections?|Tables?|Figures?|Appendix|Chapter|Equation|Eq\.|Panel|Column|Model|[Vv]ersion|[Rr]elease|per)'
-    r'|第|表|図|節)[ \t~]*$'
+    r'|第|表|図|節|§)[ \t~]*$'
     r'|\\(?:arraystretch|baselinestretch|scalebox|resizebox|raisebox|setstretch|linespread|fontsize|vspace|hspace'
-    r'|addlinespace|setlength|addtolength|rule|kern|hskip|vskip)\*?\}?(?:\{[^{}\n]*\})*\s*[{\[]\s*$'
+    r'|addlinespace|setlength|addtolength|rule|kern|hskip|vskip|topfraction|bottomfraction|textfraction'
+    r'|floatpagefraction|dbltopfraction|dblfloatpagefraction)\*?\}?(?:\{[^{}\n]*\})*\s*[{\[]\s*$'
     r'|[\^_]\{?\s*$')
+TEX_INPUT = re.compile(r'\\(?:input|include|subfile)\{([^}]+)\}')
+SCALAR_SUFFIXES = {'.md', '.tex', '.qmd'}
 
 
-def scalar_problems(path, text):
+def exhibit_file(path, text):
+    """A file that holds tables or figures and TeX settings around them, as paper_table.py and research_artifacts.py
+    table write them from saved results; the prose that reads it carries the projected quantities."""
+    body = re.sub(r'(?<!\\)%.*', '', text)
+    if Path(path).suffix.lower() == '.tex':
+        rest, found = re.subn(r'\\begin\{(table|figure|tabular|longtable|sidewaystable|sidewaysfigure)\*?\}.*?'
+                              r'\\end\{\1\*?\}', '', body, flags=re.S)
+        while found and (shorter := re.sub(r'\{[^{}]*\}|\[[^\[\]]*\]', '', rest)) != rest:
+            rest = shorter
+        return bool(found) and not re.search(r'[A-Za-z]{2,}|\d', re.sub(r'\\[A-Za-z@]+\*?', '', rest))
+    # paper_table.py writes a bold caption, the table rows and a bold Notes line.
+    rows = [line.strip() for line in body.splitlines() if line.strip()]
+    return any(row.startswith('|') for row in rows) and all(
+        re.match(r'\||!\[|\*\*|(?:Table|Figure|Notes?)\b|: ', row) for row in rows)
+
+
+def tex_inputs(path, text, depth=3, seen=None):
+    r"""The files a TeX deliverable reads with \input, \include or \subfile, from its folder or the two above."""
+    found, seen = {}, set() if seen is None else seen
+    if Path(path).suffix.lower() != '.tex' or depth == 0:
+        return found
+    for name in TEX_INPUT.findall(re.sub(r'(?<!\\)%.*', '', text)):
+        for folder in [Path(path).parent, *Path(path).parent.parents][:3]:
+            child = folder / name
+            child = child if child.suffix else child.with_suffix('.tex')
+            if child.is_file():
+                break
+        else:
+            continue
+        if (child := child.resolve()) in seen:
+            continue
+        seen.add(child)
+        try:
+            found[child] = child.read_text(encoding='utf-8')
+        except (OSError, UnicodeDecodeError):
+            continue
+        found.update(tex_inputs(child, found[child], depth - 1, seen))
+    return found
+
+
+def scalar_problems(path, text, exhibit=None):
     """A deliverable with a table or figure states its quantities by scalar projection: each number with a unit
-    other than a year, and each decimal or signed number, lies in a span of PATH.scalar-trace.json. A TeX or
-    Markdown option value (width=0.8, paperwidth=960bp), the settings and labels NO_QUANTITY_* name and the dash of a
-    range are no quantity."""
-    if Path(path).suffix.lower() not in {'.md', '.tex', '.qmd'} or not EXHIBIT.search(text):
+    other than a year, and each decimal or signed number, lies in a span of PATH.scalar-trace.json. EXHIBIT says
+    whether the deliverable the file belongs to carries one (default: the file itself). A TeX or Markdown option
+    value (width=0.8, paperwidth=960bp), the settings and labels NO_QUANTITY_* name, the dash of a range and a
+    year are no quantity, and an exhibit file written by the table and figure tools is read as is."""
+    if Path(path).suffix.lower() not in SCALAR_SUFFIXES or exhibit_file(path, text):
+        return []
+    if not (EXHIBIT.search(text) if exhibit is None else exhibit):
         return []
     revision_modules()  # puts harness/ on the import path
     import research_artifacts
     def stated_quantity(q):
         before, after = text[max(0, q['raw_start'] - 200):q['raw_start']], text[q['raw_end']:q['raw_end'] + 16]
         if (q['kind'] != 'number' or not re.search(r'\d', q['raw']) or q['raw'].startswith('=')
-                or NO_QUANTITY_AFTER.match(after) or NO_QUANTITY_BEFORE.search(before)):
+                or NO_QUANTITY_AFTER.match(after) or NO_QUANTITY_BEFORE.search(before)
+                or re.fullmatch(r'(?:19|20)\d\d', q['raw'])):
             return False
         if q['unit_status'] == 'known':
             return q['unit'] != 'year'
-        # The second end of a range (2010--19, 65-74) and a difference ((x)-1) carry a dash, no sign.
-        signed = re.match(r'[+\-−–]', q['raw']) and not re.search(r'[\d\-–)\]]$', before)
+        # The second end of a range (2010--19, 65-74) and a difference ((x)-1, C - 10) carry a dash, no sign.
+        signed = re.match(r'[+\-−–]\d', q['raw']) and not re.search(r'[\d\-–)\]]$', before)
         return q['unit'] == 'unitless' and bool(signed or re.search(r'\.\d', q['raw']))
     stated = [q for q in research_artifacts.revision_quantities(text) if stated_quantity(q)]
     trace = Path(path).with_name(Path(path).name + '.scalar-trace.json')
@@ -2310,7 +2361,17 @@ def scalar_problems(path, text):
 
 
 def finish_scalars(artifacts, worksheet, session):
-    if missing := [problem for path, text in artifacts.items() for problem in scalar_problems(path, text)]:
+    """A TeX deliverable and the files it inputs form one deliverable: an exhibit in any of them puts all under the
+    scalar projection."""
+    files = {}
+    for path, text in artifacts.items():
+        if Path(path).suffix.lower() not in SCALAR_SUFFIXES:
+            continue
+        group = {Path(path): text, **tex_inputs(path, text)}
+        exhibit = any(EXHIBIT.search(member) for member in group.values())
+        for member, member_text in group.items():
+            files[member] = (member_text, files.get(member, ('', False))[1] or exhibit)
+    if missing := [problem for path, (text, exhibit) in files.items() for problem in scalar_problems(path, text, exhibit)]:
         raise FinishError(repair('SCALAR_PROJECTION', worksheet, session, missing))
 
 

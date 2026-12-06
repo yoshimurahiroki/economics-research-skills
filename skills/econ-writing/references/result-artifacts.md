@@ -154,7 +154,7 @@ python3 harness/research_artifacts.py scalars --root . \
   --trace work/TOPIC-quantities-trace.json
 ```
 
-A deliverable file that carries a table or figure is written this way: finish reads its trace beside it as `FILE.scalar-trace.json` and requires every number with a unit other than a year, and every decimal or signed number, to come from a `{{stat:ID}}` token.
+A deliverable file that carries a table or figure is written this way: finish reads its trace beside it as `FILE.scalar-trace.json` and requires every number with a unit other than a year, and every decimal or signed number, to come from a `{{stat:ID}}` token. A TeX file and the files it inputs form one deliverable, and a file of tables or figures written by `skills/econ-writing/templates/paper_table.py` or `harness/research_artifacts.py table` is read as is.
 
 Completion is the projected draft and its `ers-scalar-trace-v1` record: source identities and keys, formula inputs, computed values and units, display conversions, exact numerical and unit spans, template/specification/body hashes. The command reports paths, hashes and occurrence counts. Submit that complete projected draft to the existing finish transaction and output its complete saved body. Scripts consume the full quantity record; writing consumes selected projections and compact trace. Embedded `templates` map output paths to tokenized model bodies and use the same command with `--models`.
 

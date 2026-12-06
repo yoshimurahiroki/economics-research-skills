@@ -1434,6 +1434,21 @@ class FinishTests(unittest.TestCase):
         self.assertEqual(check.scalar_problems(self.root / 'work/layout.tex', layout), [])
         self.assertIn('1 of 1 quantities', check.scalar_problems(self.root / 'work/range.tex',
                                                                   layout + 'The interval runs 1--2.7.\n')[0])
+        # A split paper is one deliverable: the body that inputs a table file is gated, and the table file written
+        # by the table tools is read as is.
+        (self.root / 'work/paper').mkdir()
+        exhibit = self.root / 'work/paper/table.tex'
+        exhibit.write_text('\\begingroup\\renewcommand{\\thetable}{C\\arabic{table}}\n'
+                           '\\begin{table}\\begin{tabular}{lr}Teens & 2.4\\\\ \\end{tabular}\\end{table}\n\\endgroup\n')
+        self.assertEqual(check.scalar_problems(exhibit, exhibit.read_text()), [])
+        body = self.root / 'work/body.tex'
+        body.write_text('Employment falls by 2.4 percent; the 95 percent confidence interval, 21 C.F.R. §1306.04, '
+                        '$X = C - 10$, \\renewcommand{\\topfraction}{0.9} and 2021 add none.\n\\input{paper/table}\n')
+        self.assertEqual(check.scalar_problems(body, body.read_text()), [])
+        with self.assertRaises(check.FinishError) as split:
+            check.finish_scalars({body: body.read_text()}, self.path, 's')
+        self.assertIn('1 of 1 quantities', split.exception.result['missing_fields'][0])
+        self.assertIn('body.tex', split.exception.result['missing_fields'][0])
         # Projected from a saved result, the same memo passes; a number typed beside the projection does not.
         (self.root / 'work/est.json').write_text('{"att": 0.024}\n')
         spec = {'schema': 'ers-scalar-projection-v1',

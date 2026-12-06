@@ -55,7 +55,7 @@ POINTER = (
     'from the first message.\n'
     '4. Before drafting a text a person reads, read its exemplar documents through and write each part beside them '
     '(WRITING, Imitate exemplar documents): `harness/exemplar_pages.py read FILE --record work/<topic>/imitation.tsv` '
-    'prints an exemplar whole; `open PART FILE... --sentences --record ...` prints the counterpart units in the step '
+    'prints an exemplar whole (FILE, or the library ID `exemplars.py list` prints first); `open PART FILE... --sentences --record ...` prints the counterpart units in the step '
     'that writes a paragraph; build each sentence from them; `trace` adds each title, paragraph and sentence as it '
     'is written; `beside` reads every row before finish. Use WRITING section 5 to finish the selected genre.\n'
     '5. Name each delivered file (a paper, deck or report) on the section 7 line `Deliverable and its path`, so '

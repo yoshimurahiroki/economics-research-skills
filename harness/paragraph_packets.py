@@ -73,19 +73,19 @@ def folder(plan: dict) -> Path:
     return path
 
 
-def exemplar_files(plan: dict) -> list[Path]:
+def exemplar_files(plan: dict) -> list:
     record = Path(plan['record'])
     places = exemplar_pages.folders(record)
     found = []
     for name in plan['exemplars']:
-        file = next((place / name for place in places if (place / name).is_file()), None)
+        file = exemplar_pages.find(name, places)
         if file is None:
-            raise ValueError(f'{name} is no saved exemplar; save it beside the record, in exemplars/ or in data/literatures')
+            raise ValueError(exemplar_pages.NOT_FOUND.format(name=name))
         found.append(file)
     return found
 
 
-def printed_part(files: list[Path], part: str) -> tuple[str, set[str]]:
+def printed_part(files: list, part: str) -> tuple[str, set[str]]:
     """The part of each exemplar, one numbered sentence per line, and the labels printed."""
     out, labels = [], set()
     for file in files:

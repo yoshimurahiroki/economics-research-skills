@@ -4,7 +4,9 @@
 The writer reads each exemplar through and writes the draft section by section, paragraph by
 paragraph and sentence by sentence with the corresponding units of several exemplars open next to
 it (runtime/WRITING.md, Imitate exemplar documents). This script finds those units in the PDFs and
-hands over their text and pages; it measures nothing and summarizes nothing.
+hands over their text and pages; it measures nothing and summarizes nothing. A document of the exemplar
+library (skills/econ-writing/scripts/exemplars.py) needs no file: the library keeps its text page by page, and
+its ID, the first column `exemplars.py list` prints, names it wherever FILE or PDF stands below.
 
   exemplar_pages.py map PDF...                      where each part starts: abstract, introduction,
                                                     numbered sections, figure and table captions, conclusion
@@ -41,8 +43,8 @@ its exemplar units after its last change. Summaries, abstracts, search snippets 
 reading and leave no entry.
 
 REF names one exemplar unit as printed by `open --sentences`: "FILE PART ¶P" or "FILE PART ¶P.S", for example
-"akey.pdf introduction ¶3.2". FILE sits beside the record, in exemplars/ or in data/literatures; a .txt or .md
-exemplar has the single part "all".
+"akey.pdf introduction ¶3.2" or "a4f7b75cbfcd all ¶1.1". FILE sits beside the record, in exemplars/ or in
+data/literatures, or is a library ID; a .txt or .md exemplar has the single part "all".
 PART is abstract, introduction, conclusion, "figure N" (or 図N), "table N" (or 表N), "section WORDS" (the first
 numbered section whose heading contains WORDS), "page N" / "pages N-M" (a slide or a report page), or a heading
 as `map` prints it.
@@ -50,8 +52,13 @@ as `map` prints it.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import re
+import shutil
+import sqlite3
 import sys
+from contextlib import closing
+from functools import lru_cache
 from pathlib import Path
 
 # One row per section title, paragraph or sentence of the draft: the draft's own text, two or more exemplar
@@ -76,9 +83,11 @@ def caption(kind: str, number: str | None = None) -> re.Pattern:
     return re.compile(rf'^{word}\s*({label})(?:\s*[.:—–\-．：]|\s+(?=[\u3040-\u30ff\u3400-\u9fff])|\s*$)')
 
 
-def lines(pdf: Path) -> list[tuple[int, str]]:
+def lines(pdf) -> list[tuple[int, str]]:
     """Text lines with their page; a line holding only ABSTRACT_START marks the first line of the abstract
     paragraph when the journal prints it without a heading."""
+    if isinstance(pdf, LibraryDocument):
+        return library_lines(pdf)
     if pdf.suffix.lower() in ('.txt', '.md'):
         rows = []
         for block in re.split(r'\n\s*\n', pdf.read_text(encoding='utf-8')):
@@ -102,6 +111,92 @@ def lines(pdf: Path) -> list[tuple[int, str]]:
 
 
 ABSTRACT_START, ABSTRACT_END = '[abstract]', '[end of abstract]'
+
+
+class LibraryDocument:
+    """A document of the exemplar library, named by its ID: its text comes from the library's blocks (page and
+    reading order as extracted when it was added), or from its paragraphs for a document stored without blocks."""
+
+    def __init__(self, library: Path, doc: str, title: str, path: str):
+        self.library, self.name, self.title, self.path = library, doc, title, path
+        self.suffix = Path(title).suffix.lower()
+        self.stem = doc
+
+    def __eq__(self, other):
+        return isinstance(other, LibraryDocument) and (self.library, self.name) == (other.library, other.name)
+
+    def __hash__(self):
+        return hash((self.library, self.name))
+
+    def __str__(self):
+        return f'{self.name} ({self.title})'
+
+
+@lru_cache(maxsize=None)
+def exemplars_module():
+    script = Path(__file__).resolve().parents[1] / 'skills/econ-writing/scripts/exemplars.py'
+    spec = importlib.util.spec_from_file_location('ers_exemplars_library', script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def library_file() -> Path:
+    """The library `exemplars.py` uses: $ERS_EXEMPLARS or the user data directory."""
+    return exemplars_module().library_path()
+
+
+def library_connection(library: Path):
+    return closing(sqlite3.connect(f'{library.resolve().as_uri()}?mode=ro', uri=True))
+
+
+def library_document(name: str) -> LibraryDocument | None:
+    """The library document whose ID, name or recorded path is NAME, read only; None without a library."""
+    return stored_document(name, library_file()) if name else None
+
+
+@lru_cache(maxsize=None)
+def stored_document(name: str, library: Path) -> LibraryDocument | None:
+    if not library.is_file():
+        return None
+    with library_connection(library) as db:
+        row = db.execute('select id, name, path from docs where id = ? or name = ? or path = ? order by id = ? desc '
+                         'limit 1', (name, Path(name).name, name, name)).fetchone()
+    return LibraryDocument(library, *row) if row else None
+
+
+def library_lines(document: LibraryDocument) -> list[tuple[int, str]]:
+    """The rows `lines` gives for a PDF, from the library's text blocks; text inside figures stays out as the
+    library classed it. A document stored as paragraphs only gives each paragraph with its section heading."""
+    with library_connection(document.library) as db:
+        blocks = db.execute("select page, text from blocks where doc = ? and kind != 'figure' and trim(text) != '' "
+                            'order by page, seq', (document.name,)).fetchall()
+        units = [] if blocks else db.execute('select page, section, text from units where doc = ? order by seq',
+                                             (document.name,)).fetchall()
+    rows = []
+    if blocks:
+        pages: dict[int, list[str]] = {}
+        for page, text in blocks:
+            pages.setdefault(page, []).append(text)
+        for number, texts in pages.items():
+            start = abstract_block(texts) if number == min(pages) else None
+            for index, text in enumerate(texts):
+                rows.append((number, BREAK))
+                if index == start:
+                    rows.append((number, ABSTRACT_START))
+                rows.extend((number, line.strip()) for line in text.splitlines() if line.strip())
+                if index == start:
+                    rows.append((number, ABSTRACT_END))
+        return rows
+    section = ''
+    for page, heading, text in units:
+        page = page or 1
+        if heading and heading != section:
+            section = heading
+            rows += [(page, BREAK), (page, heading.strip())]
+        rows.append((page, BREAK))
+        rows.extend((page, line.strip()) for line in (text or '').splitlines() if line.strip())
+    return rows
 
 
 def abstract_block(blocks: list[str]) -> int | None:
@@ -375,9 +470,24 @@ def folders(path: Path) -> list[Path]:
     return [path.parent, path.parent / 'exemplars', *(parent / 'data/literatures' for parent in path.resolve().parents)]
 
 
-def unsaved(record: Path, file: Path) -> str:
+NOT_FOUND = ('{name} is no saved exemplar; save it beside the record, in exemplars/ or in data/literatures, or name a '
+             'library document by the ID `exemplars.py list` prints first')
+
+
+def find(name: str, places: list[Path]):
+    """The exemplar NAME: a file in one of PLACES, or else a document of the exemplar library."""
+    file = next((folder / name for folder in places if name and (folder / name).is_file()), None)
+    return file or library_document(name)
+
+
+def source(argument: Path):
+    """An exemplar named on the command line: a file, or else a library document; None when neither exists."""
+    return argument if argument.is_file() else library_document(str(argument))
+
+
+def unsaved(record: Path, file) -> str:
     """The note for an exemplar that `trace` and finish will not find from RECORD."""
-    if any((folder / file.name).is_file() for folder in folders(record)):
+    if isinstance(file, LibraryDocument) or any((folder / file.name).is_file() for folder in folders(record)):
         return ''
     return (f'note: {file.name} is outside the folders `trace` reads; copy it to {record.parent / "exemplars"}/ '
             'before tracing units from it')
@@ -392,9 +502,9 @@ def resolve(ref: str, places: list[Path], cache: dict | None = None) -> str:
     if not match:
         raise ValueError(f'{ref!r}: write FILE PART ¶P or FILE PART ¶P.S as `open --sentences` prints it')
     name, part, paragraph, sentence = match.groups()
-    file = next((folder / name for folder in places if (folder / name).is_file()), None)
+    file = find(name, places)
     if file is None:
-        raise ValueError(f'{name} is no saved exemplar; save it beside the record, in exemplars/ or in data/literatures')
+        raise ValueError(NOT_FOUND.format(name=name))
     cache = {} if cache is None else cache
     rows = cache.setdefault(file, lines(file))
     where = span(rows, part)
@@ -434,6 +544,7 @@ def log_path(record: Path) -> Path:
 
 
 def log(record: Path, kind: str, name: str = '', part: str = '', digest: str = '') -> None:
+    log_path(record).parent.mkdir(parents=True, exist_ok=True)
     with log_path(record).open('a', encoding='utf-8') as handle:
         handle.write('\t'.join((kind, name, part.strip().lower(), digest)) + '\n')
 
@@ -507,13 +618,12 @@ def record_problems(path: Path) -> list[str]:
         files = []
         for ref in refs:
             name = ref.split()[0] if ref.split() else ''
-            file = next((folder / name for folder in places if name and (folder / name).is_file()), None)
+            file = find(name, places)
             if file is None:
-                found.append(f'{where}: {name or ref} is no saved exemplar; save it beside the record, in exemplars/ '
-                             'or in data/literatures')
+                found.append(f'{where}: ' + NOT_FOUND.format(name=name or ref))
             else:
                 files.append(file)
-                named[name] = file
+                named[file.name] = file
         pieces = [piece for piece in row['exemplar_text'].split('‖') if key(piece)]
         if files and len(files) == len(refs) and (len(pieces) < len(refs) or any(
                 not copied(piece, files, cache) for piece in pieces)):
@@ -530,7 +640,11 @@ def trace(path: Path, unit: str, location: str, draft: str, refs: list[str], tak
     opened = {(name, part) for kind, name, part, _ in logged(path) if kind == 'open'}
     for ref in refs:
         match = REF.match(ref.strip())
-        if match and (match[1], match[2].strip().lower()) not in opened:
+        named = find(match[1], places) if match else None
+        if match and named is None:
+            found.append(f'{ref}: ' + NOT_FOUND.format(name=match[1]))
+            continue
+        if match and (named.name, match[2].strip().lower()) not in opened:
             found.append(f'{ref}: print {match[2]} of {match[1]} with `exemplar_pages.py open "{match[2]}" {match[1]} '
                          f'--sentences --record {path}` and write the unit from its sentences')
             continue
@@ -569,10 +683,21 @@ def part_map(pdf: Path) -> list[str]:
     return found
 
 
-def render(pdf: Path, pages: list[int], folder: Path) -> list[Path]:
-    import pymupdf
+def render(pdf, pages: list[int], folder: Path) -> list[Path]:
+    """PNG files of PAGES; a library document gives the page images the library saved (slides), or its file's
+    pages when the file is still where the library recorded it."""
     folder.mkdir(parents=True, exist_ok=True)
     written = []
+    if isinstance(pdf, LibraryDocument):
+        with library_connection(pdf.library) as db:
+            images = dict(db.execute('select page, image from layouts where doc = ?', (pdf.name,)).fetchall())
+        if not images and pdf.path and Path(pdf.path).is_file():
+            return render(Path(pdf.path), pages, folder)
+        for page in pages:
+            if images.get(page) and Path(images[page]).is_file():
+                written.append(Path(shutil.copyfile(images[page], folder / f'{pdf.stem}-p{page}.png')))
+        return written
+    import pymupdf
     with pymupdf.open(pdf) as document:
         for page in pages:
             path = folder / f'{pdf.stem[:60]}-p{page}.png'
@@ -643,13 +768,21 @@ def main(argv: list[str] | None = None) -> int:
                 print(f'EXEMPLAR  [{ref.strip()}] {text.strip()}')
             log(args.path, 'beside', digest=digest(row))
         return 0
+    if args.command in ('read', 'open', 'map'):
+        missing = [str(pdf) for pdf in args.pdfs if source(pdf) is None]
+        if missing:
+            print('\n'.join(f'{name}: no such file and no library document of that ID, name or path; '
+                             '`exemplars.py list` prints the IDs' for name in missing))
+            return 2
+        args.pdfs = [source(pdf) for pdf in args.pdfs]
     if args.command == 'read':
         for pdf in args.pdfs:
             rows = lines(pdf)
             pages = sorted({page for page, _ in rows})
             first, last = (map(int, args.pages.split('-')) if args.pages else (pages[0], pages[-1]))
             selected = [(page, text) for page, text in rows if first <= page <= last]
-            print(f'===== {pdf.name} pp. {first}–{last} of {pages[-1]}')
+            print(f'===== {pdf} pp. {first}–{last} of {pages[-1]}' if isinstance(pdf, LibraryDocument) else
+                  f'===== {pdf.name} pp. {first}–{last} of {pages[-1]}')
             for number, (page, text) in enumerate(paragraphs(selected), 1):
                 print(f'(p. {page}) {text}')
             log(args.record, 'read', pdf.name, f'pages {first}-{last}')
@@ -674,7 +807,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if found else 0
     status = 0
     for pdf in args.pdfs:
-        print(f'===== {pdf.name}')
+        print(f'===== {pdf if isinstance(pdf, LibraryDocument) else pdf.name}')
         if args.command == 'map':
             print('\n'.join(part_map(pdf)))
             continue
@@ -705,7 +838,11 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print('\n'.join(text for _, text in selected if text != BREAK))
         if args.render:
-            print('\n'.join(str(path) for path in render(pdf, pages, args.render)))
+            written = render(pdf, pages, args.render)
+            print('\n'.join(str(path) for path in written))
+            if len(written) < len(pages):
+                print(f'{pdf.name}: no page image of {len(pages) - len(written)} of these pages; the library keeps '
+                      'page images of slides only, and the file it was added from is gone')
     return status
 
 

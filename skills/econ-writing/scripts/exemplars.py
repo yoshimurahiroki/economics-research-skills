@@ -1012,24 +1012,15 @@ def cmd_add(args, db):
 
 
 def cmd_list(args, db):
-    # A whole-document read (exemplar_pages.py read) needs the file; the units stay searchable after it is gone.
-    rows = [(*row[:5], bool(row[5]) and Path(row[5]).is_file(), row[5])
-            for row in db.execute('select id, lang, kind, units, name, path from docs order by lang, kind, name')]
     if args.summary:
-        groups = {}
-        for _, lang, kind, units, _, present, _ in rows:
-            count, total, files = groups.get((lang, kind), (0, 0, 0))
-            groups[(lang, kind)] = (count + 1, total + (units or 0), files + present)
-        for (lang, kind), (count, units, files) in sorted(groups.items()):
-            print(f'{lang} {kind}: {count} documents, {units} units, {files} files on disk')
-        print(f'Total: {len(rows)} documents, {sum(g[1] for g in groups.values())} units, '
-              f'{sum(row[5] for row in rows)} files on disk')
+        rows = db.execute('select lang, kind, count(*), coalesce(sum(units),0) '
+                          'from docs group by lang, kind order by lang, kind').fetchall()
+        for lang, kind, count, units in rows:
+            print(f'{lang} {kind}: {count} documents, {units} units')
+        print(f'Total: {sum(row[2] for row in rows)} documents, {sum(row[3] for row in rows)} units')
         return
-    for doc, lang, kind, units, name, present, path in rows:
-        if args.available and not present:
-            continue
-        print('{}  {} {:5} {:4} units  {}{}'.format(doc, lang, kind, units, name,
-                                                    '' if present else f'  [file missing: {path}]'))
+    for row in db.execute('select id, lang, kind, units, name from docs order by lang, kind, name'):
+        print('{}  {} {:5} {:4} units  {}'.format(*row))
 
 
 def cmd_remove(args, db):
@@ -1386,8 +1377,6 @@ def main(argv=None):
     add.add_argument('--ocr-language', help='OCR textless pages with Tesseract language data, e.g. jpn+eng')
     listing = sub.add_parser('list')
     listing.add_argument('--summary', action='store_true', help='show counts by language and kind')
-    listing.add_argument('--available', action='store_true',
-                         help='only documents whose file is on disk, the ones exemplar_pages.py read can open')
     remove = sub.add_parser('remove')
     remove.add_argument('docs', nargs='+')
     layout = sub.add_parser('layout')

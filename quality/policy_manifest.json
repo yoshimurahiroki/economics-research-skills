@@ -43,7 +43,7 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "fcecf5b6770b6d69de36e2c81eedfd214aec28ee7f5f441d22cff9bbe20ca1f4"
+      "sha256": "3f13d26ed0f614d74a1818368a511949b6984f5de8fb48637eeb86ea18480455"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",
@@ -427,7 +427,7 @@
     },
     "resource:harness-exemplar-pages": {
       "path": "harness/exemplar_pages.py",
-      "sha256": "e3a173e605142259b321e5d02c279c400a8069630f63355a59267cfb1f6e016e"
+      "sha256": "d1118db2c2e485643f99a4ee7ba1e072bd608524d2c4721bd88d7e14cdc02b8d"
     },
     "resource:harness-method-guides": {
       "path": "harness/method_guides.py",
@@ -435,7 +435,7 @@
     },
     "resource:harness-paragraph-packets": {
       "path": "harness/paragraph_packets.py",
-      "sha256": "4acee48851bb0698ebf482af6b8cc44a5270568000358e07fff29d2539adf2bd"
+      "sha256": "24fba5bfe1001b316bd671bd80a246b713bac0dcdb6d90c4c88b728f3cdb8217"
     },
     "resource:harness-parameters": {
       "path": "harness/parameters.py",
@@ -459,7 +459,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "9ff734bba6646ba24d7ba415cfa000cb3f7a636b5dddcf0626693eea8e63326a"
+      "sha256": "10ef48c410a1f5070fe97d22f3897c99f4d0fde60440b0a2f3a5474ea69646cd"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",
@@ -1227,7 +1227,7 @@
     },
     "resource:writing-exemplars": {
       "path": "skills/econ-writing/scripts/exemplars.py",
-      "sha256": "449978581f93dbc2202609c1f51e34f8b744d180c59b02d81fddc2d76380aee9"
+      "sha256": "f3c959a45334034f8b1b106607ee6fb15a1cc2753299187e783ce2c98e101b6d"
     },
     "resource:writing-explain": {
       "path": "skills/econ-writing/references/explain.md",

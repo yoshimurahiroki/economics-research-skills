@@ -168,6 +168,73 @@ class ExemplarPagesTest(unittest.TestCase):
             record.write_text(record.read_text().replace('We study how a court decision', 'Invented prose names zebras, violins and glaciers'))
             self.assertIn('no text of the units named', exemplar_pages.record_problems(record)[0])
 
+    def test_library_documents_need_no_file(self):
+        import contextlib, io, os, sqlite3
+        from unittest import mock
+        def run(*argv):
+            printed = io.StringIO()
+            with contextlib.redirect_stdout(printed):
+                status = exemplar_pages.main([str(a) for a in argv])
+            return status, printed.getvalue()
+        with tempfile.TemporaryDirectory() as tmp:
+            library = Path(tmp) / 'library.sqlite'
+            db = sqlite3.connect(library)
+            db.executescript('''
+                create table docs(id text primary key, name text, path text, lang text, kind text, units integer,
+                                  genre text not null default '');
+                create table units(doc text, seq integer, lang text, kind text, function text, section text,
+                                   page integer, text text);
+                create table blocks(doc text, page integer, seq integer, kind text, text text, bbox text, spans text,
+                                    column_no integer, primary key(doc, page, seq));
+                create table layouts(doc text, page integer, layout text, image text, primary key(doc, page));''')
+            # A paper whose PDF is gone, kept as text blocks, and a column kept as paragraphs only; both names
+            # carry a space, so a REF names them by ID.
+            db.execute("insert into docs values ('aa11bb22cc33', 'The Limits.pdf', '/gone/The Limits.pdf', 'en', 'prose', 4, '')")
+            db.execute("insert into docs values ('dd44ee55ff66', 'コラム 最低賃金.txt', '/gone/コラム 最低賃金.txt', 'ja', 'prose', 2, '')")
+            blocks = [(1, 'heading', 'The Limits of Liability'), (1, 'body', ABSTRACT),
+                      (1, 'figure', '2009m1 2009m3 2009m5'), (1, 'figure', ''),
+                      (1, 'body', 'Limited liability is a defining feature of corporations. Figure 1 shows the states.'),
+                      (2, 'heading', 'I. Background'), (2, 'body', 'The decision applied in some circuits.'),
+                      (2, 'caption', 'Figure 1. Treatment and control states'),
+                      (3, 'heading', 'II. Conclusion'), (3, 'body', 'Liability shapes pollution.')]
+            db.executemany("insert into blocks values ('aa11bb22cc33', ?, ?, ?, ?, '', '', 0)",
+                           [(page, seq, kind, text) for seq, (page, kind, text) in enumerate(blocks)])
+            db.executemany("insert into units values ('dd44ee55ff66', ?, 'ja', 'prose', null, '', 1, ?)",
+                           [(0, '最低賃金は上昇を続けている。平均は737円に上がった。'), (1, '引き上げは10代の雇用を減らす。')])
+            image = Path(tmp) / 'page-0001.png'
+            image.write_bytes(b'png')
+            db.execute("insert into layouts values ('aa11bb22cc33', 1, '{}', ?)", (str(image),))
+            db.commit()
+            db.close()
+            record = Path(tmp) / 'work' / 'imitation.tsv'
+            with mock.patch.dict(os.environ, {'ERS_EXEMPLARS': str(library)}):
+                exemplar_pages.stored_document.cache_clear()
+                status, printed = run('read', 'aa11bb22cc33', '--record', record)
+                self.assertEqual(status, 0)
+                self.assertIn('===== aa11bb22cc33 (The Limits.pdf) pp. 1–3 of 3', printed)
+                self.assertIn('5 to 9 percent', printed)
+                self.assertNotIn('2009m1', printed)
+                self.assertIn('I. Background', run('map', 'aa11bb22cc33')[1])
+                status, printed = run('open', 'abstract', 'aa11bb22cc33', '--sentences', '--record', record,
+                                      '--render', Path(tmp) / 'pages')
+                self.assertIn('[aa11bb22cc33 abstract ¶1.1] (p. 1) We study how a court decision', printed)
+                self.assertTrue((Path(tmp) / 'pages' / 'aa11bb22cc33-p1.png').is_file())
+                # the name or the recorded path finds the same document, logged under its ID
+                run('read', 'コラム 最低賃金.txt', '--record', record)
+                status, printed = run('open', 'all', '/gone/コラム 最低賃金.txt', '--sentences', '--record', record)
+                self.assertIn('[dd44ee55ff66 all ¶1.1] (p. 1) 最低賃金は上昇を続けている。', printed)
+                refs = ['aa11bb22cc33 abstract ¶1.1', 'dd44ee55ff66 all ¶1.1']
+                self.assertEqual(exemplar_pages.trace(record, 'sentence', 'Abstract s1', '最低賃金は上がった。', refs), [])
+                self.assertIn('‖ 最低賃金は上昇を続けている。', record.read_text().splitlines()[1])
+                run('beside', record)
+                self.assertEqual(exemplar_pages.record_problems(record), [])
+                status, printed = run('read', 'nosuch.pdf', '--record', record)
+                self.assertEqual(status, 2)
+                self.assertIn('nosuch.pdf: no such file and no library document', printed)
+                self.assertIn('library document by the ID', exemplar_pages.trace(
+                    record, 'sentence', 'x', 'y', ['nosuch.pdf all ¶1.1', 'dd44ee55ff66 all ¶1.1'])[0])
+            exemplar_pages.stored_document.cache_clear()
+
 
 if __name__ == '__main__':
     unittest.main()

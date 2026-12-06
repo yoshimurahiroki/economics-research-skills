@@ -551,6 +551,17 @@ def read_beside(record):
         exemplar_pages.log(record, 'beside', digest=exemplar_pages.digest(row))
 
 
+def accept_paragraphs(record, name, text):
+    """Mark each paragraph of (name, text) as accepted through select, write and review."""
+    check.revision_modules()
+    import exemplar_pages
+    packets = record.parent / 'packets'
+    packets.mkdir(exist_ok=True)
+    for index, paragraph in enumerate(exemplar_pages.draft_units(text, Path(name).suffix.lower())['paragraph']):
+        mark = packets / f'{Path(name).stem}-{index}-accepted'
+        mark.write_text('\n'.join(exemplar_pages.sentences(paragraph)) + '\n')
+
+
 def write_imitation_record(path, units=()):
     """An imitation record whose rows trace UNITS (unit, draft text) to two saved text exemplars."""
     for name in ('a.txt', 'b.txt'):
@@ -575,6 +586,7 @@ class FinishTests(unittest.TestCase):
                 for item in texts:
                     self.assertEqual(exemplar_pages.trace(self.root/'work/imitation.tsv', unit, f'{name}: {item}', item,
                                                           ['a.txt all ¶1.1', 'b.txt all ¶1.1']), [])
+            accept_paragraphs(self.root/'work/imitation.tsv', name, text)
         read_beside(self.root/'work/imitation.tsv')
 
     def setUp(self):
@@ -1162,6 +1174,9 @@ class FinishTests(unittest.TestCase):
                            ('paragraph', 'We use city records.'), ('sentence', 'Orders rose.'), ('sentence', 'We use city records.')]:
             add(unit, text)
         read_beside(record)
+        short = check.imitation_problems(sheet, self.path, ['x'], [record], [draft])
+        self.assertTrue(any('2 of 2 paragraphs carry no accepted mark' in p for p in short), short)
+        accept_paragraphs(record, *draft)
         self.assertEqual(check.imitation_problems(sheet, self.path, ['x'], [record], [draft]), [])
         sheet_root = 'Exemplar documents read: c.txt; work/imitation.tsv\n'
         self.assertEqual(check.imitation_problems(sheet_root, self.path, ['x'], [record]), [])

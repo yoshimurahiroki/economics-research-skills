@@ -435,7 +435,7 @@
     },
     "resource:harness-paragraph-packets": {
       "path": "harness/paragraph_packets.py",
-      "sha256": "b94272529b16f6a5f1def63735e30c045b82f3da4b019341c4dc1af0556933f5"
+      "sha256": "4acee48851bb0698ebf482af6b8cc44a5270568000358e07fff29d2539adf2bd"
     },
     "resource:harness-parameters": {
       "path": "harness/parameters.py",
@@ -459,7 +459,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "75802b1b3be539126a80fb1616bd4aa5b0ec5bb1b4ee6b7621e9dc3fa8eb4069"
+      "sha256": "943ab53e3be6141e84cc5771db7b0c9ad4c010f6f7550c27412485adc53019e3"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",
@@ -759,7 +759,7 @@
     },
     "resource:paper-workflow": {
       "path": "skills/econ-writing/references/paper-workflow.md",
-      "sha256": "58934c838e64c3c74a423f9c54c600d0f9011445c9fc878bbc29791eb175112a"
+      "sha256": "91948cad1301166f38b09fe5e1422dcfd4dbe738220959fcdb615cb734b571a6"
     },
     "resource:paragraph-schema": {
       "path": "harness/paragraph.schema.json",

@@ -21,8 +21,7 @@ class ParagraphPacketsTest(unittest.TestCase):
             'record': str(root / 'imitation.tsv'), 'language': 'en', 'voice': 'I', 'exemplars': ['a.txt', 'b.txt'],
             'paragraphs': [{'id': 'abstract', 'section': 'Abstract', 'part': 'all', 'job': 'problem, then design',
                             'facts': {'F1': 'Surrenders rose by a quarter between 2016 and 2025.',
-                                      'F2': 'The design compares prefectures by stop loss.'},
-                            'answer': ['F1']}]}))
+                                      'F2': 'The design compares prefectures by stop loss.'}}]}))
         self.plan = packets.load(self.plan_path)
         self.out = root / 'packets'
 
@@ -38,7 +37,6 @@ class ParagraphPacketsTest(unittest.TestCase):
         write = packets.build_write(self.plan, 'abstract').read_text()
         self.assertIn('EXEMPLAR: Deaths nearly quadrupled between 1999 and 2010.', write)
         self.assertIn('FACT F2: The design compares prefectures by stop loss.', write)
-        self.assertIn('ANSWER F1: Surrenders rose', write)
         (self.out / 'abstract-text.txt').write_text('Surrenders rose by a quarter between 2016 and 2025.\n')
         self.assertIn('1 sentences written for 2 planned', packets.ingest(self.plan, 'abstract')[0])
         (self.out / 'abstract-text.txt').write_text(
@@ -49,7 +47,6 @@ class ParagraphPacketsTest(unittest.TestCase):
         review = packets.build_review(self.plan, 'abstract').read_text()
         self.assertIn('DRAFT     I compare prefectures by their loss of stops.', review)
         self.assertIn('FACT      The design compares prefectures by stop loss.', review)
-        self.assertIn('ANSWER    Surrenders rose', review)
         self.assertIn('never ask for a hedge', review)
         (self.out / 'abstract-review.txt').write_text('ok\n')
         self.assertIn('abstract s1: no verdict line', packets.accept(self.plan, 'abstract'))
@@ -70,6 +67,12 @@ class ParagraphPacketsTest(unittest.TestCase):
         exemplar_pages.log(record, 'read', 'b.txt', 'pages 1-1')
         self.assertEqual(exemplar_pages.record_problems(record), [])
         self.assertIn('## Abstract', packets.assemble(self.plan))
+        paper = ('\\begin{abstract}\nSurrenders rose by a quarter between 2016 and 2025. '
+                 'I compare prefectures by their loss of stops.\n\\end{abstract}\n')
+        self.assertEqual(packets.accepted_problems(record, [('paper.tex', paper)]), [])
+        edited = paper.replace('by a quarter', 'by 26 percent, a quarter,')
+        self.assertIn('1 of 1 paragraphs carry no accepted mark', packets.accepted_problems(record, [('paper.tex', edited)])[0])
+        self.assertEqual(packets.accepted_problems(record, [('deck.md', 'Orders rose.\n')]), [])
 
     def test_selection_takes_only_printed_sentences(self):
         self.select(['a.txt all ¶1.1', 'b.txt all ¶3.1'])

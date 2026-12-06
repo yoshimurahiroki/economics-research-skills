@@ -28,13 +28,11 @@ PLAN is work/<topic>/plan.json:
    "exemplars": ["akey.pdf", "soliman.pdf", "frakes.pdf"],
    "paragraphs": [{"id": "abstract", "section": "Abstract", "part": "abstract",
                    "job": "problem, variation, finding with its size, implication",
-                   "facts": {"F1": "one claim with its number and source", "F2": "..."},
-                   "answer": ["F1"]}]}
-"answer" names the fact that gives the one signed number for the named case; its number stays in the text.
+                   "facts": {"F1": "one claim with its number and source", "F2": "..."}}]}
 Each fact carries one claim. `part` is the exemplar part that does the paragraph's job (abstract,
 introduction, "section WORDS", conclusion, "page N" for a slide); the selector sees that part of every
-exemplar. A fact the selector leaves unplaced goes back to the parent, who drops it or moves it to the
-paragraph whose exemplars give it a place.
+exemplar. A fact the selector leaves unplaced stays out of the text: whether and where a matter is
+written follows the exemplars, and being a fact earns it no place.
 """
 from __future__ import annotations
 
@@ -141,10 +139,6 @@ Reply with the path only.'''
     return path
 
 
-def label(item: dict, key: str) -> str:
-    return f'ANSWER {key}' if key in item.get('answer', []) else f'FACT {key}'
-
-
 def selection(plan: dict, ident: str) -> dict:
     out_dir = folder(plan)
     chosen = json.loads((out_dir / f'{ident}-select.json').read_text(encoding='utf-8'))
@@ -182,7 +176,7 @@ def build_write(plan: dict, ident: str) -> Path:
     for sentence in chosen['sentences']:
         lines = [f'SENTENCE {sentence["n"]} ({sentence.get("job", "")})']
         lines += [f'  EXEMPLAR: {exemplar_pages.resolve(ref, places)}' for ref in sentence['from']]
-        lines += [f'  {label(item, key)}: {item["facts"][key]}' for key in sentence.get('facts', [])]
+        lines += [f'  FACT {key}: {item["facts"][key]}' for key in sentence.get('facts', [])]
         blocks.append('\n'.join(lines))
     notes = [(out_dir / f'{ident}-{kind}.txt') for kind in ('departures', 'hits')]
     notes = [path.read_text(encoding='utf-8').strip() for path in notes if path.is_file()]
@@ -197,8 +191,8 @@ it: keep their structure, the order of their clauses, their connectives and thei
 listed for it in place of their content. State each fact in the form its exemplar sentences use (a change as they
 state a change, a size as they state a size). Carry no fact, number, interval or qualifier beyond those listed,
 and of a listed fact only the parts its exemplar sentences carry: a number, interval, share or sample count that
-none of them carries is left out. An ANSWER fact keeps its number with its unit and
-condition, in the form the exemplars give a result; a point below that asks to drop it is void.
+none of them carries is left out. What a sentence states agrees with its facts: a direction stays as the
+fact gives it, and a part left out leaves the rest claiming no more than the fact supports.
 Language: {plan.get("language", "en")}. Voice: {plan.get("voice", "I")}. {FIXED}
 {('The previous paragraph, for continuity: ' + before) if before else ''}
 {repair}
@@ -266,17 +260,17 @@ def build_review(plan: dict, ident: str) -> Path:
             continue
         lines.append(f'--- {row["draft_location"]}\nDRAFT     {row["draft_text"]}')
         lines += [f'EXEMPLAR  {text.strip()}' for text in row['exemplar_text'].split('‖')]
-        lines += [f'{label(item, key).split()[0]:<10}{item["facts"][key]}' for key in planned.get(row['draft_location'], [])]
+        lines += [f'FACT      {item["facts"][key]}' for key in planned.get(row['draft_location'], [])]
     target = out_dir / f'{ident}-review.txt'
     body = f'''Read each DRAFT sentence above its EXEMPLAR sentences, one by one. The draft sentence was meant to be built
 from them: the same job, the same kind and amount of content, the same order of clauses, the same kind of
 expression, phrasing and words, with new facts in place of theirs. A FACT line gives content; its wording is no
 model, and a draft that keeps the FACT's wording where the exemplars state such content in another form (a size
 word for a count, a result clause for a description) departs, and so does a number, interval, share or sample
-count that none of the exemplar sentences carries; leaving such a part out drops no fact. An ANSWER line keeps
-its number with its unit and condition, in the form the exemplars give a result; dropping any of them changes
-a fact, and a verdict never asks for it. The draft carries each
-FACT with its meaning: no fact dropped, reversed or turned from conditional into unconditional, and nothing added.
+count that none of the exemplar sentences carries. Whether a FACT, or a part of it, appears follows the
+exemplar sentences: one left out is in order. A sentence departs on facts when what it states goes against its
+FACT lines (a direction reversed, a claim stated beyond what the FACT supports) or carries content no FACT
+line gives.
 {FIXED} A direct verb standing where an exemplar has a hedge word is no departure; never ask for a hedge.
 
 {chr(10).join(lines)}
@@ -318,8 +312,32 @@ def accept(plan: dict, ident: str) -> list[str]:
     for row in rows_of(plan, ident):
         exemplar_pages.log(record, 'beside', digest=exemplar_pages.digest(row))
     (out_dir / f'{ident}-departures.txt').unlink(missing_ok=True)
-    (out_dir / f'{ident}-accepted').write_text('ok\n', encoding='utf-8')
+    (out_dir / f'{ident}-accepted').write_text('\n'.join(written(plan, ident)) + '\n', encoding='utf-8')
     return []
+
+
+PAPER = re.compile(r'\\begin\{abstract\}|^#{1,3}[ \t]+(?:Abstract|要旨|概要)[ \t]*$|^abstract:', re.M)
+
+
+def accepted_problems(record: Path, documents: list[tuple[str, str]]) -> list[str]:
+    """Each paragraph of a delivered paper (a document with an abstract) is a paragraph accepted through
+    select, write and review: its sentences are those of an accepted mark in the record's packets folder."""
+    marks = set()
+    for path in (Path(record).parent / 'packets').glob('*-accepted'):
+        lines = [line for line in path.read_text(encoding='utf-8').splitlines() if line.strip()]
+        marks.add(tuple(exemplar_pages.key(line) for line in lines))
+    found = []
+    for name, text in documents:
+        if not PAPER.search(text):
+            continue
+        paragraphs = exemplar_pages.draft_units(text, Path(name).suffix.lower())['paragraph']
+        missing = [p for p in paragraphs
+                   if tuple(exemplar_pages.key(s) for s in exemplar_pages.sentences(p) if exemplar_pages.key(s)) not in marks]
+        if missing:
+            found.append(f'{name}: {len(missing)} of {len(paragraphs)} paragraphs carry no accepted mark, first: '
+                         f'"{missing[0][:90]}"; write each paragraph through harness/paragraph_packets.py '
+                         '(select, write, ingest, review, accept) and put the accepted text in the paper')
+    return found
 
 
 def assemble(plan: dict) -> str:

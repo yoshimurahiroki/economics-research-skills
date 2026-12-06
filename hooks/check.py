@@ -1653,7 +1653,7 @@ def referee_problems(worksheet_text, worksheet, texts):
 def imitation_problems(worksheet_text, worksheet, texts, documents, drafts=()):
     """A delivered document (an artifact file, or a body with an abstract) names a complete imitation record:
     each section, paragraph and sentence written beside two or more exemplar units (WRITING, Imitate
-    exemplar documents)."""
+    exemplar documents); each paragraph of a paper is accepted through harness/paragraph_packets.py."""
     slop = revision_modules()
     if not documents and not any(slop.ABSTRACT_BLOCK.search(text) for text in texts):
         return []
@@ -1664,11 +1664,13 @@ def imitation_problems(worksheet_text, worksheet, texts, documents, drafts=()):
                 'work/<topic>/imitation.tsv (rows added with harness/exemplar_pages.py trace)']
     revision_modules()  # puts harness/ on the import path
     import exemplar_pages
+    import paragraph_packets
     found = []
     for path in paths:
         # A relative path reads from the worksheet's folder or from any folder above it (the project root).
         record = worksheet_path(worksheet, path)
         found += exemplar_pages.record_problems(record) + exemplar_pages.coverage_problems(record, list(drafts))
+        found += paragraph_packets.accepted_problems(record, list(drafts))
     return found
 
 

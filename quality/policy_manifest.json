@@ -43,7 +43,7 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "59e862748e89aa0ed6de8a443862d10672d63d3849e521462484b690dd21b795"
+      "sha256": "0d03bde71ea8aebcce4a3038d058d2db3fb0c264f15252c921ccf2813c5ed1e5"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",
@@ -1227,7 +1227,7 @@
     },
     "resource:writing-exemplars": {
       "path": "skills/econ-writing/scripts/exemplars.py",
-      "sha256": "f3c959a45334034f8b1b106607ee6fb15a1cc2753299187e783ce2c98e101b6d"
+      "sha256": "449978581f93dbc2202609c1f51e34f8b744d180c59b02d81fddc2d76380aee9"
     },
     "resource:writing-explain": {
       "path": "skills/econ-writing/references/explain.md",

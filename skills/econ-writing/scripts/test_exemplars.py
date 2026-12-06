@@ -125,6 +125,13 @@ class ExemplarLibraryTests(unittest.TestCase):
         self.assertIn('Total: 2 documents, 2 units', summary)
         self.assertNotIn('one.txt', summary)
         self.assertIn('one.txt', self.cli('list'))
+        # A document whose file is gone stays searchable; list marks it and --available leaves it out.
+        (self.root / 'two.txt').unlink()
+        self.assertIn('Total: 2 documents, 2 units, 1 files on disk', self.cli('list', '--summary'))
+        self.assertIn('[file missing:', self.cli('list'))
+        available = self.cli('list', '--available')
+        self.assertIn('one.txt', available)
+        self.assertNotIn('two.txt', available)
 
     def test_figure_area_handles_overlap_clipping_and_dense_drawings(self):
         spec = importlib.util.spec_from_file_location('exemplars_test', SCRIPT)

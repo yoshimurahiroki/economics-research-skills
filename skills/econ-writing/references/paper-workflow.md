@@ -99,6 +99,15 @@ interpretations from the current worksheet and saved results.
 
 Write every part below section by section, paragraph by paragraph and sentence by sentence with the corresponding units of the W0 papers open (`exemplar_pages.py open PART ... --paragraphs` or `--sentences`). The checklists name the content a part must carry; which content to select, how to order and argue it, and the expressions, phrasing and vocabulary come from the papers open beside it.
 
+Once the content and order of a part are settled, write it paragraph by paragraph through fresh agents. Put each paragraph's job and atomic facts in a plan file (format in `harness/paragraph_packets.py`), then for each paragraph in order:
+
+1. `paragraph_packets.py select PLAN ID` prints the exemplars' counterpart sentences; a new agent reads that packet alone and picks, for each sentence, the exemplar sentences it follows and the facts it carries.
+2. `write PLAN ID` packs the chosen sentences, facts and previous paragraph; a second new agent writes the paragraph sentence by sentence.
+3. `ingest PLAN ID` scans the sentences and enters them in the imitation record; a hit returns to step 2 with the hits in the packet.
+4. `review PLAN ID` puts each draft sentence beside its exemplar sentences; a third new agent lists every departure or answers `ok`, and `accept PLAN ID` records the answer. Departures return to step 2.
+
+`assemble PLAN` joins the accepted paragraphs; each agent starts fresh on its packet.
+
 **Abstract.** Open the abstracts of the W0 papers. Say what happened in one sentence, as they do: the actor, the change and its size in the population studied. Open with the question, setting or method as they do.
 
 **Introduction.** For a three-part Japanese empirical introduction with a policy decision, use the [introduction recipe](../../../runtime/WRITING.md#three-paragraph-japanese-empirical-policy-introductions). Write each paragraph beside the corresponding paragraphs of the W0 introductions; `harness/genre_structures.py skeleton --genre paper --format ecta` or `--format quarto` supplies only the typesetting scaffold. Preview why the economic question matters, what this paper establishes beyond the closest answer, and what result the paper establishes and why. Use paragraphs for the argument and lists for genuinely parallel items. Use Markdown bullets in Quarto and the native `itemize` environment when editing the generated ECTA source.

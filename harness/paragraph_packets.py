@@ -1,0 +1,320 @@
+#!/usr/bin/env python3
+"""Write a document paragraph by paragraph through fresh agents, each sentence from exemplar sentences.
+
+A long context buries the instructions and the exemplars, and the writer drifts back to its own sentences.
+Once the content and order of a document are settled (worksheet, W1-W2/G1), each paragraph goes through
+three fresh agents in turn, each given one packet file and nothing else:
+
+  select   reads the counterpart part of the exemplars, sentence-numbered, and the paragraph's facts; it
+           picks the exemplar sentences each new sentence follows, places each fact in a sentence whose
+           exemplar sentences carry a fact of that kind, and lists the facts no exemplar sentence has room for
+  write    gets the chosen exemplar sentences verbatim, the facts placed in each sentence and the previous
+           paragraph; it writes each sentence from its exemplar sentences
+  review   reads each new sentence above its exemplar sentences and returns the sentences that depart
+           from them in content, order, expression, phrasing or words
+
+The host session spawns the agents (one new agent per packet, in order); this script only builds the
+packets, checks what comes back and records it.
+
+  paragraph_packets.py select PLAN ID     packet for the selector       -> packets/ID-select.md
+  paragraph_packets.py write PLAN ID      packet for the writer         -> packets/ID-write.md
+  paragraph_packets.py ingest PLAN ID     check the written paragraph, scan its expressions, trace its rows
+  paragraph_packets.py review PLAN ID     packet for the reviewer       -> packets/ID-review.md
+  paragraph_packets.py accept PLAN ID     read the review; on "ok" log the rows as read beside their exemplars
+  paragraph_packets.py assemble PLAN      the accepted paragraphs in plan order
+
+PLAN is work/<topic>/plan.json:
+  {"record": "work/<topic>/imitation.tsv", "language": "en", "voice": "I",
+   "exemplars": ["akey.pdf", "soliman.pdf", "frakes.pdf"],
+   "paragraphs": [{"id": "abstract", "section": "Abstract", "part": "abstract",
+                   "job": "problem, variation, finding with its size, implication",
+                   "facts": {"F1": "one claim with its number and source", "F2": "..."}}]}
+Each fact carries one claim. `part` is the exemplar part that does the paragraph's job (abstract,
+introduction, "section WORDS", conclusion, "page N" for a slide); the selector sees that part of every
+exemplar. A fact the selector leaves unplaced goes back to the parent, who drops it or moves it to the
+paragraph whose exemplars give it a place.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import exemplar_pages  # noqa: E402
+
+FIXED = ('Fixed principles: the model\'s default sentences are slop; every sentence is built from its exemplar '
+         'sentences. No hedge, caveat, limitation, concession or deferral; no significance, p-value or talk of an '
+         'interval containing zero; no rival explanations left open. State each fact directly.')
+
+
+def load(plan_path: Path) -> dict:
+    plan = json.loads(plan_path.read_text(encoding='utf-8'))
+    ids = [p['id'] for p in plan['paragraphs']]
+    if len(ids) != len(set(ids)) or not plan.get('exemplars') or not plan.get('record'):
+        raise ValueError('plan needs a record, exemplars and distinct paragraph ids')
+    return plan
+
+
+def paragraph(plan: dict, ident: str) -> dict:
+    for item in plan['paragraphs']:
+        if item['id'] == ident:
+            return item
+    raise ValueError(f'no paragraph {ident} in the plan')
+
+
+def folder(plan: dict) -> Path:
+    path = Path(plan['record']).parent / 'packets'
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def exemplar_files(plan: dict) -> list[Path]:
+    record = Path(plan['record'])
+    places = exemplar_pages.folders(record)
+    found = []
+    for name in plan['exemplars']:
+        file = next((place / name for place in places if (place / name).is_file()), None)
+        if file is None:
+            raise ValueError(f'{name} is no saved exemplar; save it beside the record, in exemplars/ or in data/literatures')
+        found.append(file)
+    return found
+
+
+def printed_part(files: list[Path], part: str) -> tuple[str, set[str]]:
+    """The part of each exemplar, one numbered sentence per line, and the labels printed."""
+    out, labels = [], set()
+    for file in files:
+        rows = exemplar_pages.lines(file)
+        where = exemplar_pages.span(rows, part)
+        if where is None:
+            continue
+        out.append(f'===== {file.name}')
+        for number, (page, text) in enumerate(exemplar_pages.units_of(rows[where[0]:where[1]], part), 1):
+            for index, sentence in enumerate(exemplar_pages.sentences(text), 1):
+                label = f'{file.name} {part} ¶{number}.{index}'
+                labels.add(label)
+                out.append(f'[{label}] {sentence}')
+    return '\n'.join(out), labels
+
+
+def facts_text(item: dict, keys=None) -> str:
+    return '\n'.join(f'{key}. {value}' for key, value in item['facts'].items() if keys is None or key in keys)
+
+
+def build_select(plan: dict, ident: str) -> Path:
+    item = paragraph(plan, ident)
+    text, labels = printed_part(exemplar_files(plan), item['part'])
+    if len({label.split()[0] for label in labels}) < 2:
+        raise ValueError(f'fewer than two exemplars print the part {item["part"]!r}; choose a part they print (exemplar_pages.py map)')
+    out_dir = folder(plan)
+    (out_dir / f'{ident}-labels.json').write_text(json.dumps(sorted(labels), ensure_ascii=False), encoding='utf-8')
+    target = out_dir / f'{ident}-select.json'
+    body = f'''You choose, sentence by sentence, which exemplar sentences a new paragraph is built from. You write no prose.
+
+Paragraph: {item.get("section", "")}, {ident}. Its job: {item["job"]}.
+
+FACTS (each carries one claim)
+{facts_text(item)}
+
+EXEMPLARS: the "{item["part"]}" of each exemplar, one sentence per line, labelled [FILE PART ¶P.S]
+{text}
+
+1. Read every exemplar sentence above. Name the sequence of moves the exemplars share for this job.
+2. Plan the new paragraph as a sequence of sentences following that sequence. For each sentence give
+   "from": two or more labels copied exactly, of exemplar sentences doing the same job in their paragraphs;
+   "facts": the fact IDs it carries. A fact goes into a sentence only where its exemplar sentences carry a fact
+   of the same kind and amount: a number only where they give a number, one number where they give one.
+3. List in "unplaced" every fact no exemplar sentence gives a place to.
+
+Save JSON to {target}:
+{{"moves": "...", "sentences": [{{"n": 1, "job": "...", "from": ["LABEL", "LABEL"], "facts": ["F1"]}}], "unplaced": ["F3"]}}
+Reply with the path only.'''
+    path = out_dir / f'{ident}-select.md'
+    path.write_text(body + '\n', encoding='utf-8')
+    return path
+
+
+def selection(plan: dict, ident: str) -> dict:
+    out_dir = folder(plan)
+    chosen = json.loads((out_dir / f'{ident}-select.json').read_text(encoding='utf-8'))
+    labels = set(json.loads((out_dir / f'{ident}-labels.json').read_text(encoding='utf-8')))
+    facts = paragraph(plan, ident)['facts']
+    problems = []
+    for sentence in chosen.get('sentences', []):
+        refs = [ref.strip().strip('[]') for ref in sentence.get('from', [])]
+        if len(refs) < 2:
+            problems.append(f'sentence {sentence.get("n")}: two or more exemplar sentences')
+        problems += [f'sentence {sentence.get("n")}: {ref} was not printed in the packet' for ref in refs if ref not in labels]
+        problems += [f'sentence {sentence.get("n")}: no fact {key}' for key in sentence.get('facts', []) if key not in facts]
+        sentence['from'] = refs
+    if not chosen.get('sentences'):
+        problems.append('no sentences planned')
+    if problems:
+        raise ValueError(f'{ident}-select.json: ' + '; '.join(problems) + '; run the select packet again in a new agent')
+    return chosen
+
+
+def previous_text(plan: dict, ident: str) -> str:
+    order = [p['id'] for p in plan['paragraphs']]
+    index = order.index(ident)
+    if index == 0:
+        return ''
+    path = folder(plan) / f'{order[index - 1]}-text.txt'
+    return path.read_text(encoding='utf-8').strip() if path.is_file() else ''
+
+
+def build_write(plan: dict, ident: str) -> Path:
+    item, chosen = paragraph(plan, ident), selection(plan, ident)
+    places = exemplar_pages.folders(Path(plan['record']))
+    out_dir = folder(plan)
+    blocks = []
+    for sentence in chosen['sentences']:
+        lines = [f'SENTENCE {sentence["n"]} ({sentence.get("job", "")})']
+        lines += [f'  EXEMPLAR: {exemplar_pages.resolve(ref, places)}' for ref in sentence['from']]
+        lines += [f'  FACT {key}: {item["facts"][key]}' for key in sentence.get('facts', [])]
+        blocks.append('\n'.join(lines))
+    hits = out_dir / f'{ident}-hits.txt'
+    repair = (f'\nThe last version had these expressions to rewrite, each from its exemplar sentences:\n'
+              f'{hits.read_text(encoding="utf-8")}\n') if hits.is_file() else ''
+    before = previous_text(plan, ident)
+    target = out_dir / f'{ident}-text.txt'
+    body = f'''You write one paragraph, sentence by sentence. Build each sentence from the exemplar sentences listed under
+it: keep their structure, the order of their clauses, their connectives and their kind of words, and put the facts
+listed for it in place of their content. State each fact in the form its exemplar sentences use (a change as they
+state a change, a size as they state a size). Carry no fact, number, interval or qualifier beyond those listed.
+Language: {plan.get("language", "en")}. Voice: {plan.get("voice", "I")}. {FIXED}
+{('The previous paragraph, for continuity: ' + before) if before else ''}
+{repair}
+{chr(10).join(blocks)}
+
+Save the paragraph to {target}, one sentence per line, in the order above. Reply with the path only.'''
+    path = out_dir / f'{ident}-write.md'
+    path.write_text(body + '\n', encoding='utf-8')
+    return path
+
+
+def written(plan: dict, ident: str) -> list[str]:
+    path = folder(plan) / f'{ident}-text.txt'
+    return [line.strip() for line in path.read_text(encoding='utf-8').splitlines() if line.strip()]
+
+
+def regulated(sentences: list[str]) -> list[str]:
+    import slop
+    policy = slop.dictionary()
+    found = []
+    for number, sentence in enumerate(sentences, 1):
+        for rule, match in slop.prose_matches(sentence, policy):
+            if rule['action'] == 'flag':
+                start, end = slop.match_span(rule, match)
+                found.append(f'sentence {number}: "{sentence[start:end]}" ({rule["id"]})')
+    return found
+
+
+def ingest(plan: dict, ident: str) -> list[str]:
+    chosen, record = selection(plan, ident), Path(plan['record'])
+    sentences = written(plan, ident)
+    if len(sentences) != len(chosen['sentences']):
+        return [f'{ident}: {len(sentences)} sentences written for {len(chosen["sentences"])} planned; run the write packet again in a new agent']
+    out_dir = folder(plan)
+    hits = regulated(sentences)
+    if hits:
+        (out_dir / f'{ident}-hits.txt').write_text('\n'.join(hits) + '\n', encoding='utf-8')
+        return [f'{ident}: regulated expressions; rebuild the write packet (it lists them) and run it in a new agent'] + hits
+    (out_dir / f'{ident}-hits.txt').unlink(missing_ok=True)
+    item = paragraph(plan, ident)
+    for name, part in {(ref.split()[0], item['part']) for s in chosen['sentences'] for ref in s['from']}:
+        exemplar_pages.log(record, 'open', name, part)
+    problems = []
+    first = chosen['sentences'][0]['from']
+    problems += exemplar_pages.trace(record, 'paragraph', ident, sentences[0], first)
+    for sentence, text in zip(chosen['sentences'], sentences):
+        problems += exemplar_pages.trace(record, 'sentence', f'{ident} s{sentence["n"]}', text, sentence['from'],
+                                         'facts ' + ','.join(sentence.get('facts', [])))
+    return problems
+
+
+def rows_of(plan: dict, ident: str) -> list[dict]:
+    record = Path(plan['record'])
+    return [row for row in exemplar_pages.read_rows(record)
+            if row['draft_location'] == ident or row['draft_location'].startswith(f'{ident} s')]
+
+
+def build_review(plan: dict, ident: str) -> Path:
+    out_dir = folder(plan)
+    lines = []
+    for row in rows_of(plan, ident):
+        if row['unit'] != 'sentence':
+            continue
+        lines.append(f'--- {row["draft_location"]}\nDRAFT     {row["draft_text"]}')
+        lines += [f'EXEMPLAR  {text.strip()}' for text in row['exemplar_text'].split('‖')]
+    target = out_dir / f'{ident}-review.txt'
+    body = f'''Read each DRAFT sentence above its EXEMPLAR sentences, one by one. The draft sentence was meant to be built
+from them: the same job, the same kind and amount of content, the same order of clauses, the same kind of
+expression, phrasing and words, with new facts in place of theirs.
+
+{chr(10).join(lines)}
+
+Save to {target} one line per sentence that departs from its exemplars: its location, what departs and how
+the exemplar sentences do it. If every sentence follows its exemplars, save the single line: ok
+Reply with the path only.'''
+    path = out_dir / f'{ident}-review.md'
+    path.write_text(body + '\n', encoding='utf-8')
+    return path
+
+
+def accept(plan: dict, ident: str) -> list[str]:
+    out_dir, record = folder(plan), Path(plan['record'])
+    verdict = (out_dir / f'{ident}-review.txt').read_text(encoding='utf-8').strip()
+    if verdict.lower() != 'ok':
+        (out_dir / f'{ident}-hits.txt').write_text(verdict + '\n', encoding='utf-8')
+        return [f'{ident}: the review names departures; rebuild the write packet (it lists them), run it in a new agent, '
+                'then ingest and review again'] + verdict.splitlines()
+    for row in rows_of(plan, ident):
+        exemplar_pages.log(record, 'beside', digest=exemplar_pages.digest(row))
+    (out_dir / f'{ident}-hits.txt').unlink(missing_ok=True)
+    (out_dir / f'{ident}-accepted').write_text('ok\n', encoding='utf-8')
+    return []
+
+
+def assemble(plan: dict) -> str:
+    out_dir, out, section = folder(plan), [], None
+    for item in plan['paragraphs']:
+        if not (out_dir / f'{item["id"]}-accepted').is_file():
+            raise ValueError(f'{item["id"]} is not accepted yet')
+        if item.get('section') != section:
+            section = item.get('section')
+            out.append(f'## {section}')
+        out.append(' '.join(written(plan, item['id'])))
+    return '\n\n'.join(out) + '\n'
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('command', choices=('select', 'write', 'ingest', 'review', 'accept', 'assemble'))
+    parser.add_argument('plan', type=Path)
+    parser.add_argument('ident', nargs='?')
+    args = parser.parse_args(argv)
+    try:
+        plan = load(args.plan)
+        if args.command == 'assemble':
+            print(assemble(plan), end='')
+            return 0
+        if not args.ident:
+            raise ValueError('name the paragraph id')
+        if args.command in ('select', 'write', 'review'):
+            print({'select': build_select, 'write': build_write, 'review': build_review}[args.command](plan, args.ident))
+            print('Give this file, and nothing else, to a new agent; then run the next step.')
+            return 0
+        problems = ingest(plan, args.ident) if args.command == 'ingest' else accept(plan, args.ident)
+        print('\n'.join(problems) if problems else f'{args.ident}: {args.command} done')
+        return 1 if problems else 0
+    except (ValueError, OSError, KeyError, json.JSONDecodeError) as error:
+        print(error, file=sys.stderr)
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

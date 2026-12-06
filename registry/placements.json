@@ -1588,6 +1588,10 @@
     "harness-exemplar-pages": {
       "deployment_path": ".agents/harness/exemplar_pages.py",
       "export_alias": "exemplar_pages.py"
+    },
+    "harness-paragraph-packets": {
+      "deployment_path": ".agents/harness/paragraph_packets.py",
+      "export_alias": "paragraph_packets.py"
     }
   },
   "deployed": {

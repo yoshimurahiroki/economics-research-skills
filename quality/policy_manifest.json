@@ -43,7 +43,7 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "9b963291218db3dcd68aae30a5adbbb70358b63b0021fe3a6f55a39894334996"
+      "sha256": "40c82d834efe8ec79163b02da4a5ff772b0959f75591875d4962b5b5bb3fdb9d"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",
@@ -55,11 +55,11 @@
     },
     "registry_placements": {
       "path": "registry/placements.json",
-      "sha256": "84a2509a87dbf21b35f92c7915fc0b43e2ac6e713327639545f6d466f5ae38d2"
+      "sha256": "b9651089c504d4723d54143e89848463bb2c9425bd9104efcfa6d69394bb05b7"
     },
     "registry_resources": {
       "path": "registry/resources.json",
-      "sha256": "f199af15225aaf169cd28a669ca9fc906c0a3897376f9e5945704e823320565c"
+      "sha256": "57297356606fca2f17e35147e1d8d249b482902ce315e2185d7133f811fbf95f"
     },
     "requirements_check": {
       "path": "harness/requirements_check.py",
@@ -219,7 +219,7 @@
     },
     "resource:docs-ai-commands": {
       "path": "docs/ai/commands.md",
-      "sha256": "5e0cfd571966bddebc5d529f2eb1be2e1a35d274f7041ee369b8efcc23cb2967"
+      "sha256": "13c510807df36ddbd58dac72790d276efc0fbabf07cd56bab7f4f7d251a1e53c"
     },
     "resource:docs-ai-delegation": {
       "path": "docs/ai/delegation.md",
@@ -432,6 +432,10 @@
     "resource:harness-method-guides": {
       "path": "harness/method_guides.py",
       "sha256": "c47685ff3b3b5b8ff5f85213c9a79ba585d1634c5391d928893fed75dca52227"
+    },
+    "resource:harness-paragraph-packets": {
+      "path": "harness/paragraph_packets.py",
+      "sha256": "8f7f85bf5079812159d041c1e0f25121a6dd9d2e37d9c58a863adc486b61136d"
     },
     "resource:harness-parameters": {
       "path": "harness/parameters.py",
@@ -755,7 +759,7 @@
     },
     "resource:paper-workflow": {
       "path": "skills/econ-writing/references/paper-workflow.md",
-      "sha256": "99bd29dd0fec8c4388747c48219d193de6a1fa10a5a915c3ed983face142f9ee"
+      "sha256": "2427522c887738ce8f9e18c3176b188e0b5ab28eb4b13e5463c09b7489f15625"
     },
     "resource:paragraph-schema": {
       "path": "harness/paragraph.schema.json",
@@ -1403,7 +1407,7 @@
     },
     "team": {
       "path": "runtime/TEAM.md",
-      "sha256": "3907d2a238a27169d0ea5a7320e609133b8bf428e7ff99b5884ad0906f72edf1"
+      "sha256": "d5da2a03c187461812fdaff10a1421ea7deca2b720524d25c09e1777efcfe95c"
     }
   }
 }

@@ -2456,6 +2456,10 @@
     "harness-exemplar-pages": {
       "source_path": "harness/exemplar_pages.py",
       "resource_kind": "support"
+    },
+    "harness-paragraph-packets": {
+      "source_path": "harness/paragraph_packets.py",
+      "resource_kind": "support"
     }
   },
   "sections": {

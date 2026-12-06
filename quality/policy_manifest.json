@@ -435,7 +435,7 @@
     },
     "resource:harness-paragraph-packets": {
       "path": "harness/paragraph_packets.py",
-      "sha256": "45dc748cea1a7670b4312ee5ed32d2028d6b809c3f8d7aec2a1774634e6125e4"
+      "sha256": "b94272529b16f6a5f1def63735e30c045b82f3da4b019341c4dc1af0556933f5"
     },
     "resource:harness-parameters": {
       "path": "harness/parameters.py",

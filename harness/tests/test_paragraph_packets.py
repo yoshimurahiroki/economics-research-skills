@@ -59,7 +59,12 @@ class ParagraphPacketsTest(unittest.TestCase):
         rewrite = packets.build_write(self.plan, 'abstract').read_text()
         self.assertIn('the exemplar names the design first', rewrite)
         self.assertIn('I compare prefectures by their loss of stops.', rewrite)
-        (self.out / 'abstract-review.txt').write_text('abstract s1 verdict: same\nabstract s2 verdict: same.\n')
+        (self.out / 'abstract-review.txt').write_text(
+            'abstract s1 verdict: same: the clauses follow\nabstract s2 verdict: samely ordered\n')
+        self.assertEqual(packets.verdicts(self.plan, 'abstract'), ([], ['abstract s2: samely ordered']))
+        for line in ('same', 'same.', 'same | the order follows', 'Same. The draft follows'):
+            (self.out / 'abstract-review.txt').write_text(f'abstract s1 verdict: same\nabstract s2 verdict: {line}\n')
+            self.assertEqual(packets.verdicts(self.plan, 'abstract'), ([], []))
         self.assertEqual(packets.accept(self.plan, 'abstract'), [])
         exemplar_pages.log(record, 'read', 'a.txt', 'pages 1-1')
         exemplar_pages.log(record, 'read', 'b.txt', 'pages 1-1')

@@ -283,7 +283,9 @@ FACT with its meaning: no fact dropped, reversed or turned from conditional into
 
 Save to {target} two lines per sentence, in order:
 LOCATION form: the exemplars' clause order and the words that carry each clause, then the draft's, clause by clause
-LOCATION verdict: same | what departs and how the exemplar sentences do it, or which fact changed and how
+LOCATION verdict: same
+or, when it departs,
+LOCATION verdict: departs: what departs and how the exemplar sentences do it, or which fact changed and how
 Reply with the path only.'''
     path = out_dir / f'{ident}-review.md'
     path.write_text(body + '\n', encoding='utf-8')
@@ -300,7 +302,7 @@ def verdicts(plan: dict, ident: str) -> tuple[list[str], list[str]]:
     places = [row['draft_location'] for row in rows_of(plan, ident) if row['unit'] == 'sentence']
     missing = [f'{place}: no verdict line' for place in places if place not in found]
     departs = [f'{place}: {found[place]}' for place in places
-               if place in found and found[place].lower().rstrip('.') != 'same']
+               if place in found and re.match(r'same\b', found[place].lower()) is None]
     return missing, departs
 
 

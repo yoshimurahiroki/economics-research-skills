@@ -2263,20 +2263,37 @@ class FinishError(ValueError):
 # A Markdown table (a row above its rule), an image, or a TeX table, tabular, figure or included graphic.
 EXHIBIT = re.compile(r'^[ \t]*\|.*\|[ \t]*\n[ \t]*\|?[ \t]*:?-{3,}|!\[[^\]]*\]\([^)]+\)'
                      r'|\\begin\{(?:table|tabular|figure)\*?\}|\\includegraphics', re.M)
+# A width such as {0.91\linewidth}, a layout or font setting, an exponent, the base of a rate (per 1,000, 1,000人あたり)
+# and the number of a label (Section 5.2, version 2.0, 表3.1) are no quantity.
+NO_QUANTITY_AFTER = re.compile(r'\s*\\(?:line|text|column|paper)(?:width|height)\b|\s*(?:あたり|当たり)')
+NO_QUANTITY_BEFORE = re.compile(
+    r'(?:\b(?:Sections?|Tables?|Figures?|Appendix|Chapter|Equation|Eq\.|Panel|Column|Model|[Vv]ersion|[Rr]elease|per)'
+    r'|第|表|図|節)[ \t~]*$'
+    r'|\\(?:arraystretch|baselinestretch|scalebox|resizebox|raisebox|setstretch|linespread|fontsize|vspace|hspace'
+    r'|addlinespace|setlength|addtolength|rule|kern|hskip|vskip)\*?\}?(?:\{[^{}\n]*\})*\s*[{\[]\s*$'
+    r'|[\^_]\{?\s*$')
 
 
 def scalar_problems(path, text):
     """A deliverable with a table or figure states its quantities by scalar projection: each number with a unit
     other than a year, and each decimal or signed number, lies in a span of PATH.scalar-trace.json. A TeX or
-    Markdown option value (width=0.8, paperwidth=960bp) is layout, no quantity."""
+    Markdown option value (width=0.8, paperwidth=960bp), the settings and labels NO_QUANTITY_* name and the dash of a
+    range are no quantity."""
     if Path(path).suffix.lower() not in {'.md', '.tex', '.qmd'} or not EXHIBIT.search(text):
         return []
     revision_modules()  # puts harness/ on the import path
     import research_artifacts
-    stated = [q for q in research_artifacts.revision_quantities(text)
-              if q['kind'] == 'number' and re.search(r'\d', q['raw']) and not q['raw'].startswith('=') and (
-                  q['unit_status'] == 'known' and q['unit'] != 'year'
-                  or q['unit'] == 'unitless' and re.search(r'\.\d|^[+\-−]', q['raw']))]
+    def stated_quantity(q):
+        before, after = text[max(0, q['raw_start'] - 200):q['raw_start']], text[q['raw_end']:q['raw_end'] + 16]
+        if (q['kind'] != 'number' or not re.search(r'\d', q['raw']) or q['raw'].startswith('=')
+                or NO_QUANTITY_AFTER.match(after) or NO_QUANTITY_BEFORE.search(before)):
+            return False
+        if q['unit_status'] == 'known':
+            return q['unit'] != 'year'
+        # The second end of a range (2010--19, 65-74) and a difference ((x)-1) carry a dash, no sign.
+        signed = re.match(r'[+\-−–]', q['raw']) and not re.search(r'[\d\-–)\]]$', before)
+        return q['unit'] == 'unitless' and bool(signed or re.search(r'\.\d', q['raw']))
+    stated = [q for q in research_artifacts.revision_quantities(text) if stated_quantity(q)]
     trace = Path(path).with_name(Path(path).name + '.scalar-trace.json')
     try:
         spans = [(o['target']['start'], o['target']['end']) for o in json.loads(trace.read_text(encoding='utf-8'))['occurrences']]

@@ -1425,6 +1425,15 @@ class FinishTests(unittest.TestCase):
         self.assertEqual(failure['code'], 'SCALAR_PROJECTION')
         self.assertIn('2 of 2 quantities are typed in', failure['missing_fields'][0])
         self.assertIn('memo.md.scalar-trace.json', failure['missing_fields'][0])
+        # Widths, layout settings, exponents, rate bases, label numbers and the dash of a range are no quantity;
+        # a decimal at the end of a range is.
+        layout = ('\\begin{table}\\begin{minipage}{0.91\\linewidth}x\\end{minipage}\\end{table}\n'
+                  'Fiscal 2010--19 and ages 65--74; version 2.0 of the data, Section 5.2 and 表3.1.\n'
+                  '\\renewcommand{\\arraystretch}{1.2}\\scalebox{0.8}{x} $x^{-1}$ $(x(\\alpha)-1)^2$\n'
+                  'per 1,000 persons, 1,000人あたり\n')
+        self.assertEqual(check.scalar_problems(self.root / 'work/layout.tex', layout), [])
+        self.assertIn('1 of 1 quantities', check.scalar_problems(self.root / 'work/range.tex',
+                                                                  layout + 'The interval runs 1--2.7.\n')[0])
         # Projected from a saved result, the same memo passes; a number typed beside the projection does not.
         (self.root / 'work/est.json').write_text('{"att": 0.024}\n')
         spec = {'schema': 'ers-scalar-projection-v1',

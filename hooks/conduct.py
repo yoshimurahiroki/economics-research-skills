@@ -283,20 +283,29 @@ def receipts(root):
     return found
 
 
-def check_key(command, cwd, inputs, version):
-    items = [(str(path), file_digest(path)) for name in inputs
-             for path in [(Path(cwd) / name).resolve()]]
+def check_key(command, cwd, inputs, version, memo=None):
+    memo = {} if memo is None else memo
+    for name in inputs:
+        if ('digest', cwd, name) not in memo:
+            path = (Path(cwd) / name).resolve()
+            memo['digest', cwd, name] = (str(path), file_digest(path))
+    items = [memo['digest', cwd, name] for name in inputs]
     if not items or not version or any(digest is None for _, digest in items):
         return None
     payload = [command, str(Path(cwd).resolve()), version, sorted(items)]
     return hashlib.sha256(json.dumps(payload).encode()).hexdigest()
 
 
-def current_check(row):
+def current_check(row, memo=None):
+    """A saved check stays current while its command, inputs and folder HEAD are unchanged. MEMO keeps each
+    folder's HEAD and each input's digest for one pass over the receipts, so a Stop reads each of them once."""
     if not row.get('check_key'):
         return False
-    _, version = git(row['cwd'], 'rev-parse', 'HEAD')
-    return row['check_key'] == check_key(shlex.split(row['command']), row['cwd'], row['check_inputs'], version)
+    memo = {} if memo is None else memo
+    if ('head', row['cwd']) not in memo:
+        memo['head', row['cwd']] = git(row['cwd'], 'rev-parse', 'HEAD')[1]
+    return row['check_key'] == check_key(shlex.split(row['command']), row['cwd'], row['check_inputs'],
+                                         memo['head', row['cwd']], memo)
 
 
 def current_step(row):
@@ -757,13 +766,18 @@ def claim_problems(text, cwd, since, state, repository, runs, *, saved_report=''
     visible = slop.fenced_prose(text)
     problems = []
     cited = set()
-    eligible = {rid: row for rid, row in runs.items() if row.get('start', -1) >= since
-                or current_check(row) or current_step(row)}
     # A check claim is backed by a receipt cited on its line, or, in a report, anywhere in it.
     saved_ids = set(RUN.findall(saved_report)) | (set(RUN.findall(visible)) if report else set())
     roots = (root, cwd, base)
+    lines = list(claim_units(visible))
+    # An earlier receipt counts while it is still current; only a receipt the text cites or names is looked at.
+    referenced = saved_ids | {rid for line in lines for rid in RUN.findall(line)}
+    memo = {}
+    eligible = {rid: row for rid, row in runs.items() if row.get('start', -1) >= since
+                or (rid in referenced or row.get('command') and any(row['command'] in line for line in lines))
+                and (current_check(row, memo) or current_step(row))}
 
-    for line in claim_units(visible):
+    for line in lines:
         ids = RUN.findall(line)
         test_claim = CHECK_CLAIM.search(line)
         exit_code = EXIT_CODE.search(line)

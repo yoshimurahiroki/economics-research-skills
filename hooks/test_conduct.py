@@ -106,6 +106,24 @@ def receipt_fixes():
                              sys.executable, '-c', 'import sys; open(sys.argv[1], "w").write("x")', str(target))
     assert 'reused' not in unreadable.stdout, unreadable.stdout
 
+    # One pass over the saved receipts reads the HEAD of each folder and the digest of each input once.
+    calls = []
+    real = conduct.git
+    conduct.git = lambda directory, *args: calls.append(args) or real(directory, *args)
+    try:
+        saved = [row for row in conduct.receipts(root).values() if row.get('check_key')]
+        memo, digests = {}, []
+        real_digest = conduct.file_digest
+        conduct.file_digest = lambda path: digests.append(path) or real_digest(path)
+        try:
+            assert len(saved) >= 2 and any([conduct.current_check(row, memo) for row in saved]), saved
+        finally:
+            conduct.file_digest = real_digest
+        assert calls.count(('rev-parse', 'HEAD')) == 1, calls
+        assert len(digests) == len(set(digests)), digests
+    finally:
+        conduct.git = real
+
     # A failed git status is an explicit failure, not an empty change set, and it is not cached.
     real = conduct.git
     conduct.git = lambda directory, *args: (1, '') if args[:1] == ('status',) else real(directory, *args)

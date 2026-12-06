@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the binding of claims to their sources and numbers, and the rejection of unbound claims."""
+"""Check that every claim names its source and numbers; an untraced claim fails."""
 from copy import deepcopy
 from pathlib import Path
 

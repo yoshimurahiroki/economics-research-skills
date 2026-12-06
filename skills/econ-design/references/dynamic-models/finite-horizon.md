@@ -109,7 +109,7 @@ Select the model from the actor's problem and requested quantity:
 
 - Lifecycle policy values condition on the adopted exogenous paths.
 - Welfare requires its population weights, scenario contrast and utility or monetary conversion.
-- Market-clearing equilibrium has its own equation and execution owner; this selector rejects `target.kind="equilibrium"` for `lifecycle_choice`.
+- Market-clearing equilibrium has its own equation and execution owner; this selector refuses `target.kind="equilibrium"` for `lifecycle_choice`.
 - Structural-parameter estimation uses the adopted estimation owner.
 - A saved finite-horizon respy fit stays with that model for its subsequent simulation and welfare calculation.
 

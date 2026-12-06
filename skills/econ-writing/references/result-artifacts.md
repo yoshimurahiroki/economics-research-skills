@@ -131,7 +131,7 @@ For each consequential claim, the result interpretation at its research owner (E
 - Complete the economist's procedure's result interpretation before registering a consequential analytical claim.
 - Register the saved report with `sources[].metadata.result_interpretation={"path":...,"sha256":...}` in this artifact specification.
 - Registration checks its exact result and specification hashes, retains the judgment reference with the existing producer and carries it into Gallery links.
-- An interpretation for different result bytes is rejected.
+- An interpretation for different result bytes is refused.
 - Display edits retain numerical rows and existing prose; internal judgment fields remain internal. A change in the claim or its conditions calls for updated interpretation and the dependent public text.
 - Reuse a matching adopted interpretation directly.
 
@@ -153,6 +153,8 @@ python3 harness/research_artifacts.py scalars --root . \
   --output work/TOPIC-draft.md \
   --trace work/TOPIC-quantities-trace.json
 ```
+
+A deliverable file that carries a table or figure is written this way: finish reads its trace beside it as `FILE.scalar-trace.json` and requires every number with a unit other than a year, and every decimal or signed number, to come from a `{{stat:ID}}` token.
 
 Completion is the projected draft and its `ers-scalar-trace-v1` record: source identities and keys, formula inputs, computed values and units, display conversions, exact numerical and unit spans, template/specification/body hashes. The command reports paths, hashes and occurrence counts. Submit that complete projected draft to the existing finish transaction and output its complete saved body. Scripts consume the full quantity record; writing consumes selected projections and compact trace. Embedded `templates` map output paths to tokenized model bodies and use the same command with `--models`.
 
@@ -551,7 +553,7 @@ Consult the [interface](result-artifacts.md#interface-default-latex-family) for 
 - The key paths in `sources[].quantities` and `research_results.evidence_paths` use nonempty strings for object keys and zero-based nonnegative integers for array positions.
 - A `describe` mean can be selected by `["display","rows",0,"mean"]`; match that saved row's variable, group, period and unit before assigning its semantic statistic name.
 - The saved result's hash covers the array order.
-- Boolean, negative and out-of-range indices are rejected.
+- Boolean, negative and out-of-range indices are refused.
 - Registration and Writing reuse the stored value.
 
 - Each `bindings` entry supplies a registry `key`, exact `unit`, numeric `format`, `display_unit` and human-readable `label`.
@@ -625,8 +627,8 @@ Consult the [interface](result-artifacts.md#interface-adopt-an-artifact-specific
 
 - Re-review points `review.previous` to the saved completed review's `{path,sha256}`.
 - Initial criteria, adopted scientific identities and finding targets remain fixed.
-- A changed criterion is rejected.
-- Omitted initial findings are rejected when supplying the revised assessment.
+- A changed criterion is refused.
+- Omitted initial findings are refused when supplying the revised assessment.
 - A removed finding requires the actual earlier claim to be absent from the new manuscript.
 - The packet identifies `claims_to_reassess`, `reusable_claims` and removed claim IDs.
 - Reused findings record their prior review in `reused_from`; current source/result context stays beside the current manuscript.

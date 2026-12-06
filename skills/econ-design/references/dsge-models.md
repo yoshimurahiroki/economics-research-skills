@@ -28,7 +28,7 @@ Contents:
 
 `1/cₜ = β Eₜ{[α exp(zₜ₊₁) kₜ₊₁^(α−1)+1−δ]/cₜ₊₁}`.
 
-The deterministic steady state is `k*=[α/(1/β−1+δ)]^[1/(1−α)]`, `y*=k*^α`, and `c*=y*−δk*`. Preference parameter β is an input calibration. The solver rejects invalid parameters and nonpositive consumption.
+The deterministic steady state is `k*=[α/(1/β−1+δ)]^[1/(1−α)]`, `y*=k*^α`, and `c*=y*−δk*`. Preference parameter β is an input calibration. The solver refuses invalid parameters and nonpositive consumption.
 
 - Let `xₜ=log(kₜ/k*)`.
 - The local policy is `xₜ₊₁=a xₜ+b zₜ`, with log consumption deviation `A xₜ+B zₜ`.
@@ -41,7 +41,7 @@ The deterministic steady state is `k*=[α/(1/β−1+δ)]^[1/(1−α)]`, `y*=k*^�
 - The exact nonlinear conditional Euler residual is evaluated with 25-node Gauss–Hermite integration.
 - Starting from `(x,z)=(0.03,0.04)`, the calculation jointly scales the state and the estimated innovation standard deviation by 1, 1/2, 1/4 and 1/8.
 - At each node it applies the local log-capital policy and uses the exact resource equation for current and next consumption.
-- The residual is second order in the scale near zero; the residuals, quadrature choice and state are saved.
+- The residual is second order in the scale as it approaches 0; the residuals, quadrature choice and state are saved.
 - Actual simulation also uses the local capital policy and exact budget equation, reporting period-by-period resource residuals.
 - The result is a first-order policy around the stated stochastic economy's steady state.
 
@@ -117,7 +117,7 @@ The deterministic steady state is `k*=[α/(1/β−1+δ)]^[1/(1−α)]`, `y*=k*^�
 
 - For subsequent operations, supply `saved_solution={"path":"previous-result.json","sha256":"..."}`.
 - That result restores native `SteadyStateDict` and `JacobianDict` objects from their saved numerical coordinates.
-- The runner checks the source version and rejects changed stationary inputs; a changed calibration requires its own stationary solution.
+- The runner checks the source version and refuses changed stationary inputs; a changed calibration requires its own stationary solution.
 - Matching partial Jacobians are reused for the saved horizon, outputs and shocks.
 - `computation.requested_operation`, `operations_executed`, `parameter_operation`, `computed_quantities` and `reused_objects` record the actual stage and reused solution.
 - Subsequent transitions retain the original primitives and complete stationary result.

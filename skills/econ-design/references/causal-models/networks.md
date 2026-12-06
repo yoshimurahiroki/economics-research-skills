@@ -29,7 +29,7 @@ Use when treatment of others affects outcomes (network exposure contrasts) or fo
 
 - `options.adjacency` names a CSV, relative to the specification, with exactly `source,target` columns.
 - Each directed edge means **the source unit's outcome is exposed to the target unit's treatment**.
-- IDs must belong to the input sample; duplicate and self edges are rejected.
+- IDs must belong to the input sample; duplicate and self edges raise an error.
 - The runner constructs the adjacency matrix in input-ID order.
 - An undirected scientific network is represented by both directed rows for each link.
 
@@ -60,7 +60,7 @@ Use when treatment of others affects outcomes (network exposure contrasts) or fo
 
 - Select `design="partial_identification"`, `target.kind="identified_set"`, cross-sectional units, `dependence="independent"`, and `conditions.estimator="manski"`, `"lee"` or `"balke_pearl"`.
 - The selector records the relevant support, selection or instrument restrictions.
-- The execution retains the adopted sample and rejects inconsistent input or restrictions.
+- The execution retains the adopted sample and refuses inconsistent input or restrictions.
 - Native errors propagate with the adopted specification intact.
 
 | Method | Identified target and restrictions | Saved sampling region |

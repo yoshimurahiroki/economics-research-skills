@@ -235,6 +235,19 @@ class ExemplarPagesTest(unittest.TestCase):
                     record, 'sentence', 'x', 'y', ['nosuch.pdf all ¶1.1', 'dd44ee55ff66 all ¶1.1'])[0])
             exemplar_pages.stored_document.cache_clear()
 
+    def test_library_file_follows_exemplars_library_path(self):
+        import importlib.util, os
+        from unittest import mock
+        script = Path(__file__).resolve().parents[2] / 'skills/econ-writing/scripts/exemplars.py'
+        spec = importlib.util.spec_from_file_location('exemplars_for_path', script)
+        exemplars = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(exemplars)
+        for env in ({'ERS_EXEMPLARS': '/x/lib.sqlite'}, {'XDG_DATA_HOME': '/y'}, {}):
+            with mock.patch.dict(os.environ, env, clear=False):
+                for key in {'ERS_EXEMPLARS', 'XDG_DATA_HOME', 'LOCALAPPDATA'} - set(env):
+                    os.environ.pop(key, None)
+                self.assertEqual(exemplar_pages.library_file(), exemplars.library_path())
+
 
 if __name__ == '__main__':
     unittest.main()

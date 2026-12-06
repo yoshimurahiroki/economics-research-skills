@@ -52,7 +52,7 @@ Follow the [six stages](../../../econ-data/references/workflow.md#six-stages-of-
 5. **A5.** Run specified candidates and save nuisance predictions, score elements, effective learner settings, actual fold and cluster IDs, repeat-specific estimates and standard errors, and the native aggregate result. Select nuisance learners by the specified prediction loss for each nuisance function. Select the main result against the target and exhibit's adoption criteria and place the exhibits. Retain native estimates, standard errors and intervals returned by the fit.
 6. **A6.** The inference option is set in A4 and read from the A5 fit; after the loop stops, choose the minimal robustness and sensitivity exercises that affect the claim. Evaluate the adopted fit's `coef`, `se`, `pval` and `confint()` for the applicable sampling design. `inference` is `{"type":"official"}` or `{"type":"cluster","cluster":...}` (one cluster column; use `clusters` for two). Quantile and tail models and nonignorable selection require independent rows; the multiplier `bootstrap` also requires independent observations. `joint=true` needs `bootstrap={"method":"normal"|"Bayes"|"wild","n_rep_boot":...}`. For fixed-T panels and clusters, use the supported independent-unit score variance and assess the effective number of independent units.
    - Assess relevant overlap and extreme weights using saved out-of-fold predictions (`diagnostics.nuisance_predictions` where available). Clipping changes probabilities in a score; trimming restricts the sample and can change the target population. For a needed threshold comparison, report the thresholds, affected observations, population and target. The guide recommends examining overlap and split variability (pp. 12, 32, 40–41); thresholds follow the research setting.
-   - Examine prediction losses, split variability, alternative learners or K when the adopted result's interpretation depends on those choices. Predictive loss measures nuisance prediction performance; identification and convergence rates follow from the design and score-specific conditions. Compare a credible parametric fit and DML for the same target when functional form affects the claim. Use the score's weak-identification procedure when relevance is weak (see IIVM and PLIV below). Revisit A3–A5 and retain the history when A6 changes a claim.
+   - Examine prediction losses, split variability, alternative learners or K when those choices change the adopted result's interpretation. Predictive loss measures nuisance prediction performance; identification and convergence rates follow from the design and score-specific conditions. Compare a credible parametric fit and DML for the same target when functional form affects the claim. Use the score's weak-identification procedure when relevance is weak (see IIVM and PLIV below). Revisit A3–A5 and retain the history when A6 changes a claim.
 
 GRF cards (`grf*`) take `inference={"type":"official"}`, native arguments through `options.args`, and column bindings through `options.columns`.
 
@@ -140,7 +140,7 @@ For IV regression with individual fixed effects, difference Y, D and Z within ea
 
 For a contrast of two saved potential-outcome means, use their joint covariance or a joint influence-function or resampling calculation on the same target population.
 
-**Identification.** Outcome regression depends on treatment and observed X under the interactive regression model. Conditional exchangeability and overlap at the selected treatment level.
+**Identification.** Outcome regression is a function of treatment and observed X under the interactive regression model. Conditional exchangeability and overlap at the selected treatment level.
 
 With known weighting function ω(X), the target is θ₀=E[ω(X)E[Y|D=d,X]]; writing g_d(X)=E[Y|D=d,X], p_d(X)=P(D=d|X), augment the IPW score 1{D=d}Yω(X)/p_d(X)−θ by α(X)(1{D=d}−p_d(X)) with α(X)=−g_d(X)ω(X)/p_d(X). This score also covers E[ω(X)]=0: fit it through a separate research route using its constant coefficient −1 on θ, and use the native weight normalization described in [Official DoubleML fits](heterogeneity.md#official-doubleml-fits) for compatible weights with nonzero mean (Ahrens et al. 2026, p. 48).
 
@@ -474,7 +474,7 @@ For forest heterogeneity claims, treat conditional predictions as conditional av
 
 **Outputs.** `estimate`: TMLE parameter estimate; `se`: Influence-function or bootstrap standard error; `ci`: Confidence interval; `model_info`: Nuisance models and targeting metadata.
 
-**Checks before reporting.** Propensity clipping fraction: Warning when propensity truncation affects more than 5% of observations. Report the share of propensities truncated at the bounds; above 5% the estimate depends on the bounds. In A6 assess overlap and compare thresholds when the adopted effect depends on extreme propensities; report any changed sample and target.
+**Checks before reporting.** Propensity clipping fraction: Warning when propensity truncation affects more than 5% of observations. Report the share of propensities truncated at the bounds; above 5% the estimate depends on the bounds. In A6 assess overlap and compare thresholds when the adopted effect is sensitive to extreme propensities; report any changed sample and target.
 
 **Pitfalls.** Extreme estimated propensities are truncated to propensity_bounds.
 

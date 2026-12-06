@@ -89,7 +89,7 @@ Contents:
 
 - The existing [causal runner](../../econ-design/references/causal-models/r-calls.md#official-r-calls-in-the-same-runner) connects its documented R functions through its `run` command.
 - `options.args` carries native scalar/vector arguments; `options.columns` supplies analysis columns as native arguments.
-- The runner checks the installed exported function or selected S3 method against `formals`, rejects names absent from the installed implementation, records the actual interface and package version, and saves the official numerical result with a native serialized fit.
+- The runner checks the installed exported function or selected S3 method against `formals`, refuses names absent from the installed implementation, records the actual interface and package version, and saves the official numerical result with a native serialized fit.
 - Subsequent `wild_cluster_bootstrap`, `club_sandwich` and `honest_did` operations consume saved results.
 - `honest_did` additionally requires `target` and `aggregation_population` and binds the pre and post terms to the saved event times (see its [card](../../econ-design/references/causal-models/did.md#honest_did)).
 - `skills/econ-data/scripts/research_dsge.py` selects its model through `model`, which takes `stochastic_rbc`, `hank_one_asset` or `dolo_yaml`; any other or missing value stops with exit code 2 ([DSGE models](../../econ-design/references/dsge-models.md)).
@@ -162,7 +162,7 @@ Contents:
 - The same selector and causal runner execute PLR (`partialling out` or `IV-type`) and two-period panel DID (`observational` or `experimental`).
 - Existing `skills/econ-data/scripts/research.py estimate` inputs retain their supported interface and call that same fitting function, carrying their original KFold or StratifiedKFold identities and learner defaults into its explicit sample-splitting input.
 - Their saved results also retain the official score components and nuisance predictions.
-- The versioned IIVM normalization restriction and official correction are recorded in the causal contract; an unsupported setting is rejected before fitting.
+- The versioned IIVM normalization restriction and official correction are recorded in the causal contract; an unsupported setting is refused before fitting.
 
 ## Julia fixed effects and IV execution
 
@@ -182,7 +182,7 @@ Contents:
 - External CmdStan/toolchain binaries use the stage's existing `executables` and tracked installation/model files.
 
 - Selection supplies `official_implementation.execution_specification.stage`.
-- The selector merges the chosen exact package pins and supported Python/R `runtime.apis` into the supplied stage, retains its scientific inputs/outputs and rejects conflicting selected versions.
+- The selector merges the chosen exact package pins and supported Python/R `runtime.apis` into the supplied stage, retains its scientific inputs/outputs and refuses conflicting selected versions.
 - It tracks the selector source owning those pins.
 - `status="inputs_required"` lists absent stage bindings; `status="specified"` carries the adopted stage into the existing manifest.
 - The installed API probe checks its actual version/signature in the same interpreter that executes the program.

@@ -11,7 +11,7 @@ Use to run official R estimators (fixest, did, didimputation, did2s, HonestDiD, 
 - `options.seed` sets the R seed.
 - The shared reader supplies the canonical CSV, Parquet or Arrow IPC path directly to R. For Parquet or Arrow inputs and post-estimation evaluation tables in those formats, the selector declares the Python entry point's numeric packages and `pyarrow`, plus the R companion's selected estimator, inference dependencies, `jsonlite` and `arrow`.
 - `dependency_sources` retains both Python and R requirements files, and each runtime retains its corresponding file and package pins.
-- The runner checks the installed function's `formals`, rejects unsupported names, invokes the official function and saves its returned numerical objects and native fit in the result JSON.
+- The runner checks the installed function's `formals`, stops on unsupported names, invokes the official function and saves its returned numerical objects and native fit in the result JSON.
 - The native fit retains the analysis data needed by official post-estimation.
 - Files stay in the current project result lifecycle.
 - Display metadata contains sample counts, model definitions and aggregation weights; observation-ID arrays stay in the result sample and diagnostics.
@@ -83,8 +83,8 @@ Official interfaces: [DRDID panel](https://psantanna.com/DRDID/reference/drdid_p
 
 - For `fixes_event_study`, `never_treated` (default 0) is mapped to the package's required `NA` cohort code and recorded in `effective_options.cohort_coding`.
 - Use the inspected fixes SA fit for unweighted specifications with treatment and fixed effects. Its CS fit supplies unadjusted unit-level comparisons.
-- The runner rejects those unsupported nuisance/weight/cluster combinations; the corresponding `sunab` formula term in `fixest::feols` or `did::att_gt` contract supplies them.
-- The BJS, TWM and FLEX bindings use unweighted fits and reject `weights` in `args` or `columns` for those estimators.
+- The runner refuses those unsupported nuisance/weight/cluster combinations; the corresponding `sunab` formula term in `fixest::feols` or `did::att_gt` contract supplies them.
+- The BJS, TWM and FLEX bindings use unweighted fits and refuse `weights` in `args` or `columns` for those estimators.
 - DID rows use `role="pre_diagnostic"`, `"reference"`, `"anticipation"` or `"att"`, retaining the actual base period and interval family in metadata.
 
 Versioned implementation sources: [Sun–Abraham and aggregation, fixest 0.14.2](https://github.com/lrberge/fixest/blob/cf9461331033e6f7276ad39d8203751690e619d4/R/did.R), [two-stage DID, did2s 1.3.0](https://github.com/kylebutts/did2s/blob/3adaf985980d4b46205de2e1856f93ba075baefe/R/did2s.R), [imputation and pretrend output, didimputation 0.6.0](https://github.com/kylebutts/didimputation/blob/5645e6b14bfb3fe3faa88a1c14a2339bbb03fbc3/R/did_imputation.R), [fixes 1.0.0 event aggregation and output](https://github.com/yo5uke/fixes/blob/0a1e1cbba31bd344b7599273f973f9c850247c92/R/event_study.R), [nonabsdid 0.4.1.9000 explicit engine dispatch](https://github.com/takuma1102/nonabsdid/blob/92af671e0c99d6cc5bbe1eff4c0b813dac473707/R/nabs_event_study.R), [nonabsdid DCDH time mapping](https://github.com/takuma1102/nonabsdid/blob/92af671e0c99d6cc5bbe1eff4c0b813dac473707/R/tidy_dcdh.R), [SDID target and weights](https://github.com/synth-inference/synthdid/blob/70c1ce3eac58e28c30b67435ca377bb48baa9b8a/R/synthdid.R).

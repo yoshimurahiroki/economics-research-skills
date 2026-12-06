@@ -18,7 +18,7 @@ RUN apt-get update && \
     libffi-dev \
     libcairo2-dev libfontconfig1-dev libfreetype6-dev libfribidi-dev libharfbuzz-dev \
     libpng-dev libjpeg-dev \
-    locales tzdata jq sudo procps zstd unzip sqlite3 \
+    locales tzdata jq sudo procps zstd unzip sqlite3 file \
     perl xz-utils \
     fonts-noto-cjk fonts-noto-cjk-extra \
     openssl && \

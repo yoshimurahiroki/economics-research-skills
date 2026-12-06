@@ -139,7 +139,7 @@ In a sample with joint observations of policy X, surrogate outcomes Y and welfar
 - `reference=0` reweights group 1 to group 0's covariate distribution; `reference=1` reverses that construction.
 - `trim` clips the estimated propensity, and `stat_convention` selects the official weighted-statistic definition.
 - `inference.type="none"` selects the descriptive decomposition; official inference selects `args.inference="bootstrap"`, with native `n_boot` and `seed`.
-- Version 1.43.1 supplies variance through its bootstrap path. The binding accepts the implemented none/bootstrap paths and rejects `analytical`.
+- Version 1.43.1 supplies variance through its bootstrap path. The binding accepts the implemented none/bootstrap paths and refuses `analytical`.
 - Counterfactual weights keep their corresponding source-group IDs.
 - Quantile-process rows retain their point-estimate role.
 

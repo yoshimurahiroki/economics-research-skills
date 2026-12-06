@@ -1,6 +1,6 @@
 # Typesetting scaffolds for slides and prose
 
-These files are ERS-generated scaffolds: they show the typesetting, markers and quantity bindings of each format. They are no model of how to write. Structure, exhibits and wording come from published documents of the same kind, read through and kept open while writing ([Imitate exemplar documents](../../../../runtime/WRITING.md#imitate-exemplar-documents)).
+These files are ERS-generated scaffolds: they show the typesetting, markers and quantity bindings of each format. Structure, exhibits and wording come from published documents of the same kind, read through and kept open while writing ([Imitate exemplar documents](../../../../runtime/WRITING.md#imitate-exemplar-documents)).
 
 Use the scaffold in the target language and format. The presentation, paper and policy models use Deshpande and Mueller-Smith (2022, *QJE*). The [quantity record](quantities.json) holds the bilingual storylines, source quantities, formulas, display bindings and twenty-four generated model templates. Edit those templates and the storyline’s `frame_messages`, then regenerate the model sources and traces.
 

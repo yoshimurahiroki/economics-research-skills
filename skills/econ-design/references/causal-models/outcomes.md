@@ -125,7 +125,7 @@ Four estimators for outcomes that need their own model: outcomes observed in a s
 
 **Checks.** Sensitivity of b to the polynomial degree and the bunching window; round-number heaping near the kink; the counterfactual fit outside the window.
 
-**Interface support.** Use kink cases with unweighted observations and the native bootstrap summary. The runner rejects `notch=true`. Sampling weights, cluster resampling and confidence intervals require another implementation.
+**Interface support.** Use kink cases with unweighted observations and the native bootstrap summary. The runner refuses `notch=true`. Sampling weights, cluster resampling and confidence intervals require another implementation.
 
 **Source.** `bunching` 0.8.6 ([bunchit](https://github.com/cran/bunching/blob/8869c136e3b1d3075a117c4d422efa9cf5c2ef16/R/bunchit.R), [fit](https://github.com/cran/bunching/blob/8869c136e3b1d3075a117c4d422efa9cf5c2ef16/R/fit_bunching.R), [bootstrap](https://github.com/cran/bunching/blob/8869c136e3b1d3075a117c4d422efa9cf5c2ef16/R/do_bootstrap.R)).
 

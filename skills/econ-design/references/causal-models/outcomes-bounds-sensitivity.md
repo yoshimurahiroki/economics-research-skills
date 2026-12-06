@@ -488,7 +488,7 @@ For continuous or multivalued treatment impose the observed point Y(D)=Y and the
 
 ### `spatial_lag`
 
-**Use when.** Outcomes of a unit depend on neighbours' outcomes (house prices, local wages) and the parameter of interest is that feedback.
+**Use when.** A unit's outcome responds to neighbours' outcomes (house prices, local wages) and the parameter of interest is that feedback.
 
 **Versus.** `network_spillover`: Endogenizes neighbors’ outcomes WY. The spillover regression uses neighbors’ treatment WD.
 

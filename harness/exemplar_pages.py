@@ -52,7 +52,7 @@ as `map` prints it.
 from __future__ import annotations
 
 import argparse
-import importlib.util
+import os
 import re
 import shutil
 import sqlite3
@@ -132,18 +132,12 @@ class LibraryDocument:
         return f'{self.name} ({self.title})'
 
 
-@lru_cache(maxsize=None)
-def exemplars_module():
-    script = Path(__file__).resolve().parents[1] / 'skills/econ-writing/scripts/exemplars.py'
-    spec = importlib.util.spec_from_file_location('ers_exemplars_library', script)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def library_file() -> Path:
-    """The library `exemplars.py` uses: $ERS_EXEMPLARS or the user data directory."""
-    return exemplars_module().library_path()
+    """The library `exemplars.py` uses (its library_path): $ERS_EXEMPLARS or the user data directory."""
+    if os.environ.get('ERS_EXEMPLARS'):
+        return Path(os.environ['ERS_EXEMPLARS']).expanduser()
+    base = os.environ.get('LOCALAPPDATA') or os.environ.get('XDG_DATA_HOME') or str(Path.home() / '.local' / 'share')
+    return Path(base) / 'econ-exemplars' / 'library.sqlite'
 
 
 def library_connection(library: Path):

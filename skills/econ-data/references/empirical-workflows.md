@@ -54,7 +54,7 @@ The synthetic ordering example charges JPY 2 per unit short and JPY 1 per unit o
 | Rationale, switching condition and sources | `choice`, `reason`, `switch_condition` and `references` in `task_context.adopted_decisions` | Equal visit weights. Switch to equal store weights for the representative store. |
 | Pending decision and its effect on the conclusion | `project_open_decision` text and related decision ID | Determine which stores count as continuing from the evidence on closure months. |
 
-Refer to adopted specifications by version. For each candidate functional form, record why it was accepted or rejected and link to the saved comparison sample. Pass a new decision to `harness/state.py add --task-context FILE` using the [completed store-month JSON](../templates/intake/store-month-decisions.json). [State contract](../../../harness/state.md)
+Refer to adopted specifications by version. For each candidate functional form, record why it was accepted or dropped and link to the saved comparison sample. Pass a new decision to `harness/state.py add --task-context FILE` using the [completed store-month JSON](../templates/intake/store-month-decisions.json). [State contract](../../../harness/state.md)
 
 ## Resume from the first changed step
 

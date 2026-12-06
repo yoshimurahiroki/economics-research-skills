@@ -173,7 +173,7 @@ The order of conjunctive filters determines the first reason for exclusion while
 - For date alignment, give the information available at a decision, an event's response window and a fiscal-period lag each its own date rule.
 - Select backward or forward matching, tolerance and tie treatment from that clock; preserve time zones, release times and trading-session boundaries when they determine availability.
 - After-close availability requires a release time and the market's closing time.
-- Construct calendar or fiscal lags from their period keys when gaps make row shifts ambiguous.
+- Construct calendar or fiscal lags from their period keys when gaps make row shifts unreliable.
 - Check boundary dates and overlapping event windows where they change the sample.
 
 - For a wide/long reshape, define the identifier and within-record dimension keys, and map each value together with its status and units.

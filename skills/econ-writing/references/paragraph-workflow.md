@@ -191,7 +191,7 @@ For an advance or a rename, reread the index, then pass the exact old entry as -
 
 For drafts, call `save_draft(root, relative_path, raw_bytes, revision)`, which creates a new filename ending in -draft-rN and preserves the original and previous drafts. To revise an actual original, pass that exact authorized edit_target and the expected original bytes_sha256. Register a new draft or adopted revision with the same document ID and previous entry. `record_manuscript` appends a version in the run using the previous revision_sha256 as parent; each later revision requires a brief summary and reason. Version titles aid navigation; compare the underlying source and manuscript hashes to assess the change.
 
-Record title, JEL codes, keywords, authors, acknowledgments, preregistration, disclosure, deadline and visibility in `run.update_metadata(metadata, summary=..., reason=...)`, separately from the manuscript prose (CLI `update --kind metadata --input JSON`, keys metadata, summary and reason). The metadata and body hashes are independent. Retrieve the fields required by the selected genre or outlet through `run.submission_metadata(fields=..., revision=...)`. The default blind projection omits authors, acknowledgments, preregistration and disclosures that could identify the author. For an authorized attributable version, pass `blind=False`. This step projects the metadata. The substantive anonymous manuscript review must also inspect the identifying details in the text.
+Record title, JEL codes, keywords, authors, acknowledgments, preregistration, disclosure, deadline and visibility in `run.update_metadata(metadata, summary=..., reason=...)`, separately from the manuscript prose (CLI `update --kind metadata --input JSON`, keys metadata, summary and reason). The metadata and body hashes are independent. Retrieve the fields required by the selected genre or outlet through `run.submission_metadata(fields=..., revision=...)`. The default blind projection omits authors, acknowledgments, preregistration and disclosures that identify the author. For an authorized attributable version, pass `blind=False`. This step projects the metadata. The substantive anonymous manuscript review must also inspect the identifying details in the text.
 
 ## G2a. Versioned sentence composition and import (W2)
 
@@ -405,7 +405,7 @@ classification candidate.
 
 For each supporting sentence, identify the reader's inference that depends on
 that sentence, judged against the exemplar paragraphs doing the same job; a
-fact earns a sentence only where those paragraphs give it one. Record these
+fact earns a sentence where those paragraphs give it one. Record these
 dependencies and the corresponding necessity references. Count core and
 supporting sentences per paragraph and inspect paragraphs with zero core
 sentences or many supporting sentences. Counts guide review; keep necessary

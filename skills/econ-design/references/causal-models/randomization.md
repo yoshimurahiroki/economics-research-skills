@@ -80,7 +80,7 @@ Use factorial experiments for screening candidate interventions, decisions based
 - Choose one of these or the existing `prob_each`; omitted probabilities use native equal allocation.
 - Fixed count and block-count fields belong to the complete-design path.
 
-- The formula path has two arms and supports clusters; the native API rejects blocks and a `prob_unit_each` matrix on this path.
+- The formula path has two arms and supports clusters; the native API refuses blocks and a `prob_unit_each` matrix on this path.
 - With clusters, the native balancing covariates are unweighted within-cluster means and each cluster receives one assignment.
 - Probabilities are constant within each cluster.
 - On the direct declaration path, balanced allocation supports blocks, clusters, multiple arms and the existing factorial condition map, with unit-specific probability matrices supported.

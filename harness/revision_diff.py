@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lossless manuscript differences and deterministic, provisional unit correspondence."""
+"""Lossless manuscript differences and a deterministic match of units between versions."""
 from __future__ import annotations
 
 import argparse

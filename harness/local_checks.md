@@ -8,4 +8,4 @@ Run `python harness/local_checks.py scan-text --input answer.md --dictionary qua
 
 ## Input and storage
 
-Reject duplicate JSON keys, nonfinite JSON, nonregular files, symlinks and unsafe output paths. Follow the [reproduction procedure](research.md#package-and-reproduce-a-completed-research-result) to verify and publish a package to a fresh destination.
+Refuse duplicate JSON keys, nonfinite JSON, nonregular files, symlinks and unsafe output paths. Follow the [reproduction procedure](research.md#package-and-reproduce-a-completed-research-result) to verify and publish a package to a fresh destination.

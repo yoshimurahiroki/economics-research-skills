@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Explicit, research-specific publication monitoring; feed entries are leads, not evidence."""
+"""Explicit, research-specific publication monitoring; feed entries are leads to fetch and read."""
 from __future__ import annotations
 
 import argparse

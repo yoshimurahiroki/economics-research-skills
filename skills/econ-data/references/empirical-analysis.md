@@ -313,7 +313,7 @@ For a large break with a known date use observations since the break with equal 
 
 For a large break whose date must be estimated estimate the last break and consider estimation since that date or intercept correction, adding the latest available h-step forecast error to the h-step forecast. For a series already expressed in differences consider double differencing; a stable post-break estimation sample can reduce the variance of the correction (Rossi 2021, p. 1160).
 
-With few post-break observations or imprecisely estimated break dates weigh the reduction in estimation variance from using observations before the break against the bias they introduce. Choose the optimal window analytically under the one-step independent-error exogenous-regressor conditions, by pseudo-out-of-sample cross-validation near the end of the sample, or by averaging forecasts from different windows (Rossi 2021, p. 1160).
+With few post-break observations or wide break-date intervals weigh the reduction in estimation variance from using observations before the break against the bias they introduce. Choose the optimal window analytically under the one-step independent-error exogenous-regressor conditions, by pseudo-out-of-sample cross-validation near the end of the sample, or by averaging forecasts from different windows (Rossi 2021, p. 1160).
 
 For small continuous changes in coefficients give progressively less weight to older observations, or use weights based on regime similarity for recurrent regimes. Under the one-step exogenous-regressor independent-error conditions use exponentially weighted moving averages; compare flat, exponential, triangular and Epanechnikov kernels and choose the bandwidth by forecast MSFE in cross-validation (Rossi 2021, p. 1160–1161).
 

@@ -5,7 +5,7 @@
 ## How to run
 
 1. **Pick the method** from the table below by the design adopted in the worksheet.
-2. **Select:** write a design file (`question`, `estimand`, `identification`, `design`, `outcome_scale`, `data_structure`, `treatment_pattern`, `dependence`, proposed `options`) and run `python3 skills/econ-data/scripts/research_causal.py select DESIGN.json --output SELECTION.json` ([selection contract](causal-models/implementation.md#select-the-implementing-function)). The output names the method, engine and execution specification, and lists rejected candidates with the reason.
+2. **Select:** write a design file (`question`, `estimand`, `identification`, `design`, `outcome_scale`, `data_structure`, `treatment_pattern`, `dependence`, proposed `options`) and run `python3 skills/econ-data/scripts/research_causal.py select DESIGN.json --output SELECTION.json` ([selection contract](causal-models/implementation.md#select-the-implementing-function)). The output names the method, engine and execution specification, and lists the candidates it dropped with the reason.
 3. Before choosing a causal method, use its identifying model to establish the estimand, treatment and comparison, assignment variation, identifying equation and restrictions, support and dependence structure for the case.
 4. **Run:** `python3 skills/econ-data/scripts/research_causal.py run SPEC.json --output RESULT.json` with the shared specification fields ([specification and result](causal-models/contract.md#specification-and-result)) and the method's options from its file.
 5. **Record** the method, engine version, estimate, covariance, fitted sample counts and diagnostics from RESULT.json in worksheet section 5.

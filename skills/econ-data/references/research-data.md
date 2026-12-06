@@ -232,13 +232,13 @@ HTML extraction accepts `caption` or `table_index`. Set `header_rows` for stacke
 - Values that lose their declared precision stop at that conversion boundary; construct an explicitly defined string/integer clock in the existing assembly.
 - Julia materializes selected native columns before converting semantic identifiers to text.
 - Arrow microsecond/nanosecond timestamps retain their physical `Arrow.Timestamp` values, time unit and timezone.
-- The reader rejects selected submillisecond timestamp columns because Parquet2 converts to millisecond `DateTime`.
+- The reader refuses selected submillisecond timestamp columns because Parquet2 converts to millisecond `DateTime`.
 - Use the canonical Arrow table or an explicitly defined string/integer clock.
 - Both readers validate the timestamp columns in the projection.
 
 - For source-side selection and aggregation, replace `base` with `sql:{query,tables,joins}`.
 - `tables` maps a SQL alias to each exact `{path,sha256}` input.
-- Source field names must be distinct under case-insensitive SQL identifier matching; normalize ambiguous source headers in their earlier assembly.
+- Source field names must be distinct under case-insensitive SQL identifier matching; normalize colliding source headers in their earlier assembly.
 - `query` is one SELECT over exactly those aliases; it owns the selected fields, casts, filters, joins, grouping, additive numerators/denominators, missing-value treatment and result order.
 - CSV scans use VARCHAR columns, so numeric operations require explicit casts.
 - Parquet and Arrow use lazy datasets; DuckDB pushes supported projections and predicates into their scans and executes joins and aggregation before collecting the result.
@@ -302,7 +302,7 @@ Every operation below uses `op` plus the listed fields. `input` and `output` nam
 | `index` | `inputs`, `weights`, `output`; weighted sum with `missing:"propagate"` by default. `missing:"available"` explicitly uses observed components; `normalize:true` divides by their corresponding weight sum. Component signs and scales are specified through preceding operations and weights. |
 | `real` | `input`, positive `deflator`, explicit index `base` and `output`; computes nominal input times base divided by deflator. Define the currency, price base and conversion timing in the variable metadata. |
 | `row_id` | `columns`, `output`; creates a unique JSON tuple string from complete declared keys. Original source IDs remain available. |
-| `duplicates` | `keys`, `policy`. `error` rejects repeated keys; `identical` removes fully identical source rows and rejects conflicts; `select` requires complete untied `order_by` columns and explicit `keep:"first"` or `"last"`. Adopt the source version rule before using selection. |
+| `duplicates` | `keys`, `policy`. `error` refuses repeated keys; `identical` removes fully identical source rows and refuses conflicts; `select` requires complete untied `order_by` columns and explicit `keep:"first"` or `"last"`. Adopt the source version rule before using selection. |
 - Calendar operations declare `by:[entity_keys]`, `time` and a base `frequency`.
 - Empty `by` declares one series.
 - Complete entity-period keys must be unique; every horizon is a calendar distance.
@@ -397,7 +397,7 @@ Every operation below uses `op` plus the listed fields. `input` and `output` nam
 - Estimation and description consume the selected record; its population comes from the adopted analysis specification when present.
 - Saved results carry both construction membership and any additional official estimator exclusions.
 
-- With assembly-level `sample.require_common:true`, every analysis uses the common record and per-analysis sample declarations are rejected.
+- With assembly-level `sample.require_common:true`, every analysis uses the common record and per-analysis sample declarations are refused.
 - Put the joint eligibility and complete-case columns in that common sample.
 - For a separately declared analysis sample, `require_common:true` requires its estimator and descriptive result to retain exactly that selected membership.
 - Changes to a sample definition create a new assembly generation through the existing result dependencies.

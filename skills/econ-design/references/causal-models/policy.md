@@ -101,7 +101,7 @@ Use to learn and evaluate a treatment-assignment rule: policy value on an indepe
 - Budget sums arm costs over evaluation persons; physical counts and spending use person-level totals.
 - Set `evaluation_target="fixed_batch"` and known propensity fields `mechanism="independent_multinomial"`, `assignment_unit="individual"` or `"cluster"`.
 - Cluster assignment requires one realized arm and the same probability vector within each declared cluster.
-- Complete randomization with fixed arm counts has a different dependence law and is rejected by this contract.
+- Complete randomization with fixed arm counts has a different dependence law and is outside this contract.
 
 - Official `scipy.optimize.milp` chooses one action per person to maximize the weighted predicted tree reward, subject to the budget, capacity and integer constraints.
 - Its inputs contain predictions, weights, costs and resource limits.

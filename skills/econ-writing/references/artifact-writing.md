@@ -100,7 +100,7 @@ For a research meeting, write the summary and story, build the skeleton from the
 | Panel | Condition |
 |---|---|
 | Single (`single`) | One exhibit shows the comparison and supports the title. |
-| Exhibit + premise (`exhibit_premise`) | The conclusion changes with the premise. Put the premise in the main slide area. |
+| Exhibit + premise (`exhibit_premise`) | The conclusion changes with the premise. Show the premise in the main slide area. |
 | Exhibit + method (`exhibit_method`) | The reader needs the calculation or comparison method to read the exhibit. |
 | Exhibit + interpretation (`exhibit_interpretation`) | The exhibit needs a step from observation to interpretation and research implication. |
 | Two-exhibit contrast (`exhibit_contrast`) | The difference between two exhibits establishes the claim. |

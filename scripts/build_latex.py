@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a LuaLaTeX document, restoring its previous PDF if a build step fails."""
+"""Build a LuaLaTeX document; a failed build step restores the previous PDF."""
 
 from __future__ import annotations
 

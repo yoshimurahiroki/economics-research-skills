@@ -201,7 +201,7 @@ Use the input section of either board for a redo or correction entry for `W1` us
 
 ## Run the weekly research meeting
 
-Write the summary, story and work plan before analysis. For each issue, give the decision its answer changes, what remains to be resolved and the evidence available by the deadline. For each hypothesis, give the observations that would support, revise or reject it.
+Write the summary, story and work plan before analysis. For each issue, give the decision its answer changes, what remains to be resolved and the evidence available by the deadline. For each hypothesis, give the observations that would support, revise or drop it.
 
 - Daily. Use one task card per stage. At each stage boundary and every five minutes during active work, add a progress line with time, work, finding and next expected finding, then run the board update command above to refresh the display in Japan Standard Time. Report through [REPORT](../../../runtime/REPORT.md).
 - Weekly. On the meeting day draft the next meeting's issues and answers. Use `impact × uncertainty` to order verification. Start with open questions whose answers change the decision. Confirm consequential answers with settled evidence, weigh the cost of resolving open questions with little effect on the decision, and defer settled checks with little effect. Update the summary, story, decisions and work plan from the findings. Turn the story into claim titles and a deck skeleton, then attach the saved exhibits. Confirm the meeting with the [meeting runner](../../../harness/meetings.md#create-a-bundle) to regenerate the boards.

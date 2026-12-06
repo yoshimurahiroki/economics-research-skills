@@ -46,14 +46,14 @@ Use when every unit keeps a fixed dose and adoption is common or staggered. Choo
 - Cohort is fixed within entity, uses zero for `never-treated` entities, and names an observed adoption period after the first period for treated entities.
 - A `never-treated` group is present.
 - Dose is zero for `never-treated` entities and positive and constant for treated entities in every pre- and post-treatment period.
-- The runner rejects incompatible observations and checks native row identities against the entire input sample.
+- The runner stops on incompatible observations and checks native row identities against the entire input sample.
 - Existing `skills/econ-data/scripts/research_data.py` treatment-history and analysis-sample construction owns explicitly adopted transformations.
 
 - The adopted execution uses `contdid` 0.1.2 and `ptetools` 1.0.1, `xformula=~1`, `control_group="notyettreated"`, `base_period="varying"`, `anticipation=0`, `bstrap=true`, `boot_type="multiplier"` and independent panel entities.
 - `clustervars` accepts the name of that entity column.
 - The public `control_group`, `base_period`, `bstrap` and `clustervars` arguments are omitted from 0.1.2's internal `pte` call.
 - Its setup also omits anticipation forwarding.
-- The runner rejects different comparisons, external clusters, inference based entirely on analytical variance, sampling weights and covariate adjustment.
+- The runner stops on different comparisons, external clusters, inference based entirely on analytical variance, sampling weights and covariate adjustment.
 - Varying doses, repeated cross sections, unbalanced panels, discrete treatment and `aggregation="none"` require their adopted implementing method.
 - Changing treatment paths retain `did_multiplegt_dyn`; the additive two-period multi-intervention regression retains `multitreatment_did`.
 
@@ -73,7 +73,7 @@ Use when every unit keeps a fixed dose and adoption is common or staggered. Choo
 - The native call fixes `npiv`'s bootstrap at 999 draws and chooses its cubic spline dimension from data.
 - It supplies `dvals` as `X.grid` for basis selection and returns effects at observed treated doses through the default `X.eval`; the wrapper therefore preserves the sorted observed-dose coordinates.
 - Native `biters` still governs the overall-effect computation.
-- The 0.1.2 `cband=false` branch resets the ATT critical value twice and leaves the ACRT critical value unchanged, so that setting is rejected for CCK.
+- The 0.1.2 `cband=false` branch resets the ATT critical value twice and leaves the ACRT critical value unchanged, so the runner refuses that setting for CCK.
 
 | Native return | Saved extraction |
 | --- | --- |

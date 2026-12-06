@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn retrieved filings, IR documents and feeds into source-linked model inputs.
+"""Turn retrieved filings, IR documents and RSS entries into model inputs that cite their sources.
 
 EDINET and e-Stat acquisition uses the caller's environment credentials; SEC
 originals use a declared User-Agent. The same parsers loads saved MCP documents

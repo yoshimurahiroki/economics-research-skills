@@ -30,8 +30,8 @@ Use for quantile treatment effects, distributional DiD (quantile DiD, changes in
 - The runner defaults to 100 repetitions and one worker.
 - Cross-sectional resampling uses observations; panel resampling uses entities.
 - Use the dependence structure implemented by these native functions. A cluster argument requires a supported method.
-- For `qte` and `qtt`, the runner rejects `weightsname` with qte 2.0.0 because `unc_qte` resamples data with the original weight vector held fixed.
-- For `quantile_did` and `changes_in_changes`, the runner rejects `weightsname` with ptetools 1.0.2 or earlier because those versions reset weights to one when rebuilding QTT bootstrap samples.
+- For `qte` and `qtt`, the runner refuses `weightsname` with qte 2.0.0 because `unc_qte` resamples data with the original weight vector held fixed.
+- For `quantile_did` and `changes_in_changes`, the runner refuses `weightsname` with ptetools 1.0.2 or earlier because those versions reset weights to one when rebuilding QTT bootstrap samples.
 - A weighted target requires an official implementation that preserves observation-weight correspondence in its bootstrap.
 - `unc_qte` 2.0.0 computes pointwise normal-reference intervals from bootstrap standard errors; in this version the endpoints are pointwise for either setting of `cband`. This route requires `cband=false`.
 - `qdid` and `cic` return pointwise and simultaneous endpoints; `args.cband` selects the saved family (default `false`), with the simultaneous family applying across quantiles within each curve.
@@ -74,7 +74,7 @@ Use for quantile treatment effects, distributional DiD (quantile DiD, changes in
 - Saved-result inputs accept plain JSON and gzip-compressed JSON through the shared result reader.
 - Both representations provides the same parsed result to R and retain the native-fit bytes and hash.
 
-- The runner restores each evaluation factor's levels and ordering from the saved model data and rejects values outside those levels.
+- The runner restores each evaluation factor's levels and ordering from the saved model data and refuses values outside those levels.
 - When official [`pad()`](https://github.com/vincentarelbundock/marginaleffects/blob/9ac42288138c25966ab901f64c60c859bc23e664/r/R/pad.R) constructs rows for factor levels, it assigns unique IDs `-seq_len(nrow(padding))`; official `unpad()` retains positive IDs in the estimate table.
 - `components(result,"newdata")` still contains the padding rows.
 - ERS records their negative IDs in `diagnostics.padding_row_ids` and removes those rows before constructing evaluation IDs or weight denominators.
@@ -93,7 +93,7 @@ Use for quantile treatment effects, distributional DiD (quantile DiD, changes in
 
 - `args.wts=false` gives equal evaluation-row weights.
 - A column name such as `"w"` or a numeric vector supplies evaluation weights; `true` retrieves the model interface's weight-column name and retrieves that column in the evaluation data.
-- The official function rejects an unavailable weight column.
+- The official function stops on an unavailable weight column.
 - These weights enter post-estimation averaging; the original fitting weights remain attached to the saved model.
 - After excluding padding, ERS retrieves `marginaleffects_wts_internal` from the official processed data, preserves weights replicated across counterfactual scenarios, and records the total mass and each `by` group's row count and denominator.
 - `rowidcf`, when present, maps expanded scenarios to original evaluation IDs.

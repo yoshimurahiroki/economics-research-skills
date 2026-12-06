@@ -54,7 +54,7 @@ Use for Bayesian project models (PyMC, CausalPy, Stan engines) and Julia fixed e
 - The result saves native posterior means, posterior SDs, HDI endpoints, bulk/tail ESS, rank R-hat, Monte Carlo errors and sampler divergence counts.
 - Optional `diagnostics` declares `r_hat_max`, `ess_bulk_min`, `ess_tail_min` and `divergences_max`; each saved criterion contains its actual value, threshold and outcome.
 - A threshold applies to every selected posterior quantity; an undefined diagnostic fails that adopted criterion.
-- A failed criterion retains the complete rejected posterior at the unique sibling path returned in the error and preserves the preceding accepted `posterior_output`.
+- A failed criterion retains the complete posterior that failed the criterion at the unique sibling path returned in the error and preserves the preceding accepted `posterior_output`.
 - `definitions.parameter_units` maps exact posterior-summary term labels to their units; other terms use `spec.unit`.
 
 - `observation_coord` names the coordinate that indexes the native `observed_data` outcome.

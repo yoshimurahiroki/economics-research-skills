@@ -2196,6 +2196,11 @@ def repair(code, worksheet=None, session='default', missing=None, passages=None,
         'STALE_ANSWER': 'The answer file or its hash, or a registered structure artifact, differs from the finish receipt. '
                         'Run the returned finish repair_command to regenerate the answer from the matching draft and current '
                         'validated manuscript and worksheet.',
+        'SCALAR_PROJECTION': 'A deliverable with a table or figure takes each quantity from saved results or a source '
+                             'passage through scalar projection, so its numbers and its exhibits agree. For each file '
+                             'in missing_fields, define the listed quantities in an ers-scalar-projection-v1 spec (saved '
+                             'result keys, or a value with its source document_id and locator), put {{stat:ID}} where '
+                             'they stand, run the command given there, then run the returned repair_command.',
         'STALE_ARTIFACT': 'A deliverable named under "Deliverable and its path" was written or changed in this task after finish, so '
                           'finish has not checked it. Run the returned repair_command so finish checks and records the '
                           'deliverable as it stands, and return the saved body.',
@@ -2253,6 +2258,43 @@ class FinishError(ValueError):
     def __init__(self, result):
         self.result = result
         super().__init__(result['code'])
+
+
+# A Markdown table (a row above its rule), an image, or a TeX table, tabular, figure or included graphic.
+EXHIBIT = re.compile(r'^[ \t]*\|.*\|[ \t]*\n[ \t]*\|?[ \t]*:?-{3,}|!\[[^\]]*\]\([^)]+\)'
+                     r'|\\begin\{(?:table|tabular|figure)\*?\}|\\includegraphics', re.M)
+
+
+def scalar_problems(path, text):
+    """A deliverable with a table or figure states its quantities by scalar projection: each number with a unit
+    other than a year, and each decimal or signed number, lies in a span of PATH.scalar-trace.json. A TeX or
+    Markdown option value (width=0.8, paperwidth=960bp) is layout, no quantity."""
+    if Path(path).suffix.lower() not in {'.md', '.tex', '.qmd'} or not EXHIBIT.search(text):
+        return []
+    revision_modules()  # puts harness/ on the import path
+    import research_artifacts
+    stated = [q for q in research_artifacts.revision_quantities(text)
+              if q['kind'] == 'number' and re.search(r'\d', q['raw']) and not q['raw'].startswith('=') and (
+                  q['unit_status'] == 'known' and q['unit'] != 'year'
+                  or q['unit'] == 'unitless' and re.search(r'\.\d|^[+\-−]', q['raw']))]
+    trace = Path(path).with_name(Path(path).name + '.scalar-trace.json')
+    try:
+        spans = [(o['target']['start'], o['target']['end']) for o in json.loads(trace.read_text(encoding='utf-8'))['occurrences']]
+    except (OSError, ValueError, KeyError, TypeError):
+        spans = []
+    typed = [q for q in stated if not any(start <= q['raw_start'] and q['raw_end'] <= end for start, end in spans)]
+    if not typed:
+        return []
+    shown = ', '.join('line {} {}'.format(q['line'], q['raw']) for q in typed[:5])
+    return [f'{path}: {len(typed)} of {len(stated)} quantities are typed in, not projected ({shown}); write the file as '
+            'a template with {{stat:ID}} tokens and run python3 harness/research_artifacts.py scalars --root ROOT '
+            f'--spec SPEC --template TEMPLATE --output {path} --trace {trace} '
+            '(skills/econ-writing/references/result-artifacts.md, scalar projection)']
+
+
+def finish_scalars(artifacts, worksheet, session):
+    if missing := [problem for path, text in artifacts.items() for problem in scalar_problems(path, text)]:
+        raise FinishError(repair('SCALAR_PROJECTION', worksheet, session, missing))
 
 
 def finish_structures(body, answer, receipt, artifacts, worksheet, session, state):
@@ -2881,6 +2923,8 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
                            'draft_after_deletion': proposal, 'artifact_repairs': suggestions, **inspection})
     if not body.strip():
         raise FinishError(repair('EMPTY_BODY', worksheet, session))
+    # Quantities are projected into the settled wording, and the imitation record then traces the projected text.
+    finish_scalars(staged_artifacts, worksheet, session)
     # The imitation record traces the text that will be published, after expression repairs.
     documents = [path for path in originals if path.suffix.lower() in {'.md', '.tex', '.qmd'}]
     drafts = [(str(path), staged_artifacts.get(path, originals[path])) for path in documents]

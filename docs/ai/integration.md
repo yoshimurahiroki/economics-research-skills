@@ -120,7 +120,7 @@ python scripts/export_project.py --task econ-writing --mode revise --format depl
 
 Maintenance scripts run from the complete source distribution. They are optional inputs in operation snapshots; explicitly selecting them fails before publishing either format, because their configuration and imports require the complete source layout. The requested local team-state helper is supported separately with its declared runtime dependencies.
 
-Both `--format flat` (the default) and `--format deployed` consume the same resolved operation and section selection. A deployed snapshot retains all three complete registries under `.agents/registry/` and the selected rule bodies. Installed input uses that metadata to locate the retained bodies and rejects a whole-resource retrieval when required sections are absent.
+Both `--format flat` (the default) and `--format deployed` consume the same resolved operation and section selection. A deployed snapshot retains all three complete registries under `.agents/registry/` and the selected rule bodies. Installed input uses that metadata to locate the retained bodies and refuses a whole-resource retrieval when required sections are absent.
 
 Generate the repository operation index from the same registry:
 
@@ -162,7 +162,7 @@ For an operation export, select ECONOMIST (resource `core`), the final operation
 
 A plugin export (complete package layout in [Plugin publication](#plugin-publication)) uses `--format plugin`: native execution retains the runtime root, specialist resources remain in their own Skill, the knowledge collection is outside Skill directories, and project-work exposes common reference views plus one compressed cloud execution runtime. Entrances point directly to each owner's `instructions.md`; open known resources directly. Repository source retains its canonical layout. The economist's procedure owns consultation and bundle acquisition on a Skill-scoped host.
 
-The configuration interface defaults to a diff, changes the explicitly selected clients or adopted project targets, and rejects unrecognized arguments or incompatible modes before writing. Load every selected destination and required input, then assemble all intended changes. An explicit devcontainer selection activates its update. Identify relative paths from the command's declared project root.
+The configuration interface defaults to a diff, changes the explicitly selected clients or adopted project targets, and refuses unrecognized arguments or incompatible modes before writing. Load every selected destination and required input, then assemble all intended changes. An explicit devcontainer selection activates its update. Identify relative paths from the command's declared project root.
 
 Dev-container startup runs `bash scripts/setup_ide_mcp.sh --write --client codex --codex-hooks` after dependency synchronization. This writes project `.codex/hooks.json` and `.agents/state/mcp-generated.json`, initializes `.codex/config.toml` at an empty destination and retains its existing settings. The generator loads that configuration to check the hook layer. Lifecycle execution writes session data under `.agents/state/codex-hooks`. Existing model/provider settings and unrelated hook entries retain their ownership. Native trust controls govern hook activation.
 
@@ -188,7 +188,7 @@ files and their hashes in either kind of reproduction package.
 | Paragraph checkpoint | 0 | `paragraph.py record check` validates the historical same-layout checkpoint with a migration warning. | Migrate into a new version-1 file before resuming or exporting. |
 | Paragraph checkpoint | 1 | Read current and historical version-1 records that satisfy their existing contracts. | Resume under the existing state checks; regenerate selected unit and manuscript output with `record export`. |
 | Writing bundle | 1 | `reproduction.py verify` checks the manifest, inventory, selected body and record. | Receive through `restore --root ROOT` into a separate working record. A paragraph checkpoint is the resume point. |
-| Unrecognized or inconsistent format | Any | Reject an unsupported version or report failed validation. | Keep the record's version and checksum as the tool wrote them. |
+| Unrecognized or inconsistent format | Any | Refuse an unsupported version or report failed validation. | Keep the record's version and checksum as the tool wrote them. |
 
 For a version change, record the changed fields, compatibility with old
 readers and writers, necessary transformations and tests in this release
@@ -276,4 +276,4 @@ For Codex, follow the [user configuration instructions](config-templates/README.
 The user or runtime supplies explicit capacity, depth or attempt limits. Migration preserves saved outputs, bound check receipts, usage, holds and limit provenance. For a legacy task with missing declared deliverables, recover the request and register its requirements with set-contract. Previously completed tasks with a missing completion contract become blocked while their results remain saved. Migration assigns a legacy hold ID to permission/user-hold reasons with a missing identifier. Perform missing required operations against preserved current results; migration keeps calculations as saved.
 
 
-An old evaluating state maps to running; interrupted maps to blocked with blocked_reason=interrupted. Schema-v4 migration preserves outputs, check receipts, authority, holds, attempt counts and usage. Where recorded consumed inputs identify one parent output unambiguously, migrate to that explicit consumes edge. Retain ambiguous legacy dependency sets intact as compatibility groups until the next relevant operation establishes the input contract. Migration keeps numerical results and completed stages.
+An old evaluating state maps to running; interrupted maps to blocked with blocked_reason=interrupted. Schema-v4 migration preserves outputs, check receipts, authority, holds, attempt counts and usage. Where recorded consumed inputs identify exactly one parent output, migrate to that explicit consumes edge. Retain legacy dependency sets with several candidate parents intact as compatibility groups until the next relevant operation establishes the input contract. Migration keeps numerical results and completed stages.

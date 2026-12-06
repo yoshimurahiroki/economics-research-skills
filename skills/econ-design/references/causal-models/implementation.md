@@ -11,7 +11,7 @@ Use to select the implementing function from a design file or structural model c
 - An optional `model_contract_id` locates through the existing knowledge reader and the catalog's `selection_binding`.
 - It carries the full input/output/equation contract, body locators and hashes, actual check/result provenance and knowledge prerequisites into `method_selection`.
 - The existing structural branch checks the requested target, declared economic model and numerical method, then matches its runner command or official function to the contract implementation.
-- A conflicting declared model or target is rejected.
+- A conflicting declared model or target raises an error.
 - Contracts with a missing selector binding return `implementation_required`, with `theory_only` or `implementation_only` identifying the existing content.
 - For bound growth, market, dynamic and finite numerical models, a matching `adopted_specification` is projected into the selected owner's public run schema; missing fields remain explicit.
 - The [finite numerical contracts](../numerical-models.md#finite-economic-model-execution) connect correlated equilibrium, Shapley/core allocation, interbank clearing and multitask incentives to `skills/econ-data/scripts/research_numerics.py run`, with the existing function signatures determining required input names.
@@ -82,7 +82,7 @@ The same selector accepts `rct`, `rct_design` and `auto` and these structured ob
 | `numerical` | `estimation_method` names the algorithm implemented for that model: GMM, NFXP/MPEC, CCP/SMM, EM, entry moment inequalities or its sequential methods, share inversion, maximum likelihood, equilibrium solution or deferred acceptance. The selector returns its actual execution owner and required native options. |
 - For a marginal quantile target, `quantile_effect` chooses `qte` or `qtt`.
 - Under `auto`, randomized or selection-on-observables assignment with a QTE/QTT target selects `quantile_effect`.
-- A `counterfactual_distribution` target uses the distribution-identified `quantile_did` or `changes_in_changes` route; the selector rejects the `unc_qte` quantile-grid ECDF for that target.
+- A `counterfactual_distribution` target uses the distribution-identified `quantile_did` or `changes_in_changes` route; the selector refuses the `unc_qte` quantile-grid ECDF for that target.
 - A parallel-trends distributional target requires `conditions.distribution_identification="quantile_parallel_trends"` or `"changes_in_changes"`.
 - `conditional_quantile` selects the existing conditional QR with its robust pointwise covariance.
 - `post_estimation` selects `marginaleffects` and requires the exact native `options.function`.
@@ -119,8 +119,8 @@ The same selector accepts `rct`, `rct_design` and `auto` and these structured ob
 - A two-period DID targets ATT; an absorbing event study targets its stated ATT aggregation; a changing-path estimator targets the history contrast or normalized dose effect; sharp RD targets the cutoff effect and fuzzy RD additionally supports LATE.
 - Forest CATEs and policy value use their respective branches.
 - A partially linear coefficient implements ATE under an explicit constant-effect restriction.
-- The selector rejects a target outside that method's contract.
-- Declared `continuity=false` rejects continuity-based RDD; `exclusion=false` rejects IV moments, instrument scores and their test inversion; `overlap=false` rejects selection-on-observables and policy/forest comparisons requiring that support.
+- The selector refuses a target outside that method's contract.
+- Declared `continuity=false` rules out continuity-based RDD; `exclusion=false` rules out IV moments, instrument scores and their test inversion; `overlap=false` rules out selection-on-observables and policy/forest comparisons requiring that support.
 - Fuzzy RD additionally requires exclusion and local monotonicity.
 - The selector keeps adopted structured conditions until a request replaces them.
 - New results and selections carry `result_format_version=1`.
@@ -135,7 +135,7 @@ The same selector accepts `rct`, `rct_design` and `auto` and these structured ob
 - Supply the actual analysis columns in `inference.cluster` (one name) or `inference.clusters` (a list); use `inference_unit="state"` to name the economic unit and the fields above to associate its column.
 - The selector supplies DID clusters to both `att_gt.clustervars` and `aggte.clustervars`, and supplies robust IV clusters to `AR_test.cl`.
 - DID accepts the entity column and one additional independent cluster.
-- An explicit `comparison.confidence_level`, `inference.confidence_level` or `inference.alpha` sets the corresponding native level; conflicting level and alpha are rejected.
+- An explicit `comparison.confidence_level`, `inference.confidence_level` or `inference.alpha` sets the corresponding native level; conflicting level and alpha raise an error.
 - A simultaneous DID family sets `cband=true` and `bstrap=true` at estimation and aggregation, whereas a pointwise family sets `cband=false`.
 - Cluster-robust analytical inference remains available in did 2.5.1.
 - A two-period design requiring clustering or a level/family beyond DRDID's saved 95% pointwise output uses the existing group-time runner.
@@ -178,7 +178,7 @@ The same selector accepts `rct`, `rct_design` and `auto` and these structured ob
 - The adopted specification remains attached unchanged, and changed native settings appear in the proposal.
 
 - For `implementation="econml"`, the existing `causal_forest` runner uses independent-observation folds, unweighted fitted-sample aggregation and 95% pointwise intervals.
-- Selection sets `inference={"type":"forest"}` and rejects requested weights, dependent sampling, another level or a simultaneous family.
+- Selection sets `inference={"type":"forest"}` and refuses requested weights, dependent sampling, another level or a simultaneous family.
 - The existing GRF route supplies its declared weighting, clustering and pointwise level options.
 - For multi-arm policy evaluation, a declared weight-column change reaches `options.weights` in the proposed execution specification and remains an adoption change relative to the saved specification.
 
@@ -199,7 +199,7 @@ The same selector accepts `rct`, `rct_design` and `auto` and these structured ob
 - For DoubleML scores, the selected constructor `score` is materialized in `official_implementation.options`.
 - ATT sets `score="ATTE"`; ATE sets `"ATE"`, and the instrumental interactive model sets `"LATE"`.
 - The [official IRM interface](https://github.com/DoubleML/doubleml-for-py/blob/a3493c3b7a444b6ddd730ad05c2c0e6c67ac19c3/doubleml/irm/irm.py) uses its `weights` argument for the weighted ATE score.
-- An ATT request with that constructor weight argument is rejected.
+- An ATT request with that constructor weight argument raises an error.
 - Preserve sampling weights, target-population weights and residual-treatment weighting as distinct economic objects.
 
 - For `design="structural"`, `structural_model="finite_horizon_choice"` selects the official respy criterion for `target.kind="structural_parameter"`.
@@ -207,8 +207,8 @@ The same selector accepts `rct`, `rct_design` and `auto` and these structured ob
 - `structural_model="lifecycle_choice"` selects `lcm.Model.solve` and `Model.simulate` for `target.kind="policy_value"` or `"welfare"`, using `numerical.estimation_method="backward_induction"` and fixed or previously estimated parameters.
 - These are `external_official_entry` contracts with `executed=false`.
 - Their [finite-horizon and lifecycle input contract](../dynamic-models/finite-horizon.md#official-finite-horizon-and-lifecycle-selection) preserves states, actions, transitions, normalizations, seeds and aggregation.
-- Lifecycle selection rejects `equilibrium` and structural-parameter estimation.
-- Finite-horizon estimation rejects policy and welfare targets.
+- Lifecycle selection refuses `equilibrium` and structural-parameter estimation.
+- Finite-horizon estimation refuses policy and welfare targets.
 - Adopted specifications remain unchanged; proposed `return_scalar=false` supplies the official criterion's named output for saved diagnostics.
 
 | Selection design | Existing method and execution contract |

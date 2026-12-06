@@ -28,7 +28,6 @@
     {"glob": "pyproject.toml", "ids": ["B8", "D1"]},
     {"glob": "rproject.toml", "ids": ["B8", "D1"]},
     {"glob": "docs/ai/*", "ids": ["A14", "E3", "E10"]},
-    {"glob": "docs/chatgpt/*", "ids": ["A7", "A9", "B2", "B3", "C8", "E10"]},
     {"glob": "harness/argument.*", "ids": ["B1", "B2", "D5"]},
     {"glob": "harness/check_claim_record.py", "ids": ["A12", "C8", "D7", "D11"], "ledger_ids": ["D12", "D14"]},
     {"glob": "harness/check_formulation.py", "ids": ["A12", "D5"]},

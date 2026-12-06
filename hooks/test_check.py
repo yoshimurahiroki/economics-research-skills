@@ -1302,8 +1302,11 @@ class FinishTests(unittest.TestCase):
         repaired = original.replace('The crucial estimate', 'The estimate')
         report.write_text(repaired)
         self.imitate(('analysis.md', repaired))
-        finished = check.finish(self.path, 'The mean increased by 3 units.', 's')
-        self.assertEqual(finished['status'], 'finished')
+        # With its wording settled, the deliverable's table asks for its quantities by scalar projection.
+        with self.assertRaises(check.FinishError) as error:
+            check.finish(self.path, 'The mean increased by 3 units.', 's')
+        self.assertEqual(error.exception.result['code'], 'SCALAR_PROJECTION')
+        self.assertIn('+13', error.exception.result['missing_fields'][0])
         self.assertEqual(report.read_text(), repaired)
 
     def test_finish_advisory_matches_read_only_memo_review(self):
@@ -1409,6 +1412,36 @@ class FinishTests(unittest.TestCase):
         self.assertEqual(check.answer_problem(self.path), None)
         self.assertEqual(check.artifact_problem(self.path, {'start': 0.0}), 'STALE_ARTIFACT')
         self.assertIn('after finish', check.repair('STALE_ARTIFACT', self.path, 's')['message'])
+
+    def test_deliverable_with_a_table_takes_its_quantities_by_scalar_projection(self):
+        memo = self.root / 'work/memo.md'
+        self.path.write_text(self.path.read_text().replace('## 7. Expression\n',
+                             '## 7. Expression\nDeliverable and its path: `work/memo.md`\n'))
+        table = '| Group | Effect |\n|---|---|\n| Teens | {} |\n\nTable 1 uses 2019 data for 50 states.\n'
+        memo.write_text('Employment falls by 2.4% after the rise.\n\n' + table.format('2.4%'))
+        with self.assertRaises(check.FinishError) as caught:
+            check.finish(self.path, 'The price rose by 3 units.', 's')
+        failure = caught.exception.result
+        self.assertEqual(failure['code'], 'SCALAR_PROJECTION')
+        self.assertIn('2 of 2 quantities are typed in', failure['missing_fields'][0])
+        self.assertIn('memo.md.scalar-trace.json', failure['missing_fields'][0])
+        # Projected from a saved result, the same memo passes; a number typed beside the projection does not.
+        (self.root / 'work/est.json').write_text('{"att": 0.024}\n')
+        spec = {'schema': 'ers-scalar-projection-v1',
+                'quantities': {'att': {'label': 'employment effect', 'unit': 'percent', 'saved': {
+                    'path': 'work/est.json', 'keys': ['att'],
+                    'sha256': hashlib.sha256((self.root / 'work/est.json').read_bytes()).hexdigest()}}},
+                'bindings': {'att': {'quantity': 'att', 'scale': '100', 'format': '.1f', 'suffix': '%'}}}
+        (self.root / 'work/spec.json').write_text(json.dumps(spec))
+        for typed, code in (('', None), (' Costs rise by 3.5%.', 'SCALAR_PROJECTION')):
+            (self.root / 'work/memo.in.md').write_text('Employment falls by {{stat:att}} after the rise.' + typed
+                                                      + '\n\n' + table.format('{{stat:att}}'))
+            harness = Path(check.__file__).resolve().parents[1] / 'harness/research_artifacts.py'
+            subprocess.run([sys.executable, str(harness), 'scalars', '--root', str(self.root), '--spec', 'work/spec.json',
+                            '--template', 'work/memo.in.md', '--output', 'work/memo.md',
+                            '--trace', 'work/memo.md.scalar-trace.json'], check=True, capture_output=True)
+            self.assertEqual([problem.split(':')[0] for problem in check.scalar_problems(memo, memo.read_text())],
+                             [] if code is None else [str(memo)])
 
     def test_protected_spans_and_read_only_count(self):
         document = self.root / 'work/protected.md'

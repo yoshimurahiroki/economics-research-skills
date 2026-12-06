@@ -99,7 +99,7 @@ Omit the package IDs in `wait` to collect every existing state record in the ser
 
 The runner saves the start snapshot before the first launch of a package and the end snapshot when the package finishes. For work outside the runner, `gate DIR PKG --start` saves the start snapshot before the work and `gate DIR PKG --end` saves the end snapshot after it; the gate takes the working tree at gate time as the end point when the end snapshot is absent. `--reuse` accepts an earlier passing receipt recorded before input keys existed. An older series recorded by the launcher keeps `PKG-git-before.txt` and `PKG-git-after.txt`; these list paths, so the gate records the paths already modified at the start as unverified and counts them as owned when they lie inside the package's paths.
 
-Use `&&` to chain acceptance commands in the ticket. The gate executes them in order and stops the chain at the first failure. Each command runs through `pixi run --locked`; a command that already begins with this prefix keeps it. Quoted arguments retain their literal values. The gate rejects unquoted pipes, redirections, semicolons and single `&` operators.
+Use `&&` to chain acceptance commands in the ticket. The gate executes them in order and stops the chain at the first failure. Each command runs through `pixi run --locked`; a command that already begins with this prefix keeps it. Quoted arguments retain their literal values. The gate refuses unquoted pipes, redirections, semicolons and single `&` operators.
 
 ```sh
 python3 ers/harness/delegate.py gate work/R R1
@@ -112,6 +112,6 @@ The gate writes acceptance evidence to the following paths:
 | `impl/PKG/scope.log` | Start HEAD and changed paths by ownership |
 | `impl/PKG/gate-tests.log` | Acceptance commands, combined standard output and error, and exit codes |
 | `impl/PKG/gate.json` | Scope (mode, owned, peers, outside, unverified), run receipt, outputs with versions, test results with their key, and failure reasons |
-| `gate-summary.md` | Accepted and rejected packages, integration paths from accepted packages and outside paths for review |
+| `gate-summary.md` | Accepted and failed packages, integration paths from accepted packages and outside paths for review |
 
 The gate returns exit code 0 when every selected package passes. The lead uses the summary and package evidence to merge the accepted changes.

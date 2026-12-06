@@ -44,9 +44,9 @@ Fit causal forests separately on the experimental comparison and external-contro
 
 For a placebo outcome select a pretreatment outcome associated with the potential confounders, and where several control groups are available also consider a pseudo-treatment defined by membership in one control group for an actual outcome unaffected by that assignment (Imbens and Xu 2025, p. 188–189). Remove the placebo outcome and its associated variables from the adjustment set, retain earlier histories, and repeat trimming and the experimental benchmark construction on the reduced set of covariates (Imbens and Xu 2025, p. 194–195).
 
-Use the same estimator comparisons for the placebo outcome, testing equality of the adjusted mean outcomes (placebo ATT=0); save the estimates, standard errors and 95 percent intervals for each comparison and estimator (Imbens and Xu 2025, p. 188–189, 194–195). Estimates close to zero lend support to unconfoundedness; departures assessed against their sampling precision point to confounding related to the omitted placebo variables or unmeasured factors (Imbens and Xu 2025, p. 195).
+Use the same estimator comparisons for the placebo outcome, testing equality of the adjusted mean outcomes (placebo ATT=0); save the estimates, standard errors and 95 percent intervals for each comparison and estimator (Imbens and Xu 2025, p. 188–189, 194–195). Small placebo estimates lend support to unconfoundedness; departures assessed against their sampling precision point to confounding related to the omitted placebo variables or unmeasured factors (Imbens and Xu 2025, p. 195).
 
-Repeat the experimental benchmark and placebo comparisons using alternative eligible experimental and external control samples and several pretreatment outcome measures when available; save the conditional placebo effects at treated covariate profiles alongside their averages for each comparison, and assess their concentration around zero across the samples and outcomes (Imbens and Xu 2025, p. 196).
+Repeat the experimental benchmark and placebo comparisons using alternative eligible experimental and external control samples and several pretreatment outcome measures when available; save the conditional placebo effects at treated covariate profiles alongside their averages for each comparison, and assess their dispersion about 0 across the samples and outcomes (Imbens and Xu 2025, p. 196).
 
 ## Official DoubleML fits
 
@@ -120,7 +120,7 @@ Use these bindings for the adopted DoubleML score and the [DoubleML analysis seq
 - The SSM, quantile/tail, PLR and DID bindings require their unweighted interfaces.
 - PLR retains residual-treatment weighting; DID retains native ATT normalization (`in_sample_normalization=true`) and clipping (`clipping_threshold=.01`, strictly between 0 and .5).
 
-On pinned 0.11.4, IIVM and SSM reject `normalize_ipw=true` pending their official corrections: [IIVM e31e61e](https://github.com/DoubleML/doubleml-for-py/commit/e31e61efe8864c160c04488d91f1306e1e25c129), [SSM 7d2225b](https://github.com/DoubleML/doubleml-for-py/commit/7d2225b6756f4329ce7fe47a3002f48eb3b30dff). Use the registered unnormalized IIVM and SSM setting on that pin.
+On pinned 0.11.4, IIVM and SSM refuse `normalize_ipw=true` pending their official corrections: [IIVM e31e61e](https://github.com/DoubleML/doubleml-for-py/commit/e31e61efe8864c160c04488d91f1306e1e25c129), [SSM 7d2225b](https://github.com/DoubleML/doubleml-for-py/commit/7d2225b6756f4329ce7fe47a3002f48eb3b30dff). Use the registered unnormalized IIVM and SSM setting on that pin.
 
 ### A5. Fit, save and adopt estimates
 

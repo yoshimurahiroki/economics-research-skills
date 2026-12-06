@@ -43,7 +43,7 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "4cc9c7e37bfdf3bc3308a8c0e88a7152261079da7b2e82650106f94896524449"
+      "sha256": "fcecf5b6770b6d69de36e2c81eedfd214aec28ee7f5f441d22cff9bbe20ca1f4"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",
@@ -459,7 +459,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "d0550dda3fddaa31e640039b9826f3cfdab8d5ae054983a6c437793d59ad8b2e"
+      "sha256": "27962e33b3744c7e882ea9d4156fa9daee97d3047593b126cf13fac7b123d52f"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",

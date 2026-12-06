@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import shlex
 import sys
+import time
 import tempfile
 import subprocess
 import hashlib
@@ -1368,7 +1369,10 @@ class FinishTests(unittest.TestCase):
         self.assertEqual(report.read_text(), 'The price rose by 3 units.\n')
         self.assertEqual(check.answer_problem(self.path), None)
         report.write_text('The price rose by 4 units.\n')
-        self.assertEqual(check.answer_problem(self.path), 'STALE_ARTIFACT')
+        self.assertEqual(check.answer_problem(self.path), None)
+        self.assertEqual(check.artifact_problem(self.path, {'start': 0.0}), 'STALE_ARTIFACT')
+        # an edit made before the task started is the user's own and waits for the next finish
+        self.assertEqual(check.artifact_problem(self.path, {'start': time.time() + 3600}), None)
 
     def test_deliverable_written_after_finish_is_stale(self):
         report = self.root / 'work/late.md'
@@ -1376,9 +1380,10 @@ class FinishTests(unittest.TestCase):
                              '## 7. Expression\nDeliverable and its path: `work/late.md`\n'))
         finished = check.finish(self.path, 'The price rose by 3 units.', 's')
         self.assertEqual(finished['status'], 'finished')
-        self.assertEqual(check.answer_problem(self.path), None)
+        self.assertEqual(check.artifact_problem(self.path, {'start': 0.0}), None)
         report.write_text('The price rose by 3 units.\n')
-        self.assertEqual(check.answer_problem(self.path), 'STALE_ARTIFACT')
+        self.assertEqual(check.answer_problem(self.path), None)
+        self.assertEqual(check.artifact_problem(self.path, {'start': 0.0}), 'STALE_ARTIFACT')
         self.assertIn('after finish', check.repair('STALE_ARTIFACT', self.path, 's')['message'])
 
     def test_protected_spans_and_read_only_count(self):

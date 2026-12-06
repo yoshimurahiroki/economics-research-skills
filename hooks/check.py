@@ -2196,7 +2196,7 @@ def repair(code, worksheet=None, session='default', missing=None, passages=None,
         'STALE_ANSWER': 'The answer file or its hash, or a registered structure artifact, differs from the finish receipt. '
                         'Run the returned finish repair_command to regenerate the answer from the matching draft and current '
                         'validated manuscript and worksheet.',
-        'STALE_ARTIFACT': 'A deliverable named under "Deliverable and its path" was written or changed after finish, so '
+        'STALE_ARTIFACT': 'A deliverable named under "Deliverable and its path" was written or changed in this task after finish, so '
                           'finish has not checked it. Run the returned repair_command so finish checks and records the '
                           'deliverable as it stands, and return the saved body.',
         'STALE_REVISION_REVIEW': 'The linked revision_review sidecar is stale or failing. Run finish with --revise-check '
@@ -2916,6 +2916,7 @@ def finish(worksheet, body, session, inspect=False, *, include_body=False, max_w
         record['structures'] = structures
     # The deliverables finish checked; one written or changed after finish has not passed its checks.
     record['artifacts'] = {str(path): sha(text) for path, text in staged_artifacts.items()}
+    record['artifact_root'] = str(root)
     if edit_target:
         record.setdefault('structures', []).append({'path': str(edit_target), 'body_sha256': sha(body)})
     closing = worksheet_text
@@ -3001,17 +3002,32 @@ def answer_problem(worksheet):
             path = Path(structure['path'])
             if not path.is_file() or structure['body_sha256'] != sha(body_text(path.read_bytes().decode('utf-8'))):
                 return 'STALE_ANSWER'
-        if 'artifacts' in state:
-            recorded = state['artifacts']
-            known = set(recorded) | {structure['path'] for structure in state.get('structures', [])}
-            current = worksheet_artifacts(worksheet, project_root(worksheet), revision_modules().ARTIFACTS,
-                                          excluded={Path(worksheet).resolve(), answer.resolve()})
-            for path in current:
-                if str(path) not in known or (str(path) in recorded
-                                              and recorded[str(path)] != sha(path.read_bytes().decode('utf-8'))):
-                    return 'STALE_ARTIFACT'
     except (OSError, KeyError, ValueError, TypeError):
         return 'RECEIPT_MISSING'
+    return None
+
+
+def artifact_problem(worksheet, state):
+    """A deliverable named in the worksheet that this task wrote or changed after finish checked it.
+    Files changed before the task started (a user's own edits) are left to the next finish."""
+    answer, receipt = answer_paths(worksheet)
+    try:
+        record = answer_state(receipt)
+        if 'artifacts' not in record:
+            return None
+        recorded = record['artifacts']
+        known = set(recorded) | {structure['path'] for structure in record.get('structures', [])}
+        root = Path(record.get('artifact_root') or project_root(worksheet, state))
+        since = state.get('start', 0.0)
+        for path in worksheet_artifacts(Path(worksheet), root, revision_modules().ARTIFACTS,
+                                        excluded={Path(worksheet).resolve(), answer.resolve()}):
+            if path.stat().st_mtime < since:
+                continue
+            if str(path) not in known or (str(path) in recorded
+                                          and recorded[str(path)] != sha(path.read_bytes().decode('utf-8'))):
+                return 'STALE_ARTIFACT'
+    except (OSError, KeyError, ValueError, TypeError):
+        return None
     return None
 
 
@@ -3420,7 +3436,7 @@ def handle_event(event, payload, revision):
             problems.extend(closing_problems(header))
         if problems:
             return stop_failure(state, session, repair(problems[0] if problems[0] in ('BINDING_REQUIRED', 'WORKSHEET_MISSING') else 'REQUIRED_FIELDS', path, session, problems))
-        code = answer_problem(path)
+        code = answer_problem(path) or artifact_problem(path, state)
         if code:
             return stop_failure(state, session, repair(code, path, session))
         if not message or sha(message) != answer_state(answer_paths(path)[1])['answer_sha256']:

@@ -222,10 +222,10 @@ def render_brief(directory, package, repo=None):
     if language == 'ja':
         steps = [
             f'`{repo}` で `{tests}` を実行し、出力を `{impl / "tests.log"}` に保存する。',
-            f'マイルストーンごとに `- HH:MM | いまやっていること | 分かったこと | 次に分かること` の形の1行を `{progress}` の末尾に書く。時刻は環境のタイムゾーンに従う。',
+            f'作業の区切りごとに `- HH:MM | いまやっていること | 分かったこと | 次に分かること` の形の1行を `{progress}` の末尾に書く。時刻は環境のタイムゾーンに従う。',
             f'報告を `{report}` に書く。']
         bodies[done] += f'\n- 作業票のテストが終了コード0で終わり、次の成果物がある。\n{listed}'
-        return_path = f'`{report}`、`runtime/REPORT.md` の形式。形式の節だけを `{FORM_READER}` で読む。'
+        return_path = f'`{report}`、`runtime/REPORT.md` の形式。その形式の節は `{FORM_READER}` で読む。'
     else:
         steps = [
             f'Run `{tests}` in `{repo}` and save the output to `{impl / "tests.log"}`.',

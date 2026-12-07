@@ -81,7 +81,7 @@ The user or decision maker supplies the numerical test threshold, target power, 
 
 ## C. Research updates and correspondence
 
-Write beside published messages of the same kind under [Imitate exemplar documents](../../../runtime/WRITING.md#imitate-exemplar-documents); [Artifact writing S0](artifact-writing.md#s0-choose-the-genre-and-its-template) selects the genre ID. Select `research_update`, `coauthor_request` or `referee_correspondence` for the purpose of the message. Choose its stance, reader, outlet and template separately. Preserve a requested subject line, summary page or response numbering and the economic function of each required slot.
+Write beside published messages of the same kind under [Imitate exemplar documents](../../../runtime/WRITING.md#imitate-exemplar-documents); [Artifact writing S0](artifact-writing.md#s0-choose-the-genre-and-its-template) selects the genre ID. Select `research_update`, `coauthor_request` or `referee_correspondence` to match what the message asks of its reader. Choose its stance, reader, outlet and template separately. Preserve a requested subject line, summary page or response numbering and the economic function of each required slot.
 
 | Genre | Content from the worksheet and admitted sources |
 | --- | --- |

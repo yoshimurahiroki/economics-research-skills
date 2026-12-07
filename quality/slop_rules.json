@@ -5461,6 +5461,117 @@
       "action": "flag",
       "pattern": "(?:信頼区間|区間|標準誤差)(?:の幅)?(?:が|は)(?:かなり|非常に|やや)?(?:広い|広く|大きい|大きく)|推定(?:値|結果)?(?:の精度)?(?:が|は)(?:かなり|やや)?(?:不正確|低精度|粗い)|精度(?:が|は)(?:かなり|やや)?低(?:い|く)",
       "advice": "精度への言及を削除し、推定値を単位つきで本文に書き、区間は図表に置く。"
+    },
+    {
+      "id": "en-zinsser-qualifier",
+      "language": "en",
+      "action": "flag",
+      "category": "vagueness",
+      "pattern": "(?<!\\bthe )(?<!\\bthis )(?<!\\bthat )\\bvery\\b|\\bquite\\b|\\brather[ \\t]+(?:[a-z]+(?:ly|al|ous|ive|ic|ful|less|able|ible|ant|ent|ary|ar|ed)|large|small|high|low|big|few|little|similar|weak|strong|short|long|good|bad|well|close|clear|odd|stable|robust|noisy|modest|limited)\\b|\\bpretty[ \\t]+(?:much|[a-z]+ly|expensive|good|large|small|close|high|low|similar|clear|sure|well|big|strong|weak|stable)\\b|\\ba[ \\t]+bit\\b(?![ \\t]+(?:string|vector|sequence|rate|flip|depth|of[ \\t]+(?:information|memory|data)))|\\ba[ \\t]+little[ \\t]+(?:more|less|over|under|[a-z]+(?:ed|ly|er))\\b|\\b(?:sort|kind)[ \\t]+of[ \\t]+(?:like|[a-z]+ly|large|small|big|odd|strange|weird|hard|easy|good|bad|similar|stable|true|interesting)\\b|\\bin[ \\t]+a[ \\t]+sense\\b|\\b(?:totally|decidedly|eminently|virtually)\\b",
+      "advice": "Delete the qualifier. Give the number, the comparison or the plain word the qualifier was softening or inflating (Zinsser 2001, ch. 10)."
+    },
+    {
+      "id": "en-zinsser-grading-adverb",
+      "language": "en",
+      "action": "flag",
+      "category": "ornamentation",
+      "pattern": "\\bof[ \\t]+course\\b|\\b(?:un)?surprisingly\\b|\\binterestingly\\b|\\bpredictably[ \\t]*,",
+      "advice": "Delete the adverb that grades the fact before the reader sees it; state the fact and let its comparison show how much it matters (Zinsser 2001, ch. 10)."
+    },
+    {
+      "id": "en-zinsser-preposition-verb",
+      "language": "en",
+      "action": "flag",
+      "category": "verbosity",
+      "pattern": "\\b(?:free[sd]?|freeing)[ \\t]+up\\b|\\bhead(?:s|ed|ing)?[ \\t]+(?:(?:it|them|this|that)[ \\t]+)?up\\b(?![ \\t]*(?:ward|stairs))|\\bfac(?:e|es|ed|ing)[ \\t]+up[ \\t]+to\\b",
+      "advice": "Drop the preposition the verb carries already: free, head, face (Zinsser 2001, ch. 3)."
+    },
+    {
+      "id": "en-zinsser-exclamation",
+      "language": "en",
+      "action": "flag",
+      "category": "ornamentation",
+      "pattern": "(?<=[a-z]{2})!+(?=[ \\t]*(?:$|\\n|[\\\"'])|[ \\t]+(?-i:[A-Z]))",
+      "advice": "End the sentence with a period; let the fact carry the emphasis (Zinsser 2001, ch. 10)."
+    },
+    {
+      "id": "en-zinsser-timid-qualifier",
+      "language": "en",
+      "action": "flag",
+      "category": "tentativeness",
+      "pattern": "\\bon[ \\t]+balance\\b|\\bI[ \\t]+(?:think|believe|feel)\\b(?![ \\t]+(?:about|for|like)\\b)",
+      "advice": "State the judgment the evidence supports and drop the phrase that holds it at arm's length (Zinsser 2001, ch. 4)."
+    },
+    {
+      "id": "en-zinsser-clutter-phrase",
+      "language": "en",
+      "action": "flag",
+      "category": "verbosity",
+      "pattern": "\\bat[ \\t]+(?:this|that|the[ \\t]+present)[ \\t]+(?:point|moment)[ \\t]+in[ \\t]+time\\b|\\bat[ \\t]+the[ \\t]+present[ \\t]+time\\b|\\bpresently\\b|\\b(?:due|owing)[ \\t]+to[ \\t]+the[ \\t]+fact[ \\t]+that\\b|\\bwith[ \\t]+the[ \\t]+possible[ \\t]+exception[ \\t]+of\\b|\\buntil[ \\t]+such[ \\t]+time[ \\t]+(?:as|that)\\b|\\bfor[ \\t]+the[ \\t]+purpose[ \\t]+of\\b|\\black(?:s|ed|ing)?[ \\t]+the[ \\t]+ability[ \\t]+to\\b|\\bit[ \\t]+is[ \\t]+interesting[ \\t]+to[ \\t]+note\\b|\\bit[ \\t]+(?:can|should|must|may|might|could)[ \\t]+be[ \\t]+(?:noted|pointed[ \\t]+out)\\b|\\bI[ \\t]+might[ \\t]+add\\b",
+      "advice": "Use the short form the long one stands for: `because` for `due to the fact that`, `now` for `at this point in time`, `except` for `with the possible exception of`, `until` for `until such time as`, `for` for `for the purpose of`, `cannot` for `lack the ability to`. Delete an announcement such as `it should be noted that` and state the point it announces (Zinsser 2001, ch. 2, 3 and 9)."
+    },
+    {
+      "id": "en-zinsser-journalese",
+      "language": "en",
+      "action": "flag",
+      "category": "ornamentation",
+      "pattern": "\\bbeef(?:s|ed|ing)?[ \\t]+(?:(?:it|them|this|that)[ \\t]+)?up\\b|\\bput(?:s|ting)?[ \\t]+teeth[ \\t]+into\\b|\\benthus(?:e[sd]?|ing)\\b|\\bemot(?:e[sd]?|ing)\\b|\\bstaffers\\b|\\bfamed\\b",
+      "advice": "Use the plain word a reader uses in speech: `strengthen` or the amount added for `beef up`, `praised` or `said` for `enthused`, `staff` for `staffers`, the person's position for `famed` (Zinsser 2001, ch. 6)."
+    },
+    {
+      "id": "en-zinsser-jargon",
+      "language": "en",
+      "action": "flag",
+      "category": "business_jargon",
+      "pattern": "\\bdefinitiz\\w*|\\bde-impact\\w*|\\bdisincentivization\\b|\\bpotentializ\\w*|\\bgrow(?:s|ing|n)?[ \\t]+the[ \\t]+business\\b|\\b(?:health|money|tax|cost|time|profit|budget|job|career|weather|business|policy|market|growth|performance|price|size|income|geography)-?wise\\b",
+      "advice": "Replace the coined form with the ordinary word: name the noun the `-wise` suffix hides (`the cohort's health` for `healthwise`), and use the ordinary verb (`settle` for `definitize`, `expand the firm` for `grow the business`) (Zinsser 2001, ch. 7)."
+    },
+    {
+      "id": "en-zinsser-usage",
+      "language": "en",
+      "action": "flag",
+      "pattern": "\\b(?:rather|somewhat|more|most|so|truly|really|fairly|pretty|quite|very)[ \\t]+unique\\b|\\b(?:is|are|was|were|be|been|being)[ \\t]+comprised[ \\t]+of\\b|\\bcompris(?:e|es|ed|ing)[ \\t]+of\\b|\\bmost[ \\t]+(?:everyone|everybody|everything|everywhere)\\b",
+      "advice": "`Unique` takes no degree: write `unique` or `unusual`. `Comprise` means `include`: write `the sample comprises 40 counties` or `the sample consists of 40 counties`. Write `almost everyone` for `most everyone` (Zinsser 2001, ch. 7)."
+    },
+    {
+      "id": "en-zinsser-stock-lead",
+      "language": "en",
+      "action": "flag",
+      "category": "ornamentation",
+      "pattern": "\\bvisitors?[ \\t]+from[ \\t]+Mars\\b|\\bfuture[ \\t]+archaeologists?\\b|\\bone[ \\t]+day[ \\t]+not[ \\t]+long[ \\t]+ago\\b|\\bwhat[ \\t]+insights,?[ \\t]+then\\b",
+      "advice": "Open with the fact, number or event that tells the reader what the text is about, and close on the last fact or claim the reader needs (Zinsser 2001, ch. 9)."
+    },
+    {
+      "id": "en-zinsser-escape-ending",
+      "language": "en",
+      "action": "flag",
+      "category": "tentativeness",
+      "pattern": "\\btoo[ \\t]+early[ \\t]+to[ \\t]+(?:tell|say|know|judge)\\b",
+      "advice": "State the judgment the evidence supports, with its number and date, and end there (Zinsser 2001, ch. 18)."
+    },
+    {
+      "id": "en-zinsser-rapture",
+      "language": "en",
+      "action": "flag",
+      "category": "ornamentation",
+      "pattern": "\\b(?:fascinating|enthralling|enchanting|luminous|dazzl(?:e|es|ed|ing)|utterly)\\b",
+      "advice": "Replace the adjective of rapture with what the work, result or source shows: the observation, the number or the passage that made the writer use it (Zinsser 2001, ch. 18)."
+    },
+    {
+      "id": "en-zinsser-cliche",
+      "language": "en",
+      "action": "flag",
+      "category": "stock_metaphor",
+      "pattern": "\\bin[ \\t]+the[ \\t]+final[ \\t]+analysis\\b(?![ \\t]+(?:sample|data|dataset|file|set|period)\\b)|\\btried[ \\t]+and[ \\t]+true\\b|\\bpowers[ \\t]+that[ \\t]+be\\b|\\btop[ \\t]+brass\\b|\\bkiss[ \\t]+of[ \\t]+death\\b|\\bbottom[ \\t]+dollar\\b|\\byours[ \\t]+truly\\b|\\bbelieve[ \\t]+you[ \\t]+me\\b|\\bto[ \\t]+tell[ \\t]+(?:you[ \\t]+)?the[ \\t]+truth\\b|\\bumpteenth\\b|\\bzillions?\\b|\\b(?:leave|leaves|left|leaving)[ \\t]+no[ \\t]+stone[ \\t]+unturned\\b",
+      "advice": "Replace the stock phrase with the plain statement it stands for, and name people by their position (`the chief executive`, `the board`) (Zinsser 2001, ch. 20)."
+    },
+    {
+      "id": "en-zinsser-travelese",
+      "language": "en",
+      "action": "flag",
+      "category": "ornamentation",
+      "pattern": "\\bnestl(?:e|es|ed|ing)\\b|\\bmyriad\\b|\\bilk\\b|\\bquaint(?:ness|ly)?\\b|\\b(?:fabled|wondrous|dappled|roseate|scudding)\\b|\\bwhere[ \\t]+(?:the[ \\t]+)?[a-z]+[ \\t]+meets[ \\t]+(?:the[ \\t]+)?[a-z]+\\b|\\bboast(?:s|ed|ing)?[ \\t]+(?:a|an|the|some|over|more|one|two|three|\\d)\\b|\\bbeckon(?:s|ed|ing)?\\b|\\bdotted[ \\t]+with\\b|\\bhistory-haunted\\b|\\bhalf[ \\t-]forgotten\\b",
+      "advice": "Name the place, number or fact the ornament stands for: the count of agencies for `myriad`, the town's elevation or distance for `nestled`, what the city has for `boasts` (Zinsser 2001, ch. 13)."
     }
   ],
   "version": "3.0",

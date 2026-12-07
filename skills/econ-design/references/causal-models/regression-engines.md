@@ -233,7 +233,7 @@ For logit and exponential-mean count fits, evaluate existence of a finite optimu
 
 ### `fixed_effects_julia`
 
-**Use when.** Very large fixed-effects regressions or IV with fixed effects, where Julia's speed matters.
+**Use when.** Large fixed-effects regressions or IV with fixed effects, where Julia's speed matters.
 
 **Versus.** `fixest_ols`: Supports fixed-effects linear estimation through Julia with optional formula-embedded instrumental variables. `panel_fe`: Allows arbitrary fixed-effect variables and optional instrumented regressors . Panel FE uses entity/time effects.
 

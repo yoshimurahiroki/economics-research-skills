@@ -12,7 +12,7 @@ Contents. Print one section with `python3 harness/doc_section.py skills/econ-wri
 ## Explain
 
 1. Read a paper through [paper reading](../../econ-literature/references/paper-reading.md); recover its question, mechanism, comparison and results with population and units. For a theory, institution or method use the corresponding economic work in [ECONOMIST](../../../runtime/ECONOMIST.md).
-2. State the answer first in the question's economic names. For comparisons, name both observations or choices and the outcome being compared. Select one economic point per paragraph and express it with complete clauses. Borrow the source's phrasing under [WRITING](../../../runtime/WRITING.md) where it carries the same plain meaning, and use the finish review to cut methodological commentary beyond what the reader needs. Size the text to the request.
+2. State the answer first in the question's economic names. For comparisons, name both observations or choices and the outcome being compared. Select one economic point per paragraph and express it with complete clauses. For a reader new to the subject, start from the one fact needed first and add one step per sentence, from that fact to the mechanism and to what it changes; an analogy from the reader's own experience has the mechanism's actors, choice and constraint (Zinsser 2001, ch. 15). Borrow the source's phrasing under [WRITING](../../../runtime/WRITING.md) where it carries the same plain meaning, and use the finish review to cut methodological commentary beyond what the reader needs. Size the text to the request.
 
 ### Paper readings
 

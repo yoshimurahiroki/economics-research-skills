@@ -925,6 +925,876 @@
       "pass": [
         "ja-imprecision-reservation"
       ]
+    },
+    {
+      "text": "The estimated effect is very large relative to the baseline mean.",
+      "fire": [
+        "en-zinsser-qualifier"
+      ]
+    },
+    {
+      "text": "Take-up was quite low in the first year.",
+      "fire": [
+        "en-zinsser-qualifier"
+      ]
+    },
+    {
+      "text": "The pre-period coefficients are rather small.",
+      "fire": [
+        "en-zinsser-qualifier"
+      ]
+    },
+    {
+      "text": "The two series move a bit apart after 2015.",
+      "fire": [
+        "en-zinsser-qualifier"
+      ]
+    },
+    {
+      "text": "Prices rose a little more than wages.",
+      "fire": [
+        "en-zinsser-qualifier"
+      ]
+    },
+    {
+      "text": "The gap is sort of stable across cohorts.",
+      "fire": [
+        "en-zinsser-qualifier"
+      ]
+    },
+    {
+      "text": "In a sense, the subsidy works as a transfer.",
+      "fire": [
+        "en-zinsser-qualifier"
+      ]
+    },
+    {
+      "text": "The two estimates are pretty similar.",
+      "fire": [
+        "en-zinsser-qualifier"
+      ]
+    },
+    {
+      "text": "Prescriptions fell virtually everywhere.",
+      "fire": [
+        "en-zinsser-qualifier"
+      ]
+    },
+    {
+      "text": "The response is decidedly larger in rural counties.",
+      "fire": [
+        "en-zinsser-qualifier"
+      ]
+    },
+    {
+      "text": "At the very start of the program, 40 percent of households enrolled.",
+      "pass": [
+        "en-zinsser-qualifier"
+      ]
+    },
+    {
+      "text": "This kind of contract fixes the price for three years.",
+      "pass": [
+        "en-zinsser-qualifier"
+      ]
+    },
+    {
+      "text": "The reform changed hiring in a way that favored young workers.",
+      "pass": [
+        "en-zinsser-qualifier"
+      ]
+    },
+    {
+      "text": "A little-known provision exempts firms with fewer than 50 workers.",
+      "pass": [
+        "en-zinsser-qualifier"
+      ]
+    },
+    {
+      "text": "Each bit of the code records one treatment arm.",
+      "pass": [
+        "en-zinsser-qualifier"
+      ]
+    },
+    {
+      "text": "The estimated effect is 4.2 percentage points, against a baseline mean of 31 percent.",
+      "pass": [
+        "en-zinsser-qualifier"
+      ]
+    },
+    {
+      "text": "The full design procedure for each kind of work is in the design workflow.",
+      "pass": [
+        "en-zinsser-qualifier"
+      ]
+    },
+    {
+      "text": "The rise in filings was rather spectacular.",
+      "fire": [
+        "en-zinsser-qualifier"
+      ]
+    },
+    {
+      "text": "Rather than wait, the court ruled in May.",
+      "pass": [
+        "en-zinsser-qualifier"
+      ]
+    },
+    {
+      "text": "Of course, the estimate rises with the subsidy.",
+      "fire": [
+        "en-zinsser-grading-adverb"
+      ]
+    },
+    {
+      "text": "Surprisingly, enrollment fell after the reform.",
+      "fire": [
+        "en-zinsser-grading-adverb"
+      ]
+    },
+    {
+      "text": "Not surprisingly, larger firms adopted first.",
+      "fire": [
+        "en-zinsser-grading-adverb"
+      ]
+    },
+    {
+      "text": "Interestingly, the effect is concentrated in rural areas.",
+      "fire": [
+        "en-zinsser-grading-adverb"
+      ]
+    },
+    {
+      "text": "Predictably, prices rose after the tax.",
+      "fire": [
+        "en-zinsser-grading-adverb"
+      ]
+    },
+    {
+      "text": "The course of the reform followed the 2019 budget.",
+      "pass": [
+        "en-zinsser-grading-adverb"
+      ]
+    },
+    {
+      "text": "The interest rate rose by 25 basis points.",
+      "pass": [
+        "en-zinsser-grading-adverb"
+      ]
+    },
+    {
+      "text": "Default rates were predictable from credit scores.",
+      "pass": [
+        "en-zinsser-grading-adverb"
+      ]
+    },
+    {
+      "text": "Enrollment fell by 12 percent after the reform.",
+      "pass": [
+        "en-zinsser-grading-adverb"
+      ]
+    },
+    {
+      "text": "The reform freed up 300 prison beds.",
+      "fire": [
+        "en-zinsser-preposition-verb"
+      ]
+    },
+    {
+      "text": "She heads up the audit unit.",
+      "fire": [
+        "en-zinsser-preposition-verb"
+      ]
+    },
+    {
+      "text": "Regulators must face up to the losses.",
+      "fire": [
+        "en-zinsser-preposition-verb"
+      ]
+    },
+    {
+      "text": "The reform freed 300 prison beds.",
+      "pass": [
+        "en-zinsser-preposition-verb"
+      ]
+    },
+    {
+      "text": "Prices headed upward in 2021.",
+      "pass": [
+        "en-zinsser-preposition-verb"
+      ]
+    },
+    {
+      "text": "Enrollment doubled!",
+      "fire": [
+        "en-zinsser-exclamation"
+      ]
+    },
+    {
+      "text": "This is a large effect! The estimate exceeds the cost.",
+      "fire": [
+        "en-zinsser-exclamation"
+      ]
+    },
+    {
+      "text": "Take-up rose by half!",
+      "fire": [
+        "en-zinsser-exclamation"
+      ]
+    },
+    {
+      "text": "The term n! counts the orderings.",
+      "pass": [
+        "en-zinsser-exclamation"
+      ]
+    },
+    {
+      "text": "The code checks x != y before the merge.",
+      "pass": [
+        "en-zinsser-exclamation"
+      ]
+    },
+    {
+      "text": "Enrollment doubled from 2,000 to 4,000 households.",
+      "pass": [
+        "en-zinsser-exclamation"
+      ]
+    },
+    {
+      "text": "The template writes {name!r} into the message.",
+      "pass": [
+        "en-zinsser-exclamation"
+      ]
+    },
+    {
+      "text": "The deans head them up each spring.",
+      "fire": [
+        "en-zinsser-preposition-verb"
+      ]
+    },
+    {
+      "text": "On balance, the subsidy raised enrollment.",
+      "fire": [
+        "en-zinsser-timid-qualifier"
+      ]
+    },
+    {
+      "text": "I think the reform cut wait times by 12 minutes.",
+      "fire": [
+        "en-zinsser-timid-qualifier"
+      ]
+    },
+    {
+      "text": "I believe the estimate is robust.",
+      "fire": [
+        "en-zinsser-timid-qualifier"
+      ]
+    },
+    {
+      "text": "The balance sheet shows 4 billion yen in reserves.",
+      "pass": [
+        "en-zinsser-timid-qualifier"
+      ]
+    },
+    {
+      "text": "The ledger is in balance after the transfer.",
+      "pass": [
+        "en-zinsser-timid-qualifier"
+      ]
+    },
+    {
+      "text": "Respondents felt about 20 percent safer.",
+      "pass": [
+        "en-zinsser-timid-qualifier"
+      ]
+    },
+    {
+      "text": "Due to the fact that wages rose, hiring fell.",
+      "fire": [
+        "en-zinsser-clutter-phrase"
+      ]
+    },
+    {
+      "text": "At this point in time the court has 12 vacancies.",
+      "fire": [
+        "en-zinsser-clutter-phrase"
+      ]
+    },
+    {
+      "text": "It should be pointed out that the sample ends in 2019.",
+      "fire": [
+        "en-zinsser-clutter-phrase"
+      ]
+    },
+    {
+      "text": "It is interesting to note that exports doubled.",
+      "fire": [
+        "en-zinsser-clutter-phrase"
+      ]
+    },
+    {
+      "text": "In sum, it can be noted that prices rose 4 percent.",
+      "fire": [
+        "en-zinsser-clutter-phrase"
+      ]
+    },
+    {
+      "text": "We replicate Table 2 for the purpose of comparison.",
+      "fire": [
+        "en-zinsser-clutter-phrase"
+      ]
+    },
+    {
+      "text": "We lack the ability to observe wages.",
+      "fire": [
+        "en-zinsser-clutter-phrase"
+      ]
+    },
+    {
+      "text": "Coverage is complete with the possible exception of 2003.",
+      "fire": [
+        "en-zinsser-clutter-phrase"
+      ]
+    },
+    {
+      "text": "Wages rose, so hiring fell.",
+      "pass": [
+        "en-zinsser-clutter-phrase"
+      ]
+    },
+    {
+      "text": "The court now has 12 vacancies.",
+      "pass": [
+        "en-zinsser-clutter-phrase"
+      ]
+    },
+    {
+      "text": "The fact that wages rose appears in Table 2.",
+      "pass": [
+        "en-zinsser-clutter-phrase"
+      ]
+    },
+    {
+      "text": "The point estimate is stable over time.",
+      "pass": [
+        "en-zinsser-clutter-phrase"
+      ]
+    },
+    {
+      "text": "Due to rounding, shares sum to 101 percent.",
+      "pass": [
+        "en-zinsser-clutter-phrase"
+      ]
+    },
+    {
+      "text": "The purpose of the reform was to cut wait times.",
+      "pass": [
+        "en-zinsser-clutter-phrase"
+      ]
+    },
+    {
+      "text": "Firms with low ability scores exit first.",
+      "pass": [
+        "en-zinsser-clutter-phrase"
+      ]
+    },
+    {
+      "text": "At the present time the court has 12 vacancies.",
+      "fire": [
+        "en-zinsser-clutter-phrase"
+      ]
+    },
+    {
+      "text": "Many states are presently considering reforms.",
+      "fire": [
+        "en-zinsser-clutter-phrase"
+      ]
+    },
+    {
+      "text": "The present value of the transfer is 4 million yen.",
+      "pass": [
+        "en-zinsser-clutter-phrase"
+      ]
+    },
+    {
+      "text": "The minister enthused about the plan.",
+      "fire": [
+        "en-zinsser-journalese"
+      ]
+    },
+    {
+      "text": "Congress beefed up the budget of the agency.",
+      "fire": [
+        "en-zinsser-journalese"
+      ]
+    },
+    {
+      "text": "The famed economist spoke first.",
+      "fire": [
+        "en-zinsser-journalese"
+      ]
+    },
+    {
+      "text": "Two staffers left the agency in 2019.",
+      "fire": [
+        "en-zinsser-journalese"
+      ]
+    },
+    {
+      "text": "The bill puts teeth into the 1990 law.",
+      "fire": [
+        "en-zinsser-journalese"
+      ]
+    },
+    {
+      "text": "The agency raised its budget by 8 percent.",
+      "pass": [
+        "en-zinsser-journalese"
+      ]
+    },
+    {
+      "text": "Emotional responses rose by 3 points.",
+      "pass": [
+        "en-zinsser-journalese"
+      ]
+    },
+    {
+      "text": "Beef prices rose 3 percent.",
+      "pass": [
+        "en-zinsser-journalese"
+      ]
+    },
+    {
+      "text": "The staff of the agency grew.",
+      "pass": [
+        "en-zinsser-journalese"
+      ]
+    },
+    {
+      "text": "The enthusiasm index fell.",
+      "pass": [
+        "en-zinsser-journalese"
+      ]
+    },
+    {
+      "text": "Healthwise, the cohort improved.",
+      "fire": [
+        "en-zinsser-jargon"
+      ]
+    },
+    {
+      "text": "Congress definitized the proposal.",
+      "fire": [
+        "en-zinsser-jargon"
+      ]
+    },
+    {
+      "text": "The firm aims to grow the business by 10 percent.",
+      "fire": [
+        "en-zinsser-jargon"
+      ]
+    },
+    {
+      "text": "Cost-wise, the program is cheap.",
+      "fire": [
+        "en-zinsser-jargon"
+      ]
+    },
+    {
+      "text": "The plan seeks to de-impact the neighborhood.",
+      "fire": [
+        "en-zinsser-jargon"
+      ]
+    },
+    {
+      "text": "Otherwise, the cohort improved.",
+      "pass": [
+        "en-zinsser-jargon"
+      ]
+    },
+    {
+      "text": "Pairwise comparisons follow in Table 3.",
+      "pass": [
+        "en-zinsser-jargon"
+      ]
+    },
+    {
+      "text": "The business grew 10 percent.",
+      "pass": [
+        "en-zinsser-jargon"
+      ]
+    },
+    {
+      "text": "Clockwise rotation is the default.",
+      "pass": [
+        "en-zinsser-jargon"
+      ]
+    },
+    {
+      "text": "Likewise, wages rose.",
+      "pass": [
+        "en-zinsser-jargon"
+      ]
+    },
+    {
+      "text": "The plan aims to potentialize regional growth.",
+      "fire": [
+        "en-zinsser-jargon"
+      ]
+    },
+    {
+      "text": "The potential gain is 3 percent.",
+      "pass": [
+        "en-zinsser-jargon"
+      ]
+    },
+    {
+      "text": "Michigan is rather unique among the states.",
+      "fire": [
+        "en-zinsser-usage"
+      ]
+    },
+    {
+      "text": "The sample is comprised of 40 counties.",
+      "fire": [
+        "en-zinsser-usage"
+      ]
+    },
+    {
+      "text": "The panel comprises of 12 judges.",
+      "fire": [
+        "en-zinsser-usage"
+      ]
+    },
+    {
+      "text": "Most everyone filed on time.",
+      "fire": [
+        "en-zinsser-usage"
+      ]
+    },
+    {
+      "text": "RDIT is a somewhat unique application.",
+      "fire": [
+        "en-zinsser-usage"
+      ]
+    },
+    {
+      "text": "Michigan is unique among the states.",
+      "pass": [
+        "en-zinsser-usage"
+      ]
+    },
+    {
+      "text": "The sample comprises 40 counties.",
+      "pass": [
+        "en-zinsser-usage"
+      ]
+    },
+    {
+      "text": "The sample consists of 40 counties.",
+      "pass": [
+        "en-zinsser-usage"
+      ]
+    },
+    {
+      "text": "Most respondents filed on time.",
+      "pass": [
+        "en-zinsser-usage"
+      ]
+    },
+    {
+      "text": "Each county has a unique identifier.",
+      "pass": [
+        "en-zinsser-usage"
+      ]
+    },
+    {
+      "text": "A visitor from Mars would be puzzled by the tax code.",
+      "fire": [
+        "en-zinsser-stock-lead"
+      ]
+    },
+    {
+      "text": "Future archaeologists will wonder at our malls.",
+      "fire": [
+        "en-zinsser-stock-lead"
+      ]
+    },
+    {
+      "text": "One day not long ago, a judge ruled on the case.",
+      "fire": [
+        "en-zinsser-stock-lead"
+      ]
+    },
+    {
+      "text": "What insights, then, have we gained from the data?",
+      "fire": [
+        "en-zinsser-stock-lead"
+      ]
+    },
+    {
+      "text": "Mars Inc. raised prices by 4 percent.",
+      "pass": [
+        "en-zinsser-stock-lead"
+      ]
+    },
+    {
+      "text": "Archaeologists dated the site to 1200 BC.",
+      "pass": [
+        "en-zinsser-stock-lead"
+      ]
+    },
+    {
+      "text": "One day after the ruling, filings rose 12 percent.",
+      "pass": [
+        "en-zinsser-stock-lead"
+      ]
+    },
+    {
+      "text": "The insights of Becker (1968) frame the model.",
+      "pass": [
+        "en-zinsser-stock-lead"
+      ]
+    },
+    {
+      "text": "It is too early to tell whether the new policy will work.",
+      "fire": [
+        "en-zinsser-escape-ending"
+      ]
+    },
+    {
+      "text": "It is too early to say if prices will fall.",
+      "fire": [
+        "en-zinsser-escape-ending"
+      ]
+    },
+    {
+      "text": "It is still too early to judge the reform.",
+      "fire": [
+        "en-zinsser-escape-ending"
+      ]
+    },
+    {
+      "text": "The early returns show a 4 percent gain.",
+      "pass": [
+        "en-zinsser-escape-ending"
+      ]
+    },
+    {
+      "text": "Early retirement rose to 12 percent.",
+      "pass": [
+        "en-zinsser-escape-ending"
+      ]
+    },
+    {
+      "text": "Too many firms entered early in 2019.",
+      "pass": [
+        "en-zinsser-escape-ending"
+      ]
+    },
+    {
+      "text": "Heckman and Singer (2017) is a fascinating economic exploration.",
+      "fire": [
+        "en-zinsser-rapture"
+      ]
+    },
+    {
+      "text": "The plot is utterly enchanting.",
+      "fire": [
+        "en-zinsser-rapture"
+      ]
+    },
+    {
+      "text": "A luminous account of trade policy.",
+      "fire": [
+        "en-zinsser-rapture"
+      ]
+    },
+    {
+      "text": "The results are dazzling.",
+      "fire": [
+        "en-zinsser-rapture"
+      ]
+    },
+    {
+      "text": "Heckman and Singer (2017) set out how to proceed after a surprise.",
+      "pass": [
+        "en-zinsser-rapture"
+      ]
+    },
+    {
+      "text": "The fascia of the building was replaced.",
+      "pass": [
+        "en-zinsser-rapture"
+      ]
+    },
+    {
+      "text": "Light bulbs measure luminosity in lumens.",
+      "pass": [
+        "en-zinsser-rapture"
+      ]
+    },
+    {
+      "text": "Fascism rose in the 1930s.",
+      "pass": [
+        "en-zinsser-rapture"
+      ]
+    },
+    {
+      "text": "In the final analysis, the reform cut costs.",
+      "fire": [
+        "en-zinsser-cliche"
+      ]
+    },
+    {
+      "text": "The tried and true method is OLS.",
+      "fire": [
+        "en-zinsser-cliche"
+      ]
+    },
+    {
+      "text": "The powers that be resisted the tariff.",
+      "fire": [
+        "en-zinsser-cliche"
+      ]
+    },
+    {
+      "text": "The top brass approved the merger.",
+      "fire": [
+        "en-zinsser-cliche"
+      ]
+    },
+    {
+      "text": "The audit was the kiss of death for the bank.",
+      "fire": [
+        "en-zinsser-cliche"
+      ]
+    },
+    {
+      "text": "To tell the truth, the estimate is small.",
+      "fire": [
+        "en-zinsser-cliche"
+      ]
+    },
+    {
+      "text": "The agency left no stone unturned.",
+      "fire": [
+        "en-zinsser-cliche"
+      ]
+    },
+    {
+      "text": "Table 4 lists the final analysis sample.",
+      "pass": [
+        "en-zinsser-cliche"
+      ]
+    },
+    {
+      "text": "The board approved the merger in 2019.",
+      "pass": [
+        "en-zinsser-cliche"
+      ]
+    },
+    {
+      "text": "The true effect is 4 percent.",
+      "pass": [
+        "en-zinsser-cliche"
+      ]
+    },
+    {
+      "text": "The stone wall was built in 1800.",
+      "pass": [
+        "en-zinsser-cliche"
+      ]
+    },
+    {
+      "text": "Witnesses must tell the court what they saw.",
+      "pass": [
+        "en-zinsser-cliche"
+      ]
+    },
+    {
+      "text": "Table 3 lists the myriad agencies with a role in crime prevention.",
+      "fire": [
+        "en-zinsser-travelese"
+      ]
+    },
+    {
+      "text": "The town is nestled in the foothills.",
+      "fire": [
+        "en-zinsser-travelese"
+      ]
+    },
+    {
+      "text": "Kyoto is a city where old meets new.",
+      "fire": [
+        "en-zinsser-travelese"
+      ]
+    },
+    {
+      "text": "The region boasts a 12 percent growth rate.",
+      "fire": [
+        "en-zinsser-travelese"
+      ]
+    },
+    {
+      "text": "Ruins beckon from the hill.",
+      "fire": [
+        "en-zinsser-travelese"
+      ]
+    },
+    {
+      "text": "Courts and agencies of that ilk resisted.",
+      "fire": [
+        "en-zinsser-travelese"
+      ]
+    },
+    {
+      "text": "Table 3 lists the 14 agencies with a role in crime prevention.",
+      "pass": [
+        "en-zinsser-travelese"
+      ]
+    },
+    {
+      "text": "The town lies 300 meters above the river.",
+      "pass": [
+        "en-zinsser-travelese"
+      ]
+    },
+    {
+      "text": "The committee meets twice a year.",
+      "pass": [
+        "en-zinsser-travelese"
+      ]
+    },
+    {
+      "text": "Growth in the region reached 12 percent.",
+      "pass": [
+        "en-zinsser-travelese"
+      ]
+    },
+    {
+      "text": "The silk trade grew in 1880.",
+      "pass": [
+        "en-zinsser-travelese"
+      ]
+    },
+    {
+      "text": "The countryside is dotted with byways.",
+      "fire": [
+        "en-zinsser-travelese"
+      ]
+    },
+    {
+      "text": "The river is history-haunted.",
+      "fire": [
+        "en-zinsser-travelese"
+      ]
+    },
+    {
+      "text": "Dots mark the 2019 values in Figure 3.",
+      "pass": [
+        "en-zinsser-travelese"
+      ]
     }
   ]
 }

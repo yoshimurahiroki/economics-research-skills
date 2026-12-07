@@ -305,7 +305,7 @@ Use the probability (%) that the absolute 2SLS estimation error is smaller than 
 | 50 | 83 | 65 | 95 | 99 |
 | 104.70 | 89 | 76 | 100 | 100 |
 
-At population F=2.30 (sample cutoff 10), estimation errors exceeding the worst-case OLS bias occur with probability 22–25% in their simulation; at population F=29.44 (sample cutoff 50), such outliers are virtually eliminated (Keane and Neal 2024, p. 202, 205).
+At population F=2.30 (sample cutoff 10), estimation errors exceeding the worst-case OLS bias occur with probability 22–25% in their simulation; at population F=29.44 (sample cutoff 50), such outliers almost vanish (Keane and Neal 2024, p. 202, 205).
 
 **Point estimation (A5).** With multiple instruments for a single endogenous regressor, choose LIML under homoskedasticity or continuously updated GMM (CUE) under heteroskedasticity. Two-step GMM and 2SLS suffer from bias toward OLS in this setting (Keane and Neal 2024, p. 208, 210).
 

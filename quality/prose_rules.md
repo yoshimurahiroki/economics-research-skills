@@ -95,12 +95,12 @@ The dictionary accepts at most 1 MiB, 256 entries, 64 regex entries, 256 charact
 | reservation 留保 | 断定や確約を条件、「但し書き」、例外に預ける。 | ただし追加検証を要する／例外を認める場合がある／承認を条件とする | subject to approval／provided that the board agrees／unless otherwise specified | 承認件数23件／標準誤差1.1／回帰係数 |
 | concession 譲歩 | 不利な事実、別の主張、反対意見を認めて主張を続ける。 | たしかに高いが／費用を要するものの／小規模とはいえ | although costly／admittedly small／despite the increase | 費用200万円／労働供給／所得 |
 | limitation 限定 | 主張や適用範囲を区切る言い回し。 | この範囲に限る／単に観測上の関係／一部にとどまる | applies only to／limited to this sample／merely descriptive | 所得／対象48市町村／2024年 |
-| ornamentation 虚飾・抽象的評価 | 誇張、抽象的称賛、曖昧な価値・重要性、装飾的比喩を載せる。 | 極めて重要／分析の鍵／画期的な前進 | crucial insight／essential finding／a transformative leap | 推定対象／効果は+4.2pp／鍵交換サービス |
+| ornamentation 虚飾・抽象的評価 | 誇張、抽象的称賛、曖昧な価値・重要性、装飾的比喩を載せる。読者が事実を見る前に評価を与える語、新聞語、旅行記の決まり文句、陶酔した形容詞（Zinsser 2001, ch. 6, 10, 13, 18）を含む。 | 極めて重要／分析の鍵／画期的な前進 | crucial insight／essential finding／a transformative leap | 推定対象／効果は+4.2pp／鍵交換サービス |
 | caution 慎重 | 性急な判断を避けるよう勧める。 | 慎重に解釈する／即断を避ける／慎重を期して | interpret with caution／avoid rushing to judgment／proceed carefully | ΔY／条件付き期待値／p = 0.03 |
 | conservatism 保守 | 安全側の推計、現状維持、変更抑制を選ぶ表現。 | 安全側に倒す／控えめに見積もる／現状維持を優先する | a conservative estimate／err on the safe side／favor the status quo | 保守契約／標準誤差1.1／p = 0.03 |
-| vagueness 曖昧・抽象 | 程度・主体・量・時点を特定せずぼかす語句。 | それなりに／何らかの理由／一定程度の改善 | to some extent／various factors／in some sense | 0.71／GDP／所得 |
-| tentativeness 弱気・ヘッジ | 推量、可能性、婉曲、自信の弱さを表す。 | 可能性がある／かもしれない／と考えられる | might raise wages／appears to rise／could plausibly | コードの may()／May 2024／識別 |
-| verbosity 冗長 | 既出の繰り返し、不要な前置き、言い直し。 | 繰り返しになるが／端的に言えば／言い換えれば | as stated above／in other words／to put it simply | 影響／95% CI [1, 3]／2019年 |
+| vagueness 曖昧・抽象 | 程度・主体・量・時点を特定せずぼかす語句。数や比較の代わりに置く程度の修飾語（Zinsser 2001, ch. 10 の little qualifiers）を含む。 | それなりに／何らかの理由／一定程度の改善 | to some extent／quite low／a bit more | 0.71／GDP／所得 |
+| tentativeness 弱気・ヘッジ | 推量、可能性、婉曲、自信の弱さを表す。結びで判断を先へ送る逃げ口上（Zinsser 2001, ch. 18）を含む。 | 可能性がある／かもしれない／と考えられる | might raise wages／appears to rise／could plausibly | コードの may()／May 2024／識別 |
+| verbosity 冗長 | 既出の繰り返し、不要な前置き、言い直し。一語で足りる所の長い言い回し、動詞が担う意味に足した前置詞（Zinsser 2001, ch. 3 の clutter）を含む。 | 繰り返しになるが／端的に言えば／言い換えれば | as stated above／at this point in time／free up | 影響／95% CI [1, 3]／2019年 |
 | deferral 先送り | 今できる判断、説明、作業を後日や別機会に回す。 | 今後の課題とする／別の機会に述べる／後日検討する | left for future work／we defer the decision／to be discussed elsewhere | 2026年4月／識別／p = 0.03 |
 | supplementation 補足 | 本題に追加の説明や余談を添える枠を宣言する。 | 補足すると／付け加えると／ちなみに | as an aside／in addition／by way of a supplement | 追加標本40人／稼働率／標準誤差1.1 |
 | annotation 注釈 | 脚注・括弧書き・本文後の注記として説明を添える。 | 訳注／脚注として／（ここでいう賃金は月額） | footnote to the reader／parenthetically／(wages here refer to monthly pay) | （標準誤差1.1）／(Smith, 2020)／x[i] |

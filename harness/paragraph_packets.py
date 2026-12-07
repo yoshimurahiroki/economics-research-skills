@@ -189,7 +189,10 @@ def build_write(plan: dict, ident: str) -> Path:
     body = f'''You write one paragraph, sentence by sentence. Build each sentence from the exemplar sentences listed under
 it: keep their structure, the order of their clauses, their connectives and their kind of words, and put the facts
 listed for it in place of their content. State each fact in the form its exemplar sentences use (a change as they
-state a change, a size as they state a size). Carry no fact, number, interval or qualifier beyond those listed,
+state a change, a size as they state a size). Of the exemplar sentences' words, drop each one that carries nothing
+in the new sentence: a qualifier of degree (very, quite, rather), an adverb that repeats its verb, an adjective that
+repeats its noun, a stock phrase where one word says the same (Zinsser 2001, ch. 3 and 10). Carry no fact, number,
+interval or qualifier beyond those listed,
 and of a listed fact only the parts its exemplar sentences carry: a number, interval, share or sample count that
 none of them carries is left out. What a sentence states agrees with its facts: a direction stays as the
 fact gives it, and a part left out leaves the rest claiming no more than the fact supports.
@@ -271,7 +274,9 @@ count that none of the exemplar sentences carries. Whether a FACT, or a part of 
 exemplar sentences: one left out is in order. A sentence departs on facts when what it states goes against its
 FACT lines (a direction reversed, a claim stated beyond what the FACT supports) or carries content no FACT
 line gives.
-{FIXED} A direct verb standing where an exemplar has a hedge word is no departure; never ask for a hedge.
+{FIXED} A direct verb standing where an exemplar has a hedge word is no departure; never ask for a hedge. A word
+of the exemplars dropped because it carries nothing in the draft sentence (a qualifier of degree, an adverb that
+repeats its verb, a stock phrase where one word says the same) is no departure either.
 
 {chr(10).join(lines)}
 

@@ -982,6 +982,12 @@ def check_verdict(ordered, language, main_slot, rendered=None, status=None, reco
                 )
 
 
+WORKING_WORDS = ('Of the exemplar sentences\' words, drop each one that carries nothing in the new sentence: a qualifier '
+                 'of degree (very, quite, rather), an adverb that repeats its verb, an adjective that repeats its noun, '
+                 'a stock phrase where one word says the same (Zinsser 2001, ch. 3 and 10). Call each actor, group, '
+                 'measure and source by one name from start to end (Zinsser 2001, ch. 17). ')
+
+
 def writer_prompt(record, ordered):
     genre, language = record['genre'], record['language']
     # The writer imitates published explanations of papers that the main writer has read and saved (survey
@@ -1049,7 +1055,7 @@ def writer_prompt(record, ordered):
             'markers. Tables, figures and symbol rows are rendered from the record. '
             'Return only marked sentences and equations. Write each paragraph and sentence beside the corresponding '
             'paragraphs and sentences of the exemplar documents: take their choice of content, order of argument, '
-            'expressions, phrasing and vocabulary. '
+            'expressions, phrasing and vocabulary. ' + WORKING_WORDS
             + display_prompt(record, ordered) + list_instruction
             + language_instruction + '\n\nFRAMEWORK\n' + '\n'.join(questions)
             + '\n\nCLAIM RECORD\n' + json.dumps(packet, ensure_ascii=False, indent=2)
@@ -1063,7 +1069,7 @@ def writer_prompt(record, ordered):
         'direction, relationships and every numeric occurrence. Retain the direct claim even where the example '
         'uses a qualification or attribution. Write each paragraph and sentence beside the corresponding paragraphs '
         'and sentences of the exemplar documents: their choice of content, order of argument, expressions, phrasing '
-        'and vocabulary. '
+        'and vocabulary. ' + WORKING_WORDS +
         'Use the supplied economic propositions to compose the passage, rather than filling independent prose fields. '
         'Return only the marked sentences and equations. ' + display_prompt(record, ordered) + list_instruction + language_instruction + '\n\n'
         'CLAIM RECORD\n' + json.dumps(packet, ensure_ascii=False, indent=2)

@@ -72,7 +72,7 @@ Obtain sufficient labeled training examples from each class, with comparable cou
 
 For classification, compare multiclass hinge loss, with a margin of 1 between the correct-class score and each incorrect-class score, and cross-entropy loss computed from the one-hot label and softmax scores. Both typically perform comparably (Dell 2025, p. 23).
 
-When performance is unexpectedly poor, check the input format and transformations applied during training and the size of the optimizer's steps: very small learning rates stall updates and very large ones produce oscillating weights. Inspect these updates and example inputs and select the learning rate on validation data (Dell 2025, p. 18).
+When performance is unexpectedly poor, check the input format and transformations applied during training and the size of the optimizer's steps: small learning rates stall updates and large ones produce oscillating weights. Inspect these updates and example inputs and select the learning rate on validation data (Dell 2025, p. 18).
 
 Calculate the API cost of applying generative AI to the entire corpus before undertaking prompt tuning and model evaluation. Choose a customized classifier at the outset when reproducibility is imperative, when domain shift is substantial, or when fine-grained control is required; under confidential-data restrictions consider local training or an open-source foundation model with its hardware costs (Dell 2025, p. 26).
 
@@ -86,7 +86,7 @@ Start with a small set of labels, analyze errors for the types of text in need o
 
 Compare a distilled language model with a larger language model in predictive performance and computation, selecting hyperparameters and the stopping checkpoint on validation data (Dell's examples use 82M-parameter DistilRoBERTa and 335M-parameter RoBERTa Large, learning rates 1e-6 or 1e-5, and batch size eight). Tabulate test-set F1 for each competing classifier and generative model with numbers of training, validation and test labels, and save the prompts used (Dell 2025, p. 27).
 
-Where generative AI produces very high-quality labels, train a lightweight classifier on these labels to economize on deployment costs. Compare F1 against hand-labeled test data and examine whether training on generated labels magnifies original prediction errors (Dell 2025, p. 28).
+Where generative AI produces high-quality labels, train a lightweight classifier on these labels to economize on deployment costs. Compare F1 against hand-labeled test data and examine whether training on generated labels magnifies original prediction errors (Dell 2025, p. 28).
 
 #### Evaluation and model comparison
 

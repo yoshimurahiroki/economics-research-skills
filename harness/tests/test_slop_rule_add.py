@@ -1,8 +1,11 @@
 """slop_rule.py add writes a rule and its sentences only when every recorded sentence behaves as declared."""
+import inspect
+import io
 import json
 import os
 from pathlib import Path
 import shutil
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -35,7 +38,7 @@ class AddRule(unittest.TestCase):
 
     def add(self, fire, keep, rule=RULE):
         self.spec.write_text(json.dumps({'rule': rule, 'fire': fire, 'pass': keep}))
-        return slop_rule.add(self.spec, 20, False)
+        return slop_rule.add(self.spec, False)
 
     def test_rule_and_sentences_are_written_in_canonical_form(self):
         result = self.add(['Credit plays a key role in investment.'], ['Credit raises investment by 3 percent.'])
@@ -50,6 +53,38 @@ class AddRule(unittest.TestCase):
         self.assertEqual(result['status'], 'rejected')
         self.assertTrue(any('must pass' in e for e in result['errors']))
         self.assertEqual(self.rules.read_text(), before)
+
+    def test_add_has_no_max_native_parameter(self):
+        self.assertEqual(list(inspect.signature(slop_rule.add).parameters), ['spec_path', 'dry_run'])
+
+    def test_existing_cases_are_checked_before_add_or_dry_run(self):
+        existing = [{'text': 'Credit plays a key role in investment.', 'pass': [RULE['id']]},
+                    {'text': 'An estimate.', 'pass': ['unknown-test-rule']}]
+        self.cases.write_text(slop_rule.canonical({'cases': existing}))
+        self.spec.write_text(json.dumps({'rule': RULE, 'fire': ['Trade plays a crucial role here.'],
+                                         'pass': ['Credit raises investment by 3 percent.']}))
+        before = self.rules.read_bytes(), self.cases.read_bytes()
+        for dry_run in (True, False):
+            with self.subTest(dry_run=dry_run):
+                args = ['add', str(self.spec)] + (['--dry-run'] if dry_run else [])
+                with mock.patch('sys.stdout', new_callable=io.StringIO) as output:
+                    code = slop_rule.main(args)
+                self.assertEqual(code, 1)
+                self.assertEqual((self.rules.read_bytes(), self.cases.read_bytes()), before)
+                report = json.loads(output.getvalue())
+                self.assertTrue(any('must pass' in e for e in report['errors']))
+                self.assertTrue(any('unknown rule' in e for e in report['errors']))
+
+    def test_native_hits_use_language_regex_flags(self):
+        path = self.spec.with_suffix('.sqlite')
+        with sqlite3.connect(path) as db:
+            db.execute('create table sentences (lang text, text text)')
+            db.executemany('insert into sentences values (?, ?)', [('en', 'KEY'), ('en', 'Key'),
+                                                                   ('ja', 'KEY'), ('ja', 'Key')])
+        with mock.patch.dict(os.environ, {'ERS_EXEMPLARS': str(path)}):
+            for lang, expected in [('en', (1, ['KEY'])), ('ja', (2, ['KEY', 'Key']))]:
+                with self.subTest(lang=lang):
+                    self.assertEqual(slop_rule.native_hits({'language': lang, 'pattern': 'key'}, show=5), expected)
 
     def test_bad_pattern_and_existing_id_are_named(self):
         existing = slop_rule.load_rules()['rules'][0]['id']

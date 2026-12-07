@@ -51,16 +51,19 @@ class ParagraphPacketsTest(unittest.TestCase):
         (self.out / 'abstract-review.txt').write_text('ok\n')
         self.assertIn('abstract s1: no verdict line', packets.accept(self.plan, 'abstract'))
         (self.out / 'abstract-review.txt').write_text(
-            'abstract s1 verdict: same\nabstract s2 verdict: the exemplar names the design first\n')
+            'abstract s1 form: problem\nabstract s1 verdict: same\n'
+            'abstract s2 form: design\nabstract s2 verdict: the exemplar names the design first\n')
         self.assertTrue(packets.accept(self.plan, 'abstract'))
         rewrite = packets.build_write(self.plan, 'abstract').read_text()
         self.assertIn('the exemplar names the design first', rewrite)
         self.assertIn('I compare prefectures by their loss of stops.', rewrite)
         (self.out / 'abstract-review.txt').write_text(
-            'abstract s1 verdict: same: the clauses follow\nabstract s2 verdict: samely ordered\n')
+            'abstract s1 form: problem\nabstract s1 verdict: same: the clauses follow\n'
+            'abstract s2 form: design\nabstract s2 verdict: samely ordered\n')
         self.assertEqual(packets.verdicts(self.plan, 'abstract'), ([], ['abstract s2: samely ordered']))
         for line in ('same', 'same.', 'same | the order follows', 'Same. The draft follows'):
-            (self.out / 'abstract-review.txt').write_text(f'abstract s1 verdict: same\nabstract s2 verdict: {line}\n')
+            (self.out / 'abstract-review.txt').write_text(f'abstract s1 form: problem\nabstract s1 verdict: same\n'
+                                                       f'abstract s2 form: design\nabstract s2 verdict: {line}\n')
             self.assertEqual(packets.verdicts(self.plan, 'abstract'), ([], []))
         self.assertEqual(packets.accept(self.plan, 'abstract'), [])
         exemplar_pages.log(record, 'read', 'a.txt', 'pages 1-1')
@@ -73,6 +76,80 @@ class ParagraphPacketsTest(unittest.TestCase):
         edited = paper.replace('by a quarter', 'by 26 percent, a quarter,')
         self.assertIn('1 of 1 paragraphs carry no accepted mark', packets.accepted_problems(record, [('paper.tex', edited)])[0])
         self.assertEqual(packets.accepted_problems(record, [('deck.md', 'Orders rose.\n')]), [])
+
+    def test_exemplar_names_with_spaces_pass_select_and_ingest(self):
+        root = Path(self.tmp.name)
+        for old, new in (('a.txt', 'a one.txt'), ('b.txt', 'b two.txt')):
+            (root / old).rename(root / new)
+        plan = json.loads(self.plan_path.read_text())
+        plan['exemplars'] = ['a one.txt', 'b two.txt']
+        self.plan_path.write_text(json.dumps(plan))
+        self.plan = packets.load(self.plan_path)
+        self.assertIn('[a one.txt all ¶1.1] Deaths nearly quadrupled', packets.build_select(self.plan, 'abstract').read_text())
+        (self.out / 'abstract-select.json').write_text(json.dumps({'moves': 'problem, design', 'sentences': [
+            {'n': 1, 'job': 'problem', 'from': ['a one.txt all ¶1.1', 'b two.txt all ¶1.1'], 'facts': ['F1']},
+            {'n': 2, 'job': 'design', 'from': ['a one.txt all ¶1.2', 'b two.txt all ¶1.2'], 'facts': ['F2']}],
+            'unplaced': []}))
+        (self.out / 'abstract-text.txt').write_text('Surrenders rose by a quarter between 2016 and 2025.\n'
+                                                    'I compare prefectures by their loss of stops.\n')
+        self.assertEqual(packets.ingest(self.plan, 'abstract'), [])
+
+    def prepare_review(self):
+        self.select(['a.txt all ¶1.1', 'b.txt all ¶1.1'])
+        text = self.out / 'abstract-text.txt'
+        text.write_text('Surrenders rose by a quarter between 2016 and 2025.\n'
+                        'I compare prefectures by their loss of stops.\n')
+        self.assertEqual(packets.ingest(self.plan, 'abstract'), [])
+        packets.build_review(self.plan, 'abstract')
+        (self.out / 'abstract-review.txt').write_text(
+            'abstract s1 form: problem\nabstract s1 verdict: same\n'
+            'abstract s2 form: design\nabstract s2 verdict: same\n')
+        return text
+
+    def test_accept_rejects_text_changed_after_review(self):
+        text = self.prepare_review()
+        text.write_text(text.read_text().replace('a quarter', 'a third'))
+        problems = packets.accept(self.plan, 'abstract')
+        self.assertTrue(problems)
+        self.assertIn('sentence 1', ' '.join(problems))
+        self.assertIn('new agent', ' '.join(problems))
+        self.assertFalse((self.out / 'abstract-accepted').exists())
+
+    def test_assemble_uses_accepted_text(self):
+        text = self.prepare_review()
+        self.assertEqual(packets.accept(self.plan, 'abstract'), [])
+        original = packets.assemble(self.plan)
+        self.assertIn('a quarter', original)
+        text.write_text(text.read_text().replace('a quarter', 'a third'))
+        self.assertEqual(packets.assemble(self.plan), original)
+        text.unlink()
+        self.assertEqual(packets.assemble(self.plan), original)
+
+    def test_selection_requires_distinct_labels(self):
+        self.select(['a.txt all ¶1.1', '[a.txt all ¶1.1]'])
+        with self.assertRaisesRegex(ValueError, 'two or more exemplar sentences'):
+            packets.selection(self.plan, 'abstract')
+
+    def test_verdicts_requires_form_for_each_sentence(self):
+        self.prepare_review()
+        (self.out / 'abstract-review.txt').write_text(
+            'abstract s1 form: problem\nabstract s1 verdict: same\nabstract s2 verdict: same\n')
+        self.assertEqual(packets.verdicts(self.plan, 'abstract'), (['abstract s2: no form line'], []))
+
+    def test_selection_checks_fact_coverage(self):
+        self.select(['a.txt all ¶1.1', 'b.txt all ¶1.1'])
+        path = self.out / 'abstract-select.json'
+        chosen = json.loads(path.read_text())
+        chosen['sentences'][1]['facts'] = []
+        chosen['unplaced'] = ['OUTSIDE']
+        path.write_text(json.dumps(chosen))
+        with self.assertRaises(ValueError) as result:
+            packets.selection(self.plan, 'abstract')
+        self.assertIn('F2', str(result.exception))
+        self.assertIn('OUTSIDE', str(result.exception))
+        chosen['unplaced'] = ['F2']
+        path.write_text(json.dumps(chosen))
+        self.assertEqual(packets.selection(self.plan, 'abstract'), chosen)
 
     def test_selection_takes_only_printed_sentences(self):
         self.select(['a.txt all ¶1.1', 'b.txt all ¶3.1'])

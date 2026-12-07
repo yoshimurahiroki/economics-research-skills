@@ -395,7 +395,7 @@
     },
     "resource:genre-structure-tool": {
       "path": "harness/genre_structures.py",
-      "sha256": "e86edf33d536dd035b27d862aa70d728a8613998c2c6a1937d5d4bea9ee50219"
+      "sha256": "181a378901fa38417dd39979106fdcd22a65373ee9b99a6e0794c4452d8a7b6d"
     },
     "resource:handoff-form": {
       "path": "runtime/HANDOFF.md",
@@ -427,7 +427,7 @@
     },
     "resource:harness-exemplar-pages": {
       "path": "harness/exemplar_pages.py",
-      "sha256": "bc371c9542cd78b849133d9f92e6fed59c68943322da4a8ec80a141e00840178"
+      "sha256": "b9b0bd667cefa4d4ce72fb3c54721b0fa5f0dd36a81d965418c0e051df033d96"
     },
     "resource:harness-method-guides": {
       "path": "harness/method_guides.py",
@@ -435,7 +435,7 @@
     },
     "resource:harness-paragraph-packets": {
       "path": "harness/paragraph_packets.py",
-      "sha256": "c81c0a89f41aacf7724ce473016bf280723316b7eedfb0380fe258cc77f8431c"
+      "sha256": "da73b8147700230bc820c6e5a59c69b1a2fb312114f863197b549879b03e4607"
     },
     "resource:harness-parameters": {
       "path": "harness/parameters.py",
@@ -443,7 +443,7 @@
     },
     "resource:harness-slop-rule": {
       "path": "harness/slop_rule.py",
-      "sha256": "1c1607c7b6ac58b7989aa7f0857f57b6d00d694a0ca682d4bdcf9e28711d9ef8"
+      "sha256": "5654e55618a1f72768f655080173add2101b9b1c9e2f2a46f442772006156524"
     },
     "resource:hook-client": {
       "path": "harness/client.py",
@@ -955,7 +955,7 @@
     },
     "resource:regulated-prose-tool": {
       "path": "harness/regulated_prose.py",
-      "sha256": "8531c5ac269d828366f91d984aa27ef2dcd6388b0871369e8c5305205a182849"
+      "sha256": "7b9b47753696d32a31eb75a9229bbffe38bce42ffb98a0272e46b6e57082cc98"
     },
     "resource:replication-comparison-template": {
       "path": "skills/econ-data/templates/replication-comparison.json",
@@ -1151,7 +1151,7 @@
     },
     "resource:sentence-annotation": {
       "path": "harness/sentence_annotation.py",
-      "sha256": "f4dfbdac7135c44fb5b2561e16cdb5ed4a3dda03bdecb7cc2aad909b62a6720f"
+      "sha256": "3adec74e3bb854f6f361dd96729d34bdcdc6e2e54d79d8ffc414ce660fcce399"
     },
     "resource:skills-econ-data-scripts-research-welfare": {
       "path": "skills/econ-data/scripts/research_welfare.py",
@@ -1159,11 +1159,11 @@
     },
     "resource:skills-econ-writing-scripts-manuscript-check": {
       "path": "skills/econ-writing/scripts/manuscript_check.py",
-      "sha256": "f010bd869effabc4d0f4dac3263c032e6b748d62dd182ee6772d3bd37c8d232b"
+      "sha256": "4361d6c209e8c04242910e1f260124478c8731c3a819beef929f7c6760690c08"
     },
     "resource:slop-tool": {
       "path": "harness/slop.py",
-      "sha256": "0f2e61fb40cc009f7b1e2501612d83ee8a531d64a9baa0be920349b185ace331"
+      "sha256": "d413e895318ce089b00b6b8e5ee58dac5bdcafd28c4687f08602d9a9c507eac8"
     },
     "resource:source-discovery": {
       "path": "skills/econ-literature/references/source-discovery.md",
@@ -1227,7 +1227,7 @@
     },
     "resource:writing-exemplars": {
       "path": "skills/econ-writing/scripts/exemplars.py",
-      "sha256": "6fd87f1bdc83fa65b308cb85ba88802b39e4dfb9417b9973ebad72368380f1ee"
+      "sha256": "ef0f218722c09819fede4cd3135cf4cb17b863503099a1c132d9ecb468eccdfe"
     },
     "resource:writing-explain": {
       "path": "skills/econ-writing/references/explain.md",

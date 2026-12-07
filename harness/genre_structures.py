@@ -417,7 +417,8 @@ def extract_template(documents, *, template_id, version, genre, research_type="g
     for slot in base["default_order"]:
         if slot not in order:
             order.append(slot)
-            optional.append(slot)
+            if slot not in required:
+                optional.append(slot)
     record = {"id": template_id, "version": version, "genre": genre, "research_type": research_type,
               "required_slots": required, "optional_slots": optional, "default_order": order, "headings": labels,
               "length": {"min": min(lengths), "max": max(lengths), "unit": "characters"},
@@ -1693,7 +1694,7 @@ def file_mentions(content, tex):
     if tex:
         content = re.sub(r"(?m)(?<!\\)%.*$", "", content)
     else:
-        content = re.sub(r"(?s)<!--.*?-->", "", content)
+        content = visible_source(re.sub(r"(?s)<!--.*?-->", "", content))
     paths = re.findall(r"\\(?:includegraphics\*?|input|include)(?:\s*\[[^\]]*\])?\s*\{([^{}]+)\}", content)
     if not tex:
         paths += re.findall(r"\]\(\s*<?([^\s)>]+)>?(?:\s+[^)]*)?\)", content)
@@ -3096,7 +3097,12 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="action", required=True)
     generate = commands.add_parser("skeleton")
     generate.add_argument("--genre", required=True, choices=registry()["genres"])
-    generate.add_argument("--research-type", required=True, choices=("empirical", "theory", "econometrics", "general"))
+    research_types = set()
+    for entries in registry()["genres"].values():
+        research_types.update(entries.get("research_types", ()))
+        research_types.update(key for key, entry in entries.items()
+                              if key != "structure" and isinstance(entry, dict) and "required_slots" in entry)
+    generate.add_argument("--research-type", required=True, choices=sorted(research_types))
     generate.add_argument("--language", required=True, choices=("en", "ja"))
     generate.add_argument("--storyline", type=Path, required=True)
     generate.add_argument("--format", required=True, choices=("beamer", "ecta", "quarto", "markdown"))

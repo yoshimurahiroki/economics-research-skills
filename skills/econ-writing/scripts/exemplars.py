@@ -13,7 +13,7 @@ The library lives outside the repository (``$ERS_EXEMPLARS`` or the user data di
   outline --lang en [--function F] [--query WORDS] [--doc DOC_ID]
                                    first sentence of every paragraph in one section: the argument moves
   sentences --lang ja|en [--doc ID]
-                                   original sentences (JSON), or editable source prose (Markdown)
+                                   original sentences (JSON)
   borrow --lang ja|en --level phrase|sentence|paragraph --query WORDS [--query WORDS...]
                                    source wording ranked within sentences, with local context
   transitions --lang ja|en [--position N] [--previous-ending TEXT]
@@ -993,6 +993,11 @@ def cmd_add(args, db):
                                [(digest, i, lang, kind, f, s, p, t) for i, (f, s, p, t) in enumerate(units)])
                 db.execute('insert into docs(id,name,path,lang,kind,units,genre) values(?,?,?,?,?,?,?)',
                            (digest, path.name, str(path.resolve()), lang, kind, len(units), genre))
+                db.executemany('insert into blocks(doc,page,seq,kind,text,bbox,spans,column_no) values(?,?,?,?,?,?,?,?)',
+                               [(digest, record['page'], block['seq'], block['kind'], block['text'],
+                                 json.dumps(block['bbox']), json.dumps(block['spans'], ensure_ascii=False),
+                                 block['column_no'])
+                                for record in records for block in record['blocks']])
                 db.executemany('insert into layouts values(?,?,?,?)', layouts)
                 for seq, (_, _, _, text) in enumerate(units):
                     store_sentences(db, digest, seq, lang, kind, text)
@@ -1404,7 +1409,8 @@ def main(argv=None):
         p.add_argument('--max-chars', type=int, default=2400)
         p.add_argument('--sample', type=int, default=40)
         p.add_argument('--top', type=int, default=15)
-        p.add_argument('--position', type=int, help='sentence position within a paragraph/slide (1-based)')
+        if name != 'find':
+            p.add_argument('--position', type=int, help='sentence position within a paragraph/slide (1-based)')
         if name == 'borrow':
             p.add_argument('--level', choices=('phrase', 'sentence', 'paragraph'), default='phrase')
             p.add_argument('--relation', nargs=3, metavar=('FIRST', 'SECOND', 'THIRD'),

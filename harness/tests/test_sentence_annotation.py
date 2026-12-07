@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paragraph as p
 import sentence_annotation as s
 from test_writing_requirements import Host, create_run, evidence_fixture
@@ -52,6 +53,36 @@ class UnitHistoryTests(unittest.TestCase):
             unit('se', 'The clustered standard error is 0.04.', claims=['precision'], sources=['iv']),
             unit('policy', 'The reform affects compliers.')],
             order={'p1':['intro','effect','se'], 'p2':['policy']})
+
+    def test_append_validates_existing_history_once(self):
+        state = s.new_state(['p'])
+        expected = {
+            20: '4c97126c1d6f273ac4d2313c56b102efbe6e84a7e483a8894e911d10a4c56cee',
+            80: '6feab6f991229c87b7393e86c2aa333017e702a7397db1e4839526588a0e9a80',
+        }
+        counts = []
+        for i in range(80):
+            op = dict(op='insert', parent_id='p',
+                      unit=dict(unit_id=f'u{i}', kind='sentence', text='A sentence.'))
+            if len(state['history']) in (20, 80):
+                with patch.object(s, 'validate_state', wraps=s.validate_state) as validate:
+                    state = s.apply_change(state, op, expected_sha256=s.state_hash(state))
+                counts.append(validate.call_count)
+                self.assertEqual(s.state_hash(state), expected[i + 1])
+                self.assertEqual(s.validate_state(state), expected[i + 1])
+            else:
+                state = s.apply_change(state, op, expected_sha256=s.state_hash(state))
+        self.assertEqual(counts, [1, 1])
+
+    def test_import_origins_have_single_definition(self):
+        self.assertEqual(set(s.IMPORT_ORIGINS), {'reported', 'inferred', 'author-stated', 'unknown'})
+        self.assertFalse(hasattr(s, '_IMPORT_ORIGINS'))
+
+    def test_append_rejects_corrupted_history_with_original_error(self):
+        state = change(self.state, 'insert', unit=unit('extra', 'Extra.'), parent_id='p1')
+        state['history'][0]['value']['units']['intro']['text'] = 'Changed.'
+        with self.assertRaisesRegex(s.AnnotationError, '^annotation history checksum or generation differs$'):
+            change(state, 'insert', unit=unit('next', 'Next.'), parent_id='p1')
 
     def test_insert_move_and_historical_content(self):
         old = self.state

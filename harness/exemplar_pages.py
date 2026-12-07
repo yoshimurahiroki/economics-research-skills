@@ -487,24 +487,39 @@ def unsaved(record: Path, file) -> str:
             'before tracing units from it')
 
 
-REF = re.compile(r'^(\S+)\s+(.+?)\s+¶(\d+)(?:\.(\d+))?$')
+REF = re.compile(r'^(.+?)\s+¶(\d+)(?:\.(\d+))?$')
+
+
+def reference(ref: str, places: list[Path]):
+    """Resolve the longest saved file name preceding a part and paragraph number."""
+    match = REF.match(ref.strip())
+    candidates = list(re.finditer(r'\s+', match[1])) if match else []
+    if not candidates:
+        raise ValueError(f'{ref!r}: write FILE PART ¶P or FILE PART ¶P.S as `open --sentences` prints it')
+    prefix, paragraph, sentence = match.groups()
+    for boundary in reversed(candidates):
+        name, part = prefix[:boundary.start()], prefix[boundary.end():]
+        file = find(name, places)
+        if file is not None:
+            return name, file, part, paragraph, sentence
+    raise ValueError(NOT_FOUND.format(name=prefix.split()[0]))
 
 
 def resolve(ref: str, places: list[Path], cache: dict | None = None) -> str:
     """The text of an exemplar unit "FILE PART ¶P[.S]"; ValueError says why it fails."""
-    match = REF.match(ref.strip())
-    if not match:
-        raise ValueError(f'{ref!r}: write FILE PART ¶P or FILE PART ¶P.S as `open --sentences` prints it')
-    name, part, paragraph, sentence = match.groups()
-    file = find(name, places)
-    if file is None:
-        raise ValueError(NOT_FOUND.format(name=name))
+    name, file, part, paragraph, sentence = reference(ref, places)
     cache = {} if cache is None else cache
-    rows = cache.setdefault(file, lines(file))
-    where = span(rows, part)
-    if where is None:
-        raise ValueError(f'{ref}: {name} prints no part {part!r}; `map` lists its parts')
-    found = units_of(rows[where[0]:where[1]], part)
+    row_key = ('lines', file)
+    unit_key = ('units', file, part)
+    if unit_key not in cache:
+        if row_key not in cache:
+            cache[row_key] = lines(file)
+        rows = cache[row_key]
+        where = span(rows, part)
+        if where is None:
+            raise ValueError(f'{ref}: {name} prints no part {part!r}; `map` lists its parts')
+        cache[unit_key] = units_of(rows[where[0]:where[1]], part)
+    found = cache[unit_key]
     if not 1 <= int(paragraph) <= len(found):
         raise ValueError(f'{ref}: {part} of {name} has {len(found)} paragraphs')
     text = found[int(paragraph) - 1][1]
@@ -611,10 +626,10 @@ def record_problems(path: Path) -> list[str]:
             found.append(f'{where}: name two or more exemplar units separated by ;')
         files = []
         for ref in refs:
-            name = ref.split()[0] if ref.split() else ''
-            file = find(name, places)
-            if file is None:
-                found.append(f'{where}: ' + NOT_FOUND.format(name=name or ref))
+            try:
+                _, file, _, _, _ = reference(ref, places)
+            except ValueError as error:
+                found.append(f'{where}: {error}')
             else:
                 files.append(file)
                 named[file.name] = file
@@ -632,18 +647,15 @@ def trace(path: Path, unit: str, location: str, draft: str, refs: list[str], tak
         return ['name two or more exemplar units with --from']
     texts, found, places = [], [], folders(path)
     opened = {(name, part) for kind, name, part, _ in logged(path) if kind == 'open'}
+    cache = {}
     for ref in refs:
-        match = REF.match(ref.strip())
-        named = find(match[1], places) if match else None
-        if match and named is None:
-            found.append(f'{ref}: ' + NOT_FOUND.format(name=match[1]))
-            continue
-        if match and (named.name, match[2].strip().lower()) not in opened:
-            found.append(f'{ref}: print {match[2]} of {match[1]} with `exemplar_pages.py open "{match[2]}" {match[1]} '
-                         f'--sentences --record {path}` and write the unit from its sentences')
-            continue
         try:
-            texts.append(resolve(ref, places))
+            name, named, part, _, _ = reference(ref, places)
+            if (named.name, part.strip().lower()) not in opened:
+                found.append(f'{ref}: print {part} of {name} with `exemplar_pages.py open "{part}" "{name}" '
+                             f'--sentences --record {path}` and write the unit from its sentences')
+                continue
+            texts.append(resolve(ref, places, cache))
         except ValueError as error:
             found.append(str(error))
     if found:

@@ -109,7 +109,7 @@ def facts_text(item: dict, keys=None) -> str:
 def build_select(plan: dict, ident: str) -> Path:
     item = paragraph(plan, ident)
     text, labels = printed_part(exemplar_files(plan), item['part'])
-    if len({label.split()[0] for label in labels}) < 2:
+    if len({label.rpartition(f' {item["part"]} ¶')[0] for label in labels}) < 2:
         raise ValueError(f'fewer than two exemplars print the part {item["part"]!r}; choose a part they print (exemplar_pages.py map)')
     out_dir = folder(plan)
     (out_dir / f'{ident}-labels.json').write_text(json.dumps(sorted(labels), ensure_ascii=False), encoding='utf-8')
@@ -145,13 +145,18 @@ def selection(plan: dict, ident: str) -> dict:
     labels = set(json.loads((out_dir / f'{ident}-labels.json').read_text(encoding='utf-8')))
     facts = paragraph(plan, ident)['facts']
     problems = []
+    placed = set()
     for sentence in chosen.get('sentences', []):
         refs = [ref.strip().strip('[]') for ref in sentence.get('from', [])]
-        if len(refs) < 2:
+        if len(set(refs)) < 2:
             problems.append(f'sentence {sentence.get("n")}: two or more exemplar sentences')
         problems += [f'sentence {sentence.get("n")}: {ref} was not printed in the packet' for ref in refs if ref not in labels]
         problems += [f'sentence {sentence.get("n")}: no fact {key}' for key in sentence.get('facts', []) if key not in facts]
+        placed.update(sentence.get('facts', []))
         sentence['from'] = refs
+    unplaced = set(chosen.get('unplaced', []))
+    problems += [f'fact {key} is neither assigned nor unplaced' for key in facts if key not in placed | unplaced]
+    problems += [f'unplaced: no fact {key}' for key in sorted(unplaced - facts.keys())]
     if not chosen.get('sentences'):
         problems.append('no sentences planned')
     if problems:
@@ -237,7 +242,7 @@ def ingest(plan: dict, ident: str) -> list[str]:
     for stale in ('hits.txt', 'review.txt', 'accepted'):
         (out_dir / f'{ident}-{stale}').unlink(missing_ok=True)
     item = paragraph(plan, ident)
-    for name, part in {(ref.split()[0], item['part']) for s in chosen['sentences'] for ref in s['from']}:
+    for name, part in {(ref.rpartition(f' {item["part"]} ¶')[0], item['part']) for s in chosen['sentences'] for ref in s['from']}:
         exemplar_pages.log(record, 'open', name, part)
     problems = []
     first = chosen['sentences'][0]['from']
@@ -293,13 +298,17 @@ Reply with the path only.'''
 
 def verdicts(plan: dict, ident: str) -> tuple[list[str], list[str]]:
     text = (folder(plan) / f'{ident}-review.txt').read_text(encoding='utf-8')
-    found = {}
+    found, forms = {}, set()
     for line in text.splitlines():
+        head, sep, _ = line.partition(' form:')
+        if sep:
+            forms.add(head.strip())
         head, sep, rest = line.partition(' verdict:')
         if sep:
             found[head.strip()] = rest.strip()
     places = [row['draft_location'] for row in rows_of(plan, ident) if row['unit'] == 'sentence']
     missing = [f'{place}: no verdict line' for place in places if place not in found]
+    missing += [f'{place}: no form line' for place in places if place not in forms]
     departs = [f'{place}: {found[place]}' for place in places
                if place in found and re.match(r'same\b', found[place].lower()) is None]
     return missing, departs
@@ -314,10 +323,20 @@ def accept(plan: dict, ident: str) -> list[str]:
         (out_dir / f'{ident}-departures.txt').write_text('\n'.join(departs) + '\n', encoding='utf-8')
         return [f'{ident}: the review names departures; rebuild the write packet (it lists them), run it in a new agent, '
                 'then ingest and review again'] + departs
+    reviewed = [line.removeprefix('DRAFT     ') for line in
+                (out_dir / f'{ident}-review.md').read_text(encoding='utf-8').splitlines()
+                if line.startswith('DRAFT     ')]
+    sentences = written(plan, ident)
+    for number in range(max(len(reviewed), len(sentences))):
+        old = reviewed[number] if number < len(reviewed) else None
+        new = sentences[number] if number < len(sentences) else None
+        if old != new:
+            return [f'{ident}: sentence {number + 1} differs from the review packet: '
+                    f'reviewed {old!r}; current {new!r}; rebuild the review packet and run it in a new agent']
     for row in rows_of(plan, ident):
         exemplar_pages.log(record, 'beside', digest=exemplar_pages.digest(row))
     (out_dir / f'{ident}-departures.txt').unlink(missing_ok=True)
-    (out_dir / f'{ident}-accepted').write_text('\n'.join(written(plan, ident)) + '\n', encoding='utf-8')
+    (out_dir / f'{ident}-accepted').write_text('\n'.join(sentences) + '\n', encoding='utf-8')
     return []
 
 
@@ -348,12 +367,13 @@ def accepted_problems(record: Path, documents: list[tuple[str, str]]) -> list[st
 def assemble(plan: dict) -> str:
     out_dir, out, section = folder(plan), [], None
     for item in plan['paragraphs']:
-        if not (out_dir / f'{item["id"]}-accepted').is_file():
+        accepted = out_dir / f'{item["id"]}-accepted'
+        if not accepted.is_file():
             raise ValueError(f'{item["id"]} is not accepted yet')
         if item.get('section') != section:
             section = item.get('section')
             out.append(f'## {section}')
-        out.append(' '.join(written(plan, item['id'])))
+        out.append(' '.join(line.strip() for line in accepted.read_text(encoding='utf-8').splitlines() if line.strip()))
     return '\n\n'.join(out) + '\n'
 
 

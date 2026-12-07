@@ -68,6 +68,13 @@ class ReadBib(Fixture):
                             '@book(k1, author = me # " and {World Bank}", year = "19{9}9a")\n')
         self.assertEqual(entries['k1'], {'authors': ['Smith', 'World Bank'], 'year': '1999', 'suffix': 'a'})
 
+    def test_unclosed_comment_is_an_error(self):
+        for text in ('@comment{ignored {nested}', '@comment(ignored (nested)'):
+            with self.subTest(text=text):
+                with self.assertRaisesRegex(manuscript_check.BibError, r'line 1: @comment'):
+                    manuscript_check.parse_bib(text)
+                self.assertEqual(self.exit_code(text, 'x\n'), 2)
+
     def test_unparseable_entry_is_an_error_with_location(self):
         with self.assertRaisesRegex(manuscript_check.BibError, r'refs\.bib: line 3: .*unterminated'):
             self.read('@article{a, author={A}, year={2000}}\n\n@article{b, author={B, X, year={2001},\n')

@@ -144,6 +144,8 @@ def parse_bib(text):
             while i < len(text) and depth:
                 depth += (text[i] == head[2]) - (text[i] == close)
                 i += 1
+            if depth:
+                raise BibError(f'line {line(head.start())}: @comment is not closed')
             continue
         if kind == 'preamble':
             _, i = bib_value(text, i, macros, line)

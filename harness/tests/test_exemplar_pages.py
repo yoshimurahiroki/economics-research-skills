@@ -1,6 +1,7 @@
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -30,6 +31,41 @@ def paper(path):
 
 
 class ExemplarPagesTest(unittest.TestCase):
+    def test_resolve_reuses_lines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            file = Path(tmp) / 'sample.txt'
+            file.write_text('Fees fell. Orders rose.\n\nCosts rose.\n')
+            cache = {}
+            with patch.object(exemplar_pages, 'lines', wraps=exemplar_pages.lines) as extract:
+                for _ in range(100):
+                    self.assertEqual(exemplar_pages.resolve('sample.txt all ¶1.1', [file.parent], cache),
+                                     'Fees fell.')
+                self.assertEqual(extract.call_count, 1)
+
+    def test_resolve_reuses_units_per_part(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            file = Path(tmp) / 'sample.txt'
+            file.write_text('Fees fell. Orders rose.\n\nCosts rose.\n')
+            cache = {}
+            with patch.object(exemplar_pages, 'units_of', wraps=exemplar_pages.units_of) as units, \
+                 patch.object(exemplar_pages, 'paragraphs', wraps=exemplar_pages.paragraphs) as paragraphs:
+                for _ in range(100):
+                    self.assertEqual(exemplar_pages.resolve('sample.txt all ¶1.2', [file.parent], cache),
+                                     'Orders rose.')
+                self.assertEqual(units.call_count, 1)
+                self.assertEqual(paragraphs.call_count, 1)
+                self.assertEqual(exemplar_pages.resolve('sample.txt page 1 ¶1.1', [file.parent], cache),
+                                 'Fees fell.')
+                self.assertEqual(units.call_count, 2)
+
+    def test_resolve_longest_filename(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / 'sample.txt').write_text('Wrong result.')
+            (folder / 'sample.txt name.txt').write_text('Fees fell. Orders rose.')
+            self.assertEqual(exemplar_pages.resolve('sample.txt name.txt all ¶1.1', [folder]), 'Fees fell.')
+            self.assertEqual(exemplar_pages.resolve('sample.txt all ¶1.1', [folder]), 'Wrong result.')
+
     def test_opens_parts_and_renders_their_pages(self):
         with tempfile.TemporaryDirectory() as tmp:
             pdf = Path(tmp) / 'akey.pdf'
@@ -139,15 +175,15 @@ class ExemplarPagesTest(unittest.TestCase):
             record = Path(tmp) / 'imitation.tsv'
             run('record', record)
             self.assertEqual(record.read_text().split('\n')[0].split('\t'), list(exemplar_pages.RECORD_COLUMNS))
-            pdf, note = Path(tmp) / 'akey.pdf', Path(tmp) / 'note.txt'
+            pdf, note = Path(tmp) / 'akey.pdf', Path(tmp) / 'sample name.txt'
             paper(pdf)
             note.write_text('Fees fell after the cap. Orders rose.\n')
-            refs = ['akey.pdf abstract ¶1.1', 'note.txt all ¶1.1']
+            refs = ['akey.pdf abstract ¶1.1', 'sample name.txt all ¶1.1']
             self.assertIn('print abstract of akey.pdf', exemplar_pages.trace(record, 'sentence', 'x', 'Fees fell.', refs)[0])
             run('open', 'abstract', pdf, '--sentences', '--record', record)
             run('open', 'all', note, '--sentences', '--record', record)
             self.assertIn('has 1 paragraphs', exemplar_pages.trace(
-                record, 'sentence', 'x', 'Fees fell.', ['akey.pdf abstract ¶2', 'note.txt all ¶1'])[0])
+                record, 'sentence', 'x', 'Fees fell.', ['akey.pdf abstract ¶2', 'sample name.txt all ¶1'])[0])
             self.assertEqual(exemplar_pages.trace(record, 'sentence', 'Abstract s1', 'Fees fell.', refs, 'result first'), [])
             row = record.read_text().splitlines()[1].split('\t')
             self.assertTrue(row[4].startswith('We study how a court decision'))
@@ -160,7 +196,7 @@ class ExemplarPagesTest(unittest.TestCase):
             run('read', pdf, note, '--record', record)
             printed = run('beside', record, '--unit', 'sentence')
             self.assertIn('DRAFT     Fees fell.', printed)
-            self.assertIn('EXEMPLAR  [note.txt all ¶1.1] Fees fell after the cap.', printed)
+            self.assertIn('EXEMPLAR  [sample name.txt all ¶1.1] Fees fell after the cap.', printed)
             self.assertEqual(exemplar_pages.record_problems(record), [])
             self.assertEqual(exemplar_pages.trace(record, 'sentence', 'Abstract s1', 'Fees dropped.', refs), [])
             self.assertEqual(len(exemplar_pages.read_rows(record)), 1)

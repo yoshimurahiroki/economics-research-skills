@@ -574,6 +574,8 @@ def compare_revision_metrics(original, revised, *, genre, profile, old_path='dra
 
 
 def compare_deliverables(old, new, *, genre=None, profile=None, intended_conversion=False, stance=None):
+    if (genre is None) != (profile is None):
+        raise ValueError("specify both genre and profile, or omit both")
     if genre is not None and profile is not None:
         return compare_revision_metrics(Path(old).read_bytes(), Path(new).read_bytes(), genre=genre, profile=profile,
                                         old_path=old, new_path=new, intended_conversion=intended_conversion, stance=stance)
@@ -598,6 +600,8 @@ def main():
     args = parser.parse_args()
 
     if args.compare_deliverables:
+        if (args.genre is None) != (args.profile is None):
+            parser.error("specify both --genre and --profile, or omit both")
         print(json.dumps(compare_deliverables(*args.compare_deliverables, genre=args.genre, profile=args.profile,
                                               intended_conversion=args.intended_conversion, stance=args.stance), ensure_ascii=False))
         return 0

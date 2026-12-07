@@ -299,101 +299,105 @@ def validate_state(state):
     previous = None
     intent_versions = {}
     for index, row in enumerate(state['history'], 1):
-        require(isinstance(row, dict) and set(row) ==
-                {'revision', 'parent_sha256', 'operation', 'operation_sha256', 'invalidation', 'value', 'sha256'}
-                and row['revision'] == index and row['parent_sha256'] == (previous['sha256'] if previous else None)
-                and row['operation_sha256'] == digest(row['operation'])
-                and row['sha256'] == digest({k: v for k, v in row.items() if k != 'sha256'}),
-                'annotation history checksum or generation differs')
-        value = row['value']
-        _validate_value(value)
-        invalidation = row['invalidation']
-        require(isinstance(invalidation, dict) and set(invalidation) == {'unit_ids', 'paragraph_ids'}
-                and set(_ids(invalidation['unit_ids'], 'affected units')) <= set(value['units'])
-                and set(_ids(invalidation['paragraph_ids'], 'affected paragraphs')) <= set(value['paragraph_ids']),
-                'invalidation names an unknown unit or paragraph')
-        if previous:
-            old = previous['value']
-            pending, prior_pending = value['pending_intent'], old['pending_intent']
-            _validate_change(row['operation'])
-            op = row['operation'].get('op')
-            if op in ('annotate', 'register-vocabulary'):
-                expected = copy.deepcopy(old)
-                if op == 'annotate':
-                    _annotate(expected, row['operation'])
-                else:
-                    _register_vocabulary(expected, row['operation']['entries'])
-                require(value == expected, 'classification transition differs from operation')
-            else:
-                require(value.get('vocabulary') == old.get('vocabulary'), 'vocabulary changed without registration')
-                require(all(unit.get('annotation') == old['units'].get(uid, {}).get('annotation')
-                            for uid, unit in value['units'].items()),
-                        'classification changed without annotation operation')
-            if pending is not None:
-                require(op == 'freeze-intent' and prior_pending is None and pending['revision'] == index
-                        and pending['intent'] == row['operation']['intent']
-                        and value['units'] == old['units'] and value['order'] == old['order'],
-                        'invalid pending intent transition')
-                uid = pending['intent']['unit_id']
-                version = pending['intent']['intent_version']
-                require(version == intent_versions.get(uid, 0) + 1, 'intent history generation differs')
-                intent_versions[uid] = version
-            require(op != 'freeze-intent' or pending is not None, 'freeze did not seal an intent')
-            if prior_pending is not None:
-                require(pending is None and op in ('accept-sentence', 'cancel-intent')
-                        and row['operation']['intent_sha256'] == prior_pending['sha256'],
-                        'pending intent was not consumed or canceled')
-                if op == 'accept-sentence':
-                    uid = prior_pending['intent']['unit_id']
-                    accepted = value['units'].get(uid, {})
-                    require(accepted.get('intent') == prior_pending and
-                            accepted.get('text') == row['operation'].get('text') and
-                            accepted.get('deviation') == row['operation'].get('deviation'),
-                            'consumed intent not bound to accepted sentence')
-                else:
-                    require(value['units'] == old['units'] and value['order'] == old['order']
-                            and _text(row['operation'].get('reason')) and _text(row['operation'].get('authority')),
-                            'canceled intent must retain the manuscript')
-            require(op not in ('accept-sentence', 'cancel-intent') or prior_pending is not None,
-                    'accept/cancel without frozen intent')
-            if op == 'move':
-                require(value['units'] == old['units'], 'move modified a unit generation')
-                expected = copy.deepcopy(old)
-                uid, parent = row['operation']['unit_id'], row['operation']['parent_id']
-                expected['order'][_parents(expected)[uid]].remove(uid)
-                _place(expected, uid, parent, _anchor(expected, parent, row['operation']))
-                require(expected['order'] == value['order'], 'move differs from requested placement')
-            require(value['paragraph_ids'] == old['paragraph_ids'] and value['import_record'] == old['import_record']
-                    and set(old['units']) <= set(value['units']), 'annotation identity or history overwritten')
-            require(value['order_generation'] == old['order_generation'] + (value['order'] != old['order']),
-                    'order generation differs')
-            for uid, before in old['units'].items():
-                after = value['units'][uid]
-                content = lambda u: {k: v for k, v in u.items() if k not in
-                                     ('generation', 'replaced_by', 'tombstone')}
-                require(after['generation'] == before['generation'] + (content(before) != content(after)),
-                        'unit generation differs: ' + uid)
-                if before['tombstone'] is not None:
-                    require(before == after, 'retired unit overwritten')
-            for uid in set(value['units']) - set(old['units']):
-                require(value['units'][uid]['generation'] == 1, 'new unit generation differs')
-            # A new prospective record can only come from the immediately preceding pending event.
-            for uid, unit in value['units'].items():
-                prior = old['units'].get(uid, {}).get('intent')
-                intent = unit['intent']
-                if isinstance(intent, dict) and 'intent' in intent and intent != prior:
-                    require(intent == old['pending_intent'] and value['pending_intent'] is None,
-                            'prospective intent was not previously sealed')
-        else:
-            require(row['operation'] == {'op': 'initialize'} and 'vocabulary' not in value and
-                    value['order_generation'] == 1 and value['pending_intent'] is None and
-                    all(u['generation'] == 1 and u['tombstone'] is None and not u['replaces'] and
-                        not u['replaced_by'] and 'annotation' not in u and not (u['intent'] and 'intent' in u['intent'])
-                        for u in value['units'].values()), 'invalid first annotation revision')
-            if value['import_record'] is not None:
-                validate_import(value)
+        _validate_revision(row, index, previous, intent_versions)
         previous = row
     return state_hash(state)
+
+
+def _validate_revision(row, index, previous, intent_versions):
+    require(isinstance(row, dict) and set(row) ==
+            {'revision', 'parent_sha256', 'operation', 'operation_sha256', 'invalidation', 'value', 'sha256'}
+            and row['revision'] == index and row['parent_sha256'] == (previous['sha256'] if previous else None)
+            and row['operation_sha256'] == digest(row['operation'])
+            and row['sha256'] == digest({k: v for k, v in row.items() if k != 'sha256'}),
+            'annotation history checksum or generation differs')
+    value = row['value']
+    _validate_value(value)
+    invalidation = row['invalidation']
+    require(isinstance(invalidation, dict) and set(invalidation) == {'unit_ids', 'paragraph_ids'}
+            and set(_ids(invalidation['unit_ids'], 'affected units')) <= set(value['units'])
+            and set(_ids(invalidation['paragraph_ids'], 'affected paragraphs')) <= set(value['paragraph_ids']),
+            'invalidation names an unknown unit or paragraph')
+    if previous:
+        old = previous['value']
+        pending, prior_pending = value['pending_intent'], old['pending_intent']
+        _validate_change(row['operation'])
+        op = row['operation'].get('op')
+        if op in ('annotate', 'register-vocabulary'):
+            expected = copy.deepcopy(old)
+            if op == 'annotate':
+                _annotate(expected, row['operation'])
+            else:
+                _register_vocabulary(expected, row['operation']['entries'])
+            require(value == expected, 'classification transition differs from operation')
+        else:
+            require(value.get('vocabulary') == old.get('vocabulary'), 'vocabulary changed without registration')
+            require(all(unit.get('annotation') == old['units'].get(uid, {}).get('annotation')
+                        for uid, unit in value['units'].items()),
+                    'classification changed without annotation operation')
+        if pending is not None:
+            require(op == 'freeze-intent' and prior_pending is None and pending['revision'] == index
+                    and pending['intent'] == row['operation']['intent']
+                    and value['units'] == old['units'] and value['order'] == old['order'],
+                    'invalid pending intent transition')
+            uid = pending['intent']['unit_id']
+            version = pending['intent']['intent_version']
+            require(version == intent_versions.get(uid, 0) + 1, 'intent history generation differs')
+            intent_versions[uid] = version
+        require(op != 'freeze-intent' or pending is not None, 'freeze did not seal an intent')
+        if prior_pending is not None:
+            require(pending is None and op in ('accept-sentence', 'cancel-intent')
+                    and row['operation']['intent_sha256'] == prior_pending['sha256'],
+                    'pending intent was not consumed or canceled')
+            if op == 'accept-sentence':
+                uid = prior_pending['intent']['unit_id']
+                accepted = value['units'].get(uid, {})
+                require(accepted.get('intent') == prior_pending and
+                        accepted.get('text') == row['operation'].get('text') and
+                        accepted.get('deviation') == row['operation'].get('deviation'),
+                        'consumed intent not bound to accepted sentence')
+            else:
+                require(value['units'] == old['units'] and value['order'] == old['order']
+                        and _text(row['operation'].get('reason')) and _text(row['operation'].get('authority')),
+                        'canceled intent must retain the manuscript')
+        require(op not in ('accept-sentence', 'cancel-intent') or prior_pending is not None,
+                'accept/cancel without frozen intent')
+        if op == 'move':
+            require(value['units'] == old['units'], 'move modified a unit generation')
+            expected = copy.deepcopy(old)
+            uid, parent = row['operation']['unit_id'], row['operation']['parent_id']
+            expected['order'][_parents(expected)[uid]].remove(uid)
+            _place(expected, uid, parent, _anchor(expected, parent, row['operation']))
+            require(expected['order'] == value['order'], 'move differs from requested placement')
+        require(value['paragraph_ids'] == old['paragraph_ids'] and value['import_record'] == old['import_record']
+                and set(old['units']) <= set(value['units']), 'annotation identity or history overwritten')
+        require(value['order_generation'] == old['order_generation'] + (value['order'] != old['order']),
+                'order generation differs')
+        for uid, before in old['units'].items():
+            after = value['units'][uid]
+            content = lambda u: {k: v for k, v in u.items() if k not in
+                                 ('generation', 'replaced_by', 'tombstone')}
+            require(after['generation'] == before['generation'] + (content(before) != content(after)),
+                    'unit generation differs: ' + uid)
+            if before['tombstone'] is not None:
+                require(before == after, 'retired unit overwritten')
+        for uid in set(value['units']) - set(old['units']):
+            require(value['units'][uid]['generation'] == 1, 'new unit generation differs')
+        # A new prospective record can only come from the immediately preceding pending event.
+        for uid, unit in value['units'].items():
+            prior = old['units'].get(uid, {}).get('intent')
+            intent = unit['intent']
+            if isinstance(intent, dict) and 'intent' in intent and intent != prior:
+                require(intent == old['pending_intent'] and value['pending_intent'] is None,
+                        'prospective intent was not previously sealed')
+    else:
+        require(row['operation'] == {'op': 'initialize'} and 'vocabulary' not in value and
+                value['order_generation'] == 1 and value['pending_intent'] is None and
+                all(u['generation'] == 1 and u['tombstone'] is None and not u['replaces'] and
+                    not u['replaced_by'] and 'annotation' not in u and not (u['intent'] and 'intent' in u['intent'])
+                    for u in value['units'].values()), 'invalid first annotation revision')
+        if value['import_record'] is not None:
+            validate_import(value)
 
 
 def _place(value, uid, parent, after):
@@ -553,6 +557,7 @@ def apply_change(state, change, *, expected_sha256):
     revision = last['revision'] + 1
     require(pending is None or op in ('accept-sentence', 'cancel-intent'), 'pending intent must be consumed first')
     touched = set()
+    intent_versions = {}
     if op == 'annotate':
         _annotate(value, change)
         touched.add(change['unit_id'])
@@ -657,6 +662,7 @@ def apply_change(state, change, *, expected_sha256):
         versions = [r['value']['pending_intent'] for r in state['history']]
         version = max((i['intent']['intent_version'] for i in versions if i and i['intent']['unit_id'] == uid), default=0)
         require(intent['intent_version'] == version + 1, 'intent version is not next')
+        intent_versions[uid] = version
         require(all(dep in units and units[dep]['tombstone'] is None for dep in intent['depends_on']),
                 'intent dependency is not current')
         siblings = value['order'][parent]
@@ -706,7 +712,7 @@ def apply_change(state, change, *, expected_sha256):
     _validate_value(value)
     invalidation = _invalidation(before, value, touched)
     result = {'history': [*copy.deepcopy(state['history']), _record(value, state['history'], change, invalidation)]}
-    validate_state(result)
+    _validate_revision(result['history'][-1], revision, last, intent_versions)
     return result
 
 
@@ -743,7 +749,6 @@ import re
 # Imported units retain the source syntax, not a lossy display rendering.
 # R1 provides the block layout and protection intervals; W2 adds sentence
 # boundaries, structure identities and provenance without changing the source.
-_IMPORT_ORIGINS = {'reported', 'inferred', 'author-stated', 'unknown'}
 _OPAQUE = {'backticks', 'code', 'fence', 'math', 'dollars', 'quantity', 'url',
            'doi', 'citation', 'link_metadata', 'footnote_ref', 'html_tag',
            'html_comment', 'html_code', 'tex_hidden', 'tex_comment', 'tex_footnote'}
@@ -1041,7 +1046,7 @@ class _ImportBuilder:
 def _metadata_row(row, *, report=False):
     require(isinstance(row, dict), 'import provenance must be an object')
     origin = row.get('origin')
-    require(origin in _IMPORT_ORIGINS, 'invalid import origin; prospective is reserved for prior intent')
+    require(origin in IMPORT_ORIGINS, 'invalid import origin; prospective is reserved for prior intent')
     confidence = row.get('confidence')
     require(confidence is None or (isinstance(confidence, str) and bool(confidence.strip())) or
             (type(confidence) in (int, float) and 0 <= confidence <= 1), 'invalid import confidence')

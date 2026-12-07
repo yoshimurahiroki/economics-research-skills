@@ -81,7 +81,7 @@ def local_checks_module():
 def inspect_source(path, source, policy):
     module = local_checks_module()
     remaining = [rule for rule in policy['rules'] if 'feature' not in rule or rule['action'] == 'review']
-    exemptions = prose_exemptions(source, policy, inspect=True)
+    exemptions = prose_exemptions(source, policy)
     return [hit for hit in module.scan({path.name: source.encode('utf-8')},
                                       {**policy, 'rules': remaining}, inspect=True)
             if not is_exempt(exemptions.get(hit['rule_id'], ()), hit['start'], hit['end'])]
@@ -1433,7 +1433,7 @@ def propose_lexicon_entry(comment, *, approved=False, consent=False):
     return dict(_validate_project_entry(comment.get('entry')), source=comment['evidence'])
 
 
-def prose_exemptions(source, policy, *, inspect=False, project=None, genre=None, profile=None, field=None, spans=None):
+def prose_exemptions(source, policy, *, project=None, genre=None, profile=None, field=None, spans=None):
     registered = whitelist_patterns()
     patterns = {rule['id']: list(registered[rule['id']]) for rule in policy['rules']
                 if rule['id'] in registered
@@ -1612,7 +1612,6 @@ def ending_form(sentence):
 
 
 LABELLED = re.compile(r'^[^：]{1,14}：')
-POLITE_END = re.compile(r'(?:です|でした|ます|ました|ません|ませんでした|でしょう|ましょう)$')
 READ_CALQUE = re.compile(
     r'(?:か|かどうか)を読(?:む|み取る|み直す|んだ|みます|みました)'
     r'|(?:前提|対応|関係|傾向|意味|構造|変化|動き|差|寄与|仕様|条件|状態|含意)(?:を|も)読(?:む|み取る|み直す|んだ|み、|みます|みました)'
@@ -2074,8 +2073,7 @@ def native_style(source, size=None, *, list_exempt=None, genre='paper'):
                                  ending=False)
 
 
-def ja_rhythm(source, *, list_exempt=None, slide_lists=False, thin_source=None, genre=None, include_review=False,
-              native_metrics=None):
+def ja_rhythm(source, *, list_exempt=None, slide_lists=False, thin_source=None, genre=None, include_review=False):
     """Return determinate calques; optionally include advisory rhythm and style diagnostics."""
     found = read_calques(source, list_exempt=list_exempt)
     if include_review:
@@ -2100,7 +2098,7 @@ ABSTRACT_BLOCK = re.compile(
     r'|^#{1,3}[ \t]+(?:Abstract|要旨|概要)[ \t]*\n(?P<md>.*?)(?=^#|\Z)')
 
 
-def delivery_rhythm(source, path, *, genre=None, include_review=False, native_metrics=None):
+def delivery_rhythm(source, path, *, genre=None, include_review=False):
     slide_lists = bool(SLIDE_SOURCE.search(source))
     thin_source = None
     if Path(path).suffix.lower() == '.tex':
@@ -2122,7 +2120,7 @@ def delivery_rhythm(source, path, *, genre=None, include_review=False, native_me
     return ([dict(hit, advice=hit.get('advice', CALQUE_ADVICE if hit['rule'] == 'ja-read-calque'
                                      else 'runtime/WRITING.md#3-expression-rules'))
             for hit in ja_rhythm(source, slide_lists=slide_lists, thin_source=thin_source, genre=genre,
-                                 include_review=include_review, native_metrics=native_metrics)] if JA_CHAR.search(source) else [])
+                                 include_review=include_review)] if JA_CHAR.search(source) else [])
 
 
 def row(rule, line, text):
@@ -2632,9 +2630,7 @@ def fix_deliverables(source, path, artifacts=(), *, inspect=False, previous=None
                                     'proposed_text': proposal}
         if prior := (previous or {}).get(str(target)):
             findings['review'].extend(returned_sentences(original, prior))
-        for hit in delivery_rhythm(text, target, genre=identified, include_review=True,
-                                   native_metrics=editorial['metrics']['native_style']
-                                   if editorial is not None and text == original else None):
+        for hit in delivery_rhythm(text, target, genre=identified, include_review=True):
             (findings['review'] if hit.get('action') == 'review' else findings['flagged']).append(hit)
         if editorial is not None:
             findings['editorial_review'] = editorial
@@ -2658,32 +2654,17 @@ def fix_deliverables(source, path, artifacts=(), *, inspect=False, previous=None
     return cleaned, reports
 
 
-def blocking_hits(paths, *, policy=None, advice=False):
-    """Each blocking prose hit as 'FILE:LINE: RULE: TEXT', for rewriting a brief or a delegated deliverable.
-    With advice, the rule's advice (or note) follows on an indented line, so the repair needs no rule lookup."""
-    policy = dictionary() if policy is None else policy
-    lines = []
-    for path in paths:
-        source = file_text(path)
-        if path.suffix.lower() in CODE:
-            flags, _ = code_matches(source, path, policy)
-            lines.extend(f"{path}:{hit['line']}: {hit['rule']}: {hit.get('text', '')}" for hit in flags)
-            continue
-        for rule, match in prose_matches(source, policy):
-            if rule['action'] == 'flag':
-                start = match.start() if hasattr(match, 'start') else match[0]
-                text = match.group(0) if hasattr(match, 'group') else str(match)
-                lines.append(f"{path}:{source.count(chr(10), 0, start) + 1}: {rule['id']}: {text}")
-                hint = rule.get('advice') or rule.get('note')
-                if advice and hint:
-                    lines.append(f"    -> {hint}")
-    return lines
-
-
 def count(paths, *, policy=None):
+    return _count_report(paths, policy=policy)[0]
+
+
+def _count_report(paths, *, policy=None, include_hits=False, advice=False):
+    """Build the summary and, with include_hits, each blocking hit as 'FILE:LINE: RULE: TEXT' in one scan per file.
+    With advice, the rule's advice (or note) follows each hit on an indented line, so the repair needs no rule lookup."""
     policy = dictionary() if policy is None else policy
     by_rule, review = Counter(), Counter()
     block = 0
+    lines = []
     for path in paths:
         source = file_text(path)
         if path.suffix.lower() in CODE:
@@ -2691,15 +2672,25 @@ def count(paths, *, policy=None):
             by_rule.update(hit['rule'] for hit in flags)
             by_rule.update(rule for _, _, rule, _ in edits)
             block += len(flags)
+            if include_hits:
+                lines.extend(f"{path}:{hit['line']}: {hit['rule']}: {hit.get('text', '')}" for hit in flags)
         else:
-            for rule, _ in prose_matches(source, policy):
+            for rule, match in prose_matches(source, policy):
                 if rule['action'] == 'review':
                     review[rule['id']] += 1
                 else:
                     by_rule[rule['id']] += 1
                     block += rule['action'] == 'flag'
-    return {'total': sum(by_rule.values()), 'block': block, 'by_rule': dict(sorted(by_rule.items())),
-            'review': sum(review.values()), 'review_by_rule': dict(sorted(review.items()))}
+                if include_hits and rule['action'] == 'flag':
+                    start = match.start() if hasattr(match, 'start') else match[0]
+                    text = match.group(0) if hasattr(match, 'group') else str(match)
+                    lines.append(f"{path}:{source.count(chr(10), 0, start) + 1}: {rule['id']}: {text}")
+                    hint = rule.get('advice') or rule.get('note')
+                    if advice and hint:
+                        lines.append(f"    -> {hint}")
+    report = {'total': sum(by_rule.values()), 'block': block, 'by_rule': dict(sorted(by_rule.items())),
+              'review': sum(review.values()), 'review_by_rule': dict(sorted(review.items()))}
+    return report, lines
 
 
 # Structural diagnostics share R1's source view and W3's genre selection. They
@@ -3757,7 +3748,7 @@ def review_report(raw, path, project, *, genre=None, profile=None, field=None, p
     project_report = project_candidates(source, policy, project, spans=view.protected_spans,
                                         genre=effective_genre, profile=profile, field=field,
                                         section_at=view.location, view=view)
-    exemptions = prose_exemptions(source, policy, inspect=True)
+    exemptions = prose_exemptions(source, policy)
     project_exemptions = project_report['exemptions']
     candidates, skipped = {}, {}
 
@@ -3985,10 +3976,9 @@ def main(argv=None):
                 raise ValueError(f'Unsupported slop file type: {path}. Pass FILE with .md, .tex, .qmd, .txt, .py, .r or '
                                  '.sql extension; use - for Markdown stdin with count.')
         if args.command == 'count':
-            report = count(args.files)
-            if args.hits or args.advice:
-                for line in blocking_hits(args.files, advice=args.advice):
-                    print(line.replace(stdin_file.name, '<stdin>', 1) if stdin_file else line)
+            report, lines = _count_report(args.files, include_hits=args.hits or args.advice, advice=args.advice)
+            for line in lines:
+                print(line.replace(stdin_file.name, '<stdin>', 1) if stdin_file else line)
             print(json.dumps(report, ensure_ascii=False))
             if args.max_block is not None and report['block'] > args.max_block:
                 raise ValueError(f"{report['block']} blocking hits exceed the limit of {args.max_block}")

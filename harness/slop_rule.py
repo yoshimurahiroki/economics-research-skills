@@ -59,7 +59,7 @@ def native_hits(rule, show=0):
     path = library_path()
     if not path.is_file():
         return None, []
-    pattern, found = re.compile(rule['pattern']), []
+    pattern, found = re.compile(rule['pattern'], slop.regex_flags(rule['language'])), []
     count = 0
     with contextlib.closing(sqlite3.connect(path)) as connection:
         for (text,) in connection.execute('select text from sentences where lang=?', (rule['language'],)):
@@ -79,7 +79,7 @@ def problems_for(policy, cases):
     return problems
 
 
-def add(spec_path, max_native, dry_run):
+def add(spec_path, dry_run):
     spec = json.loads(Path(spec_path).read_text(encoding='utf-8'))
     rule, fire, keep = spec.get('rule', {}), spec.get('fire', []), spec.get('pass', [])
     errors = [f'rule needs {key}' for key in REQUIRED if not rule.get(key)]
@@ -96,18 +96,25 @@ def add(spec_path, max_native, dry_run):
         return {'status': 'rejected', 'errors': errors}
     candidate = {**policy, 'rules': [*policy['rules'], rule]}
     cases = [{'text': t, 'fire': [rule['id']]} for t in fire] + [{'text': t, 'pass': [rule['id']]} for t in keep]
-    errors = problems_for(candidate, cases)
+    recorded = load_cases()
+    recorded['cases'] += cases
+    errors = case_problems(candidate, recorded['cases'])
     count, sample = native_hits(rule, show=5)
     summary = {'rule': rule['id'], 'fire': len(fire), 'pass': len(keep), 'native_hits': count, 'native_sample': sample}
     if errors:
         return {'status': 'rejected', 'errors': errors, **summary}
     if not dry_run:
         RULES.write_text(canonical(candidate), encoding='utf-8')
-        recorded = load_cases()
-        recorded['cases'] += cases
         CASES.parent.mkdir(parents=True, exist_ok=True)
         CASES.write_text(canonical(recorded), encoding='utf-8')
     return {'status': 'dry-run' if dry_run else 'added', **summary}
+
+
+def case_problems(policy, cases):
+    known = {r['id'] for r in policy['rules']}
+    problems = [f'unknown rule {rid}: {c["text"]}' for c in cases for rid in c.get('fire', []) + c.get('pass', [])
+                if rid not in known]
+    return problems + problems_for(policy, cases)
 
 
 def check():
@@ -115,11 +122,7 @@ def check():
     if RULES.read_text(encoding='utf-8') != canonical(load_rules()):
         problems.append('quality/slop_rules.json is not canonical; run `python3 harness/slop_rule.py format`')
     policy = load_rules()
-    known = {r['id'] for r in policy['rules']}
-    cases = load_cases()['cases']
-    problems += [f'unknown rule {rid}: {c["text"]}' for c in cases for rid in c.get('fire', []) + c.get('pass', [])
-                 if rid not in known]
-    problems += problems_for(policy, cases)
+    problems += case_problems(policy, load_cases()['cases'])
     return problems
 
 
@@ -136,7 +139,7 @@ def main(argv=None):
     sub.add_parser('format')
     args = parser.parse_args(argv)
     if args.command == 'add':
-        result = add(args.spec, None, args.dry_run)
+        result = add(args.spec, args.dry_run)
         print(json.dumps(result, ensure_ascii=False, indent=1))
         return 0 if result['status'] != 'rejected' else 1
     if args.command == 'native':

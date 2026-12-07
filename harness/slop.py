@@ -19,7 +19,7 @@ import symtable
 import tempfile
 import tokenize
 import unicodedata
-from collections import Counter
+from collections import Counter, defaultdict
 from bisect import bisect_left, bisect_right
 from functools import lru_cache
 from itertools import chain
@@ -321,9 +321,75 @@ def japanese_tokenizer():
     return dictionary.Dictionary().create(), tokenizer.Tokenizer.SplitMode.C
 
 
+class PerceptronTagger:
+    """NLTK 3.9's English averaged perceptron (nltk.tag.perceptron.PerceptronTagger(lang='eng').tag), read from the
+    same JSON model. Importing nltk loads scipy and scikit-learn, about 2 s for each process that counts prose."""
+    START = ['-START-', '-START2-']
+    END = ['-END-', '-END2-']
+    MODEL = 'taggers/averaged_perceptron_tagger_eng'
+
+    def __init__(self, folder):
+        def load(attr):
+            return json.loads((folder / f'averaged_perceptron_tagger_eng.{attr}.json').read_text(encoding='utf-8'))
+        self.weights, self.tagdict, self.classes = load('weights'), load('tagdict'), set(load('classes'))
+
+    @staticmethod
+    def normalize(word):
+        if '-' in word and word[0] != '-':
+            return '!HYPHEN'
+        if word.isdigit() and len(word) == 4:
+            return '!YEAR'
+        if word and word[0].isdigit():
+            return '!DIGITS'
+        return word.lower()
+
+    def predict(self, features):
+        scores = defaultdict(float)
+        for feat, value in features.items():
+            if feat not in self.weights or value == 0:
+                continue
+            for label, weight in self.weights[feat].items():
+                scores[label] += value * weight
+        return max(self.classes, key=lambda label: (scores[label], label))
+
+    def tag(self, tokens):
+        prev, prev2 = self.START
+        context = self.START + [self.normalize(word) for word in tokens] + self.END
+        output = []
+        for i, word in enumerate(tokens):
+            tag = self.tagdict.get(word)
+            if not tag:
+                j = i + len(self.START)
+                features = defaultdict(int)
+                for parts in (('bias',), ('i suffix', word[-3:]), ('i pref1', word[0] if word else ''),
+                              ('i-1 tag', prev), ('i-2 tag', prev2), ('i tag+i-2 tag', prev, prev2),
+                              ('i word', context[j]), ('i-1 tag+i word', prev, context[j]),
+                              ('i-1 word', context[j - 1]), ('i-1 suffix', context[j - 1][-3:]),
+                              ('i-2 word', context[j - 2]), ('i+1 word', context[j + 1]),
+                              ('i+1 suffix', context[j + 1][-3:]), ('i+2 word', context[j + 2])):
+                    features[' '.join(parts)] += 1
+                tag = self.predict(features)
+            output.append((word, tag))
+            prev2, prev = prev, tag
+        return output
+
+
+def nltk_data_dirs():
+    """NLTK's data search order (nltk.data.path) with the repository cache first."""
+    dirs = [HERE.parent / '.cache/nltk_data'] + [Path(d) for d in os.environ.get('NLTK_DATA', '').split(os.pathsep) if d]
+    if os.path.expanduser('~/') != '~/':
+        dirs.append(Path(os.path.expanduser('~/nltk_data')))
+    return dirs + [Path(sys.prefix, 'nltk_data'), Path(sys.prefix, 'share', 'nltk_data'), Path(sys.prefix, 'lib', 'nltk_data'),
+                   Path('/usr/share/nltk_data'), Path('/usr/local/share/nltk_data'), Path('/usr/lib/nltk_data'),
+                   Path('/usr/local/lib/nltk_data')]
+
+
 @lru_cache(maxsize=1)
 def english_tagger():
-    import nltk
+    for folder in nltk_data_dirs():
+        if (folder / PerceptronTagger.MODEL / 'averaged_perceptron_tagger_eng.weights.json').is_file():
+            return PerceptronTagger(folder / PerceptronTagger.MODEL)
+    import nltk  # the model sits in a zip archive or another NLTK data location
     nltk.data.path.insert(0, str(HERE.parent / '.cache/nltk_data'))
     try:
         return nltk.PerceptronTagger()

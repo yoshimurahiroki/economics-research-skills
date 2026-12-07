@@ -323,13 +323,7 @@ def _normalized_example(text):
 @lru_cache(maxsize=1)
 def _example_english_tagger():
     try:
-        import nltk
-        for root in Path(__file__).resolve().parents:
-            cache = root / '.cache/nltk_data'
-            if cache.is_dir():
-                nltk.data.path.insert(0, str(cache))
-                break
-        return nltk.PerceptronTagger()
+        return _slop_module().english_tagger()
     except (ImportError, LookupError) as exc:
         raise ValueError('private example registration requires the English name check (make lexicon-deps)') from exc
 
@@ -1248,18 +1242,24 @@ def print_transitions(pairs, top):
 
 
 @lru_cache(maxsize=1)
-def style_policy():
+def _slop_module():
     roots = Path(__file__).resolve().parents
     script = next(path for root in roots for path in (root / 'harness/slop.py', root / 'slop.py') if path.is_file())
-    policy = next(path for root in roots
-                  for path in (root / 'quality/slop_rules.json', root / 'slop_rules.json')
-                  if path.is_file())
     spec = importlib.util.spec_from_file_location('ers_exemplar_slop', script)
     slop = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(slop)
+    return slop
+
+
+@lru_cache(maxsize=1)
+def style_policy():
+    roots = Path(__file__).resolve().parents
+    policy = next(path for root in roots
+                  for path in (root / 'quality/slop_rules.json', root / 'slop_rules.json')
+                  if path.is_file())
     dictionary = json.loads(policy.read_text(encoding='utf-8'))
     dictionary['rules'] = [rule for rule in dictionary['rules'] if rule['action'] != 'review']
-    return slop.prose_matches, dictionary
+    return _slop_module().prose_matches, dictionary
 
 
 def style_sentences(rows):

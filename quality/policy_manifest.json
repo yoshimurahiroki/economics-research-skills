@@ -1163,7 +1163,7 @@
     },
     "resource:slop-tool": {
       "path": "harness/slop.py",
-      "sha256": "fe2025380a93e5f36eb675ee9f1a0cfa4f1343b00e054ddbfccc2431de405774"
+      "sha256": "748b7b3eb82f9b6118a2dc702bc9b1aba3ae1b5b5f267fdd272d9b97331749d3"
     },
     "resource:source-discovery": {
       "path": "skills/econ-literature/references/source-discovery.md",
@@ -1227,7 +1227,7 @@
     },
     "resource:writing-exemplars": {
       "path": "skills/econ-writing/scripts/exemplars.py",
-      "sha256": "f3c959a45334034f8b1b106607ee6fb15a1cc2753299187e783ce2c98e101b6d"
+      "sha256": "6fd87f1bdc83fa65b308cb85ba88802b39e4dfb9417b9973ebad72368380f1ee"
     },
     "resource:writing-explain": {
       "path": "skills/econ-writing/references/explain.md",

@@ -23,7 +23,7 @@
     },
     "dictionary": {
       "path": "quality/slop_rules.json",
-      "sha256": "f14844a81f1194bf497b4993dccad8bb3c52d4512390dac0405de63bcd18269b"
+      "sha256": "93497b110d133119b0f7cd0a0e360d3cec8dcff5aea5627dc47625dcbb5e9a51"
     },
     "local_checks": {
       "path": "harness/local_checks.py",
@@ -43,7 +43,7 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "0c9f6a4fbffc1ff6d8883b5e9b158d9fbd309237ac67739214e08f0fec873718"
+      "sha256": "3916287bad2f74292f554d364240ebca80f83d180038b070b313915c31783b17"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",
@@ -1223,7 +1223,7 @@
     },
     "resource:writing-compose": {
       "path": "skills/econ-writing/references/compose.md",
-      "sha256": "cc3cdceb1f753c44d06978aab4e8627ae70d2bc4568329b198d140344c153de5"
+      "sha256": "cbce6cebe91224074770bf3104e8f39aa0efbf443f5acbe34632372637cba622"
     },
     "resource:writing-exemplars": {
       "path": "skills/econ-writing/scripts/exemplars.py",

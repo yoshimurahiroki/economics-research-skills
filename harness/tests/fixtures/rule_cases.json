@@ -1795,6 +1795,169 @@
       "pass": [
         "en-zinsser-travelese"
       ]
+    },
+    {
+      "text": "We cluster by county in order to allow for spatial correlation.",
+      "fire": [
+        "en-guide-clutter-phrase"
+      ]
+    },
+    {
+      "text": "In order to test pre-trends, we estimate a regression on pre-program changes.",
+      "fire": [
+        "en-guide-clutter-phrase"
+      ]
+    },
+    {
+      "text": "The indicator is equal to one for treated counties.",
+      "fire": [
+        "en-guide-clutter-phrase"
+      ]
+    },
+    {
+      "text": "The court's decision as to whether to appeal drives the result.",
+      "fire": [
+        "en-guide-clutter-phrase"
+      ]
+    },
+    {
+      "text": "In spite of the fact that prices rose, sales held.",
+      "fire": [
+        "en-guide-clutter-phrase"
+      ]
+    },
+    {
+      "text": "We were aware of the fact that the survey items are sensitive.",
+      "fire": [
+        "en-guide-clutter-phrase"
+      ]
+    },
+    {
+      "text": "This calls attention to the fact that extortion raises costs.",
+      "fire": [
+        "en-guide-clutter-phrase"
+      ]
+    },
+    {
+      "text": "Oftentimes the paired blocks fall under the same district.",
+      "fire": [
+        "en-guide-clutter-phrase"
+      ]
+    },
+    {
+      "text": "We cluster by county to allow for spatial correlation.",
+      "pass": [
+        "en-guide-clutter-phrase"
+      ]
+    },
+    {
+      "text": "The indicator equals one for treated counties.",
+      "pass": [
+        "en-guide-clutter-phrase"
+      ]
+    },
+    {
+      "text": "The order of the rows follows Table 2.",
+      "pass": [
+        "en-guide-clutter-phrase"
+      ]
+    },
+    {
+      "text": "The court's decision whether to appeal drives the result.",
+      "pass": [
+        "en-guide-clutter-phrase"
+      ]
+    },
+    {
+      "text": "Although prices rose, sales held.",
+      "pass": [
+        "en-guide-clutter-phrase"
+      ]
+    },
+    {
+      "text": "We were aware that the survey items are sensitive.",
+      "pass": [
+        "en-guide-clutter-phrase"
+      ]
+    },
+    {
+      "text": "The point estimates are equal across columns.",
+      "pass": [
+        "en-guide-clutter-phrase"
+      ]
+    },
+    {
+      "text": "Courts often contract debt collection to private firms.",
+      "pass": [
+        "en-guide-clutter-phrase"
+      ]
+    },
+    {
+      "text": "Clearly, the defendant takes care under strict liability.",
+      "fire": [
+        "en-guide-assertion-adverb"
+      ]
+    },
+    {
+      "text": "Obviously, the optimum sets the gap at its maximum.",
+      "fire": [
+        "en-guide-assertion-adverb"
+      ]
+    },
+    {
+      "text": "It is clear that the study sample is more vulnerable.",
+      "fire": [
+        "en-guide-assertion-adverb"
+      ]
+    },
+    {
+      "text": "From Theorem 1 it is obvious that pre-treatment covariates matter.",
+      "fire": [
+        "en-guide-assertion-adverb"
+      ]
+    },
+    {
+      "text": "Evidently, the reform cut arrests.",
+      "fire": [
+        "en-guide-assertion-adverb"
+      ]
+    },
+    {
+      "text": "The defendant takes care under strict liability.",
+      "pass": [
+        "en-guide-assertion-adverb"
+      ]
+    },
+    {
+      "text": "Theorem 1 shows that pre-treatment covariates matter.",
+      "pass": [
+        "en-guide-assertion-adverb"
+      ]
+    },
+    {
+      "text": "The two groups are clearly separated in Figure 2.",
+      "pass": [
+        "en-guide-assertion-adverb"
+      ]
+    },
+    {
+      "text": "It is not clear that the shock reached rural counties.",
+      "pass": [
+        "en-guide-assertion-adverb"
+      ]
+    },
+    {
+      "text": "The confidence bands are obviously wide because each cohort has few observations.",
+      "pass": [
+        "en-guide-assertion-adverb"
+      ]
+    },
+    {
+      "text": "State assumptions clearly, discuss why they are sensible and document how results change.",
+      "fire": [],
+      "pass": [
+        "en-guide-assertion-adverb"
+      ]
     }
   ]
 }

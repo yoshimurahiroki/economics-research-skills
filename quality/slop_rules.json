@@ -5572,6 +5572,22 @@
       "category": "ornamentation",
       "pattern": "\\bnestl(?:e|es|ed|ing)\\b|\\bmyriad\\b|\\bilk\\b|\\bquaint(?:ness|ly)?\\b|\\b(?:fabled|wondrous|dappled|roseate|scudding)\\b|\\bwhere[ \\t]+(?:the[ \\t]+)?[a-z]+[ \\t]+meets[ \\t]+(?:the[ \\t]+)?[a-z]+\\b|\\bboast(?:s|ed|ing)?[ \\t]+(?:a|an|the|some|over|more|one|two|three|\\d)\\b|\\bbeckon(?:s|ed|ing)?\\b|\\bdotted[ \\t]+with\\b|\\bhistory-haunted\\b|\\bhalf[ \\t-]forgotten\\b",
       "advice": "Name the place, number or fact the ornament stands for: the count of agencies for `myriad`, the town's elevation or distance for `nestled`, what the city has for `boasts` (Zinsser 2001, ch. 13)."
+    },
+    {
+      "id": "en-guide-clutter-phrase",
+      "language": "en",
+      "action": "flag",
+      "category": "verbosity",
+      "pattern": "\\bin[ \\t]+order[ \\t]+to\\b|\\bis[ \\t]+equal[ \\t]+to\\b|\\bas[ \\t]+to[ \\t]+whether\\b|\\bin[ \\t]+spite[ \\t]+of[ \\t]+the[ \\t]+fact[ \\t]+that\\b|\\b(?:un)?aware[ \\t]+of[ \\t]+the[ \\t]+fact[ \\t]+that\\b|\\battention[ \\t]+to[ \\t]+the[ \\t]+fact[ \\t]+that\\b|\\boft(?:en)?times\\b",
+      "advice": "Use the short form the long one stands for: `to` for `in order to`, `equals` for `is equal to`, `whether` or `about whether` for `as to whether`, `although` for `in spite of the fact that`, `aware that` for `aware of the fact that`, `points out that` for `calls attention to the fact that`, `often` for `oftentimes` (Nikolov 2022, sec. I; Strunk 1918, rule 13 and ch. V)."
+    },
+    {
+      "id": "en-guide-assertion-adverb",
+      "language": "en",
+      "action": "flag",
+      "category": "ornamentation",
+      "pattern": "\\b(?-i:Clearly|Obviously|Evidently)[ \\t]*,|\\bit[ \\t]+is[ \\t]+(?:clear|obvious|evident|self-evident)[ \\t]+that\\b",
+      "advice": "Delete `clearly`, `obviously` and `it is clear that` and state the point itself; the derivation, number or comparison shows the reader what holds (Nikolov 2022, sec. I)."
     }
   ],
   "version": "3.0",

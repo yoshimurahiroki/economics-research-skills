@@ -16,7 +16,7 @@ The stage reader delivers WRITING's Common core to every operation and the full 
 
 ## Conversion
 
-Converting adopted content into a paper, slides, a research site or another format starts from the purpose and the audience. Settle the argument, claims and numbers in Markdown, with each term defined before its first use, then restructure the material for the target format. When space runs short, split a comparison across units and keep its evidence with each unit. Render slides under [artifact writing](references/artifact-writing.md) and papers and research pages under the [paper workflow](references/paper-workflow.md).
+Converting adopted content into a paper, slides, a research site or another format starts from the purpose and the audience. Settle the argument, claims and numbers in Markdown, then restructure the material for the target format. When space runs short, split a comparison across units and keep its evidence with each unit. Render slides under [artifact writing](references/artifact-writing.md) and papers and research pages under the [paper workflow](references/paper-workflow.md).
 
 ## Long and versioned manuscripts
 

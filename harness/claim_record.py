@@ -20,7 +20,6 @@ import slop
 
 
 NUMBER = re.compile(r'[+\-−]?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?(?:[eE][+\-−]?[0-9]+)?(?:[ \t]*[%‰])?')
-MARKER = re.compile(r'<!--[ \t]*c:([A-Za-z0-9][A-Za-z0-9_.:-]*)[ \t]*-->')
 MULTI_MARKER = re.compile(r'<!--[ \t]*c:([^\n]*?)[ \t]*-->')
 PNG_NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]*\.png\Z')
 EXHIBITS = {'table', 'figure'}
@@ -510,7 +509,7 @@ def validate(record):
         raise ValueError('Record the required slots: ' + ', '.join(absent))
     ids, ordered, equation_slots, errors = set(), [], set(), []
     policy = slop.delivery_policy()
-    for slot, cap in caps.items():
+    for slot in caps:
         if slot not in slots:
             continue
         claims = slots[slot]
@@ -1613,12 +1612,6 @@ def record_reading(output, body):
     finally:
         temporary.unlink(missing_ok=True)
     return receipt
-
-
-def prose_numbers(text):
-    text = unicodedata.normalize('NFKC', INLINE.sub(' ', text))
-    text = framework_pattern('prose_number_exclusions').sub(' ', text)
-    return numbers(text) + framework_pattern('prose_kanji_number').findall(text)
 
 
 def prose_number_problems(body):

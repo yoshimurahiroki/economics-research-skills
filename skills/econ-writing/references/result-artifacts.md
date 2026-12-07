@@ -22,22 +22,6 @@ Contents. Print one section with `python3 harness/doc_section.py skills/econ-wri
 
 Use to turn saved results into tables, figures, numerical text and slides: registration, display specifications, inference blocks, model-based displays and claim coverage.
 
-Contents:
-
-- [Artifact scope](#artifact-scope)
-- [Research memos and paper exhibits](#research-memos-and-paper-exhibits)
-- [Save displays at analysis or registration](#save-displays-at-analysis-or-registration)
-- [Publish figures from saved coordinates](#publish-figures-from-saved-coordinates)
-- [Browse compare and edit saved results](#browse-compare-and-edit-saved-results)
-- [Source basis for reuse and provenance](#source-basis-for-reuse-and-provenance)
-- [Default LaTeX family](#default-latex-family)
-- [Adopt an artifact specification](#adopt-an-artifact-specification)
-- [Claims, coverage and requested re-review](#claims-coverage-and-requested-re-review)
-- [Interface: Save displays at analysis or registration](#interface-save-displays-at-analysis-or-registration)
-- [Interface: Browse compare and edit saved results](#interface-browse-compare-and-edit-saved-results)
-- [Interface: Default LaTeX family](#interface-default-latex-family)
-- [Interface: Adopt an artifact specification](#interface-adopt-an-artifact-specification)
-- [Interface: Claims, coverage and requested re-review](#interface-claims-coverage-and-requested-re-review)
 
 ## Research memos and paper exhibits
 
@@ -151,7 +135,7 @@ python3 harness/research_artifacts.py scalars --root . \
   --spec work/TOPIC-quantities.json \
   --template work/TOPIC-draft.in.md \
   --output work/TOPIC-draft.md \
-  --trace work/TOPIC-quantities-trace.json
+  --trace work/TOPIC-draft.md.scalar-trace.json
 ```
 
 A deliverable file that carries a table or figure is written this way: finish reads its trace beside it as `FILE.scalar-trace.json` and requires every number with a unit other than a year, and every decimal or signed number, to come from a `{{stat:ID}}` token. A TeX file and the files it inputs form one deliverable, and a file of tables or figures written by `skills/econ-writing/templates/paper_table.py` or `harness/research_artifacts.py table` is read as is.
@@ -178,7 +162,7 @@ Completion is the projected draft and its `ers-scalar-trace-v1` record: source i
 - `--items analysis/display-items.json` selects an explicit array of display records supplied by the completed analysis.
 - An existing item's `id` with display or metadata overrides reuses its saved rows and columns.
 - Use `--no-render` to register the rows and settings with an empty asset list.
-- Use repeated `--format` arguments to generate the required SVG, PNG, HTML, PDF or LaTeX files.
+- Use repeated `--format` arguments to generate the required SVG, PNG, HTML, PDF or LaTeX files in place of the default PNG, and give `--format` or `--no-render`, one of the two, in a single run.
 - Save the requested inference with the official producing function before registration.
 
 - Keep one canonical registry for a research result and its displays.
@@ -214,15 +198,15 @@ Completion is the projected draft and its `ers-scalar-trace-v1` record: source i
 - Rendering loads those quantities as saved.
 - An individual observation identity remains in the scientific result; display metadata keeps sample definitions, groups, periods and aggregate contributions.
 
+Select each presentation below from a consulted eligible original that preserves the saved definitions.
+
 - Save a quantile-effect curve as `kind:"qte"` with numeric `quantile`, `estimate` and its computed `ci_low` / `ci_high` endpoints.
 - Registration maps it to the existing line figure, whose renderer places the quantile on the horizontal axis and the outcome unit on the vertical axis.
-- Select a presentation drawn from a consulted eligible original that preserves the saved definitions.
 - A counterfactual CDF uses `kind:"distribution"`, `metadata.distribution_type:"ecdf"`, its outcome unit in `metadata.outcome_unit`, and a named `display.series` for each potential-outcome distribution.
 - Preserve the producing estimand, target population, aggregation and pointwise or simultaneous inference.
 
 - Save a continuous-DID dose curve as `kind:"dose-response"` with `dose`, `estimate`, `se` and the official `ci_low` / `ci_high`.
 - The existing line figure can use the saved dose unit horizontally and the target's unit vertically: outcome units for ATT(d), outcome units per dose unit for ACRT(d).
-- Select a presentation drawn from a consulted eligible original that preserves the saved definitions.
 - Event-time aggregates use the existing `event_study` display.
 - Carry `target_parameter`, `dose_support`, `dose_est_method`, `dose_time_invariant`, `parallel_trends_type`, `dose_aggregation` and the adopted `dose_cohort_independence` with the cohort, comparison, population, period and inference definitions.
 - Select the saved pointwise or simultaneous block and its actual critical value.

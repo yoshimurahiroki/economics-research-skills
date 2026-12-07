@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure sentence rates in Japanese economists' documents for mining regulated-expression rules (slopmine).
+"""Measure sentence rates in Japanese economists' documents for mining regulated-expression rules (slopmine), and plan, generate and screen comparison corpora.
 
 No draft is compared with these rates; drafts are written beside their exemplar documents.
 

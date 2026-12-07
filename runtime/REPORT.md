@@ -87,4 +87,4 @@ Each item names the options, the recommended one and the decisive evidence or it
 
 ## Language
 
-Revise the report using the prose instructions above. The hook applies the rules of the [conduct dictionary](../quality/conduct_rules.json) and the [regulated expressions](../quality/prose_rules.md) whose action is `flag`. A rule sends a report back at most twice; after that the hook lets it through.
+Revise the report using the prose instructions above. The hook applies the rules of the [conduct dictionary](../quality/conduct_rules.json) and the [regulated expressions](../quality/prose_rules.md) whose delivery action is `flag` (the rule's `delivery_action`, or its `action` where it sets none). A rule sends a report back at most twice; after that the hook lets it through.

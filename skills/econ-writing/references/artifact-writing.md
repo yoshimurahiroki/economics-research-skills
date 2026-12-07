@@ -53,7 +53,7 @@ Use `check_applicability(genre, rule_ids, candidate_counts=..., selection=select
 Follow [Imitate exemplar documents](../../../runtime/WRITING.md#imitate-exemplar-documents) with talks. Collect five or more decks that economists gave for a talk of the same kind (a job-market or seminar talk on a paper of the same design, a policy briefing at a central bank or ministry) and go through each one, slide by slide: what the first slides show, when the main result appears, how a result slide pairs its figure with its title and how much text sits on it. Write each slide, and each title, line and spoken sentence on it, with the slides of the same function from at least three decks open, tracing what they put on the slide and leave off, their order, and their expressions, phrasing and vocabulary:
 
 ```sh
-python3 harness/exemplar_pages.py read DECK1.pdf DECK2.pdf DECK3.pdf --record work/<topic>/imitation.tsv
+python3 harness/exemplar_pages.py read DECK1.pdf DECK2.pdf DECK3.pdf DECK4.pdf DECK5.pdf --record work/<topic>/imitation.tsv
 python3 harness/exemplar_pages.py open "page 4" DECK1.pdf --sentences --record work/<topic>/imitation.tsv --render work/<topic>/exemplar-pages
 python3 harness/exemplar_pages.py beside work/<topic>/imitation.tsv
 ```
@@ -89,13 +89,13 @@ Use the same storyline and slot IDs in both languages. Read the titles in sequen
 | Title / heading | 40 / 32 pt | 40 / 32 pt | 34 px / 25 px |
 | Body, bullets, tables, captions | 28 pt (37.33 px); line height 1.45 | 28 pt | 18 px, line height 1.8 |
 
-Page numbers sit at the lower right of every slide. Templates: paper `tex/paper/ecta_template.tex` (econsocart), Beamer `tex/slides/main.tex` (metropolis, Waseda colors, Harano Aji fonts), Quarto `tex/paper/quarto_template.qmd` and `tex/slides/quarto_template.qmd`, meeting `tex/slides/meeting_template.qmd`. Fill used slots from the worksheet under WRITING and remove unused sections and frames. Complete every retained slot before rendering. `scripts/build_latex.py` (under the ERS root) handles LuaLaTeX, citations and keeps the previous PDF when a build fails. Revise the `.tex` source with the source checks (`harness/genre_structures.py lint`, `skills/econ-writing/scripts/manuscript_check.py`) and build the PDF once with `scripts/build_latex.py` when the reader needs it; a hand-written build script or repeated compiles to inspect pages repeat the same check at higher cost.
+Page numbers sit at the lower right of every slide. Templates: paper `tex/paper/ecta_template.tex` (econsocart), Beamer `tex/slides/main.tex` (metropolis, Waseda colors, Harano Aji fonts), Quarto `tex/paper/quarto_template.qmd` and `tex/slides/quarto_template.qmd`, meeting `tex/slides/meeting_template.qmd`. Fill used slots from the worksheet under WRITING and remove unused sections and frames. Complete every retained slot before rendering. `scripts/build_latex.py` (under the ERS root) handles LuaLaTeX, citations and keeps the previous PDF when a build fails. Revise the `.tex` source with the source checks (`harness/genre_structures.py lint`; `skills/econ-writing/scripts/manuscript_check.py` checks the Markdown draft before conversion) and build the PDF once with `scripts/build_latex.py` when the reader needs it; a hand-written build script or repeated compiles to inspect pages repeat the same check at higher cost.
 
 ## S4. Results-based materials
 
 Compose text and slide bodies with named statistic tokens and project their numerical draft through the scalar input contract, caller command and completion criterion in [Artifact scope](result-artifacts.md#artifact-scope) before finish. Register saved displays and generate tables and figures through the existing [result artifacts](result-artifacts.md) producers and research DAG. Meeting materials come from saved displays and progress records ([meetings](../../../harness/meetings.md)), with editable Markdown, Quarto rendering and native Google Slides editions.
 
-For a research meeting, write the summary and story, build the skeleton from the claim titles, then place exhibits. Open with the prior agreement, new fact, meeting question and current answer. Select the most consequential change, its supporting comparison and how it changes the research decision. Give each hypothesis a decision criterion and verification status. Close as the exemplar meeting documents close. Choose the panel by what the audience needs to follow the claim (reference §8.5).
+For a research meeting, write the summary and story, build the skeleton from the claim titles, then place exhibits. Open with the prior agreement, new fact, meeting question and current answer. Select the most consequential change, its supporting comparison and how it changes the research decision. Give each hypothesis a decision criterion and verification status. Close as the exemplar meeting documents close. Choose the panel by what the audience needs to follow the claim.
 
 | Panel | Condition |
 |---|---|

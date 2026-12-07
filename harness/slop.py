@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fix dictionary-named slop and count remaining prose and code findings."""
+"""Fix dictionary-named slop, count remaining prose and code findings, and review manuscripts read-only (`review`)."""
 import argparse
 import ast
 import builtins

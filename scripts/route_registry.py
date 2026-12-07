@@ -20,6 +20,20 @@ READING_STAGES = ('entry', 'contract', 'compose', 'review', 'finalize')
 # 24,000 body characters plus the reader's headers and next command stays under that limit.
 PAGE_LIMIT = 24000
 
+def page_header(result, limit):
+    """Open the first of several pages with the page count and the resources and sections the stage delivers."""
+    reused, named = set(result.get('reused', ())), {}
+    for key in result['bodies']:
+        if key not in reused:
+            rid, _, section = key.partition('#')
+            named.setdefault(rid, []).append(section)
+    listed = '; '.join(rid + (' (' + ', '.join(filter(None, sections)) + ')' if any(sections) else '')
+                       for rid, sections in named.items())
+    pages = -(-result['total_characters'] // limit)
+    return (f'Page 1 of {pages}. This stage delivers {listed}. '
+            'Read every page: the Next page command at the end of each page opens the next.\n')
+
+
 def outlet_resource(path):
     return '/.agents/outlet/' in Path(path).as_posix()
 
@@ -715,7 +729,7 @@ def read_selected(routes, root, selector, *, layout='source', mode=None, conditi
     end = min(offset + limit, len(text))
     if compact:
         return {'content_sha256': content_hash,
-                'offset': offset, 'next_offset': end if end < len(text) else None,
+                'offset': offset, 'total_characters': len(text), 'next_offset': end if end < len(text) else None,
                 'bodies': body_hashes, 'reused': reused, 'deferred': deferred,
                 'omitted': ['core', 'prose#common-output'] if kernel_omitted else [], 'text': text[offset:end]}
     result = {'selector': selector, 'stage': stage, 'required_rules': active,
@@ -1694,6 +1708,8 @@ def main(argv=None, *, routes=None):
                 carried = argparse_copy(args, seen=list(args.seen) if args.session else sorted(set(args.seen) | set(reusable)))
                 result['next_command'] = command_in(root, reading_command(root, carried, stage=following))
         if args.format == 'text':
+            if result['offset'] == 0 and result['next_offset'] is not None:
+                print(page_header(result, args.limit))
             print(result['text'], end='')
             print('\nWorking directory: ' + result['working_directory'])
             if result['next_offset'] is not None:

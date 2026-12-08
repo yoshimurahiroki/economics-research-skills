@@ -257,15 +257,19 @@ def invoke_host(host, task, observe, *, execution_kind='single-agent-sequential'
     return observed_return(task, host(copy.deepcopy(task)), observe, execution_kind=execution_kind, author_id=author_id)
 
 
+def _exec_module(name, file):
+    spec = importlib.util.spec_from_file_location(name, file)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 @lru_cache(maxsize=1)
 def _argument_io():
     parent = Path(__file__).resolve().parent
     file = next((parent / name for name in ('argument.py', 'ARGUMENT.py') if (parent / name).is_file()), None)
     require(file is not None, 'argument engine missing')
-    spec = importlib.util.spec_from_file_location('paragraph_argument_engine', file)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return _exec_module('paragraph_argument_engine', file)
 
 
 class _ArgumentHost:
@@ -549,10 +553,7 @@ def _atomic_save(path, raw, *, exclusive=False):
 
 @lru_cache(maxsize=1)
 def _state_io():
-    spec = importlib.util.spec_from_file_location('paragraph_state_owner', Path(__file__).with_name('state.py'))
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return _exec_module('paragraph_state_owner', Path(__file__).with_name('state.py'))
 
 
 def validate_blueprint(blueprint, sources=None, *, current_order=True):
@@ -803,19 +804,12 @@ def _local_io():
     parent = Path(__file__).resolve().parent
     file = next((parent / name for name in ('local_checks.py', 'LOCAL_CHECKS.py') if (parent / name).is_file()), None)
     require(file is not None, 'local dictionary checker missing')
-    spec = importlib.util.spec_from_file_location('paragraph_local_checks', file)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return _exec_module('paragraph_local_checks', file)
 
 
 @lru_cache(maxsize=1)
 def _sentence_io():
-    spec = importlib.util.spec_from_file_location('paragraph_sentence_annotation',
-                                                 Path(__file__).with_name('sentence_annotation.py'))
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return _exec_module('paragraph_sentence_annotation', Path(__file__).with_name('sentence_annotation.py'))
 
 
 def scan_paragraph(text, dictionary):
@@ -1023,10 +1017,7 @@ WRITING_ASSESSMENTS = ('intent-increment', 'intent-realization', 'primary-role',
 
 @lru_cache(maxsize=1)
 def _prose_io():
-    spec = importlib.util.spec_from_file_location('paragraph_prose_review', Path(__file__).with_name('slop.py'))
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return _exec_module('paragraph_prose_review', Path(__file__).with_name('slop.py'))
 
 
 def _review_policy(run):
@@ -1302,7 +1293,6 @@ def _verify_writing_reviews(state, *, observe=None):
                     and returned.get('proposals') == ledger['proposals']
                     and {item['diagnosis_id'] for item in local} <= {item['diagnosis_id'] for item in ledger['proposals']},
                     'frozen diagnosis or proposals differ from their execution')
-
 
 
 # Version-specific review events extend the W4 diagnosis/proposal history.  The

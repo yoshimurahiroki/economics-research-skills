@@ -35,7 +35,7 @@
     },
     "paragraph": {
       "path": "harness/paragraph.py",
-      "sha256": "147e1e8e1a549ecb8a1d870cf2fde2cc9cf7df2c4480f0025c64578ab79b57ee"
+      "sha256": "d601d0ef79af3a7c60a4d48933efe979b01985e255165315cdfb3209b7bb8ba5"
     },
     "policy_assets": {
       "path": "harness/policy_assets.py",

@@ -1,6 +1,6 @@
 ---
 name: econ-review
-description: Reviews economics claims, designs, interpretations and research code, strengthens the supported conclusion and repairs evident errors; reviews, debugs and simplifies code on explicit request. Use when users want a paper, analysis, result or code reviewed, checked, refereed or critiqued (査読, レビュー).
+description: Reviews economics claims, designs, interpretations and research code, strengthens the supported conclusion and repairs evident errors; reviews, debugs and simplifies code on explicit request, and advises on raising the value of a research idea, result or draft. Use when users want a paper, analysis, result or code reviewed, checked, refereed or critiqued, or want advice on its contribution, originality or so what (査読, レビュー, 研究の価値, 研究会のコメント).
 ---
 
 # Research review

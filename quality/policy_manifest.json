@@ -51,7 +51,7 @@
     },
     "registry_operations": {
       "path": "registry/operations.json",
-      "sha256": "d46970b2b22ace206508c1232a8dbfe71bddaf7a53e1f1d32948dcc949990f8f"
+      "sha256": "d66c0f1012c6963b4250cadabddfc3ee8b173de059f30abf28094f187f014be9"
     },
     "registry_placements": {
       "path": "registry/placements.json",
@@ -247,7 +247,7 @@
     },
     "resource:econ-review": {
       "path": "skills/econ-review/SKILL.md",
-      "sha256": "a61852b2a1d463d510bed5ff7f57b3559ae5bd06954cf9c71e83eaee74e4ba2e"
+      "sha256": "0aa1f5fda3228583bee1b899afea8e5b0c290be9473c8f5ccd8508f910f3d162"
     },
     "resource:econ-writing": {
       "path": "skills/econ-writing/SKILL.md",
@@ -391,7 +391,7 @@
     },
     "resource:genre-structure-registry": {
       "path": "registry/genre_structures.json",
-      "sha256": "a3d29b720e48b7d60361b12e66e5f6e7a358073367c8fc99599a37d601b47e44"
+      "sha256": "e051611880f6411c645072819211cdcdc14eccab06f90c3790df1847f99812e3"
     },
     "resource:genre-structure-tool": {
       "path": "harness/genre_structures.py",

@@ -140,3 +140,8 @@
 "V1-11"	"econ-writing:convert"	"研究ミーティング用のスライドを作り、結果の価値が伝わる構成にしてください。"
 "V1-12"	""	"付加価値の推計方法を改善してください。"
 "V1-13"	""	"各要因の貢献度を計算して、推定を改善してください。"
+"V1-14"	"econ-writing:revise"	"この導入を推敲して、貢献が伝わるようにしてください。"
+"V1-15"	"econ-writing:revise"	"この要旨を推敲してください。"
+"V1-16"	""	"So what does this result imply? Please improve the table."
+"V1-17"	"econ-review:advise"	"The so what of this paper is weak; please advise how to strengthen it."
+"V1-18"	"econ-writing:compose,publish-referee"	"査読レポートを推敲してください。"

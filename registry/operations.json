@@ -241,9 +241,7 @@
         "prose.select-the-economic-argument",
         "prose.connect-the-explanation",
         "prose.revise-for-the-requested-language",
-        "prose.finish-the-passage",
-        "review-value.ranking",
-        "review-value.comments"
+        "prose.finish-the-passage"
       ],
       "default": true
     },
@@ -259,9 +257,7 @@
         "prose.select-the-economic-argument",
         "prose.connect-the-explanation",
         "prose.revise-for-the-requested-language",
-        "prose.finish-the-passage",
-        "review-value.ranking",
-        "review-value.comments"
+        "prose.finish-the-passage"
       ]
     },
     {
@@ -3230,7 +3226,7 @@
     "request_marker": "ください|お願い|てほしい|\\bplease\\b"
   },
   "request_routes": [
-    ["^(?!.*(?:査読|\\breferee\\b))(?=.*(?:(?:研究|論文|原稿|計画|結果|草稿|発表|アイデア|本稿)[^。、]{0,6}の(?:価値|貢献|インパクト)|研究価値|独創性|面白さ|研究の発展|so what|\\b(?:research value|originality|contribution of (?:this|the|my|our) (?:paper|study|working paper|research|draft|manuscript))\\b))(?=.*(?:助言|アドバイス|コメント|改善|高め|強く|伸ば|\\b(?:advise|advice|comments|improve|raise|strengthen)\\b))", ["econ-review:advise"]],
+    ["^(?!.*(?:査読|\\breferee\\b))(?=.*(?:(?:研究|論文|原稿|計画|結果|草稿|発表|アイデア|本稿)[^。、]{0,6}の(?:価値|貢献|インパクト)|研究価値|独創性|面白さ|研究の発展|\\bso[- ]what\\b(?!\\s+(?:does|do|is|are|was|were|did|can|could|should|would|will)\\b)|\\b(?:research value|originality|contribution of (?:this|the|my|our) (?:paper|study|working paper|research|draft|manuscript))\\b))(?=.*(?:助言|アドバイス|コメント|改善|高め|強く|伸ば|\\b(?:advise|advice|comments|improve|raise|strengthen)\\b))", ["econ-review:advise"]],
     ["(?=.*(?:コンサルティング|経済コンサル|受任|\\b(?:consulting|client engagement)\\b))(?=.*(?:受付|受任|intake))(?=.*(?:検収|引継ぎ|引き渡し|acceptance|handover))", ["project-work:consult"]],
     ["(?=.*(?:未知の研究分野|未調査の研究分野|研究分野の全体像|unfamiliar (?:research )?(?:field|literature)))(?=.*(?:探索地図|文献地図|探索|landscape|map))", ["econ-literature:investigate", "literature_landscape"]],
     ["(?=.*(?:文献|論文|公的資料|official publications|literature))(?=.*(?:新着と改版|新着・改版|定期追跡|monitor .*revisions|monitor new publications))", ["econ-literature:investigate", "literature_monitor"]],
@@ -3247,7 +3243,7 @@
     ["適正株価|reverse DCF|理論株価|株価が織り込む利益成長率|一株価値.*(?:見積も|評価)|\\bvalue\\b.*\\bshares\\b.*\\bcash flows\\b", ["econ-data:equity", "equity_investment_decision"]],
     ["先行研究.*探|論文を探し|研究を見つけ|\\bfind published studies\\b", ["econ-literature:investigate"]],
     ["推定結果.*説明文を書|分析結果を論文の結果節にまとめ|\\bdraft an abstract\\b.*\\bmain result\\b", ["econ-writing:compose", "results_paragraph"]],
-    ["(?:段落|文章).*自然な日本語.*直|段落を口頭発表で聞き取りやすい文章に直|翻訳調を取って.*日本語|\\brevise this paragraph\\b.*\\beasier to follow\\b", ["econ-writing:revise"]],
+    ["(?:要旨|序論|導入|題目|タイトル|結論|貢献|段落|文章|原稿|草稿)[^。]{0,12}推敲|(?:段落|文章).*自然な日本語.*直|段落を口頭発表で聞き取りやすい文章に直|翻訳調を取って.*日本語|\\brevise this paragraph\\b.*\\beasier to follow\\b", ["econ-writing:revise"]],
     ["英語に訳|(?:^|[\\n。.!?]\\s*)(?:please\\s+)?translate\\b|translate (?:this|the|these|it|into)\\b|英訳|和訳|日本語に訳|翻訳して", ["econ-writing:translate"]],
     ["発表スライド.*作|スライド(?:を作|にして)|公開用の研究サイトを作|\\bturn\\b.*\\binto a slide deck\\b", ["econ-writing:convert"]],
     ["書き直した一文.*理由|どの語順なら.*修正文と理由|結論を出す位置.*書き方を示|\\bwhere to put\\b.*\\bin this sentence\\b.*\\bexplain why\\b", ["econ-writing:guidance"]],

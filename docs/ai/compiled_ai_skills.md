@@ -27,6 +27,7 @@ Use `python scripts/route_registry.py index` to select an operation and `read OP
 - [project-work / clarify](../../skills/project-work/SKILL.md): Clarify requested task requirements, scope or work approaches; compare consequential alternatives and complete the adopted brief or specification.
 - [project-work / prompt](../../skills/project-work/SKILL.md): Create, rewrite or improve an explicitly requested execution prompt from the user request or supplied draft. Preserve technical instructions, inputs, outputs and validation examples.
 - [econ-review / code](../../skills/econ-review/SKILL.md): Explicitly review, debug or simplify research code for estimation, simulation, data pipelines or valuation.
+- [econ-review / advise](../../skills/econ-review/SKILL.md): Advise on raising the research value of an idea, plan, result, model, draft or talk: choose the upstream problem, map the contribution, rank improvements by the value they add and deliver comments with place, operation, knowledge and value.
 - [econ-data / run](../../skills/econ-data/SKILL.md): Run, reproduce or regenerate a project's analysis pipeline, tables or figures.
 - [project-work / skill](../../skills/project-work/SKILL.md): Create, revise or install an ERS skill, operation, reference, profile or template.
 - [project-work / init](../../skills/project-work/SKILL.md): Start or set up a new research project or repository.

@@ -22,7 +22,7 @@
         ["policy", "Check the finding first, magnitude against a benchmark and evidence that changes the reader's decision. For policy memos, recover the policy comparison, incidence, decision maker and action.", "human", "all", ["body", "design", "sources"], true]
       ],
       "referee_report": [
-        ["review", "Tie each criticism and recommendation to the paper's design, result or evidence.", "human", "all", ["body", "sources", "design"], true]
+        ["review", "Tie each criticism and recommendation to the paper's design, result or evidence. Order suggestions by the value they add and give each its place, operation, knowledge and value (econ-review value V4–V5).", "human", "all", ["body", "sources", "design"], true]
       ],
       "referee_correspondence": [
         ["response", "Match each response to its review comment and authorized revision.", "human", "all", ["body", "design"], true]

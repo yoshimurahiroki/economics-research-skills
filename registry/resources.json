@@ -1627,6 +1627,10 @@
       "source_path": "skills/econ-review/references/code.md",
       "resource_kind": "rule"
     },
+    "review-value": {
+      "source_path": "skills/econ-review/references/value.md",
+      "resource_kind": "rule"
+    },
     "data-run": {
       "source_path": "skills/econ-data/references/run.md",
       "resource_kind": "rule"
@@ -4848,6 +4852,18 @@
       "all": {
         "whole_resource": true
       }
+    },
+    "review-value": {
+      "all": {"whole_resource": true},
+      "value-sheet": {"heading": "V1. Value sheet"},
+      "upstream-problem-and-contribution-map": {"heading": "V2. Upstream problem and contribution map"},
+      "improvements": {"heading": "V3. Improvements"},
+      "ranking": {"heading": "V4. Ranking"},
+      "comments": {"heading": "V5. Comments"},
+      "stage-and-type": {"heading": "V6. Stage and type"},
+      "cards": {"heading": "Cards"},
+      "sources": {"heading": "Sources"},
+      "paper-cards": {"heading": "Paper cards"}
     },
     "data-run": {
       "all": {
@@ -8320,6 +8336,16 @@
       "resource_id": "review-code",
       "section_id": "all"
     },
+    "review-value.all": {"resource_id": "review-value", "section_id": "all"},
+    "review-value.value-sheet": {"resource_id": "review-value", "section_id": "value-sheet"},
+    "review-value.upstream-problem-and-contribution-map": {"resource_id": "review-value", "section_id": "upstream-problem-and-contribution-map"},
+    "review-value.improvements": {"resource_id": "review-value", "section_id": "improvements"},
+    "review-value.ranking": {"resource_id": "review-value", "section_id": "ranking"},
+    "review-value.comments": {"resource_id": "review-value", "section_id": "comments"},
+    "review-value.stage-and-type": {"resource_id": "review-value", "section_id": "stage-and-type"},
+    "review-value.cards": {"resource_id": "review-value", "section_id": "cards"},
+    "review-value.sources": {"resource_id": "review-value", "section_id": "sources"},
+    "review-value.paper-cards": {"resource_id": "review-value", "section_id": "paper-cards"},
     "data-run.all": {
       "resource_id": "data-run",
       "section_id": "all"
@@ -9080,6 +9106,14 @@
         "execution-rules",
         "company-market-and-date",
         "free-data-and-mcp"
+      ],
+      "review-value": [
+        "value-sheet",
+        "upstream-problem-and-contribution-map",
+        "improvements",
+        "ranking",
+        "comments",
+        "stage-and-type"
       ]
     },
     "compose": {
@@ -9432,6 +9466,11 @@
       ],
       "sentence-annotation": [
         "all"
+      ],
+      "review-value": [
+        "cards",
+        "sources",
+        "paper-cards"
       ]
     },
     "review": {

@@ -51,15 +51,15 @@
     },
     "registry_operations": {
       "path": "registry/operations.json",
-      "sha256": "c940d8ad3d9ed4f74fc544325b397466d5b3e76ef01395704037be2a409b12e7"
+      "sha256": "d46970b2b22ace206508c1232a8dbfe71bddaf7a53e1f1d32948dcc949990f8f"
     },
     "registry_placements": {
       "path": "registry/placements.json",
-      "sha256": "b9651089c504d4723d54143e89848463bb2c9425bd9104efcfa6d69394bb05b7"
+      "sha256": "5fd3df19e4edfcb02c2411c2594d7ac738c9bafee1aea5b55b6af157fd38d713"
     },
     "registry_resources": {
       "path": "registry/resources.json",
-      "sha256": "57297356606fca2f17e35147e1d8d249b482902ce315e2185d7133f811fbf95f"
+      "sha256": "92e3beb9e71748821ca91a32e97bb4c34bf4ffeed6a8a05ad496384ba314a27f"
     },
     "requirements_check": {
       "path": "harness/requirements_check.py",
@@ -247,7 +247,7 @@
     },
     "resource:econ-review": {
       "path": "skills/econ-review/SKILL.md",
-      "sha256": "510aaabc759008edf235a1078126c0c76611fe34c192c41a5e96b78b6b8dfcc6"
+      "sha256": "a61852b2a1d463d510bed5ff7f57b3559ae5bd06954cf9c71e83eaee74e4ba2e"
     },
     "resource:econ-writing": {
       "path": "skills/econ-writing/SKILL.md",
@@ -391,7 +391,7 @@
     },
     "resource:genre-structure-registry": {
       "path": "registry/genre_structures.json",
-      "sha256": "ea279b0574488eff6dcd351d121916265300c8b2003900b537dd18f92ca20482"
+      "sha256": "a3d29b720e48b7d60361b12e66e5f6e7a358073367c8fc99599a37d601b47e44"
     },
     "resource:genre-structure-tool": {
       "path": "harness/genre_structures.py",
@@ -719,7 +719,7 @@
     },
     "resource:native-index": {
       "path": "docs/ai/compiled_ai_skills.md",
-      "sha256": "a66bcb78d525b07756d049b94d53c8fea356e6c3ad50ca28f027179ebda967fd"
+      "sha256": "32e52eac06816b599702df2649b9f18eed64c114e83b89baa801a2684ef4de1e"
     },
     "resource:outlet-form": {
       "path": "runtime/OUTLET.md",
@@ -863,7 +863,7 @@
     },
     "resource:project-practice": {
       "path": "skills/project-work/references/practice.md",
-      "sha256": "723e5a3cd5cfdfc499dbd79d8d36dbf4cd3e58e3b8e5c1a5a1bfee67029d2706"
+      "sha256": "f78267283c65fd75265a6e658fb65b36370691b3f485de33e4126f0fb091f816"
     },
     "resource:project-skill": {
       "path": "skills/project-work/references/skill.md",
@@ -1139,7 +1139,11 @@
     },
     "resource:review-procedure": {
       "path": "skills/econ-review/references/review.md",
-      "sha256": "a677570ab74888cce8eb7fce2d7aec1f6054cde7034713fe1f0a208a56d02e25"
+      "sha256": "ab841fe7493631ff44e3f91ab60b482076f222359fd2c7985b2350f938500e5b"
+    },
+    "resource:review-value": {
+      "path": "skills/econ-review/references/value.md",
+      "sha256": "0bf4ac161af7c5dff942d080736d46a3bb5e8925e7c74f1db781b8392d6f1b2a"
     },
     "resource:revision-diff": {
       "path": "harness/revision_diff.py",
@@ -1387,7 +1391,7 @@
     },
     "resource:writing-revise": {
       "path": "skills/econ-writing/references/revise.md",
-      "sha256": "7c45909a5cb492523235608e3312ff598527b8ad73f32e0aced376e6e943293d"
+      "sha256": "a1f914eac1bc6946c0af76c20b67bd1464611b9d86049e31134ee55c9b56a8f6"
     },
     "resource:writing-translate": {
       "path": "skills/econ-writing/references/translate.md",

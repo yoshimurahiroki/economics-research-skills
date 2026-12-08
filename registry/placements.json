@@ -1029,6 +1029,10 @@
       "deployment_path": ".agents/skills/econ-review/references/code.md",
       "export_alias": "REVIEW_CODE.md"
     },
+    "review-value": {
+      "deployment_path": ".agents/skills/econ-review/references/value.md",
+      "export_alias": "REVIEW_VALUE.md"
+    },
     "data-run": {
       "deployment_path": ".agents/skills/econ-data/references/run.md",
       "export_alias": "DATA_RUN.md"

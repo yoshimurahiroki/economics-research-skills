@@ -78,7 +78,7 @@ Cause:           source / transformation / inference / presentation / execution
 Repair:          exact edit at the producer and affected outputs
 ```
 
-Rank improvements first by the effect on the original question and economic choice, then by restrictions removed and conclusions gained. A finding needs a determining theorem, saved calculation or original source. Quantify the gain in understanding or name the decision that changes; vocabulary changes, longer passages and additional labels for mechanisms are editorial or presentational changes in their own right. Reserve scientific findings for supported defects and interpretations. An assessment can find zero defects.
+Rank improvements first by the effect on the original question and economic choice, then by restrictions removed and conclusions gained. A proposal that raises the value of the question, contribution, mechanism, results or structure ranks by its increment in [value V4](value.md#v4-ranking) and takes the four elements of [V5](value.md#v5-comments). A finding needs a determining theorem, saved calculation or original source. Quantify the gain in understanding or name the decision that changes; vocabulary changes, longer passages and additional labels for mechanisms are editorial or presentational changes in their own right. Reserve scientific findings for supported defects and interpretations. An assessment can find zero defects.
 
 Repair the producing source, transformation, calculation or inference, then its affected consumers. Settle a contested finding against its original evidence. A referee response gives the substantive answer and exact revised locations through [result artifacts](../../econ-writing/references/result-artifacts.md#claims-coverage-and-requested-re-review).
 

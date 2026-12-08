@@ -131,7 +131,8 @@
         "writing-revise.evidence-and-review-record",
         "writing-revise.genre-specific-preservation",
         "prose.select-the-profile",
-        "econ-writing.compose-for-the-medium-and-language"
+        "econ-writing.compose-for-the-medium-and-language",
+        "review-value.paper-cards"
       ],
       "uses_profile": true,
       "purpose_conditions": [
@@ -240,7 +241,9 @@
         "prose.select-the-economic-argument",
         "prose.connect-the-explanation",
         "prose.revise-for-the-requested-language",
-        "prose.finish-the-passage"
+        "prose.finish-the-passage",
+        "review-value.ranking",
+        "review-value.comments"
       ],
       "default": true
     },
@@ -256,7 +259,9 @@
         "prose.select-the-economic-argument",
         "prose.connect-the-explanation",
         "prose.revise-for-the-requested-language",
-        "prose.finish-the-passage"
+        "prose.finish-the-passage",
+        "review-value.ranking",
+        "review-value.comments"
       ]
     },
     {
@@ -409,6 +414,28 @@
         "project-exploration.all",
         "review-code.all",
         "prose.common-output"
+      ]
+    },
+    {
+      "id": "econ-review:advise",
+      "owner_skill": "econ-review",
+      "mode": "advise",
+      "trigger": "Advise on raising the research value of an idea, plan, result, model, draft or talk: choose the upstream problem, map the contribution, rank improvements by the value they add and deliver comments with place, operation, knowledge and value.",
+      "required_rules": [
+        "kernel.all",
+        "econ-review.all",
+        "review-value.value-sheet",
+        "review-value.upstream-problem-and-contribution-map",
+        "review-value.improvements",
+        "review-value.ranking",
+        "review-value.comments",
+        "review-value.stage-and-type",
+        "review-value.cards",
+        "review-value.sources",
+        "prose.select-the-economic-argument",
+        "prose.connect-the-explanation",
+        "prose.revise-for-the-requested-language",
+        "prose.finish-the-passage"
       ]
     },
     {
@@ -3203,6 +3230,7 @@
     "request_marker": "ください|お願い|てほしい|\\bplease\\b"
   },
   "request_routes": [
+    ["^(?!.*(?:査読|\\breferee\\b))(?=.*(?:(?:研究|論文|原稿|計画|結果|草稿|発表|アイデア|本稿)[^。、]{0,6}の(?:価値|貢献|インパクト)|研究価値|独創性|面白さ|研究の発展|so what|\\b(?:research value|originality|contribution of (?:this|the|my|our) (?:paper|study|working paper|research|draft|manuscript))\\b))(?=.*(?:助言|アドバイス|コメント|改善|高め|強く|伸ば|\\b(?:advise|advice|comments|improve|raise|strengthen)\\b))", ["econ-review:advise"]],
     ["(?=.*(?:コンサルティング|経済コンサル|受任|\\b(?:consulting|client engagement)\\b))(?=.*(?:受付|受任|intake))(?=.*(?:検収|引継ぎ|引き渡し|acceptance|handover))", ["project-work:consult"]],
     ["(?=.*(?:未知の研究分野|未調査の研究分野|研究分野の全体像|unfamiliar (?:research )?(?:field|literature)))(?=.*(?:探索地図|文献地図|探索|landscape|map))", ["econ-literature:investigate", "literature_landscape"]],
     ["(?=.*(?:文献|論文|公的資料|official publications|literature))(?=.*(?:新着と改版|新着・改版|定期追跡|monitor .*revisions|monitor new publications))", ["econ-literature:investigate", "literature_monitor"]],

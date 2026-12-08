@@ -85,7 +85,7 @@ class HookTests(unittest.TestCase):
         self.assertTrue(rows)
         for row in rows:
             with self.subTest(case=row['id'], request=row['request']):
-                self.assertEqual(check.entry_route(row['request']), row['expected'].split(','))
+                self.assertEqual(check.entry_route(row['request']), row['expected'].split(',') if row['expected'] else [])
         print(f'Route fixture: {len(rows)} requests', file=sys.stderr)
 
     def test_academic_conditions_read_required_bodies(self):

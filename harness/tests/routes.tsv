@@ -145,3 +145,5 @@
 "V1-16"	""	"So what does this result imply? Please improve the table."
 "V1-17"	"econ-review:advise"	"The so what of this paper is weak; please advise how to strengthen it."
 "V1-18"	"econ-writing:compose,publish-referee"	"査読レポートを推敲してください。"
+"V1-19"	"econ-writing:revise"	"この序論を推敲して、論文の貢献を強くしてください。"
+"V1-20"	"econ-writing:revise"	"要旨を推敲し、この研究の価値が伝わるよう改善してください。"

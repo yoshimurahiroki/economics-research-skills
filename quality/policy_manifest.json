@@ -51,7 +51,7 @@
     },
     "registry_operations": {
       "path": "registry/operations.json",
-      "sha256": "d66c0f1012c6963b4250cadabddfc3ee8b173de059f30abf28094f187f014be9"
+      "sha256": "c7ca375f7f38b8bed6c447b722cb7dba6db6b3dfc21c62e3a7f0424cfb61f4b1"
     },
     "registry_placements": {
       "path": "registry/placements.json",

@@ -86,7 +86,9 @@ class CheckBuildsThePlugin(unittest.TestCase):
     def test_check_fails_on_an_unregistered_reference(self):
         with tempfile.TemporaryDirectory() as directory:
             tree = Path(directory) / 'tree'
-            shutil.copytree(ROOT, tree, ignore=shutil.ignore_patterns('.git', '.pixi', '__pycache__', '.econ-generation-lock-*'))
+            # A developer tree can hold a dangling link in an ignored folder; the build never reads it.
+            shutil.copytree(ROOT, tree, ignore=shutil.ignore_patterns('.git', '.pixi', '__pycache__', '.econ-generation-lock-*'),
+                            ignore_dangling_symlinks=True)
             git = ['git', '-c', 'user.name=t', '-c', 'user.email=t@example.com']
             def run(*command):
                 return subprocess.run(command, cwd=tree, capture_output=True, text=True,

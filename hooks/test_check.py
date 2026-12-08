@@ -1733,6 +1733,19 @@ class FinishTests(unittest.TestCase):
         check.bind_worksheet(self.path,'s')
         self.path.write_text(self.path.read_text().replace('Status: closed','Status: open'))
         self.assertEqual(self.event('Stop')['code'],'WORKSHEET_OPEN')
+        # A named delegated output that is still missing lets the open worksheet wait.
+        opened=self.path.read_text()
+        self.path.write_text(opened.replace('Status: open','Status: open\nWaiting for: `out/a.md`, out/b.md',1))
+        self.assertEqual(self.event('Stop'),{})
+        (self.root/'out').mkdir(); (self.root/'out/a.md').write_text('a')
+        self.assertEqual(self.event('Stop'),{})
+        (self.root/'out/b.md').write_text('b')
+        state=check.load_state('s'); state['blocks']=0; check.save_state('s',state)
+        self.assertEqual(self.event('Stop')['code'],'WORKSHEET_OPEN')
+        self.path.write_text(opened.replace('Status: open','Status: open\nWaiting for: none',1))
+        state=check.load_state('s'); state['blocks']=0; check.save_state('s',state)
+        self.assertEqual(self.event('Stop')['code'],'WORKSHEET_OPEN')
+        self.path.write_text(opened)
         self.event('UserPromptSubmit', prompt='pause')
         self.assertEqual(self.event('Stop'),{})
         self.event('UserPromptSubmit', prompt='question A')
@@ -1744,6 +1757,21 @@ class FinishTests(unittest.TestCase):
         for args in [('--help',),('finish','--help'),('bind-worksheet','--help')]:
             proc,_=self.cli(*args)
             self.assertEqual(proc.returncode,0)
+
+    def test_notification_and_subfolder_keep_the_bound_worksheet(self):
+        self.event('UserPromptSubmit', prompt='question A')
+        check.bind_worksheet(self.path,'s')
+        task=check.load_state('s')['active_task']
+        for prompt in ['<task-notification>\n<task-id>b1</task-id>\n</task-notification>',
+                       '[SYSTEM NOTIFICATION - NOT USER INPUT]\nThis is an automated event.\n<task-notification><task-id>b2</task-id></task-notification>']:
+            self.event('UserPromptSubmit', prompt=prompt)
+            state=check.load_state('s')
+            self.assertEqual((state['active_task'],state['worksheet']),(task,str(self.path.resolve())))
+        (self.root/'sub').mkdir()
+        self.event('UserPromptSubmit', prompt='続けて', cwd=str(self.root/'sub'))
+        state=check.load_state('s')
+        self.assertEqual((state['active_task'],state['project']),(task,str(self.root.resolve())))
+        self.assertEqual(state.get('worksheet'),str(self.path.resolve()))
 
 
 class OutletTests(unittest.TestCase):

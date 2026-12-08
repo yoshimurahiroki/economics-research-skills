@@ -1519,6 +1519,18 @@ def worksheet_header(text):
     return re.split(r'^##\s+1\.', text, maxsplit=1, flags=re.M)[0].splitlines()
 
 
+def awaited_outputs(header, cwd):
+    """Files on the header line `Waiting for:` that do not exist yet.
+
+    The lead waits for a delegated result through the host's event interface (TEAM step 1).
+    On Claude Code that interface ends the turn, so Stop lets an open worksheet wait while
+    an output it names is missing; once every named file exists the worksheet gate applies."""
+    names = [item.strip().strip('`') for item in re.split(r'[,;，、；]', label_value(header, 'Waiting for'))]
+    paths = [Path(name) if Path(name).is_absolute() else Path(cwd) / name
+             for name in names if name and not re.fullmatch(r'\(.*\)|none', name, re.I)]
+    return [path for path in paths if not path.exists()]
+
+
 def filled(lines, *labels):
     return any(value and not re.fullmatch(r'\([^()]*\)', value)
                for label in labels if (value := label_value(lines, label)))
@@ -3341,6 +3353,10 @@ def handle_event(event, payload, revision):
             role = (Path(cwd) / '.codex/harness-role').read_text(encoding='utf-8').strip()
         except OSError:
             pass
+    if event == 'UserPromptSubmit' and re.match(r'\s*(?:\[SYSTEM NOTIFICATION[^\]]*\][^<]*)?<task-notification>',
+                                                str(payload.get('prompt') or '')):
+        # A background-task event carries no user request: the active task and its bound worksheet go on.
+        return {}
     if event == 'UserPromptSubmit':
         payload = revision_previous_body(state, cwd, revision_prompt_payload(payload))
         prompt = str(payload.get('prompt') or '')
@@ -3370,7 +3386,12 @@ def handle_event(event, payload, revision):
             else:
                 research = route or re.search(request_signal('research'), prompt, re.I)
                 role = 'research' if research else state.get('scope', 'research')
-        key = hashlib.sha256((str(Path(cwd).resolve()) + '\0' + prompt).encode()).hexdigest()
+        # A turn that starts inside the active task's project folder (after a cd into a subfolder)
+        # belongs to that project, so its bound worksheet and task state carry over.
+        here = str(Path(cwd).resolve())
+        if state.get('project') and Path(here).is_relative_to(state['project']):
+            here = state['project']
+        key = hashlib.sha256((here + '\0' + prompt).encode()).hexdigest()
         tasks = state.get('tasks', {})
         last = state.get('active_task')
         requested = payload.get('continues_task')
@@ -3379,7 +3400,7 @@ def handle_event(event, payload, revision):
         revision_request = payload.get('revision')
         revise_match = REVISION_REQUEST.match(prompt)
         revision_continuation = (
-            state.get('revision_task_id') and state.get('project') == str(Path(cwd).resolve()) and
+            state.get('revision_task_id') and state.get('project') == here and
             (isinstance(revision_request, dict) and revision_request.get('action') in {'end', 'status'}
              and revision_request.get('task_id', state['revision_task_id']) == state['revision_task_id']
              or revise_match and prompt[revise_match.end():].strip() == 'end'))
@@ -3388,7 +3409,7 @@ def handle_event(event, payload, revision):
         elif last and revision_continuation:
             key = last
         elif last and state.get('scope') == role and (continuation or
-                state.get('waiting_for_target') and state.get('project') == str(Path(cwd).resolve())):
+                state.get('waiting_for_target') and state.get('project') == here):
             key = last
         seen = state.get('context_seen', [])
         reader_seen = state.get('reader_seen', [])
@@ -3401,10 +3422,10 @@ def handle_event(event, payload, revision):
         state.pop('outlet_accepted', None)
         if key != last:
             state.pop('prose_deletions', None)
-        if state.get('project') != str(Path(cwd).resolve()):
+        if state.get('project') != here:
             state = {'start': time.time(), 'blocks': 0}
         state.setdefault('original_prompt', prompt)
-        state['project'] = str(Path(cwd).resolve())
+        state['project'] = here
         state['resuming'] = prompt != state['original_prompt'] or bool(continuation and key == last)
         if prompt != state['original_prompt']:
             state.setdefault('amendments', []).append(prompt)
@@ -3555,6 +3576,8 @@ def handle_event(event, payload, revision):
                 runs = conduct.receipts(conduct.repo_root(cwd) or cwd)
                 if conduct.failed_dependency(state, runs):
                     return outlet_accept(delivery, session, state, message) or {}
+                if awaited_outputs(header, state.get('project') or cwd):
+                    return {}
                 return stop_failure(state, session, repair('WORKSHEET_OPEN', path, session))
             problems.extend(closing_problems(header))
         if problems:

@@ -8,7 +8,8 @@ three fresh agents in turn, each given one packet file and nothing else:
   select   reads the counterpart part of the exemplars, sentence-numbered, the paragraph's claim and facts;
            it chooses three or more exemplar paragraphs from two or more exemplars, names the moves they
            share, takes from them the number of sentences and the facts each carries, picks inside them the
-           exemplar sentences each new sentence follows, and lists the facts they give no place to
+           exemplar sentences each new sentence follows, and lists the facts they give no place to; a review
+           that drops, adds or moves a sentence or a fact returns here with its departures
   write    gets the chosen paragraphs whole, the chosen exemplar sentences verbatim, the facts placed in each
            sentence and the previous paragraph; it writes each sentence from its exemplar sentences
   review   reads the new paragraph whole beside the chosen paragraphs (moves, the hand-on from sentence to

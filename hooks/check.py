@@ -1706,8 +1706,25 @@ def imitation_problems(worksheet_text, worksheet, texts, documents, drafts=()):
     return found
 
 
+def library_names():
+    """File names of the papers the exemplar library holds; exemplar_pages.py reads each one by its ID."""
+    revision_modules()  # puts harness/ on the import path
+    import sqlite3
+    import exemplar_pages
+    library = exemplar_pages.library_file()
+    if not library.is_file():
+        return set()
+    try:
+        with exemplar_pages.library_connection(library) as db:
+            rows = db.execute('select name, path from docs').fetchall()
+    except sqlite3.Error:
+        return set()
+    return {Path(value).name.lower() for row in rows for value in row if value}
+
+
 def citation_source_problems(body, folders):
-    """Each cited paper (Author (Year) or Author and Author Year) has a saved copy whose file name carries the surname."""
+    """Each cited paper (Author (Year) or Author and Author Year) has a saved copy whose file name carries the surname:
+    a file in FOLDERS or a paper the exemplar library holds."""
     cited = {}
     for match in CITATION.finditer(body):
         name = match['name']
@@ -1728,6 +1745,7 @@ def citation_source_problems(body, folders):
                     break
                 if path.is_file() and '.git' not in path.parts:
                     names.add(path.name.lower())
+    names |= library_names()
     return [f'{cite}: save the paper you read under the project with {name} in its file name '
             '(for example src/' + name.lower() + '-YEAR.pdf); a search snippet or summary is no source'
             for name, cite in sorted(cited.items()) if not any(name.lower() in file for file in names)]

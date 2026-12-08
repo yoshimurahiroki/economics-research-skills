@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import shlex
+import sqlite3
 import sys
 import time
 import tempfile
@@ -594,7 +595,9 @@ class FinishTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
-        self.env = patch.dict(os.environ, {'PLUGIN_DATA': str(self.root/'state'), 'ERS_HARNESS_ROLE': 'research'})
+        # A finish reads the exemplar library; the tests use none unless one sets its own.
+        self.env = patch.dict(os.environ, {'PLUGIN_DATA': str(self.root/'state'), 'ERS_HARNESS_ROLE': 'research',
+                                           'ERS_EXEMPLARS': str(self.root/'no-library.sqlite')})
         self.env.start()
         self.addCleanup(self.env.stop)
         (self.root/'work').mkdir()
@@ -1154,6 +1157,18 @@ class FinishTests(unittest.TestCase):
         (folder / 'saez-slemrod-giertz-2012.pdf').write_bytes(b'%PDF')
         (folder / 'cohen-dupas-2010.pdf').write_bytes(b'%PDF')
         self.assertEqual(check.citation_source_problems(body, (folder,)), [])
+
+    def test_a_paper_in_the_exemplar_library_is_saved(self):
+        body = 'Ouss and Stevenson (2023) find that bail deters little.'
+        folder = self.root / 'trial'
+        folder.mkdir()
+        library = self.root / 'library.sqlite'
+        with sqlite3.connect(library) as db:
+            db.execute('create table docs (id text, name text, path text)')
+            db.execute("insert into docs values ('daeb5cd21f75', 'Ouss2023-Does_cash_bail_deter_misconduct.pdf', '')")
+        self.assertEqual(len(check.citation_source_problems(body, (folder,))), 1)
+        with patch.dict(os.environ, {'ERS_EXEMPLARS': str(library)}):
+            self.assertEqual(check.citation_source_problems(body, (folder,)), [])
 
     def test_paper_needs_a_saved_referee_report(self):
         paper = '# Abstract\nThe cap lowered fees by 4 percent.\n\n# Introduction\nText.'

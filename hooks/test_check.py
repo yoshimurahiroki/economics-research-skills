@@ -1778,7 +1778,8 @@ class FinishTests(unittest.TestCase):
         check.bind_worksheet(self.path,'s')
         task=check.load_state('s')['active_task']
         for prompt in ['<task-notification>\n<task-id>b1</task-id>\n</task-notification>',
-                       '[SYSTEM NOTIFICATION - NOT USER INPUT]\nThis is an automated event.\n<task-notification><task-id>b2</task-id></task-notification>']:
+                       '[SYSTEM NOTIFICATION - NOT USER INPUT]\nThis is an automated event.\n<task-notification><task-id>b2</task-id></task-notification>',
+                       '<agent-message from="a1">\n[Subagent hand-back] The report follows:\n  work/out.txt\n</agent-message>']:
             self.event('UserPromptSubmit', prompt=prompt)
             state=check.load_state('s')
             self.assertEqual((state['active_task'],state['worksheet']),(task,str(self.path.resolve())))

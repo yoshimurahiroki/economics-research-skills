@@ -3371,9 +3371,10 @@ def handle_event(event, payload, revision):
             role = (Path(cwd) / '.codex/harness-role').read_text(encoding='utf-8').strip()
         except OSError:
             pass
-    if event == 'UserPromptSubmit' and re.match(r'\s*(?:\[SYSTEM NOTIFICATION[^\]]*\][^<]*)?<task-notification>',
+    if event == 'UserPromptSubmit' and re.match(r'\s*(?:\[SYSTEM NOTIFICATION[^\]]*\][^<]*)?<(?:task-notification>|agent-message from=)',
                                                 str(payload.get('prompt') or '')):
-        # A background-task event carries no user request: the active task and its bound worksheet go on.
+        # A background-task event or a subagent's hand-back carries no user request: the active task and its
+        # bound worksheet go on.
         return {}
     if event == 'UserPromptSubmit':
         payload = revision_previous_body(state, cwd, revision_prompt_payload(payload))

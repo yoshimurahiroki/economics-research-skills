@@ -145,6 +145,9 @@ def build_select(plan: dict, ident: str) -> Path:
     out_dir = folder(plan)
     (out_dir / f'{ident}-labels.json').write_text(json.dumps(sorted(labels), ensure_ascii=False), encoding='utf-8')
     target = out_dir / f'{ident}-select.json'
+    departures = out_dir / f'{ident}-departures.txt'
+    review = (f'\nThe review of the last paragraph built from this plan names where it departs; plan so that none '
+              f'recurs:\n{departures.read_text(encoding="utf-8").strip()}\n') if departures.is_file() else ''
     body = f'''You choose the exemplar paragraphs a new paragraph is built from, and the exemplar sentences each of its
 sentences follows. You write no prose.
 
@@ -168,7 +171,7 @@ EXEMPLARS: the "{item["part"]}" of each exemplar, one sentence per line, labelle
    paragraphs that do the same job; "facts": the fact IDs it carries (none, one or several). A fact goes where
    the chosen sentences carry content of its kind and amount: a number where they give a number.
 4. List in "unplaced" every fact the chosen paragraphs give no place to.
-
+{review}
 Save JSON to {target}:
 {{"paragraphs": ["FILE PART ¶P", "FILE PART ¶P", "FILE PART ¶P"], "moves": "...",
  "sentences": [{{"n": 1, "job": "...", "from": ["LABEL", "LABEL"], "facts": ["F1", "F2"]}}], "unplaced": ["F3"]}}
@@ -398,7 +401,8 @@ def accept(plan: dict, ident: str) -> list[str]:
     if departs:
         (out_dir / f'{ident}-departures.txt').write_text('\n'.join(departs) + '\n', encoding='utf-8')
         return [f'{ident}: the review names departures; rebuild the write packet (it lists them), run it in a new agent, '
-                'then ingest and review again'] + departs
+                'then ingest and review again; where a point drops, adds or moves a sentence or a fact, rebuild '
+                'and run the select packet first'] + departs
     reviewed = [line.removeprefix('DRAFT     ') for line in
                 (out_dir / f'{ident}-review.md').read_text(encoding='utf-8').splitlines()
                 if line.startswith('DRAFT     ')]

@@ -71,6 +71,7 @@ class ParagraphPacketsTest(unittest.TestCase):
         self.assertTrue(packets.accept(self.plan, 'abstract'))
         rewrite = packets.build_write(self.plan, 'abstract').read_text()
         self.assertIn('the exemplar names the design first', rewrite)
+        self.assertIn('the exemplar names the design first', packets.build_select(self.plan, 'abstract').read_text())
         self.assertIn('I compare prefectures by their loss of stops.', rewrite)
         (self.out / 'abstract-review.txt').write_text(
             'PARAGRAPH form: problem, design\nPARAGRAPH verdict: same\nabstract s1 form: problem\nabstract s1 verdict: same: the clauses follow\n'

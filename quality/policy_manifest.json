@@ -435,7 +435,7 @@
     },
     "resource:harness-paragraph-packets": {
       "path": "harness/paragraph_packets.py",
-      "sha256": "3fbd5078d7c1e3149a912e49558f59db39c6766ccdcfc4dee0991fa851db4b3d"
+      "sha256": "11d0d1754f1a90df1cd7eee484e636aeaa29c0dce7ea5ea887498bafe1d7358a"
     },
     "resource:harness-parameters": {
       "path": "harness/parameters.py",
@@ -459,7 +459,7 @@
     },
     "resource:hook-wrapper": {
       "path": "hooks/check.py",
-      "sha256": "a8998a0526ac8e2945d8657fb509cc6dfabdd32db6b23361b7e340f332989c0d"
+      "sha256": "a11ab714b037d5ffa11566d8dba80a09e3f9d46950aaa7a58735dd985c68f003"
     },
     "resource:intake-municipal-html": {
       "path": "skills/econ-data/templates/intake/municipal-sales.html",

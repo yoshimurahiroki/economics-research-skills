@@ -35,7 +35,7 @@
     },
     "paragraph": {
       "path": "harness/paragraph.py",
-      "sha256": "72b30ce6389583f398ff7ebe0f51786c864370161c389ae35fab9bcb6909edd4"
+      "sha256": "147e1e8e1a549ecb8a1d870cf2fde2cc9cf7df2c4480f0025c64578ab79b57ee"
     },
     "policy_assets": {
       "path": "harness/policy_assets.py",
@@ -43,7 +43,7 @@
     },
     "prose": {
       "path": "runtime/WRITING.md",
-      "sha256": "fcd2391a955498b9b5e6f12d29c6910257cb54697c2dc3b44c27f27053ebf8b2"
+      "sha256": "221e2a7d868a5b831870ad5098adba5bb35000912c35c247c7e4ccf75904ec38"
     },
     "prose_guide": {
       "path": "quality/prose_rules.md",
@@ -435,7 +435,7 @@
     },
     "resource:harness-paragraph-packets": {
       "path": "harness/paragraph_packets.py",
-      "sha256": "da73b8147700230bc820c6e5a59c69b1a2fb312114f863197b549879b03e4607"
+      "sha256": "3fbd5078d7c1e3149a912e49558f59db39c6766ccdcfc4dee0991fa851db4b3d"
     },
     "resource:harness-parameters": {
       "path": "harness/parameters.py",
@@ -759,11 +759,11 @@
     },
     "resource:paper-workflow": {
       "path": "skills/econ-writing/references/paper-workflow.md",
-      "sha256": "5c431e2817808434744d66ad7f21387aad17a7e5c666115adb4d5297f921df1a"
+      "sha256": "3170f28327871e08daa44cdf387084b61d0bab7dbf1bf1c2c9fefc6982eb41e6"
     },
     "resource:paragraph-schema": {
       "path": "harness/paragraph.schema.json",
-      "sha256": "e5ebcffd4a74f70320d268d982f26fdd8bf9c2fa4204537e9399f7c1f416d6fe"
+      "sha256": "76a9a0fb4cedb2c1d58eef1bf669374d87b2e0c97717ee26caf71b6475a7148d"
     },
     "resource:paragraph-workflow": {
       "path": "skills/econ-writing/references/paragraph-workflow.md",

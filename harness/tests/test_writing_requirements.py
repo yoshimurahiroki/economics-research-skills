@@ -277,6 +277,9 @@ class WritingRequirementsTests(unittest.TestCase):
         schema = json.loads(Path(p.__file__).with_suffix('.schema.json').read_text())
         jsonschema.Draft202012Validator.check_schema(schema)
         run = create_run()
+        spec = copy.deepcopy(run.state['paragraphs']['p1']['spec'])
+        del spec['logical_structure']
+        run.update_specification(spec)
         host = Host()
         run.write(host, host.observe)
         run.integrate_manuscript(host, host.observe)

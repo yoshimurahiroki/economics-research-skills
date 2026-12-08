@@ -112,12 +112,12 @@ interpretations from the current worksheet and saved results.
 
 Write every part below section by section, paragraph by paragraph and sentence by sentence with the corresponding units of the W0 papers open (`harness/exemplar_pages.py open PART ... --paragraphs` or `--sentences`). The checklists name the content a part must carry; which content to select, how to order and argue it, and the expressions, phrasing and vocabulary come from the papers open beside it.
 
-Once the content and order of a part are settled, write it paragraph by paragraph through fresh agents. Put each paragraph's job and atomic facts in a plan file (format in `harness/paragraph_packets.py`), then for each paragraph in order:
+Once the content and order of a part are settled, write it paragraph by paragraph through fresh agents. Put the paper's question and answer, the tree of claims under the answer, and each paragraph's claim, job and facts in a plan file (format in `harness/paragraph_packets.py`), then for each paragraph in order:
 
-1. `harness/paragraph_packets.py select PLAN ID` prints the exemplars' counterpart sentences; a new agent reads that packet alone and picks, for each sentence, the exemplar sentences it follows and the facts it carries.
-2. `write PLAN ID` packs the chosen sentences, facts and previous paragraph; a second new agent writes the paragraph sentence by sentence.
+1. `harness/paragraph_packets.py select PLAN ID` prints the exemplars' counterpart sentences; a new agent reads that packet alone, chooses three or more exemplar paragraphs from two or more papers, and takes from them the number of sentences, the facts each carries and the exemplar sentences each follows.
+2. `write PLAN ID` packs the chosen paragraphs whole, the chosen sentences, facts and previous paragraph; a second new agent writes the paragraph sentence by sentence.
 3. `ingest PLAN ID` scans the sentences and enters them in the imitation record; a hit returns to step 2 with the hits in the packet.
-4. `review PLAN ID` puts each draft sentence beside its exemplar sentences; a third new agent writes, for every sentence, the clause order of exemplars and draft and a verdict, and `accept PLAN ID` takes the paragraph once every verdict reads `same`. Departures return to step 2.
+4. `review PLAN ID` puts the draft paragraph beside the chosen paragraphs and each draft sentence beside its exemplar sentences; a fact line is marked where the draft keeps its wording; a third new agent writes a verdict on the paragraph's moves and hand-on, then, for every sentence, the clause order of exemplars and draft and a verdict, and `accept PLAN ID` takes the paragraph once every verdict reads `same`. Departures return to step 2.
 
 `assemble PLAN` joins the accepted paragraphs; each agent starts fresh on its packet. Finish takes a paper whose every paragraph carries an accepted mark, so the text put into the paper is the accepted text.
 

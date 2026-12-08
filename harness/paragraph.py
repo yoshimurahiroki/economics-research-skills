@@ -650,7 +650,6 @@ def validate_specification(spec, blueprint, sources=None):
     for field, keys in {
         'role': ('purpose', 'contribution_to_global_argument'),
         'central_proposition': ('claim', 'logical_status'),
-        'logical_structure': ('opening', 'development', 'mechanism', 'implication'),
         'relationships': ('preceding_paragraph', 'inherited_information', 'following_paragraph', 'information_to_pass_forward'),
         'terminology': ('adopted_definitions', 'fixed_quantities', 'required_terms'),
         'scope': ('included', 'excluded', 'content_change_authority'),
@@ -659,6 +658,8 @@ def validate_specification(spec, blueprint, sources=None):
     }.items():
         require(field in spec, 'specification missing field: ' + field)
         _fields(spec[field], keys, field)
+    if 'logical_structure' in spec:
+        _fields(spec['logical_structure'], ('opening', 'development', 'mechanism', 'implication'), 'logical_structure')
     _texts(spec['role'], ('purpose', 'contribution_to_global_argument'), 'role')
     _texts(spec['central_proposition'], ('claim', 'logical_status'), 'central proposition')
     require(spec['central_proposition']['claim'] == bp['central_proposition'], 'specification central proposition differs from blueprint')
@@ -767,9 +768,9 @@ def generate_specifications(blueprint, sources, rules, host, observe, *, request
     sources = normalize_sources(sources, research_results=brief.get('research_results') if brief is not None else None)
     blueprint = seal_blueprint(blueprint, sources)
     payload = {'blueprint': blueprint, 'sources': sources, 'original_request': request, 'authority': authority,
-        'design_instruction': ('Specify the paragraphs in the adopted claim order. In the existing relationships '
-            'and logical_structure, explain what the earlier claim establishes, the question it raises and the '
-            'next proposition and evidence. Use the current adopted claims, quantities and exhibits.')}
+        'design_instruction': ('Specify the paragraphs in the adopted claim order. In the existing relationships, '
+            'explain what the earlier claim establishes, the question it raises and the '
+            'next proposition and evidence; the moves inside a paragraph follow its exemplar paragraphs. Use the current adopted claims, quantities and exhibits.')}
     if 'requirements' in blueprint:
         payload['audience_review'] = audience_review(blueprint['requirements'])
         payload['design_instruction'] += (' Keep the adopted scientific scope and claims; explain necessary boundaries '

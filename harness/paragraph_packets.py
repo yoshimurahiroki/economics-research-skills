@@ -5,13 +5,15 @@ A long context buries the instructions and the exemplars, and the writer drifts 
 Once the content and order of a document are settled (worksheet, W1-W2/G1), each paragraph goes through
 three fresh agents in turn, each given one packet file and nothing else:
 
-  select   reads the counterpart part of the exemplars, sentence-numbered, and the paragraph's facts; it
-           picks the exemplar sentences each new sentence follows, places each fact in a sentence whose
-           exemplar sentences carry a fact of that kind, and lists the facts no exemplar sentence has room for
-  write    gets the chosen exemplar sentences verbatim, the facts placed in each sentence and the previous
-           paragraph; it writes each sentence from its exemplar sentences
-  review   reads each new sentence above its exemplar sentences and returns the sentences that depart
-           from them in content, order, expression, phrasing or words
+  select   reads the counterpart part of the exemplars, sentence-numbered, the paragraph's claim and facts;
+           it chooses three or more exemplar paragraphs from two or more exemplars, names the moves they
+           share, takes from them the number of sentences and the facts each carries, picks inside them the
+           exemplar sentences each new sentence follows, and lists the facts they give no place to
+  write    gets the chosen paragraphs whole, the chosen exemplar sentences verbatim, the facts placed in each
+           sentence and the previous paragraph; it writes each sentence from its exemplar sentences
+  review   reads the new paragraph whole beside the chosen paragraphs (moves, the hand-on from sentence to
+           sentence, connectives, one name for each thing, what the paragraph establishes against its claim),
+           then each new sentence above its exemplar sentences, and returns what departs
 
 The host session spawns the agents (one new agent per packet, in order); this script only builds the
 packets, checks what comes back and records it.
@@ -26,17 +28,24 @@ packets, checks what comes back and records it.
 PLAN is work/<topic>/plan.json:
   {"record": "work/<topic>/imitation.tsv", "language": "en", "voice": "I",
    "exemplars": ["akey.pdf", "soliman.pdf", "frakes.pdf"],
-   "paragraphs": [{"id": "abstract", "section": "Abstract", "part": "abstract",
+   "question": "the question the document answers", "answer": "its answer in one sentence",
+   "claims": {"C1": {"claim": "...", "parent": null}, "C2": {"claim": "...", "parent": "C1"}},
+   "paragraphs": [{"id": "abstract", "section": "Abstract", "part": "abstract", "claim": "C1",
                    "job": "problem, variation, finding with its size, implication",
-                   "facts": {"F1": "one claim with its number and source", "F2": "..."}}]}
-Each fact carries one claim. `part` is the exemplar part that does the paragraph's job (abstract,
-introduction, "section WORDS", conclusion, "page N" for a slide); the selector sees that part of every
-exemplar. A fact the selector leaves unplaced stays out of the text: whether and where a matter is
-written follows the exemplars, and being a fact earns it no place.
+                   "facts": {"F1": "content with its number and source", "F2": "..."}}]}
+The claims form one tree under the answer (Minto 1996): each paragraph argues one claim, and each claim
+with no claim below it has a paragraph; load rejects a paragraph outside the tree and a claim no paragraph
+argues. A part's plan carries the subtree of that part: its root claims support the document's answer.
+A fact is a note of content; its wording is no model, and review marks a draft sentence that keeps it.
+`part` is the exemplar part that does the paragraph's job (abstract, introduction, "section WORDS",
+conclusion, "page N" for a slide); the selector sees that part of every exemplar. A fact the selector
+leaves unplaced stays out of the text: whether and where a matter is written follows the exemplars, and
+being a fact earns it no place.
 """
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import re
 import sys
@@ -57,7 +66,29 @@ def load(plan_path: Path) -> dict:
     ids = [p['id'] for p in plan['paragraphs']]
     if len(ids) != len(set(ids)) or not plan.get('exemplars') or not plan.get('record'):
         raise ValueError('plan needs a record, exemplars and distinct paragraph ids')
+    claims = plan.get('claims') or {}
+    problems = [f'the plan needs its {key}' for key in ('question', 'answer', 'claims') if not plan.get(key)]
+    problems += [f'claim {key} needs its text' for key, node in claims.items() if not node.get('claim')]
+    problems += [f'claim {key}: its parent {node["parent"]} is no claim' for key, node in claims.items()
+                 if node.get('parent') is not None and node['parent'] not in claims]
+    for key in claims:
+        seen, current = set(), key
+        while current in claims and current not in seen:
+            seen.add(current)
+            current = claims[current].get('parent')
+        problems += [f'claim {key}: its parents form a loop'] if current in seen else []
+    problems += [f'{p["id"]}: its claim {p.get("claim")} is no claim' for p in plan['paragraphs'] if p.get('claim') not in claims]
+    used = {node.get('parent') for node in claims.values()} | {p.get('claim') for p in plan['paragraphs']}
+    problems += [f'claim {key} is a leaf; give it a paragraph' for key in claims if key not in used]
+    if problems:
+        raise ValueError('plan: ' + '; '.join(problems))
     return plan
+
+
+def claim_line(plan: dict, item: dict) -> str:
+    node = plan['claims'][item['claim']]
+    parent = plan['claims'][node['parent']]['claim'] if node.get('parent') else plan['answer']
+    return f'Its claim: {node["claim"].rstrip(".")}. It supports: {parent.rstrip(".")}. The document answers: {plan["question"]}'
 
 
 def paragraph(plan: dict, ident: str) -> dict:
@@ -114,25 +145,33 @@ def build_select(plan: dict, ident: str) -> Path:
     out_dir = folder(plan)
     (out_dir / f'{ident}-labels.json').write_text(json.dumps(sorted(labels), ensure_ascii=False), encoding='utf-8')
     target = out_dir / f'{ident}-select.json'
-    body = f'''You choose, sentence by sentence, which exemplar sentences a new paragraph is built from. You write no prose.
+    body = f'''You choose the exemplar paragraphs a new paragraph is built from, and the exemplar sentences each of its
+sentences follows. You write no prose.
 
 Paragraph: {item.get("section", "")}, {ident}. Its job: {item["job"]}.
+{claim_line(plan, item)}
 
-FACTS (each carries one claim)
+FACTS (content only; their wording is no model)
 {facts_text(item)}
 
 EXEMPLARS: the "{item["part"]}" of each exemplar, one sentence per line, labelled [FILE PART ¶P.S]
 {text}
 
-1. Read every exemplar sentence above. Name the sequence of moves the exemplars share for this job.
-2. Plan the new paragraph as a sequence of sentences following that sequence. For each sentence give
-   "from": two or more labels copied exactly, of exemplar sentences doing the same job in their paragraphs;
-   "facts": the fact IDs it carries. A fact goes into a sentence only where its exemplar sentences carry a fact
-   of the same kind and amount: a number only where they give a number, one number where they give one.
-3. List in "unplaced" every fact no exemplar sentence gives a place to.
+1. Read every exemplar paragraph above. Choose three or more paragraphs, from two or more exemplars, that do
+   this paragraph's job, and copy their labels without the sentence number: "FILE PART ¶P".
+2. Read the chosen paragraphs whole. In "moves", name what they share: the order of their moves from claim to
+   evidence to consequence, how many claims each of their sentences carries (two facts can share a sentence as
+   a clause or an apposition; one fact can take two sentences), and how each sentence takes up the word or idea
+   that ends the sentence before it.
+3. Plan the new paragraph as those moves: the chosen paragraphs set the number of sentences and the facts each
+   sentence carries. For each sentence give "from": two or more labels of sentences inside the chosen
+   paragraphs that do the same job; "facts": the fact IDs it carries (none, one or several). A fact goes where
+   the chosen sentences carry content of its kind and amount: a number where they give a number.
+4. List in "unplaced" every fact the chosen paragraphs give no place to.
 
 Save JSON to {target}:
-{{"moves": "...", "sentences": [{{"n": 1, "job": "...", "from": ["LABEL", "LABEL"], "facts": ["F1"]}}], "unplaced": ["F3"]}}
+{{"paragraphs": ["FILE PART ¶P", "FILE PART ¶P", "FILE PART ¶P"], "moves": "...",
+ "sentences": [{{"n": 1, "job": "...", "from": ["LABEL", "LABEL"], "facts": ["F1", "F2"]}}], "unplaced": ["F3"]}}
 Reply with the path only.'''
     path = out_dir / f'{ident}-select.md'
     path.write_text(body + '\n', encoding='utf-8')
@@ -143,14 +182,22 @@ def selection(plan: dict, ident: str) -> dict:
     out_dir = folder(plan)
     chosen = json.loads((out_dir / f'{ident}-select.json').read_text(encoding='utf-8'))
     labels = set(json.loads((out_dir / f'{ident}-labels.json').read_text(encoding='utf-8')))
-    facts = paragraph(plan, ident)['facts']
+    item = paragraph(plan, ident)
+    facts = item['facts']
     problems = []
+    chosen['paragraphs'] = list(dict.fromkeys(ref.strip().strip('[]') for ref in chosen.get('paragraphs', [])))
+    paragraphs = set(chosen['paragraphs'])
+    if len(paragraphs) < 3 or len({ref.rpartition(f' {item["part"]} ¶')[0] for ref in paragraphs}) < 2:
+        problems.append('choose three or more paragraphs from two or more exemplars')
+    printed = {ref.rsplit('.', 1)[0] for ref in labels}
+    problems += [f'{ref} was not printed in the packet' for ref in sorted(paragraphs - printed)]
     placed = set()
     for sentence in chosen.get('sentences', []):
         refs = [ref.strip().strip('[]') for ref in sentence.get('from', [])]
         if len(set(refs)) < 2:
             problems.append(f'sentence {sentence.get("n")}: two or more exemplar sentences')
         problems += [f'sentence {sentence.get("n")}: {ref} was not printed in the packet' for ref in refs if ref not in labels]
+        problems += [f'sentence {sentence.get("n")}: {ref} outside the chosen paragraphs' for ref in refs if ref.rsplit('.', 1)[0] not in paragraphs]
         problems += [f'sentence {sentence.get("n")}: no fact {key}' for key in sentence.get('facts', []) if key not in facts]
         placed.update(sentence.get('facts', []))
         sentence['from'] = refs
@@ -173,15 +220,26 @@ def previous_text(plan: dict, ident: str) -> str:
     return path.read_text(encoding='utf-8').strip() if path.is_file() else ''
 
 
+def exemplar_paragraphs(plan: dict, ident: str, chosen: dict) -> list[str]:
+    places = exemplar_pages.folders(Path(plan['record']))
+    out_dir = folder(plan)
+    labels = json.loads((out_dir / f'{ident}-labels.json').read_text(encoding='utf-8'))
+    blocks = ['EXEMPLAR PARAGRAPHS (read each whole: how it moves from claim to evidence to consequence, how many claims each sentence carries, how each sentence takes up the end of the one before)']
+    for ref in chosen['paragraphs']:
+        refs = sorted((label for label in labels if label.rsplit('.', 1)[0] == ref), key=lambda label: int(label.rsplit('.', 1)[1]))
+        blocks.append(f'[{ref}]\n' + ' '.join(exemplar_pages.resolve(label, places) for label in refs))
+    return blocks
+
+
 def build_write(plan: dict, ident: str) -> Path:
     item, chosen = paragraph(plan, ident), selection(plan, ident)
     places = exemplar_pages.folders(Path(plan['record']))
     out_dir = folder(plan)
-    blocks = []
+    blocks = exemplar_paragraphs(plan, ident, chosen)
     for sentence in chosen['sentences']:
         lines = [f'SENTENCE {sentence["n"]} ({sentence.get("job", "")})']
         lines += [f'  EXEMPLAR: {exemplar_pages.resolve(ref, places)}' for ref in sentence['from']]
-        lines += [f'  FACT {key}: {item["facts"][key]}' for key in sentence.get('facts', [])]
+        lines += [f'  FACT {key} (content only; its wording is no model): {item["facts"][key]}' for key in sentence.get('facts', [])]
         blocks.append('\n'.join(lines))
     notes = [(out_dir / f'{ident}-{kind}.txt') for kind in ('departures', 'hits')]
     notes = [path.read_text(encoding='utf-8').strip() for path in notes if path.is_file()]
@@ -191,7 +249,9 @@ def build_write(plan: dict, ident: str) -> Path:
               + '\n'.join(notes) + '\n') if notes and last.is_file() else ''
     before = previous_text(plan, ident)
     target = out_dir / f'{ident}-text.txt'
-    body = f'''You write one paragraph, sentence by sentence. Build each sentence from the exemplar sentences listed under
+    body = f'''You write one paragraph, sentence by sentence.
+{claim_line(plan, item)}
+Build each sentence from the exemplar sentences listed under
 it: keep their structure, the order of their clauses, their connectives and their kind of words, and put the facts
 listed for it in place of their content. State each fact in the form its exemplar sentences use (a change as they
 state a change, a size as they state a size). Of the exemplar sentences' words, drop each one that carries nothing
@@ -261,16 +321,27 @@ def rows_of(plan: dict, ident: str) -> list[dict]:
 
 def build_review(plan: dict, ident: str) -> Path:
     out_dir = folder(plan)
-    item, lines = paragraph(plan, ident), []
-    planned = {f'{ident} s{s["n"]}': s.get('facts', []) for s in selection(plan, ident)['sentences']}
+    item, chosen = paragraph(plan, ident), selection(plan, ident)
+    lines = ['DRAFT PARAGRAPH\n' + ' '.join(written(plan, ident))] + exemplar_paragraphs(plan, ident, chosen)
+    planned = {f'{ident} s{s["n"]}': s.get('facts', []) for s in chosen['sentences']}
     for row in rows_of(plan, ident):
         if row['unit'] != 'sentence':
             continue
         lines.append(f'--- {row["draft_location"]}\nDRAFT     {row["draft_text"]}')
         lines += [f'EXEMPLAR  {text.strip()}' for text in row['exemplar_text'].split('‖')]
-        lines += [f'FACT      {item["facts"][key]}' for key in planned.get(row['draft_location'], [])]
+        lines += [f'FACT      {item["facts"][key]}' + ('  [the draft sentence keeps this wording]' if difflib.SequenceMatcher(
+            None, row['draft_text'], item['facts'][key]).ratio() >= 0.8 else '') for key in planned.get(row['draft_location'], [])]
     target = out_dir / f'{ident}-review.txt'
-    body = f'''Read each DRAFT sentence above its EXEMPLAR sentences, one by one. The draft sentence was meant to be built
+    body = f'''First read the DRAFT PARAGRAPH whole beside the EXEMPLAR PARAGRAPHS.
+{claim_line(plan, item)}
+The paragraph departs when its moves,
+their order, the number of claims its sentences carry or the way each sentence takes up the end of the one
+before differ from what the exemplar paragraphs share; when a sentence ends on new information that the next
+sentence leaves unused where the exemplar sentences use theirs; when a connective (so, because, thus, then)
+claims an inference that its two sentences do not carry; or when one actor, group, measure or symbol takes two
+names. It departs too when its sentences together establish less than, or other than, its claim.
+Then read the sentences one by one as below.
+Read each DRAFT sentence above its EXEMPLAR sentences, one by one. The draft sentence was meant to be built
 from them: the same job, the same kind and amount of content, the same order of clauses, the same kind of
 expression, phrasing and words, with new facts in place of theirs. A FACT line gives content; its wording is no
 model, and a draft that keeps the FACT's wording where the exemplars state such content in another form (a size
@@ -285,7 +356,12 @@ repeats its verb, a stock phrase where one word says the same) is no departure e
 
 {chr(10).join(lines)}
 
-Save to {target} two lines per sentence, in order:
+Save to {target} the paragraph's two lines first:
+PARAGRAPH form: the exemplar paragraphs' moves and how their sentences hand on, then the draft's
+PARAGRAPH verdict: same
+or, when it departs,
+PARAGRAPH verdict: departs: what departs and how the exemplar paragraphs do it
+Then save two lines per sentence, in order:
 LOCATION form: the exemplars' clause order and the words that carry each clause, then the draft's, clause by clause
 LOCATION verdict: same
 or, when it departs,
@@ -306,7 +382,7 @@ def verdicts(plan: dict, ident: str) -> tuple[list[str], list[str]]:
         head, sep, rest = line.partition(' verdict:')
         if sep:
             found[head.strip()] = rest.strip()
-    places = [row['draft_location'] for row in rows_of(plan, ident) if row['unit'] == 'sentence']
+    places = ['PARAGRAPH'] + [row['draft_location'] for row in rows_of(plan, ident) if row['unit'] == 'sentence']
     missing = [f'{place}: no verdict line' for place in places if place not in found]
     missing += [f'{place}: no form line' for place in places if place not in forms]
     departs = [f'{place}: {found[place]}' for place in places
